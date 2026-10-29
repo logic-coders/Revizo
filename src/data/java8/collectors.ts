@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java8CollectorsCategory: Category = {
   id: "java8-collectors",
   title: "Collectors & Aggregations",
+  icon: "📦",
   subTopics: [
     {
       id: "collectors-basics",

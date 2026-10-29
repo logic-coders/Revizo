@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java17FoundationCategory: Category = {
   id: "java17-java9-11-foundation",
   title: "Java 9–11 LTS Foundation",
+  icon: "🏛️",
   subTopics: [
     {
       id: "local-variable-inference",

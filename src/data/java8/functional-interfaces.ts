@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java8FunctionalInterfacesCategory: Category = {
   id: "java8-functional-interfaces",
   title: "Functional Interfaces",
+  icon: "🧩",
   subTopics: [
     {
       id: "core-functional-interfaces",

@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java8ConcurrencyCategory: Category = {
   id: "java8-concurrency-streams",
   title: "Parallelism & Concurrency",
+  icon: "🔄",
   subTopics: [
     {
       id: "parallel-streams",

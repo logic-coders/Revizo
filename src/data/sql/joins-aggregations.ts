@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const sqlJoinsAggregationsCategory: Category = {
   id: "sql-joins-aggregations",
   title: "Joins, Aggregations & Grouping",
-  icon: "📁",
+  icon: "🔗",
   subTopics: [
     {
       id: "sql-joins",
@@ -264,6 +264,47 @@ export const sqlJoinsAggregationsCategory: Category = {
             ],
             usedInProduction: "SaaS KPI executive summaries run nightly conditional aggregation queries to compute churn rate, active accounts, and MRR breakdowns by subscription tier in a single database pass.",
             relatedTopics: ["GROUP BY & ROLLUP", "Window Functions", "Query Optimization"]
+          }
+        },
+        {
+          id: "sql-purchases-exceeded-10k",
+          question: "Find users whose purchases exceeded ₹10,000 in a selected month last year — write SQL & Spring Data JPA queries, and explain pagination strategies for millions of records.",
+          difficulty: "Hard",
+          frequency: 5,
+          lastVerified: "2026-10-29",
+          answer: {
+            quickAnswer: "Solve via SQL using `GROUP BY user_id HAVING SUM(amount) > 10000` with indexed date range filtering (`purchase_date >= :start AND purchase_date < :end`). In Spring Data JPA, write a JPQL `@Query` projecting into a Record DTO. For pagination over millions of records, replace naive `OFFSET/LIMIT` (which causes full table/index scans) with Keyset / Cursor-based pagination (`WHERE (total_spent, user_id) < (:last_spent, :last_id)`) or a pre-aggregated summary table.",
+            mentalModel: "Think of an accountant checking a company receipt ledger: if you want customers who spent over ₹10,000 in October 2023, you don't read every receipt from 2005. You jump straight to the October 2023 tab (B-Tree date index), group receipts by customer name, sum them up, and filter with HAVING. For reading page 10,000 of results, you don't count 100,000 items from the top; you bookmark where you left off (Keyset cursor).",
+            whatItIs: "A comprehensive production solution spanning SQL, JPA, and scale:\n\n1. **Pure SQL Implementation**:\n   - Filter on date range using sargable index boundaries: `>= '2023-10-01' AND < '2023-11-01'`.\n   - Group by `u.id, u.name, u.email` and filter aggregated sums via `HAVING SUM(p.amount) > 10000`.\n   - Index required: `CREATE INDEX idx_purchases_date_user_amount ON purchases(purchase_date, user_id, amount)`.\n\n2. **Spring Data JPA / JPQL Query**:\n   - Define an immutable projection Record: `public record TopCustomerDTO(Long userId, String name, BigDecimal totalSpent) {}`.\n   - Query using JPQL with constructor expression.\n\n3. **Pagination Strategies for Millions of Records**:\n   - **Strategy 1: Naive OFFSET / LIMIT (Fails at scale)**: `LIMIT 20 OFFSET 500000`. The database engine scans and discards 500,000 index entries before returning 20 rows, leading to high disk I/O and query timeouts.\n   - **Strategy 2: Keyset / Cursor-Based Pagination (O(1) lookup)**: Query using the last seen values: `WHERE (u.total_spent < :lastSpent) OR (u.total_spent = :lastSpent AND u.id < :lastId) ORDER BY u.total_spent DESC, u.id DESC LIMIT 20`. Seeks directly to the index position in single-digit milliseconds.\n   - **Strategy 3: Pre-aggregated Materialized View or Summary Table**: For enterprise scale (e.g. Amazon/Flipkart), maintain a monthly summary table (`user_monthly_spending`) populated incrementally via Kafka events or nightly batch ETL.",
+            whyItExists: "Aggregating millions of transactions in real-time strains database CPU and locks tables. Designing sargable date queries and cursor pagination is the cornerstone of backend scalability.",
+            comparisonTable: {
+              title: "Pagination Strategies for Millions of Records Matrix",
+              headers: ["Strategy", "Time Complexity", "Deep Page Latency (Page 5,000)", "Random Page Jump Support", "Drift / Duplicate Row Risk"],
+              rows: [
+                ["OFFSET / LIMIT", "O(N) where N = offset + limit", "High (5,000ms+ due to scanning discarded rows)", "Yes (jump directly to any page number)", "High (inserts/deletes cause shifted duplicate rows)"],
+                ["Keyset / Cursor Pagination", "O(1) via B-Tree Index Seek", "Ultra-fast (<5ms consistent regardless of depth)", "No (Next / Previous cursor navigation only)", "Zero (Deterministic index boundary positioning)"],
+                ["Deferred Join (Subquery ID Slice)", "O(Index Scan) + O(Rows Fetched)", "Medium (cuts data page reads, scans PK index)", "Yes", "Medium"],
+                ["Materialized View / Batch Aggregation", "O(1) against pre-computed table", "Instant (<2ms)", "Yes", "Near-real-time (eventual consistency)"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// 1. Projection DTO Record\npublic record HighSpenderDTO(\n    Long userId,\n    String name,\n    String email,\n    BigDecimal totalSpent\n) {}\n\n// 2. Spring Data JPA Repository\npublic interface PurchaseRepository extends JpaRepository<Purchase, Long> {\n\n    @Query(\"\"\"\n        SELECT new com.revizo.dto.HighSpenderDTO(\n            u.id, u.name, u.email, SUM(p.amount)\n        )\n        FROM Purchase p JOIN p.user u\n        WHERE p.purchaseDate >= :startDate \n          AND p.purchaseDate < :endDate\n        GROUP BY u.id, u.name, u.email\n        HAVING SUM(p.amount) > :threshold\n        ORDER BY SUM(p.amount) DESC\n    \"\"\")\n    List<HighSpenderDTO> findHighSpenders(\n        @Param(\"startDate\") LocalDateTime startDate,\n        @Param(\"endDate\") LocalDateTime endDate,\n        @Param(\"threshold\") BigDecimal threshold,\n        Pageable pageable\n    );\n}",
+              explanation: "Pure JPQL constructor expression projecting aggregated results into a type-safe Java Record without loading managed entities."
+            },
+            tradeoffs: "Keyset pagination cannot jump to an arbitrary page (e.g. 'Jump to Page 47'); it only supports 'Next' and 'Previous' buttons (infinite scrolling), which is ideal for modern mobile and web interfaces.",
+            followUpQuestions: [
+              {
+                question: "Why should you never use EXTRACT(YEAR FROM date) = 2023 in the WHERE clause?",
+                answer: "Applying functions like EXTRACT() or YEAR() on a column makes the predicate non-sargable (Search Argument Able). The database engine cannot use the B-Tree index on purchase_date and must perform a full table scan across millions of rows. Always use date range boundaries: `purchase_date >= '2023-10-01' AND purchase_date < '2023-11-01'`."
+              },
+              {
+                question: "What is a Deferred Join in pagination?",
+                answer: "A deferred join uses OFFSET/LIMIT only on the primary key index in an inner subquery (`SELECT id FROM orders ORDER BY created_at DESC LIMIT 20 OFFSET 100000`), then joins back to the main table by primary key to fetch full row columns, avoiding reading heavy payload columns for the discarded 100,000 rows."
+              }
+            ],
+            usedInProduction: "Standard implementation for financial reporting portals, billing summaries, and customer loyalty tier qualification at Uber and Amazon.",
+            relatedTopics: ["B-Tree Indexes", "Keyset Pagination", "Sargability", "JPQL Projections"]
           }
         }
       ]

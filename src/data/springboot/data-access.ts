@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const springBootDataCategory: Category = {
   id: "sb-data",
   title: "Data Access & Persistence",
+  icon: "💾",
   subTopics: [
     {
       id: "spring-data-jpa-repositories",

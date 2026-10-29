@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java17JvmGcCategory: Category = {
   id: "java17-jvm-gc-internals",
   title: "JVM Internals, GC & Diagnostics",
+  icon: "⚙️",
   subTopics: [
     {
       id: "garbage-collectors",

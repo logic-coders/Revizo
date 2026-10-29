@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java17LanguageFeaturesCategory: Category = {
   id: "java17-core-language",
   title: "Modern Language Features",
+  icon: "💎",
   subTopics: [
     {
       id: "records",

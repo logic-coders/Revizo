@@ -48,7 +48,7 @@ export default function Sidebar({
     0
   );
 
-  // Expand active category by default
+  // Expand active category and active subtopic by default
   useEffect(() => {
     if (activeCategoryId) {
       setExpandedCategories((prev) => {
@@ -57,7 +57,14 @@ export default function Sidebar({
         return next;
       });
     }
-  }, [activeCategoryId]);
+    if (activeSubTopicId) {
+      setExpandedSubTopics((prev) => {
+        const next = new Set(prev);
+        next.add(activeSubTopicId);
+        return next;
+      });
+    }
+  }, [activeCategoryId, activeSubTopicId]);
 
   const toggleCategory = (categoryId: string) => {
     setExpandedCategories((prev) => {
@@ -166,22 +173,23 @@ export default function Sidebar({
                             activeSubTopicId === subTopic.id ? "active" : ""
                           }`}
                           onClick={() => {
-                            if (hasQuestions) {
-                              toggleSubTopic(subTopic.id);
-                            } else {
-                              onSelectSubTopic(category.id, subTopic.id);
-                              onClose();
-                            }
+                            // Expand the subtopic thread so it is never hidden on click
+                            setExpandedSubTopics((prev) => {
+                              const next = new Set(prev);
+                              next.add(subTopic.id);
+                              return next;
+                            });
+                            onSelectSubTopic(category.id, subTopic.id);
                           }}
                           onKeyDown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
                               e.preventDefault();
-                              if (hasQuestions) {
-                                toggleSubTopic(subTopic.id);
-                              } else {
-                                onSelectSubTopic(category.id, subTopic.id);
-                                onClose();
-                              }
+                              setExpandedSubTopics((prev) => {
+                                const next = new Set(prev);
+                                next.add(subTopic.id);
+                                return next;
+                              });
+                              onSelectSubTopic(category.id, subTopic.id);
                             }
                           }}
                           role="button"
@@ -225,6 +233,11 @@ export default function Sidebar({
                               className={`sidebar-subtopic-chevron ${
                                 isSubTopicExpanded ? "expanded" : ""
                               }`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleSubTopic(subTopic.id);
+                              }}
+                              title={isSubTopicExpanded ? "Collapse questions" : "Expand questions"}
                             >
                               ▶
                             </span>

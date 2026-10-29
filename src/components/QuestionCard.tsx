@@ -8,6 +8,7 @@ import HLDArchitectureFlow from "./HLDArchitectureFlow";
 import LLDClassDiagramComponent from "./LLDClassDiagram";
 import TableView, { parseTableData } from "./TableView";
 import { useBookmarks } from "./BookmarkProvider";
+import FormattedText from "./FormattedText";
 
 interface QuestionCardProps {
   question: Question;
@@ -157,7 +158,7 @@ export default function QuestionCard({
             <span className="answer-section-icon">⚙️</span>
             {isProject ? "Problem It Solves & Why It Matters" : "2. Problem It Solves (Why It Matters)"}
           </div>
-          <p className="answer-section-text">{question.answer.whyItExists}</p>
+          <FormattedText content={question.answer.whyItExists} />
         </div>
 
         {/* Head-to-Head Comparison Table for Difference Questions */}
@@ -184,11 +185,11 @@ export default function QuestionCard({
             {isProject ? "Architecture Models, Working Flows & UML Diagrams" : "3. How It Works (Example & Diagram)"}
           </div>
           <div className="mental-model-box">
-            <p className="answer-section-text">{question.answer.mentalModel}</p>
+            <FormattedText content={question.answer.mentalModel} />
           </div>
           {question.answer.whatItIs && question.answer.whatItIs !== question.answer.quickAnswer && (
-            <div style={{ marginTop: "10px" }}>
-              <p className="answer-section-text">{question.answer.whatItIs}</p>
+            <div style={{ marginTop: "14px" }}>
+              <FormattedText content={question.answer.whatItIs} />
             </div>
           )}
 
@@ -384,7 +385,7 @@ export default function QuestionCard({
             5. Trade-offs (When to Use & When NOT to Use)
           </div>
           <div className="tradeoffs-box">
-            <p className="answer-section-text">{question.answer.tradeoffs || question.answer.tradeOffs}</p>
+            <FormattedText content={question.answer.tradeoffs || question.answer.tradeOffs} />
           </div>
         </div>
 
@@ -395,7 +396,7 @@ export default function QuestionCard({
             6. Connected to a Real System (In Production)
           </div>
           <div className="production-box">
-            <p className="answer-section-text">{question.answer.usedInProduction}</p>
+            <FormattedText content={question.answer.usedInProduction} />
           </div>
         </div>
 
@@ -456,7 +457,7 @@ function FollowUpItem({ question, answer }: { question: string; answer: string }
       </button>
       {open && (
         <div className="followup-answer">
-          <p>{answer}</p>
+          <FormattedText content={answer} />
         </div>
       )}
     </div>

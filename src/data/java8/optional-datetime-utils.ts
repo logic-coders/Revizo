@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java8OptionalDateTimeCategory: Category = {
   id: "java8-optional-datetime",
   title: "Optional, Date/Time & Utilities",
+  icon: "⏱️",
   subTopics: [
     {
       id: "optional-class",

@@ -1,16 +1,22 @@
 import { Subject } from "@/types";
 import { java8Subject } from "./java8-data";
 import { java17Subject } from "./java17-data";
+import { javaCoreSubject } from "./javacore-data";
 import { springBootSubject } from "./springboot-data";
+import { microservicesSubject } from "./microservices-data";
 import { systemDesignSubject } from "./systemdesign-data";
 import { sqlSubject } from "./sql-data";
+import { kafkaSubject } from "./kafka-data";
 
 export const subjects: Subject[] = [
+  javaCoreSubject,
   java8Subject,
   java17Subject,
   springBootSubject,
+  microservicesSubject,
   systemDesignSubject,
   sqlSubject,
+  kafkaSubject,
   {
     "id": "python",
     "slug": "python",
@@ -238,68 +244,6 @@ export const subjects: Subject[] = [
                 }
               }
             ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "kafka",
-    "slug": "kafka",
-    "title": "Apache Kafka",
-    "tagline": "Distributed event streaming platform",
-    "description": "Learn Kafka architecture, producers, consumers, partitioning, and real-world streaming patterns for building event-driven systems.",
-    "icon": "📨",
-    "difficulty": "Intermediate to Advanced",
-    "totalQuestions": 0,
-    "color": "#231f20",
-    "gradient": "linear-gradient(135deg, #231f20 0%, #4a4a4a 50%, #e8520e 100%)",
-    "categories": [
-      {
-        "id": "core-concepts",
-        "title": "Core Concepts",
-        "subTopics": [
-          {
-            "id": "topics",
-            "title": "Topics & Partitions",
-            "questions": []
-          },
-          {
-            "id": "brokers",
-            "title": "Brokers & Cluster",
-            "questions": []
-          }
-        ]
-      },
-      {
-        "id": "clients",
-        "title": "Clients",
-        "subTopics": [
-          {
-            "id": "producers-consumers",
-            "title": "Producers & Consumers",
-            "questions": []
-          },
-          {
-            "id": "consumer-groups",
-            "title": "Consumer Groups & Offsets",
-            "questions": []
-          }
-        ]
-      },
-      {
-        "id": "advanced",
-        "title": "Advanced Features",
-        "subTopics": [
-          {
-            "id": "replication",
-            "title": "Replication & Fault Tolerance",
-            "questions": []
-          },
-          {
-            "id": "kafka-streams",
-            "title": "Kafka Streams",
-            "questions": []
           }
         ]
       }

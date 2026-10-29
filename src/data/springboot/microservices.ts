@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const springBootMicroservicesCategory: Category = {
   id: "sb-microservices",
   title: "Microservices & Distributed Systems",
+  icon: "☁️",
   subTopics: [
     {
       id: "service-discovery-gateway",

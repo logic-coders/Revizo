@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java8BasicsCategory: Category = {
   id: "java8-basics",
   title: "Core Java 8 Features",
+  icon: "⚡",
   subTopics: [
     {
       id: "lambda-expressions",

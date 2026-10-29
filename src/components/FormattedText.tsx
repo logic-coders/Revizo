@@ -1,0 +1,373 @@
+import React from "react";
+
+interface FormattedTextProps {
+  content?: string;
+  className?: string;
+}
+
+/**
+ * Parses inline formatting like **bold** and `code` into React elements
+ */
+export function formatInlineText(text: string): React.ReactNode[] {
+  if (!text) return [];
+
+  // Match either `code` or **bold** or *italic*
+  const regex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  const parts = text.split(regex);
+
+  return parts.map((part, index) => {
+    if (!part) return null;
+
+    if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+      return (
+        <code key={index} className="inline-code">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+
+    if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
+      return (
+        <strong key={index} className="formatted-strong">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+
+    if (part.startsWith("*") && part.endsWith("*") && part.length >= 2) {
+      return (
+        <em key={index} className="formatted-em">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+
+    return <React.Fragment key={index}>{part}</React.Fragment>;
+  });
+}
+
+type BlockType =
+  | { type: "paragraph"; text: string }
+  | { type: "header"; text: string }
+  | { type: "numbered-list"; items: { num: string; text: string }[] }
+  | { type: "bullet-list"; items: string[] }
+  | { type: "code-snippet"; code: string }
+  | { type: "table"; headers: string[]; rows: string[][] };
+
+/**
+ * Intelligent text parser that detects tables, numbered lists, bullet lists, code blocks, and paragraphs
+ */
+export function parseContentBlocks(raw: string): BlockType[] {
+  if (!raw) return [];
+
+  const normalized = raw.replace(/\r\n/g, "\n");
+  
+  // Pre-split lines that contain multiple items into separate clean lines
+  const rawLines: string[] = [];
+  for (const l of normalized.split("\n")) {
+    // 1. Pros: ... Cons: ...
+    if (/(?:^|\s)Pros?:\s+.*Cons?:\s+/i.test(l)) {
+      const parts = l.split(/(?<=[.;\s])\s+(?=Cons?:\s+)/i);
+      for (const p of parts) {
+        if (p.trim()) {
+          rawLines.push(p.trim().replace(/^(Pros?|Cons?):\s*/i, "• **$1**: "));
+        }
+      }
+      continue;
+    }
+
+    // 2. When to use: ... When not to use: ...
+    if (/(?:^|\s)When to use:\s+.*When not to use:\s+/i.test(l)) {
+      const parts = l.split(/(?<=[.;\s])\s+(?=When not to use:\s+)/i);
+      for (const p of parts) {
+        if (p.trim()) {
+          rawLines.push(p.trim().replace(/^(When to use|When not to use):\s*/i, "• **$1**: "));
+        }
+      }
+      continue;
+    }
+
+    // 3. Inline paren numbered items: (1) ... (2) ...
+    if (/\(1\)\s+.*\(2\)/.test(l)) {
+      const parts = l.split(/(?<=[.;:\s])\s*(?=\(\d+\)\s+)/);
+      for (const p of parts) {
+        const trimmed = p.trim();
+        if (trimmed) {
+          if (/^\(\d+\)\s+/.test(trimmed)) {
+            rawLines.push(trimmed.replace(/^\((\d+)\)\s+/, "$1. "));
+          } else {
+            rawLines.push(trimmed);
+          }
+        }
+      }
+      continue;
+    }
+
+    // 4. Inline dot numbered items: 1. ... 2. ...
+    if (/(?:^|\s)1[\.\)]\s+.*(?:\s)2[\.\)]\s+/.test(l)) {
+      const parts = l.split(/(?<=[.;:\s])\s+(?=\d+[\.\)]\s+)/);
+      for (const p of parts) {
+        if (p.trim()) rawLines.push(p.trim());
+      }
+      continue;
+    }
+
+    // 5. Multiple bold labels like "**Eager**: ... **Lazy**: ..."
+    const matches = l.match(/\*\*[^*]+\*\*:/g);
+    if (matches && matches.length >= 2) {
+      const parts = l.split(/(?<=[.;\s])\s+(?=\*\*[^*]+\*\*:)/);
+      for (const p of parts) {
+        if (p.trim()) {
+          rawLines.push(p.trim().startsWith("•") || p.trim().startsWith("-") ? p.trim() : "• " + p.trim());
+        }
+      }
+      continue;
+    }
+
+    rawLines.push(l);
+  }
+
+  const blocks: BlockType[] = [];
+
+  let currentNumberedItems: { num: string; text: string }[] = [];
+  let currentBulletItems: string[] = [];
+  let currentParagraphLines: string[] = [];
+  let inCodeBlock = false;
+  let codeBlockLines: string[] = [];
+  let tableLines: string[] = [];
+
+  const flushParagraph = () => {
+    if (currentParagraphLines.length > 0) {
+      const text = currentParagraphLines.join(" ").trim();
+      if (text) {
+        blocks.push({ type: "paragraph", text });
+      }
+      currentParagraphLines = [];
+    }
+  };
+
+  const flushNumbered = () => {
+    if (currentNumberedItems.length > 0) {
+      blocks.push({ type: "numbered-list", items: [...currentNumberedItems] });
+      currentNumberedItems = [];
+    }
+  };
+
+  const flushBullet = () => {
+    if (currentBulletItems.length > 0) {
+      blocks.push({ type: "bullet-list", items: [...currentBulletItems] });
+      currentBulletItems = [];
+    }
+  };
+
+  const flushTable = () => {
+    if (tableLines.length >= 2) {
+      const parseRow = (line: string) =>
+        line
+          .split("|")
+          .map((c) => c.trim())
+          .filter((_, idx, arr) => idx > 0 && idx < arr.length - 1);
+
+      const headerLine = tableLines[0];
+      const headers = parseRow(headerLine);
+      const rows: string[][] = [];
+
+      for (let i = 2; i < tableLines.length; i++) {
+        const rowData = parseRow(tableLines[i]);
+        if (rowData.length > 0) {
+          rows.push(rowData);
+        }
+      }
+
+      if (headers.length > 0 && rows.length > 0) {
+        blocks.push({ type: "table", headers, rows });
+      }
+      tableLines = [];
+    } else {
+      tableLines.forEach((l) => currentParagraphLines.push(l));
+      tableLines = [];
+    }
+  };
+
+  const flushAll = () => {
+    flushParagraph();
+    flushNumbered();
+    flushBullet();
+    flushTable();
+  };
+
+  const numberedRegex = /^(\d+)[\.\)]\s+(.*)/;
+  const bulletRegex = /^[\-\*•◦]\s+(.*)/;
+  const headerRegex = /^(?:#{1,6}\s+.*|\*\*[^*]+\*\*:\s*)$/;
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const line = rawLines[i].trim();
+
+    // Check code blocks
+    if (line.startsWith("```")) {
+      flushAll();
+      if (inCodeBlock) {
+        blocks.push({ type: "code-snippet", code: codeBlockLines.join("\n") });
+        codeBlockLines = [];
+        inCodeBlock = false;
+      } else {
+        inCodeBlock = true;
+      }
+      continue;
+    }
+
+    if (inCodeBlock) {
+      codeBlockLines.push(rawLines[i]);
+      continue;
+    }
+
+    // Check table lines (starting and ending with |)
+    if (line.startsWith("|") && line.endsWith("|")) {
+      flushParagraph();
+      flushNumbered();
+      flushBullet();
+      tableLines.push(line);
+      continue;
+    } else if (tableLines.length > 0) {
+      flushTable();
+    }
+
+    if (!line) {
+      flushAll();
+      continue;
+    }
+
+    const numMatch = line.match(numberedRegex);
+    const bulletMatch = line.match(bulletRegex);
+    const isStandaloneHeader = headerRegex.test(line);
+
+    if (numMatch) {
+      flushParagraph();
+      flushBullet();
+      currentNumberedItems.push({
+        num: numMatch[1],
+        text: numMatch[2],
+      });
+    } else if (bulletMatch) {
+      flushParagraph();
+      flushNumbered();
+      currentBulletItems.push(bulletMatch[1]);
+    } else if (isStandaloneHeader) {
+      flushAll();
+      blocks.push({ type: "header", text: line });
+    } else {
+      // Continuation line or regular paragraph
+      if (currentNumberedItems.length > 0 && !line.startsWith("**") && !line.startsWith("#")) {
+        const lastIdx = currentNumberedItems.length - 1;
+        currentNumberedItems[lastIdx].text += " " + line;
+      } else if (currentBulletItems.length > 0 && !line.startsWith("**") && !line.startsWith("#")) {
+        const lastIdx = currentBulletItems.length - 1;
+        currentBulletItems[lastIdx] += " " + line;
+      } else {
+        flushNumbered();
+        flushBullet();
+        currentParagraphLines.push(line);
+      }
+    }
+  }
+
+  flushAll();
+  if (inCodeBlock && codeBlockLines.length > 0) {
+    blocks.push({ type: "code-snippet", code: codeBlockLines.join("\n") });
+  }
+
+  return blocks;
+}
+
+export default function FormattedText({ content, className = "" }: FormattedTextProps) {
+  if (!content) return null;
+
+  const blocks = parseContentBlocks(content);
+
+  return (
+    <div className={`formatted-text-container ${className}`}>
+      {blocks.map((block, idx) => {
+        if (block.type === "header") {
+          return (
+            <div key={idx} className="formatted-section-header">
+              {formatInlineText(block.text)}
+            </div>
+          );
+        }
+
+        if (block.type === "paragraph") {
+          return (
+            <p key={idx} className="formatted-paragraph">
+              {formatInlineText(block.text)}
+            </p>
+          );
+        }
+
+        if (block.type === "code-snippet") {
+          return (
+            <pre key={idx} className="formatted-pre">
+              <code>{block.code}</code>
+            </pre>
+          );
+        }
+
+        if (block.type === "table") {
+          return (
+            <div key={idx} className="styled-table-scroll-wrapper" style={{ margin: "14px 0" }}>
+              <table className="styled-comparison-table">
+                <thead>
+                  <tr>
+                    {block.headers.map((h, hIdx) => (
+                      <th key={hIdx}>{formatInlineText(h)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, rIdx) => (
+                    <tr key={rIdx}>
+                      {row.map((cell, cIdx) => (
+                        <td key={cIdx}>{formatInlineText(cell)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+
+        if (block.type === "numbered-list") {
+          return (
+            <ol key={idx} className="formatted-numbered-list">
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx} className="formatted-numbered-item">
+                  <span className="formatted-number-badge">{item.num}</span>
+                  <div className="formatted-item-content">
+                    {formatInlineText(item.text)}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          );
+        }
+
+        if (block.type === "bullet-list") {
+          return (
+            <ul key={idx} className="formatted-bullet-list">
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx} className="formatted-bullet-item">
+                  <span className="formatted-bullet-dot" />
+                  <div className="formatted-item-content">
+                    {formatInlineText(item)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          );
+        }
+
+        return null;
+      })}
+    </div>
+  );
+}

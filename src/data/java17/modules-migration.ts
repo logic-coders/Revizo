@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java17ModulesMigrationCategory: Category = {
   id: "java17-architecture-migration",
   title: "JPMS & Enterprise Migration",
+  icon: "📦",
   subTopics: [
     {
       id: "java-platform-module-system",

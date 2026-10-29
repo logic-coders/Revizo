@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const springBootWebCategory: Category = {
   id: "sb-web",
   title: "Web & RESTful APIs",
+  icon: "🌐",
   subTopics: [
     {
       id: "rest-controllers-mvc",

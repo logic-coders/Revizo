@@ -4,6 +4,7 @@ import { streamCodingSubTopic } from "./stream-coding";
 export const java8StreamsCategory: Category = {
   id: "java8-streams",
   title: "Stream API & Pipelines",
+  icon: "🌊",
   subTopics: [
     {
       id: "stream-fundamentals",

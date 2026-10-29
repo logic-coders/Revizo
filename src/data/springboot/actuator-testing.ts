@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const springBootActuatorTestingCategory: Category = {
   id: "sb-actuator-testing",
   title: "Actuator, Testing & Cloud-Native",
+  icon: "📊",
   subTopics: [
     {
       id: "actuator-metrics-observability",

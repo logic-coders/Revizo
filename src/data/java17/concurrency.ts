@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const java17ConcurrencyCategory: Category = {
   id: "java17-concurrency-loom",
   title: "Concurrency & Virtual Threads",
+  icon: "🚀",
   subTopics: [
     {
       id: "concurrency-fundamentals",

@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const springBootCoreCategory: Category = {
   id: "sb-core",
   title: "Core Architecture & IoC",
+  icon: "🌱",
   subTopics: [
     {
       id: "auto-config-starters",

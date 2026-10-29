@@ -3,6 +3,7 @@ import { Category } from "@/types";
 export const springBootSecurityCategory: Category = {
   id: "sb-security",
   title: "Spring Security & Authentication",
+  icon: "🔒",
   subTopics: [
     {
       id: "security-architecture-filters",

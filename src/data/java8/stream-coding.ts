@@ -381,6 +381,37 @@ export const streamCodingSubTopic: SubTopic = {
         usedInProduction: "Constructing SQL IN (?, ?) query clauses, formatting CSV exports, and generating JSON string representations.",
         relatedTopics: ["StringJoiner", "String.join", "Formatting"]
       }
+    },
+    {
+      id: "j8-code-15",
+      question: "Coding: Find unique characters in a string and return them sorted",
+      difficulty: "Easy",
+      frequency: 5,
+      lastVerified: "2026-10-30",
+      answer: {
+        quickAnswer: "Convert the string to an IntStream using str.chars(), filter distinct code points via .distinct(), sort alphabetically using .sorted(), convert back to characters, and collect into a sorted String using Collectors.joining() or a List<Character>.",
+        mentalModel: "Think of a Scrabble tile rack: you dump all letter tiles from a word onto the table, remove all duplicate identical letters (distinct), arrange the remaining unique letter tiles alphabetically in a neat row (sorted), and read the final word.",
+        whatItIs: "The solution uses functional Java 8 stream primitives:\n1. `str.chars()`: returns an `IntStream` of character code points.\n2. `.distinct()`: stateful intermediate operation that retains only the first occurrence of each character code point, discarding duplicates in O(N) time using an internal set.\n3. `.sorted()`: sorts code points in natural ascending numerical (ASCII / Unicode) order.\n4. `.mapToObj(c -> String.valueOf((char) c))`: casts primitive integer code points to single-character Strings.\n5. `.collect(Collectors.joining())`: concatenates the sorted distinct characters into a clean string without delimiters.",
+        whyItExists: "A live coding test asked in product and service firm technical interviews (e.g. Publicis Sapient, Amazon) to verify understanding of primitive streams, boxing, stateful stream operations (`distinct()`, `sorted()`), and collectors.",
+        codeDemo: {
+          language: "java",
+          code: "import java.util.List;\nimport java.util.stream.Collectors;\n\npublic class UniqueSortedChars {\n    public static void main(String[] args) {\n        String input = \"engineering\";\n\n        // Approach 1: Return as sorted String\n        String sortedUniqueStr = input.chars()\n            .distinct()                           // Keep unique chars: e, n, g, i, r\n            .sorted()                             // Sort alphabetically: e, g, i, n, r\n            .mapToObj(c -> String.valueOf((char) c))\n            .collect(Collectors.joining());\n\n        System.out.println(\"Sorted Unique String: \" + sortedUniqueStr); // \"eginr\"\n\n        // Approach 2: Return as List<Character>\n        List<Character> sortedCharList = input.chars()\n            .distinct()\n            .sorted()\n            .mapToObj(c -> (char) c)\n            .collect(Collectors.toList());\n\n        System.out.println(\"Sorted Unique List: \" + sortedCharList); // [e, g, i, n, r]\n    }\n}",
+          explanation: "Approach 1 returns a consolidated String via Collectors.joining(), while Approach 2 returns a List<Character> via Collectors.toList()."
+        },
+        tradeoffs: "Streams provide clean, declarative one-liners with O(N + K log K) time complexity (where N is string length and K is count of unique characters). For ultra-tight micro-benchmarks or memory-constrained embedded environments, a boolean[256] frequency array avoids object boxing entirely.",
+        followUpQuestions: [
+          {
+            question: "How would you return unique characters sorted in descending order?",
+            answer: "Since IntStream.sorted() only supports ascending order, box the stream first using `.boxed()` or `.mapToObj(c -> (char) c)`, then apply `.sorted(Comparator.reverseOrder())`."
+          },
+          {
+            question: "What if the input contains uppercase and lowercase letters and you want case-insensitive unique sorting?",
+            answer: "Convert input to lowercase first (`str.toLowerCase().chars()`), or use a custom comparator: `.mapToObj(c -> (char) c).sorted(Character::compareToIgnoreCase)`."
+          }
+        ],
+        usedInProduction: "Used in search query normalization, anagram detection algorithms, password policy verification, and string hashing preprocesses.",
+        relatedTopics: ["IntStream.chars", "Stream.distinct", "Stream.sorted", "Collectors.joining"]
+      }
     }
   ]
 };

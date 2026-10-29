@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const sqlTop10Category: Category = {
   id: "sql-top-10",
   title: "Top 10 Most Asked SQL Questions",
-  icon: "📁",
+  icon: "⭐",
   subTopics: [
     {
       id: "sql-q1-nth-highest-salary",
