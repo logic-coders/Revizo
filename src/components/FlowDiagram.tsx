@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { SystemFlowDiagram, FlowStep, FlowBranch } from "@/types";
+import { formatInlineText } from "./FormattedText";
 
 interface FlowDiagramProps {
   diagram: SystemFlowDiagram;
@@ -20,9 +21,9 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
           <span className="pulse-dot" />
           ARCHITECTURE FLOW DIAGRAM
         </div>
-        <h2 className="flow-diagram-title">{diagram.title}</h2>
+        <h2 className="flow-diagram-title">{formatInlineText(diagram.title)}</h2>
         {diagram.subtitle && (
-          <p className="flow-diagram-subtitle">{diagram.subtitle}</p>
+          <p className="flow-diagram-subtitle">{formatInlineText(diagram.subtitle)}</p>
         )}
         <div className="flow-diagram-meta-bar">
           <span className="meta-pill">
@@ -45,7 +46,7 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
         {/* Phase 1: Sequential Ingestion Hops */}
         <div className="flow-phase-tag">
           <span className="phase-icon">⚡</span>
-          <span>PHASE 1: REQUEST PIPELINE & EVALUATION</span>
+          <span>{diagram.phase1Label || "PHASE 1: STEP-BY-STEP EXECUTION FLOW"}</span>
         </div>
 
         {diagram.steps &&
@@ -68,9 +69,9 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                   <div className="flow-node-content">
                     <div className="flow-node-icon-tile">{step.icon || "⚡"}</div>
                     <div className="flow-node-text-group">
-                      <div className="flow-node-title">{step.title}</div>
+                      <div className="flow-node-title">{formatInlineText(step.title)}</div>
                       {step.desc && (
-                        <div className="flow-node-desc">{step.desc}</div>
+                        <div className="flow-node-desc">{formatInlineText(step.desc)}</div>
                       )}
                     </div>
                   </div>
@@ -125,7 +126,7 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                   <span>EVALUATION DECISION GATE</span>
                 </div>
                 <div className="decision-gate-title">
-                  {diagram.branches.condition}
+                  {formatInlineText(diagram.branches.condition)}
                 </div>
                 <div className="decision-gate-subtitle">
                   State evaluated atomically — branches diverge based on outcome
@@ -139,15 +140,32 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
               <div className="fork-horizontal-bar" />
               <div className="fork-legs-row">
                 {diagram.branches.options.map((branch, bIdx) => {
-                  const isGreen = branch.color === "green";
+                  const color = branch.color || "blue";
+                  const isGreen = color === "green";
+                  const isAmber = color === "amber";
+                  const isBlue = color === "blue";
+                  const defaultBadge = isGreen
+                    ? "✓ YES / SUCCESS"
+                    : isAmber
+                      ? "⚡ ALTERNATE PATH"
+                      : isBlue
+                        ? "ℹ PATH B"
+                        : "✕ NO / FAIL";
+                  const arrowFill = isGreen
+                    ? "#4ade80"
+                    : isAmber
+                      ? "#fbbf24"
+                      : isBlue
+                        ? "#38bdf8"
+                        : "#f87171";
                   return (
                     <div
                       key={`fork-leg-${bIdx}`}
-                      className={`fork-leg fork-leg-${branch.color || "blue"}`}
+                      className={`fork-leg fork-leg-${color}`}
                     >
                       <div className="fork-leg-line" />
                       <div className="fork-leg-label">
-                        {isGreen ? "✓ ALLOW / PASS" : "✕ THROTTLE / 429"}
+                        {formatInlineText(branch.badgeText || defaultBadge)}
                       </div>
                       <div className="fork-leg-arrow">
                         <svg
@@ -158,7 +176,7 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                         >
                           <path
                             d="M12 16L0 2h24L12 16z"
-                            fill={isGreen ? "#4ade80" : "#f87171"}
+                            fill={arrowFill}
                           />
                         </svg>
                       </div>
@@ -169,10 +187,27 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
             </div>
 
             {/* Phase 3: Branch Columns Grid */}
-            <div className="flow-branches-grid">
+            <div
+              className="flow-branches-grid"
+              style={
+                diagram.branches.options.length > 2
+                  ? { gridTemplateColumns: `repeat(${diagram.branches.options.length}, 1fr)`, maxWidth: "100%" }
+                  : undefined
+              }
+            >
               {diagram.branches.options.map((branch, bIdx) => {
-                const isGreen = branch.color === "green";
-                const branchColorClass = `flow-branch-${branch.color || "blue"}`;
+                const color = branch.color || "blue";
+                const isGreen = color === "green";
+                const isAmber = color === "amber";
+                const isBlue = color === "blue";
+                const branchColorClass = `flow-branch-${color}`;
+                const branchArrowFill = isGreen
+                  ? "#4ade80"
+                  : isAmber
+                    ? "#fbbf24"
+                    : isBlue
+                      ? "#38bdf8"
+                      : "#f87171";
 
                 return (
                   <div
@@ -182,15 +217,13 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                     <div className="flow-branch-header">
                       <div className="branch-header-badge">
                         <span className="branch-badge-icon">
-                          {isGreen ? "✓" : "✕"}
+                          {isGreen ? "✓" : isAmber ? "⚡" : isBlue ? "▸" : "✕"}
                         </span>
-                        <span className="branch-badge-text">{branch.label}</span>
+                        <span className="branch-badge-text">{formatInlineText(branch.label)}</span>
                       </div>
-                      <div className="branch-header-desc">
-                        {isGreen
-                          ? "Execution proceeds through downstream cluster"
-                          : "Request rejected at edge to protect system"}
-                      </div>
+                      {branch.description && (
+                        <div className="branch-header-desc">{formatInlineText(branch.description)}</div>
+                      )}
                     </div>
 
                     <div className="flow-branch-steps">
@@ -206,7 +239,7 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                               onMouseLeave={() => setActiveStepId(null)}
                             >
                               <div
-                                className={`flow-node-badge flow-node-badge-sm ${isGreen ? "badge-green" : "badge-red"}`}
+                                className={`flow-node-badge flow-node-badge-sm ${isGreen ? "badge-green" : isAmber ? "badge-amber" : isBlue ? "badge-blue" : "badge-red"}`}
                               >
                                 {bStep.step}
                               </div>
@@ -216,11 +249,11 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                                 </div>
                                 <div className="flow-node-text-group">
                                   <div className="flow-node-title">
-                                    {bStep.title}
+                                    {formatInlineText(bStep.title)}
                                   </div>
                                   {bStep.desc && (
                                     <div className="flow-node-desc">
-                                      {bStep.desc}
+                                      {formatInlineText(bStep.desc)}
                                     </div>
                                   )}
                                 </div>
@@ -230,7 +263,7 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                             {/* Internal Branch Connector Arrow */}
                             {!isLastInBranch && (
                               <div
-                                className={`flow-connector flow-connector-branch ${isGreen ? "connector-green" : "connector-red"}`}
+                                className={`flow-connector flow-connector-branch connector-${color}`}
                               >
                                 <div className="flow-connector-track branch-track">
                                   <div className="flow-connector-line">
@@ -245,7 +278,7 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                                     >
                                       <path
                                         d="M12 16L0 2h24L12 16z"
-                                        fill={isGreen ? "#4ade80" : "#f87171"}
+                                        fill={branchArrowFill}
                                       />
                                     </svg>
                                   </div>
@@ -271,7 +304,7 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
 
                 <div className="flow-convergence-badge">
                   <span className="pulse-dot" />
-                  <span>🔀 PIPELINE CONVERGES — ASYNC TELEMETRY & SYNC</span>
+                  <span>{diagram.convergenceLabel || "🔀 PATHS CONVERGE — FINAL STEPS"}</span>
                 </div>
 
                 <div className="flow-connector">
@@ -299,12 +332,12 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
           </div>
         )}
 
-        {/* Phase 5: Post-Branch Steps (Telemetry, Invalidation, Replication) */}
+        {/* Phase 5: Post-Branch Steps */}
         {diagram.postBranchSteps && diagram.postBranchSteps.length > 0 && (
           <div className="flow-post-branch-section">
             <div className="flow-phase-tag phase-tag-secondary">
               <span className="phase-icon">📊</span>
-              <span>PHASE 3: ASYNC TELEMETRY & STATE SYNCHRONIZATION</span>
+              <span>{diagram.phase3Label || "FINAL STAGE: COMPLETION & CLEANUP"}</span>
             </div>
 
             {diagram.postBranchSteps.map((step, idx) => {
@@ -325,9 +358,9 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                     <div className="flow-node-content">
                       <div className="flow-node-icon-tile">{step.icon || "📱"}</div>
                       <div className="flow-node-text-group">
-                        <div className="flow-node-title">{step.title}</div>
+                        <div className="flow-node-title">{formatInlineText(step.title)}</div>
                         {step.desc && (
-                          <div className="flow-node-desc">{step.desc}</div>
+                          <div className="flow-node-desc">{formatInlineText(step.desc)}</div>
                         )}
                       </div>
                     </div>
@@ -374,8 +407,8 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
                 <div key={`feat-${fIdx}`} className="advanced-feature-card">
                   <div className="feature-icon">{feat.icon || "🚀"}</div>
                   <div className="feature-info">
-                    <div className="feature-title">{feat.title}</div>
-                    <div className="feature-desc">{feat.desc}</div>
+                    <div className="feature-title">{formatInlineText(feat.title)}</div>
+                    <div className="feature-desc">{formatInlineText(feat.desc)}</div>
                   </div>
                 </div>
               ))}
@@ -390,10 +423,10 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
           </div>
           <div className="terminal-text-block">
             <span className="terminal-title">
-              END-TO-END EXECUTION COMPLETED
+              {formatInlineText(diagram.terminalTitle || "END-TO-END FLOW COMPLETED")}
             </span>
             <span className="terminal-desc">
-              All pipeline stages verified • Invariants preserved • Client response dispatched
+              {formatInlineText(diagram.terminalDesc || "Every step executed cleanly in sequence")}
             </span>
           </div>
         </div>

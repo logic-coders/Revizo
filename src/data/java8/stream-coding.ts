@@ -13,7 +13,7 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Use str.chars().mapToObj(c -> (char) c).collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).",
         mentalModel: "Like sorting physical mail into bins labeled by each letter of the alphabet, then counting how many letters landed in each bin.",
-        whatItIs: "str.chars() returns an IntStream of code points. mapToObj converts each integer into a Character object. Collectors.groupingBy groups identical characters together using Function.identity() as the classification key, and Collectors.counting() counts how many times each character occurred.",
+        whatItIs: "- str.chars() returns an IntStream of code points. mapToObj converts each integer into a Character object.\n\n- Collectors.groupingBy groups identical characters together using Function.identity() as the classification key, and Collectors.counting() counts how many times each character occurred.",
         whyItExists: "A standard interview test checking your ability to bridge primitive streams with boxed object collectors.",
         codeDemo: {
           language: "java",
@@ -40,7 +40,7 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Filter elements using !set.add(element) to capture elements that fail insertion into a HashSet, or use Collections.frequency().",
         mentalModel: "A guest list clipboard: you try to write each guest's name on a blank sheet. If the name is already there (set.add returns false), you flag that person as an impostor/duplicate.",
-        whatItIs: "Set.add(e) returns true if the element was successfully added, and false if the element already exists in the set. Negating this with !set.add(e) inside filter() identifies every element that appears for the second (or subsequent) time.",
+        whatItIs: "- Set.add(e) returns true if the element was successfully added, and false if the element already exists in the set.\n\n- Negating this with !set.add(e) inside filter() identifies every element that appears for the second (or subsequent) time.",
         whyItExists: "One of the most frequently asked Java 8 coding interview questions testing stateful filtering vs grouping.",
         codeDemo: {
           language: "java",
@@ -67,12 +67,12 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Group characters into a LinkedHashMap with Collectors.counting() to preserve order, then stream the entrySet to find the first key with count == 1.",
         mentalModel: "Count votes in the exact order ballots were cast into an ordered ballot box (LinkedHashMap), then inspect boxes from left to right for the first box containing exactly one ballot.",
-        whatItIs: "Uses Collectors.groupingBy with LinkedHashMap::new to preserve encounter order while calculating frequencies. Then streams entrySet().filter(e -> e.getValue() == 1L).map(Map.Entry::getKey).findFirst().",
+        whatItIs: "- Uses Collectors.groupingBy with LinkedHashMap::new to preserve encounter order while calculating frequencies.\n\n- Then streams entrySet().filter(e -> e.getValue() == 1L).map(Map.Entry::getKey).findFirst().",
         whyItExists: "Classic technical interview problem checking your understanding of Map ordering contracts and downstream collectors.",
         codeDemo: {
           language: "java",
           code: "String input = \"swiss\";\n\nCharacter firstNonRepeated = input.chars()\n    .mapToObj(c -> (char) c)\n    .collect(Collectors.groupingBy(\n        Function.identity(),\n        LinkedHashMap::new, // CRITICAL: Preserves encounter order!\n        Collectors.counting()\n    ))\n    .entrySet().stream()\n    .filter(entry -> entry.getValue() == 1L)\n    .map(Map.Entry::getKey)\n    .findFirst()\n    .orElse(null);\n\nSystem.out.println(\"First unique character: \" + firstNonRepeated); // 'w'",
-          explanation: "In 'swiss', 's' appears 3 times, 'w' appears 1 time, 'i' appears 1 time. The first non-repeated character in encounter order is 'w'."
+          explanation: "In swiss, s appears 3 times, w appears 1 time, i appears 1 time. The first non-repeated character in encounter order is w."
         },
         tradeoffs: "Failing to pass LinkedHashMap::new will default to HashMap, which scrambles key order and produces incorrect answers.",
         followUpQuestions: [
@@ -99,13 +99,13 @@ export const streamCodingSubTopic: SubTopic = {
         codeDemo: {
           language: "java",
           code: "String input = \"java stream api\";\nSet<Character> seen = new HashSet<>();\n\nCharacter firstRepeated = input.chars()\n    .filter(c -> !Character.isWhitespace(c))\n    .mapToObj(c -> (char) c)\n    .filter(c -> !seen.add(c)) // Returns true on first duplicate seen!\n    .findFirst()                // Short-circuits immediately!\n    .orElse(null);\n\nSystem.out.println(\"First repeated character: \" + firstRepeated); // 'a'",
-          explanation: "In 'java stream api', 'j', 'a', 'v', 'a' -> 'a' is seen for the second time at index 3, so processing stops immediately."
+          explanation: "In java stream api, j, a, v, a -> a is seen for the second time at index 3, so processing stops immediately."
         },
         tradeoffs: "Using stateful lambdas in streams should be limited to sequential streams; parallel streams could encounter race conditions in seen.add().",
         followUpQuestions: [
           {
             question: "Can this be safely executed on a parallel stream?",
-            answer: "Not with a standard HashSet. You would need a ConcurrentHashMap.newKeySet(), but parallel execution would not guarantee finding the 'first' repeated character in encounter order."
+            answer: "Not with a standard HashSet. You would need a ConcurrentHashMap.newKeySet(), but parallel execution would not guarantee finding the first repeated character in encounter order."
           }
         ],
         usedInProduction: "Input verification, packet checksum validation, and duplicate token scanning.",
@@ -121,7 +121,7 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Use list.stream().distinct().sorted(Comparator.reverseOrder()).skip(N - 1).findFirst().",
         mentalModel: "Lining up runners on a podium: first remove duplicate identical times (distinct), rank runners from fastest to slowest (sorted reverse), step past the gold medalist (skip(1)), and hand the silver medal to the next person (findFirst).",
-        whatItIs: "distinct() removes duplicates so identical maximum values don't occupy both 1st and 2nd rank. sorted(Comparator.reverseOrder()) sorts in descending order. skip(1) skips the absolute maximum. findFirst() retrieves the second highest.",
+        whatItIs: "• **`distinct()`**: Deduplicates identical max elements so repeated numbers don't claim both 1st and 2nd place.\n\n• **`sorted(Comparator.reverseOrder())`**: Orders numbers from highest to lowest.\n\n• **`skip(1)` -> `findFirst()`**: Skips the absolute maximum and picks the second highest.",
         whyItExists: "One of the top 3 most requested coding questions in Java interviews across Indian and Global MNCs.",
         codeDemo: {
           language: "java",
@@ -148,7 +148,7 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Use list.stream().collect(Collectors.partitioningBy(n -> n % 2 == 0)), which partitions elements into a Map<Boolean, List<T>>.",
         mentalModel: "Sorting socks into two baskets: Clean (true) and Dirty (false). You only ever have two baskets.",
-        whatItIs: "Collectors.partitioningBy(Predicate) is a specialized form of groupingBy where the key is always a Boolean. It guarantees both true and false keys will be present in the returned Map, even if one list is empty.",
+        whatItIs: "- Collectors.partitioningBy(Predicate) is a specialized form of groupingBy where the key is always a Boolean.\n\n- It guarantees both true and false keys will be present in the returned Map, even if one list is empty.",
         whyItExists: "High performance binary splitting without having to filter the list twice.",
         codeDemo: {
           language: "java",
@@ -175,7 +175,7 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Stream map.entrySet(), sort using Map.Entry.comparingByValue(), and collect into a LinkedHashMap to preserve the sorted order.",
         mentalModel: "Take items off the shelves, arrange them on a table strictly by price tag, and reload them into an ordered display rack (LinkedHashMap) so the order never shifts.",
-        whatItIs: "Standard HashMaps do not preserve order. To sort by value: (1) Stream entrySet(). (2) Sort with Map.Entry.comparingByValue(). (3) Collect into LinkedHashMap via Collectors.toMap(Entry::getKey, Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new).",
+        whatItIs: "Standard HashMaps do not preserve order. To sort by value:\n\n1. Stream entrySet().\n\n2. Sort with Map.Entry.comparingByValue().\n\n3. Collect into LinkedHashMap via Collectors.toMap(Entry::getKey, Entry::getValue, (e1, e2) -> e1, LinkedHashMap::new).",
         whyItExists: "One of the most requested live-coding interview challenges for senior Java developers.",
         codeDemo: {
           language: "java",
@@ -230,7 +230,7 @@ export const streamCodingSubTopic: SubTopic = {
         quickAnswer: "Use Collectors.groupingBy(Employee::getDepartment, Collectors.maxBy(Comparator.comparingDouble(Employee::getSalary))), optionally wrapped in collectingAndThen to extract the Employee directly.",
         mentalModel: "Divide the company into department rooms. In each room, have employees compare salaries and crown the winner with the gold medal.",
         whatItIs: "Combines two levels of collectors: the primary classifier groups employees by department, and the downstream collector uses Collectors.maxBy with a salary comparator to find the maximum in each department.",
-        whyItExists: "The most classic SQL-like 'GROUP BY department, MAX(salary)' coding question asked by interviewers.",
+        whyItExists: "The most classic SQL-like GROUP BY department, MAX(salary) coding question asked by interviewers.",
         codeDemo: {
           language: "java",
           code: "class Employee {\n    String name;\n    String dept;\n    double salary;\n    Employee(String name, String dept, double salary) {\n        this.name = name; this.dept = dept; this.salary = salary;\n    }\n    public String getDept() { return dept; }\n    public double getSalary() { return salary; }\n    public String toString() { return name + \" ($ \" + salary + \")\"; }\n}\n\nList<Employee> staff = Arrays.asList(\n    new Employee(\"Alice\", \"IT\", 95000),\n    new Employee(\"Bob\", \"IT\", 110000),\n    new Employee(\"Carol\", \"HR\", 80000),\n    new Employee(\"Dave\", \"HR\", 85000)\n);\n\n// Clean version unwrapping the Optional with collectingAndThen:\nMap<String, Employee> topEarners = staff.stream()\n    .collect(Collectors.groupingBy(\n        Employee::getDept,\n        Collectors.collectingAndThen(\n            Collectors.maxBy(Comparator.comparingDouble(Employee::getSalary)),\n            Optional::get\n        )\n    ));\n\nSystem.out.println(topEarners);\n// Output: {IT=Bob ($ 110000.0), HR=Dave ($ 85000.0)}",
@@ -310,7 +310,7 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Normalize strings, sort their characters into joined strings via stream, and compare using equals(), or compare their character frequency maps.",
         mentalModel: "Take letters from both words, organize them alphabetically into two racks, and verify if both racks look identical.",
-        whatItIs: "An anagram is a word formed by rearranging the letters of another (e.g., 'listen' and 'silent'). Using streams: (1) Sort approach: s.chars().sorted().collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString(). (2) Map frequency approach: compare charCountMap1.equals(charCountMap2).",
+        whatItIs: "An anagram is a word formed by rearranging the letters of another (e.g., listen and silent). Using streams:\n\n1. **Sort approach**: s.chars().sorted().collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append).toString().\n\n2. **Map frequency approach**: compare charCountMap1.equals(charCountMap2).",
         whyItExists: "A popular string manipulation question testing stream sorting, character codepoints, and collection comparisons.",
         codeDemo: {
           language: "java",
@@ -337,7 +337,7 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Dump the second list into a HashSet for O(1) lookups, then filter the first list stream using set::contains.",
         mentalModel: "Two party invite lists: put list 2 into a computer database, then scan list 1 person by person to see who appears in the database.",
-        whatItIs: "Filtering list1.stream().filter(set2::contains).distinct().collect(toList()). Using a HashSet ensures O(1) containment checks, giving an overall optimal O(N + M) time complexity.",
+        whatItIs: "- Filtering list1.stream().filter(set2::contains).distinct().collect(toList()).\n\n- Using a HashSet ensures O(1) containment checks, giving an overall optimal O(N + M) time complexity.",
         whyItExists: "Tests whether a developer understands the hidden performance trap of calling list2.contains(e) (O(N*M)) vs set2.contains(e) (O(N+M)).",
         codeDemo: {
           language: "java",
@@ -364,7 +364,7 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Use stream.collect(Collectors.joining(\", \", \"[\", \"]\")), which handles prefixes, delimiters, and suffixes without trailing commas.",
         mentalModel: "Wrapping presents: prefix is the opening gift wrap, delimiter is the ribbon between items, suffix is the final ribbon bow.",
-        whatItIs: "Collectors.joining(delimiter, prefix, suffix) uses StringJoiner internally. It concatenates the stream elements in encounter order with the specified delimiter between items and wraps the result with the given prefix and suffix.",
+        whatItIs: "- Collectors.joining(delimiter, prefix, suffix) uses StringJoiner internally.\n\n- It concatenates the stream elements in encounter order with the specified delimiter between items and wraps the result with the given prefix and suffix.",
         whyItExists: "Eliminates frustrating manual StringBuilder loops that had to check if (i > 0) sb.append(\", \") to avoid trailing commas.",
         codeDemo: {
           language: "java",
@@ -375,7 +375,7 @@ export const streamCodingSubTopic: SubTopic = {
         followUpQuestions: [
           {
             question: "What does Collectors.joining() return if the stream is empty?",
-            answer: "If prefix and suffix are specified, it returns prefix + suffix (e.g. '[]'); otherwise an empty string."
+            answer: "If prefix and suffix are specified, it returns prefix + suffix (e.g. []); otherwise an empty string."
           }
         ],
         usedInProduction: "Constructing SQL IN (?, ?) query clauses, formatting CSV exports, and generating JSON string representations.",
@@ -391,14 +391,14 @@ export const streamCodingSubTopic: SubTopic = {
       answer: {
         quickAnswer: "Convert the string to an IntStream using str.chars(), filter distinct code points via .distinct(), sort alphabetically using .sorted(), convert back to characters, and collect into a sorted String using Collectors.joining() or a List<Character>.",
         mentalModel: "Think of a Scrabble tile rack: you dump all letter tiles from a word onto the table, remove all duplicate identical letters (distinct), arrange the remaining unique letter tiles alphabetically in a neat row (sorted), and read the final word.",
-        whatItIs: "The solution uses functional Java 8 stream primitives:\n1. `str.chars()`: returns an `IntStream` of character code points.\n2. `.distinct()`: stateful intermediate operation that retains only the first occurrence of each character code point, discarding duplicates in O(N) time using an internal set.\n3. `.sorted()`: sorts code points in natural ascending numerical (ASCII / Unicode) order.\n4. `.mapToObj(c -> String.valueOf((char) c))`: casts primitive integer code points to single-character Strings.\n5. `.collect(Collectors.joining())`: concatenates the sorted distinct characters into a clean string without delimiters.",
+        whatItIs: "- **The solution uses functional Java 8 stream primitives**: 1.\n\n- `str.chars()`: returns an `IntStream` of character code points.\n2.\n\n- `.distinct()`: stateful intermediate operation that retains only the first occurrence of each character code point, discarding duplicates in O(N) time using an internal set.\n3.\n\n- `.sorted()`: sorts code points in natural ascending numerical (ASCII / Unicode) order.\n4.\n\n- `.mapToObj(c -> String.valueOf((char) c))`: casts primitive integer code points to single-character Strings.\n5.\n\n- `.collect(Collectors.joining())`: concatenates the sorted distinct characters into a clean string without delimiters.",
         whyItExists: "A live coding test asked in product and service firm technical interviews (e.g. Publicis Sapient, Amazon) to verify understanding of primitive streams, boxing, stateful stream operations (`distinct()`, `sorted()`), and collectors.",
         codeDemo: {
           language: "java",
           code: "import java.util.List;\nimport java.util.stream.Collectors;\n\npublic class UniqueSortedChars {\n    public static void main(String[] args) {\n        String input = \"engineering\";\n\n        // Approach 1: Return as sorted String\n        String sortedUniqueStr = input.chars()\n            .distinct()                           // Keep unique chars: e, n, g, i, r\n            .sorted()                             // Sort alphabetically: e, g, i, n, r\n            .mapToObj(c -> String.valueOf((char) c))\n            .collect(Collectors.joining());\n\n        System.out.println(\"Sorted Unique String: \" + sortedUniqueStr); // \"eginr\"\n\n        // Approach 2: Return as List<Character>\n        List<Character> sortedCharList = input.chars()\n            .distinct()\n            .sorted()\n            .mapToObj(c -> (char) c)\n            .collect(Collectors.toList());\n\n        System.out.println(\"Sorted Unique List: \" + sortedCharList); // [e, g, i, n, r]\n    }\n}",
           explanation: "Approach 1 returns a consolidated String via Collectors.joining(), while Approach 2 returns a List<Character> via Collectors.toList()."
         },
-        tradeoffs: "Streams provide clean, declarative one-liners with O(N + K log K) time complexity (where N is string length and K is count of unique characters). For ultra-tight micro-benchmarks or memory-constrained embedded environments, a boolean[256] frequency array avoids object boxing entirely.",
+        tradeoffs: "- Streams provide clean, declarative one-liners with O(N + K log K) time complexity (where N is string length and K is count of unique characters).\n\n- For ultra-tight micro-benchmarks or memory-constrained embedded environments, a boolean[256] frequency array avoids object boxing entirely.",
         followUpQuestions: [
           {
             question: "How would you return unique characters sorted in descending order?",

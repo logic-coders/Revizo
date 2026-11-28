@@ -13,12 +13,41 @@ export const hldCaseStudiesCategory: Category = {
           question: "Design a URL Shortener (TinyURL / Bitly)",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A globally distributed URL shortening service that maps long URLs to unique 7-character Base62 keys and executes HTTP 301/302 redirects with sub-15ms p99 latency.",
             mentalModel: "Think of a coat-check ticket at a theater: you hand over a bulky, heavy winter coat (200-character URL), and get back a tiny plastic token with a 7-character number (tinyurl.com/a8B9z1). When leaving, presenting the token instantly retrieves your coat.",
-            whatItIs: "A distributed key-value mapping and redirection engine testing high-throughput reads, distributed unique ID generation, hash collision prevention, and edge caching.",
+            whatItIs: "**End-to-End Request Flow & Architecture Steps:**\n\n1. **Clarify Scale**: ~100M new URLs/month (`~40 write QPS`) with `100:1` read skew (`~4,000+ read QPS`, `~15ms` p99 redirect).\n2. **Generate Collision-Free 7-Char Short Keys**: Request range blocks from ZooKeeper / Snowflake ID generator (`64-bit integer`) and convert to **Base62** (`[a-zA-Z0-9]`, `62^7 = 3.5 trillion` URLs).\n3. **Fast Redirect Read Path**: Check Redis Cache (`shortCode -> longUrl`); on miss query sharded NoSQL (`DynamoDB`/`Cassandra`) or PostgreSQL shard, cache with TTL, and reply `HTTP 301` (browser-cached) or `302` (analytics tracked).\n4. **Async Click Analytics**: Publish click event asynchronously to Kafka -> ClickHouse without delaying user redirect.",
             whyItExists: "Long URLs break in SMS limits, look ugly in social posts, cannot be typed easily from physical billboards, and prevent marketing teams from tracking click metrics and geographical analytics.",
+            comparisonTable: {
+              "title": "URL Shortener Core Design Choices",
+              "headers": [
+                "Decision",
+                "Option A",
+                "Option B",
+                "Winner & When"
+              ],
+              "rows": [
+                [
+                  "Key Generation",
+                  "MD5/SHA256 Truncate (check DB collision)",
+                  "Counter Range / Snowflake + Base62",
+                  "Base62 Range Counter — 0 DB collision checks needed"
+                ],
+                [
+                  "HTTP Redirect",
+                  "301 Permanent (cached in browser)",
+                  "302 Temporary (hits server every click)",
+                  "302 for click analytics; 301 to cut server bandwidth"
+                ],
+                [
+                  "Storage Engine",
+                  "Sharded PostgreSQL / MySQL",
+                  "DynamoDB / Cassandra (`key -> url`)",
+                  "NoSQL / DynamoDB fits `O(1)` lookup scale effortlessly"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: TINYURL
@@ -150,12 +179,47 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
           question: "Design a Distributed Rate Limiter",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A high-performance distributed traffic throttler that limits client requests based on IP, User ID, or API Key using atomic Redis Lua scripts to protect downstream services from overload and DDoS attacks.",
             mentalModel: "Think of a nightclub bouncer at the velvet rope: A venue allows at most 50 people per hour. The bouncer checks a wristband counter on every arrival. If the quota is full, the bouncer tells you to wait outside until someone leaves (HTTP 429 Too Many Requests).",
-            whatItIs: "An infrastructural gatekeeper positioned at the API Gateway to enforce request quotas, prevent API abuse, and isolate tenant noisy-neighbor problems.",
+            whatItIs: "**End-to-End Request Flow & Architecture Steps:**\n\n1. **Placement**: Run limiter inside **API Gateway** (Envoy / Kong / Cloudflare Edge) upfront before backend microservices wake.\n2. **Fetch Dynamic Rules**: Cache tenant tier quotas (`Free: 100/min`, `Pro: 10k/min`) in local gateway RAM synced from Redis/etcd.\n3. **Execute Atomic Redis Lua Check**: Run `Token Bucket` or `Sliding Window Counter` atomically in Redis so concurrent pods never race counter updates.\n4. **Respond & Expose Quota Headers**: Allow `200 OK` or return `429 Too Many Requests` with `X-RateLimit-Remaining` and `Retry-After` headers (defaulting Fail-Open or Fail-Closed per endpoint risk).",
             whyItExists: "Without rate limiting, a single rogue script loop, web scraping crawler, or credential-stuffing botnet can saturate backend database connections and trigger cascading system-wide outages.",
+            comparisonTable: {
+              "title": "Rate Limiting Algorithms & Trade-offs",
+              "headers": [
+                "Algorithm",
+                "Memory per Client",
+                "Burst Handling",
+                "Precision"
+              ],
+              "rows": [
+                [
+                  "Token Bucket",
+                  "O(1) (`tokens + lastRefill`)",
+                  "Permits bounded burst spikes smoothly",
+                  "High — AWS & Stripe default"
+                ],
+                [
+                  "Fixed Window Counter",
+                  "O(1) single counter",
+                  "Double burst leak at minute boundary",
+                  "Low"
+                ],
+                [
+                  "Sliding Window Log (ZSET)",
+                  "O(N timestamps)",
+                  "Zero boundary leak",
+                  "100% Exact (heavy RAM cost)"
+                ],
+                [
+                  "Sliding Window Counter",
+                  "O(1) 2 bucket counts",
+                  "Minimal edge leak (`99.5%` accurate)",
+                  "Best scale-vs-accuracy balance"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: DISTRIBUTED RATE LIMITER
@@ -282,12 +346,41 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
           question: "Design a Real-Time Messaging Platform (WhatsApp / Slack / Messenger)",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A low-latency, bi-directional messaging platform supporting 1-on-1 and group chats, read receipts, online presence, and offline delivery over persistent WebSockets backed by Cassandra/ScyllaDB.",
             mentalModel: "Think of an air traffic control network: airplanes (chat clients) maintain open radio frequencies (WebSockets) with regional control towers (Gateway servers). When Plane A wants to message Plane B, the tower looks up which tower Plane B is currently connected to and relays the transmission instantly.",
-            whatItIs: "A distributed full-duplex communication platform managing millions of concurrent persistent TCP connections, message routing, ordering guarantees, and push notifications.",
+            whatItIs: "**End-to-End Messaging Flow Steps:**\n\n1. **Maintain Persistent WebSockets**: Clients hold stateful TLS WebSockets with Chat Gateways; a Session Store (Redis) tracks `userId -> chatGatewayId`.\n2. **1-on-1 Send & Persist Path**: Sender pushes message via WebSocket -> Chat Service generates sequential Snowflake/TIMEUUID ID, writes durably to **Cassandra** (`partition: conversation_id`), and queries Recipient's gateway.\n3. **Real-Time Delivery vs Push Fallback**: If online, forward across internal RPC / Redis Pub-Sub to Recipient's Gateway (`Sent -> Delivered -> Read`); if offline, route to APNS/FCM Push Service.\n4. **Scale Group Chats & Presence Safely**: Small groups fan out asynchronously over Kafka; track heartbeats in Redis (`30s` TTL) without spamming all friends on jitter.",
             whyItExists: "Traditional HTTP request-response polling causes excessive mobile battery drain, bandwidth waste on repeated TCP/TLS handshakes, and unacceptable latency for conversational messaging.",
+            comparisonTable: {
+              "title": "Real-Time Chat Transport Protocols",
+              "headers": [
+                "Mechanism",
+                "Latency & Overhead",
+                "Direction",
+                "Best Fit"
+              ],
+              "rows": [
+                [
+                  "Short / Long Polling",
+                  "High header overhead / battery drain",
+                  "Client pulls repeatedly",
+                  "Legacy fallback only"
+                ],
+                [
+                  "Server-Sent Events (SSE)",
+                  "Low HTTP overhead",
+                  "Server -> Client 1-way",
+                  "AI text streaming, live feeds"
+                ],
+                [
+                  "WebSockets",
+                  "Sub-10ms tiny framing bytes",
+                  "Full-duplex bidirectional",
+                  "Real-time WhatsApp / Slack chat"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: WHATSAPP / SLACK
@@ -401,7 +494,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               },
               {
                 question: "What happens if a user is in poor cellular coverage and sends 10 messages?",
-                answer: "The mobile app writes messages to a local SQLite 'Outbox' table with client UUIDs; once network reconnects, it flushes them sequentially with idempotency keys."
+                answer: "The mobile app writes messages to a local SQLite Outbox table with client UUIDs; once network reconnects, it flushes them sequentially with idempotency keys."
               }
             ],
             usedInProduction: "WhatsApp (Erlang/FreeBSD), Slack (WebSockets + Envoy), Discord (Elixir + ScyllaDB).",
@@ -413,12 +506,37 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
           question: "Design a Video Streaming Platform (YouTube / Netflix)",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A scalable video ingestion, transcoding, and content delivery network streaming petabytes of video content globally with Adaptive Bitrate Streaming (HLS/DASH) and sub-second playback start.",
             mentalModel: "Think of a global publishing company: authors submit massive raw draft books. Translators chop the book into chapters and translate them simultaneously into English, Spanish, and Japanese at different reading levels. Copies are stocked in regional bookstores (CDNs) so readers get immediate local delivery.",
-            whatItIs: "A distributed media streaming architecture capable of ingesting gigabytes of raw video files, transcoding them into multiple bitrates in parallel, and serving them via edge CDN caching.",
+            whatItIs: "**Video Upload & Playback Flow Steps:**\n\n1. **Direct S3 Multipart Upload**: App server grants a signed S3 URL; uploader streams 5MB chunks directly to Raw Object Storage, avoiding API server memory limits.\n2. **DAG Transcoding Pipeline**: Upload completion event queues Kafka DAG -> splits video cleanly on I-frame keyframes -> parallel GPU/FFmpeg pool outputs `1080p/720p/480p` HLS segments.\n3. **Write Metadata & Serve Manifest**: Save playback `.m3u8` URL in Metadata DB + Elastic search index, distributing video chunks onto global edge CDN PoPs (and ISP Open Connect boxes for Netflix).\n4. **Adaptive Bitrate Playback (ABR)**: Player fetches tiny `4–6s` segments from CDN, dropping resolution cleanly mid-stream if mobile bandwidth weakens.",
             whyItExists: "Raw video files are gigabytes in size. Attempting to stream raw MP4 files causes long initial buffering times, constant pauses on mobile data, and overwhelms application servers.",
+            comparisonTable: {
+              "title": "Streaming Media Protocols & Storage",
+              "headers": [
+                "Layer",
+                "Technology Choice",
+                "Why Chosen Over Alternative"
+              ],
+              "rows": [
+                [
+                  "Large Upload",
+                  "S3 Pre-Signed Multipart Upload",
+                  "Bypasses app gateways cleanly & supports resume per 5MB part"
+                ],
+                [
+                  "Streaming Protocol",
+                  "HLS (`.m3u8`) / MPEG-DASH",
+                  "Works over HTTP/CDNs with seamless adaptive bitrate switching"
+                ],
+                [
+                  "Edge Delivery",
+                  "Tiered Pull CDN / ISP Appliances",
+                  "Eliminates 80%+ long-haul origin egress cost"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: YOUTUBE / NETFLIX
@@ -546,12 +664,41 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
           question: "Design an E-Commerce Flash Sale System (Amazon Prime Day / Flipkart BBD)",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "An extreme-concurrency inventory reservation and checkout platform capable of selling limited stock to millions of concurrent users without overselling, race conditions, or database crashes.",
             mentalModel: "Think of an Olympic stadium with 10,000 concert tickets: 1 million people rush the gate. The guards keep 990,000 outside in an organized waiting lawn. The first 10,000 through the turnstile get a physical numbered voucher. Only voucher holders enter the box office to pay quietly.",
-            whatItIs: "An extreme write-concurrency architecture that shields databases from traffic spikes by executing atomic in-memory stock pre-decrement and decoupling orders via asynchronous queues.",
+            whatItIs: "**Flash Sale High-Concurrency Pipeline Steps:**\n\n1. **Serve Static Countdown at Edge CDN**: Cache product pages completely on CDN so millions refreshing `F5` before launch send 0 backend hits.\n2. **Gate Surge via Virtual Waiting Room**: Throttle entry rate via HMAC sale token, Cloudflare Turnstile bot guard, and token-bucket edge queues.\n3. **Atomic Redis Lua Inventory Decrement**: Rather than slamming SQL row locks (`100k concurrent threads`), execute an atomic Redis Lua script decrementing stock (`INCR/DECR`) in `< 1ms` — winning ONLY exact stock count (`10,000` winners).\n4. **Async Order Payment & Stock Reconciliation**: Push winning tokens to Kafka -> Order Service inserts SQL order (`15m` payment timer) and returns unclaimed expired holds cleanly back to Redis stock.",
             whyItExists: "If 100,000 concurrent requests hit PostgreSQL with `UPDATE inventory SET stock = stock - 1 WHERE item_id = 1`, database row locks serialize, thread pools exhaust, latency jumps to 30s, and the site crashes with negative inventory.",
+            comparisonTable: {
+              "title": "Inventory Decrement Under 100k RPS Spike",
+              "headers": [
+                "Approach",
+                "Max Concurrency",
+                "Oversell Risk",
+                "Trade-off"
+              ],
+              "rows": [
+                [
+                  "Naive SQL `stock = stock - 1`",
+                  "~1k–3k TPS before row-lock collapse",
+                  "Low if `CHECK(stock >= 0)`",
+                  "Cascading DB timeout outage under 100x burst"
+                ],
+                [
+                  "Optimistic Locking (`@Version`)",
+                  "Collapses under high retry failures",
+                  "None",
+                  "99% threads waste CPU retrying failed commits"
+                ],
+                [
+                  "Redis Atomic Lua + Kafka Outbox",
+                  "100,000+ atomic checks/sec",
+                  "None",
+                  "Needs Redis Cluster HA (`WAIT`) + unpaid-cart release reaper"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: FLASH SALE SYSTEM
@@ -662,7 +809,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             followUpQuestions: [
               {
                 question: "How do you prevent bot scripts and auto-clickers from cleaning out inventory?",
-                answer: "Enforce dynamic CAPTCHA (Cloudflare Turnstile), tokenize the 'Buy Now' URL with an HMAC key revealed only at the exact sale second, and rate limit per device fingerprint."
+                answer: "Enforce dynamic CAPTCHA (Cloudflare Turnstile), tokenize the Buy Now URL with an HMAC key revealed only at the exact sale second, and rate limit per device fingerprint."
               },
               {
                 question: "What if the primary Redis node crashes mid-sale?",
@@ -678,12 +825,41 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
           question: "Design a Ride-Hailing Service (Uber / Lyft / Grab)",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A real-time geospatial ride matching and dispatch engine that tracks millions of active drivers every 4 seconds, finds nearby available drivers using Uber H3 hexagonal spatial indexing, and coordinates trip state machines.",
             mentalModel: "Think of an air traffic radar board divided into honeycomb cells: Every 4 seconds, every airplane broadcasts its GPS coordinates. When a passenger requests a flight from Cell X, the radar looks only at Cell X and its 6 immediate neighboring honeycomb cells to find the closest pilot.",
-            whatItIs: "A distributed real-time geospatial system managing millions of concurrent telemetry streams, dynamic spatial indexing, route optimization, and driver-rider state machines.",
+            whatItIs: "**Geospatial Matching & Trip Execution Flow Steps:**\n\n1. **Ingest Driver Pings in Memory (`No Disk DB!`)**: Active drivers stream `(lat, lng)` every `4s` over WebSockets/UDP to Location Service, updating in-memory **Uber H3** hexagonal buckets in Redis (`O(1)` eviction TTL `15s`).\n2. **Spatial Candidate Discovery**: Passenger requests a ride -> Dispatch maps pickup coordinates to its **H3 Hexagon + 6 adjacent rings** -> filters nearest available drivers within radius (`k-ring`).\n3. **Atomic Driver Lock + Sequential Offer**: Lock candidate driver atomically (`Redis SET NX` / DB conditional update `WHERE status = 'AVAILABLE'`) so two riders never match the same driver simultaneously; rotate cleanly to #2 on timeout.\n4. **Dynamic Surge & Trip Stream**: Apache Flink aggregates live supply-vs-demand counts per H3 hexagon every `30s` to compute surge pricing cleanly.",
             whyItExists: "Calculating Cartesian distance between millions of riders and drivers using standard SQL `ST_Distance` on every ping causes quadratic CPU exhaustion and database lockouts.",
+            comparisonTable: {
+              "title": "Geospatial Indexing Options for Ride-Hailing",
+              "headers": [
+                "Spatial Index",
+                "Grid Cell Shape",
+                "Boundary Behavior",
+                "Production Match UX"
+              ],
+              "rows": [
+                [
+                  "SQL `ST_Distance` Scan",
+                  "Full 2D calculation",
+                  "None, very slow O(N) CPU",
+                  "Fails above a few thousand drivers"
+                ],
+                [
+                  "Geohash Strings",
+                  "Rectangles (Z-Order)",
+                  "Distorted near poles + 8 box neighbors needed",
+                  "Good for static nearby restaurants (`Redis GEO`)"
+                ],
+                [
+                  "Uber H3",
+                  "Equidistant Hexagons",
+                  "Uniform 6 equidistant neighbors",
+                  "Gold standard for surge grids & driver ETAs"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: UBER / LYFT
@@ -810,12 +986,41 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
           question: "Design a Social Network Feed (Twitter / X / Instagram Timeline)",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A high-throughput timeline aggregation and generation engine supporting tweet publishing, following social graphs, and instant timeline feeds using a Hybrid Fan-out model.",
             mentalModel: "Think of an office memo distribution: When an intern writes a memo (5 readers), they walk to each reader's desk and drop a copy (Fan-out on write). When the CEO writes a company-wide memo (100,000 employees), they don't print 100,000 papers; they post it on the central lobby bulletin board, and employees read it when they walk past (Fan-out on read).",
-            whatItIs: "A distributed social graph feed generation architecture balancing massive read-heavy traffic with high fan-out write spikes.",
+            whatItIs: "**Hybrid Social Timeline Architecture Flow Steps:**\n\n1. **Write Path — Persist Post & Social Graph**: Author submits tweet/post -> store metadata in sharded MySQL/Cassandra (`user_id`, `post_id`) and media cleanly in S3 + CDN.\n2. **Hybrid Fan-Out Router**: Normal author (`< 25k` followers) pushes `post_id` via Kafka async workers directly into active followers' precomputed Redis feed lists (**Fan-out on Write**). Celebrities (`50M` followers) skip push completely!\n3. **Read Path — Fast Feed Merge**: Open Home Timeline -> read precomputed Redis list (`~5ms`) + pull recent cached posts from any celebrities the user follows (**Fan-out on Read**) -> deduplicate, merge-sort top items, hydrate user metadata, and return in `< 50ms`.\n4. **Optional Heavy ML Ranker**: Run candidate generation -> two-tower ranking model scoring `P(like)` / `P(reply)` for For You ranked feeds.",
             whyItExists: "Naive queries like `SELECT * FROM tweets WHERE user_id IN (SELECT followee_id FROM follows WHERE user_id = 123) ORDER BY created_at DESC LIMIT 20` perform massive relational JOINs and collapse at scale.",
+            comparisonTable: {
+              "title": "Feed Generation: Push vs Pull vs Hybrid",
+              "headers": [
+                "Model",
+                "Feed Read Speed",
+                "Celebrity Write Spike",
+                "Best Used For"
+              ],
+              "rows": [
+                [
+                  "Pure Fan-Out on Write (Push)",
+                  "Sub-10ms `O(1)` Redis read",
+                  "Severe queue lag (`100M` writes per celebrity post)",
+                  "Small-graph networks (private circles)"
+                ],
+                [
+                  "Pure Fan-Out on Read (Pull)",
+                  "Slow scatter-gather across 1,000+ followed users",
+                  "Zero (`O(1)` write)",
+                  "Rarely used alone at massive read scale"
+                ],
+                [
+                  "Hybrid (Push Normal + Pull VIP)",
+                  "Fast `< 50ms` precomputed + tiny VIP merge",
+                  "Eliminated cleanly",
+                  "Twitter/X, Instagram, LinkedIn production feeds"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: TWITTER / X NEWS FEED
@@ -940,12 +1145,41 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
           question: "Design a Distributed In-Memory Cache (Redis Cluster / Memcached)",
           difficulty: "Hard",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A partitioned, fault-tolerant distributed in-memory cache supporting sub-millisecond reads/writes, consistent hashing / hash slots, master-replica replication, and LRU/LFU eviction.",
             mentalModel: "Think of a circular carousel with 16,384 numbered luggage bins distributed across 6 baggage handlers (servers). When a bag arrives, its barcode hash determines the bin number. If handler #3 takes a break, only their assigned bins transfer to their designated backup handler without moving everyone else's luggage.",
-            whatItIs: "A distributed memory management infrastructure pooling hundreds of gigabytes of RAM across server clusters with automated failover and eviction.",
+            whatItIs: "**Distributed Cache Architecture Flow Steps:**\n\n1. **Partition Keys Deterministic Hash Slots**: Hash key with `CRC16(key) % 16384` (Redis Cluster) or **Consistent Hashing with Virtual Nodes** (Memcached), keeping shard lookup routing tables on smart clients.\n2. **Handle High-Speed Single-Node Path**: Serve `GET`/`SET` purely out of RAM using non-blocking epoll/kqueue I/O threads with O(1) hash tables.\n3. **Evict Cold Data on RAM Pressure**: Apply **Approximated LRU** (sample 5 random keys per command, evict oldest — matching ~99% LRU efficiency without `O(N)` linked list pointer overhead) or LFU + randomized TTL jitter.\n4. **Replicate & Auto-Failover**: Pair each shard primary with async standby replicas tracked via decentralized **Gossip** heartbeats so losing a master promotes its replica seamlessly.",
             whyItExists: "Single-node caches hit memory capacity and CPU networking limits. Distributed caching provides horizontal scale and shields origin databases from being crushed by read traffic.",
+            comparisonTable: {
+              "title": "Cluster Partitioning: Modulo vs Consistent Ring vs Hash Slots",
+              "headers": [
+                "Partitioning Model",
+                "Keys Moved on Resize",
+                "Coordinator Dependency",
+                "Industry Example"
+              ],
+              "rows": [
+                [
+                  "Simple `hash(key) % N`",
+                  "~90–100% cache stampede miss storm",
+                  "None",
+                  "Broken in multi-node dynamic clusters"
+                ],
+                [
+                  "Consistent Hashing + Vnodes",
+                  "`~K/N` keys only",
+                  "Gossip / client ring",
+                  "DynamoDB, Cassandra, Memcached"
+                ],
+                [
+                  "Fixed `16,384` Hash Slots",
+                  "Explicit clean slot migration ranges",
+                  "Embedded Gossip cluster bus",
+                  "Redis Cluster standard"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: DISTRIBUTED CACHE CLUSTER
@@ -1044,12 +1278,42 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
           question: "Design a Distributed Web Crawler (Googlebot / Bingbot)",
           difficulty: "Hard",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A distributed, polite, and scalable web crawler that downloads billions of web pages across the internet to feed downstream search indexing and AI training pipelines.",
             mentalModel: "Think of an army of librarians exploring a gigantic uncharted library: each librarian visits a shelf, reads a book, jots down all references/footnotes (URLs) to other books, checks a master visitor log to avoid re-reading books already scanned, and never pulls more than one book per minute from the same small study room so as not to disturb local patrons (politeness).",
-            whatItIs: "An automated web traversal engine that systematically downloads HTML documents, extracts hyperlinks, deduplicates URLs, and respects website rate limits.",
+            whatItIs: "**Distributed Polite Web Crawler Flow Steps:**\n\n1. **Prioritize & Rate-Limit via Split URL Frontier**: **Front Queues** score crawl priority (`PageRank`, news freshness); **Back Queues** map `1 domain = 1 isolated FIFO queue` wired to enforce per-host politeness (`1–2s` gap) and cached `robots.txt` rules.\n2. **Fetch Fast with Non-Blocking DNS + Worker Pool**: Resolve IPs via local caching DNS resolvers -> download HTML -> discard traps exceeding depth or repeating URL loops.\n3. **Deduplicate URLs & Near-Duplicate Content**: Check compact **Bloom Filter** / RocksDB URL Seen store (`O(1)` URL dedup), then hash extracted text via 64-bit **SimHash** (`Hamming distance <= 3`) so mirrored websites aren't stored 50 times.\n4. **Store & Emit New Links**: Save raw HTML snapshot in compressed Blob/S3 storage and push discovered hyperlinks back into URL Frontier.",
             whyItExists: "Search engines and AI foundational models need an up-to-date, comprehensive repository of global web content to answer search queries and train language models.",
+            comparisonTable: {
+              "title": "Web Crawler Deduplication & Politeness Safeguards",
+              "headers": [
+                "Challenge",
+                "Naive Problem",
+                "Production Fix"
+              ],
+              "rows": [
+                [
+                  "Crawling Same Host Too Fast",
+                  "IP bans & accidental DDoS on small blogs",
+                  "Split Back-Queue per hostname with `1-2s` next-crawl timer"
+                ],
+                [
+                  "Billions of Seen URLs in RAM",
+                  "HashSet OOM crash at 500M+ URLs",
+                  "Sharded RocksDB + in-memory Bloom Filter"
+                ],
+                [
+                  "Same Article Under 10 Query URLs",
+                  "Wastes crawl bandwidth & search index",
+                  "64-bit Content **SimHash** near-duplicate fingerprint"
+                ],
+                [
+                  "Infinite Calendar / Dynamic Loops",
+                  "Spider trap crawls `/2026/01/02/...` forever",
+                  "URL max length cap, repeating path check & per-domain page budget"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: DISTRIBUTED WEB CRAWLER
@@ -1159,12 +1423,41 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
           question: "Design a Distributed Notification Service (Apple APNS / Google FCM / Twilio / SendGrid)",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A high-throughput multi-channel notification engine delivering Push, SMS, and Email alerts with user preference filtering, priority queuing, and automated retries with Dead Letter Queues (DLQ).",
-            mentalModel: "Think of an international postal sorting hub: packages enter marked 'Urgent Air Mail' (OTP SMS) or 'Standard Parcel' (Marketing Email). Sorters verify the recipient's delivery preferences (e.g., 'no promotional mail on weekends'), verify postal limits, and distribute parcels to specialized carrier vans (FedEx, DHL, UPS) with automated tracking.",
-            whatItIs: "A centralized notification backbone decoupling microservices from third-party delivery vendors, retry logic, rate limits, and user communication preferences.",
+            mentalModel: "Think of an international postal sorting hub: packages enter marked Urgent Air Mail (OTP SMS) or Standard Parcel (Marketing Email). Sorters verify the recipient's delivery preferences (e.g., no promotional mail on weekends), verify postal limits, and distribute parcels to specialized carrier vans (FedEx, DHL, UPS) with automated tracking.",
+            whatItIs: "**Multi-Channel Notification Engine Flow Steps:**\n\n1. **Ingest & Validate Request**: Internal services push alerts to Notification Service (with client UUID **idempotency key**); verify user `Do Not Disturb` timezone settings and opt-out preferences before sending.\n2. **Enforce Priority Queues**: Route time-critical **OTP / fraud alerts** strictly into high-priority Kafka/SQS lanes isolated from heavy **marketing newsletters** so promo blasts never delay 2FA logins.\n3. **Template Render & Pluggable Vendor Adapters**: Merge i18n payload templates cleanly -> dispatch through provider circuit breakers (`APNS`, `FCM`, `Twilio`, `SendGrid`) with multi-vendor automatic failover.\n4. **Idempotent Retry + DLQ**: Check Redis/SQL delivery key (`state != SENT`) before dispatching, retry `5xx` with Exponential Backoff, and park permanent bounces in DLQ.",
             whyItExists: "Third-party APIs (Twilio, SendGrid, APNS) have strict rate limits, regional latency, and periodic outages. Individual microservices calling them synchronously experience cascading timeouts.",
+            comparisonTable: {
+              "title": "Notification Channels & Traffic Isolation",
+              "headers": [
+                "Channel / Priority",
+                "Latency SLA",
+                "Protocol / Vendor",
+                "Key Safeguard"
+              ],
+              "rows": [
+                [
+                  "P0 Critical (OTP / Fraud Alert)",
+                  "< 2–5 seconds",
+                  "Twilio SMS / APNS / FCM",
+                  "Dedicated priority Kafka topic + hot multi-vendor failover"
+                ],
+                [
+                  "P1 Transactional (Receipt / Booking)",
+                  "< 30 seconds",
+                  "SendGrid SES / APNS",
+                  "Idempotency UUID stops double emails on worker crashes"
+                ],
+                [
+                  "P2 Bulk Marketing / Digest",
+                  "Minutes ok",
+                  "Throttled SES batch workers",
+                  "Strict per-domain rate throttling + user opt-out & quiet hours"
+                ]
+              ]
+            },
             codeDemo: {
               language: "markdown",
               code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: NOTIFICATION PLATFORM
@@ -1263,12 +1556,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             tradeoffs: "Third-party vendors (Twilio/SendGrid) have strict egress rate limits and outage risks. Multi-vendor routing with automated circuit-breaker failover is required for high availability.",
             followUpQuestions: [
               {
-                question: "How do you prevent sending duplicate push notifications when a worker crashes mid-delivery?",
-                answer: "Maintain delivery state in Redis or database keyed by a unique notification UUID; before dispatching to APNS/Twilio, verify state != 'SENT' and record provider message ID."
+                "question": "How do you prevent sending duplicate push notifications when a worker crashes mid-delivery?",
+                "answer": "Maintain delivery state in Redis or database keyed by a unique notification UUID; before dispatching to APNS/Twilio, verify `state != 'SENT'` and record provider message ID."
               },
               {
-                question: "How do you handle 'Do Not Disturb' quiet hours (e.g. 10 PM - 8 AM)?",
-                answer: "Inspect the recipient's timezone from their profile. If current time is within quiet hours and priority is non-critical, delay enqueueing by setting execution time to 8:00 AM local time via a delayed task queue."
+                "question": "How do you handle Do Not Disturb quiet hours (e.g. 10 PM - 8 AM)?",
+                "answer": "Inspect the recipient's timezone from their profile. If current time is within quiet hours and priority is non-critical, delay enqueueing by setting execution time to 8:00 AM local time via a delayed task queue."
               }
             ],
             usedInProduction: "Uber Push Notification Platform, Netflix Notification Service (Zuul/Hermes), Airbnb Delivery Service.",

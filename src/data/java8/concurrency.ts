@@ -18,8 +18,62 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Parallel streams divide data into sub-chunks using Spliterators and process them concurrently across multiple CPU cores using the shared ForkJoinPool.commonPool().",
             mentalModel: "A crew of bricklayers: instead of one mason laying 10,000 bricks sequentially, a foreman divides the wall into 4 segments and gives each segment to a different mason. When finished, the segments join seamlessly.",
-            whatItIs: "collection.parallelStream() or stream.parallel() converts a sequential stream into a parallel stream. Under the hood: (1) Spliterator divides the dataset recursively using trySplit(). (2) Sub-tasks are submitted to ForkJoinPool.commonPool(). (3) Worker threads execute sub-tasks using a work-stealing algorithm (idle threads steal work from busy threads' deques). (4) Results are merged using the collector's combiner function.",
+            whatItIs: "collection.parallelStream() or stream.parallel() converts a sequential stream into a parallel stream. Under the hood:\n\n1. Spliterator divides the dataset recursively using trySplit().\n\n2. Sub-tasks are submitted to ForkJoinPool.commonPool().\n\n3. Worker threads execute sub-tasks using a work-stealing algorithm (idle threads steal work from busy threads' deques).\n\n4. Results are merged using the collector's combiner function.",
             whyItExists: "Enables effortless multi-core parallelism in Java without writing low-level thread synchronization or task management code.",
+            flowDiagram: {
+              "title": "How parallelStream() Splits Work Across ForkJoinPool",
+              "subtitle": "Divide-and-conquer Spliterator splitting + work-stealing queues",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "✂️",
+                  "title": "Spliterator.trySplit() Divides Data Recursively",
+                  "desc": "Balanced splits (`ArrayList`: O(1) slice; `LinkedList`: slow sequential split!)"
+                },
+                {
+                  "step": 2,
+                  "icon": "🧵",
+                  "title": "Sub-Tasks Submit to ForkJoinPool.commonPool()",
+                  "desc": "Shared JVM-wide worker pool sized to `CPU cores - 1`",
+                  "highlight": true
+                }
+              ],
+              "branches": {
+                "condition": "What Kind of Work Is Running Inside the Stream?",
+                "options": [
+                  {
+                    "label": "Pure CPU Math on Big Array (N * Q High)",
+                    "color": "green",
+                    "badgeText": "✓ WORK-STEALING SPEEDUP",
+                    "description": "Idle threads steal tail tasks cleanly",
+                    "steps": [
+                      {
+                        "step": "P1",
+                        "icon": "🚀",
+                        "title": "Multi-Core CPU Speedup",
+                        "desc": "Busy workers run fast while idle workers steal pending splits"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Blocking HTTP / SQL Calls Inside parallelStream()",
+                    "color": "red",
+                    "badgeText": "✕ STARVES ENTIRE JVM!",
+                    "description": "Never block commonPool!",
+                    "steps": [
+                      {
+                        "step": "B1",
+                        "icon": "💥",
+                        "title": "All Shared App Parallel Tasks Freeze",
+                        "desc": "Use CompletableFuture + custom bounded Executor or Virtual Threads instead!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "BENCHMARK WITH JMH BEFORE ADOPTING PARALLEL STREAMS",
+              "terminalDesc": "Small collections (<10,000 simple ops) run faster sequentially due to thread overhead"
+            },
             codeDemo: {
               language: "java",
               code: "List<Integer> numbers = IntStream.rangeClosed(1, 10_000_000).boxed().collect(Collectors.toList());\n\n// Sequential processing (1 CPU core):\nlong startSeq = System.currentTimeMillis();\nlong sumSeq = numbers.stream().filter(n -> n % 2 == 0).mapToLong(n -> (long) n * n).sum();\nSystem.out.println(\"Seq Time: \" + (System.currentTimeMillis() - startSeq) + \"ms\");\n\n// Parallel processing (uses all CPU cores):\nlong startPar = System.currentTimeMillis();\nlong sumPar = numbers.parallelStream().filter(n -> n % 2 == 0).mapToLong(n -> (long) n * n).sum();\nSystem.out.println(\"Par Time: \" + (System.currentTimeMillis() - startPar) + \"ms\");\n\n// Thread inspection demo:\nnumbers.parallelStream().limit(4).forEach(n -> \n    System.out.println(\"Processed \" + n + \" by: \" + Thread.currentThread().getName())\n);",
@@ -45,7 +99,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Do NOT use parallel streams for I/O bound operations (blocking calls), operations with shared mutable state, small datasets, or un-splittable data structures like LinkedList.",
             mentalModel: "Hiring 10 workers to dig a ditch (CPU intensive - great!). Hiring 10 workers to share a single pencil (shared mutable state - disaster!). Calling 10 workers who all get stuck waiting on hold with the same government office (blocking I/O - entire pool starves).",
-            whatItIs: "Parallel stream pitfalls: (1) Blocking I/O: All parallel streams share the JVM-wide ForkJoinPool.commonPool(). If one stream blocks on HTTP/DB calls, it starves all other parallel streams in the JVM. (2) Shared mutable state: Mutating external collections (e.g., list.add()) without synchronization causes data loss or ConcurrentModificationException. (3) Poor Spliterators: LinkedList or Stream.iterate cannot be split in half efficiently (O(N) splitting cost).",
+            whatItIs: "Parallel stream pitfalls:\n\n1. **Blocking I/O**: All parallel streams share the JVM-wide ForkJoinPool.commonPool(). If one stream blocks on HTTP/DB calls, it starves all other parallel streams in the JVM.\n\n2. **Shared mutable state**: Mutating external collections (e.g., list.add()) without synchronization causes data loss or ConcurrentModificationException.\n\n3. **Poor Spliterators**: LinkedList or Stream.iterate cannot be split in half efficiently (O(N) splitting cost).",
             whyItExists: "Prevents severe production outages caused by naive parallelStream() usage in multi-tenant web servers.",
             codeDemo: {
               language: "java",
@@ -72,7 +126,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Submit the parallel stream task inside a custom ForkJoinPool's submit() or invoke() call, which forces worker threads from that specific pool to execute the stream.",
             mentalModel: "Instead of borrowing the company's shared communal van (commonPool), you rent a dedicated rental van (custom pool) for your private road trip so you don't monopolize the company fleet.",
-            whatItIs: "By default, parallelStream() uses ForkJoinPool.commonPool(). If you have a specific batch task that shouldn't interfere with the JVM common pool, you instantiate a custom ForkJoinPool and run the stream execution inside a callable submitted to that custom pool.",
+            whatItIs: "- By default, parallelStream() uses ForkJoinPool.commonPool().\n\n- If you have a specific batch task that shouldn't interfere with the JVM common pool, you instantiate a custom ForkJoinPool and run the stream execution inside a callable submitted to that custom pool.",
             whyItExists: "Isolates thread pools, prevents thread starvation, and allows configuring a custom concurrency level (thread count).",
             codeDemo: {
               language: "java",
@@ -99,7 +153,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "All parallel streams across the entire JVM share a single static ForkJoinPool.commonPool(); blocking calls inside one stream monopolize all worker threads, starving every other component in the application.",
             mentalModel: "A shared airport security scanner. If a group of passengers blocks the scanner waiting for misplaced documents (blocking I/O), every single flight in the entire airport ends up delayed because there is only one shared scanner.",
-            whatItIs: "ForkJoinPool.commonPool() size equals CPU cores - 1 (e.g., 7 threads on an 8-core CPU). If a Tomcat or Spring Boot HTTP request uses parallelStream() to call an external payment API with a 2-second timeout, 7 concurrent requests will completely consume all 7 threads in commonPool. Any other service in the JVM attempting to use parallel streams will hang indefinitely.",
+            whatItIs: "- ForkJoinPool.commonPool() size equals CPU cores - 1 (e.g., 7 threads on an 8-core CPU).\n\n- If a Tomcat or Spring Boot HTTP request uses parallelStream() to call an external payment API with a 2-second timeout, 7 concurrent requests will completely consume all 7 threads in commonPool.\n\n- Any other service in the JVM attempting to use parallel streams will hang indefinitely.",
             whyItExists: "ForkJoinPool was designed for non-blocking compute-intensive fork-join tasks, not multi-tenant web application request handling.",
             codeDemo: {
               language: "java",
@@ -126,7 +180,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Stateless operations (filter, map) process elements independently without knowledge of others; stateful operations (sorted, distinct, limit) require inspecting prior or all elements, introducing synchronization barriers in parallel streams.",
             mentalModel: "Stateless: 10 workers stamping envelopes (each envelope is independent). Stateful: 10 workers ranking contestants by height (they cannot rank anyone until all contestants arrive and line up together).",
-            whatItIs: "Stateless operations (filter, map, flatMap, peek) require no state from previously seen elements. Each thread processes elements in isolation without lock contention. Stateful operations (distinct, sorted, limit, skip) require maintaining state across threads. For example, sorted() must collect and sort all elements before emitting any, forcing parallel threads to synchronize and wait at an execution barrier.",
+            whatItIs: "- Stateless operations (filter, map, flatMap, peek) require no state from previously seen elements.\n\n- Each thread processes elements in isolation without lock contention.\n\n- Stateful operations (distinct, sorted, limit, skip) require maintaining state across threads.\n\n- For example, sorted() must collect and sort all elements before emitting any, forcing parallel threads to synchronize and wait at an execution barrier.",
             whyItExists: "Understanding this distinction explains why parallelizing sorted() or distinct() often results in slower performance than sequential execution.",
             comparisonTable: {
               title: "Stateless vs Stateful Operations in Parallel Streams",
@@ -161,7 +215,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "The NQ model states that parallel streams are only beneficial when N (number of elements) multiplied by Q (computational cost per element) exceeds ~10,000.",
             mentalModel: "If you have 10 packages to deliver (small N) across the street (low Q), renting 4 delivery trucks is slower than walking them over yourself because of the truck rental paperwork overhead.",
-            whatItIs: "Formulated by Brian Goetz (Java Language Architect). N is the number of data items; Q is the computation cost per item (CPU cycles). If N * Q > 10,000, parallelism is likely to yield performance speedups. If N is small or Q is cheap (e.g. adding two integers), the overhead of thread dispatching, Spliterator dividing, and result merging will outweigh the parallel speedup.",
+            whatItIs: "- Formulated by Brian Goetz (Java Language Architect).\n\n- N is the number of data items; Q is the computation cost per item (CPU cycles).\n\n- If N * Q > 10,000, parallelism is likely to yield performance speedups.\n\n- If N is small or Q is cheap (e.g. adding two integers), the overhead of thread dispatching, Spliterator dividing, and result merging will outweigh the parallel speedup.",
             whyItExists: "Provides a practical, quantitative rule of thumb to determine whether parallelStream() is worth using.",
             codeDemo: {
               language: "java",
@@ -194,7 +248,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "CompletableFuture enables non-blocking, composable, event-driven asynchronous programming; the legacy Future<V> lacked callbacks, could not be manually completed, and required blocking get() calls.",
             mentalModel: "Future<V> is a claim ticket at a dry cleaner: the only way to know if your coat is ready is to stand at the counter and ask (blocking get()). CompletableFuture is receiving an SMS notification when the coat is clean, which automatically triggers a courier to pick it up and deliver it to your house.",
-            whatItIs: "Future<V> (introduced in Java 5) had severe limitations: (1) Cannot attach callbacks — you had to block with future.get() or poll isDone(). (2) Cannot chain tasks — cannot say 'when Future A finishes, feed its result into Future B'. (3) Cannot combine futures — cannot easily wait for multiple futures or react to the first one that completes. (4) Cannot complete manually. CompletableFuture implements Future and CompletionStage to solve all these limitations.",
+            whatItIs: "Future<V> (introduced in Java 5) had severe limitations:\n\n1. Cannot attach callbacks — you had to block with future.get() or poll isDone().\n\n2. Cannot chain tasks — cannot say when Future A finishes, feed its result into Future B.\n\n3. Cannot combine futures — cannot easily wait for multiple futures or react to the first one that completes.\n\n4. Cannot complete manually. CompletableFuture implements Future and CompletionStage to solve all these limitations.",
             whyItExists: "Modern microservices rely on asynchronous I/O and non-blocking concurrency to serve high request volumes without thread starvation.",
             codeDemo: {
               language: "java",
@@ -221,7 +275,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "supplyAsync(Supplier<U>) executes asynchronously and returns a value wrapped in CompletableFuture<U>; runAsync(Runnable) executes asynchronously for side effects and returns CompletableFuture<Void>.",
             mentalModel: "supplyAsync is sending a scout to fetch water (scout returns holding a bucket of water). runAsync is sending a scout to light a signal fire (scout returns empty-handed, task is done).",
-            whatItIs: "Static factory methods: supplyAsync takes a Supplier<U> returning a value; runAsync takes a Runnable returning nothing. Both methods have overloaded versions that accept a custom Executor; if omitted, they run on ForkJoinPool.commonPool().",
+            whatItIs: "- **Static factory methods**: supplyAsync takes a Supplier<U> returning a value; runAsync takes a Runnable returning nothing.\n\n- Both methods have overloaded versions that accept a custom Executor; if omitted, they run on ForkJoinPool.commonPool().",
             whyItExists: "Clean distinction between asynchronous value computation and asynchronous fire-and-forget task execution.",
             comparisonTable: {
               title: "CompletableFuture.supplyAsync() vs runAsync()",
@@ -259,7 +313,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "thenApply(Function) takes the previous result and returns a new result (T -> U); thenAccept(Consumer) consumes the previous result and returns Void (T -> void); thenRun(Runnable) ignores the previous result and returns Void (() -> void).",
             mentalModel: "thenApply is a chef chopping raw vegetables into salad. thenAccept is a customer eating the salad. thenRun is a busboy clearing the table after everyone has finished eating.",
-            whatItIs: "Non-blocking callback methods: (1) thenApply(Function<T, U>): returns CompletableFuture<U>. (2) thenAccept(Consumer<T>): returns CompletableFuture<Void>. (3) thenRun(Runnable): takes no input from upstream and returns CompletableFuture<Void>.",
+            whatItIs: "Non-blocking callback methods:\n\n1. **thenApply(Function<T, U>)**: returns CompletableFuture<U>.\n\n2. **thenAccept(Consumer<T>)**: returns CompletableFuture<Void>.\n\n3. **thenRun(Runnable)**: takes no input from upstream and returns CompletableFuture<Void>.",
             whyItExists: "Matches functional transformation needs: data transformation (thenApply), side-effect consumption (thenAccept), or cleanup/notification triggers (thenRun).",
             comparisonTable: {
               title: "thenApply() vs thenAccept() vs thenRun() Comparison",
@@ -295,8 +349,55 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "thenCompose() chains dependent futures where Future B needs the result of Future A (flattening nested futures like flatMap); thenCombine() runs two independent futures concurrently and merges their results.",
             mentalModel: "thenCompose is sequential: Step 1: verify credit card -> Step 2: charge the card (charge depends on verification). thenCombine is parallel: Order the pizza (Task 1) AND order the drinks (Task 2) simultaneously; when both arrive, combine them on the dining table.",
-            whatItIs: "thenCompose(Function<T, CompletableFuture<U>>) flattens CompletableFuture<CompletableFuture<U>> into CompletableFuture<U> (monadic bind/flatMap). thenCombine(CompletableFuture<U>, BiFunction<T, U, V>) takes two independent futures executing in parallel and combines their results into a single future using a BiFunction.",
+            whatItIs: "• **`thenCompose()` (Dependent Async Chain — `flatMap`)**: Use when Task B *needs Task A's output* to kick off another async `CompletableFuture<U>`, keeping the return type flat (`CompletableFuture<U>`).\n\n• **`thenCombine()` (Parallel Fan-In)**: Runs two *independent* futures at the same time and merges both results using a `BiFunction` once both finish.",
             whyItExists: "The dual pillars of asynchronous workflow orchestration: sequential composition (thenCompose) and parallel aggregation (thenCombine).",
+            flowDiagram: {
+              "title": "CompletableFuture: thenCompose() vs thenCombine()",
+              "subtitle": "Sequential dependent chain (A -> B) vs Parallel independent join (A + B)",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "🚀",
+                  "title": "Start Primary Async Stage: futureA = supplyAsync(...)",
+                  "desc": "Runs on dedicated executor without blocking HTTP handler thread"
+                }
+              ],
+              "branches": {
+                "condition": "Do Two Async Tasks Depend on Each Other?",
+                "options": [
+                  {
+                    "label": "Dependent Chain (B Needs Result of A)",
+                    "color": "blue",
+                    "badgeText": "▸ use thenCompose()",
+                    "description": "Async flatMap (user -> orders)",
+                    "steps": [
+                      {
+                        "step": "C1",
+                        "icon": "🔗",
+                        "title": "futureA.thenCompose(user -> fetchOrdersAsync(user.id()))",
+                        "desc": "Unwraps nested CompletableFuture<CompletableFuture<T>> cleanly into 1 flat Future"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Independent Parallel (Join A + B)",
+                    "color": "green",
+                    "badgeText": "✓ use thenCombine()",
+                    "description": "Runs A and B simultaneously!",
+                    "steps": [
+                      {
+                        "step": "J1",
+                        "icon": "⚡",
+                        "title": "futureA.thenCombine(futureB, (resA, resB) -> merge)",
+                        "desc": "Total latency ~ max(timeA, timeB) once both finish"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "ADD .orTimeout() & .exceptionally() ON ALL REMOTE CALLS",
+              "terminalDesc": "Remember: without a custom Executor, tasks default to shared ForkJoinPool.commonPool()"
+            },
             comparisonTable: {
               title: "thenCompose() vs thenCombine() Comparison Matrix",
               headers: ["Dimension", "thenCompose(Function<T, CompletableFuture<U>>)", "thenCombine(CompletableFuture<U>, BiFunction<T, U, V>)"],
@@ -333,7 +434,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Standard methods (e.g., thenApply) execute on the thread that completed the previous stage; *Async variants (e.g., thenApplyAsync) submit the stage to an executor to run on a different thread.",
             mentalModel: "Standard thenApply is doing the next chore yourself the moment your delivery arrives. thenApplyAsync is hiring an assistant from a temp agency to handle the chore so you are free immediately.",
-            whatItIs: "thenApply(fn) may execute on the calling thread (if the future is already complete) or on the worker thread completing the upstream future. thenApplyAsync(fn) always submits the callback to ForkJoinPool.commonPool() (or a supplied custom Executor), guaranteeing it runs in a new thread context.",
+            whatItIs: "• **Sync Callback (`thenApply`)**: Runs on whichever thread completed the previous stage — or on the caller thread if already complete.\n\n• **Async Callback (`thenApplyAsync`)**: Always schedules execution onto `ForkJoinPool.commonPool()` (or your custom `Executor`), keeping callbacks isolated on dedicated workers.",
             whyItExists: "Prevents long-running callbacks from hijacking worker threads of upstream services.",
             comparisonTable: {
               title: "Synchronous Callbacks vs *Async Variants in CompletableFuture",
@@ -371,7 +472,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "exceptionally() catches errors and provides a fallback value; handle() receives both result and error and transforms the result; whenComplete() acts as a finally block without altering the result.",
             mentalModel: "exceptionally is a catch block (providing a backup battery if power fails). handle is an insurance adjuster (reviews whether things went well or poorly and produces a final settlement). whenComplete is logging what happened without changing the outcome.",
-            whatItIs: "(1) exceptionally(Function<Throwable, T>): invoked only on failure, returns fallback T. (2) handle(BiFunction<T, Throwable, R>): always invoked, can transform result or recover from error. (3) whenComplete(BiConsumer<T, Throwable>): executes for side-effects (logging/metrics) and preserves original outcome.",
+            whatItIs: "1. **exceptionally(Function<Throwable, T>)**: invoked only on failure, returns fallback T.\n\n2. **handle(BiFunction<T, Throwable, R>)**: always invoked, can transform result or recover from error.\n\n3. **whenComplete(BiConsumer<T, Throwable>)**: executes for side-effects (logging/metrics) and preserves original outcome.",
             whyItExists: "Asynchronous code cannot use standard try-catch blocks across thread boundaries; these methods bring robust exception handling into the async pipeline.",
             comparisonTable: {
               title: "exceptionally() vs handle() vs whenComplete() Comparison Matrix",
@@ -410,7 +511,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "allOf() returns a CompletableFuture that completes when ALL input futures complete; anyOf() completes the instant the FIRST input future completes.",
             mentalModel: "allOf is waiting for all family members to buckle their seatbelts before the car starts driving. anyOf is a race: the first runner across the finish line triggers the victory siren.",
-            whatItIs: "allOf(CompletableFuture<?>... cfs) returns CompletableFuture<Void>. To get individual results, map over the array and call join() (which is non-blocking because all futures are guaranteed done). anyOf(CompletableFuture<?>... cfs) returns CompletableFuture<Object> containing the result of whichever future finished first.",
+            whatItIs: "- allOf(CompletableFuture<?>... cfs) returns CompletableFuture<Void>.\n\n- To get individual results, map over the array and call join() (which is non-blocking because all futures are guaranteed done). anyOf(CompletableFuture<?>... cfs) returns CompletableFuture<Object> containing the result of whichever future finished first.",
             whyItExists: "Scatter-gather patterns: fan-out requests to multiple services and wait for all (allOf) or use fastest redundant service (anyOf).",
             comparisonTable: {
               title: "CompletableFuture.allOf() vs anyOf() Comparison",
@@ -453,9 +554,9 @@ export const java8ConcurrencyCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-05",
           answer: {
-            quickAnswer: "Spliterator ('Splittable Iterator') traverses and partitions elements for parallel stream processing, combining hasNext() and next() into tryAdvance() and adding trySplit().",
+            quickAnswer: "Spliterator (Splittable Iterator) traverses and partitions elements for parallel stream processing, combining hasNext() and next() into tryAdvance() and adding trySplit().",
             mentalModel: "An Iterator is a single person reading a book page-by-page. A Spliterator is tearing the book in half, handing the second half to a friend to read simultaneously, and repeating until 10 people are reading chapters in parallel.",
-            whatItIs: "Spliterator is the engine powering the Stream API. Unlike Iterator which is strictly sequential and has separate hasNext() and next() calls, Spliterator provides: (1) tryAdvance(Consumer): combines check and consume into a single call. (2) trySplit(): partitions off a chunk of elements to be processed by another thread. (3) estimateSize(): reports remaining element count. (4) characteristics(): reports flags like SIZED, SORTED, DISTINCT.",
+            whatItIs: "Spliterator is the engine powering the Stream API.\n\nUnlike Iterator which is strictly sequential and has separate hasNext() and next() calls, Spliterator provides:\n\n1. **tryAdvance(Consumer)**: combines check and consume into a single call.\n\n2. **trySplit()**: partitions off a chunk of elements to be processed by another thread.\n\n3. **estimateSize()**: reports remaining element count.\n\n4. **characteristics()**: reports flags like SIZED, SORTED, DISTINCT.",
             whyItExists: "Traditional Iterators cannot support parallel stream decomposition without heavy locking; Spliterator enables lock-free data partitioning.",
             comparisonTable: {
               title: "Spliterator vs Traditional Iterator Comparison",
@@ -494,7 +595,7 @@ export const java8ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "tryAdvance() consumes one element if available and returns true (or false if exhausted); trySplit() partitions the remaining elements, returning a new Spliterator for parallel execution or null if unpartitionable.",
             mentalModel: "tryAdvance is taking one bite of food. trySplit is cutting the remaining steak in half and passing half to your dining partner.",
-            whatItIs: "tryAdvance(Consumer action) eliminates the two-step hasNext()/next() pattern of Iterators, preventing race conditions. trySplit() is called repeatedly by ForkJoinPool tasks until partitions reach a threshold size. If trySplit() returns a new Spliterator, that new partition is assigned to a parallel worker thread.",
+            whatItIs: "- tryAdvance(Consumer action) eliminates the two-step hasNext()/next() pattern of Iterators, preventing race conditions. trySplit() is called repeatedly by ForkJoinPool tasks until partitions reach a threshold size.\n\n- If trySplit() returns a new Spliterator, that new partition is assigned to a parallel worker thread.",
             whyItExists: "Forms the recursive divide-and-conquer basis of the Java Fork-Join framework.",
             codeDemo: {
               language: "java",
@@ -520,8 +621,8 @@ export const java8ConcurrencyCategory: Category = {
           lastVerified: "2026-10-07",
           answer: {
             quickAnswer: "Characteristics are bitmask flags reported by a Spliterator that inform the Stream pipeline about data properties, allowing the runtime to apply powerful execution optimizations.",
-            mentalModel: "A shipping manifest stamped on a cargo container ('FRAGILE', 'REFRIGERATED', 'PRE-COUNTED'). The freight team reads the stamps to skip unnecessary inspections or optimize routing.",
-            whatItIs: "Characteristics include: (1) SIZED: exact size is known upfront via estimateSize(). (2) SUBSIZED: all split children are also SIZED. (3) DISTINCT: no duplicate elements exist (e.g. Set). (4) SORTED: elements follow a predefined Comparator (e.g. TreeSet). (5) ORDERED: sequence has encounter order (e.g. List). (6) NONNULL: source contains zero nulls. (7) CONCURRENT: source can be safely modified without external sync. (8) IMMUTABLE: source cannot be modified.",
+            mentalModel: "A shipping manifest stamped on a cargo container (FRAGILE, REFRIGERATED, PRE-COUNTED). The freight team reads the stamps to skip unnecessary inspections or optimize routing.",
+            whatItIs: "Characteristics include:\n\n1. **SIZED**: exact size is known upfront via estimateSize().\n\n2. **SUBSIZED**: all split children are also SIZED.\n\n3. **DISTINCT**: no duplicate elements exist (e.g. Set).\n\n4. **SORTED**: elements follow a predefined Comparator (e.g. TreeSet).\n\n5. **ORDERED**: sequence has encounter order (e.g. List).\n\n6. **NONNULL**: source contains zero nulls.\n\n7. **CONCURRENT**: source can be safely modified without external sync.\n\n8. **IMMUTABLE**: source cannot be modified.",
             whyItExists: "Allows streams to skip redundant operations: for example, calling distinct() on a stream whose Spliterator has the DISTINCT flag becomes a no-op!",
             codeDemo: {
               language: "java",

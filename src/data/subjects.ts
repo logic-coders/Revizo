@@ -1,7 +1,5 @@
 import { Subject } from "@/types";
-import { java8Subject } from "./java8-data";
-import { java17Subject } from "./java17-data";
-import { javaCoreSubject } from "./javacore-data";
+import { javaSubject } from "./java-data";
 import { springBootSubject } from "./springboot-data";
 import { microservicesSubject } from "./microservices-data";
 import { systemDesignSubject } from "./systemdesign-data";
@@ -9,9 +7,7 @@ import { sqlSubject } from "./sql-data";
 import { kafkaSubject } from "./kafka-data";
 
 export const subjects: Subject[] = [
-  javaCoreSubject,
-  java8Subject,
-  java17Subject,
+  javaSubject,
   springBootSubject,
   microservicesSubject,
   systemDesignSubject,
@@ -48,7 +44,7 @@ export const subjects: Subject[] = [
                   "quickAnswer": "Python is a high-level, interpreted, dynamically-typed language with clean syntax, batteries-included standard library, and the largest ecosystem for data science, web, and automation.",
                   "mentalModel": "Python is like LEGO — each brick (library/module) snaps in easily, the instructions (syntax) are visual and intuitive, and you can build anything from a toy car (script) to a full city (enterprise app). Other languages are like model kits — powerful but with 100-page manuals and tiny screws.",
                   "whatItIs": "Python is a high-level, interpreted, garbage-collected language with dynamic typing, indentation-based syntax, multiple paradigm support (OOP, functional, procedural), first-class functions, list comprehensions, generators, decorators, and a massive package ecosystem (PyPI with 500K+ packages). CPython is the reference implementation, but alternatives exist (PyPy for speed, Jython for JVM, MicroPython for embedded).",
-                  "whyItExists": "Guido van Rossum created Python in 1989 to be a language that prioritizes developer productivity and code readability over machine performance. The philosophy: 'There should be one obvious way to do it.' This made Python the default choice for rapid prototyping, data science, and teaching — domains where developer time costs more than compute time.",
+                  "whyItExists": "Guido van Rossum created Python in 1989 to be a language that prioritizes developer productivity and code readability over machine performance. The philosophy: There should be one obvious way to do it. This made Python the default choice for rapid prototyping, data science, and teaching — domains where developer time costs more than compute time.",
                   "codeDemo": {
                     "language": "python",
                     "code": "# Dynamic typing\nx = 42           # int\nx = \"hello\"      # str — type changes, no error\n\n# List comprehension (Pythonic!)\nsquares = [x**2 for x in range(10) if x % 2 == 0]\n# [0, 4, 16, 36, 64]\n\n# Dictionary comprehension\nlengths = {w: len(w) for w in [\"hello\", \"world\", \"python\"]}\n\n# First-class functions\ndef apply(func, items):\n    return [func(item) for item in items]\nresult = apply(str.upper, [\"hello\", \"world\"])\n\n# Multiple return values\ndef min_max(nums):\n    return min(nums), max(nums)\nlo, hi = min_max([3, 1, 4, 1, 5, 9])\n\n# Context manager (auto-cleanup)\nwith open(\"data.txt\") as f:\n    content = f.read()  # File auto-closed\n\n# F-strings (3.6+)\nname, age = \"Alice\", 30\nprint(f\"{name} is {age}, will be {age+1} next year\")",
@@ -88,7 +84,7 @@ export const subjects: Subject[] = [
                   "codeDemo": {
                     "language": "python",
                     "code": "# List — mutable, ordered\nfruits = [\"apple\", \"banana\", \"apple\"]\nfruits.append(\"cherry\")\nfruits.sort()\n\n# Tuple — immutable, ordered\npoint = (10, 20)\n# point[0] = 5  # TypeError!\nx, y = point    # Unpacking\n\n# Set — unordered, unique, fast lookup\na = {1, 2, 3, 4}\nb = {3, 4, 5, 6}\nprint(a & b)  # Intersection: {3, 4}\nprint(a | b)  # Union: {1, 2, 3, 4, 5, 6}\nprint(a - b)  # Difference: {1, 2}\nprint(5 in b) # O(1) lookup: True\n\n# Dict — key-value, fast lookup\nstudent = {\"name\": \"Alice\", \"age\": 25}\nstudent[\"email\"] = \"alice@ex.com\"\nprint(student.get(\"phone\", \"N/A\"))\n\n# Performance: 'in' operator\nbig_list = list(range(1_000_000))\nbig_set = set(range(1_000_000))\n# 999_999 in big_list  → O(n) ≈ slow\n# 999_999 in big_set   → O(1) ≈ instant",
-                    "explanation": "The 'in' operator is O(n) for lists but O(1) for sets/dicts — choosing the right collection can be a 1000x performance difference."
+                    "explanation": "The in operator is O(n) for lists but O(1) for sets/dicts — choosing the right collection can be a 1000x performance difference."
                   },
                   "tradeoffs": "Lists use contiguous memory — great for iteration, expensive for insertions in the middle (O(n) shift). Tuples have lower memory overhead than lists (no over-allocation buffer) but can't be modified. Sets can't contain unhashable items (lists, dicts) — use frozenset for immutable sets. Dicts use ~2x the memory of lists for the same data due to hash table overhead. For ordered unique items, use dict.fromkeys() (3.7+) since sets don't preserve insertion order.",
                   "followUpQuestions": [
@@ -124,9 +120,9 @@ export const subjects: Subject[] = [
                 "lastVerified": "2026-09-13",
                 "answer": {
                   "quickAnswer": "Python supports full OOP — classes, inheritance (including multiple), polymorphism via duck typing, encapsulation by convention (underscore prefixes), and abstraction via ABC. Everything is an object.",
-                  "mentalModel": "Java OOP is like a strict company with job titles and org charts — everything is defined by its title (type). Python OOP is like a startup — if you can do the job (have the right methods), you're hired, regardless of your title. That's duck typing: 'If it quacks like a duck, it's a duck.'",
-                  "whatItIs": "Python classes use 'self' explicitly as the first instance method parameter. Supports single and multiple inheritance (with MRO — Method Resolution Order via C3 linearization). Encapsulation is by convention: _protected (single underscore), __private (name-mangled). Polymorphism uses duck typing — no interfaces needed. @property for getter/setter, @classmethod/@staticmethod for alternative constructors and utilities. @dataclass (3.7+) reduces boilerplate for data-holding classes.",
-                  "whyItExists": "Python's OOP philosophy is 'we're all consenting adults here' — encapsulation is advisory, not enforced. This pragmatic approach reduces boilerplate (no public/private/protected keywords) while trusting developers to follow conventions. Duck typing eliminates the need for Java-style interface hierarchies, making code more flexible and less coupled to type hierarchies.",
+                  "mentalModel": "Java OOP is like a strict company with job titles and org charts — everything is defined by its title (type). Python OOP is like a startup — if you can do the job (have the right methods), you're hired, regardless of your title. That's duck typing: If it quacks like a duck, it's a duck.",
+                  "whatItIs": "Python classes use self explicitly as the first instance method parameter. Supports single and multiple inheritance (with MRO — Method Resolution Order via C3 linearization). Encapsulation is by convention: _protected (single underscore), __private (name-mangled). Polymorphism uses duck typing — no interfaces needed. @property for getter/setter, @classmethod/@staticmethod for alternative constructors and utilities. @dataclass (3.7+) reduces boilerplate for data-holding classes.",
+                  "whyItExists": "Python's OOP philosophy is we're all consenting adults here — encapsulation is advisory, not enforced. This pragmatic approach reduces boilerplate (no public/private/protected keywords) while trusting developers to follow conventions. Duck typing eliminates the need for Java-style interface hierarchies, making code more flexible and less coupled to type hierarchies.",
                   "codeDemo": {
                     "language": "python",
                     "code": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass\n\n# Abstract base class\nclass Shape(ABC):\n    @abstractmethod\n    def area(self) -> float: ...\n\n    def describe(self) -> str:\n        return f\"{self.__class__.__name__}: area={self.area():.2f}\"\n\n# @dataclass — auto __init__, __repr__, __eq__\n@dataclass\nclass Rectangle(Shape):\n    width: float\n    height: float\n\n    def area(self) -> float:\n        return self.width * self.height\n\n# Encapsulation via naming convention\nclass BankAccount:\n    def __init__(self, balance: float = 0):\n        self.__balance = balance  # Name-mangled\n\n    @property\n    def balance(self) -> float:\n        return self.__balance\n\n    def deposit(self, amount: float):\n        if amount <= 0:\n            raise ValueError(\"Must be positive\")\n        self.__balance += amount\n\n# Duck typing — no interface needed!\nclass Duck:\n    def quack(self): print(\"Quack!\")\n\nclass Person:\n    def quack(self): print(\"I'm quacking!\")\n\ndef make_quack(thing):  # Works with ANY object\n    thing.quack()       # that has .quack()\n\nmake_quack(Duck())    # \"Quack!\"\nmake_quack(Person())  # \"I'm quacking!\"",
@@ -136,7 +132,7 @@ export const subjects: Subject[] = [
                   "followUpQuestions": [
                     {
                       "question": "What is MRO (Method Resolution Order) in Python?",
-                      "answer": "MRO determines the order in which base classes are searched when calling a method on a derived class. Python uses C3 linearization to create a deterministic, consistent order. Check it with ClassName.__mro__ or ClassName.mro(). It prevents the 'diamond problem' by ensuring each class appears exactly once in the resolution order."
+                      "answer": "MRO determines the order in which base classes are searched when calling a method on a derived class. Python uses C3 linearization to create a deterministic, consistent order. Check it with ClassName.__mro__ or ClassName.mro(). It prevents the diamond problem by ensuring each class appears exactly once in the resolution order."
                     },
                     {
                       "question": "What's the difference between @classmethod and @staticmethod?",
@@ -175,7 +171,7 @@ export const subjects: Subject[] = [
                   "quickAnswer": "A decorator wraps a function to add behavior (logging, timing, auth) without modifying its source code — using @decorator syntax, which is sugar for func = decorator(func).",
                   "mentalModel": "A decorator is like gift wrapping. The gift (function) stays the same, but the wrapping (decorator) adds presentation, a tag, and a bow. You can stack multiple layers of wrapping (@timer @retry @auth), and the recipient still gets the same gift inside.",
                   "whatItIs": "A decorator is a higher-order function that takes a function as input, wraps it in a closure that adds behavior, and returns the wrapper. The @decorator syntax is syntactic sugar for func = decorator(func). Decorators can accept arguments via a three-level nested function pattern. @functools.wraps preserves the original function's name, docstring, and module for introspection. Built-in decorators: @staticmethod, @classmethod, @property, @functools.lru_cache.",
-                  "whyItExists": "Without decorators, cross-cutting concerns (logging, timing, authentication, rate limiting) would require copy-pasting the same boilerplate into every function. Decorators separate 'what a function does' from 'how it's monitored/protected/cached.' They implement the Open/Closed Principle: extend behavior without modifying existing code. Frameworks like Flask and Django are built entirely around decorators (@app.route, @login_required).",
+                  "whyItExists": "Without decorators, cross-cutting concerns (logging, timing, authentication, rate limiting) would require copy-pasting the same boilerplate into every function. Decorators separate what a function does from how it's monitored/protected/cached. They implement the Open/Closed Principle: extend behavior without modifying existing code. Frameworks like Flask and Django are built entirely around decorators (@app.route, @login_required).",
                   "codeDemo": {
                     "language": "python",
                     "code": "import functools, time\n\n# Basic decorator\ndef timer(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        start = time.perf_counter()\n        result = func(*args, **kwargs)\n        print(f\"{func.__name__}: {time.perf_counter()-start:.4f}s\")\n        return result\n    return wrapper\n\n# Decorator WITH arguments (3 nesting levels)\ndef retry(max_attempts=3, delay=1):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            for attempt in range(1, max_attempts + 1):\n                try:\n                    return func(*args, **kwargs)\n                except Exception as e:\n                    if attempt == max_attempts:\n                        raise\n                    print(f\"Attempt {attempt} failed: {e}\")\n                    time.sleep(delay)\n        return wrapper\n    return decorator\n\n# Stacking decorators\n@timer\n@retry(max_attempts=3, delay=0.5)\ndef fetch_data(url: str) -> dict:\n    \"\"\"Fetch data from URL.\"\"\"\n    import random\n    if random.random() < 0.5:\n        raise ConnectionError(\"Timeout\")\n    return {\"status\": \"ok\"}\n\n# Built-in: memoization cache\n@functools.lru_cache(maxsize=128)\ndef fibonacci(n: int) -> int:\n    if n < 2: return n\n    return fibonacci(n-1) + fibonacci(n-2)",
@@ -185,14 +181,14 @@ export const subjects: Subject[] = [
                   "followUpQuestions": [
                     {
                       "question": "What does @functools.wraps do and why is it important?",
-                      "answer": "@functools.wraps(func) copies the original function's __name__, __doc__, __module__, and __dict__ to the wrapper function. Without it, the decorated function appears as 'wrapper' in stack traces, help(), and debugging tools. It also preserves __wrapped__, which lets you access the original unwrapped function."
+                      "answer": "@functools.wraps(func) copies the original function's __name__, __doc__, __module__, and __dict__ to the wrapper function. Without it, the decorated function appears as wrapper in stack traces, help(), and debugging tools. It also preserves __wrapped__, which lets you access the original unwrapped function."
                     },
                     {
                       "question": "Can you decorate a class, not just a function?",
                       "answer": "Yes. Class decorators receive the class as an argument and return a modified class. @dataclass is a class decorator — it modifies the class by adding __init__, __repr__, and __eq__. You can use class decorators to register classes in a registry, add methods, or wrap all methods with logging."
                     }
                   ],
-                  "usedInProduction": "Flask's entire routing system is built on decorators — @app.route('/users') registers URL patterns to handler functions. At Airbnb, custom @rate_limit and @authenticate decorators protect API endpoints, keeping business logic clean while enforcing security and throttling policies.",
+                  "usedInProduction": "Flask's entire routing system is built on decorators — @app.route(/users) registers URL patterns to handler functions. At Airbnb, custom @rate_limit and @authenticate decorators protect API endpoints, keeping business logic clean while enforcing security and throttling policies.",
                   "relatedTopics": [
                     "Closures",
                     "First-Class Functions",
@@ -214,7 +210,7 @@ export const subjects: Subject[] = [
                 "frequency": 4,
                 "lastVerified": "2026-09-12",
                 "answer": {
-                  "quickAnswer": "A generator uses 'yield' to produce values lazily, one at a time, suspending its state between calls — unlike a regular function that computes everything at once and returns.",
+                  "quickAnswer": "A generator uses yield to produce values lazily, one at a time, suspending its state between calls — unlike a regular function that computes everything at once and returns.",
                   "mentalModel": "A regular function is like a vending machine that makes all the drinks at once and hands you a tray. A generator is like a barista — makes one drink at a time, remembers your order between cups, and only works when you ask for the next one. Uses almost no counter space (memory).",
                   "whatItIs": "A generator function uses yield instead of return. When called, it returns a generator object (an iterator) without executing the body. Each next() call resumes execution from the last yield point, produces one value, and suspends again. Generator expressions (x for x in range(n)) are the lazy equivalent of list comprehensions. Generators implement the iterator protocol (__iter__, __next__) automatically.",
                   "whyItExists": "Processing large datasets (millions of rows, multi-GB files) by loading everything into a list would exhaust memory. Generators enable streaming: produce and consume one element at a time, using constant memory regardless of dataset size. They also enable infinite sequences (IDs, timestamps) and pipeline-style composition where each stage processes one element before passing it downstream — exactly like Unix pipes.",
@@ -230,8 +226,8 @@ export const subjects: Subject[] = [
                       "answer": "return exits the function permanently and sends back one value. yield suspends the function, sends back a value, and remembers where it left off — the next next() call resumes from that point. A function can yield many times; each yield produces the next value in the sequence. After the function body completes, StopIteration is raised automatically."
                     },
                     {
-                      "question": "What is 'yield from' and when would you use it?",
-                      "answer": "'yield from iterable' delegates to a sub-generator, yielding each of its values. It replaces: 'for item in iterable: yield item'. Used for: (1) flattening nested generators, (2) composing generator pipelines, (3) coroutine delegation in asyncio. It also properly propagates .send() and .throw() to the sub-generator."
+                      "question": "What is yield from and when would you use it?",
+                      "answer": "yield from iterable delegates to a sub-generator, yielding each of its values. It replaces: for item in iterable: yield item. Used for: (1) flattening nested generators, (2) composing generator pipelines, (3) coroutine delegation in asyncio. It also properly propagates .send() and .throw() to the sub-generator."
                     }
                   ],
                   "usedInProduction": "Apache Airflow's DAG execution engine uses generators to lazily evaluate task dependencies — only materializing the next task when the scheduler is ready, enabling orchestration of thousands of concurrent data pipelines at companies like Spotify and Lyft without loading entire DAG graphs into memory.",
@@ -383,7 +379,7 @@ export const subjects: Subject[] = [
                     "language": "python",
                     "code": "# Preventing overfitting using Early Stopping in Keras\nfrom tensorflow.keras.callbacks import EarlyStopping\n\n# Stop training when validation loss stops improving for 3 epochs\nearly_stopping = EarlyStopping(monitor='val_loss', patience=3)\n\nmodel.fit(X_train, y_train, \n          validation_data=(X_val, y_val),\n          callbacks=[early_stopping])"
                   },
-                  "tradeOffs": "Techniques to prevent overfitting (regularization, dropout, early stopping) can introduce bias. If you constrain the model too much, you risk 'Underfitting'—where the model is too simple to capture the underlying patterns.",
+                  "tradeOffs": "Techniques to prevent overfitting (regularization, dropout, early stopping) can introduce bias. If you constrain the model too much, you risk Underfitting—where the model is too simple to capture the underlying patterns.",
                   "theyMightAskNext": [
                     {
                       "question": "What is L1 vs L2 Regularization?",
@@ -419,14 +415,14 @@ export const subjects: Subject[] = [
                 "lastVerified": "2026-09-28",
                 "answer": {
                   "quickAnswer": "Activation functions introduce non-linearity into the neural network, allowing it to learn complex, non-linear patterns rather than just simple linear regression.",
-                  "mentalModel": "Think of it as a gatekeeper for a neuron. It decides whether the neuron should 'fire' (pass the signal forward) based on the inputs it received, similar to a biological synapse.",
+                  "mentalModel": "Think of it as a gatekeeper for a neuron. It decides whether the neuron should fire (pass the signal forward) based on the inputs it received, similar to a biological synapse.",
                   "whatItIs": "A mathematical function applied to the output of a neural network node. Without it, no matter how many layers a neural network has, it would behave exactly like a single-layer linear perceptron because the sum of linear functions is just another linear function.",
                   "whyItExists": "Real-world data (images, audio, text) is highly non-linear. To map complex inputs to correct outputs, the network needs a way to curve and bend its decision boundaries.",
                   "codeDemo": {
                     "language": "python",
                     "code": "import torch.nn as nn\n\n# Common Activation Functions in PyTorch\nrelu = nn.ReLU()       # f(x) = max(0, x)\nsigmoid = nn.Sigmoid() # f(x) = 1 / (1 + e^-x)\ntanh = nn.Tanh()       # f(x) = (e^x - e^-x) / (e^x + e^-x)"
                   },
-                  "tradeOffs": "Sigmoid and Tanh suffer from the 'vanishing gradient' problem where deep layers stop learning. ReLU solves this but can suffer from 'dying ReLU' where neurons output zero forever. Leaky ReLU is often used as a compromise.",
+                  "tradeOffs": "Sigmoid and Tanh suffer from the vanishing gradient problem where deep layers stop learning. ReLU solves this but can suffer from dying ReLU where neurons output zero forever. Leaky ReLU is often used as a compromise.",
                   "theyMightAskNext": [
                     {
                       "question": "Why is ReLU mostly used in hidden layers, but Sigmoid/Softmax in the output layer?",
@@ -467,7 +463,7 @@ export const subjects: Subject[] = [
                   "theyMightAskNext": [
                     {
                       "question": "What is semantic search vs keyword search?",
-                      "answer": "Keyword search matches exact words (BM25). Semantic search uses embeddings to match the meaning or intent (e.g., matching 'puppy' with 'dog')."
+                      "answer": "Keyword search matches exact words (BM25). Semantic search uses embeddings to match the meaning or intent (e.g., matching puppy with dog)."
                     }
                   ],
                   "usedInProduction": "Almost all enterprise generative AI chatbots use RAG (often built with frameworks like LangChain or LlamaIndex) to allow employees to query internal Notion pages, Confluence docs, or codebases securely.",
@@ -499,7 +495,7 @@ export const subjects: Subject[] = [
                 "lastVerified": "2026-09-28",
                 "answer": {
                   "quickAnswer": "Model drift is the degradation of a machine learning model's predictive accuracy over time because the real-world data it receives in production has changed compared to the data it was trained on.",
-                  "mentalModel": "Imagine training a model in 2019 to predict flight prices. In 2020 (during COVID), travel patterns fundamentally changed. The 2019 model would fail miserably in 2020 because the world 'drifted' away from the training data.",
+                  "mentalModel": "Imagine training a model in 2019 to predict flight prices. In 2020 (during COVID), travel patterns fundamentally changed. The 2019 model would fail miserably in 2020 because the world drifted away from the training data.",
                   "whatItIs": "There are two main types: Data Drift (the distribution of input features changes) and Concept Drift (the statistical relationship between inputs and the target variable changes).",
                   "whyItExists": "The real world is dynamic. Consumer preferences change, economic conditions shift, and new trends emerge. A static model inevitably becomes stale.",
                   "codeDemo": {
@@ -530,12 +526,23 @@ export const subjects: Subject[] = [
   }
 ];
 
+const LEGACY_SUBJECT_ALIASES: Record<string, string> = {
+  "java-core": "java",
+  "java-8": "java",
+  "java-17": "java",
+};
+
 export function getSubjectBySlug(slug: string): Subject | undefined {
-  return subjects.find((s) => s.slug === slug);
+  const canonicalSlug = LEGACY_SUBJECT_ALIASES[slug] ?? slug;
+  return subjects.find((s) => s.slug === canonicalSlug);
+}
+
+export function getCanonicalSubjectSlugs(): string[] {
+  return subjects.map((s) => s.slug);
 }
 
 export function getAllSubjectSlugs(): string[] {
-  return subjects.map((s) => s.slug);
+  return Array.from(new Set([...subjects.map((s) => s.slug), ...Object.keys(LEGACY_SUBJECT_ALIASES)]));
 }
 
 export function getSearchableItems(): import("@/types").SearchableItem[] {

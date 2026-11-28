@@ -16,10 +16,64 @@ export const java17JvmGcCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-01",
           answer: {
-            quickAnswer: "G1 (Garbage-First) is the default GC in Java 17; it divides the heap into thousands of equal-sized regions and prioritizes collecting regions with the most garbage ('garbage-first') to meet a user-defined pause time target.",
+            quickAnswer: "G1 (Garbage-First) is the default GC in Java 17; it divides the heap into thousands of equal-sized regions and prioritizes collecting regions with the most garbage (garbage-first) to meet a user-defined pause time target.",
             mentalModel: "Cleaning a 100-room hotel: instead of vacuuming the entire hotel in one massive 5-hour shutdown, a cleaning crew scans all rooms, identifies the 5 messiest rooms (garbage-first), and cleans them in a 10-minute window before the guests notice.",
-            whatItIs: "G1 divides the contiguous heap into 2,048 regions (1MB to 32MB each). Regions dynamically play the roles of Eden, Survivor, or Old generation. Key phases: (1) Initial Mark (STW, piggybacks on young GC). (2) Concurrent Marking (runs concurrently with application threads). (3) Remark (short STW pause). (4) Mixed Collection (evacuates young regions AND the most garbage-dense old regions). Target pause time is set via -XX:MaxGCPauseMillis=200.",
+            whatItIs: "G1 divides the contiguous heap into 2,048 regions (1MB to 32MB each).\n\nRegions dynamically play the roles of Eden, Survivor, or Old generation.\n\nKey phases:\n\n1. Initial Mark (STW, piggybacks on young GC).\n\n2. Concurrent Marking (runs concurrently with application threads).\n\n3. Remark (short STW pause).\n\n4. Mixed Collection (evacuates young regions AND the most garbage-dense old regions). Target pause time is set via -XX:MaxGCPauseMillis=200.",
             whyItExists: "Replaced older collectors that paused the entire JVM for seconds or minutes when cleaning large heaps (> 4GB).",
+            flowDiagram: {
+              "title": "G1 GC Regionalized Mark-Sweep & Bounded Pause Target",
+              "subtitle": "How Java 17's default Collector clears highest-garbage regions first",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "🧩",
+                  "title": "Heap Divided into ~2,048 Dynamic Regions (1MB–32MB)",
+                  "desc": "Regions flexibly hold Eden, Survivor, Old, or Humongous (>50% size) objects"
+                },
+                {
+                  "step": 2,
+                  "icon": "🔍",
+                  "title": "Concurrent Marking Finds Live Objects Using R-Sets",
+                  "desc": "Remembered Sets (R-Sets) track cross-region pointers so G1 skips full-heap scans",
+                  "highlight": true
+                }
+              ],
+              "branches": {
+                "condition": "Evacuation Collection Phase (-XX:MaxGCPauseMillis=200)",
+                "options": [
+                  {
+                    "label": "Normal Evacuation (Garbage-First)",
+                    "color": "green",
+                    "badgeText": "✓ PREDICTABLE <200ms STW",
+                    "description": "Picks highest-waste Old + Young regions",
+                    "steps": [
+                      {
+                        "step": "G1",
+                        "icon": "🧹",
+                        "title": "Copies Live Survivors to Free Compact Region",
+                        "desc": "Zero heap fragmentation without pausing to clean low-waste regions"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Allocation Outruns Concurrent Marking",
+                    "color": "red",
+                    "badgeText": "✕ TO-SPACE EXHAUSTED -> FULL GC",
+                    "description": "Long STW fallback",
+                    "steps": [
+                      {
+                        "step": "F1",
+                        "icon": "⚠️",
+                        "title": "Triggers Parallel Single-Pause Full Compaction",
+                        "desc": "Fix by lowering IHOP (`InitiatingHeapOccupancyPercent`), raising `-Xmx`, or resizing regions for humongous arrays"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "DEFAULT COLLECTOR IN JAVA 9–21 (BALANCES THROUGHPUT & LATENCY)",
+              "terminalDesc": "Tune pause target cautiously — too small MaxGCPauseMillis increases CPU overhead"
+            },
             codeDemo: {
               language: "bash",
               code: "# Verify default GC in Java 17:\njava -XX:+PrintCommandLineFlags -version\n# Output includes: -XX:+UseG1GC\n\n# Recommended G1 GC Tuning for Production Web Application:\njava -XX:+UseG1GC \\\n     -Xms4g -Xmx4g \\\n     -XX:MaxGCPauseMillis=150 \\\n     -XX:InitiatingHeapOccupancyPercent=45 \\\n     -XX:G1ReservePercent=15 \\\n     -Xlog:gc*:file=/var/log/gc.log:time,uptime,pid:filecount=5,filesize=100M \\\n     -jar app.jar",
@@ -45,8 +99,62 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "ZGC is a scalable low-latency garbage collector that performs all heavy work (marking, relocation, and reference processing) concurrently with application threads, keeping STW pauses under 1 millisecond even on 16TB heaps.",
             mentalModel: "Road maintenance paving a highway while traffic continues driving at 65 MPH: instead of closing the highway for 2 hours, road workers shift cars one lane over using traffic cones (colored pointers and load barriers) without stopping traffic.",
-            whatItIs: "Graduated to production-ready status in Java 15/17. Traditional GCs pause application threads while moving objects in memory. ZGC performs object relocation concurrently using two core technologies: (1) Colored Pointers: references encode GC metadata (Marked0, Marked1, Remapped) directly into unused reference bits. (2) Load Barriers: when an application thread accesses an object that has been relocated, the load barrier intercepts the read, updates the pointer (self-healing), and proceeds without stalling.",
+            whatItIs: "Graduated to production-ready status in Java 15/17.\n\nTraditional GCs pause application threads while moving objects in memory.\n\nZGC performs object relocation concurrently using two core technologies:\n\n1. **Colored Pointers**: references encode GC metadata (Marked0, Marked1, Remapped) directly into unused reference bits.\n\n2. **Load Barriers**: when an application thread accesses an object that has been relocated, the load barrier intercepts the read, updates the pointer (self-healing), and proceeds without stalling.",
             whyItExists: "For modern ultra-low latency applications (fintech, gaming, real-time bidding) where a 100ms GC pause causes financial loss or SLA violations.",
+            flowDiagram: {
+              "title": "ZGC Colored Pointers & Self-Healing Load Barriers (<1ms STW)",
+              "subtitle": "Concurrent object compaction while application threads keep running",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "🎨",
+                  "title": "Colored Pointers Store GC State Bits in 64-bit Reference",
+                  "desc": "Encodes Marked0 / Marked1 / Remapped flags right inside unused virtual address bits"
+                },
+                {
+                  "step": 2,
+                  "icon": "🚚",
+                  "title": "ZGC Relocates Live Objects Concurrently (Zero Mutator Freeze)",
+                  "desc": "Old memory page is freed while app code holds temporarily outdated pointer",
+                  "highlight": true
+                }
+              ],
+              "branches": {
+                "condition": "Application Thread Reads Object Reference -> JIT Load Barrier Checks Color Bits",
+                "options": [
+                  {
+                    "label": "Good Color Bit (Not Relocated)",
+                    "color": "green",
+                    "badgeText": "✓ 1 CPU TEST INSTRUCTION",
+                    "description": "Fast path proceeds immediately",
+                    "steps": [
+                      {
+                        "step": "F1",
+                        "icon": "⚡",
+                        "title": "Normal Field Access (<1ns overhead)",
+                        "desc": "No synchronization or forwarding check needed"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Bad Color (Relocated During Concurrent GC)",
+                    "color": "amber",
+                    "badgeText": "⚡ SELF-HEALING POINTER",
+                    "description": "Handled once per relocated object reference",
+                    "steps": [
+                      {
+                        "step": "S1",
+                        "icon": "🩹",
+                        "title": "Lookup Forwarding Table -> Remap Pointer In Place",
+                        "desc": "Next read hits fast path with Good Color automatically!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "SUB-1ms PAUSE INDEPENDENT OF HEAP SIZE (8GB TO 16TB)",
+              "terminalDesc": "Java 21 Generational ZGC (-XX:+UseZGC -XX:+ZGenerational) further cuts allocation stalls"
+            },
             codeDemo: {
               language: "bash",
               code: "# Enable ZGC in Java 17:\njava -XX:+UseZGC -Xms16g -Xmx16g -jar trading-engine.jar\n\n# Typical ZGC log showing sub-millisecond pause times:\n# [0.123s][info][gc] GC(0) Garbage Collection (Warmup) 2048M(12%)->512M(3%)\n# [0.124s][info][gc,phases] Pause Mark Start 0.021ms\n# [0.128s][info][gc,phases] Concurrent Mark 4.120ms\n# [0.129s][info][gc,phases] Pause Mark End 0.018ms\n# [0.134s][info][gc,phases] Concurrent Relocate 5.210ms\n# Total STW Pause: < 0.05ms!",
@@ -72,7 +180,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "Shenandoah is an ultra-low-pause collector developed by Red Hat that performs concurrent object evacuation using Brooks Pointers / Load-Reference Barriers, reducing pause times to single-digit milliseconds independent of heap size.",
             mentalModel: "Like ZGC, Shenandoah moves furniture while people are actively living in the house. Instead of painting memory pointers (colored pointers), it attaches a forwarding address sticker (Brooks pointer) to every piece of furniture.",
-            whatItIs: "Included in OpenJDK 17. Unlike G1 which pauses application threads during object evacuation (the 'Stop-The-World copy' phase), Shenandoah evacuates objects concurrently while application threads are reading and writing. It uses Load-Reference Barriers to direct threads to the new object location if reading from an old copy.",
+            whatItIs: "- Included in OpenJDK 17.\n\n- Unlike G1 which pauses application threads during object evacuation (the Stop-The-World copy phase), Shenandoah evacuates objects concurrently while application threads are reading and writing.\n\n- It uses Load-Reference Barriers to direct threads to the new object location if reading from an old copy.",
             whyItExists: "Provides an alternative low-latency collector that does not require 64-bit colored pointers and works across a broader range of hardware platforms.",
             comparisonTable: {
               title: "Shenandoah GC vs ZGC vs G1 GC Comparison",
@@ -111,7 +219,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "CMS was completely removed because it could not compact memory (causing severe heap fragmentation and sudden multi-second Full GC freezes), was extremely complex to maintain, and was superseded by G1.",
             mentalModel: "A parking lot that never consolidates empty spots: cars park randomly, leaving small 2-foot gaps. Eventually, a bus arrives and cannot park anywhere despite 40% of the lot being empty, forcing the entire lot to close for a massive tow-truck re-shuffling.",
-            whatItIs: "CMS was introduced in Java 1.4 to reduce pause times. However, CMS was a non-compacting collector: it swept dead objects in-place, leaving free memory fragmented. When a large object arrived that didn't fit into any single fragment, CMS suffered a catastrophic 'Concurrent Mode Failure', triggering a single-threaded, Stop-The-World Full GC that froze the JVM for seconds or minutes.",
+            whatItIs: "- CMS was introduced in Java 1.4 to reduce pause times.\n\n- **However, CMS was a non-compacting collector**: it swept dead objects in-place, leaving free memory fragmented.\n\n- When a large object arrived that didn't fit into any single fragment, CMS suffered a catastrophic Concurrent Mode Failure, triggering a single-threaded, Stop-The-World Full GC that froze the JVM for seconds or minutes.",
             whyItExists: "G1 GC solves fragmentation by moving and compacting objects into clean regions during mixed collections.",
             codeDemo: {
               language: "bash",
@@ -138,7 +246,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "Choose G1 for general-purpose microservices; ZGC for large heaps with strict sub-millisecond latency requirements; Parallel GC for pure batch computation; Serial GC for single-core or small (<512MB) containers.",
             mentalModel: "Choosing a vehicle: a family SUV (G1 - great for 90% of needs), a Formula 1 racecar (ZGC - ultra-fast latency, high fuel consumption), a heavy freight train (Parallel GC - maximum bulk payload throughput), and a bicycle (Serial GC - tiny footprint).",
-            whatItIs: "Decision matrix: (1) G1 GC (-XX:+UseG1GC): Default. Excellent balance of throughput and predictable pause times (<100–200ms) for heaps from 2GB to 64GB. (2) ZGC (-XX:+UseZGC): When latency SLAs require <1ms pauses and heaps exceed 16GB. (3) Parallel GC (-XX:+UseParallelGC): Batch processing, ETL jobs, and scientific computing where throughput matters most and pause times don't affect users. (4) Serial GC (-XX:+UseSerialGC): CLI tools, micro-containers (<512MB RAM), or single-vCPU environments.",
+            whatItIs: "Decision matrix:\n\n1. **G1 GC (-XX:+UseG1GC)**: Default. Excellent balance of throughput and predictable pause times (<100–200ms) for heaps from 2GB to 64GB.\n\n2. **ZGC (-XX:+UseZGC)**: When latency SLAs require <1ms pauses and heaps exceed 16GB.\n\n3. **Parallel GC (-XX:+UseParallelGC)**: Batch processing, ETL jobs, and scientific computing where throughput matters most and pause times don't affect users.\n\n4. **Serial GC (-XX:+UseSerialGC)**: CLI tools, micro-containers (<512MB RAM), or single-vCPU environments.",
             whyItExists: "Matching GC characteristics to workload profiles maximizes application performance and cloud cost efficiency.",
             comparisonTable: {
               title: "Java 17 Garbage Collector Selection Matrix",
@@ -169,14 +277,14 @@ export const java17JvmGcCategory: Category = {
         },
         {
           id: "java-17-gc-6",
-          question: "What is Epsilon GC and when would you use a 'No-Op' Garbage Collector?",
+          question: "What is Epsilon GC and when would you use a No-Op Garbage Collector?",
           difficulty: "Hard",
           frequency: 4,
           lastVerified: "2026-10-06",
           answer: {
             quickAnswer: "Epsilon (JEP 318) is a non-operational garbage collector that handles memory allocation but NEVER reclaims memory; when heap runs out, the JVM exits immediately with OutOfMemoryError.",
             mentalModel: "A disposable cardboard coffee cup: you pour coffee in. When it's full, you don't wash it or empty it — you throw it away and get a new one.",
-            whatItIs: "Introduced in Java 11. Epsilon implements the internal JVM GC interface by allocating memory but performing zero collection, zero barriers, and zero memory compaction. Use cases: (1) Performance & latency benchmarking: measures the pure cost of application code without GC interference. (2) Short-lived serverless functions (AWS Lambda) that process one event in 50ms and shut down before heap fills. (3) Ultra-low-latency ring buffers that allocate zero garbage.",
+            whatItIs: "Introduced in Java 11.\n\nEpsilon implements the internal JVM GC interface by allocating memory but performing zero collection, zero barriers, and zero memory compaction.\n\nUse cases:\n\n1. **Performance & latency benchmarking**: measures the pure cost of application code without GC interference.\n\n2. Short-lived serverless functions (AWS Lambda) that process one event in 50ms and shut down before heap fills.\n\n3. Ultra-low-latency ring buffers that allocate zero garbage.",
             whyItExists: "Isolates application code performance from garbage collection overhead and optimizes ultra-short-lived tasks.",
             codeDemo: {
               language: "bash",
@@ -209,7 +317,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "A Thread Dump is a text snapshot of all thread execution states and stack traces (for deadlocks, high CPU, hangs); a Heap Dump is a binary .hprof snapshot of all live heap objects and their reference graphs (for OutOfMemoryError and memory leaks).",
             mentalModel: "A Thread Dump is taking attendance of all workers in a factory at one instant (who is working, who is waiting for parts). A Heap Dump is taking complete warehouse inventory (every box, its size, and who ordered it).",
-            whatItIs: "Thread Dump: Lists every thread, its state (RUNNABLE, BLOCKED, WAITING), held locks, and stack frames. Generated via jstack <pid> or kill -3. Heap Dump: Full snapshot of JVM heap objects. Generated via jmap -dump:format=b,file=heap.hprof <pid>, or automatically via -XX:+HeapDumpOnOutOfMemoryError. Analyzed using Eclipse MAT (Memory Analyzer Tool) or IntelliJ Profiler.",
+            whatItIs: "- **Thread Dump**: Lists every thread, its state (RUNNABLE, BLOCKED, WAITING), held locks, and stack frames.\n\n- Generated via jstack <pid> or kill -3.\n\n- **Heap Dump**: Full snapshot of JVM heap objects.\n\n- Generated via jmap -dump:format=b,file=heap.hprof <pid>, or automatically via -XX:+HeapDumpOnOutOfMemoryError.\n\n- Analyzed using Eclipse MAT (Memory Analyzer Tool) or IntelliJ Profiler.",
             whyItExists: "Forensic analysis in production when you cannot attach a live debugger without stopping user traffic.",
             comparisonTable: {
               title: "Heap Dump vs Thread Dump Comparison Matrix",
@@ -231,7 +339,7 @@ export const java17JvmGcCategory: Category = {
             tradeoffs: "Generating a heap dump triggers a Stop-The-World pause and can produce multi-gigabyte files; thread dumps are lightweight and instantaneous.",
             followUpQuestions: [
               {
-                question: "What is Eclipse MAT's 'Leak Suspects' report?",
+                question: "What is Eclipse MAT's Leak Suspects report?",
                 answer: "An automated analysis report that identifies object reference graphs consuming the largest percentage of heap memory."
               }
             ],
@@ -248,7 +356,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "JFR is an event-based diagnostic framework built directly into the JVM kernel with <1% overhead; JMC is the visual GUI desktop client used to analyze JFR recording files.",
             mentalModel: "The black-box flight recorder on a commercial airplane: it records engine telemetry, altitude, and cockpit audio continuously with zero drag on the plane, ready to inspect after any incident.",
-            whatItIs: "Open-sourced in Java 11 and enhanced in Java 17. Unlike third-party profilers that inject bytecode (causing 10-30% overhead and skewed results), JFR is integrated into the HotSpot C++ kernel. It writes binary events directly to circular in-memory ring buffers. It records CPU usage, GC events, thread allocations, lock contention, and I/O latencies.",
+            whatItIs: "- Open-sourced in Java 11 and enhanced in Java 17.\n\n- Unlike third-party profilers that inject bytecode (causing 10-30% overhead and skewed results), JFR is integrated into the HotSpot C++ kernel.\n\n- It writes binary events directly to circular in-memory ring buffers.\n\n- It records CPU usage, GC events, thread allocations, lock contention, and I/O latencies.",
             whyItExists: "Enables continuous 24/7 profiling directly in production environments without impacting application performance.",
             codeDemo: {
               language: "bash",
@@ -273,9 +381,9 @@ export const java17JvmGcCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-03",
           answer: {
-            quickAnswer: "Helpful NPEs inspect bytecode at the crash point to report the exact method or variable that was null (e.g. 'Cannot invoke getName() because user.address is null'), enabled by default in Java 15+.",
-            mentalModel: "A police report that says: 'The red car driven by Alice hit the tree at 4th street' instead of 'An accident occurred somewhere in the city.'",
-            whatItIs: "Historically, chained calls like a.getB().getC().getD() throwing NullPointerException only reported the line number; developers had no idea whether a, getB(), or getC() was null without adding logging. In Java 17, the JVM reconstructs the precise expression from bytecode and outputs exactly which sub-expression evaluated to null.",
+            quickAnswer: "Helpful NPEs inspect bytecode at the crash point to report the exact method or variable that was null (e.g. Cannot invoke getName() because user.address is null), enabled by default in Java 15+.",
+            mentalModel: "A police report that says: The red car driven by Alice hit the tree at 4th street instead of An accident occurred somewhere in the city.",
+            whatItIs: "- Historically, chained calls like a.getB().getC().getD() throwing NullPointerException only reported the line number; developers had no idea whether a, getB(), or getC() was null without adding logging.\n\n- In Java 17, the JVM reconstructs the precise expression from bytecode and outputs exactly which sub-expression evaluated to null.",
             whyItExists: "Dramatically slashes debugging time for chained calls, builder patterns, and stream transformations.",
             codeDemo: {
               language: "java",
@@ -302,7 +410,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "jcmd is the recommended all-in-one diagnostic utility replacing older tools; jstat monitors GC metrics; jstack captures thread dumps; jmap extracts heap dumps.",
             mentalModel: "jcmd is a modern digital multi-meter that tests voltage, current, resistance, and temperature in one device; jstat/jstack/jmap are specialized single-purpose vintage analog gauges.",
-            whatItIs: "Toolkit: (1) jcmd <pid> <command>: Send diagnostic command requests to the JVM (GC.run, GC.heap_dump, Thread.print, VM.native_memory, JFR.start). (2) jstat -gcutil <pid> 1000: Displays live GC generation utilization every second. (3) jstack <pid>: Captures thread dump. (4) jmap -histo <pid>: Prints object count histogram on heap.",
+            whatItIs: "Toolkit:\n\n1. **jcmd <pid> <command>**: Send diagnostic command requests to the JVM (GC.run, GC.heap_dump, Thread.print, VM.native_memory, JFR.start).\n\n2. **jstat -gcutil <pid> 1000**: Displays live GC generation utilization every second.\n\n3. **jstack <pid>**: Captures thread dump.\n\n4. **jmap -histo <pid>**: Prints object count histogram on heap.",
             whyItExists: "Enables non-invasive server troubleshooting over SSH without installing heavyweight third-party agents.",
             codeDemo: {
               language: "bash",
@@ -329,7 +437,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "AppCDS pre-processes and dumps application class metadata into a memory-mapped archive (.jsa file); on subsequent startups, the JVM memory-maps the archive, slashing startup time and memory footprint.",
             mentalModel: "Pre-baking a frozen pizza crust: instead of mixing dough and kneading from scratch on every startup, the crust is pre-baked, so you just slide it into the oven for 30 seconds.",
-            whatItIs: "During cold startup, the JVM spends hundreds of milliseconds reading JAR files, parsing bytecode, and verifying classes. Application Class Data Sharing (AppCDS) performs this once during build time, dumping metadata into an archive. At runtime, the OS memory-maps (mmap) the archive across containers, saving 20–40% startup time and allowing multiple containers to share the same physical RAM.",
+            whatItIs: "- During cold startup, the JVM spends hundreds of milliseconds reading JAR files, parsing bytecode, and verifying classes.\n\n- Application Class Data Sharing (AppCDS) performs this once during build time, dumping metadata into an archive.\n\n- At runtime, the OS memory-maps (mmap) the archive across containers, saving 20–40% startup time and allowing multiple containers to share the same physical RAM.",
             whyItExists: "Crucial for serverless functions (AWS Lambda), Kubernetes auto-scaling, and microservice restart cycles.",
             codeDemo: {
               language: "bash",
@@ -356,7 +464,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "Modern Java uses unified logging -Xlog:gc*; legacy Java 8 flags (-XX:+PrintGCDetails) are obsolete. It configures log tags, levels, output destinations, file rotation, and decorators.",
             mentalModel: "Upgrading from chaotic random paper receipts to a standardized computerized accounting audit journal with timestamps, log levels, and automatic daily archiving.",
-            whatItIs: "JEP 158 introduced Unified JVM Logging. Syntax: -Xlog:what:where:how:decorators. For GC: -Xlog:gc*:file=/var/log/gc.log:time,uptime,pid:filecount=5,filesize=100M. It logs pause reasons, phase durations, memory before and after collection, and wall-clock timestamps.",
+            whatItIs: "- JEP 158 introduced Unified JVM Logging.\n\n- **Syntax**: -Xlog:what:where:how:decorators.\n\n- **For GC**: -Xlog:gc*:file=/var/log/gc.log:time,uptime,pid:filecount=5,filesize=100M.\n\n- It logs pause reasons, phase durations, memory before and after collection, and wall-clock timestamps.",
             whyItExists: "Java 8 had dozens of inconsistent, ad-hoc GC logging flags. Unified logging provides a single consistent syntax across GC, classloading, OS, and JFR.",
             codeDemo: {
               language: "bash",
@@ -382,14 +490,14 @@ export const java17JvmGcCategory: Category = {
       questions: [
         {
           id: "java-17-arch-1",
-          question: "What does 'Strongly Encapsulate JDK Internals by Default' (JEP 403) mean in Java 17?",
+          question: "What does Strongly Encapsulate JDK Internals by Default (JEP 403) mean in Java 17?",
           difficulty: "Hard",
           frequency: 5,
           lastVerified: "2026-10-01",
           answer: {
             quickAnswer: "Java 17 strongly encapsulates internal JDK packages by default; attempting deep reflection on internal non-public APIs throws InaccessibleObjectException unless explicitly opened via --add-opens.",
             mentalModel: "The bank vault door is locked. In Java 8, there was no door. In Java 9-15, there was a warning sign. In Java 17, the door is locked shut with biometric security; you need a security keycard (--add-opens) to get in.",
-            whatItIs: "Historically, libraries used setAccessible(true) to reflect on private internal JDK fields (e.g. inside java.lang, java.util). In Java 17, the flag --illegal-access=permit was removed. Attempting to reflectively access internal private fields throws java.lang.reflect.InaccessibleObjectException: Unable to make field accessible: module java.base does not 'opens java.lang' to unnamed module.",
+            whatItIs: "- Historically, libraries used setAccessible(true) to reflect on private internal JDK fields (e.g. inside java.lang, java.util).\n\n- In Java 17, the flag --illegal-access=permit was removed.\n\n- Attempting to reflectively access internal private fields throws java.lang.reflect.InaccessibleObjectException: Unable to make field accessible: module java.base does not opens java.lang to unnamed module.",
             whyItExists: "Improves security, prevents applications from depending on fragile internal implementation details, and enables safe JVM optimizations.",
             codeDemo: {
               language: "java",
@@ -416,7 +524,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "--add-exports opens public types for compile-time/runtime public access; --add-opens opens non-public types and private fields for deep reflection access.",
             mentalModel: "--add-exports opens the front doors of the building for public visitors. --add-opens gives an X-ray scanner that can look through walls and inspect private locked filing cabinets.",
-            whatItIs: "(1) --add-exports <module>/<package>=<target-module>: exports the package, allowing access to public classes and public members only. (2) --add-opens <module>/<package>=<target-module>: opens the package for deep reflection (setAccessible(true)), allowing access to private, protected, and package-private fields.",
+            whatItIs: "1. **--add-exports <module>/<package>=<target-module>**: exports the package, allowing access to public classes and public members only.\n\n2. **--add-opens <module>/<package>=<target-module>**: opens the package for deep reflection (setAccessible(true)), allowing access to private, protected, and package-private fields.",
             whyItExists: "Acts as an emergency migration valve to run older third-party libraries on Java 17 while library authors upgrade their code.",
             codeDemo: {
               language: "bash",
@@ -443,7 +551,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "Security Manager was designed for 1990s Applets running untrusted code in web browsers; it imposes severe performance overhead, is notoriously difficult to configure, and is obsolete in modern containerized microservices.",
             mentalModel: "A security guard checking identification inside your own private home: obsolete because modern security happens at the border fence (Docker containers, Linux cgroups, VPCs, Kubernetes network policies).",
-            whatItIs: "The Security Manager (java.lang.SecurityManager) intercepted system calls (file access, network sockets, reflection). It had profound problems: (1) Imposed massive CPU overhead on every system call. (2) Complex, brittle policy files. (3) Did not protect against modern memory or timing attacks. (4) Applets are dead. In Java 17, it was deprecated for removal.",
+            whatItIs: "The Security Manager (java.lang.SecurityManager) intercepted system calls (file access, network sockets, reflection).\n\nIt had profound problems:\n\n1. Imposed massive CPU overhead on every system call.\n\n2. Complex, brittle policy files.\n\n3. Did not protect against modern memory or timing attacks.\n\n4. Applets are dead. In Java 17, it was deprecated for removal.",
             whyItExists: "Simplifies the JDK code base and frees JVM engineers to optimize performance without legacy permission checks.",
             codeDemo: {
               language: "java",
@@ -470,7 +578,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "JEP 356 introduced the RandomGenerator interface and a service registry, making it easy to swap, benchmark, and utilize modern PRNG algorithms (LXG, Xoroshiro, SplitMix).",
             mentalModel: "Upgrading from a single vintage dice cup (java.util.Random) to an international gaming regulatory commission offering dozens of specialized, mathematically certified dice.",
-            whatItIs: "Historically, java.util.Random, ThreadLocalRandom, and SecureRandom had different APIs and algorithms. Java 17 unified them under RandomGenerator. It adds LXG algorithms (much higher period and speed) and provides factory lookup via RandomGenerator.of(\"L64X128MixRandom\").",
+            whatItIs: "- Historically, java.util.Random, ThreadLocalRandom, and SecureRandom had different APIs and algorithms.\n\n- Java 17 unified them under RandomGenerator.\n\n- It adds LXG algorithms (much higher period and speed) and provides factory lookup via RandomGenerator.of(\"L64X128MixRandom\").",
             whyItExists: "Previous random generators had statistical flaws, low periods, and thread contention issues in scientific simulations and ML.",
             codeDemo: {
               language: "java",
@@ -497,7 +605,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "Java 17 restored always-strict IEEE 754 floating-point calculations across all hardware architectures, making floating-point results 100% reproducible and rendering the strictfp keyword obsolete.",
             mentalModel: "Establishing an absolute international standard for measuring length: 1 meter is identical whether measured on an Intel laptop, an AMD server, or an Apple M1 chip.",
-            whatItIs: "In Java 1.2, floating-point was relaxed to allow Intel x87 80-bit registers for performance, meaning calculations could differ between x86 and SPARC chips. By Java 17, all modern CPUs support SSE2/AVX hardware with 64-bit precision without performance penalty. Java 17 restored always-strict evaluation everywhere; strictfp is now a harmless no-op.",
+            whatItIs: "- In Java 1.2, floating-point was relaxed to allow Intel x87 80-bit registers for performance, meaning calculations could differ between x86 and SPARC chips.\n\n- By Java 17, all modern CPUs support SSE2/AVX hardware with 64-bit precision without performance penalty.\n\n- Java 17 restored always-strict evaluation everywhere; strictfp is now a harmless no-op.",
             whyItExists: "Guarantees identical mathematical computation results regardless of whether running on Intel x86, AMD, ARM64, or Apple Silicon.",
             codeDemo: {
               language: "java",
@@ -507,8 +615,8 @@ export const java17JvmGcCategory: Category = {
             tradeoffs: "Compiling code with the strictfp keyword in Java 17 generates a mild compiler deprecation warning.",
             followUpQuestions: [
               {
-                question: "What does the compiler do if you write 'strictfp' in Java 17?",
-                answer: "It emits a warning that 'strictfp' is obsolete and has no effect."
+                question: "What does the compiler do if you write strictfp in Java 17?",
+                answer: "It emits a warning that strictfp is obsolete and has no effect."
               }
             ],
             usedInProduction: "Scientific modeling, graphics rendering pipelines, and aerospace flight simulation.",
@@ -524,7 +632,7 @@ export const java17JvmGcCategory: Category = {
           answer: {
             quickAnswer: "The Foreign Function & Memory (FFM) API allows Java code to interoperate with native C/C++ libraries and off-heap memory safely and with high performance, replacing brittle, dangerous JNI.",
             mentalModel: "JNI was having to hire a bilingual C-programmer translator to hand-craft an entire embassy building just to talk to a C library. FFM is having direct speed-dial to the C library right from your Java code.",
-            whatItIs: "Project Panama: JNI (Java Native Interface) required writing C glue code, compiling shared libraries (.so/.dll), and had huge call-overhead and memory crash risks. FFM allows allocating off-heap native memory (MemorySegment) and invoking C functions (CLinker / Linker) directly from pure Java code without C wrapper files.",
+            whatItIs: "- **Project Panama**: JNI (Java Native Interface) required writing C glue code, compiling shared libraries (.so/.dll), and had huge call-overhead and memory crash risks.\n\n- FFM allows allocating off-heap native memory (MemorySegment) and invoking C functions (CLinker / Linker) directly from pure Java code without C wrapper files.",
             whyItExists: "Enables fast, safe integration with machine learning libraries (TensorFlow, PyTorch), GPU acceleration, and off-heap caches.",
             codeDemo: {
               language: "java",

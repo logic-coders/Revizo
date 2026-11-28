@@ -81,14 +81,14 @@ export const sqlWindowFunctionsCategory: Category = {
         },
         {
           id: "sql-islands-and-gaps-streak",
-          question: "How do you solve the classic 'Islands and Gaps' problem to calculate consecutive active daily login streaks?",
+          question: "How do you solve the classic Islands and Gaps problem to calculate consecutive active daily login streaks?",
           difficulty: "Hard",
           frequency: 5,
           lastVerified: "2026-10-16",
           answer: {
-            quickAnswer: "The most elegant solution is the 'Difference of Two Sequences' technique: subtract `ROW_NUMBER()` days from each consecutive event date. Consecutive dates increment at the exact same pace as row numbers, resulting in a constant anchor date for the island.",
+            quickAnswer: "The most elegant solution is the Difference of Two Sequences technique: subtract `ROW_NUMBER()` days from each consecutive event date. Consecutive dates increment at the exact same pace as row numbers, resulting in a constant anchor date for the island.",
             mentalModel: "Imagine you count days [Day 10, Day 11, Day 12]. If you subtract row numbers [1, 2, 3] respectively, you get [Day 9, Day 9, Day 9]. Every consecutive streak produces an identical anchor date! If there is a 3-day gap to Day 16, subtracting row #4 gives Day 12 (a new island anchor).",
-            whatItIs: "A classic SQL algorithmic challenge: 'Islands' are contiguous sequences of consecutive records (e.g., consecutive days a user logged in); 'Gaps' are the missing intervals between islands.",
+            whatItIs: "A classic SQL algorithmic challenge: Islands are contiguous sequences of consecutive records (e.g., consecutive days a user logged in); Gaps are the missing intervals between islands.",
             whyItExists: "Gamification features (Duolingo streak, Snapchat streaks, GitHub contribution streaks) require identifying unbroken streaks across millions of daily user log events.",
             comparisonTable: {
               title: "Islands & Gaps Solving Techniques Compared",
@@ -122,7 +122,7 @@ export const sqlWindowFunctionsCategory: Category = {
           lastVerified: "2026-10-16",
           answer: {
             quickAnswer: "NTILE(N) divides rows into N equal-sized numbered buckets (1 to N); CUME_DIST() calculates the cumulative distribution fraction (number of rows <= current / total rows); PERCENT_RANK() calculates relative rank percentile ((rank - 1) / (total - 1)).",
-            mentalModel: "NTILE(4) divides students into 4 letter-grade buckets (Quartiles: 1, 2, 3, 4). CUME_DIST tells you: 'You scored higher than or equal to 85% of test takers'. PERCENT_RANK tells you your percentile score on a standardized exam (0.0 to 1.0).",
+            mentalModel: "NTILE(4) divides students into 4 letter-grade buckets (Quartiles: 1, 2, 3, 4). CUME_DIST tells you: You scored higher than or equal to 85% of test takers. PERCENT_RANK tells you your percentile score on a standardized exam (0.0 to 1.0).",
             whatItIs: "Statistical and distribution window functions in standard SQL used to segment datasets into quantiles, percentiles, and cumulative distributions.",
             whyItExists: "Financial portfolios, credit scoring systems, and sales incentives require categorizing records into deciles (top 10%) or computing exact statistical percentiles.",
             comparisonTable: {

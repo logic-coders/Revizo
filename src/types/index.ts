@@ -15,6 +15,8 @@ export interface FlowStep {
 
 export interface FlowBranch {
   label: string;
+  badgeText?: string;
+  description?: string;
   color?: "green" | "amber" | "blue" | "red";
   steps: FlowStep[];
 }
@@ -28,6 +30,11 @@ export interface AdvancedFeature {
 export interface SystemFlowDiagram {
   title: string;
   subtitle?: string;
+  phase1Label?: string;
+  phase3Label?: string;
+  convergenceLabel?: string;
+  terminalTitle?: string;
+  terminalDesc?: string;
   steps: FlowStep[];
   branches?: {
     condition: string;

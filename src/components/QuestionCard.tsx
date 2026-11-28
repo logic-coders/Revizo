@@ -8,21 +8,26 @@ import HLDArchitectureFlow from "./HLDArchitectureFlow";
 import LLDClassDiagramComponent from "./LLDClassDiagram";
 import TableView, { parseTableData } from "./TableView";
 import { useBookmarks } from "./BookmarkProvider";
-import FormattedText from "./FormattedText";
+import FormattedText, { formatInlineText } from "./FormattedText";
 
 interface QuestionCardProps {
   question: Question;
   index: number;
   onNavigateToTopic?: (topicId: string) => void;
+  isTopicRevised?: boolean;
+  onToggleRevised?: () => void;
 }
 
 export default function QuestionCard({
   question,
   index,
   onNavigateToTopic,
+  isTopicRevised = false,
+  onToggleRevised,
 }: QuestionCardProps) {
-  const { toggleBookmark, isBookmarked } = useBookmarks();
+  const { toggleBookmark, isBookmarked, toggleQuestionRevised, isQuestionRevised } = useBookmarks();
   const bookmarked = isBookmarked(question.id);
+  const questionRevised = isTopicRevised || isQuestionRevised(question.id);
 
   const [lldViewTab, setLldViewTab] = useState<"both" | "class" | "flow">("both");
   const [hldViewTab, setHldViewTab] = useState<"both" | "network" | "flow">("both");
@@ -38,7 +43,7 @@ export default function QuestionCard({
       <div className="question-header" style={{ cursor: "default" }}>
         <div className="question-number">{index + 1}</div>
         <div className="question-title-area">
-          <h3 className="question-title">{question.question}</h3>
+          <h1 className="question-title">{formatInlineText(question.question)}</h1>
           <div className="question-meta">
             <span
               className={`difficulty-badge difficulty-${question.difficulty.toLowerCase()}`}
@@ -71,6 +76,23 @@ export default function QuestionCard({
         </div>
         <div className="question-actions">
           <button
+            type="button"
+            className={`revise-btn ${questionRevised ? "revised" : ""}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onToggleRevised) {
+                onToggleRevised();
+              } else {
+                toggleQuestionRevised(question.id);
+              }
+            }}
+            aria-label={questionRevised ? "Marked as revised" : "Mark question as revised"}
+            title={questionRevised ? "Click to unmark as revised" : "Mark this question as revised"}
+          >
+            {questionRevised ? "✓ Revised" : "Mark as Revised"}
+          </button>
+          <button
+            type="button"
             className={`bookmark-btn ${bookmarked ? "bookmarked" : ""}`}
             onClick={(e) => {
               e.stopPropagation();
@@ -148,7 +170,7 @@ export default function QuestionCard({
             {isProject ? "Overview & Core Concept" : "1. Define It Simply (1-2 Sentences, No Jargon)"}
           </div>
           <blockquote className="quick-answer-text">
-            {question.answer.quickAnswer}
+            {formatInlineText(question.answer.quickAnswer)}
           </blockquote>
         </div>
 
@@ -227,38 +249,42 @@ export default function QuestionCard({
             </div>
           )}
 
-          {/* LLD: UML Class Diagram + Behavioral State Flow */}
+          {/* LLD: UML Class Diagram + Optional Behavioral Flow */}
           {question.answer.classDiagram && (
-            <div className="arch-view-wrapper" style={{ marginTop: "16px" }}>
-              <div className="arch-view-tabs">
-                <button
-                  className={`arch-tab-btn ${lldViewTab === "class" ? "active" : ""}`}
-                  onClick={() => setLldViewTab("class")}
-                >
-                  📐 1. UML Class Diagram (Classes, Interfaces & Relations)
-                </button>
-                <button
-                  className={`arch-tab-btn ${lldViewTab === "flow" ? "active" : ""}`}
-                  onClick={() => setLldViewTab("flow")}
-                >
-                  ⚡ 2. State Machine & Behavioral Flow
-                </button>
-                <button
-                  className={`arch-tab-btn ${lldViewTab === "both" ? "active" : ""}`}
-                  onClick={() => setLldViewTab("both")}
-                >
-                  👁️ Both LLD Views
-                </button>
+            question.answer.flowDiagram ? (
+              <div className="arch-view-wrapper" style={{ marginTop: "16px" }}>
+                <div className="arch-view-tabs">
+                  <button
+                    className={`arch-tab-btn ${lldViewTab === "class" ? "active" : ""}`}
+                    onClick={() => setLldViewTab("class")}
+                  >
+                    📐 1. UML Class Diagram (Classes, Interfaces & Relations)
+                  </button>
+                  <button
+                    className={`arch-tab-btn ${lldViewTab === "flow" ? "active" : ""}`}
+                    onClick={() => setLldViewTab("flow")}
+                  >
+                    ⚡ 2. State Machine & Behavioral Flow
+                  </button>
+                  <button
+                    className={`arch-tab-btn ${lldViewTab === "both" ? "active" : ""}`}
+                    onClick={() => setLldViewTab("both")}
+                  >
+                    👁️ Both LLD Views
+                  </button>
+                </div>
+
+                {(lldViewTab === "class" || lldViewTab === "both") && (
+                  <LLDClassDiagramComponent diagram={question.answer.classDiagram} />
+                )}
+
+                {(lldViewTab === "flow" || lldViewTab === "both") && (
+                  <FlowDiagram diagram={question.answer.flowDiagram} />
+                )}
               </div>
-
-              {(lldViewTab === "class" || lldViewTab === "both") && (
-                <LLDClassDiagramComponent diagram={question.answer.classDiagram} />
-              )}
-
-              {(lldViewTab === "flow" || lldViewTab === "both") && question.answer.flowDiagram && (
-                <FlowDiagram diagram={question.answer.flowDiagram} />
-              )}
-            </div>
+            ) : (
+              <LLDClassDiagramComponent diagram={question.answer.classDiagram} />
+            )
           )}
 
           {/* Fallback for general questions with flowDiagram only */}
@@ -361,7 +387,7 @@ export default function QuestionCard({
                       </div>
                       <ul className="talking-points-list">
                         {question.answer.penPaperCode.interviewTalkingPoints.map((pt, ptIdx) => (
-                          <li key={ptIdx}>{pt}</li>
+                          <li key={ptIdx}>{formatInlineText(pt)}</li>
                         ))}
                       </ul>
                     </div>
@@ -432,7 +458,7 @@ export default function QuestionCard({
                     className="related-topic-chip"
                     onClick={() => onNavigateToTopic?.(topicId)}
                   >
-                    {topicTitle}
+                    {formatInlineText(topicTitle)}
                   </button>
                 );
               })}
@@ -452,7 +478,7 @@ function FollowUpItem({ question, answer }: { question: string; answer: string }
     <div className={`followup-item ${open ? "followup-open" : ""}`}>
       <button className="followup-question" onClick={() => setOpen(!open)}>
         <span className="followup-q-icon">Q</span>
-        <span>{question}</span>
+        <span>{formatInlineText(question)}</span>
         <span className={`followup-chevron ${open ? "expanded" : ""}`}>▼</span>
       </button>
       {open && (

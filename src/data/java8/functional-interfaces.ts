@@ -18,7 +18,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "@FunctionalInterface is an informative annotation that tells the compiler an interface is intended to have exactly one abstract method; omitting it still allows the interface to be used as a lambda target if it meets SAM criteria.",
             mentalModel: "Think of @FunctionalInterface like @Override. You don't technically need @Override for method overriding to work, but it instructs the compiler to guard against typos and illegal signature changes.",
-            whatItIs: "A functional interface (also known as Single Abstract Method or SAM interface) has exactly one abstract method. It can have any number of default or static methods, as well as abstract methods declared in java.lang.Object (like equals). The @FunctionalInterface annotation triggers a compile-time error if someone adds a second abstract method or if no abstract methods exist.",
+            whatItIs: "- A functional interface (also known as Single Abstract Method or SAM interface) has exactly one abstract method.\n\n- It can have any number of default or static methods, as well as abstract methods declared in java.lang.Object (like equals).\n\n- The @FunctionalInterface annotation triggers a compile-time error if someone adds a second abstract method or if no abstract methods exist.",
             whyItExists: "Provides compiler verification, generates clear IDE warnings, and documents architectural intent for API consumers.",
             codeDemo: {
               language: "java",
@@ -29,7 +29,7 @@ export const java8FunctionalInterfacesCategory: Category = {
             followUpQuestions: [
               {
                 question: "Can an empty interface (marker interface) be annotated with @FunctionalInterface?",
-                answer: "No, the compiler will throw an error: 'No abstract method found in interface'."
+                answer: "No, the compiler will throw an error: No abstract method found in interface."
               }
             ],
             usedInProduction: "Used on domain callback interfaces, event listeners, and business rule evaluation engines in Spring Boot services.",
@@ -45,7 +45,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "Predicate<T> represents a boolean-valued function of one argument with test(T t), combinable via short-circuiting logical methods and(), or(), and negate().",
             mentalModel: "A security checkpoint with multiple criteria (badge valid AND temperature normal OR visitor pass). Each predicate is a distinct sensor test that can be wired together into an automated security gate.",
-            whatItIs: "Predicate<T> in java.util.function defines boolean test(T t). It provides default methods for boolean composition: predicateA.and(predicateB), predicateA.or(predicateB), and predicateA.negate(). It also provides a static method Predicate.isEqual(targetRef) for object equality.",
+            whatItIs: "- Predicate<T> in java.util.function defines boolean test(T t).\n\n- **It provides default methods for boolean composition**: predicateA.and(predicateB), predicateA.or(predicateB), and predicateA.negate().\n\n- It also provides a static method Predicate.isEqual(targetRef) for object equality.",
             whyItExists: "Decouples filtering logic into reusable, modular rule sets that can be passed directly to Stream.filter(), collection removal, or validation pipelines.",
             codeDemo: {
               language: "java",
@@ -71,8 +71,8 @@ export const java8FunctionalInterfacesCategory: Category = {
           lastVerified: "2026-09-23",
           answer: {
             quickAnswer: "Function<T, R> transforms an input of type T into output R via apply(); andThen() executes the caller first then the parameter (f(g(x))), while compose() executes the parameter first then caller (g(f(x))).",
-            mentalModel: "Think of andThen as steps in an assembly line: 'Bake the cake, and then ice it.' Think of compose as mathematical function composition: g.compose(f) means 'apply f first, then apply g to the result.'",
-            whatItIs: "Function<T, R> is the quintessential functional transformation interface. Its abstract method is R apply(T t). Default methods: f1.andThen(f2) produces a function that first applies f1, then applies f2 to the result. f1.compose(f2) produces a function that first applies f2, then applies f1 to the result.",
+            mentalModel: "Think of andThen as steps in an assembly line: Bake the cake, and then ice it. Think of compose as mathematical function composition: g.compose(f) means apply f first, then apply g to the result.",
+            whatItIs: "- Function<T, R> is the quintessential functional transformation interface.\n\n- Its abstract method is R apply(T t).\n\n- **Default methods**: f1.andThen(f2) produces a function that first applies f1, then applies f2 to the result. f1.compose(f2) produces a function that first applies f2, then applies f1 to the result.",
             whyItExists: "Enables declarative mathematical pipeline transformations, ETL processing, and clean separation between data conversion steps.",
             comparisonTable: {
               title: "Function.andThen() vs compose() Comparison",
@@ -111,7 +111,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "Consumer<T> accepts a single input argument and returns no result (void), used for operations executed purely for side effects such as printing, logging, or saving.",
             mentalModel: "A paper shredder or a database writer. You insert a document, it processes the item, and nothing comes back out to the conveyor belt.",
-            whatItIs: "Consumer<T> defines void accept(T t). It provides one default method: andThen(Consumer<? super T> after) to chain consecutive side-effect actions on the same input object. It is preferred over Function when an operation produces no meaningful return value.",
+            whatItIs: "- Consumer<T> defines void accept(T t).\n\n- **It provides one default method**: andThen(Consumer<? super T> after) to chain consecutive side-effect actions on the same input object.\n\n- It is preferred over Function when an operation produces no meaningful return value.",
             whyItExists: "Provides type safety and clear intent for terminal side effects, avoiding the awkwardness of returning dummy null or Void objects.",
             comparisonTable: {
               title: "The 4 Core Java 8 Functional Interfaces Comparison",
@@ -132,7 +132,7 @@ export const java8FunctionalInterfacesCategory: Category = {
             followUpQuestions: [
               {
                 question: "Can Consumer modify the internal state of the passed object?",
-                answer: "Yes! If the passed object is mutable, consumer.accept(order) can modify order fields (e.g., order.setStatus('PROCESSED'))."
+                answer: 'Yes! If the passed object is mutable, consumer.accept(order) can modify order fields (e.g., order.setStatus("PROCESSED")).'
               }
             ],
             usedInProduction: "Powers Iterable.forEach(), Optional.ifPresent(), and Spring WebClient response handlers.",
@@ -148,7 +148,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "Supplier<T> takes no arguments and returns a value of type T via get(), enabling lazy on-demand computation and factory instantiation.",
             mentalModel: "A vending machine token. You don't get the cold soda until you insert the token and press the button (calling get()). If you never press the button, no soda is dispensed and no refrigeration energy was wasted.",
-            whatItIs: "Supplier<T> represents a supplier of results with a single method T get(). Unlike an eagerly evaluated variable, passing a Supplier passes the computation recipe. The computation only executes if and when the consumer decides to call get().",
+            whatItIs: "- Supplier<T> represents a supplier of results with a single method T get().\n\n- Unlike an eagerly evaluated variable, passing a Supplier passes the computation recipe.\n\n- The computation only executes if and when the consumer decides to call get().",
             whyItExists: "Critical for avoiding expensive computations (database queries, string concatenations, network calls) when the result might never actually be needed.",
             codeDemo: {
               language: "java",
@@ -175,7 +175,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "To prevent the massive performance and garbage collection overhead of autoboxing and unboxing between primitive types (int, long, double) and their boxed wrapper objects (Integer, Long, Double).",
             mentalModel: "Boxing a primitive is like putting a tiny screw inside an enormous cardboard Amazon shipping box. When you need the screw, you have to tear open the box. Repeating this a million times a second chokes your workspace with cardboard trash (GC pressure).",
-            whatItIs: "Generics in Java operate only on reference types. A Predicate<Integer> requires every primitive int to be boxed into an Integer object (allocating 16-24 bytes on the heap per number) and unboxed inside test(). Java 8 introduced primitive specializations like IntPredicate (int -> boolean), LongConsumer (long -> void), and DoubleFunction<R> (double -> R) that operate directly on raw JVM registers/primitives without heap allocation.",
+            whatItIs: "- Generics in Java operate only on reference types.\n\n- A Predicate<Integer> requires every primitive int to be boxed into an Integer object (allocating 16-24 bytes on the heap per number) and unboxed inside test().\n\n- Java 8 introduced primitive specializations like IntPredicate (int -> boolean), LongConsumer (long -> void), and DoubleFunction<R> (double -> R) that operate directly on raw JVM registers/primitives without heap allocation.",
             whyItExists: "High-performance numeric computing, low-latency financial systems, and big data processing cannot tolerate millions of boxed object allocations.",
             comparisonTable: {
               title: "Boxed vs Primitive Functional Interfaces",
@@ -220,7 +220,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "BiFunction<T, U, R> accepts two arguments of types T and U and produces a result of type R via apply(T t, U u), whereas Function<T, R> only accepts one argument.",
             mentalModel: "A mixer machine that takes two ingredients (flour + water) and outputs dough. A standard Function only takes one ingredient.",
-            whatItIs: "BiFunction<T, U, R> is the two-arity version of Function. Abstract method: R apply(T t, U u). It provides one default method: andThen(Function<? super R, ? extends V> after) to chain an additional transformation on its result. Note that it has no compose() method because the output of a single function cannot feed into a two-argument input.",
+            whatItIs: "- BiFunction<T, U, R> is the two-arity version of Function.\n\n- **Abstract method**: R apply(T t, U u).\n\n- **It provides one default method**: andThen(Function<? super R, ? extends V> after) to chain an additional transformation on its result.\n\n- Note that it has no compose() method because the output of a single function cannot feed into a two-argument input.",
             whyItExists: "Essential for operations that combine, merge, or coordinate pairs of items (e.g., Map.compute, Map.merge, and zip operations).",
             comparisonTable: {
               title: "Function<T, R> vs BiFunction<T, U, R> Comparison",
@@ -258,7 +258,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "UnaryOperator<T> extends Function<T, T> and BinaryOperator<T> extends BiFunction<T, T, T>; they must be used when all operand types and the return type are identical.",
             mentalModel: "UnaryOperator is like adjusting the volume on your stereo (sound in -> modified sound out). BinaryOperator is like an arithmetic addition (number + number = number).",
-            whatItIs: "UnaryOperator<T> specializes Function<T, T> where the input and output types are the same. BinaryOperator<T> specializes BiFunction<T, T, T> where both inputs and the result are the exact same type. They provide cleaner type signatures and include static utility methods like BinaryOperator.minBy and maxBy.",
+            whatItIs: "- UnaryOperator<T> specializes Function<T, T> where the input and output types are the same.\n\n- BinaryOperator<T> specializes BiFunction<T, T, T> where both inputs and the result are the exact same type.\n\n- They provide cleaner type signatures and include static utility methods like BinaryOperator.minBy and maxBy.",
             whyItExists: "Simplifies API signatures, enhances type inference, and powers reduction operations like Stream.reduce() and List.replaceAll().",
             comparisonTable: {
               title: "Unary/BinaryOperator vs Function/BiFunction Comparison",
@@ -295,7 +295,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "minBy and maxBy are static factory methods on BinaryOperator that return a BinaryOperator that evaluates two elements using a provided Comparator and returns the minimum or maximum.",
             mentalModel: "Think of an automated referee: you provide the rulebook (Comparator), and whenever two players contest a point, the referee declares the winner (minBy or maxBy).",
-            whatItIs: "BinaryOperator.minBy(Comparator<? super T> comp) returns a BinaryOperator<T> which yields the lesser of two elements according to the comparator. Similarly, maxBy yields the greater. Under the hood: (a, b) -> comparator.compare(a, b) <= 0 ? a : b.",
+            whatItIs: "- BinaryOperator.minBy(Comparator<? super T> comp) returns a BinaryOperator<T> which yields the lesser of two elements according to the comparator.\n\n- Similarly, maxBy yields the greater.\n\n- **Under the hood**: (a, b) -> comparator.compare(a, b) <= 0 ? a : b.",
             whyItExists: "Avoids writing manual ternary comparisons inside stream reductions and collectors.",
             codeDemo: {
               language: "java",
@@ -322,7 +322,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "BiConsumer<T, U> accepts two input arguments and returns no result (void), commonly used for iterating key-value pairs in Map.forEach() and accumulating items in custom collectors.",
             mentalModel: "A clerk receiving two documents at a counter (passport + ticket), stamping both into the travel manifest, and returning nothing.",
-            whatItIs: "BiConsumer<T, U> defines void accept(T t, U u). It represents an operation that performs side effects across two inputs. It provides an andThen(BiConsumer after) default method to sequence multiple two-parameter actions.",
+            whatItIs: "- BiConsumer<T, U> defines void accept(T t, U u).\n\n- It represents an operation that performs side effects across two inputs.\n\n- It provides an andThen(BiConsumer after) default method to sequence multiple two-parameter actions.",
             whyItExists: "Before Java 8, iterating a Map required awkward map.entrySet() loops. Map.forEach(BiConsumer) provides clean, readable iteration of key-value pairs.",
             codeDemo: {
               language: "java",
@@ -349,7 +349,7 @@ export const java8FunctionalInterfacesCategory: Category = {
           answer: {
             quickAnswer: "Declare a custom @FunctionalInterface with three input generic types and one return generic type, defining a single abstract method R apply(T t, U u, V v).",
             mentalModel: "If standard plug adapters only come with 1 or 2 prongs, you can build your own custom 3-prong industrial outlet by following the exact same wiring standard (@FunctionalInterface).",
-            whatItIs: "Java 8 only provides single-argument (Function) and two-argument (BiFunction) functional interfaces in java.util.function. When an operation requires 3 or more arguments, you can define your own @FunctionalInterface.",
+            whatItIs: "- Java 8 only provides single-argument (Function) and two-argument (BiFunction) functional interfaces in java.util.function.\n\n- When an operation requires 3 or more arguments, you can define your own @FunctionalInterface.",
             whyItExists: "Allows functional patterns to scale to 3D coordinates, database triple joins, financial triangle arbitrage, or complex constructor bindings.",
             codeDemo: {
               language: "java",

@@ -2,125 +2,724 @@ import { Category } from "@/types";
 
 export const communicationTracingCategory: Category = {
   id: "ms-communication",
-  title: "Communication & Tracing",
+  title: "Async Communication, Events & Contracts",
   icon: "📡",
   subTopics: [
     {
       id: "service-communication",
-      title: "Service Communication",
+      title: "REST, gRPC, Kafka & Contract Testing",
       questions: [
         {
           id: "ms-com-1",
-          question: "One microservice must communicate with another. Would you choose REST, Kafka, or gRPC? Why?",
+          question: "One microservice must communicate with another. Would you choose REST, gRPC, or Kafka? Why?",
           difficulty: "Medium",
           frequency: 5,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Choose REST for public-facing client-to-service APIs where universal HTTP/JSON compatibility is required; choose gRPC for low-latency, high-throughput internal synchronous service-to-service communication; choose Kafka for asynchronous event-driven decoupling, command-query separation, and publish-subscribe streaming.",
-            mentalModel: "REST is like sending a registered letter via standard postal service — understood everywhere, human-readable, but carries paper envelope overhead. gRPC is a dedicated fiber-optic intercom between internal control rooms — ultra-compact, binary encoded, near-instant. Kafka is a public bulletin board with a loudspeaker — one department pins an announcement, and twenty other departments read and react whenever they are ready without blocking the announcer.",
-            whatItIs: "Architectural comparison across the three protocols:\n\n1. **REST (Representational State Transfer over HTTP/1.1 or HTTP/2)**:\n   - Format: JSON/XML (text-based).\n   - Model: Request/Response synchronous.\n   - Strengths: Universally understood by web browsers, mobile apps, third-party partners; great caching (HTTP headers); easy debugging via curl/Postman.\n   - Weaknesses: Heavy JSON serialization overhead; text framing; head-of-line blocking on HTTP/1.1.\n\n2. **gRPC (Google Remote Procedure Call over HTTP/2)**:\n   - Format: Protocol Buffers (Protobuf binary format).\n   - Model: Synchronous or bidirectional streaming.\n   - Strengths: 5x to 10x faster serialization than JSON; HTTP/2 multiplexing (multiple calls over a single TCP socket); strict schema contracts (`.proto` files) with compile-time client/server code generation; built-in deadline and cancellation propagation.\n   - Weaknesses: Incompatible with direct browser calls without gRPC-Web proxy; binary payloads require tooling for debugging.\n\n3. **Kafka (Distributed Event Streaming)**:\n   - Format: Avro, Protobuf, or JSON over TCP.\n   - Model: Asynchronous Publish/Subscribe.\n   - Strengths: Total temporal decoupling (producers and consumers don't need to be online at the same time); message durability and replayability; handles huge traffic bursts by buffering; fan-out to multiple consumers.\n   - Weaknesses: Eventual consistency; higher infrastructure complexity; no immediate synchronous return value (requires asynchronous callbacks or websockets to notify clients).",
-            whyItExists: "No single communication pattern fits all distributed system requirements. Using REST for everything creates brittle synchronous dependency chains. Using Kafka for everything introduces latency for immediate reads. Modern enterprise architectures use a hybrid approach.",
-            codeDemo: {
-              language: "java",
-              code: "// Hybrid Microservices Communication Architecture:\n\n// 1. Client to Gateway -> REST (HTTP/JSON)\n// @GetMapping(\"/api/v1/orders/{id}\")\n\n// 2. OrderService to PaymentService -> gRPC (Synchronous, Low Latency)\n// OrderService -> PaymentGrpc.PaymentBlockingStub.charge(ChargeRequest)\n\n// 3. OrderService to Inventory & Notification -> Kafka (Asynchronous Events)\n@Service\npublic class OrderEventPublisher {\n    private final KafkaTemplate<String, OrderPlacedEvent> kafkaTemplate;\n\n    public void publishOrderPlaced(Order order) {\n        OrderPlacedEvent event = new OrderPlacedEvent(order.getId(), order.getTotal());\n        // Asynchronous fire-and-forget: does not block checkout response!\n        kafkaTemplate.send(\"order-events\", order.getId(), event);\n    }\n}",
-              explanation: "Illustrates the standard enterprise hybrid pattern: gRPC for tight internal sync RPC, Kafka for async event broadcasting."
+            quickAnswer:
+              "Use **REST (HTTP/JSON)** for public web/mobile/partner APIs because every client understands it easily. Use **gRPC (HTTP/2 + Protobuf)** for fast internal synchronous calls between your own services. Use **Apache Kafka** for asynchronous events when the caller does not need to wait right now, when multiple services must react to the same event, or when traffic spikes need buffering.",
+            mentalModel:
+              "• **REST**: Postal mail in plain readable letters — slower to unpack, but anyone in the world can read it.\n• **gRPC**: A private high-speed fiber intercom between internal control rooms — compact binary messages at maximum speed.\n• **Kafka**: A durable public bulletin board — the Order team posts `OrderPlaced` and walks away immediately, while Email, Analytics, and Loyalty read it at their own speed (even after a restart!).",
+            whatItIs:
+              "**3-Step Decision Process for Picking Transport Protocol:**\n1. **Ask: Does the caller need an answer immediately before moving on?**\n   - If **NO** (send email receipt, update search index, audit log, analytics): choose **Kafka** (asynchronous event).\n   - If **YES** (check stock availability or validate coupon right now): go to Step 2.\n2. **Ask: Is the caller an external browser, mobile app, or partner?**\n   - If **YES**: choose **REST (HTTP + JSON)** through your API Gateway.\n3. **If it is an internal backend-to-backend synchronous call needing low latency**:\n   - Choose **gRPC (HTTP/2 + Protobuf)** — `5–10x` smaller binary payloads, strict `.proto` contracts, and built-in timeout deadlines.",
+            whyItExists:
+              "Using synchronous REST chains everywhere (`A -> B -> C -> D`) hurts speed and availability; using Kafka for everything breaks simple immediate read queries. Real systems combine all three.",
+            flowDiagram: {
+              title: "Choosing Between REST, gRPC, and Kafka",
+              subtitle: "Step-by-step protocol decision based on timing and caller location",
+              steps: [
+                {
+                  step: 1,
+                  icon: "📡",
+                  title: "Step 1: Check Whether Caller Needs Immediate Reply",
+                  desc: "Avoid synchronous waits whenever work can happen safely in the background"
+                }
+              ],
+              branches: {
+                condition: "Step 2: Pick Protocol by Use Case",
+                options: [
+                  {
+                    label: "External / Public API -> REST",
+                    color: "blue",
+                    badgeText: "▸ HTTP + JSON",
+                    description: "Mobile apps, React/Next.js, partners",
+                    steps: [
+                      {
+                        step: "R1",
+                        icon: "🌐",
+                        title: "API Gateway Exposes Versioned REST JSON",
+                        desc: "Universally compatible, easy curl debugging, HTTP caching"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Internal Sync RPC -> gRPC",
+                    color: "amber",
+                    badgeText: "⚡ HTTP/2 + PROTOBUF",
+                    description: "Fast internal service-to-service hops",
+                    steps: [
+                      {
+                        step: "G1",
+                        icon: "🚀",
+                        title: "Compact Binary Protobuf + HTTP/2 Streams",
+                        desc: "5–10x lower serialization CPU cost and strong contract codegen"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Async Events -> Kafka",
+                    color: "green",
+                    badgeText: "✓ DECOUPLED & REPLAYABLE",
+                    description: "Notifications, Search sync, Sagas, Analytics",
+                    steps: [
+                      {
+                        step: "K1",
+                        icon: "📨",
+                        title: "Durable Event Log Buffers Spikes Safely",
+                        desc: "Email service crashing never stops Order checkout!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "USE KAFKA TO BREAK LONG SYNCHRONOUS CHAINS",
+              terminalDesc: "Edge REST -> Internal gRPC (only when instant reply needed) -> Kafka Events (via Outbox)"
             },
-            tradeoffs: "REST: Universal compatibility but highest latency and CPU serialization cost. gRPC: Minimal latency and strict contracts, but difficult client-side browser integration. Kafka: Maximum fault tolerance and throughput, but eventual consistency and complex operational overhead.",
             comparisonTable: {
               title: "REST vs gRPC vs Kafka Comparison",
-              headers: ["Dimension", "REST (HTTP/JSON)", "gRPC (HTTP/2 + Protobuf)", "Kafka (Event Streaming)"],
+              headers: ["Feature", "REST (HTTP/JSON)", "gRPC (HTTP/2 + Protobuf)", "Kafka (Event Streaming)"],
               rows: [
-                ["Interaction Style", "Synchronous Request/Response", "Synchronous / Streaming RPC", "Asynchronous Pub/Sub"],
-                ["Payload Format", "JSON / XML (Text)", "Protocol Buffers (Binary)", "Avro / Protobuf / JSON (Binary)"],
-                ["Performance", "Baseline", "Up to 7-10x faster than REST", "Massive throughput (millions msg/s)"],
-                ["Coupling", "High (both online)", "High (both online)", "Loose (time & space decoupled)"],
-                ["Best Use Case", "External client APIs, Gateway", "Internal East-West microservices", "Event-driven notifications, audit, analytics"]
+                ["Coupling", "Synchronous (both services must be up)", "Synchronous (both services must be up)", "Asynchronous (consumers can lag or restart)"],
+                ["Payload Format", "Text JSON", "Binary Protocol Buffers", "Avro / Protobuf / JSON"],
+                ["Performance", "Standard baseline", "5–10x smaller & faster serialization", "Millions of buffered messages/sec"],
+                ["Best Use Case", "Public & BFF APIs", "Fast East-West internal RPC", "Multi-consumer events, buffering & Sagas"]
               ]
             },
+            codeDemo: {
+              language: "java",
+              code: "// Real-world hybrid service: instant sync check only when needed, async Kafka for everything else!\npublic OrderResult checkout(CheckoutRequest req) {\n    // Step 1: Must know price & fraud check immediately before charging\n    var quote = pricingGrpcClient.calculateTotal(req.items()); // Fast internal gRPC\n\n    // Step 2: Save Order + Outbox row -> Email/Warehouse/Analytics react asynchronously via Kafka!\n    return orderService.saveAndEmitOutbox(req, quote);\n}",
+              explanation: "Keep synchronous calls short and strictly necessary; offload notifications, receipts, and analytics onto Kafka asynchronously."
+            },
+            tradeoffs:
+              "• **Availability Chain Math**: Calling 5 synchronous REST/gRPC services in a row means if each is `99.9%` available, total availability drops to `0.999^5 = 99.5%` (over 3.6 hours downtime per month). Break long chains with async Kafka events!",
             followUpQuestions: [
               {
-                question: "How do you achieve synchronous response semantics when using Kafka?",
-                answer: "Use the Request-Reply pattern: Producer sends a record with a `correlationId` and `replyTopic` header. The consumer processes the message and publishes the reply to `replyTopic`. The producer listens on `replyTopic` and matches the response via `correlationId` using Spring Kafka's `ReplyingKafkaTemplate`."
-              },
-              {
-                question: "What is the N+1 network call problem in microservices and how does gRPC help?",
-                answer: "When a service calls multiple downstream services sequentially to aggregate an object. gRPC multiplexing over a single HTTP/2 connection eliminates TCP handshake overhead, and gRPC streaming allows streaming multiple child entities in a single persistent connection."
+                question: "Why can't browsers call gRPC services directly without a proxy?",
+                answer:
+                  "Standard browsers don't expose raw HTTP/2 framing control needed by native gRPC trailers. You either put REST/BFF in front at the API Gateway or translate via `gRPC-Web` (Envoy)."
               }
             ],
-            usedInProduction: "Uber uses gRPC for east-west internal microservices (thousands of services), Kafka for event dispatching (driver location pings), and REST for external mobile app ingestion.",
-            relatedTopics: ["Protocol Buffers", "HTTP/2 Multiplexing", "Event-Driven Architecture", "ReplyingKafkaTemplate"]
+            usedInProduction:
+              "Uber uses REST at the mobile edge, internal gRPC for pricing/dispatch speed, and Kafka for real-time trip events.",
+            relatedTopics: ["API Gateway & BFF", "Transactional Outbox", "Async DLQ Retries"]
+          }
+        },
+        {
+          id: "ms-com-4",
+          question: "How do you evolve APIs and schemas without breaking existing consumers (Expand & Contract)?",
+          difficulty: "Medium",
+          frequency: 4,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "Allow teams to deploy independently without coordination freezes using four rules: **1. Make additive-only changes** (only add optional fields, never rename/remove live fields abruptly), **2. Use Tolerant Readers** (ignore unknown JSON/Protobuf fields), **3. Follow the 3-step Expand-and-Contract pattern** for breaking updates, and **4. Enforce Kafka Schema Registry (`BACKWARD` compatibility) + Pact contract tests** in CI.",
+            mentalModel:
+              "• Think of changing power outlets in a hotel:\n  - You don't rip out every existing two-prong plug overnight while guests still have chargers (**Breaking Change**).\n  - You install dual adapters supporting **both** old and new plugs first (**Expand**), wait for everyone to switch, and only remove the old plug later (**Contract**).",
+            whatItIs:
+              "**3-Step Expand & Contract Pattern (For Breaking Field Changes):**\n1. **Step 1 — Expand (Dual Support)**: Update the producer API or database to emit **both** the old field (`fullName`) and the new fields (`firstName`, `lastName`) together.\n2. **Step 2 — Migrate & Verify Consumers**: Update every downstream consumer service (`billing`, `shipping`, mobile apps) to read `firstName`/`lastName`. Monitor logs until traffic using `fullName` drops to zero.\n3. **Step 3 — Contract (Safe Removal)**: Delete the deprecated `fullName` field in a final cleanup deployment.\n\n**How Schema Registry & Contract Tests Guard CI:**\n• **Confluent Schema Registry**: Checks Avro/Protobuf schemas automatically (`BACKWARD` compatibility rule: new schemas must have defaults for newly added fields and never drop required fields).\n• **Contract Testing (Pact / Spring Cloud Contract)**: Lets producer and consumer test exact JSON contracts in CI in milliseconds without spinning up 15 microservices!",
+            whyItExists:
+              "If deploying Service A breaks Service B in production and forces both teams to deploy together at midnight, you lose the biggest benefit of microservices.",
+            flowDiagram: {
+              title: "3-Step Expand-and-Contract Zero-Downtime Schema Evolution",
+              subtitle: "Renaming `fullName` -> `firstName + lastName` safely across live microservices",
+              steps: [
+                {
+                  step: 1,
+                  icon: "➕",
+                  title: "Step 1 (Expand): Emit BOTH Old fullName AND New firstName/lastName",
+                  desc: "Old consumers keep reading fullName safely while new consumers read firstName",
+                  highlight: true
+                },
+                {
+                  step: 2,
+                  icon: "🔄",
+                  title: "Step 2 (Migrate): Upgrade Consumers Gradually (Check 0% Legacy Usage)",
+                  desc: "Always upgrade Kafka consumers BEFORE producers under BACKWARD mode"
+                },
+                {
+                  step: 3,
+                  icon: "✂️",
+                  title: "Step 3 (Contract): Remove Deprecated fullName Safely",
+                  desc: "Zero downtime and zero coordinated all-hands deploys required!"
+                }
+              ],
+              terminalTitle: "TOLERANT READER: ALWAYS IGNORE UNKNOWN FIELDS",
+              terminalDesc: "With Jackson @JsonIgnoreProperties(ignoreUnknown = true), producers can safely add new fields anytime"
+            },
+            comparisonTable: {
+              title: "Safe vs Breaking API / Event Schema Changes",
+              headers: ["Change Type", "Safe (Non-Breaking)?", "How to Handle Safely"],
+              rows: [
+                ["Add a new optional response field", "YES", "Consumers using Tolerant Reader ignore unknown keys"],
+                ["Add a new required request field", "NO (Breaking!)", "Provide a default value or deploy new `/v2/` endpoint"],
+                ["Rename or delete an active field", "NO (Breaking!)", "Run 3-step Expand -> Migrate -> Contract"],
+                ["Change field type (`int` -> `string`)", "NO (Breaking!)", "Add a new field name instead of mutating types"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// 1. Tolerant Reader in Spring / Jackson: never fail when producers add new JSON fields!\n@JsonIgnoreProperties(ignoreUnknown = true)\npublic record OrderEvent(\n    UUID orderId,\n    BigDecimal totalAmount\n) {}\n\n// 2. Protobuf Golden Rule: never reuse deleted field tag numbers!\n// message Order {\n//   reserved 3; // Was old `full_name` — prevents binary corruption!\n//   string first_name = 4;\n// }",
+              explanation: "`@JsonIgnoreProperties(ignoreUnknown = true)` lets producers add fields safely; reserving Protobuf tags stops binary decoding bugs."
+            },
+            tradeoffs:
+              "• Keeping both old and new fields temporarily adds a bit of mapping code during transitions — mark old fields `@Deprecated`, emit `Sunset` headers, and track consumer metrics so you clean them up promptly.",
+            followUpQuestions: [
+              {
+                question: "When adding a new optional field to a Kafka topic (`BACKWARD` compatibility), why upgrade Consumers BEFORE Producers?",
+                answer:
+                  "Under **BACKWARD** mode, new consumers know how to read both old and new events safely (using a default if the new field is missing). If you upgrade producers first, old consumers reading the brand-new field might reject or ignore crucial new behavior!"
+              }
+            ],
+            usedInProduction:
+              "Stripe additive API versioning, Confluent Schema Registry governance, and Pact CI pipelines across microservices teams.",
+            relatedTopics: ["Zero-Downtime Deployments", "Consumer Contract Testing", "API Versioning"]
+          }
+        },
+        {
+          id: "ms-com-6",
+          question: "How do Async Retries and Dead Letter Queues (DLQ) handle failed microservice events?",
+          difficulty: "Medium",
+          frequency: 5,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "Never retry a failing Kafka message in an infinite loop on the main consumer — one bad message (**Poison Pill**) blocks thousands of healthy messages behind it in that partition! Instead, use **Non-Blocking Retry Topics** (`orders.retry-1m`, `orders.retry-10m`) for temporary glitches, and route permanently failing messages into a **Dead Letter Queue (DLQ / DLT)** with alerts and safe replay tooling.",
+            mentalModel:
+              "• Think of a grocery checkout belt:\n  - If one item has a damaged barcode (**Poison Pill**), you don't freeze the entire store line for 30 minutes retrying the scanner.\n  - You move that one cart aside to Customer Service (**Retry Topic / DLQ**) so the next 500 shoppers check out smoothly!",
+            whatItIs:
+              "**Step-by-Step Non-Blocking Event Error Handling:**\n1. **Fast Initial Processing**: Consumer reads an event from the main topic (`orders`) and validates/processes it.\n2. **Immediate Brief Retry (Milliseconds)**: For tiny transient blips, retry 1–2 times briefly in memory.\n3. **Route to Non-Blocking Retry Topics (`1m -> 5m -> 30m`)**: If the downstream DB or API is still failing, forward the failed event onto a separate retry topic with a delay and **commit the main offset** so healthy traffic keeps flowing!\n4. **Send Exhausted Events to the Dead Letter Topic (`orders.DLT`)**: If retries still fail (e.g., corrupted JSON or business violation), move the message to `.DLT` along with the original error stack trace headers.\n5. **Alert, Fix Bug & Replay Safely**: PagerDuty/Slack alerts SREs on `.DLT` spikes; after deploying a fix, replay `.DLT` events back through an **idempotent** consumer.",
+            whyItExists:
+              "A single malformed JSON event or bad customer ID without a DLQ crashes and restarts consumer pods forever, backing up millions of healthy events behind it.",
+            flowDiagram: {
+              title: "Non-Blocking Retry Topics + Dead Letter Queue (DLQ) Pipeline",
+              subtitle: "Keeping main Kafka partitions moving even when bad messages arrive",
+              steps: [
+                {
+                  step: 1,
+                  icon: "📨",
+                  title: "Step 1: Main Consumer Reads Event from `orders` Topic",
+                  desc: "Normal happy-path events complete and commit offsets cleanly"
+                }
+              ],
+              branches: {
+                condition: "Step 2: Does Event Processing Fail?",
+                options: [
+                  {
+                    label: "Transient Glitch (DB Timeout)",
+                    color: "amber",
+                    badgeText: "⏳ RETRY TOPICS (1m -> 5m)",
+                    description: "Non-blocking delayed retry topics",
+                    steps: [
+                      {
+                        step: "R1",
+                        icon: "🔁",
+                        title: "Forwards to `orders-retry-1` & Unblocks Main Belt",
+                        desc: "Next customer orders keep processing with zero delay!"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Permanent Error (Poison Pill)",
+                    color: "red",
+                    badgeText: "🪦 MOVE TO DEAD LETTER QUEUE",
+                    description: "Skips retries immediately on Deserialization/4xx error",
+                    steps: [
+                      {
+                        step: "D1",
+                        icon: "🚨",
+                        title: "Send to `orders.DLT` + Fire SRE Alert",
+                        desc: "Preserves payload + exception stack headers for bug fix & replay"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "ALWAYS PAIR DLT REPLAY WITH IDEMPOTENT CONSUMERS",
+              terminalDesc: "Check `NotRetryable` exceptions (e.g. validation errors) to jump directly to DLT without wasting retry cycles"
+            },
+            comparisonTable: {
+              title: "In-Memory Blocking Retry vs Non-Blocking Retry Topics + DLQ",
+              headers: ["Strategy", "Partition Blocked?", "Handles 10-Min Outage?", "Poison Pill Behavior"],
+              rows: [
+                ["Blocking Loop on Main Topic", "YES (freezes whole partition!)", "No (triggers consumer rebalance!)", "Crashes consumer forever"],
+                ["Direct Main -> DLQ (no retry topic)", "No", "Requires manual DLQ replay for transient blips", "Safe, isolates bad events fast"],
+                ["Non-Blocking Retry Topics + DLQ", "No (main belt keeps moving!)", "YES (`1m -> 10m -> 30m` delays)", "Safe isolation + alerts + stack trace"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Spring Kafka built-in Non-Blocking Retry Topics + Automatic Dead Letter Topic:\n@RetryableTopic(\n    attempts = \"4\", // 1 main attempt + 3 delayed retry topics (1s -> 4s -> 16s)\n    backoff = @Backoff(delay = 1000, multiplier = 4.0),\n    dltStrategy = DltStrategy.FAIL_ON_ERROR,\n    exclude = { DeserializationException.class, IllegalArgumentException.class } // Jump straight to DLT!\n)\n@KafkaListener(topics = \"orders\")\npublic void onOrder(OrderEvent event) {\n    inventoryService.reserve(event);\n}\n\n@DltHandler // Runs cleanly when retries exhaust (or Poison Pill excluded):\npublic void handleDeadLetter(OrderEvent event, @Header(KafkaHeaders.EXCEPTION_MESSAGE) String err) {\n    alertService.notifyDlt(\"orders.DLT\", event.orderId(), err);\n}",
+              explanation: "`@RetryableTopic` creates delayed retry topics and a `.DLT` handler automatically in Spring Kafka, preventing Partition stalls."
+            },
+            tradeoffs:
+              "• **Ordering Nuance**: Moving failed event #5 to a side retry topic lets healthy event #6 process first! If strict per-key sequence matters (`OrderCancelled` after `OrderCreated` for `order-99`), check entity timestamps/version numbers inside your consumer.",
+            followUpQuestions: [
+              {
+                question: "Why can blocking `Thread.sleep(60_000)` retries inside `@KafkaListener` cause Kafka Consumer Group Rebalancing storms?",
+                answer:
+                  "Because if processing/sleeping takes longer than `max.poll.interval.ms` (default 5 minutes), the Kafka broker assumes your consumer crashed, kicks it out, and rebalances the entire consumer group repeatedly!"
+              }
+            ],
+            usedInProduction:
+              "Uber tiered non-blocking Kafka retry/DLQ pipelines and Spring Kafka `@RetryableTopic` consumers.",
+            relatedTopics: ["Kafka Ordering & Rebalancing", "Idempotency Keys", "Saga Pattern"]
+          }
+        },
+        {
+          id: "ms-com-7",
+          question: "How does Consumer-Driven Contract Testing (Pact) replace slow brittle End-to-End Staging Suites?",
+          difficulty: "Medium",
+          frequency: 4,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "Deploying 25 microservices together into one shared staging environment to test integration breaks constantly and runs painfully slow. **Consumer-Driven Contract Testing (Pact / Spring Cloud Contract)** lets the **Consumer** write a fast local unit test verifying what JSON fields it expects, publishes that JSON **Contract** to a Pact Broker, and lets the **Provider** replay that exact contract against itself independently in `< 2 seconds` in CI!",
+            mentalModel:
+              "• **Full End-to-End Staging**: Flying 25 musicians to London in one hall just to check if the violinist's sheet music matches the pianist's key!\n• **Contract Testing (Pact)**: The violinist mails a single signed sheet of expected notes (**Contract File**) to a music locker (**Pact Broker**), and the pianist checks independently in 5 seconds inside their own room whether their chords match!",
+            whatItIs:
+              "**4-Step Consumer-Driven Contract Testing Workflow (Pact):**\n1. **Step 1 — Consumer Writes Test & Generates Pact Contract**: `order-service` runs a JUnit test against Pact's mock HTTP server asserting `GET /users/42` returns `{ id, tier }` -> Pact generates `order-service-user-service.json`.\n2. **Step 2 — Consumer Publishes Contract to Pact Broker**: CI uploads the JSON contract tagged with `version` (`and checks can-i-deploy?`).\n3. **Step 3 — Provider Verifies Against Real Controller**: In `user-service`'s own CI pipeline (with NO real `order-service` running!), Pact replays the saved request directly against `UserController` and checks response status + fields.\n4. **Step 4 — Safe Independent Deploy Gate (`can-i-deploy`)**: Before deploying either service to Production, CI asks the Pact Broker `can-i-deploy` — catching field renames cleanly before shipping!",
+            whyItExists:
+              "End-to-end staging environments turn into congested flaky bottlenecks when 10 teams update unrelated services at once.",
+            flowDiagram: {
+              title: "4-Step Consumer-Driven Contract Testing Flow (Pact Broker)",
+              subtitle: "Catching breaking API changes in seconds without running all 25 microservices",
+              steps: [
+                {
+                  step: 1,
+                  icon: "📝",
+                  title: "Step 1: Consumer (`order-svc`) Runs Unit Test vs Mock Server",
+                  desc: "Generates exact JSON Contract (`GET /users/42` -> `{ id, tier }`) in 1s"
+                },
+                {
+                  step: 2,
+                  icon: "📦",
+                  title: "Step 2: Uploads Contract File to Central Pact Broker",
+                  desc: "Tracks compatibility matrix across dev, staging & prod commits",
+                  highlight: true
+                },
+                {
+                  step: 3,
+                  icon: "✅",
+                  title: "Step 3: Provider (`user-svc`) Verifies Contract Locally in Own CI",
+                  desc: "Fails build immediately if provider renames `tier` -> `membershipTier`!"
+                }
+              ],
+              terminalTitle: "USE CONTRACTS ONLY FOR API SHAPE & SCHEMA — NOT BUSINESS LOGIC",
+              terminalDesc: "Test internal business behavior with fast Unit Tests + Testcontainers inside each service!"
+            },
+            comparisonTable: {
+              title: "End-to-End Staging Tests vs Consumer-Driven Contract Tests",
+              headers: ["Attribute", "Full E2E Staging Environment", "Consumer-Driven Contract Tests (Pact)"],
+              rows: [
+                ["Execution Speed", "30–60+ minutes", "**Seconds** per service CI build!"],
+                ["Dependencies Needed", "Must spin up 15+ services & test DBs", "**Zero** external services required in CI!"],
+                ["Flakiness", "High (network blips, dirty staging test data)", "Near zero (deterministic local replay)"],
+                ["Best Role", "Keep tiny (2–5 critical checkout smoke tests)", "Primary compatibility gate between services"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Step 1: Consumer side Pact test in `order-service` (generates JSON contract cleanly):\n@Pact(consumer = \"order-service\")\npublic V4Pact userTierPact(PactDslWithProvider builder) {\n    return builder\n        .uponReceiving(\"A request for user membership tier\")\n            .path(\"/api/users/42\")\n            .method(\"GET\")\n        .willRespondWith()\n            .status(200)\n            .body(new PactDslJsonBody().stringType(\"id\", \"42\").stringType(\"tier\", \"GOLD\"))\n        .toPact(V4Pact.class);\n}",
+              explanation: "When `user-service` tries renaming `tier` to `level`, its own CI fails automatically against this Pact contract before reaching staging!"
+            },
+            tradeoffs:
+              "• **Wait Time for Provider Sync**: Consumers publish contracts first; Providers must have a Pact Broker webhook or scheduled pipeline verifying new contracts smoothly. Also **never encode concrete field values (`tier == GOLD`)** — check **types/structure** cleanly (`stringType`).",
+            followUpQuestions: [
+              {
+                question: "Can Pact / Spring Cloud Contract also verify asynchronous Kafka message schemas, not just REST APIs?",
+                answer:
+                  "Yes! Both **Pact Message** and **Spring Cloud Contract Messaging** generate and verify JSON/Avro event contracts cleanly — ensuring `order-service` publishes every event attribute `notification-service` reads without running a real Kafka broker!"
+              }
+            ],
+            usedInProduction:
+              "Atlassian, SoundCloud, GOV.UK, and enterprise financial microservices running 100+ services with zero staging bottleneck.",
+            relatedTopics: ["Microservices Testing Pyramid", "Schema Evolution (Expand & Contract)", "Backward Compatibility"]
           }
         }
       ]
     },
     {
-      id: "distributed-tracing",
-      title: "Distributed Tracing",
+      id: "event-patterns",
+      title: "Event Ordering, Backpressure & Async APIs",
       questions: [
         {
-          id: "ms-com-2",
-          question: "How do you implement distributed tracing across microservices?",
+          id: "ms-com-8",
+          question: "Sync Request-Reply vs Event Notification vs Event-Carried State Transfer — how do they differ?",
           difficulty: "Medium",
           frequency: 4,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Distributed tracing tracks requests through microservices using a unique Trace ID across the entire transaction and Span IDs for individual service operations, propagated via HTTP headers (W3C Trace Context standard `traceparent`). In modern Spring Boot 3, implement it using Micrometer Tracing with OpenTelemetry or Brave, exporting data to Jaeger, Zipkin, or AWS X-Ray.",
-            mentalModel: "Think of a courier shipping a package internationally: The master tracking number (Trace ID) stays on the package from origin to destination. Every airline, customs checkpoint, and local delivery van that handles the package creates a leg stamp (Span ID) referencing that master tracking number so you can pinpoint the exact customs warehouse where the package sat delayed for 3 days.",
-            whatItIs: "Core concepts and modern implementation:\n\n1. **Core Terminology**:\n   - **Trace**: The complete end-to-end journey of a single user request across all services. Represented by a 64-bit or 128-bit `traceId`.\n   - **Span**: A single unit of work within a service (e.g., executing an HTTP call, a DB query, or a Kafka message produce). Contains `spanId`, `parentSpanId`, timestamps, tags, and logs.\n\n2. **Context Propagation (W3C Trace Context)**:\n   - Tracing headers are injected into outgoing requests and extracted from incoming requests.\n   - Standard header: `traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01` (`version-traceId-parentSpanId-traceFlags`).\n\n3. **Modern Spring Boot 3 Architecture**:\n   - **Spring Cloud Sleuth** is deprecated in Spring Boot 3!\n   - Replaced by **Micrometer Tracing**, a vendor-neutral facade.\n   - Bridge options: `micrometer-tracing-bridge-otel` (OpenTelemetry) or `micrometer-tracing-bridge-brave` (Zipkin).\n   - Automatically hooks into `RestTemplate`, `WebClient`, `KafkaTemplate`, and Spring MVC filters to inject/extract headers transparently.\n\n4. **Log Correlation**:\n   - Micrometer automatically injects `[traceId, spanId]` into SLF4J MDC (Mapped Diagnostic Context).\n   - Centralized logging tools (ELK, Datadog) can query all logs across 10 services with a single query: `traceId: 4bf92f35...`.\n\n5. **Sampling**:\n   - Production systems receive billions of requests. Tracing 100% generates excessive storage costs. Configure sampling rate (e.g., `management.tracing.sampling.probability=0.05` for 5% of requests).",
-            whyItExists: "In a monolith, diagnosing a failure involves searching one log file for an exception. In a 20-service distributed system, a single user click triggers 30 network calls across different hosts; without distributed tracing, identifying which service timed out or caused a 500 error is nearly impossible.",
+            quickAnswer:
+              "Microservices use three distinct event communication patterns: **1. Event Notification** emits a tiny event (`OrderPlaced { orderId }`) and lets consumers query back if interested (**thin event, lowest coupling**); **2. Event-Carried State Transfer (ECST)** includes the full data snapshot (`OrderPlaced { orderId, email, total, items }`) so listeners **never need to call back**; **3. Event Sourcing** treats events as the authoritative system of record.",
+            mentalModel:
+              "• **Event Notification**: Leaving a sticky note saying Package #42 arrived — if you care what's inside, call Reception to check.\n• **Event-Carried State Transfer**: Sending a complete copy of the receipt right inside the envelope so Shipping, Loyalty, and Email already have everything locally and never have to call Orders back!",
+            whatItIs:
+              "**Compare the 3 Patterns Step by Step:**\n1. **Synchronous Request-Reply (`REST / gRPC`)**: Caller blocks waiting for a direct answer (`VerifyFraudScore`). Tight temporal coupling.\n2. **Event Notification (Thin Event)**: Producer announces `OrderPlaced(orderId: 99)` with minimal IDs. Any consumer needing address details calls `GET /orders/99` back.\n   - Pro: Tiny Kafka messages, avoids leaking unwanted fields.\n   - Con: Consumer callback still hits Producer DB under spikes!\n3. **Event-Carried State Transfer (Rich Event)**: Producer attaches full snapshot (`userName`, `email`, `items`, `address`) cleanly inside the Kafka event.\n   - Consumers store local read replicas and work at **100% speed even if Order Service is down**!",
+            whyItExists:
+              "Sending only thin IDs over Kafka (`orderId` only) often creates accidental DDoS callback storms when 6 downstream consumers all call `GET /orders/{id}` simultaneously!",
+            flowDiagram: {
+              title: "Thin Event Notification vs Event-Carried State Transfer (ECST)",
+              subtitle: "Eliminating callback HTTP spikes when 5 downstream services react to 1 event",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🛒",
+                  title: "Step 1: Order Service Commits Order #99 & Publishes Kafka Event",
+                  desc: "5 downstream services consume the same topic simultaneously"
+                }
+              ],
+              branches: {
+                condition: "Step 2: Event Payload Strategy",
+                options: [
+                  {
+                    label: "Event Notification (ID Only)",
+                    color: "amber",
+                    badgeText: "⚠️ TRIGGERS 5 HTTP CALLBACKS",
+                    description: "Tiny message -> 5x GET /orders/99 calls",
+                    steps: [
+                      {
+                        step: "N1",
+                        icon: "📞",
+                        title: "Email, Search, Billing & Loyalty Call Order Service Back",
+                        desc: "Order DB gets hammered 5x on Black Friday spikes!"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Event-Carried State Transfer (ECST)",
+                    color: "green",
+                    badgeText: "✓ ZERO CALLBACK NETWORK HOPS",
+                    description: "Snapshot included -> 100% autonomous",
+                    steps: [
+                      {
+                        step: "E1",
+                        icon: "💾",
+                        title: "Consumers Process Locally Without Calling Order Service",
+                        desc: "Zero runtime coupling — consumers work even if Order restarts!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "USE EVENT-CARRIED STATE TRANSFER FOR HIGH-FAN-OUT PIPELINES",
+              terminalDesc: "Caution: check schema size & PII rules before putting sensitive user fields into Kafka events!"
+            },
+            comparisonTable: {
+              title: "Event Communication Patterns Compared",
+              headers: ["Pattern", "Payload Contents", "Downstream Calls Back?", "Best Fit"],
+              rows: [
+                ["**Sync Request-Reply**", "Direct request & full response", "Direct call", "Real-time reads, stock locks & instant validations"],
+                ["**Event Notification**", "Minimal IDs (`orderId` only)", "YES (calls producer GET endpoint)", "Security-sensitive data where caller only notifies triggers"],
+                ["**Event-Carried State Transfer**", "Complete entity snapshot needed by readers", "**NO (0 callbacks!)**", "Search indexing, CQRS read views, Email/Push notifications"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "// application.yml (Spring Boot 3 + OpenTelemetry + Zipkin/Jaeger)\n// management:\n//   tracing:\n//     sampling:\n//       probability: 1.0 # 100% in staging, 0.05 in prod\n//   zipkin:\n//     tracing:\n//       endpoint: \"http://jaeger-collector:9411/api/v2/spans\"\n\n// Logback pattern for automatic traceId injection via MDC:\n// logging.pattern.level: \"%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]\"\n\n// Manual custom span creation using Micrometer Tracer:\n@Service\npublic class PaymentProcessor {\n    private final Tracer tracer;\n\n    public PaymentProcessor(Tracer tracer) {\n        this.tracer = tracer;\n    }\n\n    public void executeFraudCheck(String orderId) {\n        // Creates a child span for this specific computation\n        Span newSpan = tracer.nextSpan().name(\"fraud-algorithm-evaluation\").start();\n        try (Tracer.SpanInScope ws = tracer.withSpan(newSpan.start())) {\n            newSpan.tag(\"order.id\", orderId);\n            // Run intensive calculation...\n        } finally {\n            newSpan.end();\n        }\n    }\n}",
-              explanation: "Configures Spring Boot 3 Micrometer Tracing with MDC log formatting and demonstrates custom in-code Span creation."
+              code: "// Event-Carried State Transfer (ECST): includes snapshot fields so consumers NEVER call back!\npublic record OrderPlacedEvent(\n    UUID eventId,\n    UUID orderId,\n    Instant occurredAt,\n    CustomerSnapshot customer,   // Email + name snapshot for Notification & Billing!\n    List<LineItemSnapshot> items // SKU + qty snapshot for Warehouse & Analytics!\n) {}",
+              explanation: "Including `CustomerSnapshot` and `LineItemSnapshot` eliminates 4+ HTTP callbacks during checkout spikes while keeping `Order` decoupled."
             },
-            tradeoffs: "Provides instant root-cause identification and latency flame graphs, but adds network/CPU overhead for span export and requires substantial backend storage (Elasticsearch/ClickHouse) for trace telemetry.",
+            tradeoffs:
+              "• **Event Size & Data Ownership**: Avoid putting huge binary arrays or unneeded sensitive PII inside ECST Kafka events, and enforce strict schema evolution rules since more services depend on those snapshot fields.",
             followUpQuestions: [
               {
-                question: "What happened to Spring Cloud Sleuth in Spring Boot 3?",
-                answer: "Spring Cloud Sleuth was retired in Spring Boot 3 and moved to the Micrometer project as 'Micrometer Tracing'. This decoupled tracing from Spring Cloud and aligned it with OpenTelemetry industry standards."
-              },
-              {
-                question: "How do you propagate trace context across asynchronous thread pools in Java?",
-                answer: "Use `ContextExecutorService` from Micrometer or decorate your `Executor` with `TaskDecorator` in Spring so that the parent thread's MDC and trace context are copied to the child worker thread before task execution."
+                question: "When consumers maintain local snapshots via ECST, what happens if an event arrives out of order (`Updated` before `Created`)?",
+                answer:
+                  "Include a monotonic `version` number or `updatedAt` timestamp in every ECST event! Consumers run conditional updates (`WHERE entity_version < incoming.version`) so an older delayed retry never overwrites fresher data."
               }
             ],
-            usedInProduction: "Ubiquitous in production environments at Amazon, Netflix, and Shopify to power Jaeger and Honeycomb distributed latency flamegraphs.",
-            relatedTopics: ["OpenTelemetry Standard", "W3C Trace Context", "Micrometer Tracing", "MDC (Mapped Diagnostic Context)"]
+            usedInProduction:
+              "Martin Fowler's canonical Event-Driven Architecture patterns powering Netflix, Shopify, and Uber async platforms.",
+            relatedTopics: ["Database-per-Service", "CQRS & Event Sourcing", "Schema Evolution"]
           }
         },
         {
-          id: "ms-com-3",
-          question: "How would you trace a request across 15 microservices?",
-          difficulty: "Hard",
-          frequency: 4,
-          lastVerified: "2026-10-29",
+          id: "ms-com-9",
+          question: "How do Kafka Partition Keys, Ordering Guarantees & Cooperative Rebalancing work in Microservices?",
+          difficulty: "Medium",
+          frequency: 5,
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Implement an end-to-end observability pipeline: (1) Generate a root Trace ID at the API Gateway or ingress controller; (2) Automatically propagate W3C `traceparent` headers across all 15 services via OpenTelemetry auto-instrumentation or Micrometer Tracing; (3) Correlate logs by injecting `traceId` into MDC; (4) Collect spans asynchronously via OpenTelemetry Collector into Jaeger/Tempo to visualize the entire waterfall flame graph.",
-            mentalModel: "Think of an assembly line with 15 specialized stations. When raw material enters the factory gate, a barcode is laser-engraved onto the chassis. Every workstation scans the barcode before and after performing work. If station 11 jams, the floor manager searches the barcode on a monitor and instantly sees the exact timestamps and station operator responsible for the slowdown.",
-            whatItIs: "A production-grade architecture to trace across 15 microservices:\n\n1. **Edge Ingress / API Gateway**:\n   - When an external HTTP request arrives at Kong, Spring Cloud Gateway, or AWS ALB, check for an existing `traceparent` header.\n   - If absent, generate a new root `traceId` and start the root span.\n\n2. **Protocol Propagation Strategy**:\n   - **HTTP/REST calls**: Inject `traceparent` into HTTP request headers.\n   - **Kafka messages**: Inject `traceparent` into Kafka record headers (`ProducerRecord.headers().add(\"traceparent\", ...)`). The consuming service extracts this header to make downstream spans children of the producer's span.\n   - **gRPC calls**: Propagate context via gRPC Metadata (client and server interceptors).\n   - **Async Thread Pools**: Use `TraceableExecutorService` so spawned background threads don't lose the parent trace context.\n\n3. **Centralized Telemetry Pipeline**:\n   - Run an **OpenTelemetry Collector** as a DaemonSet in Kubernetes.\n   - Services send spans locally via gRPC (port 4317) using minimal CPU.\n   - OTel Collector batches, samples, and exports traces to Grafana Tempo, Jaeger, or Datadog.\n\n4. **Waterfall Latency Graph & Alerting**:\n   - The APM UI renders a directed acyclic graph (DAG) showing all 15 services, the chronological waterfall timeline, and highlights the slowest span in red (critical path).\n   - Configure latency anomaly alerts on root traces that exceed p99 SLA.",
-            whyItExists: "When an API spanning 15 hops degrades from 200ms to 4 seconds, inspecting 15 individual server logs manually is impossible. Distributed tracing isolates the culprit service in seconds.",
+            quickAnswer:
+              "Kafka guarantees strict event ordering **only within a single partition** (not globally across an entire topic!). Always set your message key cleanly to the aggregate entity ID (`key = orderId`) so `OrderCreated -> OrderPaid -> OrderShipped` all hash into the **exact same partition** and process sequentially. Use **Cooperative Sticky Rebalancing** (`CooperativeStickyAssignor`) to prevent whole-cluster consumer pauses during Kubernetes pod deployments.",
+            mentalModel:
+              "• **Topic Without Partition Keys**: Putting pages of Book #42 onto 6 random checkout conveyor belts — Page 3 arrives before Page 1!\n• **With Partition Key (`key = bookId`)**: Every page for Book #42 always enters Lane #2 in strict sequential order, while Book #99 moves independently in parallel down Lane #5!",
+            whatItIs:
+              "**3 Rules for Event Ordering Across Microservices:**\n1. **Step 1 — Partition by Business Key (`orderId`, `accountId`)**: Kafka computes `murmur2(key) % numPartitions`. Every event for `order-42` lands on the exact same partition in FIFO order.\n2. **Step 2 — Keep Concurrency Safe Inside Each Consumer Pod**: Notice 1 partition maps to at most **1 consumer thread** inside a consumer group! Never spin up an asynchronous multi-threaded pool *inside* a single partition listener unless tasks preserve per-key ordering (`key % queueCount`).\n3. **Step 3 — Enable Cooperative Sticky Assignment During Rollouts**: Classic eager rebalancing stops *every* pod (**Stop-The-World pause**) whenever 1 Kubernetes pod restarts. `CooperativeStickyAssignor` only moves partitions owned by the restarting pod — keeping 95% of partitions flowing uninterrupted!\n\n**4. Guard Producers Against Out-of-Order Retries:**\n• Enable `enable.idempotence=true` (default in modern Kafka 3+), ensuring producer network retries never swap sequence numbers (`max.in.flight.requests.per.connection <= 5` safely).",
+            whyItExists:
+              "Random keys or naive async consumer threads cause `OrderShipped` or `OrderCancelled` to execute *before* `OrderCreated`, corrupting microservice state.",
+            flowDiagram: {
+              title: "How Partition Keys Guarantee Per-Order Sequential Delivery",
+              subtitle: "Parallelism across different orders + strict FIFO ordering for the same orderId",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🔑",
+                  title: "Step 1: Producer Sends Events With Key = orderId (`ord-42`)",
+                  desc: "hash(ord-42) % 3 always routes to Partition 1 cleanly"
+                }
+              ],
+              branches: {
+                condition: "Step 2: Kafka Broker Partition Routing & Consumer Consumption",
+                options: [
+                  {
+                    label: "Partition 1 -> Consumer Pod B",
+                    color: "green",
+                    badgeText: "✓ STRICT ORDER GUARANTEED",
+                    description: "Reads ord-42 Created -> Paid -> Shipped",
+                    steps: [
+                      {
+                        step: "P1",
+                        icon: "📦",
+                        title: "Processed Sequentially Offset 10 -> 11 -> 12",
+                        desc: "Never processes Shipped before Created!"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Partition 0 & 2 -> Pods A & C",
+                    color: "blue",
+                    badgeText: "⚡ PARALLEL SCALE",
+                    description: "Handle ord-88 & ord-91 simultaneously",
+                    steps: [
+                      {
+                        step: "P2",
+                        icon: "🚀",
+                        title: "Scales Horizontally Up to Partition Count",
+                        desc: "CooperativeStickyAssignor avoids cluster stalls during pod scaling"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "NEVER SPIN UP BLIND THREAD POOLS INSIDE A KAFKA PARTITION LISTENER",
+              terminalDesc: "Notice: max parallel consumer pods for a topic == number of partitions on that topic!"
+            },
+            comparisonTable: {
+              title: "Eager Rebalancing vs Cooperative Sticky Rebalancing",
+              headers: ["Strategy", "When 1 Pod Deploys / Scales", "Cluster Stop-The-World Pause?", "Recommended?"],
+              rows: [
+                ["Range / RoundRobin (Legacy Eager)", "Revokes ALL partitions from ALL consumers first", "**YES** (whole consumer group freezes briefly!)", "No (legacy default)"],
+                ["**CooperativeStickyAssignor**", "Incrementally moves ONLY partitions leaving old pod", "**NO** (other pods keep consuming seamlessly!)", "**YES (Modern Production Standard)**"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "// Propagating Trace Context through Kafka Record Headers:\n\n@Component\npublic class TracedKafkaProducer {\n    private final KafkaTemplate<String, String> kafkaTemplate;\n    private final Tracer tracer;\n\n    public TracedKafkaProducer(KafkaTemplate<String, String> kafkaTemplate, Tracer tracer) {\n        this.kafkaTemplate = kafkaTemplate;\n        this.tracer = tracer;\n    }\n\n    public void sendOrderEvent(String orderId, String payload) {\n        ProducerRecord<String, String> record = new ProducerRecord<>(\"orders\", orderId, payload);\n        \n        // Spring Kafka + Micrometer Tracing auto-injects traceparent into record headers!\n        // Under the hood, it executes:\n        // String traceParent = \"00-\" + tracer.currentTraceContext().context().traceId() + \"-...-01\";\n        // record.headers().add(\"traceparent\", traceParent.getBytes(StandardCharsets.UTF_8));\n        \n        kafkaTemplate.send(record);\n    }\n}",
-              explanation: "Shows how trace context is injected into message headers to maintain end-to-end tracing through message brokers like Kafka."
+              code: "// Step 1: Always pass aggregate ID (`orderId`) as the Kafka message key!\npublic void publishOrderEvent(OrderEvent ev) {\n    kafkaTemplate.send(\"orders.events\", ev.orderId().toString(), ev);\n}\n\n// application.yml — Cooperative Sticky Rebalance (no full cluster freeze during Kubernetes deploys!):\n// spring.kafka.consumer.properties.partition.assignment.strategy:\n//   org.apache.kafka.clients.consumer.CooperativeStickyAssignor",
+              explanation: "Keying by `orderId` preserves exact event sequence per order while `CooperativeStickyAssignor` keeps Kubernetes rolling updates smooth."
             },
-            tradeoffs: "High tracing volume across 15 hops produces immense telemetry data. Employ adaptive tail-based sampling (sample 100% of failed/slow traces, but only 1% of normal 200 OK traces) to optimize storage costs.",
+            tradeoffs:
+              "• **Hot Partition Key Skew**: If 1 VIP merchant generates 40% of all site orders and you key strictly by `merchantId`, that single partition bottlenecks 1 pod! Key instead by finer-grained `orderId` or add sub-sharding keys where needed.",
             followUpQuestions: [
               {
-                question: "What is Tail-based Sampling vs Head-based Sampling?",
-                answer: "Head-based sampling decides whether to sample a trace at the start of the request (e.g., 5% random). If an unsampled request later errors at service 14, you have no trace! Tail-based sampling collects all spans in memory at the OpenTelemetry collector until the trace finishes, then saves 100% of traces that had errors or high latency while dropping successful mundane traces."
-              },
-              {
-                question: "How do Service Meshes (like Istio) handle distributed tracing?",
-                answer: "Istio sidecar proxies (Envoy) automatically generate and capture spans for incoming and outgoing network traffic. However, the application code must still forward the incoming tracing headers (`x-request-id`, `traceparent`) to its outgoing requests, otherwise the trace chain breaks."
+                question: "If you have a Kafka topic with 6 partitions and scale Kubernetes deployment from 6 pods to 12 pods, what happens?",
+                answer:
+                  "In one consumer group, a single partition can ONLY be read by **one consumer thread** at a time! Pods 7 through 12 will sit **100% idle** unless you either increase partition count or push slow DB work into keyed worker pools carefully."
               }
             ],
-            usedInProduction: "Standard distributed tracing deployment across Netflix's 1000+ microservices mesh using OpenTelemetry and Zipkin, handling over 2 billion traces daily.",
-            relatedTopics: ["OpenTelemetry Collector", "Tail-Based Sampling", "Istio Service Mesh", "Jaeger Flame Graphs"]
+            usedInProduction:
+              "Every fintech, e-commerce order pipeline, and CDC Debezium stream using aggregate-key partitioning.",
+            relatedTopics: ["Async Retries & DLQ", "Transactional Outbox", "Schema Evolution"]
+          }
+        },
+        {
+          id: "ms-com-10",
+          question: "How do Backpressure & Flow Control work in Reactive Systems and Kafka Consumers?",
+          difficulty: "Hard",
+          frequency: 4,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "**Backpressure** stops fast upstream producers from drowning slower downstream consumers or databases in memory overflow (`OutOfMemoryError`). Instead of pushing blindly at max speed, consumers signal **how much work they can safely accept right now**: **1. Bounded Queues** + `HTTP 429 / 503` at API edges, **2. Reactive Streams Pull (`request(n)`)** in Project Reactor/WebFlux/RSocket, and **3. Kafka Consumer `pause()` / `max.poll.records`**. ",
+            mentalModel:
+              "• Imagine a fast cookie conveyor belt feeding a slower box-packer:\n  - **Without Backpressure**: The belt keeps dumping 500 cookies/min until cookies crash onto the floor (**JVM Heap OOM / Dropped Requests**).\n  - **With Backpressure**: The packer taps a button saying Send me **8 cookies cleanly** (**`request(8)`**), or pauses the belt briefly while catching up (**Kafka `pause()` / HTTP `429`**)!",
+            whatItIs:
+              "**3 Layers of Microservice Backpressure & Flow Control:**\n1. **Layer 1 — Bounded Queues + Explicit Rejection (`HTTP 503` / `CallerRuns`)**: Never use unbounded in-memory queues (`new LinkedBlockingQueue()` without capacity!). Cap queue size and shed/reject excess cleanly early.\n2. **Layer 2 — Reactive Pull Protocol (`Flux` / RSocket / gRPC Flow Control)**: Reactive consumers pull dynamically (`subscription.request(16)`), so downstream sockets apply TCP window backpressure all the way upstream automatically.\n3. **Layer 3 — Kafka Consumer Pacing (`max.poll.records` + `.pause()`)**: Reduce batch fetch size when per-message processing is heavy; if downstream Postgres stalls, call `listenerContainer.pause()` to stop fetching records while keeping heartbeats alive (avoiding consumer group rebalance!).",
+            whyItExists:
+              "When downstream databases slow down cleanly under load, unbounded fast producers quickly blow JVM memory (`OOMKilled`) if there is no backpressure signal.",
+            flowDiagram: {
+              title: "Reactive Pull & Kafka Consumer Backpressure Strategies",
+              subtitle: "Protecting memory & database pools when consumers are slower than producers",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🌊",
+                  title: "Step 1: Downstream DB or Consumer Slows Down",
+                  desc: "Cannot sustain full 5,000 events/sec producer burst speed"
+                }
+              ],
+              branches: {
+                condition: "Step 2: Flow Control Strategy Applied",
+                options: [
+                  {
+                    label: "Reactive / gRPC (`request(n)`)",
+                    color: "green",
+                    badgeText: "✓ DEMAND-DRIVEN PULL",
+                    description: "WebFlux / Reactor / RSocket",
+                    steps: [
+                      {
+                        step: "R1",
+                        icon: "🧲",
+                        title: "Consumer Signals Capacity -> Upstream Emits Strictly `n` Items",
+                        desc: "Zero unbounded heap queues buffering millions of objects"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Kafka Consumer (`max.poll.records` / `pause`)",
+                    color: "blue",
+                    badgeText: "✓ KEEPS OFFSET STABLE ON DISK",
+                    description: "Kafka broker acts as durable disk buffer",
+                    steps: [
+                      {
+                        step: "K1",
+                        icon: "⏸️",
+                        title: "Pauses Partition Fetch Safely (Keeps Group Heartbeat Alive!)",
+                        desc: "Resumes automatically cleanly once DB latency normalizes"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "BOUND EVERY INTERNAL IN-MEMORY QUEUE — USE KAFKA FOR DURABLE BUFFERING",
+              terminalDesc: "Unbounded in-memory queues turn transient slowdowns into sudden JVM OutOfMemoryError crashes!"
+            },
+            comparisonTable: {
+              title: "Backpressure Options Across Protocols",
+              headers: ["Mechanism", "How Backpressure Propagates", "What Happens on Overload"],
+              rows: [
+                ["**Bounded Thread Pool + Queue**", "Queue fills -> runs `RejectedExecutionHandler`", "Sheds excess with `503` or `CallerRuns` backpressure"],
+                ["**Reactive (`WebFlux` / RSocket)**", "Async `request(n)` demand signals + TCP window", "Upstream pauses emission naturally without blocking threads"],
+                ["**Kafka Consumer Pacing**", "Polls finite `max.poll.records` / calls `.pause()`", "Lag accumulates **safely on Kafka disk** instead of JVM RAM!"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Project Reactor Backpressure buffering/limiting + Spring Kafka controlled polling:\nFlux.fromIterable(events)\n    .limitRate(32)                          // Requests small 32-item chunks dynamically!\n    .onBackpressureBuffer(1000,             // Hard RAM cap — never unbounded!\n        dropped -> log.warn(\"Backpressure drop: {}\", dropped),\n        BufferOverflowStrategy.DROP_OLDEST)\n    .flatMap(ev -> webClient.post().bodyValue(ev).retrieve().toBodilessEntity(), 8) // Max 8 in-flight!\n    .subscribe();",
+              explanation: "Pairing `.limitRate(32)` + `.flatMap(..., concurrency=8)` caps both memory growth and concurrent downstream sockets simultaneously."
+            },
+            tradeoffs:
+              "• **Reactive vs Virtual Threads**: Don't adopt complex full-stack WebFlux Reactive streams *just* for concurrency if your team runs Java 21 Virtual Threads — use simple bounded `Semaphore` + Kafka/HTTP `429`/`503` backpressure unless doing massive streaming (`SSE`/`RSocket`).",
+            followUpQuestions: [
+              {
+                question: "In Kafka, what happens if slow DB processing stops a consumer from calling `poll()` for 6 minutes (longer than `max.poll.interval.ms`)?",
+                answer:
+                  "Kafka kicks the slow consumer out of the consumer group and triggers a **Rebalance**, handing the exact same uncommitted messages to another pod which also slows down! Fix this cleanly by reducing `max.poll.records` (`e.g. 50`) OR calling `consumer.pause()` while processing slows."
+              }
+            ],
+            usedInProduction:
+              "Netflix Zuul / Project Reactor Netty streams, Spring Kafka paused consumers, and AWS SQS visibility timeouts.",
+            relatedTopics: ["Slow Service Containment", "Load Shedding & Priority", "Kafka Partition Ordering"]
+          }
+        },
+        {
+          id: "ms-com-11",
+          question: "How do Long-Running Async Microservice Workflows notify clients (`202 Accepted` Polling vs Webhooks vs SSE / WebSockets)?",
+          difficulty: "Medium",
+          frequency: 4,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "Never hold a client HTTP POST connection open for 45 seconds waiting on video encoding, PDF reports, or third-party bank clearing — gateways timeout (`HTTP 504`) and threads exhaust! Return **`HTTP 202 Accepted`** with a `jobId` immediately, process via Kafka in the background, and let clients receive results cleanly using **Status Polling** (`GET /jobs/{id}`), **Server-Sent Events (`SSE`)**, **WebSockets**, or **Signed Webhooks** (for server-to-server partners).",
+            mentalModel:
+              "• Think of ordering custom glasses:\n  - You don't stand silently at the optician's counter for 3 days waiting (**Synchronous HTTP Timeout**).\n  - You get a receipt ticket immediately (**`HTTP 202` + `Location: /jobs/99`**) and either call back (`Polling`), get a live store tracker (`SSE`), or receive an SMS callback once ready (**Webhook**).",
+            whatItIs:
+              "**4-Step Asynchronous Command API Flow (`HTTP 202`):**\n1. **Step 1 — Validate & Persist Job Immediately**: Endpoint saves `Job(status=PENDING)` + Outbox/Kafka event -> returns **`HTTP 202 Accepted`** in `< 30ms` along with header `Location: /api/jobs/ord-99` (`and Retry-After: 5`).\n2. **Step 2 — Background Workers Process Async**: Kafka workers generate the report / execute Saga cleanly with retries and DLQs.\n3. **Step 3 — Deliver Result Using Client-Appropriate Pattern**:\n   - **Short Polling (`GET /jobs/{id}` + `ETag`)**: Simplest for SPAs/mobile (every 2–5s with exponential backoff).\n   - **Server-Sent Events (`SSE`)**: Best lightweight one-way server->browser progress push (`Processing 60% -> Ready!`) over plain HTTP.\n   - **WebSockets**: Full two-way live bi-directional chat/trading dashboards.\n   - **Webhooks (with HMAC Signature + Retries)**: Best server-to-server push for B2B partner APIs (Stripe/Twilio style!).",
+            whyItExists:
+              "API Gateways and Load Balancers enforce strict `30–60s` timeouts; synchronous waiting on slow workflows burns Tomcat/DB connections and breaks mobile UX.",
+            flowDiagram: {
+              title: "Asynchronous HTTP 202 Workflow & Result Delivery Options",
+              subtitle: "Decoupling slow multi-second jobs cleanly from API Gateway HTTP timeouts",
+              steps: [
+                {
+                  step: 1,
+                  icon: "⚡",
+                  title: "Step 1: POST /exports -> Saves Job & Returns HTTP 202 (`Location: /jobs/99`)",
+                  desc: "Frees browser HTTP thread in < 30ms; pushes job onto Kafka cleanly"
+                },
+                {
+                  step: 2,
+                  icon: "⚙️",
+                  title: "Step 2: Async Worker Completes Work & Stores Output (`COMPLETED`)",
+                  desc: "Uploads finished report/artifact to S3 or Postgres status table",
+                  highlight: true
+                }
+              ],
+              branches: {
+                condition: "Step 3: How Does Client Learn Job Finished?",
+                options: [
+                  {
+                    label: "Browser / Mobile (Polling OR SSE)",
+                    color: "green",
+                    badgeText: "✓ SIMPLE HTTP & PROXY SAFE",
+                    description: "SSE for live bars; Polling + 304 ETag for simple APIs",
+                    steps: [
+                      {
+                        step: "B1",
+                        icon: "📱",
+                        title: "Client Reads `GET /jobs/99` or Subscribes to `text/event-stream`",
+                        desc: "Downloads completed output via Presigned S3 URL!"
+                      }
+                    ]
+                  },
+                  {
+                    label: "B2B Server Partner (Webhook Callback)",
+                    color: "blue",
+                    badgeText: "▸ SIGNED HTTP PUSH + RETRY",
+                    description: "POST partner URL with HMAC header",
+                    steps: [
+                      {
+                        step: "W1",
+                        icon: "🔗",
+                        title: "Calls Partner Callback URL With Exponential Backoff",
+                        desc: "Includes Idempotency event_id + HMAC-SHA256 verification header!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "NEVER PUSH DIRECTLY OVER ONE STATELESS POD CONNECTION WITHOUT REDIS PUBSUB",
+              terminalDesc: "Notice: for multi-pod SSE/WebSockets, Worker publishes completion event to Redis Pub/Sub so ANY connected user pod emits it!"
+            },
+            comparisonTable: {
+              title: "Async Notification Mechanisms Compared",
+              headers: ["Mechanism", "Direction", "Infra Complexity", "Best Use Case"],
+              rows: [
+                ["**Short Polling (`GET /jobs/{id}`)**", "Client -> Server", "Lowest (100% stateless REST!)", "Reports, file processing, 5–60s workflows"],
+                ["**Server-Sent Events (`SSE`)**", "Server -> Client (HTTP stream)", "Low (auto-reconnects natively in browsers!)", "AI token streaming, live checkout/progress bars"],
+                ["**WebSockets**", "Bi-directional full duplex", "High (sticky connections + Redis Pub/Sub)", "Live chat, collaborative editing, multiplayer state"],
+                ["**Webhooks**", "Server -> Partner Server", "Medium (needs HMAC signing, retries & DLQ)", "Stripe payments, GitHub CI events, external B2B APIs"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Clean Spring Boot HTTP 202 Async Command Pattern:\n@PostMapping(\"/api/v1/reports\")\npublic ResponseEntity<JobStatusDto> startExport(@RequestBody ReportReq req) {\n    UUID jobId = reportService.enqueueJob(req); // Saves PENDING + Outbox -> Kafka in < 20ms!\n\n    return ResponseEntity.accepted()\n        .header(\"Location\", \"/api/v1/jobs/\" + jobId)\n        .header(\"Retry-After\", \"3\") // Hint client when to poll!\n        .body(new JobStatusDto(jobId, \"PENDING\", null));\n}",
+              explanation: "Returning `HTTP 202 Accepted` alongside `Location` and `Retry-After` keeps APIs fast, RESTful, and resilient against gateway timeouts."
+            },
+            tradeoffs:
+              "• **Stateful Socket Scaling**: Long-lived SSE and WebSocket streams tie open sockets to specific pods — scale them across pods via a shared **Redis Pub/Sub / Kafka fan-out** layer and configure generous API Gateway idle timeouts.",
+            followUpQuestions: [
+              {
+                question: "Why do most LLM AI apps and live progress tickers choose Server-Sent Events (SSE) over WebSockets?",
+                answer:
+                  "Because AI streaming and job progress updates only push data **one way (server -> browser)**! SSE works over standard HTTP/2, traverses corporate firewalls easily, auto-reconnects out of the box in `EventSource`, and needs far less plumbing than WebSockets."
+              }
+            ],
+            usedInProduction:
+              "Stripe/Shopify Webhooks, OpenAI SSE streaming, GitHub Actions job polling, and AWS asynchronous APIs.",
+            relatedTopics: ["M2M Webhooks & HMAC", "Backpressure & Flow Control", "Async DLQ Retries"]
           }
         }
       ]
     }
   ]
 };
-

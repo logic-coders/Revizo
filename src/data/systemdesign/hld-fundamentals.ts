@@ -13,12 +13,12 @@ export const hldFundamentalsCategory: Category = {
           question: "What is the difference between Vertical and Horizontal Scaling, and how do you make a service stateless?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Vertical scaling (scale up) adds more CPU, RAM, or disk to a single machine; it has a hard hardware ceiling and single point of failure. Horizontal scaling (scale out) adds more commodity servers behind a load balancer; it requires stateless application servers where session data and state are offloaded to distributed stores like Redis or databases.",
-            mentalModel: "Vertical scaling is hiring a taller, stronger builder who can carry 10 bricks at once. Horizontal scaling is hiring 10 normal builders working in parallel. Eventually, no single human can carry 1,000 bricks, but 100 builders can easily divide the load.",
-            whatItIs: "A foundational architecture decision. Stateful services store client session state (e.g., login tokens, shopping carts) in server local memory, binding a user to a specific machine via 'sticky sessions'. Stateless services store no client state in application memory, allowing any server in the cluster to handle any request.",
-            whyItExists: "Enables systems to withstand exponential traffic spikes without physical hardware limits or catastrophic single points of failure.",
+            quickAnswer: "Vertical scaling upgrades CPU, RAM, or disk on a single server, hitting hard hardware ceilings and single points of failure. Horizontal scaling adds commodity servers behind a load balancer, which requires keeping app tiers stateless by offloading session data to Redis or a database.",
+            mentalModel: "• **Vertical scaling**: Hiring one bodybuilder to carry 10 bricks — eventually physical limits stop them.\n• **Horizontal scaling**: Hiring 10 regular builders working side-by-side behind one coordinator.",
+            whatItIs: "**How Stateless Horizontal Scaling Works Step-by-Step:**\n\n1. **Externalize User Session State**: Remove in-memory HTTP sessions and move login/cart state to shared Redis or JWT tokens.\n2. **Place Load Balancer at Edge**: Put an L7 load balancer or ingress controller in front of identical container replicas.\n3. **Route Any Request Anywhere**: Because instances hold zero user-specific memory, any request can land on any healthy node safely.\n4. **Autoscale Out or In Without Drops**: Add or drain container instances on traffic spikes without logging active users out.",
+            whyItExists: "Single servers top out on sockets, cores, and cost; distributed services need elastic capacity without SPOFs.",
             comparisonTable: {
               title: "Vertical Scaling (Scale-Up) vs Horizontal Scaling (Scale-Out)",
               headers: ["Dimension", "Vertical Scaling (Scale-Up)", "Horizontal Scaling (Scale-Out)"],
@@ -36,7 +36,7 @@ export const hldFundamentalsCategory: Category = {
               language: "java",
               code: "// ❌ STATEFUL ANTI-PATTERN (Breaks horizontal scaling)\n@RestController\npublic class CartController {\n    // Bound to local server JVM heap! If server crashes or LB routes to node 2, cart is lost!\n    private Map<String, List<Item>> userCarts = new ConcurrentHashMap<>();\n}\n\n// ✅ STATELESS BEST PRACTICE (Scales to infinity)\n@RestController\npublic class CartController {\n    private final RedisTemplate<String, CartDto> redisTemplate;\n\n    @PostMapping(\"/cart/add\")\n    public ResponseEntity<Void> addToCart(@AuthenticationPrincipal User user, @RequestBody Item item) {\n        // State lives in shared Redis cluster accessible by all 100 app instances\n        redisTemplate.opsForList().rightPush(\"cart:\" + user.getId(), item);\n        return ResponseEntity.ok().build();\n    }\n}"
             },
-            tradeoffs: "Statelessness introduces a network hop to Redis/DB for every request. Vertical scaling is simpler for small startups with low traffic (<5,000 DAU) since it avoids distributed systems complexities.",
+            tradeoffs: "• **Extra Network Hop**: Statelessness adds `< 1ms` cache or DB round-trips compared to local JVM heap memory.\n• **Operational Overhead**: Early startups (`< 5,000 DAU`) scale faster and cheaper vertically before adding distributed load balancing.",
             theyMightAskNext: [
               {
                 question: "What are Sticky Sessions and why are they considered an architectural anti-pattern?",
@@ -52,12 +52,12 @@ export const hldFundamentalsCategory: Category = {
           question: "What is the difference between Layer 4 (L4) and Layer 7 (L7) Load Balancers?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Layer 4 (Transport layer) load balancers route traffic based on IP address and TCP/UDP port without decrypting or inspecting packet content. Layer 7 (Application layer) load balancers terminate TLS, inspect HTTP headers, cookies, URLs, and payloads, enabling content-based routing and rate limiting.",
-            mentalModel: "An L4 load balancer is a post office sorting letters based purely on the ZIP code stamped on the outside of the envelope (fast, blind). An L7 load balancer opens the envelope, reads the letter, and routes it depending on whether it's an invoice, a complaint, or a VIP order (smart, resource-intensive).",
-            whatItIs: "L4 operates at the transport layer (e.g., AWS Network Load Balancer, Linux IPVS). L7 operates at the application layer (e.g., AWS Application Load Balancer, NGINX, HAProxy, Envoy).",
-            whyItExists: "L4 provides ultra-low latency (millions of packets/sec with minimal CPU). L7 provides intelligent routing: sending `/api/v1/video` to video streaming clusters and `/api/v1/auth` to authentication microservices.",
+            quickAnswer: "Layer 4 load balancers route packets rapidly using only IP address and TCP/UDP port without reading application payloads. Layer 7 load balancers terminate TLS and inspect URLs, headers, and cookies to perform content-based routing, auth checks, and rate limiting.",
+            mentalModel: "• **L4 Balancer**: Post office sorting letters strictly by the outer ZIP code (ultra-fast, blind to contents).\n• **L7 Balancer**: Office clerk opening each envelope to route invoices vs VIP support requests.",
+            whatItIs: "**How L4 and L7 Load Balancing Fit Together Step-by-Step:**\n\n1. **L4 Transport Routing**: Client packet hits L4 edge (AWS NLB / Linux IPVS), which maps `(clientIP, port)` to a healthy target IP at NIC speed.\n2. **L7 Application Termination**: Traffic reaches an L7 proxy (ALB, NGINX, Envoy), which decrypts TLS (`HTTPS`) and parses HTTP/gRPC headers.\n3. **Smart Rule Matching**: L7 inspects `/api/video` vs `/api/auth`, cookies, or JWT claims to route to specialized microservices.\n4. **Two-Tier Enterprise Pattern**: Edge uses L4 for massive DDoS/packet throughput forwarding directly into L7 ingress proxies.",
+            whyItExists: "Balances raw multi-million-PPS TCP throughput at L4 against intelligent HTTP routing and WAF enforcement at L7.",
             comparisonTable: {
               title: "Layer 4 (Transport) vs Layer 7 (Application) Load Balancers",
               headers: ["Dimension", "Layer 4 (L4) Load Balancer", "Layer 7 (L7) Load Balancer"],
@@ -76,7 +76,7 @@ export const hldFundamentalsCategory: Category = {
               language: "nginx",
               code: "# Layer 7 Routing in NGINX (Content-Based Routing)\nhttp {\n    upstream auth_service {\n        server 10.0.1.10:8080;\n        server 10.0.1.11:8080;\n    }\n    upstream order_service {\n        server 10.0.2.10:8080;\n        server 10.0.2.11:8080;\n    }\n\n    server {\n        listen 80;\n        # Route based on HTTP URL Path (L7 feature)\n        location /api/v1/auth/ {\n            proxy_pass http://auth_service;\n        }\n        location /api/v1/orders/ {\n            proxy_pass http://order_service;\n        }\n    }\n}"
             },
-            tradeoffs: "L7 requires TLS decryption and HTTP parsing, consuming significantly more CPU and memory than L4. Common enterprise pattern: L4 NLB at the edge forward to L7 NGINX/Envoy ingress controllers.",
+            tradeoffs: "• **CPU Cost at L7**: TLS termination and HTTP parsing burn significantly more CPU and RAM than L4 packet forwarding.\n• **Cookie Affinity Only at L7**: L4 cannot read HTTP cookies — it only sees source IPs (which collide behind corporate NATs).",
             theyMightAskNext: [
               {
                 question: "Can an L4 load balancer perform sticky sessions based on HTTP cookies?",
@@ -92,17 +92,46 @@ export const hldFundamentalsCategory: Category = {
           question: "Can you compare the common Load Balancing Algorithms: Round Robin, Least Connections, and Consistent Hashing?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Round Robin rotates requests sequentially across servers (best for uniform workloads). Least Connections routes to the server with the fewest active TCP connections (best for long-lived sessions like WebSockets). Consistent Hashing routes requests with the same key (e.g. user ID or URL) to the same server while minimizing rebalancing when servers are added/removed (best for distributed caches).",
-            mentalModel: "Round Robin is dealing playing cards one-by-one around the circle. Least Connections is a grocery store coordinator pointing you to the cashier line with the fewest shopping carts. Consistent Hashing is assigning people to bank tellers based on the first letter of their last name.",
-            whatItIs: "Algorithms executed by load balancers and reverse proxies to distribute incoming load evenly across a pool of healthy backend instances.",
-            whyItExists: "Uneven traffic distribution causes 'hot spotting' where one server runs at 100% CPU while other nodes sit idle.",
+            quickAnswer: "Round Robin cycles evenly across servers for uniform tasks, while Least Connections routes to whichever server holds the fewest active sockets for variable or long-lived traffic. Consistent Hashing maps request keys onto a hash ring so keys stick to the same server with minimal disruption when nodes scale.",
+            mentalModel: "• **Round Robin**: Dealing cards clockwise one by one.\n• **Least Connections**: Picking the grocery checkout lane with the fewest carts right now.\n• **Consistent Hashing**: Mapping customers A–Z to fixed desks so adding one desk moves only a sliver of callers.",
+            whatItIs: "**How Consistent Hashing Minimizes Rebalancing Step-by-Step:**\n\n1. **Map Nodes to `0 .. 2^32 - 1` Ring**: Hash each server IP multiple times (`100–200` Virtual Nodes) onto a circular ring to avoid uneven gaps.\n2. **Hash Incoming Request Key**: Compute `hash(userId)` or `hash(cacheKey)` onto the same circle.\n3. **Walk Clockwise to First Node**: Send the request to the first virtual node encountered clockwise.\n4. **Add or Remove 1 Server Safely**: Only keys sitting in the slice adjacent to the changed node move (`~K/N` keys instead of `100%` under modulo hashing).",
+            whyItExists: "Standard `hash(key) % N` invalidates nearly every cache entry when `N` changes, whereas poor LB algorithms create CPU hot-spots.",
+            comparisonTable: {
+              "title": "Load Balancing Algorithms Compared",
+              "headers": [
+                "Algorithm",
+                "Routing Basis",
+                "Node Scaling Impact",
+                "Best Production Fit"
+              ],
+              "rows": [
+                [
+                  "Round Robin / Weighted RR",
+                  "Sequential rotation across instances",
+                  "Simple slot add/remove",
+                  "Stateless web APIs with uniform quick requests"
+                ],
+                [
+                  "Least Connections",
+                  "Lowest live active socket count",
+                  "Adapts automatically to slow nodes",
+                  "WebSockets, DB proxies, variable compute APIs"
+                ],
+                [
+                  "Consistent Hashing",
+                  "Hash ring key affinity + Virtual Nodes",
+                  "Moves only `~1/N` keys on resize",
+                  "Distributed caches (Memcached/Redis), sticky shards"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// Consistent Hashing Concept in Java (TreeMap based ring)\npublic class ConsistentHashRouter<T> {\n    private final SortedMap<Long, T> ring = new TreeMap<>();\n    private final int numberOfReplicas; // Virtual nodes\n\n    public ConsistentHashRouter(int numberOfReplicas, Collection<T> nodes) {\n        this.numberOfReplicas = numberOfReplicas;\n        for (T node : nodes) add(node);\n    }\n\n    public T get(String key) {\n        if (ring.isEmpty()) return null;\n        long hash = hash(key);\n        if (!ring.containsKey(hash)) {\n            SortedMap<Long, T> tailMap = ring.tailMap(hash);\n            hash = tailMap.isEmpty() ? ring.firstKey() : tailMap.firstKey();\n        }\n        return ring.get(hash);\n    }\n}"
             },
-            tradeoffs: "Weighted Round Robin assumes equal request cost; if one request takes 10 seconds and another takes 2 milliseconds, Round Robin will overload servers. Least Connections is vastly superior for variable-duration workloads.",
+            tradeoffs: "• **Uniform vs Variable Workloads**: Round Robin overloads nodes if one request takes 10s while others take 5ms — use Least Connections instead.\n• **Skew Without Vnodes**: Always configure Virtual Nodes (`100+` per box) so physical servers share ring arcs evenly.",
             theyMightAskNext: [
               {
                 question: "Why are Virtual Nodes essential in Consistent Hashing?",
@@ -118,12 +147,12 @@ export const hldFundamentalsCategory: Category = {
           question: "What is the difference between a Reverse Proxy, a Forward Proxy, and an API Gateway?",
           difficulty: "Easy",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "A Forward Proxy acts on behalf of CLIENTS to access the internet (hides client identity, content filtering, corporate firewalls). A Reverse Proxy acts on behalf of SERVERS (hides backend topology, SSL termination, caching). An API Gateway is an advanced reverse proxy specifically designed for microservices, providing auth, rate limiting, request transformation, and API analytics.",
-            mentalModel: "Forward proxy is a corporate secretary who dials outbound phone calls for employees so outsiders only see the company switchboard number. Reverse proxy is a building receptionist who greets visitors and directs them to conference rooms. API Gateway is an airport security & ticketing hub that validates tickets, inspects baggage, checks visas, and directs you to your flight gate.",
-            whatItIs: "Forward Proxy: Client -> Forward Proxy -> Internet -> Web Server.\nReverse Proxy: Client -> Internet -> Reverse Proxy -> Internal Servers.\nAPI Gateway: Client -> API Gateway (Auth, Throttling, Circuit Breaking) -> Microservices.",
-            whyItExists: "Separates cross-cutting concerns (security, SSL, logging, rate limiting) from business domain microservices.",
+            quickAnswer: "A Forward Proxy acts on behalf of clients to filter outbound internet traffic and mask client IPs. A Reverse Proxy fronts backend servers to terminate SSL and balance load, while an API Gateway extends a reverse proxy with microservice authentication, rate limiting, and protocol translation.",
+            mentalModel: "• **Forward Proxy**: Executive assistant dialing outbound calls so outsiders only see the company number.\n• **Reverse Proxy**: Building lobby receptionist directing guests to internal floors.\n• **API Gateway**: Airport terminal validating boarding passes, tickets, and baggage before gate entry.",
+            whatItIs: "**Traffic Paths Through Each Proxy Layer:**\n\n1. **Forward Proxy Path (Client-Side)**: `Client -> Forward Proxy -> Internet -> Target Server`. Masks client IP and enforces corporate egress firewalls.\n2. **Reverse Proxy Path (Server-Side)**: `Client -> Internet -> Reverse Proxy -> App Pool`. Terminates TLS, serves cached assets, and hides backend IPs.\n3. **API Gateway Path (Microservices)**: `Client -> API Gateway (JWT Auth + Rate Limit + Canary Route) -> Domain Services`. Centralizes cross-cutting API concerns cleanly.",
+            whyItExists: "Prevents teams from duplicating SSL, JWT validation, throttling, and logging inside dozens of individual microservices.",
             comparisonTable: {
               title: "Forward Proxy vs Reverse Proxy vs API Gateway",
               headers: ["Feature", "Forward Proxy", "Reverse Proxy", "API Gateway"],
@@ -160,7 +189,7 @@ server {
     }
 }`
             },
-            tradeoffs: "An API Gateway can become a single point of failure and an architectural bottleneck if business logic or heavy transformations are inappropriately placed inside it.",
+            tradeoffs: "• **Keep Business Logic Out**: Embedding heavy orchestration or database joins inside an API Gateway turns it into a fragile monolith bottleneck.\n• **Extra Hop Latency**: Adds `1–5ms` hop overhead; run redundant multi-AZ gateways to eliminate SPOFs.",
             theyMightAskNext: [
               {
                 question: "What is the Backend For Frontend (BFF) pattern?",
@@ -176,12 +205,12 @@ server {
           question: "How do Active-Active and Active-Passive High Availability (HA) architectures differ?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "In Active-Passive (Master-Slave/Standby), one node handles all production traffic while the passive standby remains idle, replicating data; on primary failure, a failover promotes the standby. In Active-Active, two or more nodes simultaneously process live traffic in parallel, providing immediate zero-downtime failover and higher resource utilization.",
-            mentalModel: "Active-Passive is carrying a spare tire in your trunk: it sits unused until you get a flat, requiring you to pull over and swap it on (failover downtime). Active-Active is a four-wheel-drive dual-engine plane: both engines run simultaneously; if one fails mid-air, the second engine keeps the plane flying with zero pause.",
-            whatItIs: "High availability design patterns measuring RTO (Recovery Time Objective) and RPO (Recovery Point Objective). Multi-region Active-Active provides geographic disaster recovery.",
-            whyItExists: "Single server failures are inevitable in cloud infrastructure. HA guarantees 99.99% ('four nines' = 52 minutes downtime/year) or 99.999% availability.",
+            quickAnswer: "Active-Passive runs one live primary server while keeping a standby node synced and idle until automatic failover promotes it. Active-Active spreads live traffic across multiple active nodes or regions concurrently, eliminating idle hardware and delivering near-zero failover downtime.",
+            mentalModel: "• **Active-Passive**: Carrying a spare tire in your trunk — you pull over to swap it after a flat.\n• **Active-Active**: Twin-engine jet flying on both engines simultaneously — losing one causes zero stall.",
+            whatItIs: "**How Failover Works in Active-Passive vs Active-Active:**\n\n1. **Active-Passive Flow**: Primary serves 100% of writes; standby mirrors WAL logs continuously. Heartbeat timeout (`10–30s`) triggers leader promotion and DNS/VIP update.\n2. **Active-Active Flow**: Anycast DNS / Global LB distributes live reads and writes across multiple instances or continents simultaneously.\n3. **Conflict Handling**: Active-Active must either partition writes by user home region or reconcile simultaneous multi-master writes via CRDTs/LWW.",
+            whyItExists: "Single servers crash regularly; enterprises need four-nines (`99.99%`, `~52m/yr`) or five-nines uptime guarantees.",
             comparisonTable: {
               title: "Active-Passive vs Active-Active High Availability",
               headers: ["Dimension", "Active-Passive (Master-Standby)", "Active-Active (Multi-Master)"],
@@ -217,7 +246,7 @@ vrrp_instance VI_1 {
     }
 }`
             },
-            tradeoffs: "Active-Active databases are extremely complex due to multi-master write conflicts. If two users update the same record in US-East and EU-West simultaneously, conflict resolution (e.g., Last-Write-Wins or CRDTs) is required.",
+            tradeoffs: "• **Active-Passive**: Simple linearizable strong consistency, but 50% hardware sits idle and failover takes seconds.\n• **Active-Active**: Near-zero RTO and full hardware use, but concurrent multi-region database writes risk write conflicts.",
             theyMightAskNext: [
               {
                 question: "What is Split-Brain in High Availability clusters?",
@@ -233,17 +262,52 @@ vrrp_instance VI_1 {
           question: "How do Cloud Auto-Scaling and Health Checks prevent service flapping during traffic surges?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Auto-scaling dynamically scales instance counts based on metrics (CPU > 70%, p99 latency > 200ms). Flapping (rapid scale-out followed by immediate scale-in) is prevented using Cooldown Periods (e.g. 300s), step-scaling policies, and hysteresis thresholds. Health checks distinguish between liveness (process alive) and readiness (ready for traffic).",
-            mentalModel: "Flapping is like a broken room thermostat: the heater kicks on at 69.9°F, hits 70.1°F 10 seconds later and shuts off, then kicks on again 10 seconds later, burning out the motor. Hysteresis sets a buffer (turn on at 68°F, turn off at 72°F) to maintain smooth operation.",
-            whatItIs: "Reactive and predictive scaling policies implemented in Kubernetes (Horizontal Pod Autoscaler - HPA) and AWS Auto Scaling Groups (ASG).",
-            whyItExists: "Traffic spikes (Black Friday, marketing push) overwhelm fixed capacity, while off-peak hours waste thousands of dollars on idle cloud servers.",
+            quickAnswer: "Auto-scaling dynamically adjusts compute replicas from load metrics like RPS or p99 latency, while cooldown windows and hysteresis thresholds stop servers from rapidly booting and terminating (flapping). Distinct liveness and readiness health checks ensure traffic only reaches warmed instances.",
+            mentalModel: "Like a smart thermostat with a deadband:\n• Turning heat on at `68°F` and off at `72°F` prevents rapid on/off clicking at `70°F`.\n• Cooldown periods work identically for server fleets.",
+            whatItIs: "**How Healthy Auto-Scaling Avoids Flapping Step-by-Step:**\n\n1. **Pick Right Scaling Signal**: Prefer Request Per Second (RPS) or queue depth over raw CPU, since I/O-bound services exhaust threads long before CPU hits 70%.\n2. **Gate Traffic via Separate Probes**: Fail **Readiness** checks while warming caches (pauses routing without reboot); fail **Liveness** checks only on deadlocked crashes.\n3. **Trigger Asymmetric Scale-Out / Scale-In**: Scale out aggressively within seconds; stabilize scale-in with `300s` cooldown stabilization windows.\n4. **Handle Flash Spikes Early**: Pair scheduled pre-warming ahead of known launches since cold VMs take 3–5 minutes to boot.",
+            whyItExists: "Traffic varies 5–10x between noon peaks and 3 AM lows; static sizing wastes money or crashes during viral bursts.",
+            comparisonTable: {
+              "title": "Kubernetes Health Probes & Auto-Scaling Controls",
+              "headers": [
+                "Control",
+                "Purpose",
+                "Failure Action",
+                "Best Metric / Rule"
+              ],
+              "rows": [
+                [
+                  "Startup Probe",
+                  "Protects slow JVM/Spring boot initialization",
+                  "Delays liveness/readiness until ready",
+                  "Poll every 5s up to ~60-120s boot time"
+                ],
+                [
+                  "Readiness Probe",
+                  "Checks downstream DB/cache readiness",
+                  "Removes pod IP from Load Balancer safely",
+                  "Shallow DB/dependency ping; zero pod kill"
+                ],
+                [
+                  "Liveness Probe",
+                  "Detects deadlocked/stuck process",
+                  "Restarts container automatically",
+                  "Lightweight internal loop check ONLY (no external DB)"
+                ],
+                [
+                  "Cooldown / Hysteresis",
+                  "Stabilizes replica count oscillation",
+                  "Ignores scale-in briefly after scale-out",
+                  "Scale out fast (`0-30s`), scale down slow (`300s`)"
+                ]
+              ]
+            },
             codeDemo: {
               language: "yaml",
               code: "# Kubernetes HPA with Flapping Stabilization Window\napiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: order-service-hpa\nspec:\n  scaleTargetRef:\n    apiVersion: apps/v1\n    kind: Deployment\n    name: order-service\n  minReplicas: 5\n  maxReplicas: 50\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target:\n          type: Utilization\n          averageUtilization: 70\n  behavior:\n    scaleDown:\n      stabilizationWindowSeconds: 300 # Wait 5 minutes before scaling in to prevent flapping!"
             },
-            tradeoffs: "VM-based autoscaling takes 3–5 minutes to spin up an EC2 instance. For flash sales where traffic jumps 100x in 2 seconds, reactive autoscaling is too slow; scheduled pre-warming or serverless scale-to-zero is required.",
+            tradeoffs: "• **Scale-In Delay Cost**: Longer stabilization cooldown windows keep cloud billing slightly higher after peaks to protect stability.\n• **Aggressive Liveness Anti-Pattern**: Tight liveness timeouts reboot slow healthy pods during GC pauses, triggering cascading cluster storms.",
             theyMightAskNext: [
               {
                 question: "What metrics are best for auto-scaling web services?",
@@ -265,17 +329,106 @@ vrrp_instance VI_1 {
           question: "What are the 4 primary Caching Strategies: Cache-Aside, Write-Through, Write-Back, and Write-Around?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "1. Cache-Aside (Lazy Loading): Application reads from cache; on miss, reads DB, writes to cache. 2. Write-Through: Application writes to cache, and cache synchronously writes to DB before confirming. 3. Write-Back (Write-Behind): Application writes to cache, which acknowledges immediately and asynchronously flushes batches to DB. 4. Write-Around: Application writes directly to DB, bypassing cache.",
-            mentalModel: "Cache-Aside is checking your personal desk for a file; if missing, you walk to the archive, grab it, and leave a copy on your desk. Write-Through is handing a paper to an assistant who stamps it and immediately files it in the vault before nodding. Write-Back is dropping documents into an outbox tray for nightly filing. Write-Around is walking directly to the archive to file without keeping a desk copy.",
-            whatItIs: "Patterns dictating how application code, in-memory caches (Redis/Memcached), and permanent databases interact during read and write operations.",
-            whyItExists: "Databases are bounded by disk I/O and network connections (~1,000–5,000 QPS). In-memory caches serve 100,000+ QPS with sub-millisecond latencies.",
+            quickAnswer: "Cache-Aside lets the app read cache first and lazy-load misses from the database, whereas Write-Through updates cache and database synchronously together. Write-Back buffers writes inside cache for async DB flushing at extreme speed, and Write-Around writes straight to DB so cold bulk data never pollutes RAM.",
+            mentalModel: "• **Cache-Aside**: Check your desk first; if missing, walk to archive and leave a copy on your desk.\n• **Write-Through**: Hand paper to an assistant who files both desk copy and vault together.\n• **Write-Back**: Drop papers into an outbox basket for batched night filing.\n• **Write-Around**: Walk cold invoices directly to archive storage.",
+            whatItIs: "**Read & Write Flow in Each Caching Strategy Step-by-Step:**\n\n1. **Cache-Aside (Lazy Loading)**: App checks Redis; on miss, reads DB, writes value to Redis with TTL, and returns result. On write, update DB then **delete** cache key.\n2. **Write-Through**: App always writes to Cache layer; Cache synchronously writes DB before confirming `200 OK` (reads are cache-warm).\n3. **Write-Back (Write-Behind)**: App writes only to Redis (`< 1ms`); background workers coalesce duplicate edits and asynchronously flush batches to DB.\n4. **Write-Around**: Large infrequent writes go straight to DB bypassing Redis entirely, leaving hot read cache unpolluted.",
+            whyItExists: "Memory stores serve `100,000+ QPS` under `1ms`, lifting pressure off disk-bound databases capping around `1,000–5,000 QPS`.",
+            comparisonTable: {
+              "title": "4 Caching Strategies Compared",
+              "headers": [
+                "Strategy",
+                "Read Speed",
+                "Write Speed",
+                "Consistency / Risk",
+                "Best Production Use Case"
+              ],
+              "rows": [
+                [
+                  "Cache-Aside (Lazy)",
+                  "Slow on cold miss; `<1ms` warm",
+                  "Standard DB write + key delete",
+                  "Stale window until TTL / delete",
+                  "90% of general web apps (profiles, feeds, catalogs)"
+                ],
+                [
+                  "Write-Through",
+                  "Always fast (cache pre-warmed)",
+                  "Slower (sync double write)",
+                  "Strong cache-DB alignment",
+                  "Configs, feature flags, moderate-write hot reads"
+                ],
+                [
+                  "Write-Back (Behind)",
+                  "Ultra-fast (`<1ms` from RAM)",
+                  "Ultra-fast (`<1ms` coalesced)",
+                  "Risk of data loss if cache dies",
+                  "Video view counts, analytics counters, IoT ingestion"
+                ],
+                [
+                  "Write-Around",
+                  "Slow on recently written keys",
+                  "Fast DB append",
+                  "Avoids polluting hot RAM",
+                  "Audit logs, rarely-read historical uploads"
+                ]
+              ]
+            },
+            flowDiagram: {
+              "title": "Cache-Aside Read Miss & Safe Write Invalidation",
+              "subtitle": "Preventing stale reads when multiple instances update rows concurrently",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "Read Requests Key user:101",
+                  "desc": "Service checks Redis before touching database"
+                }
+              ],
+              "branches": {
+                "condition": "Redis Lookup Result",
+                "options": [
+                  {
+                    "label": "Cache Hit (~95%)",
+                    "badgeText": "< 1ms",
+                    "color": "green",
+                    "steps": [
+                      {
+                        "step": "2a",
+                        "title": "Return Cached JSON",
+                        "desc": "Database receives zero load"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Cache Miss (~5%)",
+                    "badgeText": "Lazy Load",
+                    "color": "blue",
+                    "steps": [
+                      {
+                        "step": "2b",
+                        "title": "Query DB & Populate Cache",
+                        "desc": "Read PostgreSQL row, write Redis with TTL + jitter"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "postBranchSteps": [
+                {
+                  "step": 3,
+                  "title": "On Mutation: Update DB -> DEL Key",
+                  "desc": "Delete stale key (never overwrite) to prevent write races"
+                }
+              ],
+              "terminalTitle": "Delete Beats Update",
+              "terminalDesc": "Deleting cache keys lets the next reader populate authoritative DB state cleanly."
+            },
             codeDemo: {
               language: "java",
               code: "// 1. Cache-Aside Pattern (Most Common)\npublic User getUser(Long id) {\n    String key = \"user:\" + id;\n    User cached = redis.get(key);\n    if (cached != null) return cached;\n\n    User user = database.findById(id);\n    if (user != null) {\n        redis.setex(key, 3600, user); // TTL 1 hour\n    }\n    return user;\n}\n\n// Write mutation with Cache-Aside: Best practice is EVICT (delete), not update!\npublic void updateUser(User user) {\n    database.save(user);\n    redis.delete(\"user:\" + user.getId()); // Evict to prevent race conditions\n}"
             },
-            tradeoffs: "Write-Back provides blazing fast writes, but risks DATA LOSS if the cache node crashes before flushing to database. Cache-Aside can suffer from stale data during concurrent writes.",
+            tradeoffs: "• **Write-Back Data Loss Window**: Fastest possible write throughput, but cache crash before async DB flush loses unpersisted mutations.\n• **Delete > Update on Cache-Aside**: Updating cache instead of deleting after DB writes causes permanent stale race overwrites under concurrent requests.",
             theyMightAskNext: [
               {
                 question: "In Cache-Aside, why should you DELETE the cache key on update rather than UPDATE it?",
@@ -291,17 +444,57 @@ vrrp_instance VI_1 {
           question: "How do Cache Eviction Policies (LRU, LFU, FIFO, ARC) work and when should you choose each?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "When cache memory reaches its limit, eviction policies decide which items to purge. LRU (Least Recently Used) discards items not accessed for the longest time. LFU (Least Frequently Used) discards items with the lowest access count. FIFO (First-In-First-Out) purges the oldest stored items. ARC (Adaptive Replacement Cache) dynamically balances recency and frequency.",
-            mentalModel: "LRU is organizing your closet: clothes you haven't worn in months are donated. LFU is keeping clothes you wear 50 times a year even if you didn't wear them yesterday, discarding clothes you only wore once. FIFO is a grocery shelf selling milk strictly by arrival date.",
-            whatItIs: "LRU is implemented with a Doubly Linked List + HashMap for O(1) reads and O(1) evictions. LFU requires frequency counters and min-heaps or frequency buckets.",
-            whyItExists: "RAM is expensive and finite; caches cannot store the entire database in memory.",
+            quickAnswer: "Cache eviction policies free RAM when full: LRU discards entries untouched the longest, LFU evicts keys accessed fewest times overall, FIFO removes oldest arrivals, and ARC or W-TinyLFU dynamically combine recency and frequency for top hit ratios.",
+            mentalModel: "• **LRU**: Donate clothes you haven't worn in a year.\n• **LFU**: Keep clothes worn 50 times yearly; drop one-hit items.\n• **FIFO**: Grocery shelf rotating strictly by expiration arrival date.",
+            whatItIs: "**How Core Eviction Algorithms Work Internally:**\n\n1. **LRU (`HashMap` + Doubly Linked List)**: Move accessed keys to head in `O(1)`; evict tail on capacity limit. *(Redis approximates this cheaply by sampling 5 random keys instead of maintaining full pointer lists.)*\n2. **LFU (Frequency Buckets / Count-Min Sketch)**: Increment access count per hit (with periodic decay so old stale legends don't camp forever); evict lowest counter.\n3. **W-TinyLFU (Java Caffeine)**: Filters incoming items with a compact frequency sketch so one-off batch scans never pollute hot working RAM.",
+            whyItExists: "DRAM is ~50x costlier than NVMe SSD; finite cache memory requires smart eviction to maximize hit rates.",
+            comparisonTable: {
+              "title": "Cache Eviction Policies Compared",
+              "headers": [
+                "Policy",
+                "Evicts Which Key?",
+                "Data Structure / Complexity",
+                "Vulnerability",
+                "Used By"
+              ],
+              "rows": [
+                [
+                  "LRU",
+                  "Longest time since last read",
+                  "HashMap + DLL (`O(1)`)",
+                  "Full table batch scan pollutes cache",
+                  "Redis (`allkeys-lru`), Memcached slabs"
+                ],
+                [
+                  "LFU",
+                  "Fewest total hits (with decay)",
+                  "Frequency list / Count-Min Sketch",
+                  "Legacy hot keys stick around if un-decayed",
+                  "Redis (`allkeys-lfu`), CDN hot tiers"
+                ],
+                [
+                  "FIFO",
+                  "Oldest inserted key",
+                  "Simple circular queue (`O(1)`)",
+                  "Evicts actively popular older keys blindly",
+                  "Simple ring buffers / embedded caches"
+                ],
+                [
+                  "W-TinyLFU / ARC",
+                  "Adaptive recency + frequency winner",
+                  "Admission window + Count-Min Sketch",
+                  "Slightly complex tuning",
+                  "Java Caffeine, ZFS ARC"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// LRU Cache Implementation using Java LinkedHashMap\npublic class LRUCache<K, V> extends LinkedHashMap<K, V> {\n    private final int capacity;\n\n    public LRUCache(int capacity) {\n        // accessOrder = true enables LRU (default is insertion-order)\n        super(capacity, 0.75f, true);\n        this.capacity = capacity;\n    }\n\n    @Override\n    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {\n        return size() > capacity; // Automatically evicts least recently accessed entry\n    }\n}"
             },
-            tradeoffs: "LRU suffers from 'cache pollution': a one-time batch scan (e.g. nightly analytics job reading 10 million rows) will flush out all popular hot keys. LFU solves this, but suffers from historical bias where old popular items linger forever.",
+            tradeoffs: "• **LRU Scan Pollution**: A single analytics query scanning 5M cold rows evicts genuinely hot application keys.\n• **LFU Cold-Start Bias**: Newly inserted hot items start with frequency `1` and risk instant eviction unless protected by a TinyLFU admission window.",
             theyMightAskNext: [
               {
                 question: "How does Redis implement LRU memory eviction?",
@@ -317,17 +510,46 @@ vrrp_instance VI_1 {
           question: "What are Cache Penetration, Cache Breakdown (Stampede), and Cache Avalanche, and how do you prevent each?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "1. Cache Penetration: Queries for non-existent keys bypass cache and hammer database (Fix: Bloom filter or cache null values with short TTL). 2. Cache Breakdown (Stampede): A single ultra-hot key expires, and thousands of concurrent requests all hit the DB simultaneously (Fix: Mutex lock, SingleFlight, or proactive background refresh). 3. Cache Avalanche: Thousands of keys expire at the exact same second, crushing the database (Fix: Add random TTL jitter: `TTL = base + rand(300)`).",
-            mentalModel: "Penetration is asking a librarian for a book that doesn't exist 10,000 times: each time the librarian walks to the basement. Stampede is the Justin Bieber ticket key expiring: 50,000 fans rush the database teller at once. Avalanche is all alarm clocks ringing at 7:00:00 AM, causing everyone to crash the highway at the exact same second.",
-            whatItIs: "The three classic failure modes of distributed caching systems that can trigger catastrophic cascading database outages.",
-            whyItExists: "Uncoordinated cache eviction and malicious traffic exploit the performance gap between memory (<1ms) and disk databases (100ms+ under load).",
+            quickAnswer: "Cache Penetration occurs when requests for non-existent IDs repeatedly miss cache and hammer the database, while Cache Breakdown (Stampede) happens when one ultra-hot key expires under heavy traffic. Cache Avalanche is when thousands of keys expire at the same second and overwhelm origin stores.",
+            mentalModel: "• **Penetration**: Asking a librarian 10,000 times for a nonexistent book triggers 10,000 basement trips.\n• **Stampede**: Concert ticket key expires at 12:00 and 50,000 fans stampede the box office simultaneously.\n• **Avalanche**: Every neighborhood alarm rings at 7:00:00 AM jamming the highway at once.",
+            whatItIs: "**How to Defend Against Each Cache Failure Mode Step-by-Step:**\n\n1. **Stop Penetration (`missing IDs`)**: Place an in-memory **Bloom Filter** at the API gateway rejecting unknown IDs instantly, or cache empty `NULL` markers with short 30–60s TTL.\n2. **Stop Stampede / Breakdown (`1 hot key`)**: Acquire a per-key distributed mutex (`SingleFlight` / Redlock) so only **one** thread queries DB and refills cache while peers wait briefly; or refresh popular keys proactively before expiry.\n3. **Stop Avalanche (`synchronized expiry`)**: Add random **TTL Jitter** (`ttl = 3600 + random(0, 300)`) on every insert so keys trickle out evenly over time.",
+            whyItExists: "Prevents sudden cache misses from unleashing 50x–100x read spikes that overload database connections and cascade sitewide.",
+            comparisonTable: {
+              "title": "Cache Penetration vs Breakdown (Stampede) vs Avalanche",
+              "headers": [
+                "Failure Mode",
+                "Root Cause",
+                "Blast Scope",
+                "Primary Fix"
+              ],
+              "rows": [
+                [
+                  "Cache Penetration",
+                  "Queries for keys that do NOT exist in cache or DB",
+                  "Repeated DB misses bypass cache permanently",
+                  "Bloom Filter check + cache short-TTL null sentinel"
+                ],
+                [
+                  "Cache Breakdown (Stampede)",
+                  "Single ultra-hot celebrity key expires under burst concurrency",
+                  "Thousands of threads query identical missing row at once",
+                  "SingleFlight / Mutex lock + early background refresh"
+                ],
+                [
+                  "Cache Avalanche",
+                  "Massive batch of keys expire simultaneously or Redis reboots",
+                  "Entire working set slams database all at once",
+                  "Randomized TTL Jitter + Redis Cluster HA + rate limits"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// Prevention 1: Cache Null Object (Penetration)\nif (user == null) {\n    redis.setex(\"user:\" + id, 60, \"NULL_OBJECT\"); // Cache empty result for 60s\n}\n\n// Prevention 2: Distributed Mutex / SingleFlight (Stampede)\nString lockKey = \"lock:user:\" + id;\nif (redis.setNx(lockKey, \"1\", 5 /* seconds */)) {\n    try {\n        user = db.get(id);\n        redis.set(key, user);\n    } finally {\n        redis.del(lockKey);\n    }\n} else {\n    Thread.sleep(50);\n    return getUser(id); // Retry from cache\n}\n\n// Prevention 3: Random Jitter (Avalanche)\nint jitter = new Random().nextInt(300); // 0 - 5 min random jitter\nredis.setex(key, 3600 + jitter, value); // Spreads out expiration times!"
             },
-            tradeoffs: "Caching null objects consumes cache memory if attackers query millions of random IDs; Bloom Filters are memory-efficient alternatives that reject invalid IDs before touching cache or DB.",
+            tradeoffs: "• **Caching `NULL` vs Bloom Filter**: Caching `NULL` wastes Redis RAM under random-ID attacks; Bloom Filters protect memory at ~0.1–1% tunable false-positive cost.",
             theyMightAskNext: [
               {
                 question: "How does a Bloom Filter prevent Cache Penetration?",
@@ -343,12 +565,12 @@ vrrp_instance VI_1 {
           question: "When should you choose Redis vs Memcached for distributed caching?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Choose Redis for rich data structures (Strings, Hashes, Lists, Sets, Sorted Sets, Bitmaps, HyperLogLogs), persistence (RDB/AOF), pub/sub, Lua scripting, and high availability via Redis Sentinel/Cluster. Choose Memcached for simple key-value string caching where multithreaded vertical CPU scaling on large multi-core servers is required.",
-            mentalModel: "Memcached is a simple, blazing-fast multi-lane highway toll booth: it processes simple tokens across all lanes efficiently. Redis is an advanced Swiss Army knife: it stores structured items, saves to disk, runs scripts, and executes distributed locks.",
-            whatItIs: "Redis is primarily single-threaded for command execution (using non-blocking I/O multiplexing; I/O threads added in Redis 6). Memcached is multi-threaded and scales across all CPU cores on a single box.",
-            whyItExists: "Different design philosophies: Memcached focused purely on lightweight in-memory caching; Redis evolved into a multi-model in-memory data store.",
+            quickAnswer: "Choose Redis when you need rich data structures (Sorted Sets, Hashes, Streams, HyperLogLogs), optional disk persistence, Lua atomic scripts, or cluster failover. Choose Memcached for pure simple string/object caching where multi-core single-box threading matters.",
+            mentalModel: "• **Memcached**: Multi-lane toll booth built purely to pass simple tokens fast across CPU cores.\n• **Redis**: In-memory Swiss Army knife storing leaderboards, rate-limit sets, locks, and disk snapshots.",
+            whatItIs: "**How Redis vs Memcached Differ Under the Hood:**\n\n1. **Execution Model**: Redis runs commands sequentially on one primary event loop (`O(1)` atomic operations, I/O threads for sockets since v6); Memcached runs multi-threaded across CPU cores with per-slab locks.\n2. **Data Types & Atomicity**: Memcached only gets/sets opaque serialized blobs (`GET`/`SET`/`CAS`), forcing full read-modify-write loops; Redis mutates hashes, lists, and ZSET leaderboards server-side in microseconds.\n3. **Persistence & Replication**: Redis writes RDB/AOF snapshots and supports built-in Sentinel/Cluster replication; Memcached is strictly ephemeral RAM.",
+            whyItExists: "Choosing Memcached saves overhead for trivial blob caching, while Redis replaces extra specialized tooling for counters, queues, and locks.",
             comparisonTable: {
               title: "Redis vs Memcached Architectural Comparison",
               headers: ["Feature / Dimension", "Redis", "Memcached"],
@@ -384,7 +606,7 @@ public class RedisFeatureDemo {
     }
 }`
             },
-            tradeoffs: "Because Redis command execution is single-threaded, a slow command (like `KEYS *` on 10 million keys) blocks the entire server for all other clients. Never run `KEYS *` in production; use `SCAN` instead.",
+            tradeoffs: "• **Blocking Redis Event Loop**: Because Redis executes commands on one main thread, slow `O(N)` commands (`KEYS *`, giant `HGETALL` of 1M fields) stall every connected microservice — always use `SCAN` and keep values compact.",
             theyMightAskNext: [
               {
                 question: "How does Redis Sorted Set (ZSET) implement leaderboards?",
@@ -400,12 +622,12 @@ public class RedisFeatureDemo {
           question: "How does a Content Delivery Network (CDN) work and how do Push vs Pull CDNs differ?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "A CDN is a globally distributed network of Edge Point of Presence (PoP) servers that cache static assets (images, CSS, JS, video) physically close to users. In a Pull CDN (most common), the edge server pulls content from the origin server on the first user request. In a Push CDN, the content author uploads new content to the CDN edge directly before any user requests it.",
-            mentalModel: "Without a CDN, every customer worldwide must fly to the factory in New York to buy shoes (150ms round-trip latency). A CDN opens retail stores in London, Tokyo, Mumbai, and Sydney: 99% of customers buy from their local neighborhood store in 5ms.",
-            whatItIs: "Uses Anycast DNS or BGP geo-routing to route user DNS queries to the geographically closest edge server. Supports HTTP/2, HTTP/3, TLS termination, and image auto-optimization (WebP/AVIF).",
-            whyItExists: "Light speed through fiber optics is finite: a TCP handshake from Australia to US-East takes 200ms minimum. Edge caching reduces latency to <15ms and saves 80%+ bandwidth on origin servers.",
+            quickAnswer: "A CDN caches images, video segments, JS, and cacheable APIs across globally distributed edge servers close to users so traffic skips long cross-ocean origin trips. Pull CDNs fetch assets on first request miss dynamically, whereas Push CDNs require developers to pre-upload files directly.",
+            mentalModel: "Instead of flying globally to one New York factory for shoes (`200ms`), a CDN stocks neighborhood storefronts in Mumbai, Tokyo, Frankfurt, and New York (`<10ms`).",
+            whatItIs: "**How Edge CDN Delivery Executes Step-by-Step:**\n\n1. **Anycast DNS Routing**: Client resolves `cdn.app.com`; BGP routes traffic automatically to the nearest healthy Edge Point of Presence (PoP).\n2. **Edge Cache Lookup**: Edge terminates TLS right next to the user and serves `HTTP 200` in `5–15ms` if warm.\n3. **Origin Pull (On Miss)**: In a Pull CDN, edge fetches missing asset once from origin (respecting `Cache-Control: s-maxage`), caches locally, and shares with future visitors.\n4. **Push Ingest Variant**: Origin or CI/CD proactively uploads huge stable blobs (OS images, game updates) directly to CDN edge buckets upfront.",
+            whyItExists: "Physics caps cross-continent TCP handshakes around `150–250ms`; CDNs cut asset latency by 90% and offload 80%+ origin bandwidth.",
             comparisonTable: {
               title: "Push CDN vs Pull CDN Comparison",
               headers: ["Dimension", "Pull CDN (Origin-Pull)", "Push CDN (Direct Ingest)"],
@@ -422,7 +644,7 @@ public class RedisFeatureDemo {
               language: "http",
               code: "# HTTP Response Headers controlling CDN Caching\nHTTP/1.1 200 OK\nContent-Type: image/webp\n# Cache in browser for 1 year, allow public CDN edge caching, immutable asset\nCache-Control: public, max-age=31536000, immutable\nETag: \"33a64df551425fcc3c3a\"\n\n# CDN Edge Cache Status Header:\n# CF-Cache-Status: HIT  (Served directly from Cloudflare Edge)\n# CF-Cache-Status: MISS (Fetched from origin server)"
             },
-            tradeoffs: "Push CDNs are suitable for rarely changing heavy files (operating system ISOs, video game patch downloads). Pull CDNs are ideal for websites with millions of images where pre-uploading everything would waste storage.",
+            tradeoffs: "• **Origin Miss Stampedes**: Popular uncached objects expiring simultaneously can spike origin load unless Origin Shielding + Request Collapsing are turned on.\n• **Global Purge Delay**: Explicit cache invalidation APIs propagate globally in `~5–60` seconds rather than instantly.",
             theyMightAskNext: [
               {
                 question: "What is Dynamic Content Acceleration (DCA) in CDNs?",
@@ -438,17 +660,52 @@ public class RedisFeatureDemo {
           question: "How do you achieve Cache Invalidation in distributed systems and why is it considered one of CS's hardest problems?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Cache invalidation ensures cached copies reflect source-of-truth database updates. Strategies: 1. TTL-based expiration (eventual consistency), 2. Explicit programmatic purge on DB write (`redis.del()`), 3. CDC Event-Driven Invalidation (Debezium reads Postgres WAL and broadcasts cache eviction messages over Kafka), 4. Versioned Cache Keys (`user:101:v2`).",
-            mentalModel: "Like printing newspaper corrections: if yesterday's front-page story had a typo, you can't magically recall all 500,000 printed papers from readers' homes. You either wait for yesterday's paper to be recycled (TTL) or send delivery couriers to shred them (event-driven purge).",
-            whatItIs: "As Phil Karlton famously said: 'There are only two hard things in Computer Science: cache invalidation and naming things.' In distributed environments, race conditions and network delays cause stale cache overwrites.",
-            whyItExists: "Serving stale prices on an e-commerce checkout or stale balances on a bank dashboard causes direct financial and legal loss.",
+            quickAnswer: "Cache invalidation ensures cached state matches source-of-truth database changes through TTL expiration, explicit cache deletion on write, content-versioned keys, or Change Data Capture (CDC) pipelines streaming commit events to caches.",
+            mentalModel: "Think of correcting a printed morning newspaper:\n• **TTL**: Wait until tomorrow's recycling truck picks up yesterday's edition.\n• **Purge / CDC**: Send couriers out immediately to swap updated pages before anyone reads stale headlines.",
+            whatItIs: "**Four Distributed Cache Invalidation Techniques Step-by-Step:**\n\n1. **TTL Expiration (Baseline Safety Net)**: Always attach a bounded TTL + random jitter so worst-case drift self-heals.\n2. **Update DB -> Delete Cache (`DEL`)**: Application writes PostgreSQL commit first, then deletes cache key synchronously.\n3. **Debezium CDC Event Stream (Enterprise Gold Standard)**: Capture Postgres/MySQL WAL/binlog commits -> Kafka -> Consumer reliably invalidates or refreshes Redis without Dual-Write race bugs.\n4. **Immutable Versioned Keys**: Store `product:42:v17` and bump version number cleanly instead of deleting old shared keys.",
+            whyItExists: "Network timeouts between updating DB and updating cache create silent permanent mismatches (`Dual-Write Bug`) affecting prices, stock counts, and balances.",
+            comparisonTable: {
+              "title": "Distributed Cache Invalidation Patterns",
+              "headers": [
+                "Method",
+                "Staleness Window",
+                "Dual-Write Safe?",
+                "Operational Complexity"
+              ],
+              "rows": [
+                [
+                  "TTL Expiration Only",
+                  "Up to full TTL duration",
+                  "N/A (Passive)",
+                  "Trivial — zero extra infrastructure"
+                ],
+                [
+                  "App Delete (`DB Write -> redis.del`)",
+                  "Milliseconds (race on cache failure)",
+                  "Partial (needs retry if Redis call fails)",
+                  "Low — standard service-level code"
+                ],
+                [
+                  "CDC Pipeline (Debezium -> Kafka -> Redis)",
+                  "Sub-second (~100-500ms)",
+                  "Yes (replays guaranteed from DB WAL)",
+                  "Medium — requires Kafka + Debezium ops"
+                ],
+                [
+                  "Versioned Key Prefix (`v2:...`)",
+                  "Zero (`old` keys untouched)",
+                  "Yes (atomic version switch)",
+                  "Low–Medium — wastes temporary RAM until old TTL expires"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// CDC Event-Driven Cache Invalidation with Kafka\n@Component\npublic class CacheInvalidationConsumer {\n    private final RedisTemplate<String, Object> redisTemplate;\n\n    @KafkaListener(topics = \"db.cdc.users\", groupId = \"cache-invalidator\")\n    public void onUserDatabaseChange(UserChangeEvent event) {\n        // Evict specific user key when database row changes\n        String cacheKey = \"user:\" + event.userId();\n        redisTemplate.delete(cacheKey);\n        log.info(\"Evicted stale cache key: {}\", cacheKey);\n    }\n}"
             },
-            tradeoffs: "Purging by wildcards (`redis.keys(\"user:*\")`) is an O(N) blocking operation that freezes Redis. Always use precise keys, Redis Sets of keys, or versioned namespaces.",
+            tradeoffs: "• **Never Run Wildcard Scans (`KEYS`)**: Calling `KEYS user:*` freezes single-threaded Redis; index related keys in Sets or bump versioned namespace prefixes.",
             theyMightAskNext: [
               {
                 question: "What is Dual-Write Inconsistency in caching?",
@@ -470,20 +727,49 @@ public class RedisFeatureDemo {
           question: "How does Horizontal Database Sharding work and how do you choose an effective Shard Key?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Sharding splits a single large database table horizontally across multiple independent database servers (shards), each holding a subset of rows. The Shard Key determines which shard holds a specific record (e.g. `shard = hash(userId) % numberOfShards`). A great shard key has high cardinality, distributes data and queries uniformly, and avoids cross-shard joins.",
-            mentalModel: "Think of an encyclopedia set: instead of one 50,000-page book that collapses the bookshelf, the set is split into 26 volumes (A–Z). The first letter of the word is the shard key.",
-            whatItIs: "Architectural solution for databases exceeding single-node disk capacity (10TB+) or write IOPS limits. Common strategies: Range-based (by date/letter), Hash-based (MurmurHash3), and Directory-based (lookup service).",
-            whyItExists: "Read replicas solve read scaling, but only sharding solves WRITE scaling and storage capacity limits on relational databases.",
+            quickAnswer: "Horizontal sharding partitions a giant table by rows across multiple independent database servers using a deterministic Shard Key so writes and storage scale linearly. An ideal shard key distributes load evenly with high cardinality while keeping common user queries localized to a single shard.",
+            mentalModel: "Splitting a collapsing 50,000-page encyclopedia into 26 volumes (`A–Z`):\n• The first letter works like the **Shard Key** guiding every lookup straight to the right shelf.",
+            whatItIs: "**Three Core Sharding Approaches Step-by-Step:**\n\n1. **Choose a High-Cardinality Shard Key**: Prefer `user_id`, `tenant_id`, or `order_id` instead of low-cardinality flags (`country` or `boolean`) so traffic fans out.\n2. **Select Routing Strategy**: Route via **Hash Sharding** (consistent ring / `MurmurHash`), **Range Sharding** (dates/ID bands — fast range queries, hot tail risk), or **Directory Lookup** (routing map).\n3. **Mitigate Hot Celebrity Shards**: Append salted suffixes (`influencerId_0..9`) to hot partition keys so heavy traffic splits across shards.\n4. **Keep Queries Single-Shard**: Denormalize or colocate child rows (`orders`) with the same `user_id` shard key.",
+            whyItExists: "Read replicas only scale reads; sharding is the only way to scale SQL write IOPS and surpass single-node multi-TB disk ceilings.",
+            comparisonTable: {
+              "title": "Database Sharding Strategies Compared",
+              "headers": [
+                "Strategy",
+                "Distribution Uniformity",
+                "Range Queries?",
+                "Rebalancing Effort"
+              ],
+              "rows": [
+                [
+                  "Hash-Based / Consistent Hashing",
+                  "Excellent (even spread across shards)",
+                  "Poor (adjacent IDs scatter across nodes)",
+                  "Low with consistent hashing / vnodes"
+                ],
+                [
+                  "Range-Based (Date / ID Bands)",
+                  "Skew risk (all new traffic hits latest shard)",
+                  "Fast (contiguous scans on 1 shard)",
+                  "Medium (split hot ranges manually)"
+                ],
+                [
+                  "Directory Lookup Service",
+                  "Flexible custom per-tenant placement",
+                  "Depends on shard rules",
+                  "Easy per-tenant migration; lookup cache is SPOF"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// Application-level Hash Sharding Router\npublic class ShardRouter {\n    private final List<DataSource> shards;\n\n    public DataSource getShardForCustomer(UUID customerId) {\n        // MurmurHash3 provides uniform hash distribution\n        int hash = Hashing.murmur3_32_fixed().hashBytes(customerId.toString().getBytes()).asInt();\n        int shardIndex = Math.abs(hash) % shards.size();\n        return shards.get(shardIndex);\n    }\n}"
             },
-            tradeoffs: "Sharding introduces massive engineering complexity: 1. Cross-shard joins are impossible without distributed query engines, 2. Distributed transactions across shards require 2PC/Sagas, 3. Re-sharding (adding shards from 4 to 8) requires complex data migration.",
+            tradeoffs: "• **Lost Relational Convenience**: Cross-shard `JOIN`s, distributed foreign keys, and multi-shard ACID transactions become painfully slow or unavailable.\n• **Painful Re-Sharding**: Moving from 4 to 8 shards requires dual-write shadow backfill unless using consistent hashing or managed DynamoDB/Vitess/CockroachDB.",
             theyMightAskNext: [
               {
-                question: "What is the 'Celebrity / Hot Shard' problem in sharding?",
+                question: "What is the Celebrity / Hot Shard problem in sharding?",
                 answer: "If you shard by `influencer_id`, a celebrity like Elon Musk (100M followers) will direct 90% of all platform reads and writes to one single physical shard, crashing it while other shards sit idle. Fix: composite shard key (`influencer_id + random_salt`)."
               }
             ],
@@ -496,12 +782,12 @@ public class RedisFeatureDemo {
           question: "When should you choose SQL vs NoSQL (Document, Key-Value, Columnar, Graph)?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Use SQL (PostgreSQL/MySQL) for structured schemas, complex relational joins, and strict ACID transaction guarantees (banking, order checkout). Use Key-Value (Redis/DynamoDB) for simple fast O(1) lookups and session caches. Use Document (MongoDB) for semi-structured JSON catalogs and rapid schema iteration. Use Columnar (Cassandra/HBase/ClickHouse) for high-write time-series, analytics, and telemetry. Use Graph (Neo4j) for deep relationships (social graphs, fraud rings).",
-            mentalModel: "SQL is an accounting ledger with fixed columns and audit rules. Document is a filing cabinet of JSON folders. Key-Value is a coat-check ticket rack. Columnar is a spreadsheet grouped by columns for lightning-fast averages. Graph is a spiderweb map connecting who knows whom.",
-            whatItIs: "Polyglot persistence: selecting the optimal storage engine for each specific access pattern rather than forcing a single database on the entire application.",
-            whyItExists: "No single database engine satisfies all dimensions of CAP theorem, high write throughput, complex analytical queries, and arbitrary schema changes.",
+            quickAnswer: "Choose SQL (PostgreSQL, MySQL) for structured schemas, relational JOINs, and strict ACID guarantees. Choose NoSQL specializations—Key-Value (Redis/DynamoDB) for O(1) speed, Document (MongoDB) for flexible JSON catalogs, Wide-Column (Cassandra) for massive append writes, or Graph (Neo4j) for multi-hop relationships.",
+            mentalModel: "• **SQL**: Double-entry bank ledger enforcing strict rules.\n• **Document**: Flexible JSON filing cabinet.\n• **Key-Value**: Ultra-fast coat check rack.\n• **Columnar**: Wide write-heavy telemetry ledger.\n• **Graph**: Relationship web tracing fraud or friend hops.",
+            whatItIs: "**How to Select the Right Storage Paradigm Step-by-Step:**\n\n1. **Check Transactional Invariants First**: Need multi-row atomic ACID constraints (money, seats, inventory)? Default to **PostgreSQL / MySQL**.\n2. **Evaluate Write Volume vs Joins**: If ingesting millions of IoT events or chat messages/sec with rare JOINs, pick **Cassandra / DynamoDB**.\n3. **Match Access Shape**: Rapidly changing nested schemas (`product specs`) -> **MongoDB**; sub-millisecond leaderboards/sessions -> **Redis**; multi-hop connections (`friends-of-friends`) -> **Neo4j**.\n4. **Adopt Polyglot Persistence Safely**: Pair Postgres for source-of-truth records + Redis for reads + Elasticsearch for search via CDC.",
+            whyItExists: "CAP physics prevent any single storage engine from excelling equally at petabyte write ingestion, sub-ms caching, graph traversals, and multi-table ACID.",
             comparisonTable: {
               title: "SQL vs NoSQL Paradigms Comparison",
               headers: ["Database Type", "Key Technologies", "Data Model", "ACID / Consistency", "Best For", "When to Avoid"],
@@ -531,7 +817,7 @@ COMMIT;
 //   createdAt: new Date()
 // });`
             },
-            tradeoffs: "Running 4 different database technologies in production requires distinct operational expertise, backup strategies, monitoring tools, and replication runbooks for each system.",
+            tradeoffs: "• **Don't Over-Polyglot Early**: Every extra database engine adds backup automation, failover drills, monitoring, and on-call complexity — start with PostgreSQL + Redis until metrics prove another store is needed.",
             theyMightAskNext: [
               {
                 question: "What are NewSQL databases (Google Spanner, CockroachDB)?",
@@ -547,17 +833,17 @@ COMMIT;
           question: "What is Replication Lag in Master-Slave databases and how do you achieve Read-Your-Own-Writes consistency?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "In Master-Slave architectures, writes go to Master and replicate asynchronously to Read Replicas. Replication Lag is the delay (typically 10ms–2000ms) before replicas catch up. If a user updates their profile and refreshes the page, the read from a replica returns stale data. Solve via Read-Your-Own-Writes: route reads from the user who just modified data directly to the Master for 5–10 seconds.",
-            mentalModel: "Updating your status on a bulletin board: you pin a new note on the master board in Head Office. A courier photocopies it to branch offices. If you immediately walk to the branch office next door, the courier hasn't arrived yet, so you see the old notice.",
-            whatItIs: "A common user-facing concurrency anomaly caused by asynchronous replication in distributed database setups.",
-            whyItExists: "Synchronous replication guarantees zero lag, but slows down all writes because the master must wait for network acknowledgments from every replica worldwide before confirming.",
+            quickAnswer: "Replication Lag is the delay (typically tens to hundreds of milliseconds) before asynchronous read replicas apply commits written to the primary database. Solve the user confusion of missing recent edits using Read-Your-Own-Writes routing: direct the acting user's immediate reads back to the primary for a brief window.",
+            mentalModel: "Pinning a memo on HQ bulletin board while couriers bike photocopies to branch offices — if you walk next door seconds later, the branch wall still shows yesterday's memo.",
+            whatItIs: "**How to Guarantee Read-Your-Own-Writes Step-by-Step:**\n\n1. **Route Mutations to Primary**: Send all `POST`/`PUT`/`DELETE` queries exclusively to the Primary leader.\n2. **Tag User Write Timestamp / LSN**: After commit, save `last_write_ts` (or WAL Log Sequence Number) in a short-lived cookie/Redis token (`5–10s` TTL).\n3. **Pinned Primary Reads on Recent Edit**: For queries arriving within that `10s` window—or from editable user settings pages—route that specific user's reads to Primary.\n4. **Or Wait for Replica LSN Catch-Up**: Advanced routers wait until the chosen replica's `pg_last_wal_replay_lsn() >= user_write_lsn` before running `SELECT`.",
+            whyItExists: "Synchronous global replica commits add latency to every write and stall whenever one read replica drops offline.",
             codeDemo: {
               language: "java",
               code: "// Read-Your-Own-Writes routing via Cookie/Header Timestamp\npublic class RoutingDataSource extends AbstractRoutingDataSource {\n    @Override\n    protected Object determineCurrentLookupKey() {\n        HttpServletRequest req = getCurrentHttpRequest();\n        Long lastWriteTime = (Long) req.getSession().getAttribute(\"LAST_WRITE_TIME\");\n\n        // If user made a write in the last 5 seconds, read from MASTER to avoid stale data!\n        if (lastWriteTime != null && (System.currentTimeMillis() - lastWriteTime) < 5000) {\n            return \"MASTER\";\n        }\n        return \"REPLICA\"; // Otherwise read from cheap replica\n    }\n}"
             },
-            tradeoffs: "Routing all user reads to Master after writes can cause Master database overload if users constantly perform writes (e.g., chat applications).",
+            tradeoffs: "• **Primary Load Shift**: Routing reads to primary after every action overloads Primary in heavy write-read loops like live chat — limit primary sticky windows narrowly per user or view.",
             theyMightAskNext: [
               {
                 question: "What is Monotonic Read consistency?",
@@ -573,12 +859,12 @@ COMMIT;
           question: "How do B+ Trees and Log-Structured Merge (LSM) Trees differ in database storage engines?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "B+ Trees (used by PostgreSQL, MySQL InnoDB) store data in balanced tree pages on disk, optimized for fast random READS (O(log N)) and range scans, but suffer from write amplification due to random disk page writes. LSM Trees (used by Cassandra, RocksDB, ScyllaDB) write sequentially to an in-memory MemTable and append-only WAL, flushing immutable SSTables to disk with background compaction, achieving extreme WRITE throughput.",
-            mentalModel: "B+ Tree is a library filing cabinet: when a new book arrives, you walk to the exact drawer and wedge it into alphabetical order (random write). LSM Tree is an author's notebook: you write notes sequentially at the end of the page as fast as possible (append write); once a month, an editor compiles and sorts notes into an organized book (compaction).",
-            whatItIs: "The internal storage engine data structure that dictates whether a database is read-optimized or write-optimized.",
-            whyItExists: "Disks (even SSDs) perform sequential writes 10x–50x faster than random page overwrites.",
+            quickAnswer: "B+ Trees (PostgreSQL, MySQL InnoDB) use balanced disk pages optimized for fast O(log N) reads and range scans at higher random-write cost. LSM Trees (Cassandra, RocksDB) append writes sequentially into MemTables and immutable SSTables for huge write speed using background compaction.",
+            mentalModel: "• **B+ Tree**: Library shelf inserting every new book into exact alphabetical slot (fast finding, slower shelving).\n• **LSM Tree**: Fast append-only notebook entries compiled weekly into neat binders.",
+            whatItIs: "**How B+ Trees vs LSM Trees Handle Reads and Writes Step-by-Step:**\n\n1. **B+ Tree Write Path**: Traverses internal branch pages to locate the target 8KB/16KB leaf page on disk, updates in place (via WAL + buffer pool), and splits full pages.\n2. **LSM Tree Write Path**: Appends sequentially to WAL and inserts into RAM **MemTable** (SkipList / Red-Black Tree) — zero random disk seek.\n3. **LSM Flush & Compaction**: Full MemTables flush as sorted read-only **SSTable** files; background jobs merge SSTables and remove deleted Tombstones.\n4. **Read Speed Difference**: B+ Tree follows 3–4 predictable page hops; LSM checks MemTable + Bloom Filters across immutable SSTables.",
+            whyItExists: "Sequential SSD/disk writes outperform small random page writes by 10x–50x, shaping modern OLTP vs time-series database choices.",
             comparisonTable: {
               title: "B+ Tree vs Log-Structured Merge (LSM) Tree",
               headers: ["Dimension", "B+ Tree (PostgreSQL, MySQL InnoDB)", "LSM Tree (Cassandra, RocksDB, ScyllaDB)"],
@@ -616,7 +902,7 @@ public class LSMTreeEngine {
     }
 }`
             },
-            tradeoffs: "LSM Trees suffer from Write Amplification during background compaction, which can cause temporary disk I/O latency spikes (compaction debt).",
+            tradeoffs: "• **LSM Compaction Spikes**: Background SSTable merging triggers temporary disk I/O latency spikes (`compaction debt`) if write bursts outpace compaction.\n• **B+ Tree Write Amplification**: Updating 10 bytes rewrites an entire 16KB InnoDB page on disk unless buffered efficiently.",
             theyMightAskNext: [
               {
                 question: "Why do LSM Trees rely on Bloom Filters?",
@@ -632,12 +918,12 @@ public class LSMTreeEngine {
           question: "What is the difference between ACID and BASE in data storage systems?",
           difficulty: "Easy",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "ACID guarantees strict, immediate mathematical consistency (Atomicity, Consistency, Isolation, Durability) typical of relational SQL databases. BASE embraces distributed systems reality (Basically Available, Soft state, Eventual consistency), sacrificing immediate consistency for high availability and horizontal scalability across global networks.",
-            mentalModel: "ACID is a bank vault transaction: the money either leaves Account A and arrives in Account B simultaneously, or the vault refuses the transfer. BASE is an email newsletter: when you hit send, readers in Europe see it 2 seconds before readers in Japan, but eventually, everyone receives the email.",
-            whatItIs: "Two opposing paradigms in transaction design dictated by Eric Brewer's CAP theorem.",
-            whyItExists: "Strict ACID transactions across geographically distributed multi-datacenter clusters introduce unacceptable network latency and availability bottlenecks.",
+            quickAnswer: "ACID guarantees strict all-or-nothing transactions, valid schemas, concurrency isolation, and crash durability in relational databases. BASE favors distributed high availability over immediate global agreement, letting replica states remain soft and converge eventually.",
+            mentalModel: "• **ACID**: Double-entry bank vault — both debit and credit clear together or neither does.\n• **BASE**: Mailing a global newsletter — readers in Europe receive it moments before Tokyo, yet everyone matches eventually.",
+            whatItIs: "**Breaking Down ACID vs BASE Guarantees:**\n\n1. **ACID (Strict Engine Correctness)**: **Atomicity** (all or rollback via Undo logs), **Consistency** (constraints always hold), **Isolation** (MVCC / locks prevent anomalies), **Durability** (fsync WAL survives power loss).\n2. **BASE (Distributed Availability)**: **Basically Available** (serves reads/writes even if minority partitions drop), **Soft State** (replicas change asynchronously without active inputs), **Eventual Consistency** (converges via read repair/gossip once writes stop).",
+            whyItExists: "Cross-continent ACID locking breaks latency budgets and halts writes during fiber splits, pushing high-scale web apps toward BASE.",
             comparisonTable: {
               title: "ACID vs BASE Architecture Comparison",
               headers: ["Property Dimension", "ACID (Relational / Strong Consistency)", "BASE (Distributed / Eventual Consistency)"],
@@ -667,7 +953,7 @@ public void checkoutOrder(Order order) {
     // Inventory and billing update asynchronously; eventual consistency reached in 500ms
 }`
             },
-            tradeoffs: "BASE systems push the burden of handling out-of-order, stale, or conflicting data onto application developers rather than having the database engine handle it automatically.",
+            tradeoffs: "• **Complexity Shifts to App Code**: BASE systems eliminate cross-node locks at the storage tier, pushing reconciliation, idempotency, and duplicate handling into application logic.",
             theyMightAskNext: [
               {
                 question: "What does Eventual Consistency mean in practice?",
@@ -683,17 +969,17 @@ public void checkoutOrder(Order order) {
           question: "How does Polyglot Persistence work in modern cloud-native architectures?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Polyglot Persistence is using multiple specialized database technologies within the same application architecture, where each microservice uses the database type best suited for its specific data model and query patterns.",
-            mentalModel: "A professional master chef's kitchen: you don't use a meat cleaver to peel an apple, slice bread, and stir soup. You use a paring knife for fruit (Redis), a bread knife for bread (Elasticsearch), a cleaver for meat (PostgreSQL), and a giant stockpot for soup (Amazon S3).",
-            whatItIs: "Breaking the anti-pattern of forcing one giant Oracle or MySQL database to handle relational tables, full-text search, in-memory caches, graph relationships, and video storage.",
-            whyItExists: "Maximizes performance, simplifies query logic, and prevents a single database failure from taking down the entire company.",
+            quickAnswer: "Polyglot Persistence uses different purpose-built databases within one system so each microservice picks the storage model best matched to its workload—such as PostgreSQL for orders, Redis for caches, Elasticsearch for full-text search, and S3 for media blobs.",
+            mentalModel: "A master chef's knife block:\n• Use a paring knife (Redis), bread knife (Elasticsearch), cleaver (PostgreSQL), and stockpot (S3) instead of slicing everything with one clumsy tool.",
+            whatItIs: "**How Clean Polyglot Persistence Architecture Syncs Across Stores Step-by-Step:**\n\n1. **Assign Single Source of Truth**: Designate one primary datastore per domain record (e.g., PostgreSQL holds canonical `products` and `orders`).\n2. **Map Derived Stores by Access Pattern**: Project `products` into Elasticsearch for fuzzy typo search, and hot prices into Redis.\n3. **Sync Asynchronously via CDC / Outbox**: Stream WAL changes (`Debezium -> Kafka`) instead of making dual synchronous writes from HTTP endpoints.\n4. **Handle Re-Indexing Cleanly**: Rebuild derived search/cache stores directly from canonical source logs whenever schemas evolve.",
+            whyItExists: "Stops teams from shoe-horning `LIKE '%term%'` full-text search, BLOB storage, or 100k RPS session counters onto one overloaded Oracle/MySQL primary.",
             codeDemo: {
               language: "text",
               code: "Real-World Polyglot Architecture (E-Commerce Platform):\n\n[Client App]\n     │\n[API Gateway]\n     │\n ┌───┴──────────────────────┬──────────────────────┬────────────────────┐\n │ (Orders & Payments)      │ (Product Search)     │ (User Sessions)    │ (Product Images)\n ▼                          ▼                      ▼                    ▼\n[PostgreSQL]             [Elasticsearch]        [Redis Cluster]       [AWS S3 / CloudFront]\n- Strict ACID            - Inverted Index       - Sub-ms Latency      - Unlimited Object Store\n- Relational integrity   - Fuzzy searching      - In-memory caching   - CDN Edge Caching\n- Financial audit trail  - Faceted filters      - TTL expiration      - High durability"
             },
-            tradeoffs: "Data synchronization challenge: when an item price changes in PostgreSQL, you must sync the change to Elasticsearch and invalidate Redis, creating potential distributed sync discrepancies.",
+            tradeoffs: "• **Operational & Data Drift Cost**: Adds cross-store eventual consistency lag (`100ms–2s`), plus extra monitoring, backups, and on-call expertise per technology.",
             theyMightAskNext: [
               {
                 question: "How do you synchronize data between different databases in a polyglot architecture?",
@@ -709,17 +995,42 @@ public void checkoutOrder(Order order) {
           question: "What is Database Connection Pool Exhaustion and how do you calculate optimal pool size?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Connection pool exhaustion occurs when all database connections are in use, causing incoming requests to queue and time out. The optimal pool size is calculated using the formula: `connections = (core_count * 2) + effective_spindle_count`. Having thousands of connections degrades database performance due to CPU context switching and disk I/O contention.",
-            mentalModel: "Think of a supermarket checkout area: having 100 cashier lanes when there are only 4 employees in the store doesn't speed up checkout; employees waste all their time sprinting between lanes. A tight pool of 4–8 active cashiers maximizes throughput.",
-            whatItIs: "Connection pools (HikariCP, c3p0) maintain persistent open TCP/TLS connections to prevent 30ms handshake overhead on every database query.",
-            whyItExists: "Databases are thread/process bound (PostgreSQL forks a process per connection). Too many connections exhaust server RAM and CPU cache lines.",
+            quickAnswer: "Database connection pool exhaustion happens when slow queries or oversized client fleets hold all available DB sockets, stalling incoming requests in queue timeouts. Optimal active DB connections stay surprisingly small—roughly `(CPU cores * 2) + disk spindles`—with proxies like PgBouncer multiplexing burst traffic.",
+            mentalModel: "Imagine 4 grocery cashiers serving 100 lanes:\n• Opening 100 checkout lines doesn't speed service; cashiers spend all day sprinting between lines (CPU context switching) rather than scanning items.",
+            whatItIs: "**How Connection Pooling Prevents DB Saturation Step-by-Step:**\n\n1. **Eliminate Per-Query TCP/TLS Handshakes**: HikariCP keeps warm sockets open in memory, avoiding ~30ms connection setup penalties.\n2. **Cap Pool Size Strictly (`(cores * 2) + 1`)**: A 16-core PostgreSQL server processes fastest with ~30–50 concurrent active queries rather than 2,000 competing OS processes.\n3. **Never Hold Transactions Across Network I/O**: Never call external Stripe/HTTP APIs inside `@Transactional`; release DB connection before waiting on network replies.\n4. **Add PgBouncer / RDS Proxy for Fleet Scale**: When 500 Kubernetes pods each ask for 10 connections (`5,000 total`), multiplex them cleanly at transaction boundaries onto ~50 Postgres workers.",
+            whyItExists: "Every direct PostgreSQL connection allocates ~10MB RAM and triggers scheduler lock contention past a few hundred concurrent processes.",
+            comparisonTable: {
+              "title": "Database Connection Sizing & Protection",
+              "headers": [
+                "Anti-Pattern",
+                "Consequence",
+                "Fix"
+              ],
+              "rows": [
+                [
+                  "Opening 1 DB conn per microservice request",
+                  "30ms TLS overhead + instant OOM crash on DB",
+                  "Use HikariCP persistent connection pool in app"
+                ],
+                [
+                  "Setting pool `max=200` across 50 K8s pods",
+                  "10,000 competing DB processes thrash CPU",
+                  "Cap per-pod pool small (`10`) + add PgBouncer proxy"
+                ],
+                [
+                  "External REST call inside `@Transactional`",
+                  "Holds scarce DB socket idle for 500–2000ms",
+                  "Commit/release DB first or use Outbox pattern"
+                ]
+              ]
+            },
             codeDemo: {
               language: "properties",
               code: "# Formula: pool_size = (CPU_cores * 2) + disk_count\n# Example: 4 Core DB server with 1 SSD = (4 * 2) + 1 = 9 to 10 connections!\n\n# HikariCP production configuration:\nspring.datasource.hikari.maximum-pool-size=20\nspring.datasource.hikari.connection-timeout=5000 # Fail fast after 5s\nspring.datasource.hikari.leak-detection-threshold=2000 # Detect long-running queries\n\n# Database Proxy for serverless/microservices: AWS RDS Proxy / PgBouncer\n# Pools 10,000 Lambda connections down to 50 physical Postgres connections"
             },
-            tradeoffs: "Small pool sizes require queries to be fast and non-blocking; long-running transactions (or slow 3rd-party HTTP calls inside `@Transactional`) will tie up connections and cause cascading timeouts.",
+            tradeoffs: "• **Queue Timeout Under Tight Pools**: Small pools fail fast if one unindexed `SELECT` scans a table for 10s — pair tight pools with strict `statement_timeout` and fast SQL queries.",
             theyMightAskNext: [
               {
                 question: "What is PgBouncer and why is it used in PostgreSQL architectures?",
@@ -741,12 +1052,12 @@ public void checkoutOrder(Order order) {
           question: "What is the architectural difference between a Message Queue (RabbitMQ) and an Append-Only Event Log (Apache Kafka)?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Message Queues (RabbitMQ) are transient: messages are routed through exchanges and deleted once consumed/acknowledged by a worker. Append-Only Logs (Kafka) are persistent: messages are written to immutable ordered partitions on disk and retained for days/months; consumers track their own offsets and can replay historical events.",
-            mentalModel: "RabbitMQ is an office paper shredder inbox: you complete the task on the sticky note, stamp it done, and shred the note. Kafka is a permanent court transcript: every testimony is recorded in chronological order forever; multiple lawyers can review the transcript at their own pace and rewind to reread page 42.",
-            whatItIs: "RabbitMQ implements the AMQP protocol with smart broker routing. Kafka is an event streaming platform designed for high-throughput, distributed log partitioning, and parallel stream processing.",
-            whyItExists: "Task distribution (resizing an image, sending an email) needs queue semantics. Event streaming (financial ledgers, IoT telematics, audit trails) needs persistence and replayability.",
+            quickAnswer: "Message Queues (RabbitMQ) route transient jobs flexibly and erase each message once a worker acknowledges it. Append-Only Event Logs (Apache Kafka) persist immutable ordered streams on disk for days or months so multiple independent consumer groups can read and replay events at their own pace.",
+            mentalModel: "• **RabbitMQ**: Task inbox that shreds each sticky note as soon as a worker completes the job.\n• **Kafka**: Permanent immutable court transcript that multiple auditors can read concurrently and rewind anytime.",
+            whatItIs: "**Architectural Flow: RabbitMQ vs Apache Kafka:**\n\n1. **RabbitMQ Model (Smart Broker / Dumb Consumer)**: Producer sends to Exchange -> Routing rules filter into Queue -> Broker pushes to idle workers -> Worker sends ACK -> Broker deletes message.\n2. **Kafka Model (Dumb Broker / Smart Consumer)**: Producer appends to Partition tail -> Broker stores sequentially via OS Page Cache (`sendfile` zero-copy) -> Consumer groups pull offsets in order (`offset 101, 102...`) -> Log remains intact per retention TTL.",
+            whyItExists: "Task distribution needs per-message ACKs and flexible routing, while telemetry, CDC, and event sourcing demand 1M+ msg/sec durability and historical replay.",
             comparisonTable: {
               title: "RabbitMQ (Message Queue) vs Apache Kafka (Append-Only Event Log)",
               headers: ["Architectural Dimension", "RabbitMQ (AMQP Broker)", "Apache Kafka (Distributed Event Log)"],
@@ -781,7 +1092,7 @@ public void handleTask(Message message, Channel channel) throws IOException {
     }
 }`
             },
-            tradeoffs: "Kafka does not support individual message acknowledgment: if message #5 in a partition fails, consumer offset cannot advance past #5 without poison pill recovery (DLT) or skipping.",
+            tradeoffs: "• **Kafka Head-of-Line Partition Blocking**: Because Kafka tracks only sequential partition offsets rather than single message ACKs, failing message #5 stalls partition #5 unless routed to a Dead Letter Topic (DLT).",
             theyMightAskNext: [
               {
                 question: "How does Kafka achieve 1,000,000+ messages per second throughput?",
@@ -797,17 +1108,50 @@ public void handleTask(Message message, Channel channel) throws IOException {
           question: "What are At-Most-Once, At-Least-Once, and Exactly-Once message delivery semantics?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "1. At-Most-Once: Messages may be lost, but are never duplicated (commit offset before processing). 2. At-Least-Once: Messages are never lost, but may be duplicated during retries/rebalances (commit offset after processing). 3. Exactly-Once: Every message is processed effectively once (requires idempotent consumers or distributed two-phase commit protocols like Kafka Transactions).",
-            mentalModel: "At-Most-Once is shooting an arrow at a target: if the wind blows it away, you don't shoot again. At-Least-Once is ringing a doorbell: if nobody answers, you ring it again until they open, even if they hear 3 rings. Exactly-Once is a certified registered package where you sign a biometric receipt upon opening.",
-            whatItIs: "The theoretical guarantees provided by distributed messaging systems across network partitions and hardware crashes.",
-            whyItExists: "Network timeouts are ambiguous: did the receiver crash before processing, or did the ACK get lost on the return path? Retrying produces duplicates.",
+            quickAnswer: "At-Most-Once commits offsets before processing so crashes may drop messages without ever duplicating them. At-Least-Once retries until consumer acknowledgment (preventing loss, risking duplicates), while Exactly-Once combines At-Least-Once transport with idempotent consumers or atomic transactions so effects apply cleanly once.",
+            mentalModel: "• **At-Most-Once**: Fire-and-forget postcard — zero duplicates, lost if dropped.\n• **At-Least-Once**: Ringing a doorbell until answered — never missed, may ring twice.\n• **Exactly-Once**: Registered parcel + unique invoice tracking deduplicating repeats.",
+            whatItIs: "**How Offset Commit Timing Dictates Delivery Semantics Step-by-Step:**\n\n1. **At-Most-Once (Commit Before Work)**: Consumer commits Kafka offset immediately on poll -> runs business DB write. Crash mid-work loses message permanently (`never re-delivered`).\n2. **At-Least-Once (Commit After Work)**: Consumer completes DB write + side effects -> then commits offset. Crash before ACK causes duplicate redelivery.\n3. **Effective Exactly-Once (`At-Least-Once + Idempotent Sink`)**: Store `processed_event_id` in unique SQL table or use Kafka Transactions (`initTransactions`, `sendOffsetsToTransaction`) so duplicate replays execute as safe no-ops.",
+            whyItExists: "Distributed networks make packet loss and consumer ACK timeouts ambiguous — pipelines must choose between losing clicks vs double-charging wallets.",
+            comparisonTable: {
+              "title": "Message Delivery Semantics Compared",
+              "headers": [
+                "Guarantee",
+                "Offset Commit Timing",
+                "Message Loss?",
+                "Duplicate Risk?",
+                "Best Real-World Fit"
+              ],
+              "rows": [
+                [
+                  "At-Most-Once",
+                  "Before processing",
+                  "Yes (on worker crash)",
+                  "None",
+                  "Non-critical clickstream metrics, IoT temperature pings"
+                ],
+                [
+                  "At-Least-Once",
+                  "After processing + DB commit",
+                  "None (retried)",
+                  "Yes (rebalances / lost ACK)",
+                  "Standard order processing paired with Idempotency Keys"
+                ],
+                [
+                  "Exactly-Once (EOS)",
+                  "Atomic offset + state commit",
+                  "None",
+                  "None effectively (deduped)",
+                  "Financial transfers, stream-to-stream Kafka Flink pipelines"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// Idempotent Consumer Pattern for At-Least-Once Kafka\n@KafkaListener(topics = \"payment-events\")\n@Transactional\npublic void processPayment(PaymentEvent event, Acknowledgment ack) {\n    // 1. Check idempotency table with unique message ID\n    if (processedMessageRepo.existsById(event.getMessageId())) {\n        log.warn(\"Duplicate event detected: {}. Skipping.\", event.getMessageId());\n        ack.acknowledge();\n        return;\n    }\n\n    // 2. Execute business mutation\n    walletService.debit(event.getUserId(), event.getAmount());\n\n    // 3. Record message ID in database\n    processedMessageRepo.save(new ProcessedMessage(event.getMessageId(), Instant.now()));\n    \n    // 4. Commit offset\n    ack.acknowledge();\n}"
             },
-            tradeoffs: "True end-to-end Exactly-Once Processing (EOP) across independent third-party systems is practically impossible without Idempotent Consumer design.",
+            tradeoffs: "• **End-to-End EOS Illusion**: Kafka Transactions guarantee Exactly-Once strictly inside Kafka-to-Kafka pipelines; external HTTP calls/emails still require **Idempotent Consumer** deduplication.",
             theyMightAskNext: [
               {
                 question: "How does Kafka achieve Exactly-Once Semantics (EOS) within its own ecosystem?",
@@ -823,12 +1167,12 @@ public void handleTask(Message message, Channel channel) throws IOException {
           question: "When should you choose gRPC vs REST vs GraphQL for microservice communication?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Use gRPC (Protocol Buffers + HTTP/2) for internal east-west microservice communication requiring ultra-low latency, streaming, and strong type safety. Use REST (JSON + HTTP/1.1 or 2) for public-facing developer APIs with broad browser/tooling compatibility. Use GraphQL for mobile apps and complex frontends to avoid over-fetching and under-fetching nested data in a single round-trip.",
-            mentalModel: "REST is a standard postal letter (readable, universal, slightly bulky). gRPC is a pneumatic tube shooting binary capsules at 200 mph between internal offices. GraphQL is a personal personal shopper who collects exactly the 3 items you wrote on your checklist across 5 departments.",
-            whatItIs: "Protocols defining client-server and inter-service serialization, transport, and schema contracts.",
-            whyItExists: "JSON serialization overhead and HTTP/1.1 head-of-line blocking cause high latency in call chains involving 10+ microservices.",
+            quickAnswer: "Use gRPC (Protobuf over HTTP/2) for high-speed internal microservice-to-microservice communication and streaming. Choose REST (JSON over HTTP) for broad public APIs and browser simplicity, and GraphQL when complex mobile or web UIs need exact nested data fields in one single round-trip.",
+            mentalModel: "• **REST**: Clear postal letter readable by everyone.\n• **gRPC**: High-speed pneumatic tube shooting compact binary capsules internally.\n• **GraphQL**: Personal shopper returning only the exact 3 fields on your checklist across departments.",
+            whatItIs: "**Protocol Decision Framework Step-by-Step:**\n\n1. **East-West Internal Microservices -> Pick gRPC**: Strict `.proto` compile-time contracts, small binary payloads (5x–10x smaller than JSON), and native HTTP/2 multiplexing cut multi-hop latency.\n2. **Public / Partner APIs -> Pick REST**: Universal curl/browser debugging, standard HTTP status codes, and straightforward CDN edge caching (`GET`).\n3. **Rich Multi-Screen Clients -> Pick GraphQL**: Stops mobile over-fetching (`50 unused JSON columns`) and under-fetching (`3 waterfall REST calls`), fetching custom slices cleanly via one endpoint.",
+            whyItExists: "Chaining 10 verbose JSON-over-HTTP/1.1 calls internally burns serialization CPU and stalls mobile clients over slow networks.",
             comparisonTable: {
               title: "gRPC vs REST vs GraphQL Comparison Matrix",
               headers: ["Dimension", "gRPC", "REST (HTTP/JSON)", "GraphQL"],
@@ -847,7 +1191,7 @@ public void handleTask(Message message, Channel channel) throws IOException {
               language: "protobuf",
               code: "// Protocol Buffer Definition for gRPC\nsyntax = \"proto3\";\n\nservice OrderService {\n    rpc GetOrder (OrderRequest) returns (OrderResponse);\n    rpc StreamOrderUpdates (OrderRequest) returns (stream OrderStatusUpdate); // Server Streaming\n}\n\nmessage OrderRequest {\n    string order_id = 1; // Compact binary tag (not string key!)\n}\n\nmessage OrderResponse {\n    string order_id = 1;\n    double amount = 2;\n    string status = 3;\n}"
             },
-            tradeoffs: "gRPC payloads are binary and cannot be easily inspected in browser network tabs without specialized developer tools. GraphQL shifts query complexity to the server, risking expensive N+1 database queries unless DataLoader is configured.",
+            tradeoffs: "• **gRPC Browser Friction**: Not readable directly in DevTools without `gRPC-Web` Envoy proxies.\n• **GraphQL N+1 & Caching**: `POST /graphql` bypasses standard HTTP URL CDN caching and risks accidental deep N+1 DB queries without **DataLoader** batching.",
             theyMightAskNext: [
               {
                 question: "Why is gRPC 5x to 10x faster than REST over JSON?",
@@ -863,17 +1207,111 @@ public void handleTask(Message message, Channel channel) throws IOException {
           question: "How do you design an Idempotent API in distributed systems using Idempotency Keys?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Clients generate a unique UUID `Idempotency-Key` and pass it in the HTTP header for mutating operations (POST). The server checks if the key exists in an atomic distributed store (Redis/DB). If new, it acquires a lock, processes the payment, and stores the response JSON with a TTL. If duplicate, it returns the cached response without re-executing.",
-            mentalModel: "Like an elevator call button: pressing the button once requests the elevator. Pressing it 20 times in rapid frustration does NOT dispatch 20 separate elevators; the system sees the elevator is already called and keeps the same light on.",
-            whatItIs: "An API design contract guaranteeing that making multiple identical requests has the same outcome as making a single request.",
-            whyItExists: "Network timeouts leave clients unsure if their payment succeeded. If they retry, an un-idempotent API charges the customer twice.",
+            quickAnswer: "Idempotent APIs require clients to send a unique `Idempotency-Key` header (UUID) on mutating requests like payments. On arrival, the server checks an atomic lock/record store: new keys run and save the response, while duplicate retries return the stored result without re-charging.",
+            mentalModel: "Pressing an elevator call button 10 times:\n• First press registers the trip (`key saved`); nine anxious extra presses return the exact same illuminated button without dispatching 10 extra elevators.",
+            whatItIs: "**How Idempotency Keys Work End-to-End Step-by-Step:**\n\n1. **Client Generates UUID Before Attempt**: Client creates `Idempotency-Key: 9b1deb4d-...` once per checkout click and keeps the exact same key across network retries.\n2. **Atomic Claim (`INSERT` / Redis `SET NX`)**: Server atomically claims the key with status `IN_PROGRESS` (blocking parallel duplicate clicks with `409 Conflict`).\n3. **Verify Payload Fingerprint**: Reject reuse of an existing key if the request body changed (`422` protection).\n4. **Persist Outcome Atomically**: Save `COMPLETED` + response JSON (ideally in same DB transaction as payment ledger or Redis + unique DB index).\n5. **Replay Cached Response**: Subsequent retries read the stored result directly and return `200 OK` safely.",
+            whyItExists: "Mobile disconnects drop HTTP `200 OK` acknowledgments mid-flight — retries without idempotency cause catastrophic double billing and duplicate shipments.",
+            comparisonTable: {
+              "title": "HTTP Method Idempotency Reference (RFC 7231)",
+              "headers": [
+                "HTTP Method",
+                "Idempotent by Spec?",
+                "Safe / Read-Only?",
+                "Practical API Note"
+              ],
+              "rows": [
+                [
+                  "GET / HEAD / OPTIONS",
+                  "Yes",
+                  "Yes",
+                  "Never trigger state side-effects on GET"
+                ],
+                [
+                  "PUT",
+                  "Yes",
+                  "No",
+                  "Full replacement — repeating PUT leaves identical target resource"
+                ],
+                [
+                  "DELETE",
+                  "Yes",
+                  "No",
+                  "Deleting already-deleted ID keeps target deleted (`200`/`404`)"
+                ],
+                [
+                  "POST",
+                  "No (Must Add Key)",
+                  "No",
+                  "Always attach `Idempotency-Key` on payments/orders/transfers"
+                ]
+              ]
+            },
+            flowDiagram: {
+              "title": "Payment Idempotency Request Lifecycle",
+              "subtitle": "Guaranteeing single execution across flaky network retries",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "Client POST /pay + Idempotency-Key",
+                  "desc": "Retries reuse the exact same client-generated UUID"
+                },
+                {
+                  "step": 2,
+                  "title": "Check Idempotency Table / Redis",
+                  "desc": "Atomic SET NX or SQL INSERT ON CONFLICT check"
+                }
+              ],
+              "branches": {
+                "condition": "Key State Found?",
+                "options": [
+                  {
+                    "label": "New Key (First Attempt)",
+                    "badgeText": "Execute Once",
+                    "color": "green",
+                    "steps": [
+                      {
+                        "step": "3a",
+                        "title": "Process Charge & Save Response",
+                        "desc": "Mark COMPLETED + store response JSON in DB transaction"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Existing Completed Key",
+                    "badgeText": "Safe Replay",
+                    "color": "blue",
+                    "steps": [
+                      {
+                        "step": "3b",
+                        "title": "Return Cached Response",
+                        "desc": "Skip payment gateway; return original 200 JSON immediately"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Existing IN_PROGRESS Key",
+                    "badgeText": "Concurrent Click",
+                    "color": "amber",
+                    "steps": [
+                      {
+                        "step": "3c",
+                        "title": "Reject 409 Conflict",
+                        "desc": "Prevent parallel double-click race while first request runs"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "Double-Charge Eliminated",
+              "terminalDesc": "Store an expiring `24h–7d` unique key index directly in SQL alongside business state."
+            },
             codeDemo: {
               language: "java",
               code: "@PostMapping(\"/api/v1/payments\")\npublic ResponseEntity<PaymentResponse> charge(\n        @RequestHeader(\"Idempotency-Key\") String idempotencyKey,\n        @RequestBody PaymentRequest req) {\n\n    String redisKey = \"idempotency:\" + idempotencyKey;\n    // Atomic check-and-set lock\n    Boolean acquired = redis.opsForValue().setIfAbsent(redisKey, \"PROCESSING\", Duration.ofMinutes(2));\n    \n    if (Boolean.FALSE.equals(acquired)) {\n        Object cached = redis.opsForValue().get(redisKey);\n        if (\"PROCESSING\".equals(cached)) {\n            return ResponseEntity.status(409).build(); // Concurrent duplicate request\n        }\n        return ResponseEntity.ok((PaymentResponse) cached); // Return original cached response!\n    }\n\n    PaymentResponse response = paymentGateway.charge(req);\n    redis.opsForValue().set(redisKey, response, Duration.ofHours(24)); // Cache response for 24 hours\n    return ResponseEntity.ok(response);\n}"
             },
-            tradeoffs: "If the initial request crashes midway before updating the cache, the idempotency key may remain stuck in `PROCESSING` state until TTL expiration. Implement heartbeat leases or database status columns.",
+            tradeoffs: "• **Stuck `IN_PROGRESS` Recovery**: If an app container OOM-crashes after inserting `IN_PROGRESS`, attach short lock lease timeouts (`30–60s`) and rollback cleanly on failures.",
             theyMightAskNext: [
               {
                 question: "Which HTTP methods are idempotent by specification?",
@@ -889,17 +1327,45 @@ public void handleTask(Message message, Channel channel) throws IOException {
           question: "How does Distributed Tracing propagate context across microservices and async Kafka queues?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "The entry point (API Gateway) generates a unique `TraceId` and `SpanId`. When making outbound HTTP calls, these IDs are injected into headers using W3C Trace Context standards (`traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01`). For Kafka, tracing interceptors inject the trace headers into `RecordHeaders` so the downstream consumer extracts and continues the trace.",
-            mentalModel: "Think of an Olympic relay baton: Runner 1 carries the baton (Trace ID) and hands it to Runner 2. If Runner 2 writes a letter and mails it across the country (Kafka message), they tape the baton tracking number onto the envelope so the recipient can resume the race.",
-            whatItIs: "Based on Google's Dapper paper. Implemented via OpenTelemetry (OTel), Jaeger, Zipkin, and AWS X-Ray.",
-            whyItExists: "In an architecture with 50 microservices, debugging which service caused a 4-second latency spike or 500 error is impossible without end-to-end trace correlation.",
+            quickAnswer: "Distributed Tracing links scattered microservice calls into one timeline by generating a single `TraceId` at the edge and passing W3C `traceparent` headers downstream across HTTP, gRPC, and Kafka messages, measuring each service hop as a child `SpanId`.",
+            mentalModel: "An Olympic relay baton:\n• Edge generates one Trace Baton passed from API Gateway -> Order Service -> Kafka envelope -> Payment Worker, stamping timings on every leg.",
+            whatItIs: "**End-to-End Trace Propagation Pipeline Step-by-Step:**\n\n1. **Edge Root Span Created**: API Gateway generates globally unique `128-bit TraceId` + initial `SpanId`.\n2. **Inject W3C Header Outbound**: HTTP/gRPC client interceptors automatically inject `traceparent: 00-{traceId}-{spanId}-01` into headers.\n3. **Propagate Through Async Brokers**: Kafka producers copy `traceparent` into `RecordHeaders`; consumers extract parent context before opening a new child `SpanId`.\n4. **Sample & Export Async**: OpenTelemetry collectors export spans cleanly out-of-band (`1%–10%` tail-based sampling on slow/5xx traces) to Jaeger, Tempo, or Datadog.",
+            whyItExists: "When 1 request fans out across 30 services, isolated per-container logs cannot tell which downstream service or SQL query caused a 3-second p99 stall.",
+            flowDiagram: {
+              "title": "OpenTelemetry Distributed Trace Propagation",
+              "subtitle": "Linking HTTP APIs and async Kafka consumers under one TraceId",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "API Gateway Creates TraceId",
+                  "desc": "Starts Root Span S1; injects W3C `traceparent` HTTP header"
+                },
+                {
+                  "step": 2,
+                  "title": "Order Service Creates Span S2",
+                  "desc": "Parent = S1; publishes Kafka event with traceparent RecordHeader"
+                },
+                {
+                  "step": 3,
+                  "title": "Email Worker Extracts Header",
+                  "desc": "Starts Async Child Span S3 linked to exact same TraceId"
+                },
+                {
+                  "step": 4,
+                  "title": "OTel Collector Timeline",
+                  "desc": "Jaeger / Grafana Tempo visualizes end-to-end waterfall latency"
+                }
+              ],
+              "terminalTitle": "Trace vs Span",
+              "terminalDesc": "`TraceId` = full customer request journey; `SpanId` = single operation inside one service."
+            },
             codeDemo: {
               language: "java",
               code: "// Producer injecting Trace context into Kafka Record Headers\nProducerRecord<String, OrderEvent> record = new ProducerRecord<>(\"orders\", order.getId(), order);\n// Micrometer / OpenTelemetry automatically injects:\n// record.headers().add(\"traceparent\", \"00-4bf92f3577b34da6a3ce929d0e0e4736-...\".getBytes());\nkafkaTemplate.send(record);\n\n// Consumer automatically extracts traceparent and continues span:\n@KafkaListener(topics = \"orders\")\npublic void consume(OrderEvent event) {\n    // MDC.get(\"traceId\") matches the original HTTP request traceId from Gateway!\n    log.info(\"Processing order in background worker: {}\", event.getId());\n}"
             },
-            tradeoffs: "Trace header propagation fails silently if developers spawn raw un-instrumented Java threads (`new Thread().start()`) or use custom non-standard HTTP client libraries.",
+            tradeoffs: "• **Broken Context on Uninstrumented Threads**: Spawning raw `new Thread()` or async executors without wrapping MDC/OTel context drops `TraceId` links mid-request.\n• **Tail Sampling Storage**: Logging 100% of traces at scale explodes costs; sample normal `200 OK` traffic (`1%`) and keep `100%` of errors and slow (`>500ms`) traces.",
             theyMightAskNext: [
               {
                 question: "What is the difference between TraceId and SpanId?",
@@ -915,17 +1381,71 @@ public void handleTask(Message message, Channel channel) throws IOException {
           question: "How do Dead Letter Queues (DLQ) and Exponential Backoff Retries isolate poison pills?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "A Poison Pill is a corrupt message that permanently crashes consumer logic (e.g., malformed JSON or null pointer). Without isolation, the consumer restarts, re-reads the poison message, and crashes in an infinite loop, blocking the entire queue. DLQ pattern retries the message N times with exponential backoff; if all retries fail, it routes the message to an isolated Dead Letter Queue for engineering inspection.",
-            mentalModel: "Think of a sorting conveyor belt: an unmarked, dripping hazardous canister rolls down the belt. If the worker refuses it and places it back at the front of the belt, the entire assembly line freezes. Instead, a robot arm shoves the canister into a sealed hazardous containment bin (DLQ) so normal packages can proceed.",
-            whatItIs: "Fault-tolerance mechanism for message brokers (RabbitMQ DLX, AWS SQS DLQ, Kafka DLT).",
-            whyItExists: "Prevents a single bad client payload from halting order processing for thousands of paying customers.",
+            quickAnswer: "A Poison Pill is a corrupt message that crashes consumer logic in an infinite loop. Dead Letter Queues (DLQs) retry transient failures with Exponential Backoff + Jitter, then quarantine permanently failing messages aside so healthy traffic proceeds.",
+            mentalModel: "Think of an airport luggage carousel:\n• A leaking jagged crate cannot keep circling the main belt forever; after brief checks, robotics divert it onto an inspection side-track (DLQ) so 1,000 valid suitcases clear normally.",
+            whatItIs: "**How Poison Pill Isolation Pipeline Works Step-by-Step:**\n\n1. **Detect Processing Exception**: Consumer fails to deserialize or validate incoming Kafka/SQS record.\n2. **Retry Transient Failures with Backoff + Jitter**: Retry via non-blocking delayed retry topics (`1s -> 4s -> 16s + random jitter`) rather than blocking the partition thread with `Thread.sleep()`.\n3. **Exhaust `maxAttempts` -> Divert to DLQ**: After e.g. `3–5` failed attempts, publish the original bytes, error stacktrace, and timestamp into `orders.DLT`.\n4. **Commit Main Offset & Alert**: Advance primary consumer offset safely so healthy customers continue, while PagerDuty/Prometheus alerts if `DLQ depth > 0`.\n5. **Replay After Code Fix**: After deploying bugfix, run a guarded replay utility moving clean records back into primary topic.",
+            whyItExists: "One malformed customer payload can freeze an entire Kafka partition and stall thousands of valid orders behind it indefinitely.",
+            flowDiagram: {
+              "title": "Non-Blocking Retry + Dead Letter Queue (DLQ) Pipeline",
+              "subtitle": "Preventing malformed payloads from halting healthy partition throughput",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "Consumer Pulls Event",
+                  "desc": "Reads message from `orders.events` partition"
+                }
+              ],
+              "branches": {
+                "condition": "Processing Outcome",
+                "options": [
+                  {
+                    "label": "Valid Processing",
+                    "badgeText": "Success",
+                    "color": "green",
+                    "steps": [
+                      {
+                        "step": "2a",
+                        "title": "Commit Offset",
+                        "desc": "Advance partition pointer immediately"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Retryable Exception",
+                    "badgeText": "Transient",
+                    "color": "amber",
+                    "steps": [
+                      {
+                        "step": "2b",
+                        "title": "Delayed Retry Topic (Backoff + Jitter)",
+                        "desc": "Wait 1s -> 4s -> 16s non-blockingly without pausing healthy traffic"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Retries Exhausted / Schema Error",
+                    "badgeText": "Poison Pill",
+                    "color": "red",
+                    "steps": [
+                      {
+                        "step": "2c",
+                        "title": "Route to orders.DLT + Alert",
+                        "desc": "Quarantine raw message + stacktrace; advance main offset cleanly"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "Safe Replay Ready",
+              "terminalDesc": "Monitor DLQ consumer lag at zero; replay fixed payloads once bugfix ships."
+            },
             codeDemo: {
               language: "properties",
               code: "# Kafka Non-Blocking Retry & DLT Topology\n# Topic: orders\n# Retry 1: orders-retry-1000  (delay 1s)\n# Retry 2: orders-retry-2000  (delay 2s)\n# Final:   orders-dlt         (dead letter topic for manual inspection)\n\n// Java Spring Kafka Declarative Annotation:\n@RetryableTopic(\n    attempts = \"3\",\n    backoff = @Backoff(delay = 1000, multiplier = 2.0),\n    dltStrategy = DltStrategy.FAIL_ON_ERROR\n)\n@KafkaListener(topics = \"orders\")\npublic void handle(OrderEvent event) {\n    orderService.process(event);\n}"
             },
-            tradeoffs: "Routing messages to a DLQ breaks strict FIFO message ordering: subsequent events for that customer will be processed while the failing event sits in the DLQ.",
+            tradeoffs: "• **Relaxes Strict Per-Key Ordering**: Shunting customer #42's failed `OrderCreated` message to DLQ lets customer #42's subsequent `OrderUpdated` event process out-of-order unless parked together.",
             theyMightAskNext: [
               {
                 question: "How do you reprocess messages from a DLQ after fixing the bug?",

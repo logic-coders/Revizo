@@ -2,53 +2,371 @@ import { Category } from "@/types";
 
 export const jvmInternalsCategory: Category = {
   id: "jc-jvm",
-  title: "JVM Internals & Testing",
+  title: "JVM Architecture, Memory & GC",
   icon: "⚙️",
   subTopics: [
     {
+      id: "jvm-memory-classloading",
+      title: "ClassLoader, Heap, Stack & References",
+      questions: [
+        {
+          id: "jc-jvm-4",
+          question: "How does the JVM ClassLoader work (Loading, Linking, Initialization & Parent Delegation)?",
+          difficulty: "Medium",
+          frequency: 5,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer: "The JVM loads classes lazily on demand through **3 phases**: **Loading** (reads `.class` bytecode into a `Class<?>` object), **Linking** (Verify bytecode safety -> Prepare static fields with zero defaults -> Resolve symbolic references), and **Initialization** (runs static initializers and `static {}` blocks). Java follows **Parent Delegation**, asking Bootstrap -> Platform -> Application ClassLoader top-down so custom user code can never fake `java.lang.String`.",
+            mentalModel: "Imagine verifying an airline badge at airport security.\n• When a badge is presented, the gate agent (**Application ClassLoader**) asks their boss (**Platform**), who asks federal headquarters (**Bootstrap**).\n• Only if headquarters doesn't issue that badge (`java.*`) does the local gate handle it — preventing anyone from forging a fake `java.lang.String` passport!",
+            whatItIs: "1. **Step 1 — Loading**: Reads `.class` binary bytes from JARs, files, or network and creates a `java.lang.Class` metadata object inside Metaspace.\n2. **Step 2 — Linking (3 Sub-steps)**:\n  - **Verification**: Ensures bytecode is valid and obeys JVM stack/type safety rules.\n  - **Preparation**: Allocates memory for `static` variables and sets **default values** (`0`, `false`, `null`).\n  - **Resolution**: Replaces symbolic names (`java/lang/Object`) with direct memory references.\n3. **Step 3 — Initialization**: Assigns actual coded static values (`static int x = 10`) and runs `static {}` blocks.\n\n• **Parent Delegation Hierarchy**:\n  - **Bootstrap ClassLoader** (native C++): Loads core JDK classes (`java.lang.*`, `java.util.*`).\n  - **Platform ClassLoader** (formerly Extension): Loads JDK extension/platform modules (`java.sql`, `java.xml`).\n  - **Application ClassLoader**: Loads your classpath JARs and Spring classes.",
+            whyItExists: "Prevents security spoofing (`java.lang.*` hijacking), avoids duplicate core class loading, and catches corrupt bytecode cleanly before execution.",
+            flowDiagram: {
+              title: "JVM ClassLoader Parent Delegation & Lifecycle",
+              subtitle: "Top-down delegation prevents duplicate or spoofed core JDK classes",
+              steps: [
+                {
+                  step: 1,
+                  icon: "📥",
+                  title: "Application ClassLoader Receives loadClass(\"com.app.Order\")",
+                  desc: "Triggered on first `new Order()`, static method call, or `Class.forName()`"
+                },
+                {
+                  step: 2,
+                  icon: "⬆️",
+                  title: "Delegates Up: Platform -> Bootstrap ClassLoader",
+                  desc: "Always asks parent ClassLoader first before attempting local load",
+                  highlight: true
+                }
+              ],
+              branches: {
+                condition: "Did Bootstrap or Platform ClassLoader Find the Class?",
+                options: [
+                  {
+                    label: "Found in Parent (e.g. java.lang.String)",
+                    color: "green",
+                    badgeText: "✓ BOOTSTRAP LOADS SECURELY",
+                    description: "User classpaths cannot override JDK core classes",
+                    steps: [
+                      {
+                        step: "P1",
+                        icon: "🛡️",
+                        title: "Parent Returns Official Class<?>",
+                        desc: "Protects JDK security and stops duplicate core class copies"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Not in Parents -> Local Application Load",
+                    color: "blue",
+                    badgeText: "▸ APPLICATION LOADS + LINKS",
+                    description: "Loads from app classpath / Spring Fat JAR",
+                    steps: [
+                      {
+                        step: "A1",
+                        icon: "🔍",
+                        title: "Verify -> Prepare Defaults -> Resolve -> Initialize",
+                        desc: "Runs static {} block and registers class inside Metaspace"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "CLASSLOADED ONCE PER (NAME + CLASSLOADER) PAIR",
+              terminalDesc: "Spring Boot DevTools & Tomcat WARs break parent delegation intentionally for isolated reloading"
+            },
+            codeDemo: {
+              language: "java",
+              code: "System.out.println(String.class.getClassLoader());           // null (Bootstrap in C++)\nSystem.out.println(java.sql.Driver.class.getClassLoader());  // PlatformClassLoader\nSystem.out.println(MyApp.class.getClassLoader());            // AppClassLoader",
+              explanation: "`String.class.getClassLoader()` returns `null` because the Bootstrap ClassLoader is implemented natively inside HotSpot C++."
+            },
+            tradeoffs: "• `Class.forName(\"com.Foo\")` triggers **Loading + Linking + Initialization (`static {}`)**, whereas `classLoader.loadClass(\"com.Foo\")` loads lazily without running `static {}` yet.",
+            followUpQuestions: [
+              {
+                question: "How is `ClassNotFoundException` different from `NoClassDefFoundError`?",
+                answer: "`ClassNotFoundException` is a checked exception when dynamically loading a class by string name (`Class.forName`) fails. `NoClassDefFoundError` is a fatal linkage error when a class existed at compile time (or failed inside its `static {}` initializer!), but is missing or broken at runtime."
+              }
+            ],
+            usedInProduction: "Tomcat isolates WAR apps with custom classloaders, OSGi/JPMS modularizes plugins, and Spring DevTools restarts modified classes cleanly.",
+            relatedTopics: ["JVM Memory Areas", "JPMS Modules", "Metaspace"]
+          }
+        },
+        {
+          id: "jc-jvm-5",
+          question: "Explain JVM Runtime Memory Areas: Heap vs Stack vs Metaspace vs Code Cache",
+          difficulty: "Medium",
+          frequency: 5,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer: "**Stack** is per-thread memory holding method call frames, primitives, and object references (LIFO, fast, auto-freed on return; overflow throws `StackOverflowError`). **Heap** is shared memory storing all object instances, arrays, and the String Pool (managed by Garbage Collector; full throws `OutOfMemoryError: Java heap space`). **Metaspace** lives in native OS memory storing class metadata (replaced PermGen in Java 8).",
+            mentalModel: "Think of **Stack** as a chef's small prep counter right next to them (super fast, private to one chef, throws out scratch notes as soon as one dish returns). **Heap** is the main shared warehouse pantry holding every large container (`new Order()`), cleaned periodically by warehouse janitors (**GC**).",
+            whatItIs: "• **Thread-Private Stack (JVM Stack)**:\n  - Created 1-per-thread (typically `1MB` default via `-Xss1m`).\n  - Stores method **frames**: local primitives, object reference pointers, and return addresses.\n  - Deep unchecked recursion blows up with `StackOverflowError`.\n\n• **Shared Heap (`-Xms` / `-Xmx`)**:\n  - Stores ALL objects (`new Object()`), arrays, and the String Constant Pool.\n  - Split logically into **Young Gen** (`Eden` + `Survivor S0/S1`) and **Old Gen** (long-lived objects).\n  - Managed by GC (G1 / ZGC).\n\n• **Metaspace (Native Off-Heap Memory, Java 8+)**:\n  - Stores class bytecode schemas, method metadata, and runtime constant pool.\n  - Replaced PermGen! Grows dynamically in native OS memory (cap with `-XX:MaxMetaspaceSize` in containers).\n\n• **Code Cache**: Native off-heap area where JIT compiler (C1/C2) caches compiled native machine instructions for hot loops.",
+            whyItExists: "Understanding what lives in Stack vs Heap vs Off-Heap lets you tune Kubernetes pod memory limits safely (pod RAM != `-Xmx` alone!) and diagnose `OOM` vs `StackOverflow`.",
+            flowDiagram: {
+              title: "Where Variables, Objects, and Classes Live Inside the JVM",
+              subtitle: "Mapping Stack frames, Heap generations, and Native Off-Heap Metaspace",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🧵",
+                  title: "Per-Thread JVM Stack (Private, ~1MB/thread)",
+                  desc: "Holds method frames: local ints, object reference pointers (e.g. ref -> 0xA1)"
+                },
+                {
+                  step: 2,
+                  icon: "🗄️",
+                  title: "Shared JVM Heap (GC Managed: Young & Old Gen)",
+                  desc: "Stores actual `new User()`, arrays, and String Constant Pool objects",
+                  highlight: true
+                }
+              ],
+              branches: {
+                condition: "Where Does Non-Object JVM & Native Data Live?",
+                options: [
+                  {
+                    label: "Metaspace (Native OS RAM)",
+                    color: "blue",
+                    badgeText: "▸ CLASS METADATA",
+                    description: "Replaced PermGen in Java 8",
+                    steps: [
+                      {
+                        step: "M1",
+                        icon: "📘",
+                        title: "Loaded Class Definitions & Method Metadata",
+                        desc: "Spring CGLIB proxies live here; cap with -XX:MaxMetaspaceSize"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Code Cache & Direct Buffers",
+                    color: "amber",
+                    badgeText: "⚡ NATIVE OFF-HEAP",
+                    description: "JIT Machine Code & Netty DirectByteBuffers",
+                    steps: [
+                      {
+                        step: "C1",
+                        icon: "🚀",
+                        title: "JIT Hot Methods + NIO Off-Heap Buffers",
+                        desc: "Counts toward OS container RSS! Leave ~25–30% RAM headroom outside -Xmx"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "CONTAINER MEMORY = HEAP (-Xmx) + METASPACE + STACKS + CODE CACHE",
+              terminalDesc: "Never set -Xmx to 100% of Docker container RAM — Linux OOM-Killer will kill your pod!"
+            },
+            comparisonTable: {
+              title: "JVM Memory Regions Breakdown",
+              headers: ["Region", "Shared or Per-Thread?", "Stores What?", "Error When Full"],
+              rows: [
+                ["JVM Stack", "Per-Thread", "Stack frames, local primitives, object pointers", "StackOverflowError"],
+                ["Heap", "Shared (all threads)", "Objects, arrays, String Pool", "OOM: Java heap space"],
+                ["Metaspace", "Shared (Native RAM)", "Class schemas, methods, reflection metadata", "OOM: Metaspace"],
+                ["Code Cache", "Shared (Native RAM)", "JIT-compiled native CPU instructions", "JIT disabled warning"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Container-safe Java 17 memory flags (UseContainerSupport is ON by default):\n// java -XX:MaxRAMPercentage=75.0 \\\n//      -XX:MaxMetaspaceSize=512m \\\n//      -Xss512k \\\n//      -jar app.jar\npublic class StackVsHeap {\n    void compute() {\n        int localCount = 42;             // Stored in Thread Stack frame\n        StringBuilder sb = new StringBuilder(); // Pointer `sb` on Stack -> object on Heap!\n    }\n}",
+              explanation: "Inside containers, `-XX:MaxRAMPercentage=75.0` reserves 25% native RAM cleanly for Metaspace, thread stacks, GC structures, and Netty direct buffers."
+            },
+            tradeoffs: "• **Escape Analysis Optimization**: Modern HotSpot JIT can notice a local `new Point()` never leaves the method and allocate its fields directly on the **Stack / CPU registers** (Scalar Replacement), bypassing the Heap completely!",
+            followUpQuestions: [
+              {
+                question: "Why did Java 8 replace PermGen with Metaspace?",
+                answer: "PermGen had a fixed tiny heap cap (`-XX:MaxPermSize`) that triggered frequent OOM crashes in reflection-heavy apps (Spring, Hibernate) and complicated GC pauses. Moving class metadata to native OS memory (**Metaspace**) allows auto-resizing."
+              }
+            ],
+            usedInProduction: "Kubernetes pod resource tuning (`requests`/`limits` vs `MaxRAMPercentage`), thread stack sizing, and diagnosing native Linux OOM-Kills (Exit Code 137).",
+            relatedTopics: ["Garbage Collection", "Escape Analysis", "OutOfMemoryError Debugging"]
+          }
+        },
+        {
+          id: "jc-jvm-6",
+          question: "What are Strong, Soft, Weak, and Phantom References in Java (`WeakHashMap` & `Cleaner`)?",
+          difficulty: "Hard",
+          frequency: 4,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer: "**Strong** references are normal variables (`User u = new User()`) — GC never collects them while reachable. **Soft (`SoftReference`)** objects survive until the JVM desperately needs memory (before OOM — useful for sensitive caches). **Weak (`WeakReference` / `WeakHashMap`)** objects get collected on the **very next GC cycle** once no strong reference remains. **Phantom (`PhantomReference` / `Cleaner`)** lets you run safe native cleanup after an object becomes unreachable.",
+            mentalModel: "Imagine holding balloons on strings:\n• **Strong**: Tied with steel cable — GC never cuts it while you hold it.\n• **Soft**: Weak tape — GC cuts it ONLY if the warehouse is about to burst (low memory).\n• **Weak**: Tissue thread — GC cuts it cleanly on its very next sweep.\n• **Phantom**: Already unreachable; only sends you an alert bell (`ReferenceQueue`) so you can clean up native off-heap handles safely.",
+            whatItIs: "• **Strong Reference**: Default `Object obj = new Object()`. Kept alive as long as reachable from any GC Root.\n\n• **`SoftReference<T>`**: Collected **only when Heap pressure is high** right before throwing `OutOfMemoryError`.\n\n• **`WeakReference<T>` & `WeakHashMap<K,V>`**: Collected on the **next GC run** as soon as no strong reference points to the key (note: in `WeakHashMap`, **keys** are weak, NOT values!).\n\n• **`PhantomReference<T>` & `Cleaner` (Java 9+)**: `.get()` always returns `null` (cannot resurrect object!). Paired with `ReferenceQueue` / `java.lang.ref.Cleaner` to safely release native OS resources, replacing deprecated `finalize()`.",
+            whyItExists: "Eliminates subtle memory leaks inside metadata registries, caches, and ThreadLocal internal tables without manual C-style `free()`.",
+            comparisonTable: {
+              title: "Java Reference Types Comparison",
+              headers: ["Reference Strength", "When Reclaimed by GC?", "get() Returns Object?", "Primary Production Use"],
+              rows: [
+                ["Strong (`new T()`)", "Never while reachable from GC Root", "Always", "99% of normal objects"],
+                ["Soft (`SoftReference`)", "Only under high heap memory pressure", "Yes (until cleared)", "Memory-sensitive caches"],
+                ["Weak (`WeakReference`)", "Next GC cycle once no strong ref exists", "Yes (until collected)", "`WeakHashMap`, `ThreadLocalMap` entries"],
+                ["Phantom (`PhantomReference`)", "Scheduled for final cleanup only", "NO (always null!)", "`Cleaner` API for native/off-heap cleanup"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "import java.util.WeakHashMap;\n\npublic class WeakRefDemo {\n    public static void main(String[] args) {\n        WeakHashMap<Object, String> metadata = new WeakHashMap<>();\n        Object key = new Object();\n        metadata.put(key, \"Cached metadata\");\n\n        key = null; // Remove strong reference!\n        System.gc(); // Next GC automatically evicts entry from WeakHashMap!\n    }\n}",
+              explanation: "Once `key` loses its strong reference (`key = null`), the next GC collects it and `WeakHashMap` removes the stale mapping automatically."
+            },
+            tradeoffs: "• **`WeakHashMap` trap**: Storing a `String` literal as a key won't get GC'd easily because the String Constant Pool still holds a strong reference to literals!",
+            followUpQuestions: [
+              {
+                question: "Why does `ThreadLocalMap` use `WeakReference` for its ThreadLocal keys, yet STILL leak memory?",
+                answer: "In `ThreadLocalMap`, the **key** (the `ThreadLocal` object) is a `WeakReference`, so if the `ThreadLocal` stops being used it gets collected — BUT the **value** stays strongly referenced by the Entry inside the long-lived pooled thread unless `.remove()` is called!"
+              }
+            ],
+            usedInProduction: "`ThreadLocalMap` internals, reflection/class metadata caches (`WeakHashMap`), and Netty/DirectBuffer native cleanup (`Cleaner`).",
+            relatedTopics: ["ThreadLocal Leaks", "try-with-resources & finalize()", "Garbage Collection Roots"]
+          }
+        },
+        {
+          id: "j8-util-1",
+          question: "What is Metaspace and how does it differ from PermGen?",
+          difficulty: "Hard",
+          frequency: 5,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer: "**Metaspace** replaced PermGen in Java 8. Instead of living inside the fixed JVM Heap (`-XX:MaxPermSize`), Metaspace stores class definitions, methods, and runtime metadata in **native OS memory**, growing dynamically unless capped with `-XX:MaxMetaspaceSize`.",
+            mentalModel: "PermGen was a rigid small closet bolted inside the JVM Heap — once dynamic proxies filled it, the whole app crashed. Metaspace is a native cloud storage locker outside the Heap that grows as classes load (cap it cleanly inside Docker!).",
+            whatItIs: "• **PermGen (Java 7 & Earlier)**: Fixed slice inside Java Heap (`-XX:MaxPermSize`), frequently throwing `OutOfMemoryError: PermGen space` under heavy Spring/CGLIB reflection.\n\n• **Metaspace (Java 8+)**: Native OS off-heap RAM (`-XX:MaxMetaspaceSize`), reclaiming dead class metadata automatically whenever dynamic ClassLoaders are garbage collected.\n\n• **Interned Strings & Statics**: Moved out into the main **Java Heap** (Strings moved cleanly in Java 7+).",
+            whyItExists: "Eliminated brittle fixed PermGen crashes in reflection-heavy servers and simplified Heap Garbage Collection.",
+            comparisonTable: {
+              title: "PermGen (Java 7) vs Metaspace (Java 8+)",
+              headers: ["Dimension", "PermGen", "Metaspace"],
+              rows: [
+                ["Memory Location", "Contiguous Java Heap", "Native OS Off-Heap Memory"],
+                ["Default Limit", "Fixed ~64–82MB max", "Auto-resizes up to OS RAM (cap in containers!)"],
+                ["Interned Strings / Statics", "Inside PermGen (pre-7)", "Stored in Main Java Heap"],
+                ["Tuning Flags", "-XX:MaxPermSize", "-XX:MetaspaceSize, -XX:MaxMetaspaceSize"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Modern container flags (Java 8–21):\n// -XX:MetaspaceSize=128m     -> Initial GC trigger threshold for class unloading\n// -XX:MaxMetaspaceSize=512m  -> Hard safety ceiling protecting pod RAM",
+              explanation: "Always cap `-XX:MaxMetaspaceSize` in Docker/Kubernetes so runaway dynamic class generation triggers an exception cleanly rather than Linux OOM-killing the whole container."
+            },
+            tradeoffs: "• Unbounded Metaspace can eat container RAM silently -> always cap `-XX:MaxMetaspaceSize` in Kubernetes.",
+            followUpQuestions: [
+              {
+                question: "What error appears if Metaspace fills completely?",
+                answer: "`java.lang.OutOfMemoryError: Metaspace`."
+              }
+            ],
+            usedInProduction: "Kubernetes JVM pod sizing and diagnosing Spring/Hibernate dynamic proxy leaks.",
+            relatedTopics: ["JVM Runtime Memory Areas", "ClassLoader Delegation", "OOM Debugging"]
+          }
+        },
+        {
+          id: "j8-util-2",
+          question: "How do you configure and monitor Metaspace (`-XX:MetaspaceSize`) and fix Metaspace OOM?",
+          difficulty: "Hard",
+          frequency: 4,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer: "`-XX:MetaspaceSize` sets the initial **GC trigger threshold** (high-water mark, NOT initial allocation), while `-XX:MaxMetaspaceSize` enforces a hard ceiling. Metaspace OOM usually comes from dynamic proxy/reflection generators (`CGLIB`, `ByteBuddy`, dynamic Groovy scripts) pinned by leaked ClassLoaders.",
+            mentalModel: "`MetaspaceSize` is a water alarm bell triggering cleanup; `MaxMetaspaceSize` is the roof height before overflowing.",
+            whatItIs: "• **`-XX:MetaspaceSize`**: Initial bytes allocated before triggering a Full/Class-unloading GC (set ~`128m–256m` in Spring Boot to avoid extra startup GCs).\n\n• **`-XX:MaxMetaspaceSize`**: Hard off-heap safety cap preventing OS pod OOM-kills.\n\n• **Diagnosing Metaspace Leaks**: Check `jcmd <pid> VM.classloader_stats` or Eclipse MAT **ClassLoader Explorer** to spot duplicate generated proxy classes (`$$EnhancerBySpringCGLIB`) never unloading.",
+            whyItExists: "Protects Docker pods from Exit Code 137 (`OOMKilled`) caused by unbounded off-heap growth.",
+            codeDemo: {
+              language: "java",
+              code: "// Inspect Metaspace telemetry inside JVM:\nfor (MemoryPoolMXBean pool : ManagementFactory.getMemoryPoolMXBeans()) {\n    if (pool.getName().contains(\"Metaspace\")) {\n        var u = pool.getUsage();\n        System.out.printf(\"Metaspace used=%dMB max=%dMB%n\", u.getUsed() >> 20, u.getMax() >> 20);\n    }\n}",
+              explanation: "Inspect live native Metaspace pools programmatically via `ManagementFactory.getMemoryPoolMXBeans()` or `jcmd <pid> VM.metaspace`."
+            },
+            tradeoffs: "• Setting `-XX:MetaspaceSize` too low triggers repeated Full GCs right during application warmup.",
+            followUpQuestions: [
+              {
+                question: "Which command shows exact loaded class & ClassLoader counts in production?",
+                answer: "`jcmd <pid> VM.classloader_stats` or `jcmd <pid> VM.metaspace`."
+              }
+            ],
+            usedInProduction: "Kubernetes JVM container sizing and auditing CGLIB/reflection leaks.",
+            relatedTopics: ["Metaspace vs PermGen", "OOM Debugging", "ClassLoader Delegation"]
+          }
+        }
+      ]
+    },
+    {
       id: "garbage-collection",
-      title: "Garbage Collection Deep Dive",
+      title: "Garbage Collection Mechanics",
       questions: [
         {
           id: "jc-jvm-1",
-          question: "Deep dive into Garbage Collection — explain G1, ZGC, and stop-the-world events",
-          difficulty: "Hard",
-          frequency: 4,
-          lastVerified: "2026-10-29",
+          question: "How does Garbage Collection work in Java (Generations, Minor/Major GC, GC Roots & STW)?",
+          difficulty: "Medium",
+          frequency: 5,
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Garbage Collection automates memory reclamation based on the Weak Generational Hypothesis (most objects die young). G1 is a regionalized generational collector that predicts and limits Stop-The-World (STW) pauses to a user-defined target (e.g., 200ms). ZGC is a scalable low-latency concurrent collector using colored pointers and load barriers to keep STW pauses under 1ms, regardless of heap size.",
-            mentalModel: "Imagine garbage collection as office cleaning. Serial/Parallel GC evacuates everyone outside for an entire afternoon while cleaners scrub every floor (long STW). G1 GC cleans the messiest cubicle rows first during scheduled 10-minute coffee breaks (bounded STW target). ZGC is a robotic invisible vacuum cleaning quietly under desks while employees continue typing at their computers with pauses under 1 millisecond.",
-            whatItIs: "Key Garbage Collectors & Internals:\n\n1. **Stop-The-World (STW)**: All application threads are suspended at safepoints so the JVM can inspect memory references without mutators altering object graphs. STW duration directly determines API latency spikes.\n\n2. **Generational Hypothesis**: Over 95% of objects are short-lived. Heap is split into Young Generation (Eden + 2 Survivor spaces S0/S1) and Old (Tenured) Generation.\n\n3. **G1 GC (Garbage-First - Default in Java 9+)**:\n   - Splits heap into ~2048 equal contiguous memory regions (1MB to 32MB).\n   - Regions are assigned dynamically as Eden, Survivor, or Old.\n   - Collects regions with the highest garbage density first ('Garbage-First').\n   - Uses Remembered Sets (R-Sets) to track cross-region references without scanning the whole heap.\n   - Predictable pause model via `-XX:MaxGCPauseMillis=200`.\n\n4. **ZGC (Z Garbage Collector - Production in Java 15+)**:\n   - Low-latency concurrent collector capable of handling gigabytes to multi-terabyte heaps (up to 16TB).\n   - STW pauses consistently under 1 millisecond.\n   - Almost all work (marking, relocation, reference processing) runs concurrently with application threads.\n   - Uses **Colored Pointers** (stores metadata in reference bits: Finalizable, Remapped, Marked0, Marked1).\n   - Uses **Load Barriers**: when a thread dereferences an object pointer that is being relocated, the JIT-inserted load barrier catches it, updates the pointer on the fly ('self-healing'), and returns the new address without pausing the thread.",
-            whyItExists: "Modern microservices run on large multi-core nodes with strict SLAs (p99 < 20ms). Legacy collectors like Parallel or CMS caused multi-second STW pauses on large heaps, violating customer SLAs. ZGC and G1 eliminate latency spikes for enterprise web applications.",
+            quickAnswer: "Java GC automatically frees unreachable Heap objects starting from **GC Roots** (live thread stacks, static fields, active JNI refs). Because ~95% of objects die young (**Weak Generational Hypothesis**), the Heap is split into **Young Gen** (`Eden` + `Survivor S0/S1` for fast frequent Minor GCs) and **Old Gen** (long-lived objects collected less often via Major/Mixed GC). During **Stop-The-World (STW)** pauses, application threads freeze briefly so object references stay consistent.",
+            mentalModel: "GC works like clearing a busy kitchen:\n• Most scraps (95% of temporary DTOs/loop objects) are tossed out quickly in small countertop bins (**Eden / Minor GC**).\n• Durable tools that survive several sweeps get moved to the permanent pantry (**Old Generation**).\n• Briefly shouting Hands off! while wiping counters (**Stop-The-World**) keeps references accurate.",
+            whatItIs: "1. **Reachability Analysis (GC Roots)**: An object stays alive ONLY if reachable from a **GC Root**:\n  - Local variables & parameters on active Thread Stacks.\n  - `static` class variables.\n  - Synchronized monitor locks & active JNI references.\n2. **Generational Heap Flow (Mark-Copy & Compact)**:\n  - New objects start in **Eden** (inside Young Gen via fast Thread-Local Allocation Buffers — TLAB).\n  - **Minor GC**: When Eden fills up, surviving objects copy into Survivor `To` (`S0` <-> `S1`), incrementing their age; dead objects simply vanish (`O(live)`, NOT `O(heap)`!).\n  - **Promotion**: Surviving `MaxTenuringThreshold` (default 15) sweeps promotes an object to **Old Generation**.\n3. **Stop-The-World (STW) & Safepoints**: JVM pauses mutator threads at clean bytecode **Safepoints** during root scanning or compaction — G1 targets bounded pauses (`200ms`), while **ZGC** keeps STW `< 1ms`.",
+            whyItExists: "Eliminates manual `free()`, dangling pointers, and double-free crashes while letting G1, ZGC, and Shenandoah specialize for throughput vs sub-millisecond tail latency.",
+            flowDiagram: {
+              title: "Java Object Allocation & Generational GC Lifecycle",
+              subtitle: "From Eden allocation through Survivor aging to Old Gen promotion",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🐣",
+                  title: "Allocate Object in Eden Space (TLAB)",
+                  desc: "Fast pointer-bump allocation in Young Generation without locking"
+                },
+                {
+                  step: 2,
+                  icon: "🧹",
+                  title: "Eden Fills -> Minor GC Runs from GC Roots",
+                  desc: "Short STW pause marks only reachable objects (~95% are dead & skipped!)",
+                  highlight: true
+                }
+              ],
+              branches: {
+                condition: "What Happens to Objects After Minor GC?",
+                options: [
+                  {
+                    label: "Unreachable (Dead Garbage ~95%)",
+                    color: "green",
+                    badgeText: "✓ RECLAIMED INSTANTLY",
+                    description: "Not copied -> Eden wipes clean",
+                    steps: [
+                      {
+                        step: "D1",
+                        icon: "💨",
+                        title: "Zero Cost Per Dead Object",
+                        desc: "Eden flips empty in one sweep without scanning dead objects"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Reachable Survivor -> Age++",
+                    color: "amber",
+                    badgeText: "⚡ COPY S0 <-> S1",
+                    description: "Survives multiple Minor GCs",
+                    steps: [
+                      {
+                        step: "S1",
+                        icon: "📦",
+                        title: "Promoted to Old Generation at Age Threshold (15)",
+                        desc: "Caches, Spring singletons, and long sessions move to Old Gen"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "G1 TARGETS BOUNDED PAUSES (~200ms) | ZGC KEEPS STW < 1ms",
+              terminalDesc: "See Modern Garbage Collectors topic for deep dives into G1, ZGC, and Shenandoah"
+            },
             codeDemo: {
               language: "java",
-              code: "// Recommended JVM Flags for Production Services\n\n// 1. High-Throughput Web Services (G1 GC - Default in Java 17):\n// java -XX:+UseG1GC \\\n//      -Xms4g -Xmx4g \\\n//      -XX:MaxGCPauseMillis=200 \\\n//      -XX:G1ReservePercent=15 \\\n//      -Xlog:gc*:file=/var/log/gc.log:time,uptime,pid:filecount=5,filesize=50m \\\n//      -jar order-service.jar\n\n// 2. Ultra-Low-Latency Financial/Trading Services (ZGC in Java 17/21):\n// java -XX:+UseZGC \\\n//      -Xms16g -Xmx16g \\\n//      -XX:+UnlockExperimentalVMOptions (pre-Java 15 only) \\\n//      -Xlog:gc*:file=/var/log/zgc.log:time,uptime:filecount=5,filesize=100m \\\n//      -jar trading-service.jar",
-              explanation: "Shows production JVM startup flags for tuning G1GC bounded pause times vs ultra-low-latency ZGC."
+              code: "// Observing object promotion & GC logs in Java 17:\n// java -Xms2g -Xmx2g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -Xlog:gc* -jar app.jar\npublic void requestHandler() {\n    // Short-lived DTO: dies in Eden during next Minor GC (~microseconds!)\n    var dto = new OrderDto(\"ORD-1\", 42.0);\n    process(dto);\n} // dto becomes unreachable immediately when stack frame pops",
+              explanation: "Most request-scoped DTOs die right inside Eden before ever touching Old Generation — avoiding expensive Full GCs."
             },
-            tradeoffs: "Parallel GC: Highest CPU throughput, but long STW pauses. G1 GC: Great balance of high throughput and bounded pause times (~100-200ms), but consumes ~10-15% memory overhead for R-Sets. ZGC: Sub-millisecond STW pauses across 1TB+ heaps, but sacrifices ~5-10% overall CPU throughput due to load barrier execution.",
-            comparisonTable: {
-              title: "Garbage Collector Comparison",
-              headers: ["Feature", "Parallel GC", "G1 GC", "ZGC"],
-              rows: [
-                ["Target Workload", "Batch processing, offline ETL", "General microservices", "Ultra-low-latency APIs (<1ms SLA)"],
-                ["Heap Sizing Range", "Small to Medium (<4GB)", "Medium to Large (4GB - 64GB)", "Large to Enormous (8GB - 16TB)"],
-                ["Average STW Pause", "Hundreds of ms to seconds", "50ms - 200ms", "< 1ms"],
-                ["Concurrent Phases", "None (all STW)", "Marking & some evacuation", "Marking, Relocation, Pointer fixing"],
-                ["Pause Predictability", "No guarantee", "Soft target (MaxGCPauseMillis)", "Deterministic sub-ms"]
-              ]
-            },
+            tradeoffs: "• **High Allocation Rate vs Leaks**: Allocating lots of short-lived objects cleanly isn't a leak (Minor GC handles them cheaply); holding references in static caches or lists forces objects into Old Gen -> Full GC stalls!",
             followUpQuestions: [
               {
-                question: "What causes a G1 Full GC and how can it be prevented?",
-                answer: "A Full GC in G1 occurs when concurrent marking cannot keep pace with allocation rate ('Allocation Failure' or 'To-space Exhausted'), or when Humongous objects (>50% region size) fragment the heap. Prevent it by increasing total heap (`-Xmx`), tuning `-XX:InitiatingHeapOccupancyPercent (IHOP)` lower to start marking earlier, or increasing region size with `-XX:G1HeapRegionSize`."
-              },
-              {
-                question: "What are Colored Pointers in ZGC?",
-                answer: "On 64-bit systems, ZGC uses reference pointer bits (bits 42-45) to store GC metadata directly: Marked0, Marked1, Remapped, and Finalizable. This allows ZGC to inspect an object's GC state simply by reading its pointer without dereferencing into the heap object header."
+                question: "Why does `System.gc()` hurt production microservices?",
+                answer: "`System.gc()` is only a hint, and by default triggers a full synchronous **Stop-The-World Full GC** across the entire heap! Always block accidental library calls using `-XX:+DisableExplicitGC` (or `-XX:+ExplicitGCInvokesConcurrent`)."
               }
             ],
-            usedInProduction: "Kafka brokers and Netflix video stream microservices run on G1 with tuned pause targets; payment authorization engines at PayPal and Adyen utilize ZGC to guarantee sub-millisecond p99.9 latencies.",
-            relatedTopics: ["Weak Generational Hypothesis", "Memory Barriers", "Safepoints", "CMS Deprecation"]
+            usedInProduction: "Baseline GC sizing (`-Xms == -Xmx`), diagnosing high Young allocation spikes, and choosing G1 vs ZGC for Spring Boot microservices.",
+            relatedTopics: ["G1 GC & ZGC", "JVM Memory Areas", "OutOfMemoryError Debugging"]
           }
         },
         {
@@ -56,71 +374,76 @@ export const jvmInternalsCategory: Category = {
           question: "Your application suddenly starts throwing OutOfMemoryError. How would you debug it?",
           difficulty: "Hard",
           frequency: 4,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Systematically debug OOM by identifying the specific error type (Java heap space vs Metaspace vs GC overhead limit), analyzing an automatically captured heap dump (`-XX:+HeapDumpOnOutOfMemoryError`) using Eclipse MAT or VisualVM to find the leak suspect (dominator tree), reviewing thread dumps with jstack, and checking recent releases or configuration changes.",
-            mentalModel: "Treat an OOM like a flooded basement. First, identify what is leaking (clean tap water = application heap objects, sewer pipe = Metaspace classloaders). Second, take a snapshot of the water level before pumping it out (Heap Dump). Third, trace the largest leak back to the cracked valve (Eclipse MAT dominator tree).",
-            whatItIs: "OOM debugging follows a rigorous 5-step production protocol:\n\n1. **Identify the Exact OOM Variant**:\n   - `java.lang.OutOfMemoryError: Java heap space`: Active heap usage exceeded `-Xmx`. Caused by memory leaks, unbounded collections, or sudden traffic spikes.\n   - `java.lang.OutOfMemoryError: Metaspace`: Exceeded `-XX:MaxMetaspaceSize`. Caused by dynamic proxy generation (CGLIB, ByteBuddy, Spring AOP) or classloader leaks on redeploy.\n   - `java.lang.OutOfMemoryError: GC overhead limit exceeded`: Over 98% of CPU time spent in GC recovering under 2% heap. Indicates heap exhaustion.\n   - `java.lang.OutOfMemoryError: Unable to create new native thread`: OS process/thread limits reached (`/proc/sys/kernel/pid_max` or `ulimit -u`).\n\n2. **Capture Artifacts Automatically**: Never restart production without a heap dump. Enable JVM flags:\n   `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/var/dumps/app.hprof`.\n\n3. **Analyze with Eclipse MAT (Memory Analyzer Tool)**:\n   - **Dominator Tree**: Identifies single objects keeping huge sub-graphs alive.\n   - **Histogram**: Lists instances by class type (`byte[]`, `HashMap$Node`, `String`).\n   - **Shortest Path to GC Roots**: Shows what strong reference prevents the garbage collector from reclaiming the object.\n\n4. **Common Root Causes**:\n   - Static collections or singletons acting as unintended caches without eviction/TTL.\n   - Unclosed resources (`InputStream`, `Connection`, `ResultSet`).\n   - ThreadLocal variables not removed in thread-pooled environments (Tomcat/Netty worker threads retain values indefinitely).\n   - Massive database queries without pagination loading millions of rows into memory.\n\n5. **Remediation**: Hotfix with heap expansion if legitimate load; patch code with proper cache eviction (Caffeine with weakKeys/expireAfterWrite) or fix query pagination.",
-            whyItExists: "Without proper post-mortem heap dumps and diagnostic tools, teams resort to guessing, randomly increasing heap size (`-Xmx`), which only delays the next crash and increases STW pause duration.",
+            quickAnswer: "Check the exact `OutOfMemoryError` message first (`Java heap space`, `Metaspace`, `GC overhead limit exceeded`, or `unable to create new native thread`). Always enable `-XX:+HeapDumpOnOutOfMemoryError` so the JVM saves an `.hprof` snapshot automatically, open it in **Eclipse MAT** (**Dominator Tree** + **Path to GC Roots**), and locate the collection or uncleaned `ThreadLocal` keeping objects alive.",
+            mentalModel: "Debugging an OOM without a heap dump is guessing why a basement flooded after pumping all the water away. Always capture the snapshot (`-XX:+HeapDumpOnOutOfMemoryError`) first, then open Eclipse MAT's **Dominator Tree** — it highlights the exact leaking tank holding 80% of the water!",
+            whatItIs: "1. **Step 1 — Read the Exact OOM Message**:\n  - `Java heap space`: Heap full (`-Xmx`) from unbounded lists/caches or huge unpaginated SQL queries.\n  - `Metaspace`: Native class metadata exhausted from dynamic CGLIB/ByteBuddy proxy leaks or hot-redeploy classloaders.\n  - `GC overhead limit exceeded`: >98% CPU spent in GC reclaiming <2% heap.\n  - `Unable to create new native thread`: OS thread/PID limit hit from unmanaged thread pools.\n2. **Step 2 — Capture Heap Dump Automatically**: Always add `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/var/dumps/app.hprof` (or trigger live dump via `jcmd <pid> GC.heap_dump file.hprof`).\n3. **Step 3 — Inspect in Eclipse MAT / VisualVM**:\n  - Check **Dominator Tree**: Reveals the top 1–2 objects holding gigabytes of **Retained Heap**.\n  - Trace **Shortest Path to GC Roots**: Shows which static field, Bean, or `ThreadLocal` pins the leak.\n4. **Step 4 — Patch Common Root Causes**:\n  - Add eviction/TTL (`Caffeine`) to unbounded `Map` caches.\n  - Paginate huge DB exports using JDBC streaming or Spring `Slice`/`Page`.\n  - Call `ThreadLocal.remove()` in `finally` blocks.",
+            whyItExists: "Blindly doubling `-Xmx` hides memory leaks only for a few hours while making Stop-The-World pauses even longer.",
+            flowDiagram: {
+              title: "Production OutOfMemoryError Triage Playbook",
+              subtitle: "Match the OOM variant -> capture snapshot -> trace GC root leak",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🚨",
+                  title: "OutOfMemoryError Crash Alert",
+                  desc: "Check exact error subtype in stderr / Kubernetes container logs"
+                }
+              ],
+              branches: {
+                condition: "Which OOM Message Appeared?",
+                options: [
+                  {
+                    label: "Java heap space / GC overhead",
+                    color: "red",
+                    badgeText: "📦 HEAP DUMP + MAT",
+                    description: "Bounded objects pinned alive",
+                    steps: [
+                      {
+                        step: "H1",
+                        icon: "🔍",
+                        title: "Analyze .hprof in Eclipse MAT Dominator Tree",
+                        desc: "Trace Path to GC Roots -> fix unbounded cache / unpaginated SQL query / ThreadLocal"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Metaspace / Native Thread OOM",
+                    color: "amber",
+                    badgeText: "⚙️ OFF-HEAP / OS DIAGNOSTICS",
+                    description: "Classloaders or native threads",
+                    steps: [
+                      {
+                        step: "M1",
+                        icon: "🧰",
+                        title: "Run jcmd VM.classloader_stats or Thread.print",
+                        desc: "Fix dynamic proxy generation loops or replace unmanaged threads with bounded pool"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "ADD -XX:+HeapDumpOnOutOfMemoryError IN ALL PODS",
+              terminalDesc: "Point HeapDumpPath to an attached persistent volume so k8s crashes don't delete the dump"
+            },
             codeDemo: {
               language: "java",
-              code: "import java.util.concurrent.ConcurrentHashMap;\n\npublic class MemoryLeakScenarios {\n    // ANTI-PATTERN: Unbounded static cache (common OOM source)\n    private static final ConcurrentHashMap<String, byte[]> LEAKY_CACHE = new ConcurrentHashMap<>();\n    \n    public void cacheData(String id) {\n        // Each entry consumes 1MB, never evicted!\n        LEAKY_CACHE.put(id, new byte[1024 * 1024]);\n    }\n    \n    // ANTI-PATTERN: ThreadLocal leak in container thread pool\n    private static final ThreadLocal<byte[]> USER_CONTEXT = new ThreadLocal<>();\n    \n    public void processRequest() {\n        try {\n            USER_CONTEXT.set(new byte[5 * 1024 * 1024]);\n            // business logic...\n        } finally {\n            // CRITICAL FIX: Always remove ThreadLocal in container pools!\n            USER_CONTEXT.remove();\n        }\n    }\n}",
-              explanation: "Demonstrates unbounded static caching and the necessity of calling ThreadLocal.remove() inside a finally block to prevent container thread-pool retention."
+              code: "// Anti-pattern 1: Unbounded static Map without eviction\nprivate static final Map<String, byte[]> LEAKY_CACHE = new ConcurrentHashMap<>();\n\n// Anti-pattern 2: ThreadLocal left behind on pooled Tomcat/worker threads\nprivate static final ThreadLocal<byte[]> CTX = new ThreadLocal<>();\npublic void handleRequest() {\n    try {\n        CTX.set(new byte[1024 * 1024]);\n        // business logic...\n    } finally {\n        CTX.remove(); // MANDATORY cleanup before thread returns to pool!\n    }\n}",
+              explanation: "Static unbounded maps and uncleaned `ThreadLocal` values in thread pools are the #1 cause of gradual Old Gen leaks in Spring Boot services."
             },
-            tradeoffs: "Capturing heap dumps on multi-gigabyte heaps pauses the process while writing to disk; configure heap dump compression and ensure dedicated disk space to prevent disk-full cascading failures.",
+            tradeoffs: "• Writing an 8GB `.hprof` file freezes the container briefly while dumping — ensure enough disk space or route traffic off that pod first with `jcmd`.",
             followUpQuestions: [
               {
-                question: "How do you analyze an OOM on an EC2/Kubernetes pod that gets terminated immediately?",
-                answer: "Mount a persistent volume (e.g., AWS EFS or EBS volume) to `/var/dumps/` and point `-XX:HeapDumpPath` to it. Alternatively, configure the container lifecycle `preStop` hook or sidecar to push the dump to AWS S3 before pod restart."
-              },
-              {
-                question: "What is the difference between shallow heap and retained heap in MAT?",
-                answer: "Shallow heap is the memory consumed by the object itself (its fields and header). Retained heap is the total memory that would be freed if this object were garbage collected (the object itself plus all objects reachable exclusively from it)."
+                question: "What is the difference between Shallow Heap and Retained Heap in Eclipse MAT?",
+                answer: "**Shallow Heap** is just the tiny bytes of the object header + its own fields. **Retained Heap** is the massive total memory (object + all exclusive child arrays/maps) that GC can reclaim once that single object dies — always sort Dominator Tree by **Retained Heap**!"
               }
             ],
-            usedInProduction: "Standard SRE incident runbook across Amazon, Uber, and Salesforce backend systems during severity-1 service outage investigations.",
-            relatedTopics: ["Eclipse MAT", "ThreadLocal Leaks", "Metaspace Sizing", "VisualVM"]
-          }
-        }
-      ]
-    },
-    {
-      id: "testing",
-      title: "JUnit & Mockito",
-      questions: [
-        {
-          id: "jc-jvm-3",
-          question: "What is the difference between mocking and stubbing in Mockito?",
-          difficulty: "Easy",
-          frequency: 4,
-          lastVerified: "2026-10-29",
-          answer: {
-            quickAnswer: "Stubbing defines predetermined behavior (canned answers) for method calls (`when(x.foo()).thenReturn(y)`), while Mocking verifies interactions and behaviors (checking whether methods were invoked with expected arguments via `verify(x).foo()`).",
-            mentalModel: "Stubbing is like an answering machine — no matter who calls, it plays back the exact recorded voice message. Mocking is an FBI wiretap — it records and confirms how many times you dialed the number, at what exact time, and what parameters were spoken.",
-            whatItIs: "Testing concepts and Mockito distinctions:\n\n1. **Stubbing (State / Behavior Setup)**:\n   - Focuses on providing test data to collaborator methods.\n   - Implemented via `when(mock.method()).thenReturn(value)` or BDD-style `given(mock.method()).willReturn(value)`.\n   - Unstubbed methods on a mock return sensible defaults (`null`, `0`, `false`, empty collections).\n\n2. **Mocking / Verification (Interaction Verification)**:\n   - Focuses on verifying behavior: ensuring side-effects occurred without executing real dependencies.\n   - Implemented via `verify(mock, times(1)).method(args)`.\n   - Validates that email was sent, payment gateway was called, or event was published.\n\n3. **@Mock vs @Spy vs @InjectMocks**:\n   - `@Mock`: Creates a complete dummy proxy. All methods are stubs returning defaults unless configured.\n   - `@Spy`: Partial mock wrapping a *real* object. Invokes real methods unless explicitly stubbed (`doReturn().when(spy).method()`).\n   - `@InjectMocks`: Instantiates the class under test and injects registered `@Mock` and `@Spy` fields into it (via constructor, setter, or field injection).\n\n4. **Best Practice**: Prefer verifying state (asserting return value) over excessive behavior verification (multiple `verify()` calls). Over-verifying mocks creates brittle tests that break on internal refactorings.",
-            whyItExists: "Unit tests must be isolated, fast, and deterministic. Calling real external databases, payment providers, or message queues in unit tests introduces latency, network fragility, and state contamination.",
-            codeDemo: {
-              language: "java",
-              code: "import org.junit.jupiter.api.Test;\nimport org.junit.jupiter.api.extension.ExtendWith;\nimport org.mockito.InjectMocks;\nimport org.mockito.Mock;\nimport org.mockito.junit.jupiter.MockitoExtension;\n\nimport java.util.Optional;\n\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nimport static org.mockito.BDDMockito.given;\nimport static org.mockito.Mockito.*;\n\n@ExtendWith(MockitoExtension.class)\nclass OrderServiceTest {\n\n    @Mock\n    private PaymentGateway paymentGateway;\n\n    @Mock\n    private OrderRepository orderRepository;\n\n    @InjectMocks\n    private OrderService orderService;\n\n    @Test\n    void shouldProcessOrderSuccessfully() {\n        // 1. STUBBING: Define canned responses\n        Order order = new Order(\"ORD-1\", 150.00);\n        given(paymentGateway.charge(\"ORD-1\", 150.00)).willReturn(true);\n        given(orderRepository.findById(\"ORD-1\")).willReturn(Optional.of(order));\n\n        // 2. EXECUTION\n        boolean result = orderService.checkout(\"ORD-1\");\n\n        // 3. ASSERTION (State verification)\n        assertEquals(true, result);\n\n        // 4. VERIFICATION (Mocking: behavior verification)\n        verify(paymentGateway, times(1)).charge(\"ORD-1\", 150.00);\n        verify(orderRepository, never()).delete(any());\n    }\n}",
-              explanation: "Demonstrates BDD-style stubbing (given/willReturn), state verification with assertions, and interaction verification with Mockito verify."
-            },
-            tradeoffs: "Mocks make tests fast and isolated, but overusing mocks can result in tests that pass even when the actual integration is broken. Balance mock-heavy unit tests with Slice tests (`@DataJpaTest`, `@WebMvcTest`) and full container tests (Testcontainers).",
-            followUpQuestions: [
-              {
-                question: "Why should you use `doReturn().when(spy).method()` instead of `when(spy.method()).thenReturn()` for Spies?",
-                answer: "With a Spy, `when(spy.method())` actually invokes the real method once during stub evaluation before returning the stubbed value, which can trigger unwanted side effects (e.g., database writes, network calls, or NPEs). `doReturn().when(spy).method()` bypasses real method execution completely."
-              },
-              {
-                question: "What is the difference between Dummy, Fake, Stub, and Mock?",
-                answer: "Dummy: passed around but never actually used (e.g., parameter filler). Fake: has working implementation but takes shortcuts (e.g., in-memory H2 database). Stub: provides canned answers to calls made during test. Mock: expectations formed beforehand, verifies whether interactions happened as intended."
-              }
-            ],
-            usedInProduction: "Standard testing methodology in every modern Spring Boot backend across tech companies to enforce CI/CD pipeline build gates.",
-            relatedTopics: ["BDDMockito", "Testcontainers", "Spring Boot Test Slices", "Mutation Testing"]
+            usedInProduction: "Primary SRE P1 runbook across Spring Boot Kubernetes clusters using `-XX:+HeapDumpOnOutOfMemoryError` and Eclipse MAT.",
+            relatedTopics: ["Heap vs Thread Dump", "ThreadLocal Leaks", "Caffeine Cache"]
           }
         }
       ]
     }
   ]
 };
-

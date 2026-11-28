@@ -18,8 +18,62 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "reduce() is designed for immutable accumulation (combining two values into a new value), whereas collect() performs mutable reduction, accumulating elements into a mutable container like an ArrayList or StringBuilder.",
             mentalModel: "reduce() is like melting down two gold rings to forge a single bigger ring (destroying and recreating an immutable object every time). collect() is dropping coins into a piggy bank (modifying a single mutable container in-place).",
-            whatItIs: "collect(Collector) performs a mutable reduction operation on the elements of a stream. A Collector<T, A, R> specifies 4 functions: supplier (creates container), accumulator (folds element into container), combiner (merges two containers in parallel), and finisher (optional final transformation). reduce() requires creating a new object on every step; for collections, that would mean creating new lists repeatedly, causing O(N^2) memory and GC thrashing.",
+            whatItIs: "- collect(Collector) performs a mutable reduction operation on the elements of a stream.\n\n- **A Collector<T, A, R> specifies 4 functions**: supplier (creates container), accumulator (folds element into container), combiner (merges two containers in parallel), and finisher (optional final transformation). reduce() requires creating a new object on every step; for collections, that would mean creating new lists repeatedly, causing O(N^2) memory and GC thrashing.",
             whyItExists: "Accumulating thousands of elements into an ArrayList using reduce() would require allocating a new ArrayList on every iteration. collect() mutates a single list in-place in O(N) time.",
+            flowDiagram: {
+              "title": "Collector<T, A, R> 4-Stage Pipeline Internals",
+              "subtitle": "How Collectors isolate mutable accumulation safely across sequential and parallel runs",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "🥣",
+                  "title": "1. supplier() Creates Fresh Container(s) A",
+                  "desc": "e.g., `ArrayList::new` or `HashMap::new` (one per worker in parallel mode)"
+                },
+                {
+                  "step": 2,
+                  "icon": "➕",
+                  "title": "2. accumulator() Folds Elements Into Container A",
+                  "desc": "Calls `list.add(item)` / `map.put(...)` safely in thread confinement",
+                  "highlight": true
+                }
+              ],
+              "branches": {
+                "condition": "Sequential Single Thread vs Parallel ForkJoin Execution?",
+                "options": [
+                  {
+                    "label": "Sequential Stream",
+                    "color": "blue",
+                    "badgeText": "▸ DIRECT FINISH",
+                    "description": "Combiner unused",
+                    "steps": [
+                      {
+                        "step": "3S",
+                        "icon": "🏁",
+                        "title": "4. finisher() Converts A -> R",
+                        "desc": "Identity transform or unmodifiable wrap"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Parallel Stream",
+                    "color": "green",
+                    "badgeText": "✓ 3. COMBINER MERGES PARTIALS",
+                    "description": "Zero lock contention during accumulation!",
+                    "steps": [
+                      {
+                        "step": "3P",
+                        "icon": "🔀",
+                        "title": "combiner() Merges Left & Right Containers",
+                        "desc": "Then runs finisher() once on the combined container"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "MUTABLE REDUCTION WITHOUT RACE CONDITIONS",
+              "terminalDesc": "Prefer collect() for collections/Strings and reduce() only for immutable values"
+            },
             comparisonTable: {
               title: "Stream.reduce() vs Stream.collect() Comparison Matrix",
               headers: ["Feature / Dimension", "Stream.reduce()", "Stream.collect()"],
@@ -57,7 +111,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "toList() returns an unspecified List (usually ArrayList) and toSet() returns an unspecified Set (usually HashSet); toCollection(Supplier) allows you to explicitly specify the exact concrete collection class (e.g., LinkedList, TreeSet).",
             mentalModel: "toList() and toSet() are generic store-brand packaging. toCollection(TreeSet::new) is picking your favorite branded, custom-engineered container off the shelf.",
-            whatItIs: "Collectors.toList() and toSet() make no guarantees about the type, mutability, serializability, or thread-safety of the returned collection. If you need a specific collection type (such as an ordered TreeSet, a LinkedList, or a CopyOnWriteArrayList), you use Collectors.toCollection(CollectionFactory::new).",
+            whatItIs: "- Collectors.toList() and toSet() make no guarantees about the type, mutability, serializability, or thread-safety of the returned collection.\n\n- If you need a specific collection type (such as an ordered TreeSet, a LinkedList, or a CopyOnWriteArrayList), you use Collectors.toCollection(CollectionFactory::new).",
             whyItExists: "Allows developers to preserve specific collection semantics (e.g., sorted unique elements in TreeSet) without extra conversion boilerplate.",
             comparisonTable: {
               title: "Collectors.toList() vs toSet() vs toCollection() Comparison Matrix",
@@ -95,8 +149,8 @@ export const java8CollectorsCategory: Category = {
           lastVerified: "2026-09-29",
           answer: {
             quickAnswer: "Provide a binary merge function (existingVal, newVal) -> resolvedVal as the third argument to Collectors.toMap; without it, encountering duplicate keys throws IllegalStateException: Duplicate key.",
-            mentalModel: "A coat-check room with numbered hooks. If two patrons are given ticket #42, the two-parameter toMap crashes. The three-parameter toMap includes a protocol: 'if two coats have ticket #42, keep the older one (or bundle them together)'.",
-            whatItIs: "The basic Collectors.toMap(keyMapper, valueMapper) throws IllegalStateException if two elements produce identical keys. The overloaded version takes a BinaryOperator merge function: Collectors.toMap(keyMapper, valueMapper, (existing, replacing) -> existing). An optional 4th argument specifies the Map factory (e.g., TreeMap::new).",
+            mentalModel: "A coat-check room with numbered hooks. If two patrons are given ticket #42, the two-parameter toMap crashes. The three-parameter toMap includes a protocol: if two coats have ticket #42, keep the older one (or bundle them together).",
+            whatItIs: "- The basic Collectors.toMap(keyMapper, valueMapper) throws IllegalStateException if two elements produce identical keys.\n\n- **The overloaded version takes a BinaryOperator merge function**: Collectors.toMap(keyMapper, valueMapper, (existing, replacing) -> existing).\n\n- An optional 4th argument specifies the Map factory (e.g., TreeMap::new).",
             whyItExists: "Prevents catastrophic runtime crashes in production when collecting external or database records with duplicate identifier keys.",
             codeDemo: {
               language: "java",
@@ -123,7 +177,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "Collectors.summarizingInt() iterates the stream once, updating an internal IntSummaryStatistics object that records count, sum, min, average, and max in O(N) single-pass time.",
             mentalModel: "A dashboard flight recorder: as telemetry data streams by, a single microchip updates the odometer (sum), timer (count), highest altitude (max), and computes running averages simultaneously.",
-            whatItIs: "Returns a Collector that applies an int-producing mapping function to each element and collects statistical metrics into an IntSummaryStatistics object. Also available for long (summarizingLong) and double (summarizingDouble).",
+            whatItIs: "- Returns a Collector that applies an int-producing mapping function to each element and collects statistical metrics into an IntSummaryStatistics object.\n\n- Also available for long (summarizingLong) and double (summarizingDouble).",
             whyItExists: "Prevents iterating a stream 4 or 5 separate times to calculate sum, min, max, and average individually.",
             codeDemo: {
               language: "java",
@@ -150,7 +204,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "Collectors.joining() delegates internally to java.util.StringJoiner, which tracks element state to insert delimiters strictly between adjacent elements, omitting them before the first and after the last element.",
             mentalModel: "Laying bricks: you only put mortar between two bricks; you don't smear mortar before the first brick or after the final brick in the wall.",
-            whatItIs: "Returns a Collector that concatenates the input elements, converted to Strings in encounter order. Overloads: (1) joining(): plain concatenation. (2) joining(CharSequence delimiter): with delimiter. (3) joining(CharSequence delimiter, CharSequence prefix, CharSequence suffix): with delimiter, prefix, and suffix.",
+            whatItIs: "Returns a Collector that concatenates the input elements, converted to Strings in encounter order. Overloads:\n\n1. **joining()**: plain concatenation.\n\n2. **joining(CharSequence delimiter)**: with delimiter.\n\n3. joining(CharSequence delimiter, CharSequence prefix, CharSequence suffix): with delimiter, prefix, and suffix.",
             whyItExists: "Eliminates frustrating manual StringBuilder loops that required conditional checks like if (sb.length() > 0) sb.append(\", \").",
             codeDemo: {
               language: "java",
@@ -161,7 +215,7 @@ export const java8CollectorsCategory: Category = {
             followUpQuestions: [
               {
                 question: "What does joining() return on an empty stream when prefix and suffix are specified?",
-                answer: "It returns prefix + suffix (e.g., '[]')."
+                answer: "It returns prefix + suffix (e.g., [])."
               }
             ],
             usedInProduction: "Generating comma-separated values for CSV exports, formatting SQL IN clauses, and building URL query strings.",
@@ -177,7 +231,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "Use stream.count() directly at the end of a top-level stream; use Collectors.counting() exclusively as a downstream collector inside groupingBy or partitioningBy.",
             mentalModel: "stream.count() is a cashier counting the total customers in line. Collectors.counting() is a surveyor tallying customers separated into specific aisles (downstream sub-tallies).",
-            whatItIs: "stream.count() is a direct terminal operation that returns a long. Collectors.counting() is a Collector producing a Long reduction. Using stream.collect(Collectors.counting()) on a simple stream is redundant and inefficient compared to stream.count(). However, stream.count() cannot be passed as a parameter into groupingBy; only Collectors.counting() can.",
+            whatItIs: "- stream.count() is a direct terminal operation that returns a long.\n\n- Collectors.counting() is a Collector producing a Long reduction.\n\n- Using stream.collect(Collectors.counting()) on a simple stream is redundant and inefficient compared to stream.count().\n\n- However, stream.count() cannot be passed as a parameter into groupingBy; only Collectors.counting() can.",
             whyItExists: "Provides a composable downstream reduction collector for multi-level aggregations.",
             comparisonTable: {
               title: "stream.count() vs Collectors.counting() Comparison Matrix",
@@ -222,7 +276,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "groupingBy() groups stream elements by a classification function into a Map, with 3 overloads controlling: (1) Classifier only, (2) Classifier + Downstream collector, (3) Classifier + Map factory + Downstream collector.",
             mentalModel: "Sorting warehouse packages: (1) Sort packages into bins by destination city (Map<City, List<Package>>). (2) Sort into bins, but count them instead of storing the boxes (Map<City, Long>). (3) Sort into bins, count them, and use a custom sorted shelf (TreeMap<City, Long>).",
-            whatItIs: "The three variants: (1) groupingBy(classifier): Returns Map<K, List<T>>. (2) groupingBy(classifier, downstream): Returns Map<K, D> where downstream customizes values. (3) groupingBy(classifier, mapFactory, downstream): Allows specifying custom Map implementations (e.g. TreeMap::new, LinkedHashMap::new).",
+            whatItIs: "The three variants:\n\n1. **groupingBy(classifier)**: Returns Map<K, List<T>>.\n\n2. **groupingBy(classifier, downstream)**: Returns Map<K, D> where downstream customizes values.\n\n3. **groupingBy(classifier, mapFactory, downstream)**: Allows specifying custom Map implementations (e.g. TreeMap::new, LinkedHashMap::new).",
             whyItExists: "Emulates SQL's GROUP BY functionality in Java memory, enabling complex data rollups and aggregations.",
             codeDemo: {
               language: "java",
@@ -249,7 +303,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "Nest a second Collectors.groupingBy() call as the downstream collector of an outer Collectors.groupingBy(), yielding a nested Map<K1, Map<K2, List<T>>>.",
             mentalModel: "Organizing an international conference: first direct attendees into separate national rooms (Department), then inside each room, separate them into delegate status tables (Gender/Role).",
-            whatItIs: "Multi-level grouping nests classification functions hierarchically: Collectors.groupingBy(classifier1, Collectors.groupingBy(classifier2)). You can nest as many levels deep as desired and terminate the innermost level with any downstream collector (e.g., counting, averaging, or mapping).",
+            whatItIs: "- Multi-level grouping nests classification functions hierarchically: Collectors.groupingBy(classifier1, Collectors.groupingBy(classifier2)).\n\n- You can nest as many levels deep as desired and terminate the innermost level with any downstream collector (e.g., counting, averaging, or mapping).",
             whyItExists: "Solves multi-dimensional reporting requirements in enterprise applications without writing nested loops.",
             codeDemo: {
               language: "java",
@@ -276,7 +330,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "partitioningBy() takes a Predicate and partitions elements strictly into a Map<Boolean, List<T>> with exactly two keys (true and false), whereas groupingBy() accepts any Function and creates arbitrary dynamic keys.",
             mentalModel: "partitioningBy is a coin toss (Heads or Tails — only 2 possible outcomes, both always exist). groupingBy is a multi-sided die or picking cards by suit (dynamic number of possible categories).",
-            whatItIs: "Key differences: (1) Key type: partitioningBy always produces Boolean keys; groupingBy produces generic keys K. (2) Completeness: partitioningBy always contains both true and false entries in the map, even if one list is empty. groupingBy only contains keys for groups that actually exist in the data. (3) Performance: partitioningBy is faster because it optimizes for a 2-element array internally rather than hashing arbitrary keys.",
+            whatItIs: "Key differences:\n\n1. **Key type**: partitioningBy always produces Boolean keys; groupingBy produces generic keys K.\n\n2. **Completeness**: partitioningBy always contains both true and false entries in the map, even if one list is empty. groupingBy only contains keys for groups that actually exist in the data.\n\n3. **Performance**: partitioningBy is faster because it optimizes for a 2-element array internally rather than hashing arbitrary keys.",
             whyItExists: "Optimized binary division (pass/fail, active/inactive, even/odd) with guaranteed key presence.",
             comparisonTable: {
               title: "Collectors.partitioningBy() vs Collectors.groupingBy() Comparison Matrix",
@@ -315,7 +369,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "Collectors.mapping() adapts a collector to accept elements of a different type by applying a mapping function before accumulation, allowing you to transform items during grouping.",
             mentalModel: "A mail carrier sorting letters into city bags. Instead of putting entire bulky parcels in each bag, she clips the barcode label off each parcel and stores just the barcodes in the bag.",
-            whatItIs: "Collectors.mapping(Function mapper, Collector downstream) is designed specifically for downstream collection. While a standard stream has .map(), inside groupingBy you don't have access to .map() for downstream groups. Collectors.mapping fills this gap by transforming elements before they reach the downstream collector.",
+            whatItIs: "- Collectors.mapping(Function mapper, Collector downstream) is designed specifically for downstream collection.\n\n- While a standard stream has .map(), inside groupingBy you don't have access to .map() for downstream groups.\n\n- Collectors.mapping fills this gap by transforming elements before they reach the downstream collector.",
             whyItExists: "Enables extracting specific fields (like names, IDs, or emails) when grouping objects, avoiding storing the entire domain object in the group map.",
             codeDemo: {
               language: "java",
@@ -342,7 +396,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "collectingAndThen() wraps another Collector and applies a final transformation function to its result, commonly used for making collections unmodifiable or unwrapping Optionals.",
             mentalModel: "A bakery assembly line: the collector bakes the cake (collects elements). collectingAndThen puts the baked cake inside a sealed glass display case (Collections.unmodifiableList) before handing it to the customer.",
-            whatItIs: "Collectors.collectingAndThen(Collector<T,A,R> downstream, Function<R,RR> finisher) performs collection with the specified downstream collector, then applies a finisher function to transform the final result R into type RR.",
+            whatItIs: "• **`Collectors.collectingAndThen(downstream, finisher)`**: First collects items via the `downstream` collector into result `R`, then passes `R` directly into `finisher` (e.g., wrapping collected results into `Collections.unmodifiableList`).",
             whyItExists: "Enables immutable result collections (Collections.unmodifiableList), Optional unwrapping in maxBy/minBy, and custom container wrappers directly within a stream pipeline.",
             codeDemo: {
               language: "java",
@@ -369,7 +423,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "Stream.reduce() is for top-level stream reduction; Collectors.reducing() is designed for downstream multi-level reductions inside groupingBy or partitioningBy.",
             mentalModel: "Stream.reduce() is calculating the total cost of your entire shopping cart. Collectors.reducing() is calculating subtotal costs per department (dairy total, meat total, produce total) inside a grouped report.",
-            whatItIs: "Collectors.reducing() has 3 overloads mirroring Stream.reduce(): (1) reducing(BinaryOperator), (2) reducing(identity, BinaryOperator), (3) reducing(identity, mapper, BinaryOperator). It provides a Collector that reduces elements using an accumulator function.",
+            whatItIs: "Collectors.reducing() has 3 overloads mirroring Stream.reduce():\n\n1. reducing(BinaryOperator),\n\n2. reducing(identity, BinaryOperator),\n\n3. reducing(identity, mapper, BinaryOperator). It provides a Collector that reduces elements using an accumulator function.",
             whyItExists: "Stream.reduce() cannot be used as an argument to groupingBy; Collectors.reducing allows folding operations inside grouped subsets.",
             comparisonTable: {
               title: "Stream.reduce() vs Collectors.reducing() Comparison Matrix",
@@ -407,7 +461,7 @@ export const java8CollectorsCategory: Category = {
           answer: {
             quickAnswer: "Use the Collector.of() static factory method by providing 4 components: Supplier (container creation), BiConsumer (accumulator), BinaryOperator (parallel combiner), and optional Characteristics.",
             mentalModel: "Building a custom recycling machine: (1) Supply an empty collection bin, (2) Define how to crush and drop a can into the bin, (3) Define how to dump two bins together if running two factories, (4) Deliver the filled bin.",
-            whatItIs: "Collector.of(supplier, accumulator, combiner, [finisher], characteristics...) creates a custom Collector without having to implement the full Collector interface manually. Characteristics include: IDENTITY_FINISH (finisher is identity), CONCURRENT (accumulator called concurrently across threads), and UNORDERED (order does not matter).",
+            whatItIs: "- Collector.of(supplier, accumulator, combiner, [finisher], characteristics...) creates a custom Collector without having to implement the full Collector interface manually.\n\n- **Characteristics include**: IDENTITY_FINISH (finisher is identity), CONCURRENT (accumulator called concurrently across threads), and UNORDERED (order does not matter).",
             whyItExists: "Allows developers to collect stream elements into custom internal data structures (e.g. RingBuffer, Trie, custom JSON builder).",
             codeDemo: {
               language: "java",

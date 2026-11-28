@@ -715,7 +715,7 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
     flowSteps: [
       { step: 1, title: "Driver Beacons Location", action: "Active drivers continuously beacon GPS coordinates every 4s over WebSocket.", connectionId: "c1", fromNodeId: "driver", toNodeId: "api_gw" },
       { step: 2, title: "Update Redis H3 Geospatial Index", action: "Gateway writes driver location to Redis H3 spatial index with 15s TTL.", connectionId: "c2", fromNodeId: "api_gw", toNodeId: "redis" },
-      { step: 3, title: "Rider Requests Trip", action: "Rider enters pickup and drop-off and clicks 'Confirm Ride'.", connectionId: "c3", fromNodeId: "rider", toNodeId: "api_gw" },
+      { step: 3, title: "Rider Requests Trip", action: "Rider enters pickup and drop-off and clicks Confirm Ride.", connectionId: "c3", fromNodeId: "rider", toNodeId: "api_gw" },
       { step: 4, title: "Gateway Validates Request", action: "Gateway checks rider payment method, prevents duplicate requests via idempotency key.", connectionId: "c4", fromNodeId: "api_gw", toNodeId: "alb" },
       { step: 5, title: "Trip Matcher Assigned", action: "Load balancer routes trip request to local city's Trip Matching microservice.", connectionId: "c5", fromNodeId: "alb", toNodeId: "app_server" },
       { step: 6, title: "Query Nearest Drivers", action: "Engine executes Redis GEORADIUS on rider's H3 cell, finding top 10 available drivers.", connectionId: "c6", fromNodeId: "app_server", toNodeId: "redis" },
@@ -732,7 +732,7 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
         icon: "🚶",
         tech: "React Native / iOS",
         role: "Trip Request Originator",
-        action: "Rider enters pickup and drop-off GPS coordinates and clicks 'Confirm Ride' with payment token.",
+        action: "Rider enters pickup and drop-off GPS coordinates and clicks Confirm Ride with payment token.",
         protocolToNext: "HTTPS / TLS",
         arrowLabel: "POST /v1/trips Request",
         latency: "< 1ms"
@@ -836,7 +836,7 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
         icon: "🚗",
         tech: "Android / iOS Client",
         role: "Driver Confirmation",
-        action: "Optimal driver clicks 'Accept Ride' within 15-second countdown timer; generates signed acceptance ACK.",
+        action: "Optimal driver clicks Accept Ride within 15-second countdown timer; generates signed acceptance ACK.",
         protocolToNext: "PostgreSQL Wire",
         arrowLabel: "ACID State Update",
         latency: "< 1ms"
@@ -883,7 +883,7 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
       { id: "c9", from: "fanout_worker", to: "redis", label: "LPUSH tweet_id into followers' feeds", protocol: "Redis LPUSH", step: 9 }
     ],
     flowSteps: [
-      { step: 1, title: "User Submits Tweet", action: "User writes tweet and clicks 'Post'. Client sends POST /v1/tweets.", connectionId: "c1", fromNodeId: "client", toNodeId: "cdn" },
+      { step: 1, title: "User Submits Tweet", action: "User writes tweet and clicks Post. Client sends POST /v1/tweets.", connectionId: "c1", fromNodeId: "client", toNodeId: "cdn" },
       { step: 2, title: "Transit through Edge Proxy", action: "Cloudflare routes to Nginx reverse proxy which verifies TLS handshake.", connectionId: "c2", fromNodeId: "cdn", toNodeId: "rev_proxy" },
       { step: 3, title: "API Gateway Validation", action: "Gateway checks user session, character length (<= 280), and rate limit.", connectionId: "c3", fromNodeId: "rev_proxy", toNodeId: "api_gw" },
       { step: 4, title: "Load Balancer Dispatches", action: "Load balancer forwards write request to Tweet Ingestion cluster.", connectionId: "c4", fromNodeId: "api_gw", toNodeId: "alb" },
@@ -902,7 +902,7 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
         icon: "🐦",
         tech: "Web / iOS / Android",
         role: "Post Originator",
-        action: "User drafts 280-character tweet and clicks 'Post' (POST /v1/tweets) with Bearer JWT token.",
+        action: "User drafts 280-character tweet and clicks Post (POST /v1/tweets) with Bearer JWT token.",
         protocolToNext: "HTTPS / TLS 1.3",
         arrowLabel: "Tweet Submission API",
         latency: "< 1ms"
@@ -1351,7 +1351,7 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
         icon: "✅",
         tech: "Lettuce Connection Pool",
         role: "Result Delivered",
-        action: "Returns 'OK' status or requested value back to calling application thread in under 1ms.",
+        action: "Returns OK status or requested value back to calling application thread in under 1ms.",
         latency: "< 0.5ms"
       }
     ]
@@ -1557,7 +1557,7 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
       { step: 2, title: "Redis Idempotency Check", action: "Gateway checks Redis SETNX idempotency_key. If key exists, request is deduplicated to prevent double-charging or double-SMS.", connectionId: "c2", fromNodeId: "api_gw", toNodeId: "redis" },
       { step: 3, title: "Load Balancer Routing", action: "ALB routes trigger payload to Notification Core service.", connectionId: "c3", fromNodeId: "api_gw", toNodeId: "alb" },
       { step: 4, title: "Template Rendering & Channel Selection", action: "Service loads user preferences: checks if user enabled SMS or Push, and renders localized template.", connectionId: "c4", fromNodeId: "alb", toNodeId: "app_server" },
-      { step: 5, title: "Enqueued into Priority Kafka Queue", action: "OTP alert is published to 'notifications.critical' queue; bulk marketing goes to 'notifications.bulk'.", connectionId: "c5", fromNodeId: "app_server", toNodeId: "kafka" },
+      { step: 5, title: "Enqueued into Priority Kafka Queue", action: "OTP alert is published to notifications.critical queue; bulk marketing goes to notifications.bulk.", connectionId: "c5", fromNodeId: "app_server", toNodeId: "kafka" },
       { step: 6, title: "Dispatch Worker Ingestion", action: "Dispatch worker pool pulls from Kafka and prepares vendor request with rate-limiting tokens.", connectionId: "c6", fromNodeId: "kafka", toNodeId: "workers" },
       { step: 7, title: "Dispatched to External Vendor", action: "Worker invokes Twilio API for SMS or Apple APNS HTTP/2 for mobile push notification.", connectionId: "c7", fromNodeId: "workers", toNodeId: "vendors" },
       { step: 8, title: "Vendor Delivery Webhook", action: "Vendor receives message and fires delivery confirmation webhook back to our system.", connectionId: "c8", fromNodeId: "vendors", toNodeId: "workers" },
@@ -1637,7 +1637,7 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
         icon: "📨",
         tech: "Apache Kafka 3.6",
         role: "Priority Queuing",
-        action: "Enqueues alert: OTP alerts go to 'notifications.critical'; marketing goes to 'notifications.bulk'.",
+        action: "Enqueues alert: OTP alerts go to notifications.critical; marketing goes to notifications.bulk.",
         protocolToNext: "Kafka Consumer API",
         arrowLabel: "Worker Ingestion Stream",
         latency: "1.5ms"

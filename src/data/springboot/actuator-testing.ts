@@ -7,31 +7,42 @@ export const springBootActuatorTestingCategory: Category = {
   subTopics: [
     {
       id: "actuator-metrics-observability",
-      title: "Actuator, Metrics & Observability",
+      title: "Actuator, Metrics & Troubleshooting",
       questions: [
         {
           id: "sb-actuator-overview",
           question: "What is Spring Boot Actuator and what are its key production endpoints?",
           difficulty: "Easy",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Spring Boot Actuator brings production-ready features (health checks, auditing, metrics collection, environment inspection) to your application via HTTP/JMX endpoints. Key endpoints: `/health` (liveness/readiness), `/metrics` (Prometheus data), `/info` (git/build info), `/env` (active properties), `/loggers` (dynamic log level changes).",
-            mentalModel: "Think of an aircraft cockpit dashboard: while the engines and passengers fly in the cabin (business logic), the pilot monitors altimeters, fuel gauges, oil pressure, and temperature sensors on the dashboard (Actuator) to ensure safe flight.",
-            whatItIs: "A sub-project of Spring Boot enabled via `spring-boot-starter-actuator`. In Spring Boot 2 & 3, all endpoints except `/health` are disabled by default for security; they must be explicitly exposed using `management.endpoints.web.exposure.include`.",
-            whyItExists: "Before Actuator, DevOps teams had to write custom servlets and scripts to check if an app was healthy, view JVM memory, or inspect active database connections.",
-            codeDemo: {
-              language: "properties",
-              code: "# application.properties\nmanagement.endpoints.web.exposure.include=health,info,metrics,prometheus,loggers\nmanagement.endpoint.health.show-details=always # Shows DB, Disk, Redis health\nmanagement.endpoint.health.probes.enabled=true # Enables k8s liveness & readiness\nmanagement.info.git.mode=full                  # Exposes git commit, branch, build timestamp\n\n# Access endpoints:\n# curl http://localhost:8080/actuator/health\n# curl http://localhost:8080/actuator/metrics/jvm.memory.used"
+            quickAnswer: "Spring Boot Actuator (`spring-boot-starter-actuator`) exposes ready-made production monitoring HTTP endpoints like `/actuator/health`, `/actuator/metrics`, `/actuator/prometheus`, and `/actuator/loggers`. For security, only `/health` is exposed over HTTP by default.",
+            mentalModel: "Think of a car dashboard:\n• Your REST APIs are the engine driving users forward.\n• **Actuator** is the cockpit dashboard showing engine temperature (`/health`), speed & RPM (`/prometheus`), and live diagnostics (`/loggers`) without taking the car apart!",
+            whatItIs: "**The 6 Essential Production Endpoints:**\n• **`/actuator/health`**: Tells Kubernetes/Load Balancers if app + Postgres + Redis are UP (`200`) or DOWN (`503`).\n• **`/actuator/prometheus`**: Exposes JVM memory, GC, HTTP latencies, and HikariCP metrics for Prometheus/Grafana.\n• **`/actuator/metrics`**: Inspect individual metric values cleanly.\n• **`/actuator/info`**: Shows Git commit hash, branch, and app version.\n• **`/actuator/loggers`**: Change `INFO -> DEBUG` live in production without restarting!\n• **`/actuator/conditions`**: Shows exactly why every Auto-Configuration matched or skipped.",
+            whyItExists: "• Before Actuator, every team wrote custom `/ping` health servlets and lacked unified JVM, DB pool, and HTTP latency telemetry.",
+            comparisonTable: {
+              title: "Key Spring Boot Actuator Endpoints",
+              headers: ["Endpoint", "Purpose", "Expose Publicly?"],
+              rows: [
+                ["`/actuator/health`", "K8s readiness/liveness & DB status", "✅ Yes (hide `show-details` from public)"],
+                ["`/actuator/prometheus`", "Metrics scrape for Prometheus/Grafana", "Internal port `8081` only"],
+                ["`/actuator/loggers`", "Live log-level switching (`DEBUG`/`INFO`)", "🔒 Internal port + Admin auth only"],
+                ["`/actuator/env` & `/heapdump`", "Config properties & full memory snapshot", "🔒 Strictly locked / Admin only"]
+              ]
             },
-            tradeoffs: "Never expose `management.endpoints.web.exposure.include=*` in production without strict Spring Security authentication; exposing `/actuator/heapdump` or `/actuator/env` can leak database credentials and private encryption keys.",
-            theyMightAskNext: [
+            codeDemo: {
+              language: "yaml",
+              code: "# application.yml — Safe Production Actuator Setup\nmanagement:\n  server:\n    port: 8081 # Separate internal management port (blocked from public ingress!)\n  endpoints:\n    web:\n      exposure:\n        include: health,info,metrics,prometheus,loggers\n  endpoint:\n    health:\n      probes:\n        enabled: true # Enables /health/liveness & /health/readiness for K8s",
+              explanation: "Putting Actuator on `management.server.port: 8081` lets Prometheus scrape metrics inside the cluster while preventing public internet access."
+            },
+            tradeoffs: "• **Critical Security Trap**: Never put `management.endpoints.web.exposure.include=*` on a public-facing port — `/heapdump` and `/env` can leak secrets!",
+            followUpQuestions: [
               {
-                question: "How do you hide sensitive values in /actuator/env?",
-                answer: "Spring Boot automatically masks keys containing 'password', 'secret', 'key', or 'token' with `******`. You can customize the regex pattern via `management.endpoint.env.keys-to-sanitize`."
+                question: "How does Actuator hide secret values in /actuator/env?",
+                answer: "• In Spring Boot 3, Actuator masks **all** property values in `/env` and `/configprops` by default (`show-values: never`) unless explicitly authorized."
               }
             ],
-            usedInProduction: "Mandatory in 100% of production Kubernetes deployments for automated pod health restarts and Prometheus metric scraping.",
+            usedInProduction: "• Installed in 100% of production Kubernetes Spring Boot apps to power Prometheus alerts and Kubernetes health probes.",
             relatedTopics: ["sb-secure-actuator-endpoints", "sb-custom-health-indicator", "sb-micrometer-prometheus"]
           }
         },
@@ -40,24 +51,56 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How do you implement a custom HealthIndicator in Spring Boot for external dependencies?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Create a bean implementing `HealthIndicator` and override the `health()` method. Return `Health.up()` if the dependency is reachable, or `Health.down().withDetail(\"error\", ex.getMessage()).build()` if unreachable. Spring Boot aggregates all indicators into the overall `/actuator/health` status.",
-            mentalModel: "A physician performing a health checkup: the doctor checks your heart, lungs, and blood pressure (individual HealthIndicators). If any vital organ fails, the overall diagnosis is 'UNHEALTHY' (HTTP 503).",
-            whatItIs: "Spring Boot auto-configures health indicators for DataSource, Redis, RabbitMQ, Kafka, DiskSpace, and Elasticsearch. Custom indicators verify third-party REST partners or proprietary TCP sockets.",
-            whyItExists: "Kubernetes readiness probes rely on `/actuator/health`. If your microservice cannot talk to its mandatory database or downstream billing gateway, it should mark itself DOWN so load balancers stop routing user traffic to it.",
+            quickAnswer: "Create a `@Component` implementing `HealthIndicator` and override `health()`. Return `Health.up()` when a dependency check succeeds, or `Health.down().withDetail(\"error\", ...)` when it fails. Spring Boot automatically aggregates every `HealthIndicator` into `/actuator/health`.",
+            mentalModel: "Think of a pilot's pre-flight checklist:\n• Spring automatically checks built-in gauges (Postgres, Redis, Disk Space).\n• A custom **`HealthIndicator`** adds your own gauge (e.g., Stripe API reachable?) — if a vital gauge turns RED, `/actuator/health` reports `DOWN` (`503`).",
+            whatItIs: "**How Health Aggregation Works:**\n• Spring Boot auto-creates indicators for `DataSource`, `Redis`, `Kafka`, and `DiskSpace`.\n• Registering your own `HealthIndicator` bean adds a new key inside `/actuator/health` (for `StripeHealthIndicator`, key = `stripe`).\n• **Important Probe Rule**: Tie external checks to **Readiness** (`readiness`), NEVER **Liveness** (`liveness`) — otherwise if Stripe goes down for 10 seconds, Kubernetes restarts all your pods unnecessarily!",
+            whyItExists: "• Ensures Kubernetes stops routing traffic (`503` on Readiness) to any pod that loses access to an essential downstream dependency.",
+            flowDiagram: {
+              title: "How Custom HealthIndicator Protects Traffic Routing",
+              subtitle: "Aggregating built-in + custom dependency health checks",
+              steps: [
+                { step: 1, title: "Kubernetes Polls GET /actuator/health/readiness", desc: "Triggered every 5–10 seconds", icon: "💓" },
+                { step: 2, title: "Spring Runs DataSource + Custom HealthIndicators", desc: "Short 1–2s ping to Stripe / internal partner API", icon: "🔍", highlight: true }
+              ],
+              branches: {
+                condition: "Did All Required HealthIndicators Return UP?",
+                options: [
+                  {
+                    label: "All Dependencies UP",
+                    badgeText: "✓ 200 UP (RECEIVE TRAFFIC)",
+                    description: "Pod remains healthy in Service endpoints",
+                    color: "green",
+                    steps: [
+                      { step: "3a", title: "Returns HTTP 200 {\"status\": \"UP\"}", desc: "Load balancer routes live traffic to pod", icon: "🟢" }
+                    ]
+                  },
+                  {
+                    label: "Critical Dependency DOWN",
+                    badgeText: "⚠️ 503 OUT_OF_SERVICE",
+                    description: "Stops traffic WITHOUT killing the pod",
+                    color: "amber",
+                    steps: [
+                      { step: "3b", title: "Returns HTTP 503 {\"status\": \"DOWN\"}", desc: "K8s removes pod from rotation until dependency recovers", icon: "🛑" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "java",
-              code: "@Component\npublic class PaymentGatewayHealthIndicator implements HealthIndicator {\n    private final RestClient paymentRestClient;\n\n    public PaymentGatewayHealthIndicator(RestClient.Builder builder) {\n        this.paymentRestClient = builder.baseUrl(\"https://api.stripe.com\").build();\n    }\n\n    @Override\n    public Health health() {\n        try {\n            // Ping third-party health endpoint with 2 second timeout\n            paymentRestClient.get().uri(\"/v1/health\").retrieve().toBodilessEntity();\n            return Health.up()\n                .withDetail(\"service\", \"Stripe Gateway\")\n                .withDetail(\"latencyMs\", 42)\n                .build();\n        } catch (Exception ex) {\n            return Health.down()\n                .withDetail(\"service\", \"Stripe Gateway\")\n                .withDetail(\"error\", ex.getMessage())\n                .build(); // Flips overall status to 503 Service Unavailable\n        }\n    }\n}"
+              code: "@Component(\"paymentGateway\")\npublic class PaymentGatewayHealthIndicator implements HealthIndicator {\n    private final RestClient client;\n\n    public PaymentGatewayHealthIndicator(RestClient.Builder builder) {\n        this.client = builder.baseUrl(\"https://api.stripe.com\").build();\n    }\n\n    @Override\n    public Health health() {\n        try {\n            client.get().uri(\"/health\").retrieve().toBodilessEntity();\n            return Health.up().withDetail(\"provider\", \"Stripe\").build();\n        } catch (Exception ex) {\n            return Health.down().withDetail(\"error\", ex.getMessage()).build();\n        }\n    }\n}",
+              explanation: "Always enforce a short timeout (<2s) inside `HealthIndicator` — or cache health status briefly — so slow external endpoints don't stall Kubernetes probes!"
             },
-            tradeoffs: "Keep health check timeouts extremely short (under 2 seconds)! A slow health check will cause Kubernetes readiness probe timeouts, leading to pods being repeatedly killed and restarted.",
-            theyMightAskNext: [
+            tradeoffs: "• **Latency Trap**: Calling an external third-party API on every `/health` ping adds external traffic and latency — wrap with a tiny 2s timeout and keep non-critical checks out of `liveness`.",
+            followUpQuestions: [
               {
-                question: "What is ReactiveHealthIndicator in Spring WebFlux?",
-                answer: "The non-blocking equivalent returning `Mono<Health>`, preventing event-loop thread blocking during reactive health checks."
+                question: "What should you implement for WebFlux reactive applications?",
+                answer: "• Implement **`ReactiveHealthIndicator`** returning `Mono<Health>` so health checks never block Netty's event loop."
               }
             ],
-            usedInProduction: "Standard practice in e-commerce checkout microservices to monitor payment gateways, warehouse inventory APIs, and fraud detection services.",
+            usedInProduction: "• Used in payment gateways and cloud adapters to surface dependency health cleanly in Ops dashboards.",
             relatedTopics: ["sb-actuator-overview", "sb-kubernetes-probes"]
           }
         },
@@ -66,25 +109,35 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How do you record custom application metrics in Spring Boot using Micrometer (Counters, Gauges, Timers)?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Add `micrometer-registry-prometheus`. Inject `MeterRegistry`. Use `Counter` for monotonic incrementing counts (orders placed), `Timer` for latencies and execution durations (checkout duration), and `Gauge` for fluctuating instantaneous values (active queue size or cache size). Expose at `/actuator/prometheus`.",
-            mentalModel: "Counter is an odometer in a car (only goes up). Gauge is a speedometer (goes up and down reflecting current instantaneous speed). Timer is a stopwatch that records both how many times the stopwatch clicked and the duration distribution of all laps.",
-            whatItIs: "Micrometer is the 'SLF4J for metrics'. It provides a vendor-neutral dimensional metrics facade that exports to Prometheus, Datadog, InfluxDB, or CloudWatch with dimensional tags/labels.",
-            whyItExists: "Allows setting up Prometheus alerting rules (e.g., 'Alert if 5xx error rate exceeds 2% over 5 minutes') and building Grafana dashboards.",
+            quickAnswer: "Add `micrometer-registry-prometheus` and inject `MeterRegistry`. Use a **`Counter`** for totals that only go up (orders placed), a **`Gauge`** for numbers that go up and down (queue size, active users), and a **`Timer`** (or `@Timed`) for latency percentiles (p95, p99).",
+            mentalModel: "Think of a car dashboard:\n• **`Counter`**: Odometer (total miles driven — only increases).\n• **`Gauge`**: Speedometer / Fuel level (goes up and down right now).\n• **`Timer`**: Lap stopwatch (measures how many laps ran + p95/p99 durations).",
+            whatItIs: "**The 3 Essential Metric Types:**\n• **`Counter`**: Monotonically increasing count (`orders.completed.total`). Reset only on pod restart.\n• **`Gauge`**: Instant snapshot value (`inventory.stock.available`, `hikaricp.connections.active`).\n• **`Timer`**: Records BOTH execution count AND duration latency buckets (p50, p95, p99) — great for SLAs!\n• **Prometheus Endpoint**: Micrometer exposes all metrics automatically at `GET /actuator/prometheus`.",
+            whyItExists: "• Logs show *why* one request failed; **metrics** tell you 5xx rate crossed 2% across all pods and trigger automated PagerDuty / Grafana alerts.",
+            comparisonTable: {
+              title: "Micrometer Counter vs Gauge vs Timer",
+              headers: ["Metric Type", "Behavior", "Example Use Case"],
+              rows: [
+                ["**`Counter`**", "Only goes up (`+1`)", "Orders placed, payment failures, login attempts"],
+                ["**`Gauge`**", "Goes up & down dynamically", "Active WebSocket users, cache item count, queue depth"],
+                ["**`Timer`**", "Count + Duration + Percentiles", "Checkout latency (p95, p99), DB query time"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "@Service\npublic class OrderMetricsService {\n    private final Counter orderCounter;\n    private final Timer orderProcessingTimer;\n\n    public OrderMetricsService(MeterRegistry registry) {\n        // 1. Counter with dimensional tags\n        this.orderCounter = Counter.builder(\"orders.placed.total\")\n            .description(\"Total number of completed orders\")\n            .tag(\"tier\", \"premium\")\n            .register(registry);\n\n        // 2. Timer with percentiles\n        this.orderProcessingTimer = Timer.builder(\"orders.processing.duration\")\n            .description(\"Time taken to process and validate order\")\n            .publishPercentiles(0.5, 0.95, 0.99) // p50, p95, p99 latencies\n            .register(registry);\n    }\n\n    public void recordOrder(Runnable businessAction) {\n        orderCounter.increment();\n        orderProcessingTimer.record(businessAction); // Measures execution time!\n    }\n}"
+              code: "@Service\npublic class CheckoutMetrics {\n    private final Counter successCounter;\n    private final Timer checkoutTimer;\n\n    public CheckoutMetrics(MeterRegistry registry) {\n        this.successCounter = Counter.builder(\"orders.completed\")\n            .tag(\"channel\", \"web\") // Low cardinality tag ONLY!\n            .register(registry);\n\n        this.checkoutTimer = Timer.builder(\"orders.checkout.duration\")\n            .publishPercentiles(0.5, 0.95, 0.99)\n            .register(registry);\n    }\n\n    public void track(Runnable action) {\n        checkoutTimer.record(action);\n        successCounter.increment();\n    }\n}",
+              explanation: "Enabling `publishPercentiles(0.95, 0.99)` (or `publishPercentileHistogram()`) gives accurate tail-latency Grafana graphs rather than misleading simple averages."
             },
-            tradeoffs: "High Cardinality Danger: NEVER use dynamic, unbounded values (like `userId`, `orderId`, or email addresses) as Micrometer tag values! Each unique tag combination generates a new time-series in Prometheus, exhausting Prometheus server memory.",
-            theyMightAskNext: [
+            tradeoffs: "• **High Cardinality Bomb (Critical!)**: NEVER put `userId`, `orderId`, or raw URL IDs (`/users/12345`) into `.tag(...)`!\n• Every unique tag creates a permanent new time-series in Prometheus memory, easily crashing the Prometheus server!",
+            followUpQuestions: [
               {
-                question: "What is the @Timed annotation in Micrometer?",
-                answer: "A declarative annotation placed on methods or classes that automatically records execution count and duration metrics without writing manual timer boilerplate."
+                question: "How do you avoid high-cardinality metrics explosion in Micrometer?",
+                answer: "• Restrict tags to tiny fixed sets (`status=200/500`, `region=us-east`, `tier=pro`).\n• Put unique IDs (`userId`, `orderId`) into **Logs (`MDC`)** or **Traces**, never into Metric tags!"
               }
             ],
-            usedInProduction: "Standard observability practice in every modern technology company, powering production Grafana alerts and PagerDuty escalations.",
-            relatedTopics: ["sb-actuator-overview", "sb-distributed-tracing-micrometer"]
+            usedInProduction: "• Powers production Grafana SLA dashboards and PagerDuty latency/error alerts across every Kubernetes cluster.",
+            relatedTopics: ["sb-actuator-overview", "sb-distributed-tracing-micrometer", "sb-hikaricp-connection-pool"]
           }
         },
         {
@@ -92,24 +145,25 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How do you change logging levels dynamically in production using /actuator/loggers without restarting the application?",
           difficulty: "Easy",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Send an HTTP POST request to `/actuator/loggers/{packageName}` with JSON payload `{\"configuredLevel\": \"DEBUG\"}`. Spring Boot updates the Logback/Log4j2 logger immediately in memory, allowing instant diagnosis of live issues.",
-            mentalModel: "Adjusting volume on a radio: instead of unplugging the radio and disassembling the electronics (restarting pods), you simply turn the volume dial from 2 (INFO) to 10 (DEBUG) to hear every whisper, and dial it back down when you finish listening.",
-            whatItIs: "Exposed via `spring-boot-starter-actuator`. Allows inspecting current log levels via `GET /actuator/loggers` and mutating log levels per package via `POST`.",
-            whyItExists: "Running in DEBUG mode permanently fills disks and degrades throughput. Dynamic logging lets engineers turn on DEBUG for a single specific package for 5 minutes to reproduce an issue, and turn it back to INFO immediately.",
+            quickAnswer: "Send a `POST /actuator/loggers/{packageName}` request with JSON body `{\"configuredLevel\": \"DEBUG\"}`. Spring Boot switches Logback/Log4j2 immediately in live memory — helping you debug a live bug and then flip right back to `INFO` (`null`) with zero downtime.",
+            mentalModel: "Think of adjusting volume on a live radio:\n• Instead of turning the whole radio off and rebuilding it (`redeploying pods`), you simply turn the volume knob up to `DEBUG` for 5 minutes to hear a package clearly, then turn it back down to `INFO`!",
+            whatItIs: "**Step-by-Step Live Debugging Without Restarting:**\n1. **Inspect Current Level**: `GET /actuator/loggers/com.company.payment`\n2. **Enable `DEBUG` Temporarily**: `POST` `{\"configuredLevel\": \"DEBUG\"}` to that endpoint.\n3. **Capture Logs -> Reset Immediately**: `POST` `{\"configuredLevel\": null}` to restore inherited default level so disks/logs don't overflow!",
+            whyItExists: "• Keeping `DEBUG` enabled permanently floods log storage and hurts latency, yet restarting pods clears live state and misses intermittent bugs.",
             codeDemo: {
               language: "bash",
-              code: "# 1. Inspect current log level for a specific package:\ncurl http://localhost:8080/actuator/loggers/com.company.payment\n# Output: {\"configuredLevel\":\"INFO\",\"effectiveLevel\":\"INFO\"}\n\n# 2. Dynamically switch to DEBUG on the fly:\ncurl -X POST http://localhost:8080/actuator/loggers/com.company.payment \\\n     -H \"Content-Type: application/json\" \\\n     -d '{\"configuredLevel\": \"DEBUG\"}'\n\n# 3. Reset back to default inherited level:\ncurl -X POST http://localhost:8080/actuator/loggers/com.company.payment \\\n     -H \"Content-Type: application/json\" \\\n     -d '{\"configuredLevel\": null}'"
+              code: "# 1. Check current log level for your payment package\ncurl http://localhost:8081/actuator/loggers/com.revizo.payment\n\n# 2. Switch to DEBUG dynamically on running pod (ZERO restart!)\ncurl -X POST http://localhost:8081/actuator/loggers/com.revizo.payment \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"configuredLevel\": \"DEBUG\"}'\n\n# 3. Reset back to default inherited level when done:\ncurl -X POST http://localhost:8081/actuator/loggers/com.revizo.payment \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"configuredLevel\": null}'",
+              explanation: "Hit the management port (`8081`) inside the cluster (or via admin auth) and remember to always reset the logger back to `null`/`INFO` once finished."
             },
-            tradeoffs: "Dynamic log level changes are kept in memory only; if the Kubernetes pod restarts, it will revert to the log levels defined in `application.properties` or `logback-spring.xml`.",
-            theyMightAskNext: [
+            tradeoffs: "• **Temporary In-Memory Change**: Dynamic logger edits affect ONLY that pod in RAM — if Kubernetes restarts or scales out a new pod, new pods revert to `application.yml` defaults.",
+            followUpQuestions: [
               {
-                question: "How do you secure /actuator/loggers from unauthorized access?",
-                answer: "Protect it with Spring Security role check: `requestMatchers(\"/actuator/loggers/**\").hasRole(\"ADMIN\")` and audit every log change in security logs."
+                question: "How do you secure /actuator/loggers in production?",
+                answer: "• Bind Actuator to internal port `8081` blocked from public ingress AND lock `EndpointRequest.to(\"loggers\").hasRole(\"ADMIN\")` in Spring Security."
               }
             ],
-            usedInProduction: "Invaluable for P1 incident troubleshooting: triage teams enable DEBUG on an unstable payment adapter without interrupting live user traffic.",
+            usedInProduction: "• Essential SRE triage step during P1 incidents to inspect SQL bindings or third-party HTTP debug logs briefly without dropping active user sessions.",
             relatedTopics: ["sb-actuator-overview", "sb-secure-actuator-endpoints"]
           }
         },
@@ -118,25 +172,39 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How does Graceful Shutdown work in Spring Boot and why is it essential for zero-downtime deployments in Kubernetes?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Enable via `server.shutdown=graceful`. When a termination signal (SIGTERM) is received, the embedded web server (Tomcat/Undertow) stops accepting new HTTP connections and allows existing in-flight requests a grace period (e.g., 30s) to finish before the JVM shuts down.",
-            mentalModel: "Closing a restaurant at 10 PM: Graceful shutdown is locking the front doors so no new walk-in customers enter, but allowing the 5 seated dinner parties already eating their entrees to finish their dessert and pay before turning off the kitchen lights.",
-            whatItIs: "Introduced in Spring Boot 2.3. Without graceful shutdown, the JVM process terminates immediately on SIGTERM, abruptly dropping active TCP connections and causing HTTP 502 Bad Gateway errors on client browsers.",
-            whyItExists: "Kubernetes rolling deployments constantly terminate old pods and spin up new ones. Graceful shutdown ensures zero dropped requests during deployments.",
-            codeDemo: {
-              language: "properties",
-              code: "# application.properties\nserver.shutdown=graceful\nspring.lifecycle.timeout-per-shutdown-phase=30s # Max wait for active requests\n\n# Kubernetes deployment preStop hook:\n# Gives K8s ingress/kube-proxy time to remove pod IP from endpoint slices\n# lifecycle:\n#   preStop:\n#     exec:\n#       command: [\"sleep\", \"5\"]"
+            quickAnswer: "Set **`server.shutdown=graceful`** + **`spring.lifecycle.timeout-per-shutdown-phase=30s`**. When Kubernetes sends `SIGTERM`, Tomcat immediately stops taking *new* connections while letting active in-flight HTTP requests finish cleanly before closing HikariCP and exiting — preventing `502 Bad Gateway` errors during deploys.",
+            mentalModel: "Think of closing a restaurant at 10 PM:\n• **Abrupt kill**: Flipping the main breaker at 10:00 while customers are mid-bite (**502 errors & partial DB work!**).\n• **Graceful shutdown**: Lock the front door (`stop new requests`), let seated guests finish eating (`up to 30s grace period`), then close the kitchen (`HikariCP & Kafka`)!",
+            whatItIs: "**Exact Shutdown Sequence During a Kubernetes Rolling Update:**\n1. Kubernetes marks pod `Terminating` and removes its IP from Load Balancer (`Service` endpoints).\n2. **(Crucial!) `preStop: sleep 5`** waits a few seconds so kube-proxy/Ingress stops forwarding new packets *before* Spring begins shutting down.\n3. Spring receives `SIGTERM` -> embedded Tomcat rejects *new* traffic.\n4. Active in-flight HTTP requests & `@KafkaListener` records finish safely (up to 30s).\n5. Spring destroys beans (`@PreDestroy`), closes HikariCP pool cleanly, and exits with code `0`.",
+            whyItExists: "• Kubernetes rolling deployments terminate old pods dozens of times a week — without graceful shutdown, live users mid-checkout see dropped TCP connections (`502 Bad Gateway`).",
+            flowDiagram: {
+              title: "Zero-Downtime Kubernetes Graceful Shutdown Sequence",
+              subtitle: "Combining K8s preStop hook + Spring Boot server.shutdown=graceful",
+              phase1Label: "ROLLING DEPLOYMENT TERMINATION FLOW",
+              terminalTitle: "JVM EXITED CLEANLY (CODE 0)",
+              terminalDesc: "Zero dropped client connections & zero mid-flight payment cuts",
+              steps: [
+                { step: 1, title: "K8s Starts Rolling Deploy & Removes Pod IP from LB", desc: "preStop: sleep 5 gives Ingress time to propagate update", icon: "☸️" },
+                { step: 2, title: "SIGTERM Sent -> Tomcat Stops Accepting New Requests", desc: "Configured via server.shutdown=graceful", icon: "🛑", highlight: true },
+                { step: 3, title: "Waits up to 30s for Active Requests to Finish", desc: "spring.lifecycle.timeout-per-shutdown-phase=30s", icon: "⏳" },
+                { step: 4, title: "Closes Kafka Consumers, HikariCP Pool & @PreDestroy", desc: "Clean JVM exit with zero 502 Bad Gateway errors!", icon: "✅" }
+              ]
             },
-            tradeoffs: "If an active request hangs (e.g. infinite loop or deadlocked DB query), Spring Boot will forcibly terminate the container once `timeout-per-shutdown-phase` expires.",
-            theyMightAskNext: [
+            codeDemo: {
+              language: "yaml",
+              code: "# 1. application.yml\nserver:\n  shutdown: graceful\nspring:\n  lifecycle:\n    timeout-per-shutdown-phase: 30s # Must be < Kubernetes terminationGracePeriodSeconds (e.g., 45s)\n\n# 2. Kubernetes Deployment lifecycle hook\n# terminationGracePeriodSeconds: 45\n# lifecycle:\n#   preStop:\n#     exec:\n#       command: [\"sh\", \"-c\", \"sleep 5\"]",
+              explanation: "Always keep Kubernetes `terminationGracePeriodSeconds` (e.g., `45s`) **larger** than `preStop` (`5s`) + `timeout-per-shutdown-phase` (`30s`), otherwise K8s sends hard `SIGKILL` too early!"
+            },
+            tradeoffs: "• **Hard Timeout Cut**: If a single bad query hangs past `30s`, Spring forces bean shutdown so the deployment isn't stuck forever.",
+            followUpQuestions: [
               {
-                question: "Why is a preStop sleep hook needed in Kubernetes alongside Spring Boot graceful shutdown?",
-                answer: "Because Kubernetes pod termination and iptables/kube-proxy endpoint removal happen asynchronously. Adding `preStop: sleep 5` ensures ingress controllers stop routing new traffic to the pod BEFORE Spring stops accepting connections."
+                question: "Why do you STILL get occasional 502 errors during K8s deploys even with server.shutdown=graceful?",
+                answer: "• Because in Kubernetes, sending `SIGTERM` to your pod and updating Ingress/kube-proxy routing rules happen **in parallel**!\n• Adding a 5-second **`preStop: sleep 5`** lets Ingress drain routes *before* Tomcat rejects connections."
               }
             ],
-            usedInProduction: "Mandatory standard configuration in all production Kubernetes manifests to achieve 99.99% availability during rolling releases.",
-            relatedTopics: ["sb-kubernetes-probes", "sb-embedded-containers"]
+            usedInProduction: "• Mandatory baseline setting across all production Kubernetes Spring Boot services.",
+            relatedTopics: ["sb-kubernetes-probes", "sb-embedded-containers", "sb-bean-lifecycle"]
           }
         },
         {
@@ -144,25 +212,56 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How do you troubleshoot 100% CPU usage and OutOfMemoryError in a production Spring Boot application?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "For 100% CPU: take 3 consecutive Thread Dumps 10 seconds apart via `jcmd <pid> Thread.print` or `/actuator/threaddump`; find high-CPU thread IDs with `top -H -p <pid>` and look for RUNNABLE threads in tight loops. For OOM: generate a Heap Dump (`-XX:+HeapDumpOnOutOfMemoryError` or `/actuator/heapdump`) and analyze dominator tree leaks with Eclipse Memory Analyzer (MAT).",
-            mentalModel: "CPU spike is a factory worker frantically running on a broken treadmill (Thread dump captures them running in place). OOM is an overcrowded warehouse stuffed to the ceiling with unopened boxes (Heap dump inventories who owns the boxes and why the garbage truck couldn't throw them out).",
-            whatItIs: "Standard forensic incident response triage. High CPU is typically caused by unindexed database loops, regex catastrophic backtracking, or frequent Full GC thrashing. OOM is caused by unbounded in-memory caches, unclosed resources, or excessive page sizes.",
-            whyItExists: "You cannot attach an IDE debugger to a production pod without halting live user traffic; thread and heap dumps provide non-invasive snapshots.",
+            quickAnswer: "For **100% CPU**: find the busy thread ID (`top -H -p <pid>`), convert it to hex, and capture 3 **Thread Dumps** (`jcmd <pid> Thread.print`) 5 seconds apart to catch tight loops or GC thrashing. For **`OutOfMemoryError`**: run with **`-XX:+HeapDumpOnOutOfMemoryError`** and open the `.hprof` snapshot in **Eclipse MAT** to check the **Dominator Tree** and Leak Suspects.",
+            mentalModel: "Think of diagnosing a failing factory:\n• **100% CPU (`Thread Dump`)**: Like taking snapshots of workers running frantically on a broken treadmill -> spots exact Java line stuck in a loop.\n• **OOM (`Heap Dump`)**: Like taking an inventory photo of a warehouse bursting at the ceiling -> **Dominator Tree** highlights the single giant collection holding gigabytes alive!",
+            whatItIs: "**Playbook 1 — Troubleshooting 100% CPU:**\n1. Check GC logs (`-Xlog:gc*`): if JVM spends >90% CPU running Full GC continuously, the real cause is an **almost-full Heap**!\n2. Run `top -H -p <pid>` -> grab hottest thread ID -> convert decimal TID to hex (`printf \"%x\"`).\n3. Take 3 Thread Dumps via `jcmd <pid> Thread.print` -> search for `nid=0x...` to pinpoint the exact Java line.\n\n**Playbook 2 — Troubleshooting `OutOfMemoryError`:**\n1. Check exact message: `Java heap space`, `Metaspace` (CGLIB/proxy leak), or `unable to create new native thread`.\n2. Ensure pods always start with `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps/heap.hprof`.\n3. Open `.hprof` in **Eclipse MAT** -> check **Leak Suspects** -> trace **Shortest Path to GC Roots** (usually static caches, `findAll()` loading millions of rows, or uncleaned `ThreadLocal`).",
+            whyItExists: "• You cannot attach an IDE breakpoint to a live production container — non-invasive Thread/Heap dumps + Java Flight Recorder (JFR) diagnose root causes safely.",
+            flowDiagram: {
+              title: "Production Triage: 100% CPU vs OutOfMemoryError",
+              subtitle: "Picking the right diagnostic artifact first before restarting the pod!",
+              steps: [
+                { step: 1, title: "Alert Fires: Pod CPU 100% OR Exit Code 137 / OOM", desc: "Capture diagnostic evidence BEFORE killing pod!", icon: "🚨" }
+              ],
+              branches: {
+                condition: "Which Symptom Are You Seeing?",
+                options: [
+                  {
+                    label: "100% CPU Spike",
+                    badgeText: "🧵 THREAD DUMP + JFR",
+                    description: "Find hot runnable thread stack",
+                    color: "amber",
+                    steps: [
+                      { step: "2a", title: "top -H -> Hex NID -> jcmd Thread.print", desc: "Finds infinite loops, bad regex, or GC spin", icon: "🔍" }
+                    ]
+                  },
+                  {
+                    label: "OutOfMemoryError",
+                    badgeText: "💾 HEAP DUMP (.hprof)",
+                    description: "Find what objects retain GBs of RAM",
+                    color: "red",
+                    steps: [
+                      { step: "2b", title: "-XX:+HeapDumpOnOutOfMemoryError -> Eclipse MAT", desc: "Dominator Tree pinpoints unbounded cache / findAll()", icon: "📊" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "bash",
-              code: "# 1. Identify high-CPU thread ID in Linux:\ntop -H -p <PID> # Find thread ID (e.g. 10452) -> Convert to hex: 0x28d4\n\n# 2. Capture Thread Dump using jcmd:\njcmd <PID> Thread.print > threaddump.txt\ngrep -A 30 \"nid=0x28d4\" threaddump.txt # Inspect exact call stack!\n\n# 3. Mandatory JVM parameters in Kubernetes Dockerfile for OOM:\n# -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps/heapdump.hprof\n\n# 4. Trigger Heap Dump on demand via Actuator:\ncurl http://localhost:8080/actuator/heapdump -o heap.hprof"
+              code: "# 1. Mandatory Production JVM Flags (save dump before K8s restarts pod!)\njava -XX:MaxRAMPercentage=75.0 \\\n     -XX:+HeapDumpOnOutOfMemoryError \\\n     -XX:HeapDumpPath=/var/dumps/heap.hprof \\\n     -jar app.jar\n\n# 2. On running pod with 100% CPU:\ntop -H -p <PID>                   # Grab busy Linux thread ID (e.g., 1042)\nprintf \"0x%x\\n\" 1042              # Convert to hex -> 0x412\njcmd <PID> Thread.print > td.txt  # Search for nid=0x412 in td.txt!",
+              explanation: "Also use **`-XX:MaxRAMPercentage=75.0`** inside Docker containers so JVM leaves 25% of container RAM for Metaspace, thread stacks, and OS buffers (stopping silent Kubernetes OOMKill Exit 137!)."
             },
-            tradeoffs: "Taking a heap dump on a 16GB+ JVM pauses the process (Stop-the-World) while memory is flushed to disk, which may trip Kubernetes health check probes and trigger a pod restart. Use Java Flight Recorder (JFR) for continuous <2% overhead profiling.",
-            theyMightAskNext: [
+            tradeoffs: "• **Heap Dump Pause Warning**: Taking a live `/actuator/heapdump` on a 16GB JVM freezes the app for seconds — mount persistent storage for auto-OOM dumps or use low-overhead **Java Flight Recorder (`jcmd <pid> JFR.start`)** (<1% overhead).",
+            followUpQuestions: [
               {
-                question: "What is the difference between Shallow Heap and Retained Heap in Eclipse MAT?",
-                answer: "Shallow Heap is the memory consumed by the object itself (its fields and header). Retained Heap is the total memory freed if that object were garbage collected (including all child objects it exclusively holds references to)."
+                question: "Why does Kubernetes kill a Java pod with Exit Code 137 even when -Xmx wasn't exceeded?",
+                answer: "• JVM uses **more** memory than just Heap (`-Xmx`): Metaspace + Direct ByteBuffers (Netty) + Native Thread stacks (1MB/thread) add up.\n• Setting `-XX:MaxRAMPercentage=75.0` keeps Heap well inside Kubernetes container `limits.memory`."
               }
             ],
-            usedInProduction: "Standard runbook executed by SRE and platform engineering teams during major production incidents.",
-            relatedTopics: ["sb-actuator-overview", "sb-hikaricp-connection-pool"]
+            usedInProduction: "• Standard SRE incident runbook across cloud Java workloads; JFR continuous recording captures spikes automatically without manual intervention.",
+            relatedTopics: ["sb-actuator-overview", "sb-hikaricp-connection-pool", "sb-scn-5"]
           }
         }
       ]
@@ -176,24 +275,34 @@ export const springBootActuatorTestingCategory: Category = {
           question: "What is the Testing Pyramid in Spring Boot and how do Unit Tests, Slice Tests, and Full Integration Tests differ?",
           difficulty: "Easy",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "The testing pyramid comprises: 1. Unit Tests (70%: pure JUnit 5 + Mockito, zero Spring context, runs in milliseconds), 2. Test Slices (20%: `@WebMvcTest`, `@DataJpaTest`, loads only specific architectural slice), 3. Full Integration Tests (10%: `@SpringBootTest` + Testcontainers, boots entire application context, runs in seconds).",
-            mentalModel: "Testing a car: Unit testing tests the alternator on a workbench. Slice testing tests the engine connected to the transmission on a diagnostic rig. Full integration testing tests the entire assembled car on a real racetrack.",
-            whatItIs: "Balancing test execution speed with test confidence. Loading `@SpringBootTest` for every single test creates a 30-minute slow CI pipeline; relying purely on unit tests fails to verify database queries and HTTP serialization.",
-            whyItExists: "Enables fast local TDD feedback loops while maintaining rock-solid deployment safety.",
+            quickAnswer: "The Spring Boot **Testing Pyramid** balances speed with confidence: **1. Pure Unit Tests (~70%)** use plain JUnit 5 + Mockito with zero Spring context (runs in ms), **2. Slice Tests (~20%)** (`@WebMvcTest`, `@DataJpaTest`) load only 1 architectural layer, and **3. Full Integration Tests (~10%)** (`@SpringBootTest` + **Testcontainers**) test the real app end-to-end against real Postgres/Kafka Docker containers.",
+            mentalModel: "Think of testing a car:\n• **Unit Test**: Testing the brakes alone on a bench (`fast, 5ms`).\n• **Slice Test**: Testing just the infotainment API (`@WebMvcTest`) or fuel injector (`@DataJpaTest`).\n• **Full Integration Test**: Driving the real car on an actual track (`@SpringBootTest` + Testcontainers).",
+            whatItIs: "**The 3 Layers Side by Side:**\n• **Unit Tests (`@ExtendWith(MockitoExtension.class)`)**: Zero Spring boot! Instant feedback for business calculations and edge cases.\n• **Slice Tests (`@WebMvcTest`, `@DataJpaTest`)**: Boots ONLY web validation/JSON or ONLY JPA entities/SQL in ~1 second.\n• **Full Integration (`@SpringBootTest` + `@Testcontainers`)**: Boots everything + real Postgres/Kafka Docker containers to catch wiring, transaction rollback, and migration bugs.",
+            whyItExists: "• Using `@SpringBootTest` for all 500 tests makes CI take 30 minutes; using only Mockito unit tests misses broken SQL queries, JSON bugs, and Security filters!",
+            comparisonTable: {
+              title: "Spring Boot Testing Pyramid",
+              headers: ["Layer", "Share", "Boots Spring?", "Speed", "Catches"],
+              rows: [
+                ["Unit Tests (JUnit 5 + Mockito)", "~70%", "❌ No", "<50ms", "Business logic, edge cases"],
+                ["Slice Tests (`@WebMvcTest` / `@DataJpaTest`)", "~20%", "Partial slice only", "~1–2s", "JSON, `@Valid`, JPQL queries"],
+                ["Integration (`@SpringBootTest` + Testcontainers)", "~10%", "✅ Full Context", "~3–8s", "End-to-end flows, rollback, Flyway, Kafka"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "// 1. Pure Unit Test (Fastest - No Spring!)\n@ExtendWith(MockitoExtension.class)\nclass OrderServiceTest {\n    @Mock private OrderRepository repo;\n    @InjectMocks private OrderService service;\n    @Test void shouldCalculateTotal() { ... }\n}\n\n// 2. Slice Test (Fast - Loads ONLY Web layer)\n@WebMvcTest(OrderController.class)\nclass OrderControllerTest {\n    @Autowired private MockMvc mockMvc;\n    @MockBean private OrderService service;\n    @Test void shouldReturn200() { ... }\n}\n\n// 3. Full Integration Test (Deep confidence - Real DB)\n@SpringBootTest\n@Testcontainers\nclass OrderIntegrationTest { ... }"
+              code: "// 1. Pure Unit Test — instant, zero Spring!\n@ExtendWith(MockitoExtension.class)\nclass DiscountCalculatorTest {\n    @Mock private TaxService taxService;\n    @InjectMocks private DiscountCalculator calculator;\n    @Test void calculatesTenPercentDiscount() { ... }\n}\n\n// 2. Slice Test — Web layer only\n@WebMvcTest(OrderController.class)\nclass OrderControllerTest { /* MockMvc + @MockBean OrderService */ }\n\n// 3. End-to-End Integration Test — Real Postgres container!\n@SpringBootTest @Testcontainers\nclass OrderE2ETest { /* Real HTTP + Real DB */ }",
+              explanation: "Keep business calculation rules in pure POJO/Service unit tests and use Slice + Testcontainers specifically for HTTP boundaries, SQL queries, and transactions."
             },
-            tradeoffs: "Developers frequently overuse `@SpringBootTest` for simple logic tests, resulting in slow, brittle CI test suites that take 45+ minutes to build.",
-            theyMightAskNext: [
+            tradeoffs: "• **Golden rule**: Never use `@SpringBootTest` when a fast Mockito unit test or `@WebMvcTest` / `@DataJpaTest` slice works just as well.",
+            followUpQuestions: [
               {
-                question: "How does Spring test context caching work?",
-                answer: "Spring caches the `ApplicationContext` across tests having identical configuration. If 10 test classes share the exact same configuration, the context is built ONCE and reused, speeding up test suites."
+                question: "How does Spring TestContext caching keep slice & integration suites fast?",
+                answer: "• Spring reuses the same `ApplicationContext` across all test classes sharing the exact same active profiles, properties, and mock beans (`@MockBean`)."
               }
             ],
-            usedInProduction: "Standard testing ratio enforced by automated build gates in GitHub Actions and GitLab CI.",
+            usedInProduction: "• CI pipelines enforce fast PR feedback (<3 minutes) by keeping 70% pure unit tests and sharing one singleton Testcontainers Postgres container across integration tests.",
             relatedTopics: ["sb-springboottest-vs-webmvctest", "sb-mockbean-vs-spybean", "sb-testcontainers-integration"]
           }
         },
@@ -202,34 +311,35 @@ export const springBootActuatorTestingCategory: Category = {
           question: "What is the difference between @SpringBootTest, @WebMvcTest, and @DataJpaTest?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`@SpringBootTest` loads the ENTIRE ApplicationContext (all beans, services, repositories, security). `@WebMvcTest` loads only the presentation layer (controllers, controller advice, filters; repositories must be mocked). `@DataJpaTest` loads only JPA entities, repositories, and an embedded or Testcontainers database (disables services and controllers).",
-            mentalModel: "If the app is a whole house: `@SpringBootTest` turns on the power, heating, plumbing, and security alarm for the entire mansion. `@WebMvcTest` only turns on the lights in the foyer. `@DataJpaTest` only turns on the basement water heater.",
-            whatItIs: "Test Slices introduced in Spring Boot 1.4 to test individual application layers in isolation with fast startup times.",
-            whyItExists: "Testing a REST controller does not need database connection pools, Kafka producers, or scheduled tasks to load.",
+            quickAnswer: "**`@SpringBootTest`** boots the **entire** application (all services, repos, security, DB) for end-to-end integration testing. **`@WebMvcTest`** loads **only controllers, filters, and JSON converters** (must mock services with `@MockitoBean` / `@MockBean`). **`@DataJpaTest`** loads **only JPA entities, repositories, and DB** with automatic per-test rollback.",
+            mentalModel: "Think of turning on lights in a house:\n• **`@SpringBootTest`**: Flips the master breaker turning on EVERY room in the house.\n• **`@WebMvcTest`**: Switches on ONLY the front lobby (`Controller` + `Validation`).\n• **`@DataJpaTest`**: Switches on ONLY the basement records room (`Repository` + `SQL`).",
+            whatItIs: "**Exact Scope & Gotchas:**\n• **`@WebMvcTest(UserController.class)`**: Auto-configures **`MockMvc`**, Jackson, `@RestControllerAdvice`, and Security Filters — ignores `@Service` and `@Repository` (you must provide mocks!).\n• **`@DataJpaTest`**: Auto-configures Entities, Repositories, and `TestEntityManager` (replaces Postgres with H2 by default unless `@AutoConfigureTestDatabase(replace = NONE)` + Testcontainers is used!). Runs each test in a transaction that **rolls back automatically** when finished.\n• **`@SpringBootTest`**: Full app wiring with `WebEnvironment.RANDOM_PORT` + `TestRestTemplate` / `WebTestClient` / `RestClient`.",
+            whyItExists: "• Testing whether `@Valid @Email` returns `400 Bad Request` shouldn't have to start Kafka and Hibernate!",
             comparisonTable: {
-              title: "@SpringBootTest vs @WebMvcTest vs @DataJpaTest Comparison Matrix",
-              headers: ["Test Annotation", "Context Scope Loaded", "Database / Persistence", "HTTP Mocking Tool", "Execution Speed & Use Case"],
+              title: "@SpringBootTest vs @WebMvcTest vs @DataJpaTest",
+              headers: ["Annotation", "Beans Loaded", "HTTP Tool", "DB Rollback?"],
               rows: [
-                ["@SpringBootTest", "Full ApplicationContext (all beans, services, repos, security, config)", "Real or embedded DB connected based on profile", "TestRestTemplate, WebTestClient, or @AutoConfigureMockMvc", "Slowest (heavy startup); End-to-end user journeys & critical multi-service flows"],
-                ["@WebMvcTest", "Presentation slice only: Controllers, @ControllerAdvice, Filters", "Disabled (Repositories and Services MUST be mocked via @MockBean)", "MockMvc (mocked HTTP request/response dispatch)", "Fast (under 1–2s); Validating HTTP status codes, JSON serialization, input validation (@Valid)"],
-                ["@DataJpaTest", "Persistence slice only: @Entity, Repositories, EntityManager, DataSource", "Enabled (auto-configures embedded H2 or Testcontainers; auto-rolls back)", "None (no web environment initialized)", "Very fast; Testing complex custom @Query, JPQL joins, derived queries, and SQL constraints"]
+                ["`@SpringBootTest`", "**ALL** beans (`@Service`, `@Repository`, etc.)", "`TestRestTemplate` / `WebTestClient` / `MockMvc`", "No auto-rollback by default"],
+                ["`@WebMvcTest`", "Controllers, Advice, Security Filters only", "**`MockMvc`** (no DB/Services loaded)", "No DB"],
+                ["`@DataJpaTest`", "Entities + Repositories + `EntityManager`", "None", "**Yes (auto-rolls back each test!)**"]
               ]
             },
             codeDemo: {
               language: "java",
-              code: "// Test ONLY Web Layer with @WebMvcTest\n@WebMvcTest(UserController.class)\nclass UserControllerTest {\n    @Autowired private MockMvc mockMvc;\n    @MockBean private UserService userService; // Must mock collaborators!\n\n    @Test\n    void shouldValidateInvalidInput() throws Exception {\n        mockMvc.perform(post(\"/users\")\n                .contentType(MediaType.APPLICATION_JSON)\n                .content(\"{\\\"email\\\": \\\"invalid-email\\\"}\"))\n            .andExpect(status().isBadRequest())\n            .andExpect(jsonPath(\"$.email\").exists());\n    }\n}\n\n// Test ONLY Data Layer with @DataJpaTest\n@DataJpaTest\nclass UserRepositoryTest {\n    @Autowired private UserRepository userRepo;\n    @Test\n    void shouldFindActiveUsers() {\n        userRepo.save(new User(\"alice\", true));\n        assertThat(userRepo.findByActiveTrue()).hasSize(1);\n    }\n}"
+              code: "@WebMvcTest(OrderController.class)\nclass OrderControllerSliceTest {\n    @Autowired MockMvc mockMvc;\n    @MockBean OrderService orderService; // Required because @Service isn't loaded!\n\n    @Test\n    void rejectsNegativeAmount() throws Exception {\n        mockMvc.perform(post(\"/api/v1/orders\")\n                .contentType(MediaType.APPLICATION_JSON)\n                .content(\"{\\\"amount\\\": -5}\"))\n            .andExpect(status().isBadRequest());\n    }\n}\n\n@DataJpaTest\n@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE) // Keep Postgres!\nclass OrderRepoTest {\n    @Autowired OrderRepository repo;\n    @Autowired TestEntityManager em;\n    // Write repo queries & call em.flush(); em.clear(); before assertions!\n}",
+              explanation: "Inside `@DataJpaTest`, call `em.flush(); em.clear();` before `findById()` assertions so you actually hit SQL rather than reading Hibernate's L1 cache!"
             },
-            tradeoffs: "`@DataJpaTest` runs tests in a transaction that automatically rolls back at the end of each test method. While great for test isolation, it hides transaction commit errors or flush bugs unless `TestEntityManager.flush()` is called explicitly.",
-            theyMightAskNext: [
+            tradeoffs: "• **Auto-Rollback Illusion**: `@DataJpaTest` auto-rolls back after each test — meaning lazy-loading errors (`LazyInitializationException`) or constraint checks deferred to commit won't surface unless you call `TestEntityManager.flush()` explicitly.",
+            followUpQuestions: [
               {
-                question: "What does @AutoConfigureTestDatabase do in @DataJpaTest?",
-                answer: "By default, it replaces your configured real database with an in-memory database (H2/HSQLDB). Set `replace = AutoConfigureTestDatabase.Replace.NONE` when testing against real PostgreSQL using Testcontainers."
+                question: "Why might adding @EnableJpaAuditing on your main @SpringBootApplication class break @WebMvcTest?",
+                answer: "• `@WebMvcTest` loads your `@SpringBootApplication` class, which tries to start JPA Auditing even though `@DataJpaTest` JPA beans aren't loaded -> throws **`JPA metamodel must not be empty`**!\n• Always isolate `@EnableJpaAuditing` onto a dedicated `@Configuration class JpaConfig`."
               }
             ],
-            usedInProduction: "Used in all high-velocity engineering teams to keep unit/slice test suites running in under 2 minutes.",
-            relatedTopics: ["sb-testing-overview", "sb-mockbean-vs-spybean", "sb-testcontainers-integration"]
+            usedInProduction: "• Standard slice-testing strategy in fast Spring Boot CI pipelines.",
+            relatedTopics: ["sb-testing-overview", "sb-mockbean-vs-spybean", "sb-mockmvc-testing"]
           }
         },
         {
@@ -237,34 +347,35 @@ export const springBootActuatorTestingCategory: Category = {
           question: "What is the difference between @MockBean, @SpyBean, and plain Mockito @Mock, and how does @MockBean pollute context caching?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`@Mock` is a pure Mockito mock outside of Spring. `@MockBean` registers a mock inside Spring's `ApplicationContext`, replacing any existing bean of that type. `@SpyBean` wraps an existing real bean in a Mockito spy, allowing verification while calling real methods. Caution: each unique `@MockBean` configuration creates a NEW ApplicationContext, degrading test suite performance.",
-            mentalModel: "Plain `@Mock` is an actor rehearsing alone in a hotel room. `@MockBean` is having that actor walk onto the Broadway stage during the live play and physically replace the lead actor. `@SpyBean` is having a prompter stand next to the lead actor on stage taking notes while the actor speaks their real lines.",
-            whatItIs: "Spring Boot annotations in `org.springframework.boot.test.mock.mockito`. Automatically reset after each test method (`MockitoTestExecutionListener`).",
-            whyItExists: "Allows replacing external payment gateways or third-party web services with mocks inside Spring integration tests.",
+            quickAnswer: "Plain **`@Mock`** is pure Mockito outside Spring (fastest). **`@MockBean`** *(Boot 3.4+: **`@MockitoBean`**)* injects a Mockito mock directly *inside* Spring's `ApplicationContext`, replacing the real bean. **`@SpyBean`** *(@MockitoSpyBean)* wraps the real Spring bean so real methods execute while allowing `verify()` or partial stubbing. Watch out: changing `@MockBean` combinations across tests forces Spring to rebuild the `ApplicationContext`, slowing CI!",
+            mentalModel: "Think of a theater play:\n• **`@Mock`**: Practicing alone in a rehearsal room (no stage needed).\n• **`@MockBean`**: Walking onto the live Spring Broadway stage and replacing the lead actor with a stunt double.\n• **`@SpyBean`**: Letting the real lead actor perform, while a watcher verifies every line they spoke!",
+            whatItIs: "**Boot 3.4+ Modern Naming Note:**\n• Spring Boot 3.4 / Framework 6.2 deprecated `@MockBean` / `@SpyBean` in favor of **`@MockitoBean`** and **`@MockitoSpyBean`** (cleaner & works better with AOT).\n\n**Why `@MockBean` / `@MockitoBean` Slows Down CI (`Context Pollution`):**\n• Spring caches the booted `ApplicationContext` by its exact bean signature.\n• If TestClass A mocks `PaymentService`, TestClass B mocks `EmailService`, and TestClass C mocks nothing, Spring has to boot **3 separate ApplicationContexts** from scratch!",
+            whyItExists: "• Lets integration tests stub out slow external APIs (like Stripe or AWS S3) while testing real Controllers, Filters, and JPA layers.",
             comparisonTable: {
-              title: "@Mock vs @MockBean vs @SpyBean Comparison Matrix",
-              headers: ["Annotation", "Framework Ecosystem", "Spring ApplicationContext Interaction", "Default Method Behavior", "Context Cache Impact"],
+              title: "@Mock vs @MockBean (@MockitoBean) vs @SpyBean",
+              headers: ["Annotation", "Uses Spring Context?", "Calls Real Methods?", "CI Speed Impact"],
               rows: [
-                ["Mockito @Mock", "Pure Mockito (Unit testing)", "None: does NOT interact with or modify Spring ApplicationContext", "All methods return dummy values (null, 0, empty list) unless stubbed", "Zero impact: executes with instant unit test speed"],
-                ["Spring Boot @MockBean", "Spring Boot Test (Integration testing)", "Replaces the actual bean in Spring ApplicationContext with a Mockito mock", "All methods return dummy defaults unless stubbed with when()", "High: each unique set of @MockBeans triggers a separate ApplicationContext startup"],
-                ["Spring Boot @SpyBean", "Spring Boot Test (Integration testing)", "Wraps the real existing bean in Spring ApplicationContext with a Mockito spy", "Executes real implementation methods while recording method invocations for verify()", "High: causes context cache invalidation if configured differently per test class"]
+                ["`@Mock` (Mockito)", "❌ No (pure unit)", "❌ No (returns `null`/0)", "**Instant** (zero context)"],
+                ["`@MockBean` / `@MockitoBean`", "✅ Replaces bean in Context", "❌ No (unless stubbed)", "⚠️ Splits context cache if abused"],
+                ["`@SpyBean` / `@MockitoSpyBean`", "✅ Wraps real Spring bean", "✅ **Yes** (tracks calls cleanly)", "⚠️ Splits context cache"]
               ]
             },
             codeDemo: {
               language: "java",
-              code: "@SpringBootTest\nclass CheckoutServiceTest {\n    @Autowired private CheckoutService checkoutService;\n\n    // Replaces real PaymentGateway in Spring Context with Mockito mock:\n    @MockBean private PaymentGateway paymentGateway;\n\n    // Spies on real AuditService (calls real method, but tracks invocations):\n    @SpyBean private AuditService auditService;\n\n    @Test\n    void testCheckout() {\n        when(paymentGateway.charge(any())).thenReturn(PaymentResult.SUCCESS);\n        checkoutService.checkout(orderId);\n        verify(auditService).recordAudit(any()); // Verify spy\n    }\n}"
+              code: "@SpringBootTest\nclass CheckoutIntegrationTest {\n    @Autowired CheckoutService checkoutService;\n\n    // Replaces real StripeClient bean inside Spring Context (use @MockitoBean in Boot 3.4+):\n    @MockBean private StripeClient stripeClient;\n\n    // Runs real AuditService code, while still letting us assert with verify():\n    @SpyBean private AuditService auditService;\n\n    @Test\n    void chargesCardAndLogsAudit() {\n        when(stripeClient.charge(any())).thenReturn(Receipt.OK);\n        checkoutService.checkout(orderId);\n        verify(auditService).logSuccess(orderId);\n    }\n}",
+              explanation: "To keep CI fast, declare shared `@MockBean`s in one `BaseIntegrationTest` superclass so all test classes reuse the exact same cached Spring `ApplicationContext`!"
             },
-            tradeoffs: "Context Cache Pollution: Spring caches ApplicationContext based on configuration. If Test A has `@MockBean Service1`, Test B has `@MockBean Service2`, and Test C has no mock beans, Spring must start 3 separate ApplicationContexts, tripling test run times!",
-            theyMightAskNext: [
+            tradeoffs: "• **Golden rule**: Never use `@MockBean` on simple unit tests — put unit tests on `@ExtendWith(MockitoExtension.class)` + `@Mock`, and share one base class for integration mocks.",
+            followUpQuestions: [
               {
-                question: "What replaced @MockBean in Spring Boot 3.4+ / Spring Framework 6.2?",
-                answer: "Spring Framework 6.2 introduced `@MockitoBean` and `@MockitoSpyBean`, standardizing mock bean integration directly into core Spring Framework and deprecating Boot's legacy `@MockBean`."
+                question: "How do you prevent @MockBean from rebooting Spring ApplicationContext 20 times in CI?",
+                answer: "• Create a shared `AbstractIntegrationTest` class holding the common `@MockBean` / `@MockitoBean` and Testcontainers definitions so Spring builds the context **once** and reuses it across 50 test classes!"
               }
             ],
-            usedInProduction: "Standard practice: group common `@MockBean` definitions into an abstract base test class to prevent context cache thrashing across test runs.",
-            relatedTopics: ["sb-springboottest-vs-webmvctest", "sb-testing-overview"]
+            usedInProduction: "• Teams track `TestContext` boot counts in CI logs (or limit via `@DirtiesContext` bans) to keep Spring Boot test suites under 2 minutes.",
+            relatedTopics: ["sb-testing-overview", "sb-springboottest-vs-webmvctest", "sb-testcontainers-integration"]
           }
         },
         {
@@ -272,25 +383,36 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How do you use Testcontainers in Spring Boot 3 with @ServiceConnection for real database integration testing?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Testcontainers runs real Docker containers (PostgreSQL, Kafka, Redis) for integration tests. Spring Boot 3.1+ introduced `@ServiceConnection`, which automatically discovers container ports and auto-configures `spring.datasource.url`, username, and password with zero manual `DynamicPropertyRegistry` boilerplate.",
-            mentalModel: "Old testing with in-memory H2 is like practicing tennis against a smooth brick wall: it doesn't bounce the way a real opponent hits. Testcontainers with `@ServiceConnection` spins up a real professional tennis opponent (actual PostgreSQL container) on demand in 2 seconds.",
-            whatItIs: "Eliminates the 'H2 vs PostgreSQL' discrepancy: in-memory H2 databases support different SQL syntax, lack native JSONB/full-text search, and hide real database deadlocks or lock semantics.",
-            whyItExists: "Guarantees tests run against the exact same database engine version running in production Kubernetes.",
+            quickAnswer: "**Testcontainers** spins up real temporary **Docker containers** (Postgres, Kafka, Redis) during integration tests instead of fake in-memory H2 databases. In Spring Boot 3.1+, just annotate the container field with **`@ServiceConnection`** — Spring auto-detects the random container port and auto-wires `spring.datasource.url`, user, and password with zero manual `@DynamicPropertySource` code!",
+            mentalModel: "Think of batting practice:\n• Testing Postgres apps against in-memory H2 is hitting off a tee (`different SQL dialect, misses real locks & Postgres JSONB`).\n• **Testcontainers + `@ServiceConnection`** spins up the **exact production PostgreSQL Docker engine** in 2 seconds and plugs it in automatically!",
+            whatItIs: "**Why `@ServiceConnection` Changed Spring Boot Testing:**\n• Before Boot 3.1: Developers wrote 10 lines of `@DynamicPropertySource` boilerplate to copy `postgres.getJdbcUrl()`.\n• Since Boot 3.1+: One **`@ServiceConnection`** annotation works automatically for Postgres, MySQL, Mongo, Redis, Kafka, and RabbitMQ!\n• **Container Reuse Tip**: Use a `static` singleton container in an abstract base class (without `@Testcontainers` resetting per class!) so Docker starts Postgres **once** for your entire 50-test suite!",
+            whyItExists: "• H2 frequently passes tests whose SQL (`JSONB`, `ON CONFLICT`, `FOR UPDATE`, Flyway scripts) fails loudly on real production PostgreSQL/MySQL.",
+            flowDiagram: {
+              title: "How Testcontainers + @ServiceConnection Works at Test Boot",
+              subtitle: "Zero @DynamicPropertySource boilerplate in Spring Boot 3.1+",
+              steps: [
+                { step: 1, title: "JUnit Starts -> Launches Docker PostgreSQL 16 Container", desc: "Binds an ephemeral random host port cleanly", icon: "🐳" },
+                { step: 2, title: "@ServiceConnection Inspects Running Container", desc: "Auto-injects JDBC URL, credentials & Kafka bootstrap servers", icon: "⚡", highlight: true },
+                { step: 3, title: "Flyway Runs Real Postgres Migrations + App Context Boots", desc: "Tests execute against identical DB engine used in Prod!", icon: "🗄️" },
+                { step: 4, title: "Ryuk Sidecar Auto-Destroys Containers When JVM Exits", desc: "Leaves zero orphaned Docker containers behind", icon: "🧹" }
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)\n@Testcontainers\nclass OrderIntegrationTest {\n\n    // Starts real PostgreSQL Docker container!\n    // @ServiceConnection auto-wires Spring Boot DataSource properties automatically\n    @Container\n    @ServiceConnection\n    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(\"postgres:16-alpine\");\n\n    @Container\n    @ServiceConnection\n    static KafkaContainer kafka = new KafkaContainer(DockerImageName.parse(\"confluentinc/cp-kafka:7.5.0\"));\n\n    @Autowired private OrderRepository orderRepo;\n\n    @Test\n    void shouldPersistOrderInRealPostgres() {\n        Order order = orderRepo.save(new Order(\"ORD-123\", BigDecimal.TEN));\n        assertThat(order.getId()).isNotNull();\n    }\n}"
+              code: "// Singleton Container pattern -> starts ONCE across ALL integration test classes!\n@SpringBootTest\npublic abstract class BaseIntegrationTest {\n\n    @ServiceConnection // Replaces @DynamicPropertySource completely in Boot 3.1+!\n    static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(\"postgres:16-alpine\");\n\n    static {\n        postgres.start(); // Keeps container alive cleanly across the entire test suite\n    }\n}",
+              explanation: "Putting `postgres.start()` inside a `static {}` block of a shared base class avoids restarting Docker containers for every single test class — cutting suite time dramatically!"
             },
-            tradeoffs: "Requires Docker running on the host machine or CI runner. Container startup adds 2–5 seconds of initial overhead (mitigated by sharing containers via `@RestartScope` or singleton container pattern across test suites).",
-            theyMightAskNext: [
+            tradeoffs: "• **Requirement**: CI runners (GitHub Actions / GitLab) must have Docker available (or Testcontainers Cloud).\n• **Test Isolation Tip**: Since the singleton container stays up across tests, clean test tables between tests using unique random IDs or `@Sql` cleanup scripts.",
+            followUpQuestions: [
               {
-                question: "Can you use Testcontainers for local development (running the app against Docker)?",
-                answer: "Yes! Spring Boot 3.1+ allows running your application in local development using `TestApplication.from(MyApp::main).with(MyTestcontainersConfig.class).run(args)`, spinning up local dev DBs automatically."
+                question: "Can you also use Testcontainers when running the app locally during development?",
+                answer: "• **Yes!** Create a `TestApplication` class in `src/test/java` calling `SpringApplication.from(MyApp::main).with(ContainersConfig.class).run(args)` — Boot auto-starts Postgres & Kafka locally with zero `docker-compose.yml` needed!"
               }
             ],
-            usedInProduction: "The universal gold standard for enterprise integration testing in GitHub Actions, replacing flaky embedded H2 and mock Kafka servers.",
-            relatedTopics: ["sb-springboottest-vs-webmvctest", "sb-database-migrations-flyway"]
+            usedInProduction: "• Universal enterprise testing standard replacing H2 and embedded Kafka mocks in CI/CD pipelines.",
+            relatedTopics: ["sb-testing-overview", "sb-database-migrations-flyway", "sb-mockbean-vs-spybean"]
           }
         },
         {
@@ -298,25 +420,26 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How do you test REST controllers with MockMvc and assert status codes, headers, and JSONPath responses?",
           difficulty: "Easy",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`MockMvc` provides end-to-end testing of Spring MVC controller pipelines without starting an HTTP server. It simulates HTTP requests, tests filters, message converters, bean validation, and allows rich assertions using `status()`, `header()`, and `jsonPath(\"$.fieldName\")`.",
-            mentalModel: "Like a flight simulator for airplanes: you sit in the exact cockpit, flip all the actual switches, and experience simulated turbulence, but the airplane never physically leaves the ground.",
-            whatItIs: "Dispatches requests directly into Spring MVC's `DispatcherServlet`. Supports mocking security authentication via `SecurityMockMvcRequestPostProcessors.jwt()` or `.csrf()`.",
-            whyItExists: "Faster than spinning up an actual embedded Tomcat and network port while still exercising serialization, validation, and HTTP status codes.",
+            quickAnswer: "**`MockMvc`** tests your controller endpoints, `@Valid` validation, `@RestControllerAdvice` errors, and Jackson JSON serialization directly inside `DispatcherServlet` — **without starting an embedded Tomcat HTTP port**. Assert results fluently using `status()`, `header()`, and `jsonPath(\"$.field\")`.",
+            mentalModel: "Think of an airplane flight simulator:\n• You sit in the exact cockpit (`DispatcherServlet`), push real JSON payloads through filters & Jackson converters, and verify every gauge (`status`, `jsonPath`) — without ever taking off on a real network port.",
+            whatItIs: "**Core `MockMvc` Steps (Given / When / Then):**\n1. **Setup (`@WebMvcTest`)**: Inject `@Autowired MockMvc` + `@MockitoBean` / `@MockBean` for the controller's `@Service`.\n2. **Perform Request**: Call `mockMvc.perform(get(...) / post(...).contentType(JSON).content(...))`.\n   - If Spring Security is on, pass `.with(jwt())` or `@WithMockUser`!\n3. **Assert Output**:\n   - `.andExpect(status().isOk())` / `.isCreated()` / `.isBadRequest()`\n   - `.andExpect(jsonPath(\"$.id\").value(42))` (assert JSON fields cleanly!).",
+            whyItExists: "• Exercises URL routing, JSON serialization/deserialization, Bean Validation (`400`), and Security filters in milliseconds.",
             codeDemo: {
               language: "java",
-              code: "@WebMvcTest(OrderController.class)\nclass OrderControllerTest {\n    @Autowired private MockMvc mockMvc;\n    @MockBean private OrderService orderService;\n\n    @Test\n    void shouldReturnOrderWhenAuthenticated() throws Exception {\n        UUID id = UUID.randomUUID();\n        when(orderService.getOrder(id)).thenReturn(new OrderDto(id, \"PENDING\", new BigDecimal(\"99.00\")));\n\n        mockMvc.perform(get(\"/api/v1/orders/{id}\", id)\n                .with(jwt().jwt(j -> j.claim(\"scope\", \"orders:read\")))\n                .accept(MediaType.APPLICATION_JSON))\n            .andExpect(status().isOk())\n            .andExpect(header().string(\"Content-Type\", \"application/json\"))\n            .andExpect(jsonPath(\"$.id\").value(id.toString()))\n            .andExpect(jsonPath(\"$.status\").value(\"PENDING\"))\n            .andExpect(jsonPath(\"$.amount\").value(99.00));\n    }\n}"
+              code: "@WebMvcTest(OrderController.class)\nclass OrderControllerTest {\n    @Autowired private MockMvc mockMvc;\n    @MockBean private OrderService orderService;\n\n    @Test\n    void returnsOrderJsonCleanly() throws Exception {\n        when(orderService.findById(42L)).thenReturn(new OrderDto(42L, \"PAID\"));\n\n        mockMvc.perform(get(\"/api/v1/orders/{id}\", 42L)\n                .with(jwt()) // Simulates authenticated JWT user cleanly!\n                .accept(MediaType.APPLICATION_JSON))\n            .andExpect(status().isOk())\n            .andExpect(jsonPath(\"$.id\").value(42))\n            .andExpect(jsonPath(\"$.status\").value(\"PAID\"));\n    }\n}",
+              explanation: "Using `spring-security-test`'s `.with(jwt())` (or `@WithMockUser`) tests your controller under real Security rules without having to generate real signed JWT tokens!"
             },
-            tradeoffs: "`MockMvc` operates at the mock servlet level and cannot test real network features (HTTP/2, chunked transfer encoding, WebSockets). For full network transport testing, use `TestRestTemplate` or `WebTestClient` with `@SpringBootTest(webEnvironment = RANDOM_PORT)`.",
-            theyMightAskNext: [
+            tradeoffs: "• **No Real Network Socket**: `MockMvc` skips Tomcat/Undertow TCP parsing (`HTTP/2`, real network timeouts).\n• **Boot 3.4+ Note**: Spring Boot 3.4 also added **`MockMvcTester`** with fluent AssertJ assertions (`assertThat(mvc.get().uri(...)).hasStatusOk()`).",
+            followUpQuestions: [
               {
-                question: "What is jsonPath syntax based on?",
-                answer: "Jayway JsonPath library. `$` is root, `$.store.book[0].title` accesses nested properties, `$.books[?(@.price < 10)]` filters by predicate, and `$.items.length()` checks array size."
+                question: "When should you use WebTestClient / TestRestTemplate instead of MockMvc?",
+                answer: "• When writing a WebFlux app (`MockMvc` doesn't support WebFlux!), or testing full end-to-end HTTP network behavior with `@SpringBootTest(webEnvironment = RANDOM_PORT)`."
               }
             ],
-            usedInProduction: "Standard testing tool in 95% of Spring MVC unit/slice test suites.",
-            relatedTopics: ["sb-springboottest-vs-webmvctest", "sb-bean-validation"]
+            usedInProduction: "• Standard controller test tool in 95% of Spring MVC repositories for fast PR checks.",
+            relatedTopics: ["sb-springboottest-vs-webmvctest", "sb-bean-validation", "sb-mockbean-vs-spybean"]
           }
         }
       ]
@@ -330,25 +453,38 @@ export const springBootActuatorTestingCategory: Category = {
           question: "What are the major architectural breaking changes in Spring Boot 3.0 that developers must know?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "1. Java 17 Baseline (Java 8/11 no longer supported), 2. Jakarta EE 9/10 baseline (`javax.*` renamed to `jakarta.*` across Servlets, JPA, Validation), 3. Spring Security 6 (removal of `WebSecurityConfigurerAdapter`), 4. Trailing slash URL matching removed, 5. Built-in Ahead-Of-Time (AOT) and GraalVM Native Image support, 6. Micrometer Tracing replaces Spring Cloud Sleuth.",
-            mentalModel: "A massive continental railway gauge upgrade: all old narrow-gauge train engines (Java 8, `javax.*`) are retired, and standard high-speed electric tracks (Java 17, `jakarta.*`, AOT) are installed across the entire network.",
-            whatItIs: "Spring Boot 3.0 (released Nov 2022) is the first major revision in 4.5 years, built on Spring Framework 6. It modernizes the entire enterprise Java ecosystem.",
-            whyItExists: "Oracle transferred Java EE to the Eclipse Foundation, requiring the package rename to `jakarta.*`. It also incorporates modern Java 17 language features (Records, Pattern Matching) across the core framework.",
+            quickAnswer: "The 6 biggest Spring Boot 3.0 changes are: **1. Java 17 Minimum** (Java 8/11 dropped), **2. `javax.*` renamed to `jakarta.*`** (Jakarta EE 10 across JPA/Servlet/Validation), **3. Spring Security 6** (`WebSecurityConfigurerAdapter` removed -> `SecurityFilterChain` + Lambda DSL), **4. Trailing slash matching removed** (`/users/` != `/users`), **5. Native AOT / GraalVM**, and **6. Micrometer Tracing** replacing Spring Cloud Sleuth.",
+            mentalModel: "Think of upgrading railway tracks across a whole country:\n• Every old `javax.*` train car must switch couplers to **`jakarta.*`**.\n• Java 8/11 engines are retired (`Java 17+` baseline) so modern high-speed electric features (Virtual Threads, Records, GraalVM AOT, OpenTelemetry) run everywhere!",
+            whatItIs: "**Exact Migration Checklist (Boot 2.7 -> Boot 3.x):**\n1. **Upgrade JDK to 17 or 21**: Java 8/11 won't compile or run.\n2. **Rename Imports `javax.*` -> `jakarta.*`**: JPA (`jakarta.persistence.*`), Validation (`jakarta.validation.*`), Servlet (`jakarta.servlet.*`). Note: standard JDK `javax.sql.*` / `javax.crypto.*` stays `javax.*`!\n3. **Spring Security 6**: Delete `WebSecurityConfigurerAdapter`, switch to `@Bean SecurityFilterChain`, `authorizeHttpRequests()`, and `requestMatchers()`.\n4. **Trailing Slash URL Change**: `/api/users/` no longer matches `@GetMapping(\"/api/users\")` by default (`404`!). Update clients or routes!\n5. **Auto-Config File Moved**: `spring.factories` replaced by `AutoConfiguration.imports`.\n6. **Observability**: Replace Sleuth with `micrometer-tracing`.",
+            whyItExists: "• Oracle moved Java EE to the Eclipse Foundation (`jakarta.*`), and Spring Framework 6 embraced modern Java 17, GraalVM AOT, and OpenTelemetry standards.",
+            comparisonTable: {
+              title: "Spring Boot 2.x vs Spring Boot 3.x Breaking Changes",
+              headers: ["Area", "Spring Boot 2.x", "Spring Boot 3.x"],
+              rows: [
+                ["Minimum Java", "Java 8 / 11", "**Java 17+** (Java 21 recommended)"],
+                ["EE Package Namespace", "`javax.persistence.*`, `javax.servlet.*`", "**`jakarta.persistence.*`**, **`jakarta.servlet.*`**"],
+                ["Security Config", "`WebSecurityConfigurerAdapter`", "**`@Bean SecurityFilterChain` + Lambda DSL**"],
+                ["Auto-Config File", "`META-INF/spring.factories`", "`AutoConfiguration.imports`"],
+                ["Trailing Slash (`/users/`)", "Matched `/users` automatically", "**Returns `404` unless explicitly mapped**"],
+                ["Distributed Tracing", "Spring Cloud Sleuth", "**Micrometer Tracing (OTel)**"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "// BEFORE (Spring Boot 2.x - javax)\nimport javax.persistence.Entity;\nimport javax.validation.constraints.NotNull;\nimport javax.servlet.http.HttpServletRequest;\n\n// AFTER (Spring Boot 3.x - jakarta)\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.Id;\nimport jakarta.validation.constraints.NotNull;\nimport jakarta.servlet.http.HttpServletRequest;\n\n// Trailing slash behavior in Spring Boot 3:\n// /users and /users/ are now treated as TWO DIFFERENT URLs by default!\n// To restore legacy behavior (discouraged):\n// configurer.setUseTrailingSlashMatch(true);"
+              code: "// Boot 2.x -> Boot 3.x import update:\n// ❌ import javax.persistence.Entity;\n// ❌ import javax.validation.constraints.NotBlank;\nimport jakarta.persistence.Entity;\nimport jakarta.validation.constraints.NotBlank;\n\n// Trailing slash fix on Controller:\n@GetMapping({\"/users\", \"/users/\"}) // Explicit instead of global deprecated flag!\npublic List<UserDto> listUsers() { return userService.findAll(); }",
+              explanation: "Don't rename all imports manually — run **OpenRewrite** (`UpgradeSpringBoot_3_0` Maven/Gradle recipe) to automate 90% of package renames, config properties, and test upgrades!"
             },
-            tradeoffs: "Third-party libraries that haven't updated to `jakarta.*` will crash with `ClassNotFoundException: javax.servlet.Filter`. Upgrading requires updating all database drivers, Lombok, and Swagger/OpenAPI (`springdoc-openapi` v2).",
-            theyMightAskNext: [
+            tradeoffs: "• **3rd-Party Dependency Blockers**: Any library still compiled against `javax.servlet` (like old Swagger 2 / Fox / unmaintained SDKs) crashes at runtime with `ClassNotFoundException` — swap Swagger 2 for `springdoc-openapi` v2+.",
+            followUpQuestions: [
               {
-                question: "What tool helps automate migration to Spring Boot 3?",
-                answer: "OpenRewrite (`org.openrewrite.recipe:rewrite-spring:upgradeSpringBoot_3_0`), which automatically updates pom.xml dependencies and renames `javax.*` imports to `jakarta.*` across your entire codebase."
+                question: "Should every javax import in a Java project be changed to jakarta?",
+                answer: "• **No!** Only Jakarta EE packages (`persistence`, `servlet`, `validation`, `annotation`, `mail`, `transaction`).\n• Core JDK packages like **`javax.sql.DataSource`**, **`javax.crypto.*`**, and **`javax.net.ssl.*`** MUST stay `javax.*`!"
               }
             ],
-            usedInProduction: "Active priority migration across global enterprise engineering teams to maintain security patches and avoid End-of-Life (EOL) Spring Boot 2.x vulnerability risks.",
-            relatedTopics: ["sb-spring-boot-3-migration", "sb-graalvm-aot-native-image", "sb-security-filter-chain-dsl"]
+            usedInProduction: "• Completed across enterprise engineering orgs since Spring Boot 2.7 reached End of Support (OSS EOL Nov 2023).",
+            relatedTopics: ["sb-security-filter-chain-dsl", "sb-auto-how-it-works", "sb-graalvm-aot-native-image"]
           }
         },
         {
@@ -356,25 +492,67 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How does GraalVM Ahead-Of-Time (AOT) Native Image work in Spring Boot 3, and what are its pros and cons?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Spring AOT processes bean definitions, reflections, and proxies at COMPILE TIME rather than runtime, compiling the application directly into a standalone platform-native machine binary (via GraalVM `native-image`). Startup time drops to 30ms and RAM drops to 40MB.",
-            mentalModel: "Standard JVM is packing IKEA furniture in flat boxes with instruction manuals and tools: every time you boot the app, the JVM unboxes the parts, reads the manual (reflection), and builds the furniture (JIT compilation). GraalVM Native Image is delivering pre-assembled, welded solid oak furniture: instant use, zero assembly required.",
-            whatItIs: "Spring Boot 3 integrates Spring AOT engine (`spring-boot-maven-plugin:build-image`). Analyzes the closed-world assumption: all classes and reflections must be known at compile time.",
-            whyItExists: "Ideal for serverless architectures (AWS Lambda, Google Cloud Run) where JVM cold-start latency (10–30 seconds) is unacceptable.",
+            quickAnswer: "Normally, Spring Boot scans classes and creates proxies via reflection **every time it boots**. With **Spring AOT + GraalVM Native Image**, Spring computes wiring at **compile time** and compiles your app into a standalone native executable — cutting startup time from seconds down to **~50ms** and RAM down to **~40–80MB**!",
+            mentalModel: "Think of flat-pack vs welded furniture:\n• **Standard JVM**: Delivers flat-pack IKEA boxes — at every boot, the JVM unpacks, scans instructions (`classpath scanning / reflection`), and warms up (`JIT`).\n• **GraalVM Native Image**: Pre-welded solid furniture right out of the factory — turns on instantly (`50ms`) on minimal RAM!",
+            whatItIs: "**How It Works & Key Constraints:**\n1. **Build-Time AOT Processing**: Spring AOT analyzes your beans, `@Conditional`s, and proxies during Maven/Gradle build.\n2. **Closed-World Assumption**: GraalVM removes unused bytecode aggressively (cannot dynamically load arbitrary classes at runtime!).\n3. **Reflection / Proxy Hints**: If using dynamic reflection (`Class.forName`) or un-annotated DTOs, register **`RuntimeHintsRegistrar`** (though `@Reflective` / Spring Data / Jackson Records work out of the box!).",
+            whyItExists: "• Ideal for serverless AWS Lambda, Google Cloud Run (scale-to-zero), CLI tools, and dense edge Kubernetes pods where 10-second cold starts fail.",
+            comparisonTable: {
+              title: "Standard JVM (HotSpot) vs GraalVM Native Image",
+              headers: ["Aspect", "Standard JVM (OpenJDK 21)", "GraalVM Native Image (AOT)"],
+              rows: [
+                ["Cold Startup Time", "2 – 15 seconds", "**30 – 100 milliseconds!**"],
+                ["Idle Memory Footprint", "250MB – 600MB", "**40MB – 100MB**"],
+                ["Peak Long-Run Throughput", "**Highest** (C2 JIT optimizes hot loops)", "Slightly lower (~5–15%) under steady heavy load"],
+                ["Build Time", "Fast (~10 seconds)", "Slow (**3–10 minutes** + 8GB+ build RAM)"],
+                ["Best For", "Long-running high-throughput microservices", "AWS Lambda, scale-to-zero containers, CLI tools"]
+              ]
+            },
+            flowDiagram: {
+              title: "JVM Runtime Boot vs GraalVM Compile-Time AOT Native Build",
+              subtitle: "Moving bean discovery and proxy generation from runtime to build time",
+              steps: [
+                { step: 1, title: "Standard Maven/Gradle Code + @SpringBootApplication", desc: "Normal Spring Boot 3 application", icon: "☕" }
+              ],
+              branches: {
+                condition: "Which Packaging Mode Do You Choose?",
+                options: [
+                  {
+                    label: "Standard JVM JAR (Recommended Default)",
+                    badgeText: "🔥 PEAK JIT THROUGHPUT",
+                    description: "Fast 10s build, great sustained RPS",
+                    color: "blue",
+                    steps: [
+                      { step: "2a", title: "Scans & Proxies at Runtime (Or AppCDS)", desc: "2–5s boot; C2 JIT reaches top peak CPU speed", icon: "⚙️" }
+                    ]
+                  },
+                  {
+                    label: "GraalVM Native Image (-Pnative)",
+                    badgeText: "⚡ 50ms INSTANT BOOT",
+                    description: "Spring AOT pre-wires everything at build time",
+                    color: "green",
+                    steps: [
+                      { step: "2b", title: "Generates Native OS Binary (~60MB RAM)", desc: "Ideal for AWS Lambda / serverless cold starts!", icon: "🚀" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "bash",
-              code: "# Build a GraalVM native executable directly using Docker Buildpacks:\n./mvnw -Pnative spring-boot:build-image\n\n# Or local native executable:\n./mvnw -Pnative native:compile\n\n# Run the native binary:\n./target/revizo-api\n# Output: Started Application in 0.038 seconds (process running for 0.042)!\n# Memory footprint: 45MB vs 450MB standard JVM"
+              code: "# 1. Build native Docker OCI image via Buildpacks (no local GraalVM needed!)\n./mvnw -Pnative spring-boot:build-image\n\n# 2. Or compile local native binary (with GraalVM installed):\n./mvnw -Pnative native:compile\n./target/order-service\n# -> Started OrderService in 0.045 seconds!",
+              explanation: "Notice `@Profile` is evaluated at **build time** vs runtime caveats and `RuntimeHints` are needed for custom dynamic reflection."
             },
-            tradeoffs: "Cons: 1. Build times are long (5–10 minutes and requires 8GB+ RAM during compile), 2. Peak sustained throughput is often 5–10% lower than a fully warmed-up JVM with C2 JIT compiler, 3. Libraries using dynamic reflection require explicit `reflect-config.json` hints.",
-            theyMightAskNext: [
+            tradeoffs: "• **Don't blindly switch everything to Native!**: For long-running 24/7 Kubernetes APIs under heavy sustained load, a regular **OpenJDK 21 JVM (with AppCDS)** compiles faster (10s vs 7m), debugs easier, supports all libraries, and often beats Native Image in peak throughput & GC!",
+            followUpQuestions: [
               {
-                question: "What is RuntimeHints in Spring AOT?",
-                answer: "A programmatic API (`RuntimeHintsRegistrar`) that informs the GraalVM native compiler about classes loaded via reflection, resources accessed via classpath, or dynamic proxies that would otherwise be pruned."
+                question: "What is RuntimeHintsRegistrar in Spring AOT?",
+                answer: "• A small config class implementing `RuntimeHintsRegistrar` to tell GraalVM which dynamic reflection classes, resource files (`*.sql`), or JNI proxies must be kept in the native binary."
               }
             ],
-            usedInProduction: "Widely used for Kubernetes scale-to-zero serverless functions (Knative / AWS Lambda) and high-density microservice clusters.",
-            relatedTopics: ["sb-spring-boot-3-migration", "sb-docker-buildpacks", "sb-startup-optimization-cds"]
+            usedInProduction: "• Used on AWS Lambda / Cloud Run scale-to-zero APIs and Spring CLI tools; 24/7 services mostly stay on OpenJDK 21 + AppCDS.",
+            relatedTopics: ["sb-startup-optimization-cds", "sb-docker-buildpacks", "sb-spring-boot-3-migration"]
           }
         },
         {
@@ -382,25 +560,36 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How do Cloud Native Buildpacks work in Spring Boot and why are they preferred over custom Dockerfiles?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Spring Boot includes built-in Cloud Native Buildpack support (`./mvnw spring-boot:build-image`). It builds production-grade, secure, layered OCI container images without writing a `Dockerfile` and without needing a local Docker daemon on your host machine.",
-            mentalModel: "Writing a custom Dockerfile is cooking a recipe from scratch where you have to remember food safety rules, non-root users, and clean pans. Cloud Native Buildpacks is a Michelin-star commercial kitchen automation system that packages your meal according to strict international safety and layering standards automatically.",
-            whatItIs: "Implements the Cloud Native Computing Foundation (CNCF) Buildpacks specification using Paketo buildpacks. Splits the application into distinct image layers: dependencies, Spring Boot loader, snapshot dependencies, application classes.",
-            whyItExists: "Eliminates common Dockerfile security anti-patterns (running as root, missing multi-stage builds, monolithic single-layer JARs that break Docker caching on every 1-line code change).",
+            quickAnswer: "Run `./mvnw spring-boot:build-image` (Paketo Cloud Native Buildpacks) to generate a hardened, production-ready Docker/OCI image **without writing a `Dockerfile`**. Buildpacks auto-split your app into smart **Layered JAR** layers so updating 1 line of Java code only re-uploads a ~2MB layer instead of a 100MB fat JAR!",
+            mentalModel: "Think of shipping boxes:\n• **Naive `Dockerfile` (`COPY target/app.jar .`)**: Glues your whole 100MB library stack and 2MB Java code into **one brick** — changing 1 typo forces Docker to push all 100MB again!\n• **Buildpacks + Layered JAR**: Puts libraries on the bottom layer (`cached!`) and your 2MB app classes on top (`fast push`).",
+            whatItIs: "**5 Production Benefits Built Into Buildpacks:**\n1. **Zero `Dockerfile` Maintenance**: Automatically installs security-patched OS + tuned Eclipse Temurin OpenJDK.\n2. **Non-Root Container User**: Runs safely as non-root out of the box (passes security scans!).\n3. **Auto Container Memory Tuning (`java-buildpack-memory-calculator`)**: Calculates `-Xmx`, Metaspace, and direct memory automatically from Kubernetes container memory limits!\n4. **Smart Layering**: Separates `dependencies`, `spring-boot-loader`, `snapshot-dependencies`, and `application` classes.\n5. **Zero Local Docker Daemon Option**: Supports reproducible builds + GraalVM Native (`-Pnative`).",
+            whyItExists: "• Hand-written Dockerfiles commonly forget non-root users, break layer caching with fat JARs, or leave JVM heap sizes un-tuned inside containers.",
+            flowDiagram: {
+              title: "How Spring Boot Layered JAR & Buildpacks Optimize Docker Builds",
+              subtitle: "Smart caching across 5 OCI layers (bottom stays cached; only top layer rebuilds)",
+              steps: [
+                { step: 1, title: "Layer 1 & 2: OS Base + Security-Patched OpenJDK Runtime", desc: "Cached across builds; tuned memory flags auto-applied", icon: "🐧" },
+                { step: 2, title: "Layer 3: Third-Party Dependencies (~85MB — Cached!)", desc: "Reused completely whenever pom.xml didn't change", icon: "📦" },
+                { step: 3, title: "Layer 4: Spring Boot Loader + Snapshot Deps", desc: "Thin stable framework launcher", icon: "⚙️" },
+                { step: 4, title: "Layer 5: Your Application Classes (~2MB Only!)", desc: "Only this tiny top layer pushes on daily code deploys!", icon: "🚀", highlight: true }
+              ]
+            },
             codeDemo: {
               language: "bash",
-              code: "# Build OCI container image without Dockerfile:\n./mvnw spring-boot:build-image -Dspring-boot.build-image.imageName=registry.revizo.com/api:1.0.0\n\n# Docker image layers created automatically:\n# Layer 1: OS base (Ubuntu Bionic with security patches)\n# Layer 2: OpenJDK 17 runtime\n# Layer 3: Application dependencies (cached across builds!)\n# Layer 4: Spring Boot loader\n# Layer 5: Application code & resources (only layer re-uploaded on code changes)"
+              code: "# Build hardened layered OCI container directly with zero Dockerfile:\n./mvnw spring-boot:build-image \\\n  -Dspring-boot.build-image.imageName=ghcr.io/revizo/order-api:1.2.0\n\n# Or extract layers manually if your org mandates custom Dockerfiles:\n# java -Djarmode=tools -jar app.jar extract --layers --launcher",
+              explanation: "If your DevOps team mandates a custom `Dockerfile`, always use `java -Djarmode=tools -jar app.jar extract --layers` inside a multi-stage Dockerfile so you still keep the 4-layer caching benefits!"
             },
-            tradeoffs: "Customizing low-level OS packages (e.g. installing custom fonts or C libraries like `wkhtmltopdf`) requires configuring custom Buildpack bindings or custom builder images.",
-            theyMightAskNext: [
+            tradeoffs: "• **Custom Linux binaries**: If you need custom OS packages (`ffmpeg`, Chromium, custom fonts), add custom Paketo buildpack bindings or use a multi-stage extracted-layer `Dockerfile`.",
+            followUpQuestions: [
               {
-                question: "What is Layered JAR in Spring Boot?",
-                answer: "Spring Boot organizes the executable JAR into layers (`dependencies`, `spring-boot-loader`, `application`). When code changes, Docker only pushes the 2MB application layer instead of re-pushing a 100MB fat JAR."
+                question: "Why does Paketo Buildpack memory calculator matter in Kubernetes?",
+                answer: "• Unlike simple `-Xmx`, Paketo counts total pod memory, subtracts thread stack count + Metaspace + Direct memory, and sets safe `-Xmx` automatically so Kubernetes doesn't `OOMKill (137)` your pod!"
               }
             ],
-            usedInProduction: "Standard image creation mechanism in enterprise CI pipelines at VMware, Pivotal, and Fortune 500 banks.",
-            relatedTopics: ["sb-graalvm-aot-native-image", "sb-startup-optimization-cds"]
+            usedInProduction: "• Standard CI container build strategy across enterprise teams using Paketo / Spring Boot Maven & Gradle plugins.",
+            relatedTopics: ["sb-graalvm-aot-native-image", "sb-startup-optimization-cds", "sb-memory-cpu-troubleshooting"]
           }
         },
         {
@@ -408,25 +597,65 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How do Kubernetes Liveness and Readiness Probes integrate with Spring Boot Actuator?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Spring Boot automatically provides dedicated probe endpoints: `/actuator/health/liveness` (checks if internal JVM state is alive; failure restarts container) and `/actuator/health/readiness` (checks if app is ready to accept HTTP traffic; failure stops routing traffic).",
-            mentalModel: "Liveness probe is checking for a heartbeat: if the patient has flatlined (deadlocked threads), call the defibrillator (restart pod). Readiness probe is checking if the surgeon has scrubbed in: if the surgeon is still washing their hands (warming up cache, waiting for DB), don't roll the patient into the operating room yet.",
-            whatItIs: "Uses `LivenessState` (`CORRECT`, `BROKEN`) and `ReadinessState` (`ACCEPTING_TRAFFIC`, `REFUSING_TRAFFIC`). Automatically active when Spring Boot detects it is running inside a Kubernetes environment.",
-            whyItExists: "Prevents routing user traffic to a starting pod whose connection pools are still initializing, and recovers automatically from catastrophic deadlocks without manual engineer intervention.",
+            quickAnswer: "Spring Boot Actuator separates pod health into **`/actuator/health/liveness`** (Is my JVM alive & un-broken? Failure -> **Restart Pod**) and **`/actuator/health/readiness`** (Am I ready for live user requests? Failure -> **Remove from Load Balancer**). Critical rule: NEVER check external Postgres/Kafka in the Liveness probe!",
+            mentalModel: "Think of a hospital surgeon:\n• **Liveness (`/health/liveness`)**: Checking if the surgeon has a heartbeat! If broken -> call rescue (`Restart Pod`).\n• **Readiness (`/health/readiness`)**: Checking if the operating room is prepped and sterilized! If still prepping -> hold new patients in the lobby (`No Traffic`) without killing the surgeon!",
+            whatItIs: "**Exact Difference Between the 3 Kubernetes Probes:**\n1. **Startup Probe (Slow apps)**: Runs ONLY during initial boot; disables Liveness until app finishes starting (prevents premature boot kills).\n2. **Liveness Probe (`/actuator/health/liveness`)**: Checks internal `LivenessState` (`CORRECT` vs `BROKEN`). Keep **100% local** — NO database/Redis/API checks inside Liveness!\n3. **Readiness Probe (`/actuator/health/readiness`)**: Checks `ReadinessState` (`ACCEPTING_TRAFFIC` vs `REFUSING_TRAFFIC`) + database/Redis health checks.",
+            whyItExists: "• Putting a DB check in Liveness causes a **catastrophic restart storm**: if Postgres blips for 8 seconds, Kubernetes kills & restarts ALL 50 microservice pods simultaneously, making recovery 10x harder!",
+            comparisonTable: {
+              title: "Kubernetes Liveness vs Readiness vs Startup Probes",
+              headers: ["Probe", "Actuator URL", "Action on Failure", "Check DB / Redis Inside?"],
+              rows: [
+                ["**Startup**", "`/actuator/health/liveness`", "Waits until `failureThreshold` expires before enabling Liveness", "❌ No"],
+                ["**Liveness**", "`/actuator/health/liveness`", "**Restarts container (`Kill`)**", "❌ **NEVER!**"],
+                ["**Readiness**", "`/actuator/health/readiness`", "**Removes pod IP from Load Balancer** (keeps alive)", "✅ **Yes (DB / Redis / Critical APIs)**"]
+              ]
+            },
+            flowDiagram: {
+              title: "Kubernetes Liveness vs Readiness Probe Behavior",
+              subtitle: "Why DB outages must trip Readiness (pause traffic) — NEVER Liveness (restart storm)!",
+              steps: [
+                { step: 1, title: "Kubernetes Kubelet Polls Actuator Health Probes", desc: "Runs periodically over internal port 8081", icon: "☸️" }
+              ],
+              branches: {
+                condition: "Which Probe Fails & What Does K8s Do?",
+                options: [
+                  {
+                    label: "Readiness Fails (/health/readiness)",
+                    badgeText: "⚠️ PAUSE TRAFFIC (SAFE)",
+                    description: "e.g., Database / Redis temporarily down or warming up",
+                    color: "amber",
+                    steps: [
+                      { step: "2a", title: "K8s Removes Pod from Load Balancer Endpoints", desc: "Pod stays running & recovers immediately when DB returns!", icon: "⏸️" }
+                    ]
+                  },
+                  {
+                    label: "Liveness Fails (/health/liveness)",
+                    badgeText: "🔄 RESTART POD",
+                    description: "JVM internal state corrupted / deadlocked",
+                    color: "red",
+                    steps: [
+                      { step: "2b", title: "K8s Terminates & Restarts Container Cleanly", desc: "Only triggered by broken JVM state (never by DB blips!)", icon: "♻️" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "yaml",
-              code: "# Kubernetes Deployment Spec\nports:\n  - containerPort: 8080\nlivenessProbe:\n  httpGet:\n    path: /actuator/health/liveness\n    port: 8080\n  initialDelaySeconds: 30\n  periodSeconds: 10\nreadinessProbe:\n  httpGet:\n    path: /actuator/health/readiness\n    port: 8080\n  initialDelaySeconds: 15\n  periodSeconds: 5\n\n// Java: Programmatically publish readiness state changes\n@Autowired private ApplicationEventPublisher eventPublisher;\npublic void pauseTrafficForMaintenance() {\n    AvailabilityChangeEvent.publish(eventPublisher, this, ReadinessState.REFUSING_TRAFFIC);\n}"
+              code: "# application.yml — Include DB/Redis ONLY in Readiness group!\nmanagement:\n  endpoint:\n    health:\n      probes:\n        enabled: true\n      group:\n        readiness:\n          include: readinessState,db,redis # Liveness keeps livenessState ONLY!\n\n# Kubernetes Pod YAML:\n# startupProbe: { httpGet: { path: /actuator/health/liveness, port: 8081 }, failureThreshold: 20, periodSeconds: 3 }\n# readinessProbe: { httpGet: { path: /actuator/health/readiness, port: 8081 }, periodSeconds: 5 }\n# livenessProbe:  { httpGet: { path: /actuator/health/liveness,  port: 8081 }, periodSeconds: 10 }",
+              explanation: "Setting `startupProbe` (`20 * 3s = 60s` max startup window) prevents slow Flyway migrations at startup from causing an infinite CrashLoopBackOff."
             },
-            tradeoffs: "NEVER include external dependencies (like remote database or Kafka checks) in the Liveness Probe! If the database has a 10-second network hiccup, all 50 microservice pods will fail their liveness checks and reboot simultaneously, creating a catastrophic cascading restart storm.",
-            theyMightAskNext: [
+            tradeoffs: "• **Golden rule**: Never add `db` or `redis` to `management.endpoint.health.group.liveness.include`!",
+            followUpQuestions: [
               {
-                question: "What is Kubernetes Startup Probe and when should you use it with Spring Boot?",
-                answer: "Startup Probe protects slow-starting applications. It disables liveness checks until the startup probe succeeds, preventing Kubernetes from prematurely killing a pod during a 60-second database migration or warm-up phase."
+                question: "How can Java code temporarily stop receiving Kubernetes traffic without shutting down?",
+                answer: "• Publish `AvailabilityChangeEvent.publish(publisher, this, ReadinessState.REFUSING_TRAFFIC)` — `/actuator/health/readiness` returns `503` while Liveness stays `200 UP`!"
               }
             ],
-            usedInProduction: "Configured across 100% of production Kubernetes Helm charts and deployment manifests.",
-            relatedTopics: ["sb-actuator-overview", "sb-custom-health-indicator", "sb-graceful-shutdown"]
+            usedInProduction: "• Mandatory Helm/Kubernetes deployment standard across all cloud Spring Boot clusters.",
+            relatedTopics: ["sb-graceful-shutdown", "sb-custom-health-indicator", "sb-actuator-overview"]
           }
         },
         {
@@ -434,25 +663,36 @@ export const springBootActuatorTestingCategory: Category = {
           question: "How do you optimize Spring Boot startup time using Application Class Data Sharing (AppCDS) and JVM tuning?",
           difficulty: "Advanced",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "AppCDS dumps loaded class metadata into a shared archive (`.jsa`) during build; subsequent starts memory-map the archive directly, reducing startup time by 40–50% and memory by 20%. Combine with `-XX:TieredStopAtLevel=1` (for test/dev) and lazy initialization.",
-            mentalModel: "Think of reading a large dictionary: instead of looking up and parsing 20,000 words every morning (classloading & bytecode verification), you take a high-resolution photocopy of the already-parsed index. Tomorrow morning, you just open the photocopy instantly.",
-            whatItIs: "AppCDS is a JVM feature standard in OpenJDK 17+. Spring Boot 3.3 introduced automated CDS training and archive creation in the Spring Boot Maven/Gradle plugin.",
-            whyItExists: "Enterprise Spring Boot microservices typically load 15,000–25,000 classes at startup. Parsing and verifying bytecode on every container launch consumes 5–15 seconds of CPU time.",
+            quickAnswer: "**AppCDS** runs a quick training pass during your Docker build (`-Dspring.context.exit=onRefresh`), saves pre-parsed class metadata into a shared archive file (`.jsa`), and lets production pods **memory-map** those 20,000 classes straight into RAM — cutting JVM Spring Boot startup time by **35–50%** with zero Native Image limitations!",
+            mentalModel: "Think of studying a 20,000-word dictionary:\n• **Normal Boot**: Re-reads and parses every page from scratch on every pod restart.\n• **AppCDS**: Takes a pre-indexed photocopy (`app.jsa`) during Docker build — at boot, the JVM opens straight to the parsed memory map instantly!",
+            whatItIs: "**3 Simple Ways to Speed Up JVM Spring Boot Startup:**\n1. **AppCDS (Best Balance in Boot 3.3+)**: Extract layered JAR (`java -Djarmode=tools -jar app.jar extract`), generate `app.jsa` during build, start with `-XX:SharedArchiveFile=app.jsa`. Zero compatibility issues + keeps full C2 JIT peak speed!\n2. **Spring AOT Without Native (`-Dspring.aot.enabled=true`)**: Generates source code wiring ahead of time even on standard JVM.\n3. **`-XX:TieredStopAtLevel=1` (Dev / Short CLI only)**: Skips heavy C2 JIT optimization so startup is fast (don't use on 24/7 high-CPU APIs).",
+            whyItExists: "• An enterprise Spring Boot service loads ~15,000–25,000 classes on boot — AppCDS cuts cold autoscaling startup delays dramatically without giving up HotSpot JVM observability.",
+            flowDiagram: {
+              title: "How AppCDS Accelerates Spring Boot Container Startup",
+              subtitle: "Training once during Docker build -> instant mmap on every Kubernetes boot",
+              steps: [
+                { step: 1, title: "During Docker Build: Extract & Run CDS Training", desc: "java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh", icon: "🏗️" },
+                { step: 2, title: "JVM Saves Pre-Parsed Class Metadata -> app.jsa", desc: "Exits right before starting Tomcat/DB connections!", icon: "💾" },
+                { step: 3, title: "Pod Starts in Prod: -XX:SharedArchiveFile=app.jsa", desc: "OS memory-maps pre-verified classes straight into RAM", icon: "⚡", highlight: true },
+                { step: 4, title: "35%–50% Faster Boot + Full Peak JIT Performance", desc: "Retains full Java ecosystem compatibility & debuggers!", icon: "🚀" }
+              ]
+            },
             codeDemo: {
               language: "bash",
-              code: "# 1. Perform training run to generate CDS class list and archive:\njava -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh -jar app.jar\n\n# 2. Production startup using the generated shared archive:\njava -XX:SharedArchiveFile=app.jsa -jar app.jar\n# Startup time drops from 6.5s to 3.2s!\n\n# In Dockerfile with Spring Boot 3.3+:\n# RUN java -Djarmode=tools -jar app.jar extract\n# RUN java -XX:ArchiveClassesAtExit=application.jsa -Dspring.context.exit=onRefresh -jar application.jar"
+              code: "# Spring Boot 3.3+ Automated CDS Build Steps (inside Dockerfile):\njava -Djarmode=tools -jar target/app.jar extract --destination app\ncd app\n\n# 1. Training run (does NOT connect to DB or open HTTP port — exits on refresh!):\njava -XX:ArchiveClassesAtExit=application.jsa -Dspring.context.exit=onRefresh -jar app.jar\n\n# 2. Production ENTRYPOINT command:\njava -XX:SharedArchiveFile=application.jsa -jar app.jar",
+              explanation: "Passing `-Dspring.context.exit=onRefresh` stops right after loading classes & creating bean definitions, generating `application.jsa` safely without needing Postgres or Redis during `docker build`!"
             },
-            tradeoffs: "The CDS archive (`.jsa`) is architecture-specific (x86_64 vs arm64) and JVM-build-specific; you cannot create an archive on macOS ARM and run it inside a Linux x86 container.",
-            theyMightAskNext: [
+            tradeoffs: "• **Architecture Match Rule**: The `.jsa` archive MUST be built on the exact same OS, CPU (`amd64` vs `arm64`), and exact JDK version as production — always generate it inside the `Dockerfile`!",
+            followUpQuestions: [
               {
-                question: "What is Project CRaC (Coordinated Restore at Checkpoint) in Spring Boot?",
-                answer: "Project CRaC checkpoints a fully warmed-up running JVM memory snapshot to disk. On pod startup, it restores from the checkpoint in under 50 milliseconds with full JIT compiler performance."
+                question: "What is Project CRaC (Coordinated Restore at Checkpoint)?",
+                answer: "• **CRaC** pauses a warmed-up JVM in memory and saves its entire snapshot to disk — restoring on boot in **< 50ms** with both fast startup AND already-warmed JIT code!"
               }
             ],
-            usedInProduction: "Standard container optimization for high-density microservices on Kubernetes, reducing cluster autoscaling delays from 20s to under 4s.",
-            relatedTopics: ["sb-graalvm-aot-native-image", "sb-kubernetes-probes", "sb-lazy-initialization"]
+            usedInProduction: "• Adopted across Spring Boot 3.3+ Kubernetes workloads wanting fast HPA pod autoscaling without GraalVM Native Image trade-offs.",
+            relatedTopics: ["sb-graalvm-aot-native-image", "sb-docker-buildpacks", "sb-scn-1"]
           }
         }
       ]

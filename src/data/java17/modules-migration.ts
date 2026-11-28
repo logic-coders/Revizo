@@ -16,20 +16,67 @@ export const java17ModulesMigrationCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-01",
           answer: {
-            quickAnswer: "JPMS (Project Jigsaw) introduced modularity above the package level to modularize the massive monolithic JDK, solve 'JAR hell', provide reliable configuration, and enforce strong encapsulation.",
+            quickAnswer: "JPMS (Project Jigsaw) introduced modularity above the package level to modularize the massive monolithic JDK, solve JAR hell, provide reliable configuration, and enforce strong encapsulation.",
             mentalModel: "Upgrading from shipping thousands of loose parts in a single giant cardboard box (monolithic rt.jar) to standardized shipping containers with manifests listing exact dependencies and export permits.",
-            whatItIs: "Before Java 9, the runtime was a single monolithic rt.jar (~60MB), and classpaths were flat and error-prone (JAR hell, missing class crashes at runtime). JPMS broke the JDK into ~90 modular components (java.base, java.sql, java.desktop) and introduced module-info.java to declare explicit dependencies and exports.",
+            whatItIs: "- Before Java 9, the runtime was a single monolithic rt.jar (~60MB), and classpaths were flat and error-prone (JAR hell, missing class crashes at runtime).\n\n- JPMS broke the JDK into ~90 modular components (java.base, java.sql, java.desktop) and introduced module-info.java to declare explicit dependencies and exports.",
             whyItExists: "Allows creating custom minimal Java runtimes, eliminates classpath shadowing bugs, and prevents access to internal non-public APIs.",
+            flowDiagram: {
+              "title": "JPMS Module Graph Resolution (Classpath vs Modules)",
+              "subtitle": "Reliable startup dependency verification & strong JDK internal encapsulation",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "📘",
+                  "title": "Reads module-info.java Declarations (`requires`, `exports`, `opens`)",
+                  "desc": "Splits monolithic rt.jar into modular components like `java.base`, `java.sql`"
+                }
+              ],
+              "branches": {
+                "condition": "Startup Graph Verification vs Classpath Chaos",
+                "options": [
+                  {
+                    "label": "Legacy Flat Classpath (-cp)",
+                    "color": "red",
+                    "badgeText": "✕ JAR HELL AT RUNTIME",
+                    "description": "Silent shadowing & late crashes",
+                    "steps": [
+                      {
+                        "step": "C1",
+                        "icon": "💥",
+                        "title": "Crashes Mid-Request With NoClassDefFoundError",
+                        "desc": "Split packages or missing transitive JARs fail unpredictably in prod"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "JPMS Module Path (--module-path)",
+                    "color": "green",
+                    "badgeText": "✓ FAIL-FAST AT LAUNCH + jlink",
+                    "description": "Explicit dependency & encapsulation checks",
+                    "steps": [
+                      {
+                        "step": "M1",
+                        "icon": "🛡️",
+                        "title": "Blocks Unexported Internals + Builds Tiny Custom JRE (`jlink`)",
+                        "desc": "Shrinks Docker image footprint from 300MB to ~45MB cleanly!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "USE jdeps TO AUDIT MODULES & jlink FOR MINIMAL DOCKER IMAGES",
+              "terminalDesc": "Libraries like Spring & Mockito still commonly run smoothly on classpath using --add-opens where needed"
+            },
             codeDemo: {
               language: "java",
               code: "// module-info.java (declared at root of source tree)\nmodule com.enterprise.orders {\n    // 1. Explicit dependencies on other modules:\n    requires java.sql;\n    requires com.enterprise.billing;\n\n    // 2. Explicitly exported packages (visible to other modules):\n    exports com.enterprise.orders.api;\n    exports com.enterprise.orders.dto;\n\n    // Unexported packages (e.g. com.enterprise.orders.internal)\n    // are 100% INACCESSIBLE to outside code, even via public classes!\n}",
-              explanation: "Only packages explicitly listed in 'exports' are accessible to consumers."
+              explanation: "Only packages explicitly listed in exports are accessible to consumers."
             },
             tradeoffs: "Migrating complex enterprise multi-module Maven/Gradle applications to full JPMS modules requires updating all third-party dependencies.",
             followUpQuestions: [
               {
                 question: "What is the root foundational module required by all Java code?",
-                answer: "java.base, which is implicitly required by all modules without needing an explicit 'requires java.base;' declaration."
+                answer: "java.base, which is implicitly required by all modules without needing an explicit requires java.base; declaration."
               }
             ],
             usedInProduction: "Modular microservices packaging custom 30MB Docker containers using jlink.",
@@ -45,18 +92,18 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "module-info.java defines the module descriptor with 5 primary directives: requires (depends on), exports (public access), opens (reflection access), uses (consumes service), and provides (implements service).",
             mentalModel: "A formal customs declaration form for a shipping container: listing incoming goods needed (requires), goods for sale (exports), goods open for internal inspection (opens), and service contracts (uses/provides).",
-            whatItIs: "Directives: (1) requires <module>: specifies a compile-time and runtime dependency. (2) exports <package>: allows external modules to access public types in that package. (3) opens <package>: allows deep reflection (setAccessible) by frameworks like Spring/Jackson. (4) uses <serviceInterface>: declares dependency on a ServiceLoader service. (5) provides <serviceInterface> with <implementationClass>: registers a service implementation.",
+            whatItIs: "Directives:\n\n1. **requires <module>**: specifies a compile-time and runtime dependency.\n\n2. **exports <package>**: allows external modules to access public types in that package.\n\n3. **opens <package>**: allows deep reflection (setAccessible) by frameworks like Spring/Jackson.\n\n4. **uses <serviceInterface>**: declares dependency on a ServiceLoader service.\n\n5. **provides <serviceInterface> with <implementationClass>**: registers a service implementation.",
             whyItExists: "Provides a declarative contract enforced by the compiler and the JVM classloader.",
             codeDemo: {
               language: "java",
               code: "open module com.enterprise.service {\n    requires java.net.http;\n    requires com.fasterxml.jackson.databind;\n\n    // Exports API package for compile-time use:\n    exports com.enterprise.service.api;\n\n    // Opens DTO package specifically to Jackson for reflection:\n    opens com.enterprise.service.dto to com.fasterxml.jackson.databind;\n\n    // ServiceLoader provider:\n    provides com.enterprise.spi.PaymentProvider \n        with com.enterprise.service.internal.StripePaymentProvider;\n}",
-              explanation: "Notice 'opens ... to' restricts deep reflection strictly to the Jackson module."
+              explanation: "Notice opens ... to restricts deep reflection strictly to the Jackson module."
             },
-            tradeoffs: "Declaring an entire module 'open module' disables strong encapsulation for all packages in that module.",
+            tradeoffs: "Declaring an entire module open module disables strong encapsulation for all packages in that module.",
             followUpQuestions: [
               {
-                question: "What is the difference between 'exports' and 'opens'?",
-                answer: "'exports' permits compile-time and runtime access to public types only; 'opens' permits runtime deep reflection on private members."
+                question: "What is the difference between exports and opens?",
+                answer: "exports permits compile-time and runtime access to public types only; opens permits runtime deep reflection on private members."
               }
             ],
             usedInProduction: "Spring Boot 3 applications integrating with Jackson, Hibernate, and ServiceLoader plugins.",
@@ -72,7 +119,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "requires creates a private dependency; requires transitive creates a public dependency, automatically passing that dependency downstream to any module that depends on you (implied readability).",
             mentalModel: "Subcontracting: if you hire an electrician (requires), only you interact with him. If you build a home with electrical wiring that the homeowner must inspect and operate (requires transitive), the electrician's work is part of the homeowner's direct contract.",
-            whatItIs: "If Module B declares requires A, only Module B can see Module A. If Module C requires B, C CANNOT see Module A. If Module B declares requires transitive A, then any module that requires B (like Module C) automatically gains readability of Module A without needing an explicit requires A.",
+            whatItIs: "- If Module B declares requires A, only Module B can see Module A.\n\n- If Module C requires B, C CANNOT see Module A.\n\n- If Module B declares requires transitive A, then any module that requires B (like Module C) automatically gains readability of Module A without needing an explicit requires A.",
             whyItExists: "Essential when a module's public API returns types belonging to another module (e.g. java.sql.Connection).",
             comparisonTable: {
               title: "requires vs requires transitive in JPMS",
@@ -110,7 +157,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "Named modules have a module-info.java on the module-path; Automatic modules are traditional JARs placed on the module-path (auto-named); Unnamed modules represent all JARs on the traditional classpath.",
             mentalModel: "An international airport: Named modules are citizens with verified passports. Automatic modules are visitors with temporary travel visas. Unnamed modules are people in the domestic terminal before passport checkpoints were built.",
-            whatItIs: "(1) Named Module: contains module-info.java, loaded from --module-path. Has explicit boundaries. (2) Automatic Module: standard JAR without module-info placed on --module-path; exports all packages and reads all modules. (3) Unnamed Module: all JARs on traditional -classpath; can read all modules, but named modules cannot read the unnamed module.",
+            whatItIs: "1. **Named Module**: contains module-info.java, loaded from --module-path. Has explicit boundaries.\n\n2. **Automatic Module**: standard JAR without module-info placed on --module-path; exports all packages and reads all modules.\n\n3. **Unnamed Module**: all JARs on traditional -classpath; can read all modules, but named modules cannot read the unnamed module.",
             whyItExists: "Enables smooth incremental migration from legacy classpaths to modern modularity.",
             comparisonTable: {
               title: "Named vs Unnamed vs Automatic Modules Comparison",
@@ -146,7 +193,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "jdeps is a static bytecode analysis tool bundled with the JDK that scans JAR files to discover package/module dependencies and flags illegal usage of internal JDK APIs.",
             mentalModel: "An automated X-ray security scanner for your JAR files: scans every class and prints a detailed report of all dependencies and warning violations before deploying to production.",
-            whatItIs: "Running jdeps reveals: (1) Which JDK modules your application depends on (e.g. java.base, java.sql). (2) Uses of encapsulated internal APIs (like sun.misc.Unsafe) with suggested replacements. (3) Generates module-info.java templates automatically via --generate-module-info.",
+            whatItIs: "Running jdeps reveals:\n\n1. Which JDK modules your application depends on (e.g. java.base, java.sql).\n\n2. Uses of encapsulated internal APIs (like sun.misc.Unsafe) with suggested replacements.\n\n3. Generates module-info.java templates automatically via --generate-module-info.",
             whyItExists: "The primary tool used by architects to prepare Java 8/11 applications for migration to Java 17.",
             codeDemo: {
               language: "bash",
@@ -173,7 +220,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "jlink strips away all unused JDK modules to assemble a tailored, minimal custom JRE (as small as 30MB) specifically for your application, dramatically shrinking Docker container sizes.",
             mentalModel: "Packing a customized survival backpack: instead of hauling an entire 500-pound tool shed on your hiking trip, you pack only the exact 3 tools your application actually needs.",
-            whatItIs: "The full JDK/JRE is ~300MB–500MB because it includes AWT, Swing, CORBA, and management tools. jlink links your application's modular dependencies with only the specific JDK modules required (e.g. java.base, java.net.http, java.sql). It strips debug symbols, compresses bytecode, and generates a standalone executable runtime image containing its own java binary.",
+            whatItIs: "- The full JDK/JRE is ~300MB–500MB because it includes AWT, Swing, CORBA, and management tools. jlink links your application's modular dependencies with only the specific JDK modules required (e.g. java.base, java.net.http, java.sql).\n\n- It strips debug symbols, compresses bytecode, and generates a standalone executable runtime image containing its own java binary.",
             whyItExists: "Reduces container image download times, cold-start latency, memory footprint, and attack surface in Kubernetes.",
             codeDemo: {
               language: "bash",
@@ -206,7 +253,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "Spring Boot 3.x requires Java 17 as the minimum baseline and upgrades from Java EE (javax.*) to Jakarta EE 9/10 (jakarta.*), requiring all package imports to be migrated.",
             mentalModel: "A mandatory nationwide currency change: all old paper bills (javax.*) must be exchanged at the bank for new digital currency (jakarta.*); vending machines (Spring Boot 3) will reject the old bills immediately.",
-            whatItIs: "Oracle transferred Java EE to the Eclipse Foundation, which rebranded it as Jakarta EE. Due to trademark agreements, package names changed from javax.servlet.*, javax.persistence.*, javax.validation.* to jakarta.servlet.*, jakarta.persistence.*, jakarta.validation.*. Spring Boot 3 completely dropped support for Java 8 and 11, setting Java 17 LTS as the strict minimum requirement.",
+            whatItIs: "- Oracle transferred Java EE to the Eclipse Foundation, which rebranded it as Jakarta EE.\n\n- Due to trademark agreements, package names changed from javax.servlet.*, javax.persistence.*, javax.validation.* to jakarta.servlet.*, jakarta.persistence.*, jakarta.validation.*.\n\n- Spring Boot 3 completely dropped support for Java 8 and 11, setting Java 17 LTS as the strict minimum requirement.",
             whyItExists: "Enables Spring Boot 3 to leverage modern Java 17 features (Records, Sealed Classes, Pattern Matching, GraalVM Native Images).",
             codeDemo: {
               language: "java",
@@ -233,7 +280,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "Java EE and CORBA modules (like JAXB) were deprecated in Java 9 and completely removed from the JDK in Java 11; applications must add explicit third-party Maven/Gradle dependencies to compile on Java 17.",
             mentalModel: "The JDK trimmed its oversized luggage: XML serialization and antique CORBA tools were evicted from the standard carry-on bag, but you can still download them as optional cargo if needed.",
-            whatItIs: "In Java 8, java.xml.bind (JAXB), java.xml.ws (JAX-WS), and javax.activation were bundled inside rt.jar. In Java 11, they were purged entirely (JEP 320). When migrating Java 8 apps to Java 17, code referencing JAXB fails to compile with 'package javax.xml.bind does not exist' unless explicit dependencies are added to pom.xml/build.gradle.",
+            whatItIs: "- In Java 8, java.xml.bind (JAXB), java.xml.ws (JAX-WS), and javax.activation were bundled inside rt.jar.\n\n- In Java 11, they were purged entirely (JEP 320).\n\n- When migrating Java 8 apps to Java 17, code referencing JAXB fails to compile with package javax.xml.bind does not exist unless explicit dependencies are added to pom.xml/build.gradle.",
             whyItExists: "Lightens the JDK footprint and decouples enterprise XML/SOAP tooling from the core language runtime.",
             codeDemo: {
               language: "xml",
@@ -260,7 +307,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "Update tool versions to Java 17-compatible releases (Lombok 1.18.22+, Mockito 4+, ByteBuddy 1.12+), or temporarily pass --add-opens flags to the JVM to permit deep reflection.",
             mentalModel: "Upgrading your building's electronic locks: old key fobs from 2014 stop working. You must issue new NFC keycards (upgrade library versions) or leave an emergency maintenance master key turned in the lock (--add-opens).",
-            whatItIs: "Lombok manipulates internal javac ASTs; Mockito and Hibernate use CGLIB/ByteBuddy to generate dynamic proxies using private reflection. In Java 17, Strong Encapsulation (JEP 403) blocks these reflection tricks with InaccessibleObjectException. Upgrading to modern library versions switches them to modern MethodHandles and clean bytecode generation.",
+            whatItIs: "- Lombok manipulates internal javac ASTs; Mockito and Hibernate use CGLIB/ByteBuddy to generate dynamic proxies using private reflection.\n\n- In Java 17, Strong Encapsulation (JEP 403) blocks these reflection tricks with InaccessibleObjectException.\n\n- Upgrading to modern library versions switches them to modern MethodHandles and clean bytecode generation.",
             whyItExists: "Prevents mysterious build failures during Maven/Gradle compile cycles when adopting Java 17.",
             codeDemo: {
               language: "xml",
@@ -287,7 +334,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "Java 8 used Parallel GC and PermGen was already replaced with Metaspace; Java 17 defaults to G1 GC, enforces unified logging (-Xlog), removes CMS flags, and features container-aware cgroup v2 memory limits.",
             mentalModel: "Trading in a 2014 car for a 2022 model: the dashboard controls are digital (-Xlog), the cruise control is smarter (G1 GC), and the engine automatically detects container gas tank limits (cgroup v2).",
-            whatItIs: "Key shifts: (1) Default GC changed from Parallel GC (Java 8) to G1 GC. (2) Unified GC logging: -Xlog:gc* replaces -XX:+PrintGCDetails. (3) Container awareness: Java 17 natively respects Docker/K8s cgroup v1 & v2 CPU/memory limits (-XX:+UseContainerSupport is default). (4) Compact Strings: Java 9+ stores Latin-1 strings in byte[] instead of char[], cutting string memory usage by ~50%.",
+            whatItIs: "Key shifts:\n\n1. Default GC changed from Parallel GC (Java 8) to G1 GC.\n\n2. **Unified GC logging**: -Xlog:gc* replaces -XX:+PrintGCDetails.\n\n3. **Container awareness**: Java 17 natively respects Docker/K8s cgroup v1 & v2 CPU/memory limits (-XX:+UseContainerSupport is default).\n\n4. **Compact Strings**: Java 9+ stores Latin-1 strings in byte[] instead of char[], cutting string memory usage by ~50%.",
             whyItExists: "Optimizes the JVM for containerized, microservice, and multi-tenant cloud architectures.",
             comparisonTable: {
               title: "Java 8 vs Java 17 Defaults, Memory & Architecture Comparison",
@@ -326,7 +373,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "Enterprises typically observe 10–25% higher throughput, 20–40% lower memory footprints (via Compact Strings and G1 string deduplication), and up to 80% shorter GC pause times simply by upgrading runtimes.",
             mentalModel: "Re-running the exact same software on a brand-new supercomputer: your application code doesn't change, but it runs faster and cooler because the underlying engine has had 7 years of deep engineering optimizations.",
-            whatItIs: "Cumulative optimizations: (1) JIT Compilers: heavily improved C2 compiler vectorization and escape analysis. (2) Memory: Compact Strings (saves ~25% heap), G1 String Deduplication. (3) Concurrency: Thread-local handshakes, biased locking removal, and CAS optimizations. (4) Apple Silicon (AArch64) native execution (JEP 391) running near bare-metal speeds on Mac hardware.",
+            whatItIs: "Cumulative optimizations:\n\n1. **JIT Compilers**: heavily improved C2 compiler vectorization and escape analysis.\n\n2. **Memory**: Compact Strings (saves ~25% heap), G1 String Deduplication.\n\n3. **Concurrency**: Thread-local handshakes, biased locking removal, and CAS optimizations.\n\n4. Apple Silicon (AArch64) native execution (JEP 391) running near bare-metal speeds on Mac hardware.",
             whyItExists: "Provides a compelling business ROI for enterprise leadership to invest in migrating off Java 8.",
             codeDemo: {
               language: "java",
@@ -353,7 +400,7 @@ export const java17ModulesMigrationCategory: Category = {
           answer: {
             quickAnswer: "A 6-phase roadmap: (1) Audit with jdeps & OpenRewrite, (2) Upgrade build plugins (Maven/Gradle), (3) Upgrade dependencies (Lombok, Mockito, Spring), (4) Replace removed Java EE APIs, (5) Clean JVM flags, (6) Benchmark and validate on staging.",
             mentalModel: "Upgrading a passenger train while it's in service: you first inspect the track and switches (audit), replace the wheels (dependencies), update the engine (JVM 17), test on a secondary line (staging), and finally switch main traffic over.",
-            whatItIs: "Phase 1: Run jdeps to spot internal APIs and use OpenRewrite for automated recipe transformations. Phase 2: Update Maven Compiler Plugin (3.11+) and Gradle (7.3+). Phase 3: Upgrade core libraries (Spring Boot 3, Hibernate 6, Jackson 2.15, Mockito 5, Lombok 1.18.30). Phase 4: Replace javax.* with jakarta.* and add JAXB dependencies if needed. Phase 5: Purge obsolete JVM flags (CMS, PrintGCDetails) and add necessary --add-opens during transition. Phase 6: Run JMH benchmarks and test in staging.",
+            whatItIs: "1. **Phase 1**: Run jdeps to spot internal APIs and use OpenRewrite for automated recipe transformations.\n2. **Phase 2**: Update Maven Compiler Plugin (3.11+) and Gradle (7.3+).\n3. **Phase 3**: Upgrade core libraries (Spring Boot 3, Hibernate 6, Jackson 2.15, Mockito 5, Lombok 1.18.30).\n4. **Phase 4**: Replace javax.* with jakarta.* and add JAXB dependencies if needed.\n5. **Phase 5**: Purge obsolete JVM flags (CMS, PrintGCDetails) and add necessary --add-opens during transition.\n6. **Phase 6**: Run JMH benchmarks and test in staging.",
             whyItExists: "A structured, battle-tested playbook that prevents chaotic multi-month migration blockers.",
             codeDemo: {
               language: "bash",
@@ -363,7 +410,7 @@ export const java17ModulesMigrationCategory: Category = {
             tradeoffs: "Migrating in two hops (Java 8 -> 11, then 11 -> 17) can be easier for extremely massive legacy monolithic codebases.",
             followUpQuestions: [
               {
-                question: "What is the '-release 17' compiler flag?",
+                question: "What is the -release 17 compiler flag?",
                 answer: "It configures compiler source, target, and the exact platform bootstrap APIs to match Java 17 without needing older JDK installations."
               }
             ],

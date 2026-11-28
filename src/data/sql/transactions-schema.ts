@@ -91,7 +91,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           answer: {
             quickAnswer: "Pessimistic Locking uses database row-level exclusive locks (e.g., SELECT ... FOR UPDATE) to block concurrent access upfront; Optimistic Locking allows concurrent reads and writes without locks, detecting conflicts at commit time via a version/timestamp column.",
             mentalModel: "Pessimistic locking is checking out a library book: you physically take the book off the shelf, so no one else can read or borrow it until you return it. Optimistic locking is downloading a PDF of the book to read at home: anyone can read it simultaneously, but when submitting an edit, you must check if someone else submitted a newer version while you were editing.",
-            whatItIs: "Two foundational concurrency control patterns used to maintain data integrity and prevent the 'Lost Update' problem when multiple concurrent users attempt to update the same database record.",
+            whatItIs: "Two foundational concurrency control patterns used to maintain data integrity and prevent the Lost Update problem when multiple concurrent users attempt to update the same database record.",
             whyItExists: "High-contention systems (e.g., concert ticket booking where 10,000 users attempt to reserve the last seat) risk severe double-booking bugs if updates are not serialized.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Pessimistic vs Optimistic Locking",
@@ -147,7 +147,7 @@ export const sqlTransactionsSchemaCategory: Category = {
             tradeoffs: "Disabling deadlock detection (`innodb_deadlock_detect = OFF` in MySQL) can boost single-row throughput in hyper-high contention environments, but requires setting short `innodb_lock_wait_timeout` to kill blocked queries via timeout instead.",
             followUpQuestions: [
               {
-                question: "How does the database choose which transaction to kill as the 'victim'?",
+                question: "How does the database choose which transaction to kill as the victim?",
                 answer: "Most engines pick the transaction with the least amount of modified undo log volume (least cost to roll back) to minimize recovery overhead."
               }
             ],
@@ -185,7 +185,7 @@ export const sqlTransactionsSchemaCategory: Category = {
             followUpQuestions: [
               {
                 question: "What is the Transactional Outbox Pattern?",
-                answer: "A pattern where events are saved into an 'outbox' database table within the same local ACID transaction as the business entity, then read via SKIP LOCKED or Debezium CDC and published to Kafka/RabbitMQ, guaranteeing at-least-once delivery without dual-write bugs."
+                answer: "A pattern where events are saved into an outbox database table within the same local ACID transaction as the business entity, then read via SKIP LOCKED or Debezium CDC and published to Kafka/RabbitMQ, guaranteeing at-least-once delivery without dual-write bugs."
               }
             ],
             usedInProduction: "GitHub's background job runner and popular libraries like Graphile Worker (Postgres) and Celery use `FOR UPDATE SKIP LOCKED` to process millions of webhook tasks daily without external broker dependencies.",
@@ -199,7 +199,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-16",
           answer: {
-            quickAnswer: "MVCC allows 'readers to never block writers, and writers to never block readers'. PostgreSQL implements MVCC by creating a brand-new row tuple in the main table heap tagged with `xmin` (creation txn) and `xmax` (deletion txn), requiring VACUUM to reclaim space. MySQL InnoDB stores the latest row in the clustered index and writes older versions into Undo Log rollback segments.",
+            quickAnswer: "MVCC allows readers to never block writers, and writers to never block readers. PostgreSQL implements MVCC by creating a brand-new row tuple in the main table heap tagged with `xmin` (creation txn) and `xmax` (deletion txn), requiring VACUUM to reclaim space. MySQL InnoDB stores the latest row in the clustered index and writes older versions into Undo Log rollback segments.",
             mentalModel: "PostgreSQL is like printing a new updated version of a document every time an edit is made (leaving old versions in the drawer until a janitor/VACUUM shreds them). MySQL InnoDB writes the edit directly on the paper in pen, but writes instructions for how to erase and restore the previous version on a scratchpad (Undo Log).",
             whatItIs: "The core concurrency engine architecture in modern relational databases that allows transactions to read a consistent snapshot of data without holding shared read locks.",
             whyItExists: "In traditional 2-Phase Locking (2PL), reading a row placed a Shared Lock (`S-lock`) that blocked any concurrent UPDATE. Under high traffic, long-running SELECT reporting queries completely halted write transactions.",
@@ -275,7 +275,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           lastVerified: "2026-10-16",
           answer: {
             quickAnswer: "A Function must return a value, cannot commit or roll back transactions, and can be called directly inside SELECT/WHERE clauses; a Stored Procedure does not require a return value, can control transactions (COMMIT/ROLLBACK), and is executed independently via CALL / EXEC.",
-            mentalModel: "A Function is like a math formula on a calculator: you pass in 2 numbers and it outputs a result without changing anything in the room. A Stored Procedure is like an automated robot script: you tell it 'Execute Nightly Reconcile' and it opens cabinets, writes logs, commits changes, and sends out alerts.",
+            mentalModel: "A Function is like a math formula on a calculator: you pass in 2 numbers and it outputs a result without changing anything in the room. A Stored Procedure is like an automated robot script: you tell it Execute Nightly Reconcile and it opens cabinets, writes logs, commits changes, and sends out alerts.",
             whatItIs: "Compiled database server-side procedural programming constructs (PL/pgSQL, T-SQL, PL/SQL) used to encapsulate business logic directly on the database engine.",
             whyItExists: "Executing 50 sequential SQL statements from a remote application server incurs 50 network round-trips. Running a Stored Procedure executes all 50 operations locally in memory on the database engine in microsecond time.",
             comparisonTable: {

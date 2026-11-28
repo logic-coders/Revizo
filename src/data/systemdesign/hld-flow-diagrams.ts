@@ -180,7 +180,7 @@ export const hldFlowDiagrams: Record<string, SystemFlowDiagram> = {
           label: "Stock Available (> 0)",
           color: "green",
           steps: [
-            { step: "4a", title: "Atomically Decrement Stock", desc: "DECR stock key & add user ID to 'purchased' Set", icon: "🎟️" },
+            { step: "4a", title: "Atomically Decrement Stock", desc: "DECR stock key & add user ID to purchased Set", icon: "🎟️" },
             { step: "5a", title: "Enqueue Order to Kafka Topic", desc: "Asynchronously decouples order from relational DB", icon: "📬" },
             { step: "6a", title: "Return HTTP 200 Reserved", desc: "User receives order token with 10-minute payment countdown", icon: "💳" }
           ]
@@ -190,7 +190,7 @@ export const hldFlowDiagrams: Record<string, SystemFlowDiagram> = {
           color: "amber",
           steps: [
             { step: "4b", title: "Immediate In-Memory Rejection", desc: "Bypasses database completely in < 2ms", icon: "❌" },
-            { step: "5b", title: "Return HTTP 409 Sold Out", desc: "Renders friendly 'Sold out! Better luck next time' message", icon: "🛑" }
+            { step: "5b", title: "Return HTTP 409 Sold Out", desc: "Renders friendly Sold out! Better luck next time message", icon: "🛑" }
           ]
         }
       ]

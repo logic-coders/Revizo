@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Fuse from "fuse.js";
 import { getSearchableItems } from "@/data/subjects";
 import type { SearchableItem } from "@/types";
+import { stripMarkdownInline } from "./FormattedText";
 
 interface SearchModalProps {
   onClose: () => void;
@@ -135,7 +136,7 @@ export default function SearchModal({ onClose }: SearchModalProps) {
                     <span style={{ color: "var(--accent-primary)", marginRight: "6px" }}>
                       Q
                     </span>
-                    {item.questionText}
+                    {stripMarkdownInline(item.questionText || "")}
                   </>
                 ) : (
                   <>

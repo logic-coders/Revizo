@@ -18,7 +18,7 @@ export const sqlFundamentalsCategory: Category = {
           answer: {
             quickAnswer: "SQL is processed declaratively from data source to output: FROM & JOINs → WHERE → GROUP BY → HAVING → SELECT & Expressions → DISTINCT → ORDER BY → LIMIT/OFFSET.",
             mentalModel: "Think of an SQL query like an assembly line: you first fetch materials from warehouse shelves (FROM/JOIN), toss out defective raw parts (WHERE), pack items into boxes (GROUP BY), discard underfilled boxes (HAVING), print invoices (SELECT), remove duplicate invoices (DISTINCT), sort them alphabetically (ORDER BY), and hand over only the top 10 (LIMIT).",
-            whatItIs: "Unlike imperative code where lines execute top-to-bottom, SQL is a declarative set-based language. Even though the developer writes 'SELECT ... FROM ... WHERE ... GROUP BY ...', the relational query engine parses, plans, and optimizes execution according to logical relational algebra stages.",
+            whatItIs: "Unlike imperative code where lines execute top-to-bottom, SQL is a declarative set-based language. Even though the developer writes SELECT ... FROM ... WHERE ... GROUP BY ..., the relational query engine parses, plans, and optimizes execution according to logical relational algebra stages.",
             whyItExists: "Understanding the logical execution order prevents common interview traps — such as attempting to filter on a SELECT alias inside the WHERE clause (which fails because WHERE executes before SELECT evaluates aliases) or putting aggregate filters in WHERE instead of HAVING.",
             comparisonTable: {
               title: "SQL Written Syntax Order vs Logical Execution Pipeline",
@@ -97,10 +97,10 @@ export const sqlFundamentalsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-16",
           answer: {
-            quickAnswer: "SQL implements Three-Valued Logic with truth states: TRUE, FALSE, and UNKNOWN. NULL represents 'missing or unknown value'. Comparing anything to NULL using = or != results in UNKNOWN, which WHERE clauses treat as FALSE.",
+            quickAnswer: "SQL implements Three-Valued Logic with truth states: TRUE, FALSE, and UNKNOWN. NULL represents missing or unknown value. Comparing anything to NULL using = or != results in UNKNOWN, which WHERE clauses treat as FALSE.",
             mentalModel: "Zero is having $0 in your wallet (a known value: empty). Empty string is an empty text box on a form that someone explicitly cleared. NULL is not knowing whether the person even owns a wallet or has a name.",
             whatItIs: "In standard mathematics logic is binary (TRUE or FALSE). E.F. Codd designed SQL with ternary logic (TRUE, FALSE, UNKNOWN) because databases must represent missing, uncollected, or inapplicable real-world data.",
-            whyItExists: "Without NULL semantics, applications would be forced to use sentinel values like -1, 9999-12-31, or 'N/A', which corrupt mathematical aggregations (e.g., AVG(salary) would include -1).",
+            whyItExists: "Without NULL semantics, applications would be forced to use sentinel values like -1, 9999-12-31, or N/A, which corrupt mathematical aggregations (e.g., AVG(salary) would include -1).",
             comparisonTable: {
               title: "Head-to-Head Comparison: NULL vs Empty String ('') vs Zero (0)",
               headers: ["Attribute / Behavior", "NULL", "Empty String ('')", "Numeric Zero (0)"],
@@ -137,7 +137,7 @@ export const sqlFundamentalsCategory: Category = {
           lastVerified: "2026-10-16",
           answer: {
             quickAnswer: "If a subquery contains even a single NULL value, NOT IN returns zero rows (empty result set) due to 3-valued logic. NOT EXISTS evaluates row existence and safely handles NULLs without returning empty sets.",
-            mentalModel: "NOT IN asks: 'Is X different from EVERY value in this list?'. If the list has a NULL, SQL says: 'I don't know what that NULL is, so I can't be sure X is different from it!' (UNKNOWN, so rejected). NOT EXISTS simply asks: 'Did the subquery find any matching row?' (TRUE or FALSE, never UNKNOWN).",
+            mentalModel: "NOT IN asks: Is X different from EVERY value in this list?. If the list has a NULL, SQL says: I don't know what that NULL is, so I can't be sure X is different from it! (UNKNOWN, so rejected). NOT EXISTS simply asks: Did the subquery find any matching row? (TRUE or FALSE, never UNKNOWN).",
             whatItIs: "Both are SQL constructs used to write anti-joins (finding records in table A that have no counterpart in table B). However, their handling of NULLs and query execution strategies differ drastically.",
             whyItExists: "Understanding this difference is one of the most common senior SQL interview tests because a single NULL in a lookup table can silently cause a production query with NOT IN to return 0 records instead of thousands.",
             comparisonTable: {
@@ -186,7 +186,7 @@ export const sqlFundamentalsCategory: Category = {
                 ["Storage Overhead", "Zero prefix overhead (fixed bytes)", "1 byte overhead (if N <= 255) or 2 bytes", "4 bytes header / pointer to LOB/TOAST table"],
                 ["Memory Sort Buffers", "Allocates fixed N bytes in sort buffers", "Postgres allocates actual size; MySQL/MariaDB may pre-allocate max N bytes in memory temp tables", "Stored off-page; cannot be fully buffered in standard sort slots"],
                 ["Index Key Limit", "Fully indexable", "Fully indexable (up to B-Tree index page limits)", "Cannot be fully indexed in standard B-Tree without prefix length or hashing"],
-                ["Best Used For", "Fixed codes: ISO country codes ('US', 'IN'), MD5/SHA256 hashes, UUID strings", "Short variable text: user names, emails, URLs, titles", "Long content: blog posts, JSON blobs, descriptions, audit logs"]
+                ["Best Used For", "Fixed codes: ISO country codes (US, IN), MD5/SHA256 hashes, UUID strings", "Short variable text: user names, emails, URLs, titles", "Long content: blog posts, JSON blobs, descriptions, audit logs"]
               ]
             },
             codeDemo: {
@@ -219,7 +219,7 @@ export const sqlFundamentalsCategory: Category = {
               title: "Head-to-Head Comparison: Normal Forms (1NF → 2NF → 3NF → BCNF)",
               headers: ["Normal Form", "Core Rule / Condition", "Anomaly Eliminated", "Practical Real-World Test"],
               rows: [
-                ["1NF (First Normal Form)", "Atomic values per column, unique row identity (PK), no repeating arrays/groups", "Cannot query multi-valued attributes efficiently", "No comma-separated values like 'Java, SQL, Spring' in a single cell"],
+                ["1NF (First Normal Form)", "Atomic values per column, unique row identity (PK), no repeating arrays/groups", "Cannot query multi-valued attributes efficiently", "No comma-separated values like Java, SQL, Spring in a single cell"],
                 ["2NF (Second Normal Form)", "Must be in 1NF + NO partial dependencies (every non-key attribute depends on WHOLE composite PK)", "Redundant non-key data repeated across composite keys", "If PK is (order_id, product_id), product_name cannot be stored in this table"],
                 ["3NF (Third Normal Form)", "Must be in 2NF + NO transitive dependencies (non-key attributes depend ONLY on candidate keys)", "Update and Deletion anomalies on indirectly related attributes", "Column A determines Column B, and Column B determines Column C (e.g., zip_code → city)"],
                 ["BCNF (Boyce-Codd)", "Must be in 3NF + every determinant in every functional dependency must be a Candidate Key", "Anomalies in tables with multiple overlapping composite candidate keys", "Strict extension of 3NF for multi-key dependencies"],

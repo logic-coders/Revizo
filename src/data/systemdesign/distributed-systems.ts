@@ -13,17 +13,64 @@ export const distributedSystemsCategory: Category = {
           question: "What is the CAP Theorem and how does the PACELC Theorem expand upon it?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "CAP theorem states that a distributed data store can simultaneously provide at most two of: Consistency (every read receives the most recent write), Availability (every non-failing node returns a response), and Partition Tolerance (system functions despite dropped network messages). Because network partitions (P) are physically inevitable, you must choose CP (reject writes to preserve consistency) or AP (accept writes to preserve availability, risking stale data). PACELC expands this: If there is a Partition (P), choose Availability (A) or Consistency (C); Else (E), choose Latency (L) or Consistency (C).",
-            mentalModel: "Cell phone coverage while hiking: you and a friend agree to meet at 5 PM. A mountain peak cuts your cell phone signal (Partition). You can either refuse to hike further until signal returns (Consistency / CP), or keep hiking and meet wherever you end up (Availability / AP). PACELC adds: even when sitting together with perfect signal (no partition), do you confirm every step aloud (Consistency) or walk quickly without chatting (Latency)?",
-            whatItIs: "Formulated by Eric Brewer (2000) and Daniel Abadi (PACELC, 2012). The fundamental trade-off model for all distributed databases.",
-            whyItExists: "Transatlantic fiber-optic cables get severed, switches fail, and cloud availability zones experience network partitions. Architecture must handle disconnected nodes.",
+            quickAnswer: "CAP states a distributed store can guarantee at most two of Consistency, Availability, and Partition Tolerance, forcing a choice between CP and AP during network splits. PACELC adds that even without partitions, systems still trade Latency against Consistency.",
+            mentalModel: "Imagine hiking with a friend when mountain terrain cuts off cell service (a Partition):\n• **CP choice**: Stop walking and refuse moves until signal returns so your shared location never diverges.\n• **AP choice**: Keep hiking separately and sync locations later.\n• **PACELC Else branch**: Even with full signal, deciding whether to verify every single step aloud (Consistency) or walk quickly in silence (Latency).",
+            whatItIs: "**How CAP and PACELC Classify Distributed Systems:**\n\n1. **Partition Tolerance (P) Is Mandatory**: Fiber cuts, TOR switch failures, and cloud AZ glitches always happen, so distributed stores cannot reliably stay CA.\n2. **During a Partition — Choose C or A**: CP databases reject writes on partitioned minority nodes to block stale reads; AP databases accept writes everywhere and reconcile conflicts later.\n3. **Else (E) Normal Operation — Choose L or C**: Without partitions, replicating writes synchronously guarantees strong consistency (C) at higher write latency, whereas async replication minimizes latency (L).",
+            whyItExists: "Real networks drop packets and isolate cloud availability zones unpredictably; every storage engine must define predictable behavior when nodes disconnect.",
+            comparisonTable: {
+              "title": "CAP & PACELC Database Classification",
+              "headers": [
+                "Database",
+                "CAP",
+                "PACELC",
+                "Partition Behavior",
+                "Normal Write Trade-off"
+              ],
+              "rows": [
+                [
+                  "Google Spanner / CockroachDB",
+                  "CP",
+                  "PC/EC",
+                  "Minority rejects writes",
+                  "Strongly consistent via quorum + clock wait"
+                ],
+                [
+                  "ZooKeeper / etcd",
+                  "CP",
+                  "PC/EC",
+                  "Minority stops accepting updates",
+                  "Linearizable Raft/ZAB consensus log"
+                ],
+                [
+                  "MongoDB (majority write)",
+                  "CP",
+                  "PC/EC",
+                  "Old primary steps down safely",
+                  "Ack waits on majority replica set"
+                ],
+                [
+                  "Cassandra / DynamoDB",
+                  "AP",
+                  "PA/EL",
+                  "Accepts local writes on any reachable node",
+                  "Low-latency async replication by default"
+                ],
+                [
+                  "Single-Node PostgreSQL",
+                  "CA (Local)",
+                  "No Partition Handling",
+                  "Single machine; fails together",
+                  "Fast local ACID commits"
+                ]
+              ]
+            },
             codeDemo: {
               language: "text",
               code: "PACELC Classification of Industry Databases:\n\nIf Partition (P)                  Else (E)\n├── Choose Availability (A)       ├── Choose Latency (L)   -> PA/EL (e.g. DynamoDB, Cassandra, Couchbase)\n│                                 └── Choose Consistency (C) -> PA/EC (Rare / Theoretical)\n│\n└── Choose Consistency (C)        ├── Choose Latency (L)   -> PC/EL (e.g. MongoDB with unacknowledged writes)\n                                  └── Choose Consistency (C) -> PC/EC (e.g. Google Spanner, CockroachDB, Bigtable)"
             },
-            tradeoffs: "Many engineers wrongly claim 'I want CA'. CA is a myth in distributed networks: you cannot choose to 'disable' network partitions unless the database runs on a single physical machine.",
+            tradeoffs: "• **CA Is a Single-Node Myth**: Saying I want CA across servers ignores physics; partitions happen whether designed for or not.\n• **Latency Cost of PC/EC**: Global synchronous commits incur cross-AZ or cross-region RTT overhead on every write.",
             theyMightAskNext: [
               {
                 question: "Is MongoDB CP or AP?",
@@ -39,17 +86,69 @@ export const distributedSystemsCategory: Category = {
           question: "How does the Raft Consensus Algorithm work and how does it prevent Split-Brain scenarios?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Raft elects a single Leader using randomized election timeouts. All client writes go to the Leader, which writes to an append-only log and replicates entries via `AppendEntries` RPC to Followers. Once a majority quorum (`(N/2) + 1`) of nodes acknowledges the write, the Leader commits it and notifies followers. Split-brain is mathematically prevented because any valid leader election or write commit requires a strict majority quorum, and two majorities in an odd-numbered cluster (e.g. 3 or 5 nodes) MUST overlap by at least one node.",
-            mentalModel: "A 5-judge Supreme Court: to pass a ruling (commit a write), at least 3 judges must sign. If a phone line breaks and isolates 2 judges in Room A and 3 judges in Room B (network partition), Room A (2 judges) cannot reach a quorum (3 needed) and refuses to pass rulings. Room B (3 judges) has the majority and continues ruling safely.",
-            whatItIs: "Designed by Ongaro and Ousterhout (Stanford, 2014) as an understandable alternative to Paxos. Used by etcd (Kubernetes control plane), CockroachDB, and HashiCorp Consul.",
-            whyItExists: "Provides linearizable, strongly-consistent distributed state machines that survive server crashes without human intervention.",
+            quickAnswer: "Raft elects one Leader per term and commits writes only after a strict majority quorum appends the log entry. Split-brain is impossible because two separate network partitions cannot both hold a strict majority of an odd-numbered cluster.",
+            mentalModel: "Think of a 5-judge court requiring 3 signatures for any ruling:\n• **Partition occurs**: 2 judges sit in Room A and 3 sit in Room B.\n• **Safety**: Room A cannot gather 3 votes so it stops ruling; Room B holds a majority and continues safely without conflicting decisions.",
+            whatItIs: "**How Raft Consensus Runs Step-by-Step:**\n\n1. **Randomized Election Timeout**: If followers miss leader heartbeats for a randomized window (`150ms–300ms`), one transitions to Candidate and increments the Term.\n2. **Majority Vote (`RequestVote`)**: Candidate votes for itself and asks peers; nodes grant at most one vote per term if the candidate log is at least as up-to-date.\n3. **Log Replication (`AppendEntries`)**: All client writes go to the Leader, which appends to its WAL and sends `AppendEntries` RPCs to followers.\n4. **Quorum Commit & Apply**: Once `(N / 2) + 1` nodes store the entry, the Leader commits it, applies it to its state machine, and tells followers to apply on the next heartbeat.",
+            whyItExists: "Replaces fragile manual primary promotion with provably linearizable, self-healing state replication after node crashes.",
+            flowDiagram: {
+              "title": "Raft Leader Election & Quorum Commit Flow",
+              "subtitle": "How 5-node clusters safely elect one leader and commit writes",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "Leader Heartbeat Missed",
+                  "desc": "Randomized 150-300ms timer expires on one follower"
+                },
+                {
+                  "step": 2,
+                  "title": "RequestVote RPC",
+                  "desc": "Candidate enters Term T+1 and requests peer votes"
+                },
+                {
+                  "step": 3,
+                  "title": "Client Write to Leader",
+                  "desc": "Leader appends log entry and broadcasts AppendEntries"
+                }
+              ],
+              "branches": {
+                "condition": "Follower Acknowledgments Received",
+                "options": [
+                  {
+                    "label": "Majority Quorum (3 of 5)",
+                    "badgeText": "Commit Safe",
+                    "color": "green",
+                    "steps": [
+                      {
+                        "step": "4a",
+                        "title": "Commit & Apply",
+                        "desc": "Entry committed and applied to state machine; client gets 200 OK"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Minority Partition (<= 2 of 5)",
+                    "badgeText": "Blocked",
+                    "color": "amber",
+                    "steps": [
+                      {
+                        "step": "4b",
+                        "title": "No Quorum — Step Down",
+                        "desc": "Leader cannot commit; stale side rejects writes preventing split-brain"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "Single Consistent Log",
+              "terminalDesc": "Any future leader MUST overlap the previous quorum on at least one voter node."
+            },
             codeDemo: {
               language: "text",
               code: "Raft Node States & Transitions:\n\n     [Follower] ──(Election timeout expires)──> [Candidate]\n         ▲                                            │\n         │                                            │ (Receives majority votes)\n         │                                            ▼\n         └──────────(Discovers higher term)───────── [Leader]\n\nQuorum Formula:\nCluster Size (N) = 5 nodes\nMajority Quorum = floor(N / 2) + 1 = floor(2.5) + 1 = 3 nodes\nFault Tolerance = (N - 1) / 2 = 2 node failures tolerated"
             },
-            tradeoffs: "Raft requires an odd number of nodes (3, 5, or 7). Adding more nodes does NOT increase write throughput; it decreases write throughput because the leader must collect a larger quorum of network ACKs for every write.",
+            tradeoffs: "• **Odd Cluster Sizes Required**: Always run `3`, `5`, or `7` consensus nodes; even sizes (`4` vs `3`) add cost without higher fault tolerance.\n• **More Nodes = Slower Writes**: Adding Raft voters increases failure tolerance (`5` tolerates `2` crashes) but slightly increases quorum ACK latency.",
             theyMightAskNext: [
               {
                 question: "Why does Raft use randomized election timers (e.g., 150ms–300ms)?",
@@ -65,17 +164,57 @@ export const distributedSystemsCategory: Category = {
           question: "How do ZooKeeper and etcd provide distributed coordination, and how do Ephemeral Nodes enable Leader Election?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "ZooKeeper and etcd are hierarchical key-value consensus stores that maintain distributed configuration, locks, and service registries. Ephemeral Nodes (or Leases in etcd) exist only as long as the creating client maintains an active heartbeat session. If the leader crashes, its heartbeat dies, ZooKeeper automatically deletes its ephemeral node, and watching standby nodes receive a notification to elect a new leader.",
-            mentalModel: "A dead man's switch on a train: the train engineer must hold down a foot pedal (heartbeat lease). If the engineer loses consciousness or dies, the pedal pops up (ephemeral node deleted), and an alarm immediately sounds to halt the train and hand control to the backup engineer.",
-            whatItIs: "ZooKeeper uses the ZAB (ZooKeeper Atomic Broadcast) protocol; etcd uses Raft. Both provide sequential consistency, watches, and ephemeral leases.",
-            whyItExists: "Writing bug-free distributed leader election and consensus from scratch is notoriously hard; ZooKeeper/etcd externalize this coordination.",
+            quickAnswer: "ZooKeeper and etcd are strongly consistent coordination stores for cluster configuration, locks, and service discovery. Ephemeral nodes (or etcd leases) tie ownership to an active client heartbeat, instantly triggering re-election if the leader dies.",
+            mentalModel: "Think of a train dead-man switch pedal:\n• **Leader active**: The driver holds the pedal down via periodic heartbeats.\n• **Leader crashes**: Releasing the pedal immediately deletes the ephemeral lock record and alerts standby engineers to take control.",
+            whatItIs: "**How Ephemeral Leader Election Works Step-by-Step:**\n\n1. **Acquire Ephemeral / Lease Key**: Candidate nodes race to create `/cluster/leader` as an Ephemeral node (ZooKeeper) or attach a TTL Lease (etcd).\n2. **Keep Session Alive**: The single winner maintains its session with background heartbeats before the session timeout expires.\n3. **Automatic Lease Deletion**: If the leader crashes or partitions past timeout, ZooKeeper/etcd removes the ephemeral key automatically.\n4. **Sequential Watch (Anti-Herd)**: Each standby only watches the preceding sequential key (`lock-0001` <- `lock-0002`), avoiding a 1,000-node wake-up storm.",
+            whyItExists: "Building bug-free consensus, split-brain protection, and failure detection inside every application service is notoriously error-prone.",
+            comparisonTable: {
+              "title": "Apache ZooKeeper vs etcd Coordination Stores",
+              "headers": [
+                "Dimension",
+                "Apache ZooKeeper",
+                "etcd"
+              ],
+              "rows": [
+                [
+                  "Consensus Protocol",
+                  "ZAB (ZooKeeper Atomic Broadcast)",
+                  "Raft Consensus"
+                ],
+                [
+                  "Data Model",
+                  "Hierarchical tree of ZNodes (`/app/leader`)",
+                  "Flat key-value store with prefix range queries"
+                ],
+                [
+                  "Temporary Ownership",
+                  "Ephemeral ZNodes tied to TCP session",
+                  "Time-bounded Leases kept alive via keepalive stream"
+                ],
+                [
+                  "Watch Mechanism",
+                  "One-shot watcher (client must re-register)",
+                  "Persistent MVCC Watch stream over HTTP/2 gRPC"
+                ],
+                [
+                  "Runtime & Operations",
+                  "Java / JVM (GC tuning required)",
+                  "Go single static binary (compact ops footprint)"
+                ],
+                [
+                  "Production Users",
+                  "Apache HBase, Solr, legacy Kafka",
+                  "Kubernetes Control Plane, CoreDNS, Rook"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// ZooKeeper Leader Election Recipe (Curator Framework)\nLeaderSelector leaderSelector = new LeaderSelector(client, \"/election/master-worker\",\n    new LeaderSelectorListenerAdapter() {\n        @Override\n        public void takeLeadership(CuratorFramework client) throws Exception {\n            // This node is now the official cluster LEADER!\n            log.info(\"I am the elected leader. Processing cluster work...\");\n            try {\n                doMasterWork();\n            } finally {\n                log.info(\"Relinquishing leadership.\");\n            }\n        }\n    });\nleaderSelector.autoRequeue();\nleaderSelector.start();"
             },
-            tradeoffs: "Neither ZooKeeper nor etcd are designed for storing bulk business data (like customer tables or images); storing more than a few gigabytes of data causes JVM GC pauses and snapshot disk saturation.",
+            tradeoffs: "• **Never Store Bulk Data**: Built for small metadata (`KB`s of configs/locks); gigabytes of keys cause JVM GC pauses (ZooKeeper) or BoltDB compaction stalls (etcd).\n• **Consensus Quorum Latency**: Every metadata mutation requires ZAB/Raft disk + quorum replication.",
             theyMightAskNext: [
               {
                 question: "What is the Herd Effect (Thundering Herd) in ZooKeeper locks?",
@@ -91,17 +230,52 @@ export const distributedSystemsCategory: Category = {
           question: "How do Quorum Reads and Writes (R + W > N) achieve tunable consistency in Apache Cassandra?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "In a leaderless distributed database with replication factor N, clients configure Read Quorum (R) and Write Quorum (W). Strong Consistency (Linearizability) is mathematically guaranteed when `R + W > N`. By Pigeonhole Principle, the set of nodes read from (R) and the set of nodes written to (W) MUST overlap on at least one node, ensuring the read quorum contains the latest write.",
-            mentalModel: "A committee of 5 inspectors (N = 5): If you require 3 inspectors to approve an order (W = 3), and when checking validity you consult any 3 inspectors (R = 3), 3 + 3 = 6 > 5. At least ONE inspector in your check was present when the order was signed, so you are guaranteed to get the truth.",
-            whatItIs: "Tunable consistency: allows developers to adjust the balance between low latency and strict data consistency on a per-query basis.",
-            whyItExists: "Different queries have different needs: analytics queries can tolerate weak consistency (`R = 1`) for speed, while financial balance updates require `QUORUM`.",
+            quickAnswer: "In leaderless stores with N replicas, tunable consistency lets every query set Read Quorum (R) and Write Quorum (W). Guaranteeing R + W > N ensures read and write replica sets always overlap on at least one up-to-date node.",
+            mentalModel: "Think of 5 project inspectors (`N = 5`):\n• **Write**: At least 3 sign off on the newest blueprint (`W = 3`).\n• **Read**: You poll any 3 inspectors (`R = 3`). Since `3 + 3 = 6 > 5`, at least one polled inspector signed the latest version.",
+            whatItIs: "**How Quorum Reads & Writes Execute Step-by-Step:**\n\n1. **Coordinator Receives Query**: Client sends a write or read to any coordinator node in the Cassandra ring.\n2. **Parallel Fan-Out**: Coordinator forwards writes to all `N` replica owners (determined by consistent hashing).\n3. **Quorum Acknowledgment (`W` / `R`)**: Write succeeds once `W` replicas write locally; read succeeds once `R` replicas respond.\n4. **Highest Timestamp Wins + Read Repair**: Coordinator picks the value with the newest timestamp and asynchronously repairs any lagging replica.\n\n**Common Settings (`N = 3`):**\n• `QUORUM`: `W=2, R=2` (`2 + 2 > 3`) — Strong read/write balance.\n• `ONE` + `ALL`: Fast writes (`W=1`), consistent heavy reads (`R=3`).",
+            whyItExists: "Lets engineers tune consistency per query instead of locking an entire database into one global latency vs consistency profile.",
+            comparisonTable: {
+              "title": "Cassandra Consistency Levels (N = 3 Replicas)",
+              "headers": [
+                "Level",
+                "Replicas Required",
+                "Strong Consistency?",
+                "Primary Trade-off"
+              ],
+              "rows": [
+                [
+                  "ONE",
+                  "1 node (fastest)",
+                  "Only if paired with ALL",
+                  "Lowest latency; higher stale read risk"
+                ],
+                [
+                  "QUORUM",
+                  "(3/2) + 1 = 2 nodes",
+                  "Yes if R=QUORUM and W=QUORUM",
+                  "Survives 1 dead node with consistent reads"
+                ],
+                [
+                  "LOCAL_QUORUM",
+                  "Majority in local datacenter",
+                  "Yes within local DC",
+                  "Avoids expensive cross-continent WAN RTT"
+                ],
+                [
+                  "ALL",
+                  "All 3 replicas",
+                  "Yes even with R=ONE",
+                  "Highest durability, but fails if 1 node is down"
+                ]
+              ]
+            },
             codeDemo: {
               language: "cql",
               code: "-- Apache Cassandra Tunable Consistency Examples:\n-- Replication Factor N = 3\n\n-- Scenario 1: Strong Consistency (R + W > N -> 2 + 2 = 4 > 3)\nCONSISTENCY QUORUM; -- Requires (3/2)+1 = 2 nodes\nINSERT INTO users (id, balance) VALUES (101, 500.00);\nCONSISTENCY QUORUM;\nSELECT balance FROM users WHERE id = 101; -- Guaranteed latest value!\n\n-- Scenario 2: Ultra-Fast Eventual Consistency (High Write Throughput, low latency)\nCONSISTENCY ONE; -- Acknowledged as soon as 1 node writes to disk\nINSERT INTO telemetry_logs (sensor_id, temp) VALUES ('A1', 72.4);"
             },
-            tradeoffs: "If `R + W <= N` (e.g. `W = 1, R = 1` in an N = 3 cluster), reads and writes may hit completely different non-overlapping replicas, returning stale data.",
+            tradeoffs: "• **Sloppy Quorum Caveat**: Under hinted handoff, `W` might land on temporary non-owner nodes, relaxing strict linearizability.\n• **Stale Window When `R + W <= N`**: `W=1, R=1` maximizes speed/availability but can return stale reads until background anti-entropy syncs.",
             theyMightAskNext: [
               {
                 question: "What is Read Repair in Apache Cassandra?",
@@ -117,17 +291,50 @@ export const distributedSystemsCategory: Category = {
           question: "What are Vector Clocks and Lamport Timestamps, and how do they detect causality and write conflicts?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Physical computer clocks drift due to quartz crystal imperfection and temperature variations (NTP is not synchronized to the millisecond). Lamport Timestamps assign a monotonic logical integer to events to establish a partial ordering (Happens-Before). Vector Clocks extend this across N nodes with a vector array `[V1, V2, ... Vn]`, allowing the system to distinguish between causally dependent events vs concurrent conflicting writes.",
-            mentalModel: "Comparing watches on different continents: your watch says 3:00 PM and your friend's says 3:02 PM. You can't tell who called first based on seconds. Vector clocks are like stamping a family tree on every letter: 'I am replying to Alice's 2nd letter and Bob's 1st letter'. If two letters don't cite each other, they were written simultaneously (a conflict!).",
-            whatItIs: "Logical clock algorithms that track causality in decentralized, leaderless distributed systems without relying on physical wall-clock time.",
-            whyItExists: "Physical timestamps (Last-Write-Wins / LWW) can silently drop legitimate customer updates if a server clock drifts backwards by 50 milliseconds.",
+            quickAnswer: "Physical computer clocks drift under NTP, so wall-clock timestamps cannot reliably tell which distributed event happened first. Lamport Timestamps provide partial ordering, while Vector Clocks store per-node counter arrays to detect true concurrency and write conflicts.",
+            mentalModel: "Suppose Alice's watch says 3:00 PM and Bob's says 3:02 PM — wall time cannot prove who dialed first.\n• **Lamport Clock**: Numbered replies (`Msg #1 -> Reply #2`) prove causality.\n• **Vector Clock**: Each letter tracks `[Alice: 2, Bob: 1]`; two letters ignoring each other's latest counts happened concurrently (conflict!).",
+            whatItIs: "**How Logical & Vector Clocks Track Causality Step-by-Step:**\n\n1. **Local Event Increment**: Before emitting a write on Node `i`, increment node `i`'s slot in its vector (`V[i] += 1`).\n2. **Propagate Vector Metadata**: Send the updated vector `[V1, V2, ... Vn]` along with the data version.\n3. **Merge on Receipt**: Receiving node takes element-wise `max(local[k], incoming[k])` for every node slot.\n4. **Compare Vectors to Detect Conflict**: If every slot of `A <= B`, `A` caused `B` (safe overwrite). If some slots of `A > B` and others `B > A`, writes were concurrent siblings requiring merge.",
+            whyItExists: "Naive Last-Write-Wins (LWW) drops valid customer updates whenever a server's NTP physical clock skews backward by milliseconds.",
+            comparisonTable: {
+              "title": "Distributed Time & Causality Mechanisms",
+              "headers": [
+                "Mechanism",
+                "Tracks Causality?",
+                "Detects Conflicts?",
+                "Metadata Size",
+                "Ideal Production Use"
+              ],
+              "rows": [
+                [
+                  "Physical Clock (NTP LWW)",
+                  "No (skew breaks order)",
+                  "No (silent overwrite)",
+                  "O(1) 8-byte int",
+                  "Metrics / ephemeral cache timestamps"
+                ],
+                [
+                  "Lamport Timestamp",
+                  "Partial (A -> B implies T(A) < T(B))",
+                  "No (cannot distinguish concurrent)",
+                  "O(1) single counter",
+                  "Distributed lock epochs, total ordering"
+                ],
+                [
+                  "Vector Clock / Dotted Version Vector",
+                  "Exact causal DAG",
+                  "Yes (detects sibling forks)",
+                  "O(N) per active node/writer",
+                  "Leaderless KV stores (Riak, original Dynamo)"
+                ]
+              ]
+            },
             codeDemo: {
               language: "text",
               code: "Vector Clock Conflict Example (3 Nodes: A, B, C):\n\nInitial State: Key 'item' has Vector Clock [A:0, B:0, C:0]\n\n1. Client writes to Node A:      [A:1, B:0, C:0] -> 'Item in Stock'\n2. Client updates on Node A:     [A:2, B:0, C:0] -> 'Item Reserved'\n3. Concurrently, Node B writes:  [A:0, B:1, C:0] -> 'Item Cancelled'\n\nConflict Detection:\nVector 1: [A:2, B:0, C:0]\nVector 2: [A:0, B:1, C:0]\nNeither vector dominates the other! System detects CONCURRENT CONFLICT.\nResolution: Stored as siblings in DynamoDB; client application must merge (like Git merge)."
             },
-            tradeoffs: "Vector clocks grow with the number of participating nodes (Vector size = N). In systems with thousands of ephemeral nodes, vector size explodes unless truncated via pruning thresholds.",
+            tradeoffs: "• **Vector Growth**: Storing counters per node or client swells metadata if thousands of ephemeral clients write directly.\n• **Requires Pruning + App Merge**: Needs server-side node IDs, pruning rules, or app conflict merging (CRDTs / union).",
             theyMightAskNext: [
               {
                 question: "How does Amazon DynamoDB resolve vector clock siblings?",
@@ -143,17 +350,50 @@ export const distributedSystemsCategory: Category = {
           question: "How does Google Spanner's TrueTime API achieve globally linearizable ACID transactions?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Google Spanner uses the TrueTime API, which synchronizes datacenter clocks using atomic clocks and GPS receivers placed in every Google datacenter. Instead of returning a single imprecise timestamp, TrueTime returns a time interval `[earliest, latest]` with a guaranteed maximum uncertainty bound `ε` (typically under 7ms). Spanner uses 'Commit Wait': a transaction waits `2 * ε` before committing, guaranteeing that subsequent transactions will strictly receive a higher timestamp worldwide.",
-            mentalModel: "Two runners crossing finishes lines in London and Tokyo: ordinary stopwatches have a ±1 second error, so you can't tell who won by 10ms. Google installs atomic atomic clocks with verified ±7ms precision. If the London runner waits 14ms before getting their medal, Tokyo can never claim they crossed first without the timestamps proving it.",
-            whatItIs: "The world's first globally distributed NewSQL database that provides both horizontal scalability across continents AND strict external consistency (serializability).",
-            whyItExists: "Traditional distributed databases forced architects to choose between low-latency eventual consistency (Cassandra) or local single-datacenter ACID (Postgres). Spanner provides both global scale and ACID.",
+            quickAnswer: "Google Spanner pairs GPS antennas and rubidium atomic clocks in every datacenter so its TrueTime API returns a tight uncertainty window [earliest, latest]. By waiting out twice that margin before releasing commits (Commit Wait), Spanner guarantees global ACID external consistency without cross-continent locks.",
+            mentalModel: "Two sprinters in London and Tokyo finish seconds apart:\n• Ordinary stopwatches drift by 1 second, making results ambiguous.\n• **TrueTime**: Every venue has an atomic clock guaranteed within `±7ms`. Waiting `14ms` (Commit Wait) before awarding a win guarantees later races strictly carry higher timestamps worldwide.",
+            whatItIs: "**How Spanner Guarantees Global Linearizability Step-by-Step:**\n\n1. **Dual Hardware Synchronization**: Datacenter time masters sync GPS and atomic clocks to keep global drift bounded by `epsilon` (typically `< 7ms`).\n2. **Uncertainty Interval (`TT.now()`)**: Reads return `[earliest, latest] = now ± epsilon` instead of pretending time is an exact point.\n3. **Timestamp Assignment**: Coordinator picks commit timestamp `s >= latest` at start of commit after Paxos locks.\n4. **Commit Wait (`2 * epsilon`)**: Leader delays visibility until `TT.after(s)` becomes true so any future transaction globally sees `earliest > s`.\n5. **Lock-Free Snapshot Reads**: Clients read historical state at any safe timestamp without acquiring distributed locks.",
+            whyItExists: "Bridges the historic divide between single-region ACID RDBMS and multi-continent horizontally sharded NoSQL.",
+            comparisonTable: {
+              "title": "Global Consistency Engines: Spanner vs CockroachDB vs Cassandra",
+              "headers": [
+                "Engine",
+                "Clock Mechanism",
+                "External Consistency",
+                "Open Source?",
+                "Typical Write Latency"
+              ],
+              "rows": [
+                [
+                  "Google Cloud Spanner",
+                  "GPS + Atomic Hardware (TrueTime)",
+                  "Strict External Consistency",
+                  "No (Managed GCP)",
+                  "~10-20ms (Commit Wait + Paxos)"
+                ],
+                [
+                  "CockroachDB / YugabyteDB",
+                  "Software Hybrid Logical Clock (HLC)",
+                  "Serializable (bounded clock skew window)",
+                  "Yes",
+                  "Paxos/Raft RTT + read restart on skew"
+                ],
+                [
+                  "Apache Cassandra",
+                  "Standard NTP Wall Clock (LWW)",
+                  "No (Eventual / Tunable Quorum)",
+                  "Yes",
+                  "< 2-5ms local quorum"
+                ]
+              ]
+            },
             codeDemo: {
               language: "text",
               code: "TrueTime API Method:\nTrueTime.now() -> returns [t.earliest, t.latest] where (t.latest - t.earliest) = 2 * ε\n\nCommit Wait Rule in Spanner:\n1. Transaction T1 picks commit timestamp s = TrueTime.now().latest\n2. T1 waits until TrueTime.now().earliest > s (waits for 2 * ε, ~7ms)\n3. T1 commits and releases locks.\n\nResult:\nAny transaction T2 that starts AFTER T1 commits is mathematically\nguaranteed to receive a timestamp s2 > s1 globally across all datacenters worldwide!"
             },
-            tradeoffs: "Requires dedicated, expensive hardware (atomic rubidium clocks and GPS antennas on datacenter roofs) that only hyperscalers like Google can afford. Open-source NewSQL alternatives like CockroachDB use Hybrid Logical Clocks (HLC) without specialized hardware.",
+            tradeoffs: "• **Proprietary Hardware Cost**: Atomic clocks and rooftop GPS gear are impractical outside hyperscaler datacenters.\n• **Write Floor Latency**: Every write pays `>= 10–14ms` Commit Wait plus local Paxos quorum round-trip.",
             theyMightAskNext: [
               {
                 question: "What is a Hybrid Logical Clock (HLC)?",
@@ -175,12 +415,64 @@ export const distributedSystemsCategory: Category = {
           question: "How does Distributed Locking work with Redis (Redlock) vs ZooKeeper, and what are the failure modes?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "A single Redis node uses `SET resource_name my_random_token NX PX 30000` (atomic test-and-set with TTL). For multi-node Redis clusters, the Redlock algorithm acquires locks across a majority quorum of independent master nodes. ZooKeeper uses sequential ephemeral znodes and watches. Failure modes: long JVM Garbage Collection pauses (Stop-the-World) or network delays can exceed lock TTL, causing the lock to expire while the thread still thinks it owns the resource.",
-            mentalModel: "Renting a hotel room for 1 hour: you swipe your keycard and enter. If you fall unconscious for 2 hours (JVM GC pause), your rental expires. The hotel manager rents the room to a new guest. When you wake up, two guests are standing in the same room fighting over the bed (split-brain race condition).",
-            whatItIs: "Mutual exclusion across multiple operating systems and JVM processes.",
-            whyItExists: "Java `ReentrantLock` or `synchronized` only works within a single JVM process. Multiple Kubernetes pods updating shared database files or triggering batch billing need distributed locks.",
+            quickAnswer: "Single-node Redis acquires a lock atomically via SET NX PX with a random owner token, while Redlock attempts quorum across independent Redis masters and ZooKeeper uses heartbeat-backed ephemeral nodes. Long JVM GC pauses can outlive a TTL lease, making storage-validated Fencing Tokens essential for strict safety.",
+            mentalModel: "Imagine renting a hotel room for 1 hour:\n• If you fall unconscious inside for 2 hours (JVM GC pause), your lease expires and the desk hands a key to Guest B.\n• Both guests wake up editing the same room unless the door lock (Fencing Token) rejects older keycards.",
+            whatItIs: "**Safe Distributed Lock Workflow Step-by-Step:**\n\n1. **Atomic Acquire**: Client generates a unique UUID token and acquires lock with TTL (`SET lock:order42 uuid NX PX 30000`).\n2. **Renew or Lease Session**: Long jobs use a background watchdog (Redisson) or ZooKeeper heartbeats to stay alive.\n3. **Pass Monotonic Fencing Token**: Lock server issues an increasing token (`#34`); DB rejects writes carrying any token `< 34`.\n4. **Atomic Compare-and-Delete Unlock**: Release via Lua script so a slow client never accidentally deletes the next owner's lock.",
+            whyItExists: "In-process mutexes (`synchronized`, `ReentrantLock`) protect only a single JVM container, leaving multi-pod Kubernetes clusters vulnerable to double charges and duplicate jobs.",
+            flowDiagram: {
+              "title": "Fencing Token Protection Against GC Pauses",
+              "subtitle": "Why TTL locks alone fail without storage-level version checks",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "Client 1 Acquires Lock (Token #33)",
+                  "desc": "Lock manager returns Token #33 with 30s TTL"
+                },
+                {
+                  "step": 2,
+                  "title": "Client 1 Hits 45s GC Pause",
+                  "desc": "Lock expires at 30s; Client 2 acquires Token #34"
+                },
+                {
+                  "step": 3,
+                  "title": "Client 2 Writes With Token #34",
+                  "desc": "Storage updates row and stores max_token = 34"
+                }
+              ],
+              "branches": {
+                "condition": "Client 1 Resumes and Sends Stale Write (#33)",
+                "options": [
+                  {
+                    "label": "Storage Enforces Fencing",
+                    "badgeText": "Safe Reject",
+                    "color": "green",
+                    "steps": [
+                      {
+                        "step": "4a",
+                        "title": "Write Rejected (33 < 34)",
+                        "desc": "Database denies delayed write preventing corruption"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "No Fencing Token Checked",
+                    "badgeText": "Corruption",
+                    "color": "red",
+                    "steps": [
+                      {
+                        "step": "4b",
+                        "title": "Silent Overwrite",
+                        "desc": "Stale Client 1 clobbers Client 2's valid work"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "Strict Safety Rule",
+              "terminalDesc": "Lock lease = efficiency optimization; storage token validation = correctness guarantee."
+            },
             comparisonTable: {
               title: "Redis (Redlock) vs ZooKeeper Distributed Locking",
               headers: ["Dimension", "Redis / Redlock", "Apache ZooKeeper / etcd"],
@@ -199,14 +491,14 @@ export const distributedSystemsCategory: Category = {
               language: "java",
               code: "// Safe Redis Distributed Lock Acquisition & Release via Lua\nString lockKey = \"lock:order:\" + orderId;\nString lockValue = UUID.randomUUID().toString(); // Unique token per thread\n\n// 1. Acquire: Atomic SET if Not Exists with 30s TTL\nBoolean acquired = redis.opsForValue().setIfAbsent(lockKey, lockValue, Duration.ofSeconds(30));\n\nif (Boolean.TRUE.equals(acquired)) {\n    try {\n        processOrder(orderId);\n    } finally {\n        // 2. Release via Lua Script: ONLY delete if value matches our token!\n        // Prevents deleting another thread's lock if our lock expired during execution\n        String luaScript = \"\"\"\n            if redis.call('get', KEYS[1]) == ARGV[1] then\n                return redis.call('del', KEYS[1])\n            else\n                return 0\n            end\n        \"\"\";\n        redis.execute(new DefaultRedisScript<>(luaScript, Long.class), List.of(lockKey), lockValue);\n    }\n}"
             },
-            tradeoffs: "As distributed systems expert Martin Kleppmann highlighted: distributed locks with TTL cannot guarantee correctness against GC pauses unless paired with 'Fencing Tokens' (monotonically incrementing version numbers verified by the storage layer).",
+            tradeoffs: "• **Single Redis Async Failover Race**: If master crashes before replicating a lock to its replica, two clients can hold the lock concurrently.\n• **Redlock Clock Sensitivity**: Redlock relies on wall-clock expiration across 5 nodes; use ZooKeeper/etcd when fencing + strong consensus is required.",
             theyMightAskNext: [
               {
                 question: "What is a Fencing Token in distributed locks?",
                 answer: "A monotonically increasing counter returned with the lock (e.g. token #34). The database verifies that the incoming write has a token >= the highest token ever seen; if a delayed thread with token #33 tries to write, the DB rejects it."
               }
             ],
-            usedInProduction: "Redisson (Redis framework in Java) uses background 'Watchdog' daemon threads that automatically renew the lock lease every 10 seconds while the worker thread is active.",
+            usedInProduction: "Redisson (Redis framework in Java) uses background Watchdog daemon threads that automatically renew the lock lease every 10 seconds while the worker thread is active.",
             relatedTopics: ["ZooKeeper vs etcd", "Thread Safety LLD", "Idempotency in Distributed APIs"]
           }
         },
@@ -215,12 +507,12 @@ export const distributedSystemsCategory: Category = {
           question: "How do you design a Globally Unique ID Generator at Scale (Twitter Snowflake vs UUID v4 vs UUID v7)?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "1. Twitter Snowflake generates 64-bit sortable integers composed of: 1 sign bit + 41-bit timestamp (gives 69 years) + 10-bit machine/datacenter ID (1,024 nodes) + 12-bit sequence number (4,096 IDs per ms per node = 4M QPS). 2. UUID v4 is 128-bit completely random, but causes B+Tree database index fragmentation. 3. UUID v7 combines 48-bit UNIX millisecond timestamp with random bits, giving 128-bit sortable UUIDs without central coordination.",
-            mentalModel: "Snowflake is like an automated vehicle license plate stamped with: [Manufacturing Year] - [Factory Code] - [Sequential Number]. It is compact (64 bits), sorts chronologically, and fits into a native database `BIGINT` index.",
-            whatItIs: "High-performance distributed unique primary key generation capable of producing millions of IDs per second without database bottlenecks.",
-            whyItExists: "Database `AUTO_INCREMENT` creates a single point of failure and bottleneck; multi-master auto-increment (`offset + 2`) breaks when adding nodes.",
+            quickAnswer: "Distributed systems generate primary keys locally on each app node to remove central database auto-increment bottlenecks. Twitter Snowflake creates compact time-sortable 64-bit BIGINT keys, while UUID v7 brings native 128-bit chronological sorting without machine-ID setup.",
+            mentalModel: "Snowflake works like an automated license plate factory:\n• Stamp `[41-bit Millisecond Time] + [10-bit Factory/Machine ID] + [12-bit Per-ms Counter]`.\n• Every server produces millions of strictly chronological 64-bit IDs independently with zero database lookups.",
+            whatItIs: "**Twitter Snowflake 64-Bit Layout Step-by-Step:**\n\n1. **1-Bit Sign (`0`)**: Always `0` so the integer remains positive in Java `long` and SQL `BIGINT`.\n2. **41-Bit Epoch Timestamp**: Milliseconds since custom epoch (`~69` years before overflow), keeping IDs roughly sorted by creation time.\n3. **10-Bit Datacenter + Worker ID**: Identifies up to `1,024` distinct generator instances assigned via ZooKeeper/env config.\n4. **12-Bit Sequence Number**: Increments `0..4095` within the same millisecond (`4,096 IDs/ms` = `~4M/sec` per worker).\n\n**UUID v4 vs UUID v7 Note:**\n• Random **UUID v4** scatters inserts across InnoDB B+Tree pages causing heavy disk I/O; **UUID v7** puts a 48-bit timestamp prefix first for sequential inserts.",
+            whyItExists: "Single-DB `AUTO_INCREMENT` fails to scale horizontally and creates a single point of contention across sharded clusters.",
             comparisonTable: {
               title: "Twitter Snowflake vs UUID v4 vs UUID v7 Comparison",
               headers: ["Attribute", "Twitter Snowflake", "UUID v4", "UUID v7"],
@@ -238,7 +530,7 @@ export const distributedSystemsCategory: Category = {
               language: "text",
               code: "Twitter Snowflake 64-Bit Structure:\n\n 1 bit     41 bits (Timestamp in ms)        10 bits (Machine ID)   12 bits (Sequence)\n┌─────┬────────────────────────────────────┬─────────────────────┬──────────────────┐\n│  0  │   Milliseconds since custom epoch  │ Datacenter + Node   │  0 to 4095       │\n└─────┴────────────────────────────────────┴─────────────────────┴──────────────────┘\n\nTotal: 64-bit Signed Long (Positive integer)\nCapacity: 1,024 independent machines generating up to 4,096,000 IDs per second!"
             },
-            tradeoffs: "Snowflake relies on monotonic physical system clocks. If the server clock drifts backwards (NTP synchronization correction), it can generate duplicate IDs unless protected by clock-drift guards.",
+            tradeoffs: "• **Clock Backward Guard Needed**: NTP backward time steps can collide sequence IDs unless workers pause or reserve clock-drift bits.\n• **Bit vs Storage Choice**: Snowflake fits in `8` bytes (`BIGINT`) vs `16` bytes (`BINARY(16)`) for UUID v7, though UUID v7 needs zero worker-ID registry.",
             theyMightAskNext: [
               {
                 question: "Why does UUID v4 hurt database insertion performance in MySQL InnoDB?",
@@ -254,17 +546,52 @@ export const distributedSystemsCategory: Category = {
           question: "What are Conflict-Free Replicated Data Types (CRDTs) and how do they enable collaborative editing?",
           difficulty: "Advanced",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "CRDTs are distributed data structures that can be replicated across multiple nodes where concurrent updates can happen independently and offline without coordination or locks. Replicas are mathematically guaranteed to converge to the exact same state once all updates are exchanged, because their merge operations are Commutative, Associative, and Idempotent (semilattice).",
-            mentalModel: "Merging mathematical sets: If Alice adds {Apple, Banana} on her laptop while on a flight, and Bob adds {Banana, Orange} on his phone, when they connect to WiFi, the set union is simply {Apple, Banana, Orange}. Order of merge does not matter; conflicts are mathematically impossible.",
-            whatItIs: "Two types: 1. State-based CRDTs (CvRDT: sends entire state, merged using a join function), 2. Operation-based CRDTs (CmRDT: sends individual operations over reliable broadcast).",
-            whyItExists: "Enables offline-first collaborative mobile apps, edge-replicated databases, and real-time multiplayer canvases (Figma).",
+            quickAnswer: "Conflict-Free Replicated Data Types (CRDTs) let distributed nodes apply concurrent and offline updates independently without coordination locks. Any merge order produces identical state because updates follow strict mathematical semilattice rules.",
+            mentalModel: "Think of combining two shopping lists with mathematical Set Union:\n• On an offline flight, Alice adds `{Milk, Eggs}` and Bob adds `{Eggs, Bread}`.\n• On landing, `Alice U Bob = Bob U Alice = {Milk, Eggs, Bread}` regardless of arrival order.",
+            whatItIs: "**How CRDTs Achieve Lock-Free Convergence Step-by-Step:**\n\n1. **Choose Replication Variant**: State-based CRDTs (`CvRDT`) sync full snapshots via a join-semilattice merge; Operation-based CRDTs (`CmRDT`) broadcast smaller deltas over reliable channels.\n2. **Enforce 3 Mathematical Laws**: Merge must be **Commutative** (`A merge B = B merge A`), **Associative**, and **Idempotent** (`A merge A = A`, safe under retries).\n3. **Handle Counters & Sets Cleanly**: Counters keep separate positive (`P`) and negative (`N`) vectors per node (`PN-Counter`); sets use add-wins (`OR-Set`) tag IDs.\n4. **Mark Deletes via Tombstones**: Removed items keep tombstone IDs so delayed offline syncs never resurrect deleted elements.",
+            whyItExists: "Makes real-time multiplayer editing, edge caches, and offline mobile apps seamless without synchronous lock servers.",
+            comparisonTable: {
+              "title": "CRDTs vs Operational Transformation (OT)",
+              "headers": [
+                "Dimension",
+                "CRDTs (CvRDT / CmRDT)",
+                "Operational Transformation (OT)"
+              ],
+              "rows": [
+                [
+                  "Coordination Topology",
+                  "Decentralized / Peer-to-Peer friendly",
+                  "Requires central coordinator server for transform order"
+                ],
+                [
+                  "Offline Sync Capability",
+                  "First-class offline edits + clean eventual merge",
+                  "Complex queue replay when offline long periods"
+                ],
+                [
+                  "Memory Overhead",
+                  "Higher (per-character IDs & tombstones)",
+                  "Lower state footprint at rest"
+                ],
+                [
+                  "Correctness Proof",
+                  "Mathematically simple via semilattice laws",
+                  "Notoriously bug-prone for multi-user transform edge cases"
+                ],
+                [
+                  "Production Users",
+                  "Figma Canvas, Apple Notes, Redis Enterprise CRDB",
+                  "Google Docs, Etherpad"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// PN-Counter (Positive-Negative Counter CRDT) Concept\npublic class PNCounter {\n    private final Map<String, Integer> P = new HashMap<>(); // Increments per node\n    private final Map<String, Integer> N = new HashMap<>(); // Decrements per node\n\n    public void increment(String nodeId) { P.put(nodeId, P.getOrDefault(nodeId, 0) + 1); }\n    public void decrement(String nodeId) { N.put(nodeId, N.getOrDefault(nodeId, 0) + 1); }\n\n    public int value() {\n        int totalP = P.values().stream().mapToInt(Integer::intValue).sum();\n        int totalN = N.values().stream().mapToInt(Integer::intValue).sum();\n        return totalP - totalN;\n    }\n\n    // Merge is Commutative & Idempotent (Takes max of each node's counters)\n    public void merge(PNCounter other) {\n        other.P.forEach((k, v) -> P.put(k, Math.max(P.getOrDefault(k, 0), v)));\n        other.N.forEach((k, v) -> N.put(k, Math.max(N.getOrDefault(k, 0), v)));\n    }\n}"
             },
-            tradeoffs: "CRDT state grows over time: deleted items require 'tombstones' to prevent resurrected deletes from re-appearing during synchronization, requiring periodic garbage collection.",
+            tradeoffs: "• **Tombstone Memory Overhead**: Keeping deletion markers inflates state size over time unless periodic garbage collection compacts inactive replicas.\n• **Domain Constraints**: Harder to enforce strict invariants (like preventing negative bank balances) without fallback coordination.",
             theyMightAskNext: [
               {
                 question: "What is Operational Transformation (OT) and how does it compare with CRDTs?",
@@ -280,21 +607,21 @@ export const distributedSystemsCategory: Category = {
           question: "How does the Gossip Protocol maintain cluster membership and failure detection in Cassandra and Redis Cluster?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "The Gossip Protocol is a decentralized epidemic protocol where each node periodically picks a small number of random nodes (e.g. 3 nodes every second) and exchanges cluster state, heartbeat sequence numbers, and node health statuses. Over O(log N) rounds, information propagates exponentially to every node in the cluster without any centralized master coordinator.",
-            mentalModel: "High school office gossip: Alice tells 2 friends a secret. Each friend tells 2 other friends. Within 10 minutes, the entire campus of 2,000 students knows the secret, even though there was no loudspeaker announcement.",
-            whatItIs: "Based on biological disease spread models (epidemic algorithms). Implemented via SWIM (Structured Weakly-Consistent Infection-Style Process Group Membership) or Scuttlebutt.",
-            whyItExists: "Centralized heartbeats to a master node overload the master when cluster size scales to 1,000+ servers.",
+            quickAnswer: "Gossip is a decentralized peer-to-peer protocol where every cluster node shares membership and health heartbeats with a few random neighbors each second. State changes spread across all N nodes in O(log N) rounds with no central bottleneck.",
+            mentalModel: "Think of campus word-of-mouth:\n• Alice tells 3 friends a headline; each friend tells 3 more every minute.\n• Even with 2,000 students and zero central PA system, everyone hears the news within a handful of hops.",
+            whatItIs: "**How Cluster Gossip Executes Every Round:**\n\n1. **Random Peer Selection**: Every ~1 second, each node picks `1–3` random peers (often including a seed node) from its membership table.\n2. **Digest Syn-Ack Exchange**: Node sends compact `(nodeId, generation, version)` tuples rather than full payloads to stay lightweight.\n3. **Merge Newer Versions**: Peers pull missing newer key states and update topology status (`UP`, `SUSPECT`, `DEAD`).\n4. **Phi Accrual Failure Scoring**: Instead of binary timeouts, Cassandra tracks heartbeat arrival variance to flag a node dead only when suspicion probability `Phi` crosses threshold.",
+            whyItExists: "Master-driven heartbeat polling saturates network bandwidth and creates a single point of failure once clusters pass a few hundred nodes.",
             codeDemo: {
               language: "text",
               code: "Gossip Dissemination rounds in a 1,000 Node Cluster:\nRound 1: 1 node knows\nRound 2: 3 nodes know\nRound 3: 9 nodes know\nRound 4: 27 nodes know\nRound 5: 81 nodes know\nRound 6: 243 nodes know\nRound 7: 729 nodes know\nRound 8: All 1,000 nodes converged! (Exponential O(log N) propagation)"
             },
-            tradeoffs: "Gossip protocol provides eventual consistency: there is a slight delay (typically 1–3 seconds) before a crashed node is declared dead across the entire cluster.",
+            tradeoffs: "• **Eventual Convergence Window**: Newly dead nodes take `1–5` seconds to mark `DOWN` cluster-wide, allowing brief routing attempts to failed shards.\n• **Background Network Chatter**: Constant fixed-rate bandwidth per node (`~KB/s`), though well bounded.",
             theyMightAskNext: [
               {
                 question: "What is the Phi (Φ) Accrual Failure Detector used in Cassandra?",
-                answer: "Instead of a binary 'alive/dead' guess based on a static timeout, it computes a sliding window of heartbeat arrival times and outputs a continuous scale of suspicion (Φ). High suspicion triggers adaptive failover during transient network congestion."
+                answer: "Instead of a binary alive/dead guess based on a static timeout, it computes a sliding window of heartbeat arrival times and outputs a continuous scale of suspicion (Φ). High suspicion triggers adaptive failover during transient network congestion."
               }
             ],
             usedInProduction: "Apache Cassandra, Amazon DynamoDB, HashiCorp Consul (Serf), and Redis Cluster for decentralized cluster topology management.",
@@ -306,17 +633,57 @@ export const distributedSystemsCategory: Category = {
           question: "How do you implement Distributed Rate Limiting using Sliding Window Counter with Redis and Lua?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "A Sliding Window Counter combines the memory efficiency of Fixed Window with the precision of Sliding Window Log. Use Redis Sorted Sets (ZSET) where elements are unique request timestamps: 1. Remove entries older than `(now - window_size)` with `ZREMRANGEBYSCORE`, 2. Count remaining elements with `ZCARD`, 3. If count < limit, add current timestamp with `ZADD` and allow request; otherwise reject with HTTP 429. Execute atomically via Redis Lua script.",
-            mentalModel: "Think of an entry turnstile monitoring the last 60 seconds: as you approach the gate, the sensor looks back at the clock from (current_time - 60s) to now. If fewer than 100 people passed through that rolling 60-second window, the turnstile turns.",
-            whatItIs: "Prevents the boundary bursting problem of Fixed Window rate limiting (where an attacker sends 100 requests at 12:00:59 and 100 requests at 12:01:00, achieving 200 requests in 2 seconds).",
-            whyItExists: "Protects public REST APIs from Denial of Service, brute force attacks, and noisy neighbor tenant starvation.",
+            quickAnswer: "A Redis Sliding Window rate limiter enforces exact per-user traffic quotas without fixed-window boundary bursts. An atomic Lua script trims stale request timestamps, counts active ones in a Sorted Set, and admits new requests in one indivisible Redis step.",
+            mentalModel: "Imagine a club bouncer checking a rolling 60-second logbook:\n• Every arrival first crosses out entries older than `(now - 60s)`, counts remaining guests, and signs you in only if below the cap — preventing 100 entries at 12:00:59 plus 100 more at 12:01:00.",
+            whatItIs: "**Sliding Window Rate Limiter Flow Step-by-Step:**\n\n1. **Trim Expired Window**: Call `ZREMRANGEBYSCORE key 0 (now - windowMs)` to discard old timestamps.\n2. **Count Current Entries**: Call `ZCARD key` to find active requests inside the sliding window.\n3. **Check Limit & Record**: If `count < limit`, insert `(score = now, member = uniqueReqId)` with `ZADD` and allow.\n4. **Set Key TTL**: Refresh `PEXPIRE key windowMs` so idle user keys clean themselves up automatically.\n5. **Bundle in Redis Lua**: Running Steps 1–4 inside one single-threaded Lua script guarantees zero race conditions under concurrency.",
+            whyItExists: "Shields origin microservices and databases from DDoS attacks, scraper bots, retry storms, and noisy-neighbor tenants.",
+            comparisonTable: {
+              "title": "Rate Limiting Algorithms Compared",
+              "headers": [
+                "Algorithm",
+                "RAM per User",
+                "Handles Boundary Burst?",
+                "Precision",
+                "Best Production Fit"
+              ],
+              "rows": [
+                [
+                  "Fixed Window Counter",
+                  "O(1) single integer",
+                  "No (2x spike at edges)",
+                  "Coarse",
+                  "Simple coarse API quota buckets"
+                ],
+                [
+                  "Sliding Window Log (ZSET)",
+                  "O(K) timestamps stored",
+                  "Yes (exact)",
+                  "100% Exact",
+                  "Strict login/OTP/payment endpoints"
+                ],
+                [
+                  "Sliding Window Counter",
+                  "O(1) two counters",
+                  "Yes (weighted smoothing)",
+                  "~99% Accurate",
+                  "High-scale API Gateways (Cloudflare)"
+                ],
+                [
+                  "Token Bucket",
+                  "O(1) tokens + timestamp",
+                  "Controlled burst allowed",
+                  "Smooth steady rate",
+                  "Public developer APIs (Stripe, AWS)"
+                ]
+              ]
+            },
             codeDemo: {
               language: "lua",
               code: "-- Redis Lua Script for Atomic Sliding Window Rate Limiter\n-- KEYS[1] = Rate limit key (e.g. \"rate:user:123\")\n-- ARGV[1] = Current Timestamp in ms\n-- ARGV[2] = Window Size in ms (e.g. 60000 for 1 minute)\n-- ARGV[3] = Max Allowed Requests (e.g. 100)\n\nlocal key = KEYS[1]\nlocal now = tonumber(ARGV[1])\nlocal window = tonumber(ARGV[2])\nlocal limit = tonumber(ARGV[3])\nlocal clearBefore = now - window\n\n-- 1. Remove expired request timestamps\nredis.call('ZREMRANGEBYSCORE', key, 0, clearBefore)\n\n-- 2. Count current requests in window\nlocal currentRequests = redis.call('ZCARD', key)\n\nif currentRequests < limit then\n    -- 3. Add current request\n    redis.call('ZADD', key, now, now)\n    redis.call('PEXPIRE', key, window) -- Reset TTL\n    return 1 -- ALLOWED\nelse\n    return 0 -- REJECTED (HTTP 429)\nend"
             },
-            tradeoffs: "Storing individual timestamps in a ZSET consumes memory (approx 100 bytes per request). For high-volume limits (10,000 req/sec), use sliding window approximation via two fixed window counters.",
+            tradeoffs: "• **Sorted Set RAM Footprint**: Exact ZSET logs store every timestamp (~64–100 bytes/req). For ultra-high quotas (`> 10k RPS/user`), approximate using weighted counters between current and previous fixed windows instead.",
             theyMightAskNext: [
               {
                 question: "Why MUST the script be executed via Redis Lua?",
@@ -332,17 +699,64 @@ export const distributedSystemsCategory: Category = {
           question: "What is Write Skew anomaly and how does Serializable Snapshot Isolation (SSI) prevent it?",
           difficulty: "Advanced",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Write Skew occurs under Snapshot Isolation when two concurrent transactions read overlapping data, make decisions based on what they read, and write non-overlapping updates that jointly violate a global business invariant. Standard row locks don't stop it because the two transactions mutate different rows. Serializable Snapshot Isolation (SSI) tracks read-write dependency graphs (anti-dependencies) and aborts one of the transactions on commit.",
-            mentalModel: "The On-Call Doctor problem: hospital rules require at least 1 doctor on call. Doctors Alice and Bob are both on call. Alice requests sick leave: her app checks if another doctor is on call (Bob is), so Alice checks out. Simultaneously, Bob requests sick leave: his app checks if another doctor is on call (Alice is), so Bob checks out. Both commit. Now ZERO doctors are on call!",
-            whatItIs: "The most subtle concurrency bug in modern databases. Snapshot Isolation prevents dirty reads and non-repeatable reads, but DOES NOT prevent Write Skew.",
-            whyItExists: "Locking all read rows causes severe lock contention; SSI provides full serializability with optimistic MVCC performance.",
+            quickAnswer: "Write Skew occurs under Snapshot Isolation when two concurrent transactions read the same premise and then update completely different rows, breaking a shared invariant. Serializable Snapshot Isolation (SSI) detects these read-write dependency cycles optimistically and aborts one transaction.",
+            mentalModel: "Think of hospital on-call policy (at least 1 doctor must remain on duty):\n• Alice checks the board and sees Bob is on call, so she removes herself.\n• Simultaneously, Bob sees Alice is on call, so he removes himself.\n• Standard row locks touch separate rows and pass — leaving **0 doctors on call**.",
+            whatItIs: "**How Write Skew Happens & How SSI Stops It Step-by-Step:**\n\n1. **Concurrent Snapshot Start**: Transactions T1 and T2 start at identical MVCC snapshot `T0`, both reading count = `2`.\n2. **Disjoint Row Modifications**: T1 sets `alice.on_call = false`; T2 sets `bob.on_call = false`. Standard row locks do not block because rows differ.\n3. **Invariant Violated**: Both commit cleanly under `REPEATABLE READ`, breaking the `COUNT >= 1` rule.\n4. **SSI Detection & Abort**: Under `SERIALIZABLE`, PostgreSQL places lightweight `siREAD` tracking locks on read predicates; seeing an anti-dependency cycle (`T1 -> T2 -> T1`), it aborts the second committer with `SQLSTATE 40001`.",
+            whyItExists: "Eliminates subtle financial double-spends, double-bookings, and schedule invariant bugs without slowing reads down to coarse table locks.",
+            flowDiagram: {
+              "title": "Write Skew Anomaly vs SSI Detection",
+              "subtitle": "Two transactions updating disjoint rows violate a shared rule",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "Both Read Snapshot T0",
+                  "desc": "T1 and T2 both count 2 doctors on call"
+                },
+                {
+                  "step": 2,
+                  "title": "Disjoint Updates Prepared",
+                  "desc": "T1 modifies Row Alice; T2 modifies Row Bob"
+                }
+              ],
+              "branches": {
+                "condition": "Database Isolation Level",
+                "options": [
+                  {
+                    "label": "Snapshot Isolation (Repeatable Read)",
+                    "badgeText": "Write Skew Bug",
+                    "color": "red",
+                    "steps": [
+                      {
+                        "step": "3a",
+                        "title": "Both Commit",
+                        "desc": "Zero doctors left on call; invariant silently broken"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "PostgreSQL Serializable (SSI)",
+                    "badgeText": "Protected",
+                    "color": "green",
+                    "steps": [
+                      {
+                        "step": "3b",
+                        "title": "RW-Cycle Aborts T2",
+                        "desc": "Engine detects siREAD cycle, rolls back T2 (SQLSTATE 40001)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "Client Retry Pattern",
+              "terminalDesc": "Catch SQLSTATE 40001 and retry idempotent transactions with jittered backoff."
+            },
             codeDemo: {
               language: "sql",
               code: "-- The Classic Write Skew Anomaly (Both run simultaneously under Repeatable Read):\n-- Invariant: COUNT(doctors_on_call) >= 1\n\n-- Transaction 1 (Alice):\nSELECT COUNT(*) FROM on_call; -- Returns 2 (Alice & Bob)\nUPDATE on_call SET active = false WHERE doctor_id = 'Alice'; -- Commits!\n\n-- Transaction 2 (Bob, concurrently):\nSELECT COUNT(*) FROM on_call; -- Returns 2 (Alice & Bob)\nUPDATE on_call SET active = false WHERE doctor_id = 'Bob'; -- Commits!\n\n-- RESULT: Zero doctors on call! Invariant violated!\n\n-- FIX 1: Explicit SELECT ... FOR UPDATE (Pessimistic)\nSELECT COUNT(*) FROM on_call FOR UPDATE;\n\n-- FIX 2: True SERIALIZABLE Isolation level (PostgreSQL uses SSI to detect and abort Tx 2)"
             },
-            tradeoffs: "SERIALIZABLE isolation level in PostgreSQL uses SSI, but when write skew is detected, it throws `40001: could not serialize access due to read/write dependencies among transactions`, requiring application-level retry loops.",
+            tradeoffs: "• **Mandatory Retry Loops**: Apps using `SERIALIZABLE` / SSI must wrap transactions in retry logic whenever `40001 serialization_failure` is raised.",
             theyMightAskNext: [
               {
                 question: "How does SSI detect write skew without pessimistic locks?",
@@ -364,24 +778,50 @@ export const distributedSystemsCategory: Category = {
           question: "What is the Byzantine Generals Problem and how does Byzantine Fault Tolerance (BFT) differ from Crash Fault Tolerance (CFT)?",
           difficulty: "Advanced",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Crash Fault Tolerance (CFT: Raft, Paxos) assumes nodes either follow the protocol faithfully or crash/go silent. Byzantine Fault Tolerance (BFT: PBFT, Blockchain proof-of-work) assumes nodes can be actively malicious, corrupt, compromised, or lie by sending conflicting messages to different peers. CFT tolerates up to `(N - 1) / 2` crash failures; BFT requires `3F + 1` nodes to tolerate `F` malicious traitors.",
-            mentalModel: "CFT is a company boardroom meeting where some executives might get stuck in traffic (crashed nodes). BFT is a spy espionage ring where some members are double agents actively fabricating false messages and forging signatures to sabotage the mission.",
-            whatItIs: "Formulated by Lamport, Shostak, and Pease in 1982. The theoretical basis for distributed trust.",
-            whyItExists: "Internal cloud microservices behind private corporate firewalls only need CFT (Raft). Public decentralized networks without central trust (Bitcoin, Ethereum) require BFT.",
+            quickAnswer: "Crash Fault Tolerance (CFT) assumes honest nodes only fail by crashing or dropping network packets, needing 2F + 1 nodes to survive F crashes. Byzantine Fault Tolerance (BFT) guards against compromised or lying nodes sending forged votes, requiring 3F + 1 nodes.",
+            mentalModel: "Compare two meetings:\n• **CFT**: A boardroom where honest directors may lose Wi-Fi (silence, never lying).\n• **BFT**: An espionage ring with double agents actively sending conflicting forged orders to split honest members.",
+            whatItIs: "**How CFT vs BFT Quorum Math Works Step-by-Step:**\n\n1. **CFT Baseline (`2F + 1`)**: With `F = 1` crashed node out of `3`, the remaining `2` honest nodes safely outnumber the `1` silent node.\n2. **Why `3` Nodes Fail Against Lies**: If 1 node out of `3` lies (`Vote Yes` to A, `Vote No` to B), remaining `2` cannot tell whether the lying node or the silent third peer is faulty.\n3. **BFT Super-Majority (`3F + 1`)**: Needs `4` nodes to tolerate `1` traitor (`2F + 1 = 3` matching honest votes always outweigh `F = 1` traitor).\n4. **Multi-Round Signature Exchange**: PBFT uses `Pre-Prepare`, `Prepare`, and `Commit` all-to-all phases (`O(N^2)` messages) to lock consensus.",
+            whyItExists: "Public blockchains lack mutual trust and require BFT, whereas private cloud VPC services run trusted binaries and choose fast CFT.",
             comparisonTable: {
-              title: "Crash Fault Tolerance (CFT) vs Byzantine Fault Tolerance (BFT)",
-              headers: ["Fault Model Dimension", "Crash Fault Tolerance (CFT)", "Byzantine Fault Tolerance (BFT)"],
-              rows: [
-                ["Adversary Model", "Fail-stop / crash / network partition (nodes are honest)", "Malicious / compromised / traitorous / arbitrary message forgery"],
-                ["Consensus Protocols", "Raft, Paxos, ZAB (ZooKeeper)", "PBFT, Tendermint, Proof-of-Work (PoW), Proof-of-Stake (PoS)"],
-                ["Quorum Threshold", "Simple Majority: (N / 2) + 1", "Super-majority: (2N / 3) + 1"],
-                ["Nodes Needed for F Faults", "N = 2F + 1", "N = 3F + 1"],
-                ["Cluster for 1 Fault", "3 nodes (tolerates 1 crashed node)", "4 nodes (tolerates 1 malicious traitor)"],
-                ["Cluster for 2 Faults", "5 nodes (tolerates 2 crashed nodes)", "7 nodes (tolerates 2 malicious traitors)"],
-                ["Network Communication Cost", "O(N) message rounds per log entry", "O(N^2) multi-phase commit exchanges in PBFT"],
-                ["Real-World Production Uses", "Kubernetes etcd, Apache Kafka, HashiCorp Consul", "Ethereum, Bitcoin, Hyperledger Fabric, Tendermint"]
+              "title": "Crash Fault Tolerance (CFT) vs Byzantine Fault Tolerance (BFT)",
+              "headers": [
+                "Fault Model Dimension",
+                "Crash Fault Tolerance (CFT)",
+                "Byzantine Fault Tolerance (BFT)"
+              ],
+              "rows": [
+                [
+                  "Adversary Model",
+                  "Fail-stop / crash / partition (nodes remain honest)",
+                  "Malicious, hacked, or forged messages"
+                ],
+                [
+                  "Consensus Protocols",
+                  "Raft, Paxos, ZAB (ZooKeeper)",
+                  "PBFT, Tendermint, Proof-of-Stake"
+                ],
+                [
+                  "Minimum Quorum",
+                  "Simple Majority: (N / 2) + 1",
+                  "Super-Majority: (2N / 3) + 1"
+                ],
+                [
+                  "Nodes for F Faults",
+                  "N = 2F + 1 (3 nodes for 1 fault)",
+                  "N = 3F + 1 (4 nodes for 1 traitor)"
+                ],
+                [
+                  "Message Complexity",
+                  "O(N) leader fan-out per round",
+                  "O(N^2) all-to-all cryptographic phases"
+                ],
+                [
+                  "Real-World Systems",
+                  "Kubernetes etcd, Kafka KRaft, CockroachDB",
+                  "Ethereum, Hyperledger Fabric, Cosmos Tendermint"
+                ]
               ]
             },
             codeDemo: {
@@ -406,7 +846,7 @@ public class RaftNode {
     }
 }`
             },
-            tradeoffs: "BFT algorithms have high communication overhead (`O(N^2)` message exchanges in PBFT), making them too slow for internal high-throughput enterprise databases.",
+            tradeoffs: "• **100x Communication Cost in BFT**: `O(N^2)` message exchanges limit classic PBFT clusters to ~20–100 validators.\n• **Use CFT Internally**: Never pay BFT overhead inside Kubernetes, Kafka, or relational databases.",
             theyMightAskNext: [
               {
                 question: "Why do enterprise systems (etcd, Cassandra) use CFT instead of BFT?",
@@ -422,17 +862,52 @@ public class RaftNode {
           question: "How do Load Shedding, Concurrency Limits, and Backpressure prevent cascading system failure?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "When incoming traffic exceeds maximum system capacity, servers enter an overloaded state where queueing delays cause timeouts, CPU thrashing, and zero completed throughput. Load Shedding immediately drops a percentage of incoming requests (prioritizing critical traffic like checkout over browsing) with HTTP 503/429. Backpressure signals upstream callers to slow down, propagating throttling back to the traffic source.",
-            mentalModel: "An overcrowded emergency room: if the ER is at capacity, the hospital doesn't let 500 people stand in the hallway until the oxygen runs out. Triage immediately turns away non-critical patients (load shedding) so doctors can successfully save the lives of trauma patients already inside.",
-            whatItIs: "Protection against the 'death spiral' where queued requests expire on client timeouts, but servers keep wasting CPU processing dead requests.",
-            whyItExists: "Systems perform zero useful work when operating beyond their saturation point.",
+            quickAnswer: "When demand spikes past server capacity, unchecked queueing balloons latency, causes client timeouts/retries, and collapses useful throughput to zero. Load Shedding drops excess low-priority requests early (HTTP 503), while Backpressure tells upstream callers to slow down before buffers overflow.",
+            mentalModel: "Think of an overflowing ER hospital:\n• **No triage**: Cramming 500 patients into hallways stalls oxygen and doctors until nobody gets treated (cascading crash).\n• **Load shedding**: Divert non-critical arrivals immediately so critical trauma patients inside still survive fast.",
+            whatItIs: "**Defense Mechanics Against Overload Spirals Step-by-Step:**\n\n1. **Detect Saturation Early via Little's Law (`L = lambda * W`)**: When DB slowdown spikes service time `W` 10x, in-flight concurrency `L` surges 10x and starves threads.\n2. **Fail Fast at Queue Admission**: Enforce strict bounded queues (`maxQueueTime = 50ms`) so expired requests are dropped before burning CPU.\n3. **Priority-Aware Load Shedding**: Shed telemetry, recommendations, or free-tier reads with `HTTP 503 Retry-After` while preserving payment checkouts.\n4. **Adaptive Concurrency Limits (AIMD / Vegas)**: Dynamically lower in-flight slot limits as p99 latency climbs without manual static thresholds.\n5. **Propagate Backpressure**: Return TCP slow-down / gRPC flow-control / `429` signals so callers pause rather than retry aggressively.",
+            whyItExists: "A saturated backend spends 100% of CPU computing results for clients whose HTTP connections already timed out seconds earlier.",
+            comparisonTable: {
+              "title": "Overload Protection Patterns Compared",
+              "headers": [
+                "Mechanism",
+                "Trigger Signal",
+                "Action Taken",
+                "Who Protects Whom?"
+              ],
+              "rows": [
+                [
+                  "Rate Limiting",
+                  "Requests / sec per tenant/IP",
+                  "Rejects excess with HTTP 429",
+                  "Server protects fair share per caller"
+                ],
+                [
+                  "Load Shedding",
+                  "Local CPU, queue depth, p99 latency",
+                  "Drops low-priority requests early (503)",
+                  "Overloaded server protects its own survival"
+                ],
+                [
+                  "Circuit Breaker",
+                  "Downstream error / timeout rate",
+                  "Fails fast locally without calling downstream",
+                  "Caller protects downstream recovery & own threads"
+                ],
+                [
+                  "Backpressure",
+                  "Downstream consumer buffer full",
+                  "Slows pull rate / TCP window / stream credit",
+                  "Consumer signals producer to match pace"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// Netflix ConcurrencyLimits Algorithm Concept (Vegas Limit)\npublic class LoadSheddingFilter implements Filter {\n    private final Limiter<Void> limiter; // Dynamically adjusts limit based on latency\n\n    @Override\n    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) {\n        // Try acquiring permit based on current TCP latency & queue depth\n        Optional<Listener> listener = limiter.acquire(null);\n        \n        if (listener.isPresent()) {\n            try {\n                chain.doFilter(req, res);\n                listener.get().onSuccess();\n            } catch (Exception ex) {\n                listener.get().onFailure();\n                throw ex;\n            }\n        } else {\n            // SHED LOAD IMMEDIATELY: Drop request fast with 503 to save server!\n            ((HttpServletResponse) res).setStatus(503);\n            res.getWriter().write(\"Server overloaded. Load shed.\");\n        }\n    }\n}"
             },
-            tradeoffs: "Dropping traffic frustrates users, but it is vastly superior to the alternative: a total service crash where 100% of users experience infinite timeouts.",
+            tradeoffs: "• **Controlled Drops vs Total Outage**: Returning fast `503` to 15% of requests keeps 85% of traffic healthy instead of letting 100% fail via cascading outages.",
             theyMightAskNext: [
               {
                 question: "What is Little's Law in queuing theory?",
@@ -448,17 +923,58 @@ public class RaftNode {
           question: "What are RPO (Recovery Point Objective) and RTO (Recovery Time Objective) in Disaster Recovery planning?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "RPO (Recovery Point Objective) is the maximum acceptable amount of DATA LOSS measured in time (e.g. 'we can lose at most 5 minutes of data'). RTO (Recovery Time Objective) is the maximum acceptable DOWNTIME to restore the system after a disaster (e.g. 'the service must be back online within 15 minutes').",
-            mentalModel: "Losing your phone: RPO is your last cloud backup date (if backed up last night at midnight, your RPO is 12 hours of lost photos). RTO is how long it takes you to walk to the Apple store, buy a new phone, and restore the backup (2 hours of downtime).",
-            whatItIs: "The two core service-level metrics defining an enterprise business continuity and disaster recovery (BCDR) strategy.",
-            whyItExists: "Achieving RPO = 0 and RTO = 0 requires expensive multi-region Active-Active synchronous replication; trade-offs are calibrated based on business cost.",
-            codeDemo: {
-              language: "table",
-              code: "Disaster Recovery Tiers:\n\n| Strategy | RPO | RTO | Cost | Architecture |\n|---|---|---|---|---|\n| Backup & Restore | 24 hours | 24 hours | $ | Daily S3 snapshot |\n| Pilot Light | 1 hour | 2 hours | $$ | Minimal core DB running |\n| Warm Standby | Minutes | Minutes | $$$ | Scaled-down replica cluster |\n| Active-Active (Hot) | Near 0 seconds | Near 0 seconds | $$$$$ | Multi-region live traffic |"
+            quickAnswer: "RPO (Recovery Point Objective) sets the maximum acceptable data loss measured in time (such as 5 minutes of transactions). RTO (Recovery Time Objective) sets the maximum acceptable downtime to bring the service back online after an outage.",
+            mentalModel: "Imagine losing your phone:\n• **RPO**: Last midnight cloud backup means `~12 hours` of today's photos are lost forever.\n• **RTO**: Buying a replacement phone and restoring backup takes `2 hours` of downtime.",
+            whatItIs: "**Four Disaster Recovery Tiers Step-by-Step (Ordered Low Cost -> Zero Downtime):**\n\n1. **Backup & Restore (`RPO: Hours`, `RTO: 12–24h`)**: Periodic S3/cloud snapshots restored onto fresh compute only after failure.\n2. **Pilot Light (`RPO: Mins–1h`, `RTO: 1–2h`)**: Core database replicates continuously; app servers stay off until emergency scale-up.\n3. **Warm Standby (`RPO: Seconds–Mins`, `RTO: Minutes`)**: Scaled-down replica stack stays live and scales out rapidly during DNS failover.\n4. **Multi-Region Active-Active (`RPO: ~0`, `RTO: ~0`)**: Multiple regions serve live traffic simultaneously; Route53 health checks evacuate failed regions automatically.",
+            whyItExists: "Aligns expensive synchronous replication infrastructure strictly with real business SLA and regulatory compliance budgets.",
+            comparisonTable: {
+              "title": "Disaster Recovery Tiers: RPO, RTO & Architecture Cost",
+              "headers": [
+                "Strategy",
+                "RPO (Data Loss)",
+                "RTO (Downtime)",
+                "Cost",
+                "Architecture Summary"
+              ],
+              "rows": [
+                [
+                  "Backup & Restore",
+                  "12–24 hours",
+                  "Hours – 24h",
+                  "$",
+                  "Daily snapshots archived to object storage (S3)"
+                ],
+                [
+                  "Pilot Light",
+                  "Minutes – 1h",
+                  "30m – 2h",
+                  "$$",
+                  "Core DB actively replicating; app tier provisioned on failover"
+                ],
+                [
+                  "Warm Standby",
+                  "Seconds – Mins",
+                  "2 – 15 mins",
+                  "$$$",
+                  "Always-on scaled-down secondary stack receiving health checks"
+                ],
+                [
+                  "Multi-Region Active-Active",
+                  "Near 0 seconds",
+                  "Near 0 seconds",
+                  "$$$$$",
+                  "Live read/write traffic across regions with conflict resolution"
+                ]
+              ]
             },
-            tradeoffs: "Lowering RPO from 1 hour to 0 seconds requires synchronous database replication, which adds network round-trip latency to every single write transaction.",
+            codeDemo: {
+              "language": "yaml",
+              "code": "# Multi-Region PostgreSQL DR Policy Configuration\ndisaster_recovery:\n  tier_1_payments_ledger:\n    target_rpo: \"0s\"\n    target_rto: \"30s\"\n    replication_mode: synchronous_commit_remote_apply  # Blocks write until standby WAL fsyncs\n    failover: automated_patroni_quorum\n\n  tier_2_analytics_events:\n    target_rpo: \"5m\"\n    target_rto: \"15m\"\n    replication_mode: async_wal_streaming             # Zero latency tax on primary writes\n    snapshot_schedule: \"*/5 * * * *\"",
+              "explanation": "Synchronous replication enforces RPO = 0s for ledgers at a write-latency cost; async streaming keeps analytics writes fast with small RPO."
+            },
+            tradeoffs: "• **Physics Tax on `RPO = 0`**: Synchronous cross-region writes add speed-of-light RTT (`~70ms+` coast-to-coast) to every user write.\n• **Never Tested = Broken DR**: Untested backup scripts often fail permissions or schema steps during actual crises.",
             theyMightAskNext: [
               {
                 question: "What is Split-Region Latency in disaster recovery?",
@@ -474,17 +990,47 @@ public class RaftNode {
           question: "What is Chaos Engineering and how does Netflix Chaos Monkey test system resilience?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Chaos Engineering is the discipline of experimenting on a distributed system in production to build confidence in the system's capability to withstand turbulent conditions. Netflix Chaos Monkey intentionally terminates random EC2 production instances during business hours to verify that auto-scaling, load balancers, and circuit breakers handle failures gracefully without customer disruption.",
-            mentalModel: "Vaccines for software systems: injecting a controlled, weakened virus into the body trains the immune system to fight real infections. Intentionally killing servers during business hours forces engineers to build automated resilience before a real 3 AM disaster hits.",
-            whatItIs: "Pioneered by Netflix in 2011 (The Simian Army: Chaos Monkey, Chaos Kong). Standardized by CNCF Chaos Mesh and Gremlin.",
-            whyItExists: "Complex distributed systems fail in unpredictable, non-linear ways; theoretical architecture diagrams on whiteboards do not prove real-world fault tolerance.",
+            quickAnswer: "Chaos Engineering deliberately injects controlled real-world faults—like killed containers, packet loss, or blackout zones—into live environments to prove systems self-heal. Netflix Chaos Monkey pioneered terminating random production VMs during work hours so failures never hide until 3 AM.",
+            mentalModel: "Like vaccines for distributed software:\n• Exposing the system to controlled small failures during business hours builds resilience and surfaces missing timeouts or retries before a real outage hits.",
+            whatItIs: "**How a Chaos Experiment Runs Step-by-Step:**\n\n1. **Define Steady-State Metric**: Measure healthy business baseline first (e.g. checkout success rate `> 99.9%`, p99 `< 200ms`).\n2. **Contain the Blast Radius**: Restrict early experiments to 1% canary traffic, non-critical region, or staging.\n3. **Inject Hypothesis-Based Fault**: Terminate instances, inject 300ms Redis latency, exhaust disk IOPS, or fail an availability zone.\n4. **Verify Automated Recovery**: Observe whether auto-scaling, health checks, and circuit breakers hold the steady-state line.\n5. **Automated Abort Switch & Postmortem**: Halt injection immediately if error budgets trip; fix any exposed single point of failure.",
+            whyItExists: "Complex cloud outages stem from cascading retry bugs and misconfigured timeouts that static unit tests and architecture slides never catch.",
+            comparisonTable: {
+              "title": "Chaos Engineering Fault Scenarios & Tools",
+              "headers": [
+                "Tool / Failure Type",
+                "Simulated Fault",
+                "What It Validates"
+              ],
+              "rows": [
+                [
+                  "Chaos Monkey",
+                  "Random VM / Pod termination",
+                  "Stateless design, fast ASG replacement, zero in-memory state lock-in"
+                ],
+                [
+                  "Latency Monkey",
+                  "Artificial 500ms-2s RPC delays",
+                  "Upstream timeouts, circuit breakers, retry storm prevention"
+                ],
+                [
+                  "Chaos Kong / AWS FIS",
+                  "Full Availability Zone or Region blackout",
+                  "Cross-AZ DNS failover, capacity headroom in surviving regions"
+                ],
+                [
+                  "Chaos Mesh / Gremlin",
+                  "Packet drop, DNS failure, clock skew, CPU hog",
+                  "K8s pod readiness probes, fencing tokens, thread-pool isolation"
+                ]
+              ]
+            },
             codeDemo: {
               language: "text",
               code: "Chaos Engineering 4-Step Scientific Method:\n1. Define 'Steady State': Measure normal operational metrics (e.g. 99.9% HTTP 200s, p99 latency < 150ms).\n2. Formulate Hypothesis: 'If we terminate the primary Redis cache node, the app will fall back to DB with < 50ms latency increase.'\n3. Inject Failure: Terminate the Redis container in production staging.\n4. Verify or Disprove: Check if metrics remained in steady state; fix architectural bugs discovered."
             },
-            tradeoffs: "Chaos experiments must have a 'Blast Radius' containment: never run destructive chaos tests on unmonitored systems without an automated kill-switch.",
+            tradeoffs: "• **Do Not Inject Without Safety Nets**: Running chaos tests before basic circuit breakers, observability, and kill-switches exist creates self-inflicted downtime.",
             theyMightAskNext: [
               {
                 question: "What is Chaos Kong at Netflix?",
@@ -500,17 +1046,17 @@ public class RaftNode {
           question: "How do Fencing Tokens and STONITH eliminate Split-Brain in clustered databases?",
           difficulty: "Advanced",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Split-Brain happens when a network partition makes two nodes both believe they are the Master, corrupting data. Fencing Tokens are monotonically increasing sequence numbers issued to new leaders: the storage layer rejects any write from a leader holding an older token. STONITH ('Shoot The Other Node In The Head') is a hardware/cloud fencing mechanism where the surviving cluster forcibly powers off or cuts network connectivity to the uncommunicative node via IPMI/cloud APIs.",
-            mentalModel: "A king and an usurper: the kingdom's banks only honor royal edicts stamped with the highest Royal Seal number (Fencing token). If the old king tries to spend gold with Seal #4, but the bank already processed an edict with Seal #5, the old king is arrested. STONITH is literally cutting the power lines to the old king's castle.",
-            whatItIs: "High-availability fencing techniques used in Pacemaker, Corosync, and distributed file systems (HDFS NameNode).",
-            whyItExists: "A slow or zombie master can wake up after a GC pause and overwrite good data unless forcibly fenced out.",
+            quickAnswer: "Fencing eliminates split-brain by guaranteeing an old paused leader can never corrupt data once a successor is promoted. Fencing Tokens force storage engines to reject stale epoch numbers, while STONITH forcibly cuts power or network access to unresponsive nodes.",
+            mentalModel: "Think of royal decrees checked by castle banks:\n• Every new king gets a higher Royal Seal `#5` (Fencing Token). If the deposed king wakes up presenting Seal `#4`, banks arrest him; STONITH literally cuts the power lines to the old castle.",
+            whatItIs: "**How Split-Brain Fencing Operates Step-by-Step:**\n\n1. **Lease / Heartbeat Missed**: Standby cluster suspects Master A froze (GC pause or partition) and initiates takeover.\n2. **Execute STONITH / Hardware Fence**: Surviving cluster issues IPMI power-off or `ec2:StopInstances` / VPC detach so Master A cannot keep serving.\n3. **Issue Monotonic Epoch Token**: Lock manager grants Master B token `#5` (`#4 + 1`).\n4. **Storage Rejects Stale Writes**: Data layer compares incoming write epoch against highest seen token, rejecting any delayed write from `#4`.",
+            whyItExists: "Process pauses and asymmetric network drops can fool two cluster halves into accepting conflicting writes concurrently.",
             codeDemo: {
               language: "text",
               code: "Fencing Token Protocol Flow:\n\n1. ZooKeeper elects Node 1 as Master with Fencing Token = 101\n2. Node 1 has a 60-second JVM Stop-the-World GC pause (Zombie state)\n3. ZooKeeper timeout triggers: elects Node 2 as Master with Fencing Token = 102\n4. Node 2 writes to Shared Storage with Token 102 (Storage sets max_token = 102)\n5. Node 1 wakes up from GC, unaware it was deposed!\n6. Node 1 attempts to write with Token 101:\n   Storage checks: 101 < max_token (102) -> REJECTS WRITE!\n   Split-Brain averted!"
             },
-            tradeoffs: "STONITH requires out-of-band management hardware (IPMI, iLO) or cloud IAM permissions (`ec2:StopInstances`) to terminate nodes.",
+            tradeoffs: "• **Needs Out-of-Band Permissions**: STONITH requires reliable hardware IPMI or cloud API permissions independent of the server's crashed OS.\n• **Shoot-Both-Nodes Risk**: Naive STONITH without quorum ties (`qdisk`/witness) can cause mutual node shutdowns.",
             theyMightAskNext: [
               {
                 question: "How does HDFS NameNode HA prevent split-brain?",
@@ -526,17 +1072,50 @@ public class RaftNode {
           question: "How do Shuffling and MapReduce / Spark handle distributed big data computation?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "MapReduce processes petabytes of data across thousands of machines using 3 phases: 1. Map (processes local partitions in parallel and emits key-value pairs), 2. Shuffle & Sort (redistributes and sorts all pairs across the network so all values for the same key land on the same reducer node), 3. Reduce (aggregates values per key). Apache Spark optimizes this by performing in-memory RDD transformations, avoiding MapReduce's expensive disk writes between stages.",
-            mentalModel: "Counting votes in a national election: Map phase: each county precinct counts votes locally in parallel. Shuffle phase: mail couriers transport all ballots for Candidate A to Room A, and Candidate B to Room B. Reduce phase: Room A sums all ballots for Candidate A.",
-            whatItIs: "Pioneered by Google (Dean & Ghemawat, 2004) and modernized by Apache Spark and Apache Flink.",
-            whyItExists: "Allows running distributed analytical queries over 100 terabytes of data across 1,000 commodity servers in minutes.",
+            quickAnswer: "MapReduce processes petabytes across commodity clusters using parallel local Maps, a distributed network Shuffle by key, and final Reduce aggregations. Apache Spark accelerates multi-stage analytics dramatically by chaining transformations in RAM via DAGs instead of writing every step to disk.",
+            mentalModel: "Counting national election ballots:\n• **Map**: Every town hall counts local envelopes simultaneously.\n• **Shuffle**: Mail trucks carry every ballot for Candidate A to Counting Room A.\n• **Reduce**: Each counting room totals its candidate in parallel.",
+            whatItIs: "**Three Stages of Distributed Batch Execution Step-by-Step:**\n\n1. **Map Phase (Data Locality)**: Workers read local HDFS/S3 splits and output normalized `(key, value)` records in parallel.\n2. **Shuffle & Sort (Main Bottleneck)**: Hash-partitions records (`hash(key) % R`), writes sorted partitions, and streams all matching keys over the network to the same reducer.\n3. **Reduce Phase**: Reducers aggregate sorted values per unique key and write final results.\n4. **Optional Combiner & Skew Salting**: Pre-aggregate locally before shuffling (`Combiner`), and salt hot keys (`key + rand`) so one reducer does not stall.",
+            whyItExists: "Single-machine queries run out of RAM and disk I/O long before reaching 100TB+ datasets.",
+            comparisonTable: {
+              "title": "Big Data Engines: MapReduce vs Spark vs Flink",
+              "headers": [
+                "Engine",
+                "Execution Model",
+                "Intermediate Storage",
+                "Streaming Mode",
+                "Best Workload"
+              ],
+              "rows": [
+                [
+                  "Hadoop MapReduce",
+                  "Rigid 2-stage disk batch",
+                  "HDFS disk after every step",
+                  "None (Batch only)",
+                  "Legacy offline petabyte batch ETL"
+                ],
+                [
+                  "Apache Spark",
+                  "In-memory Resilient Distributed Datasets (DAG)",
+                  "RAM (spills to disk only if full)",
+                  "Micro-batches",
+                  "Iterative ML, SQL warehouses, fast batch"
+                ],
+                [
+                  "Apache Flink",
+                  "Continuous pipelined event streaming",
+                  "Embedded RocksDB checkpoints",
+                  "True low-ms per-event",
+                  "Real-time fraud detection & CEP metrics"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// Apache Spark In-Memory WordCount Pipeline\nJavaRDD<String> lines = sparkContext.textFile(\"hdfs://data/10TB_logs.txt\");\n\nJavaPairRDD<String, Integer> counts = lines\n    .flatMap(line -> Arrays.asList(line.split(\" \")).iterator()) // Map phase\n    .mapToPair(word -> new Tuple2<>(word, 1))\n    .reduceByKey(Integer::sum); // Shuffle & Reduce phase in memory!\n\ncounts.saveAsTextFile(\"hdfs://output/wordcounts\");"
             },
-            tradeoffs: "The 'Shuffle' phase is the primary performance bottleneck in distributed compute: it requires an `N x M` all-to-all network transfer and disk spill if memory is exceeded.",
+            tradeoffs: "• **Network Shuffle Saturation**: All-to-all (`N x M`) shuffles trigger heavy network traffic and disk spills if memory overflows.\n• **Spark OOM Risk on Skew**: Keeping huge intermediate partitions in RAM fails with OOM if a single hot key holds 80% of records.",
             theyMightAskNext: [
               {
                 question: "What is Data Skew in Spark / MapReduce?",
@@ -558,21 +1137,49 @@ public class RaftNode {
           question: "How does an Inverted Index work in search engines like Elasticsearch and Apache Lucene?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "A forward index maps Documents -> Words (`Doc1: ['java', 'spring']`). An Inverted Index inverts this mapping: it maps Words -> Document IDs (`'spring': [Doc1, Doc4, Doc9]`). Lucene segments store an Inverted Index using a Term Dictionary (sorted lexicon of terms in an FST - Finite State Transducer) and Posting Lists (compressed integer arrays of document IDs containing each term).",
-            mentalModel: "The index at the back of a textbook: instead of reading all 800 pages to find where 'Polymorphism' is mentioned, you flip to the back, look up 'Polymorphism', and see page numbers [42, 118, 305] immediately.",
-            whatItIs: "The core algorithmic data structure powering full-text search engines (Elasticsearch, Apache Solr, OpenSearch).",
-            whyItExists: "Relational database `LIKE '%keyword%'` queries perform full table scans (O(N) cost). Inverted indexes perform sub-millisecond term lookups over billions of documents.",
+            quickAnswer: "An Inverted Index maps every normalized search word directly to the sorted list of Document IDs containing it, avoiding full table scans. Apache Lucene stores immutable index segments built from an in-memory term dictionary and compressed posting lists.",
+            mentalModel: "Think of a textbook index at the back:\n• Instead of reading 800 pages to find `HashMap`, you look up `HashMap` once and immediately jump to pages `[42, 118, 305]`.",
+            whatItIs: "**How Full-Text Indexing & Search Work Step-by-Step:**\n\n1. **Text Analysis**: Split incoming document text into tokens, lowercase, drop stop-words (`the`, `is`), and stem roots (`running -> run`).\n2. **Build Term Dictionary (FST)**: Store sorted unique terms in an ultra-compact Finite State Transducer mapping words to disk offsets in RAM.\n3. **Write Posting Lists**: Append compressed sorted arrays of matching Doc IDs (`[1, 4, 9]`), frequencies, and word positions.\n4. **Execute Query & Score (BM25)**: Look up query terms (`java` AND `spring`), intersect sorted posting lists using skip pointers, and rank top matches via BM25.\n5. **Immutable Segments & Background Merge**: New writes create tiny immutable segments (searchable every 1s refresh) later merged in background.",
+            whyItExists: "SQL `LIKE '%keyword%'` disables B+Tree prefix indexes and triggers `O(N)` full disk scans over millions of documents.",
+            flowDiagram: {
+              "title": "Elasticsearch / Lucene Indexing & Search Flow",
+              "subtitle": "From raw document ingestion to sub-millisecond BM25 retrieval",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "Analyzer Pipeline",
+                  "desc": "Tokenize, lowercase, strip stop-words & stem terms"
+                },
+                {
+                  "step": 2,
+                  "title": "Write In-Memory Buffer + Translog",
+                  "desc": "Periodically flush immutable Lucene segments every 1s"
+                },
+                {
+                  "step": 3,
+                  "title": "FST Term Lookup -> Posting List",
+                  "desc": "Intersect compressed sorted DocID lists across segments"
+                },
+                {
+                  "step": 4,
+                  "title": "BM25 Relevance Ranking",
+                  "desc": "Score top K matches via term frequency and document rarity"
+                }
+              ],
+              "terminalTitle": "Immutability Benefit",
+              "terminalDesc": "Immutable segments maximize OS page-cache hits and eliminate write lock contention."
+            },
             codeDemo: {
               language: "text",
               code: "Inverted Index Structure:\n\nInput Documents:\nDoc 1: \"Java Spring Boot\"\nDoc 2: \"Python Django\"\nDoc 3: \"Spring Boot Microservices\"\n\nInverted Index Posting Lists:\nTerm          Posting List (Doc IDs)\n-------------------------------------\nBoot       -> [Doc 1, Doc 3]\nDjango     -> [Doc 2]\nJava       -> [Doc 1]\nMicroservices -> [Doc 3]\nPython     -> [Doc 2]\nSpring     -> [Doc 1, Doc 3]\n\nQuery: \"Spring AND Boot\" -> Intersect([1, 3], [1, 3]) = [Doc 1, Doc 3] in O(1)!"
             },
-            tradeoffs: "Inverted indexes are expensive to update: modifying a document requires re-tokenizing and updating dozens of posting lists. In Lucene, segments are immutable; updates are implemented as soft-deletes + new appends.",
+            tradeoffs: "• **Write Amplification & Refresh Lag**: Updating one document soft-deletes old bits and appends a new document copy, plus `~1s` near-real-time visibility delay.",
             theyMightAskNext: [
               {
                 question: "What is BM25 relevance scoring in Elasticsearch?",
-                answer: "Best Matching 25: an advanced TF-IDF algorithm that calculates document relevance scores based on Term Frequency (with saturation curve) and Inverse Document Frequency (penalizing common words like 'the')."
+                answer: "Best Matching 25: an advanced TF-IDF algorithm that calculates document relevance scores based on Term Frequency (with saturation curve) and Inverse Document Frequency (penalizing common words like the)."
               }
             ],
             usedInProduction: "Elasticsearch powers product search on Amazon/eBay, log aggregation in ELK stacks, and search autocompletion.",
@@ -584,17 +1191,50 @@ public class RaftNode {
           question: "How do Geohash, Google S2, and Uber H3 spatial indexing algorithms work for geospatial ride-matching?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Standard 2D spatial queries (`WHERE distance(lat, lng) < 5km`) cannot use standard B+Tree indexes without scanning thousands of rows. Spatial indexing algorithms project 2D Earth coordinates into 1D sortable strings/integers: 1. Geohash uses hierarchical rectangular bounding boxes with Z-order space-filling curves. 2. Google S2 projects the sphere onto a cube with Hilbert curves. 3. Uber H3 divides the planet into a hexagonal hierarchical grid, where all adjacent neighbors are equidistant.",
-            mentalModel: "Geohash is like postal codes: `94103` is a neighborhood in San Francisco; `941` is the city of San Francisco. A shared string prefix means geographic proximity. Uber H3 uses hexagons because hexagons have 6 equidistant neighbors (unlike squares whose corners are farther away than their sides).",
-            whatItIs: "Spatial indexing data structures that turn complex 2D trigonometric circle calculations into fast 1D range queries (`WHERE geohash LIKE 'dr5r%'`).",
-            whyItExists: "Uber must match 1,000,000 moving drivers to passenger pickup requests every second with sub-50ms latencies.",
+            quickAnswer: "Spatial indexes project 2D latitude and longitude onto sortable 1D cell IDs so proximity search becomes fast prefix or set lookups instead of slow full-table trigonometry. Geohash uses rectangular grids, Google S2 uses spherical Hilbert curves, and Uber H3 tiles Earth with equidistant hexagons.",
+            mentalModel: "Like postal ZIP codes:\n• Shared prefixes mean geographic closeness (`94103` vs `94104`).\n• Uber H3 switches squares for **hexagons** because all 6 neighboring hexagons lie at the exact same center-to-center distance (unlike square corners).",
+            whatItIs: "**How Ride-Matching Spatial Queries Work Step-by-Step:**\n\n1. **Map Coordinates to Cell ID**: Driver GPS apps push `(lat, lng)` every `3–5s`; server encodes location into a fixed precision cell (e.g. H3 Resolution 8 or Geohash-6).\n2. **Store Drivers by Cell Index**: Maintain an in-memory map / Redis cache (`cell_id -> Set<driver_id>`).\n3. **Query Ring + Neighbor Cells**: Passenger requests query the pickup cell plus its surrounding ring (`6` hexagon neighbors in H3, `8` box neighbors in Geohash) to eliminate edge boundary misses.\n4. **Rank Exact Distance**: Run Haversine / routing ETA on only those few candidate drivers rather than 1 million drivers worldwide.",
+            whyItExists: "Standard 1D database indexes cannot combine independent `lat` and `lng` ranges without scanning huge vertical or horizontal bands across cities.",
+            comparisonTable: {
+              "title": "Geohash vs Google S2 vs Uber H3 Spatial Indexes",
+              "headers": [
+                "Index",
+                "Cell Shape",
+                "Neighbor Distances",
+                "Underlying Curve",
+                "Best Use Case"
+              ],
+              "rows": [
+                [
+                  "Geohash",
+                  "Rectangles",
+                  "Skewed near poles; corner vs edge differs",
+                  "Z-Order curve",
+                  "Simple Redis/SQL prefix string filtering (`LIKE '9q8y%'`)"
+                ],
+                [
+                  "Google S2",
+                  "Spherical Squares",
+                  "Uniform globe distortion bounds",
+                  "Hilbert curve",
+                  "Global map geometry, polygon containment (Google Maps)"
+                ],
+                [
+                  "Uber H3",
+                  "Hexagons",
+                  "All 6 neighbors strictly equidistant",
+                  "Hierarchical Icosahedron grid",
+                  "Ride matching, radius heatmaps, surge pricing (Uber)"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: "// Uber H3 Hexagonal Indexing in Java\nH3Core h3 = H3Core.newInstance();\n\n// Convert (latitude, longitude) to 64-bit Hexagon index at Resolution 9 (~100m radius)\nlong hexAddress = h3.geoToH3(37.7759387, -122.4179506, 9);\n\n// Find all adjacent neighboring hexagons within 1 ring (k=1 gives 7 hexagons)\nList<Long> nearbyHexagons = h3.kRing(hexAddress, 1);\n\n// Query drivers whose current location index is IN the nearby hexagons:\n// SELECT * FROM drivers WHERE h3_index IN (nearbyHexagons);"
             },
-            tradeoffs: "Geohash suffers from 'edge discontinuities': two points 1 meter apart across a boundary line can have completely different geohashes (e.g. `s000` vs `7zzz`), requiring querying all 8 neighboring bounding boxes.",
+            tradeoffs: "• **Geohash Edge Discontinuity**: Two houses 5 meters apart across a prime boundary line (`s000` vs `7zzz`) share zero string prefix — always include neighbor cells.\n• **Uniform vs Adaptive Sizing**: Dynamic quadtrees adapt to dense cities like Manhattan vs deserts; fixed grids require coarser cells for low-density areas.",
             theyMightAskNext: [
               {
                 question: "Why did Uber create H3 hexagons instead of using squares?",
@@ -610,17 +1250,40 @@ public class RaftNode {
           question: "How does Write-Ahead Logging (WAL) guarantee crash recovery in databases via the ARIES algorithm?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "The Write-Ahead Log (WAL) fundamental rule: any modification to a database page in memory must be written to durable disk in an append-only log BEFORE the modified dirty page is flushed to the main database file. On power failure/crash, the ARIES recovery algorithm executes 3 passes: 1. Analysis Pass (identifies dirty pages and active uncommitted transactions), 2. Redo Pass (replays all operations from the checkpoint to restore exact pre-crash state), 3. Undo Pass (rolls back all uncommitted transactions backwards).",
-            mentalModel: "A pilot's flight checklist: you write down 'Lowering landing gear' in the flight logbook BEFORE you touch the mechanical lever. If the plane loses power halfway through pulling the lever, the backup system reads the logbook and knows exactly whether to complete the action or reset the lever.",
-            whatItIs: "Algorithms for Recovery and Isolation Exploiting Semantics (C. Mohan, IBM, 1992). Implemented in PostgreSQL (WAL), MySQL (Redo Log + Undo Log), and SQLite.",
-            whyItExists: "Writing random 8KB disk pages on every SQL commit is too slow; appending 50 bytes sequentially to WAL guarantees Durability in sub-milliseconds.",
+            quickAnswer: "Write-Ahead Logging (WAL) guarantees crash durability by flushing every change into a sequential append-only log before dirty buffer pages hit main database files. On reboot after power loss, ARIES executes Analysis, Redo, and Undo passes to restore consistency.",
+            mentalModel: "Like a pilot's flight recorder:\n• Write down every control change in the append-only black box before shifting heavy landing gear.\n• After a mid-action power blackout, investigators inspect the log to finish committed work and unwind half-pulled changes.",
+            whatItIs: "**WAL Runtime & ARIES Three-Pass Recovery Step-by-Step:**\n\n1. **Sequential WAL Append + `fsync`**: Before returning `COMMIT OK`, append a tiny LSN-tagged log record sequentially to WAL instead of slow random 8KB table page writes.\n2. **Pass 1 — Analysis**: Scan forward from the last Checkpoint to identify dirty buffer pages and transactions that never logged `COMMIT`.\n3. **Pass 2 — Redo (Repeating History)**: Replay every WAL action forward from the earliest dirty-page LSN, even for loser transactions, restoring exact pre-crash memory state.\n4. **Pass 3 — Undo**: Scan backward undoing uncommitted loser transactions via Compensation Log Records (CLRs) so partial crashes during recovery stay idempotent.",
+            whyItExists: "Random disk page updates on every SQL commit stall IOPS; sequential WAL appends preserve ACID durability at memory-speed throughput.",
+            flowDiagram: {
+              "title": "ARIES Crash Recovery Three-Pass Pipeline",
+              "subtitle": "How PostgreSQL / InnoDB recover cleanly without losing committed data",
+              "steps": [
+                {
+                  "step": 1,
+                  "title": "Analysis Pass (Forward)",
+                  "desc": "Find last Checkpoint; list Dirty Pages & active Loser TXs"
+                },
+                {
+                  "step": 2,
+                  "title": "Redo Pass (Forward)",
+                  "desc": "Replay all logged changes to restore exact pre-crash disk state"
+                },
+                {
+                  "step": 3,
+                  "title": "Undo Pass (Backward)",
+                  "desc": "Roll back uncommitted Loser TXs cleanly with CLR guards"
+                }
+              ],
+              "terminalTitle": "Durability Contract",
+              "terminalDesc": "No committed transaction is ever lost; no partial uncommitted change ever survives."
+            },
             codeDemo: {
               language: "text",
               code: "WAL Lifecycle & ARIES Recovery:\n\nNormal Execution:\n1. Client issues: UPDATE balance = 100 WHERE id = 1\n2. Database writes log record to WAL buffer: [Tx1, Page42, Prev=50, New=100]\n3. WAL buffer flushed sequentially to disk (fsync)\n4. Memory page updated (dirty)\n5. Client gets 'COMMIT SUCCESS' (Main DB file not yet updated!)\n\nCrash & ARIES Recovery:\n[Checkpoint] ────────> [Crash Event]\n                       │\n1. Analysis Pass       ──> Determines active Tx1 didn't commit\n2. Redo Pass           ──> Replays all changes up to Crash Event\n3. Undo Pass           ──> Reverses Tx1 changes using Undo records (restores 50)"
             },
-            tradeoffs: "Frequent `fsync` calls to ensure WAL is flushed to physical disk platter/SSD can bottleneck write throughput; group committing buffers multiple concurrent transactions into a single disk fsync.",
+            tradeoffs: "• **`fsync` Disk Bottleneck**: Calling physical disk sync per individual transaction caps single-thread TPS unless **Group Commit** batches multiple clients into one disk flush.\n• **WAL Bloat**: Long-running uncommitted transactions delay Checkpoints and swell WAL recovery logs.",
             theyMightAskNext: [
               {
                 question: "What is Checkpointing in WAL?",
@@ -636,12 +1299,12 @@ public class RaftNode {
           question: "What is the difference between Bloom Filters and Cuckoo Filters in space-efficient data membership?",
           difficulty: "Advanced",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Bloom Filters use a bit array and k hash functions to test set membership with 0% false negatives (if it says NO, it is 100% not there; if it says YES, it might be a false positive), but CANNOT delete elements. Cuckoo Filters use cuckoo hashing with fingerprints: they achieve higher lookup performance, consume less memory for low false-positive rates, and critically SUPPORT DELETIONS.",
-            mentalModel: "A Bloom filter is stamping ink on a paper card: once stamped, you can see if a stamp is missing. But you can't erase ink without smudging other stamps (no deletion). A Cuckoo filter is like cuckoo birds kicking eggs out of nests into alternative slots: elements can be picked up and removed cleanly without breaking the nest.",
-            whatItIs: "Probabilistic data structures that test whether an element is a member of a set using a fraction of the memory of a hash table.",
-            whyItExists: "Checking disk or remote networks for non-existent keys wastes massive I/O; an in-memory filter rejects 99% of invalid queries instantly.",
+            quickAnswer: "Bloom Filters and Cuckoo Filters are memory-efficient probabilistic sets that prove a key definitely does NOT exist while trading a small false-positive chance. Standard Bloom Filters cannot delete keys safely, whereas Cuckoo Filters store compact fingerprints in buckets and natively support deletion.",
+            mentalModel: "A Bloom filter stamps shared ink onto a card: seeing blank paper proves an item is absent, yet erasing ink breaks other overlapping stamps.\n• A Cuckoo filter stores tiny key tags in numbered cubbies so any tag can be plucked out cleanly without smudging peers.",
+            whatItIs: "**How Bloom & Cuckoo Filters Operate Step-by-Step:**\n\n1. **Bloom Insert & Query**: Run `k` independent hashes on a key and set (or inspect) `k` positions in a flat bit array. Any `0` bit guarantees 100% NOT present.\n2. **Why Bloom Disallows Delete**: Clearing a bit to `0` could zero out a slot shared by another valid key, creating forbidden false negatives.\n3. **Cuckoo Insert (2 Candidate Buckets)**: Store a compact `8–12 bit` fingerprint in `bucket1` or `bucket2`; if both are full, kick an existing fingerprint to its alternate bucket.\n4. **Safe Deletion in Cuckoo**: Match and remove one copy of the fingerprint from either candidate bucket in `O(1)` time with L1/L2 cache locality.",
+            whyItExists: "Stops wasted disk seeks and database penetration queries for missing IDs before touching slow SSD SSTables or remote databases.",
             comparisonTable: {
               title: "Bloom Filter vs Cuckoo Filter Comparison",
               headers: ["Dimension", "Bloom Filter", "Cuckoo Filter"],
@@ -659,7 +1322,7 @@ public class RaftNode {
               language: "java",
               code: "// Guava Bloom Filter Example in Java\nBloomFilter<String> filter = BloomFilter.create(\n    Funnels.stringFunnel(StandardCharsets.UTF_8),\n    1_000_000, // Expected insertions: 1 Million items\n    0.01       // Desired False Positive Probability: 1%\n);\n\n// Populate filter with existing usernames from DB\nfilter.put(\"alice\");\nfilter.put(\"bob\");\n\n// Membership check:\nboolean exists = filter.mightContain(\"charlie\"); // Returns FALSE -> 100% does NOT exist!\n// Zero database hits needed for non-existent users!"
             },
-            tradeoffs: "Bloom filter false positive rates increase as more items are inserted beyond the initial planned capacity; Cuckoo filters can experience insertion failures when tables reach high occupancy.",
+            tradeoffs: "• **Bloom Degradation**: Overfilling a Bloom filter smoothly increases false positives; Cuckoo filters reject inserts once load factor passes ~95%.\n• **Memory Edge**: At low false-positive targets (`< 3%`), Cuckoo Filters often consume less RAM than Counting Bloom Filters (`4x` overhead).",
             theyMightAskNext: [
               {
                 question: "How does a Counting Bloom Filter allow deletion?",
@@ -675,12 +1338,12 @@ public class RaftNode {
           question: "How do Size-Tiered Compaction and Leveled Compaction work in LSM-Tree databases?",
           difficulty: "Advanced",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "In LSM databases (Cassandra/RocksDB), data flushes as immutable SSTable files. Over time, compaction merges SSTables and discards overwritten/deleted tombstones. Size-Tiered Compaction merges SSTables of similar sizes together (optimal for high write throughput). Leveled Compaction organizes SSTables into hierarchical levels (L0, L1, L2) with non-overlapping key ranges (optimal for fast reads and bounded disk space).",
-            mentalModel: "Size-Tiered is stacking paperwork into small piles: when you get 4 small piles, you staple them into 1 medium pile. Leveled compaction is organizing an alphabetical filing cabinet: Level 1 has drawers A-F, G-M, N-Z; when a drawer overflows, its overflow is merged cleanly into the next level down.",
-            whatItIs: "Compaction strategies balancing Write Amplification, Read Amplification, and Space Amplification.",
-            whyItExists: "Without compaction, disk space would fill with obsolete row versions, and reads would have to scan hundreds of fragmented SSTable files.",
+            quickAnswer: "LSM-Tree stores append mutations into sorted immutable SSTables and rely on background compaction to discard stale versions and tombstones. Size-Tiered Compaction merges similar-sized files for high write speed, whereas Leveled Compaction keeps key ranges non-overlapping per level for fast predictable reads.",
+            mentalModel: "Compare two desk workflows:\n• **Size-Tiered**: Stack loose pages until 4 equal piles form, then staple them together (fast writing, messy searching).\n• **Leveled**: Sort drawers strictly A–F, G–M, N–Z so finding any folder requires checking at most one drawer per floor.",
+            whatItIs: "**LSM Write Path & Compaction Strategies Step-by-Step:**\n\n1. **Fast Write Ingestion**: Append mutation to WAL + sorted in-memory MemTable; deletes write a Tombstone marker rather than seeking disk.\n2. **Flush Immutable SSTable**: Full MemTables flush sequentially as read-only L0 SSTable files.\n3. **Size-Tiered Merging (STCS)**: Waits for e.g. `4` equal-sized SSTables and merges them into one bigger file, keeping write amplification minimal.\n4. **Leveled Merging (LCS)**: Maintains `10x` larger tiers (`L1`, `L2`, `L3`) with strictly non-overlapping key bounds so point reads check at most 1 file per level.",
+            whyItExists: "Without compaction, immutable appends would burn all disk capacity with historical edits and force reads to scan thousands of files.",
             comparisonTable: {
               title: "Size-Tiered Compaction Strategy (STCS) vs Leveled Compaction Strategy (LCS)",
               headers: ["Dimension", "Size-Tiered Compaction (STCS)", "Leveled Compaction (LCS)"],
@@ -707,7 +1370,7 @@ CREATE TABLE user_timeline (
     'max_threshold': 32
 };`
             },
-            tradeoffs: "Size-Tiered compaction requires keeping up to 50% free disk space available for large compactions. Leveled compaction has higher write amplification because data is rewritten multiple times down levels.",
+            tradeoffs: "• **STCS 50% Disk Reserve**: Needs half your SSD left free to fit one huge merge spike (`Write Amp` low, `Space Amp` high).\n• **LCS Higher Write Rewrite**: Constant cascading merges across levels amplify SSD wear (`Write Amp` ~10x higher) in exchange for low p99 read latency and 10% space overhead.",
             theyMightAskNext: [
               {
                 question: "What is Time Window Compaction Strategy (TWCS)?",
@@ -723,17 +1386,52 @@ CREATE TABLE user_timeline (
           question: "What is Multi-Region Active-Active Data Replication and how do you resolve cross-continental write conflicts?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Multi-Region Active-Active deploys fully functional application and database clusters in multiple continents (US, Europe, Asia), allowing users to read and write to their local region with <15ms latency. Because data replicates asynchronously between regions, write conflicts occur. Solutions: 1. Conflict-Free Replicated Data Types (CRDTs), 2. Last-Write-Wins (LWW with NTP/HLC timestamps), 3. User Pinning / Sharding by Home Region, 4. Multi-Leader Consensus.",
-            mentalModel: "Collaborating on shared documents in US and Europe: If Alice in New York updates her shipping address at 12:00:00 and simultaneously updates it on vacation in Paris at 12:00:01, both regional datacenters accept the write. When the trans-Atlantic network syncs, the system must decide which address wins without crashing.",
-            whatItIs: "The pinnacle of distributed systems resilience: provides sub-20ms global latencies and survives the total destruction of an entire cloud region.",
-            whyItExists: "Speed of light limits transatlantic latency to ~75ms. Forcing all global writes to travel to US-East degrades user experience for European and Asian customers.",
+            quickAnswer: "Multi-Region Active-Active runs full read/write clusters simultaneously across continents so users hit local datacenters in under 20ms and survive whole-region blackouts. Because async cross-ocean sync allows concurrent writes, conflicts are resolved via CRDTs, LWW, or home-region user pinning.",
+            mentalModel: "Imagine Alice updating her shipping address from New York while her partner saves a different address on the Paris cluster 50ms later:\n• Transatlantic fiber takes ~75ms, so both writes succeed locally before sync arrives and a deterministic merge rule picks or combines the winner.",
+            whatItIs: "**How Multi-Region Active-Active Handles Writes & Conflicts Step-by-Step:**\n\n1. **GeoDNS / Anycast Routing**: Route each request to the lowest-latency healthy continent (`us-east` vs `eu-central`).\n2. **Local Commit + Async Queue**: Acknowledge writes immediately in local region (`< 15ms`) and ship replication deltas over cross-region streams.\n3. **Conflict Strategy 1 — User Home Pinning**: Route each user's writes deterministically to their home continent; other regions serve local read replicas, preventing write conflicts cleanly.\n4. **Conflict Strategy 2 — LWW or CRDTs**: For truly global multi-writer items (inventories/carts), merge via CRDT semilattices or HLC Last-Write-Wins timestamps.",
+            whyItExists: "Speed-of-light delays make routing Asian/European user traffic back to US-East unacceptable for interactive global products.",
+            comparisonTable: {
+              "title": "Cross-Region Active-Active Conflict Strategies",
+              "headers": [
+                "Strategy",
+                "Data Loss Risk",
+                "Write Latency",
+                "Best Production Fit"
+              ],
+              "rows": [
+                [
+                  "Home-Region User Pinning",
+                  "None (single-writer home)",
+                  "Low in home region; WAN RTT while traveling",
+                  "User profiles, banking accounts, chat rooms"
+                ],
+                [
+                  "CRDTs (Counters / Sets)",
+                  "None (mathematically merged)",
+                  "< 15ms local in every region",
+                  "Collaborative docs, likes/counters, shopping carts"
+                ],
+                [
+                  "Last-Write-Wins (HLC / LWW)",
+                  "Possible on simultaneous updates",
+                  "< 15ms local in every region",
+                  "Session state, analytics tags, device telemetry"
+                ],
+                [
+                  "Global Consensus (Spanner)",
+                  "None (strict serializable)",
+                  "Higher (~15-100ms WAN quorum)",
+                  "Financial ledgers & inventory requiring strong invariants"
+                ]
+              ]
+            },
             codeDemo: {
               language: "text",
               code: "Multi-Region Architecture:\n\n[US Users]                           [EU Users]\n    │                                    │\n    ▼                                    ▼\n[US-East Region]                     [EU-West Region]\n- API Gateway                        - API Gateway\n- Microservices                      - Microservices\n- Primary Cassandra / Spanner        - Primary Cassandra / Spanner\n    │                                    │\n    └─── Cross-Region Asynchronous Link ──┘\n         (Conflict resolution via CRDTs or LWW)"
             },
-            tradeoffs: "Last-Write-Wins can cause silent data loss if clocks are slightly out of sync. Home Region Pinning (routing a user's writes strictly to their registered home continent) eliminates conflicts for single-user accounts.",
+            tradeoffs: "• **Silent LWW Overwrites**: Wall-clock LWW drops concurrent valid edits silently if two continents write within the NTP drift window.\n• **Cost & Ops Multipliers**: Running 2–3x full infrastructure globally plus cross-region egress bandwidth multiplies cloud spend.",
             theyMightAskNext: [
               {
                 question: "How does Amazon DynamoDB Global Tables implement Active-Active replication?",
@@ -749,17 +1447,46 @@ CREATE TABLE user_timeline (
           question: "How do Database Connection Multiplexing and Proxying work in Serverless Architectures?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Serverless functions (AWS Lambda) scale by launching thousands of ephemeral container instances. If each Lambda opens its own direct PostgreSQL connection, 5,000 concurrent functions will open 5,000 database connections, instantly exhausting database RAM and crashing the server. Database Proxies (AWS RDS Proxy, PgBouncer) sit between Lambda and the database, pooling and multiplexing thousands of client requests over a lean pool of ~50 persistent database connections.",
-            mentalModel: "An airport taxi queue vs everyone driving their own semi-truck into the terminal: 5,000 passengers driving 5,000 trucks cause total gridlock. A small fleet of 50 shuttle vans multiplexes all 5,000 passengers efficiently without congesting the lanes.",
-            whatItIs: "A connection pooling reverse proxy tailored for stateless, ephemeral compute runtimes.",
-            whyItExists: "PostgreSQL processes cost ~10MB of RAM per connection; traditional databases cannot handle 10,000 concurrent direct connections.",
+            quickAnswer: "Serverless functions spin up thousands of ephemeral containers that quickly crash PostgreSQL if each opens its own direct TCP socket (~10MB RAM each). Proxies like RDS Proxy and PgBouncer sit in front of the database, multiplexing thousands of client requests over ~50 warm connections.",
+            mentalModel: "Think of an airport shuttle fleet vs 5,000 travelers driving semi-trucks to the gate:\n• 5,000 individual connections create total DB gridlock.\n• A proxy multiplexes all 5,000 riders smoothly onto 50 continuously running shuttle vans.",
+            whatItIs: "**How Transaction Multiplexing Works Step-by-Step:**\n\n1. **Cheap Client Handshake to Proxy**: Thousands of Lambdas open lightweight TLS connections to PgBouncer / RDS Proxy.\n2. **Queue Until Transaction Starts**: Proxy does not dedicate a backend Postgres worker process until a real `BEGIN` / query runs.\n3. **Assign Warm DB Socket**: Proxy borrows an idle persistent backend socket, executes SQL, and commits.\n4. **Return Socket Immediately**: On `COMMIT`, the server socket returns to the pool in microseconds for another Lambda to reuse.\n5. **Graceful Failover Pin-Down**: During Multi-AZ DB promotion, RDS Proxy holds client TCP connections steady and drains queries onto the new primary.",
+            whyItExists: "Traditional databases use process-per-connection memory models and hit `max_connections` OOM errors rapidly under elastic serverless bursts.",
+            comparisonTable: {
+              "title": "PgBouncer / Proxy Pooling Modes",
+              "headers": [
+                "Mode",
+                "Server Socket Held For",
+                "Supports Prepared Stmts?",
+                "Multiplexing Efficiency"
+              ],
+              "rows": [
+                [
+                  "Session Pooling",
+                  "Entire client TCP connection lifetime",
+                  "Yes (All SQL features)",
+                  "Low (1:1 mapping while Lambda stays warm)"
+                ],
+                [
+                  "Transaction Pooling",
+                  "Single SQL `BEGIN...COMMIT` duration",
+                  "Protocol-named caches (PgBouncer 1.21+)",
+                  "Very High (1000s of Lambdas -> 50 DB connections)"
+                ],
+                [
+                  "Statement Pooling",
+                  "Single SQL statement only",
+                  "No multi-statement transactions",
+                  "Maximum (Niche / read-only autocommit queries)"
+                ]
+              ]
+            },
             codeDemo: {
               language: "text",
               code: "Serverless Connection Architecture:\n\n[10,000 Lambda Invocations]\n        │\n        ▼ (10,000 ephemeral TCP connections)\n[AWS RDS Proxy / PgBouncer]\n        │\n        ▼ (50 persistent, pre-warmed multiplexed connections)\n[Amazon Aurora PostgreSQL Database]"
             },
-            tradeoffs: "Connection pinning: certain SQL operations (like prepared statements without named caches, advisory locks, or temporary tables) force the proxy to pin a physical connection to a specific client, reducing multiplexing efficiency.",
+            tradeoffs: "• **Session State Pinning**: Using session-scoped features (`SET SESSION`, temp tables, advisory locks, unnamed prepared statements) forces the proxy to pin a backend socket for the connection's lifetime, shrinking multiplexing gains.",
             theyMightAskNext: [
               {
                 question: "How does AWS RDS Proxy handle database failover?",

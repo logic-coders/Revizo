@@ -7,41 +7,44 @@ export const concurrencyMultithreadingCategory: Category = {
   subTopics: [
     {
       id: "synchronization-primitives",
-      title: "Synchronization Primitives",
+      title: "Synchronization Primitives & Deadlocks",
       questions: [
         {
           id: "jc-con-1",
           question: "What is the difference between synchronized and volatile in Java?",
           difficulty: "Medium",
           frequency: 5,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "synchronized provides both mutual exclusion (only one thread executes the block) and memory visibility, while volatile only guarantees memory visibility — it does not provide atomicity for compound operations like i++.",
-            mentalModel: "Think of synchronized as a locked restroom — only one person enters at a time, and when they leave, the room is in a known state for the next person. Volatile is like a shared whiteboard in a hallway — everyone immediately sees the latest value written on it, but if two people try to erase and rewrite at the same time, you get a mess because there's no lock on the whiteboard.",
-            whatItIs: "**synchronized** acquires an intrinsic monitor lock (mutex) on an object. When a thread enters a synchronized block, it (1) acquires the lock, blocking other threads from entering any block synchronized on the same monitor, (2) flushes its CPU cache, reading fresh values from main memory, and (3) upon exit, writes all modified variables back to main memory and releases the lock. This establishes a happens-before relationship between the unlock and any subsequent lock on the same monitor.\n\n**volatile** is a field modifier that tells the JVM: every read of this variable must go to main memory (no CPU cache), and every write must flush to main memory immediately. The JVM inserts memory barrier instructions (LoadLoad, StoreStore, LoadStore, StoreLoad) around volatile accesses. However, volatile does NOT provide atomicity for compound operations. `volatileCounter++` is actually read-then-increment-then-write — three steps that can interleave.\n\nKey differences:\n- **Mutual exclusion**: synchronized = yes, volatile = no\n- **Atomicity**: synchronized = yes (for the entire block), volatile = only for single read/write of the variable\n- **Visibility**: both guarantee visibility\n- **Blocking**: synchronized can block threads, volatile never blocks\n- **Scope**: synchronized protects a code block, volatile protects a single variable\n- **Happens-before**: synchronized establishes it between unlock→lock; volatile establishes it between write→read of that variable",
-            whyItExists: "Modern CPUs have multiple cores, each with its own L1/L2 cache. Without explicit memory ordering, a write by Thread-A to a shared variable might sit in Thread-A's CPU cache and never be seen by Thread-B, which reads its own stale cached copy. The Java Memory Model (JMM), defined in JSR-133 (Java 5), formalized the happens-before relationship to give developers predictable guarantees. synchronized was the original concurrency primitive from Java 1.0. volatile was strengthened in Java 5 to provide proper happens-before semantics (pre-Java-5 volatile was unreliable). Together they let developers choose the right level of safety: volatile when you only need visibility for a single variable (cheaper), synchronized when you need atomicity across multiple operations or variables.",
+            quickAnswer: "`synchronized` guarantees **both mutual exclusion** (only 1 thread executes at a time) **and memory visibility** (`count++` is safe). `volatile` guarantees **visibility only** — writes flush straight to main RAM instead of staying stale in CPU caches, so it never blocks, but compound operations like `volatileCount++` are STILL unsafe.",
+            mentalModel: "`synchronized` is a locked bathroom: only ONE person enters, reads fresh state, updates, and hands off the key cleanly. `volatile` is a glass hallway bulletin board: everyone immediately reads the newest number posted, but two people erasing and adding `1` simultaneously will still overwrite each other!",
+            whatItIs: "• **`synchronized` (Mutex Lock + Visibility)**:\n  - Acquires the object's intrinsic monitor lock so only 1 thread executes the critical section.\n  - Automatically flushes modified fields to main memory on lock exit and invalidates stale CPU cache on lock entry.\n  - Protects compound logic cleanly (`balance -= amount`, `count++`).\n\n• **`volatile` (Visibility + Ordering Barrier Only)**:\n  - Reads and writes bypass stale thread-local CPU caches and insert JVM memory barriers.\n  - Never blocks threads and cannot deadlock.\n  - Ideal for simple flags (`volatile boolean running = true`) or Double-Checked Locking singletons.\n  - **Not Atomic for Compound Ops**: `count++` is 3 steps (`read -> add -> write`) and loses increments even when marked `volatile`!",
+            whyItExists: "Multi-core CPUs cache variables in L1/L2 caches per core. Without Java Memory Model guarantees (`volatile` or `synchronized`), Thread B can loop forever reading a stale cached `false` flag modified by Thread A.",
+            comparisonTable: {
+              title: "synchronized vs volatile",
+              headers: ["Feature", "synchronized", "volatile"],
+              rows: [
+                ["Mutual Exclusion (Locking)", "Yes (1 thread at a time)", "No (lock-free)"],
+                ["Memory Visibility", "Yes", "Yes"],
+                ["Compound Operations (`i++`)", "Safe (Atomic block)", "UNSAFE (race condition!)"],
+                ["Can Block / Deadlock Threads?", "Yes", "Never blocks"],
+                ["Best Use Case", "Multi-step state / invariants", "Shutdown flags, status fields, DCL"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "public class SyncVsVolatile {\n\n    // === VOLATILE: good for flags / status ===\n    private volatile boolean running = true;\n\n    public void stopGracefully() {\n        running = false; // Immediately visible to other threads\n    }\n\n    public void workerLoop() {\n        while (running) { // Always reads from main memory\n            // do work\n        }\n        System.out.println(\"Worker stopped.\");\n    }\n\n    // === VOLATILE PITFALL: NOT atomic for compound ops ===\n    private volatile int counter = 0;\n\n    public void unsafeIncrement() {\n        counter++; // BROKEN: read + increment + write is NOT atomic\n    }\n\n    // === SYNCHRONIZED: mutual exclusion + visibility ===\n    private int safeCounter = 0;\n\n    public synchronized void safeIncrement() {\n        safeCounter++; // Only one thread at a time; fully atomic\n    }\n\n    public synchronized int getSafeCounter() {\n        return safeCounter;\n    }\n\n    // === SYNCHRONIZED BLOCK: finer granularity ===\n    private final Object lock = new Object();\n    private int balance = 1000;\n\n    public void transfer(int amount) {\n        synchronized (lock) {\n            if (balance >= amount) {\n                balance -= amount; // Check-then-act is atomic\n            }\n        }\n    }\n}",
-              explanation: "The volatile boolean 'running' is a perfect use case — a simple flag read by one thread and written by another. No compound operation needed. The volatile int 'counter' demonstrates the classic pitfall: counter++ is three steps (read, add, write) that can interleave, so volatile alone is insufficient. The synchronized method 'safeIncrement' wraps the compound operation in a mutex, ensuring atomicity. The synchronized block on a private lock object shows finer-grained locking — only the critical section is locked, not the entire method."
+              code: "public class SyncVsVolatile {\n    private volatile boolean running = true; // Visibility only -> great for stop flag!\n    private volatile int brokenCount = 0;\n    private int safeCount = 0;\n\n    public void stop() { running = false; }  // Seen immediately by worker threads\n\n    public void unsafeIncrement() { brokenCount++; } // NOT atomic (read-add-write races!)\n    public synchronized void safeIncrement() { safeCount++; } // Mutual exclusion + visibility\n}",
+              explanation: "Use `volatile` strictly for single independent reads/writes (like shutdown flags); use `synchronized` or `AtomicInteger` whenever updating state based on its previous value."
             },
-            tradeoffs: "**synchronized pros**: Simple, reentrant (same thread can re-enter), provides both atomicity and visibility, works for compound operations.\n**synchronized cons**: Can cause contention and blocking, risk of deadlock if multiple locks acquired in inconsistent order, coarser granularity can hurt throughput.\n\n**volatile pros**: No locking overhead, no risk of deadlock, no thread blocking, very fast for simple flag variables.\n**volatile cons**: Cannot protect compound operations, limited to single variable visibility, can still cause subtle bugs if misused (e.g., volatile counter++).\n\n**When to use volatile**: Boolean flags (shutdown, interrupt), status fields, double-checked locking (singleton pattern), publishing immutable objects.\n**When to use synchronized**: Counter increments, check-then-act patterns, updating multiple related variables, any compound action.\n\n**Alternatives**: java.util.concurrent.locks.ReentrantLock gives tryLock/timeout/fairness. AtomicInteger/AtomicLong use CAS for lock-free atomic updates. StampedLock (Java 8) offers optimistic reads for read-heavy workloads.",
+            tradeoffs: "• **`synchronized` cost**: Contention parks threads via the OS kernel.\n• **`volatile` limit**: Slightly slower than plain variables (prevents register caching and inserts memory barriers), yet much faster than locking — just never trust it for counters.",
             followUpQuestions: [
               {
-                question: "Can you explain the double-checked locking pattern and why volatile is needed there?",
-                answer: "Double-checked locking is a singleton creation pattern: you check if the instance is null without synchronization, then synchronize only for the actual creation. The volatile keyword is required on the instance field because without it, the JVM might reorder the constructor's internal writes — another thread could see a non-null reference to a partially constructed object. volatile prevents this by establishing a happens-before relationship: all writes inside the constructor happen-before the volatile write of the reference, and the volatile read happens-before any reads of the object's fields. Example: `private static volatile Singleton INSTANCE; public static Singleton getInstance() { if (INSTANCE == null) { synchronized (Singleton.class) { if (INSTANCE == null) { INSTANCE = new Singleton(); } } } return INSTANCE; }`"
-              },
-              {
-                question: "What is a happens-before relationship in the Java Memory Model?",
-                answer: "Happens-before is the JMM's formal guarantee that memory writes by one thread are visible to reads by another. If action A happens-before action B, then A's memory effects are guaranteed to be visible to B. Key happens-before rules: (1) Program order — each action in a thread happens-before the next action in that thread. (2) Monitor lock — an unlock on a monitor happens-before every subsequent lock on that same monitor. (3) Volatile — a write to a volatile field happens-before every subsequent read of that field. (4) Thread start — Thread.start() happens-before any action in the started thread. (5) Thread join — all actions in a thread happen-before join() returns. (6) Transitivity — if A happens-before B and B happens-before C, then A happens-before C. Without these guarantees, the JVM and CPU are free to reorder instructions and cache values, leading to visibility bugs."
-              },
-              {
-                question: "How does ReentrantLock compare to synchronized?",
-                answer: "ReentrantLock provides the same mutual exclusion as synchronized but with additional capabilities: (1) tryLock() — attempt to acquire without blocking, optionally with a timeout, which helps prevent deadlocks. (2) lockInterruptibly() — acquire the lock but respond to Thread.interrupt(). (3) Fairness policy — constructor takes a boolean; when true, the longest-waiting thread gets the lock next (prevents starvation but reduces throughput). (4) Multiple Condition objects — like having multiple wait-sets on one lock, useful for producer-consumer patterns. (5) Non-block-structured — you can lock in one method and unlock in another (dangerous but sometimes needed). The downside is you MUST unlock in a finally block or risk permanent lock leakage. synchronized auto-releases even if an exception is thrown. In Java 15+, biased locking was deprecated, so the performance gap between synchronized and ReentrantLock has narrowed."
+                question: "How does Double-Checked Locking rely on `volatile`?",
+                answer: "Without `volatile`, the JVM can reorder instructions and assign a non-null pointer to `INSTANCE` *before* the constructor finishes initializing fields — letting another thread use a half-built object! `volatile` forbids that reordering."
               }
             ],
-            usedInProduction: "Netflix uses volatile flags extensively in Hystrix (now Resilience4j) circuit breakers — the circuit state (CLOSED/OPEN/HALF_OPEN) is a volatile field read on every request with zero locking overhead. Spring Framework uses double-checked locking with volatile in lazy bean initialization (DefaultSingletonBeanRegistry). Elasticsearch uses synchronized blocks to protect index metadata updates where atomicity across multiple fields is required. Kafka producers use volatile for the 'closed' flag that producer threads check on every send. The Disruptor framework (LMAX) pushes volatile to its limits, using volatile sequence counters to coordinate producers and consumers without locks, achieving millions of operations per second.",
-            relatedTopics: ["ReentrantLock", "AtomicInteger", "Java Memory Model", "Thread Safety", "Happens-Before"]
+            usedInProduction: "Circuit-breaker state flags (`volatile` in Resilience4j) and Double-Checked singleton initialization inside libraries.",
+            relatedTopics: ["Java Memory Model", "ReentrantLock", "Atomic Classes"]
           }
         },
         {
@@ -49,169 +52,385 @@ export const concurrencyMultithreadingCategory: Category = {
           question: "How do you prevent deadlocks in Java?",
           difficulty: "Hard",
           frequency: 4,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Prevent deadlocks by breaking one of the four Coffman conditions — most practically by enforcing a consistent lock ordering, using tryLock with timeouts, avoiding nested locks, and keeping synchronized blocks short.",
-            mentalModel: "Imagine four cars arriving simultaneously at a four-way intersection with no traffic lights, each waiting for the car on their right to move first. Nobody moves — that's a deadlock. The fix? Install a rule: 'cars on the north-south road always go first.' That's lock ordering. Alternatively, add a timer: 'if you've waited 5 seconds, back up and try again.' That's tryLock with a timeout.",
-            whatItIs: "A deadlock occurs when two or more threads are permanently blocked, each waiting to acquire a lock held by the other. The four **Coffman conditions** (all must hold simultaneously for deadlock):\n\n1. **Mutual Exclusion** — At least one resource is held in a non-sharable mode (exclusive lock).\n2. **Hold and Wait** — A thread holds at least one lock and is waiting to acquire additional locks.\n3. **No Preemption** — Locks cannot be forcibly taken from a thread; they must be released voluntarily.\n4. **Circular Wait** — A circular chain exists: Thread-1 waits for Thread-2's lock, Thread-2 waits for Thread-1's lock.\n\n**Prevention strategies** (break one condition):\n\n- **Lock ordering** (breaks circular wait): Assign a global order to all locks (e.g., by object hashCode or a rank number). Always acquire locks in ascending order. If every thread acquires Lock-A before Lock-B, circular wait is impossible.\n\n- **tryLock with timeout** (breaks no-preemption): Use `ReentrantLock.tryLock(timeout, unit)`. If the lock isn't acquired within the timeout, release all held locks and retry. This effectively adds preemption.\n\n- **Avoid nested locks** (breaks hold-and-wait): Acquire all needed locks at once, or restructure code so only one lock is needed at a time.\n\n- **Lock hierarchy / coarsening**: Use a single coarser lock instead of multiple fine-grained locks when the contention trade-off is acceptable.\n\n- **Use concurrent data structures**: ConcurrentHashMap, ConcurrentLinkedQueue, etc., use internal striped locking or lock-free algorithms, eliminating the need for external locks.\n\n**Detection**:\n- `jstack <pid>` — prints thread dump, JVM auto-detects deadlocks and reports them.\n- `ThreadMXBean.findDeadlockedThreads()` — programmatic detection at runtime.\n- VisualVM / JConsole — GUI tools that highlight deadlocked threads.",
-            whyItExists: "Deadlock is an inherent risk in any system with shared mutable state and multiple threads of execution. It was first formally described by E.W. Dijkstra in 1965 (the Dining Philosophers problem). The Coffman conditions were formalized in 1971 by Edward Coffman Jr. In Java, deadlocks are especially common because synchronized blocks encourage fine-grained locking, and the language provides no built-in deadlock prevention. The java.util.concurrent package (Java 5, by Doug Lea) introduced ReentrantLock with tryLock to give developers an escape hatch. Understanding deadlock prevention is critical because deadlocks in production are silent killers — the application hangs with no exception, no error log, and no stack trace unless you actively thread-dump.",
+            quickAnswer: "Deadlocks happen when threads wait forever in a cycle (`Thread 1 holds A waits for B`; `Thread 2 holds B waits for A`). Prevent deadlocks by breaking at least one of the **4 Coffman conditions** — in practice: enforce a **strict global lock order** (breaks Circular Wait), use **`ReentrantLock.tryLock(timeout)`** (breaks No Preemption), keep synchronized blocks tiny, or use lock-free structures (`ConcurrentHashMap`, `AtomicReference`).",
+            mentalModel: "Two polite drivers arrive at a one-lane bridge from opposite ends and refuse to back up — neither can move. Adding a rule (Northbound always enters first = **Lock Ordering**) or a 3-second backup rule (**`tryLock(timeout)`**) ends deadlocks completely.",
+            whatItIs: "• **4 Coffman Conditions Required Simultaneously for Deadlock**:\n  - **Mutual Exclusion**: Resource allows only 1 lock holder at a time.\n  - **Hold and Wait**: Thread holds Lock A while requesting Lock B.\n  - **No Preemption**: Locks cannot be forcibly taken away.\n  - **Circular Wait**: `Thread 1 -> waits on Thread 2 -> waits on Thread 1`.\n\n**Top 3 Prevention Techniques:**\n1. **Global Lock Ordering**: Always lock lower ID/hash first (`min(acc1, acc2)` -> `max(acc1, acc2)`), breaking **Circular Wait** completely with zero runtime overhead.\n2. **`ReentrantLock.tryLock(timeout)`**: Give up and release Lock A if Lock B times out, then retry after randomized backoff.\n3. **Avoid Holding Locks Across Alien Callbacks / Nested Locks**: Release your lock before invoking unknown callbacks or HTTP calls.",
+            whyItExists: "Production deadlocks never throw exceptions or error logs — affected endpoints silently freeze forever until a container restart or thread dump.",
+            flowDiagram: {
+              title: "Breaking Circular Wait via Lock Ordering vs tryLock()",
+              subtitle: "How lock acquisition avoids mutual freeze during two-account transfers",
+              steps: [
+                {
+                  step: 1,
+                  icon: "💸",
+                  title: "Two Concurrent Transfers: (A -> B) and (B -> A)",
+                  desc: "Naive locking grabs fromAccount then toAccount -> classic deadlock cycle!"
+                }
+              ],
+              branches: {
+                condition: "Choose Deadlock-Free Strategy",
+                options: [
+                  {
+                    label: "Global Lock Ordering",
+                    color: "green",
+                    badgeText: "✓ BREAKS CIRCULAR WAIT",
+                    description: "Sort lock keys deterministically first",
+                    steps: [
+                      {
+                        step: "O1",
+                        icon: "🔢",
+                        title: "Acquire Lock(minId), Then Lock(maxId)",
+                        desc: "Both threads request Account A first -> zero circular dependency possible!"
+                      }
+                    ]
+                  },
+                  {
+                    label: "tryLock(timeout) Backoff",
+                    color: "amber",
+                    badgeText: "⚡ BREAKS NO-PREEMPTION",
+                    description: "Timeout + release held lock cleanly",
+                    steps: [
+                      {
+                        step: "T1",
+                        icon: "⏱️",
+                        title: "Lock2 Timed Out -> Release Lock1 & Retry",
+                        desc: "Uses ReentrantLock.tryLock(50, ms) + small jitter to avoid livelock"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "NEVER CALL EXTERNAL CALLBACKS INSIDE synchronized",
+              terminalDesc: "Detect deadlocks immediately via jcmd <pid> Thread.print or jstack <pid>"
+            },
             codeDemo: {
               language: "java",
-              code: "import java.util.concurrent.locks.ReentrantLock;\nimport java.util.concurrent.TimeUnit;\n\npublic class DeadlockPrevention {\n\n    // === BAD: Classic deadlock ===\n    private final Object lockA = new Object();\n    private final Object lockB = new Object();\n\n    public void method1() {\n        synchronized (lockA) {           // Acquires A first\n            synchronized (lockB) {       // Then waits for B\n                System.out.println(\"method1\");\n            }\n        }\n    }\n\n    public void method2() {\n        synchronized (lockB) {           // Acquires B first\n            synchronized (lockA) {       // Then waits for A → DEADLOCK!\n                System.out.println(\"method2\");\n            }\n        }\n    }\n\n    // === FIX 1: Consistent lock ordering ===\n    public void method1Fixed() {\n        synchronized (lockA) {           // Always A first\n            synchronized (lockB) {\n                System.out.println(\"method1Fixed\");\n            }\n        }\n    }\n\n    public void method2Fixed() {\n        synchronized (lockA) {           // Always A first (same order!)\n            synchronized (lockB) {\n                System.out.println(\"method2Fixed\");\n            }\n        }\n    }\n\n    // === FIX 2: tryLock with timeout ===\n    private final ReentrantLock lock1 = new ReentrantLock();\n    private final ReentrantLock lock2 = new ReentrantLock();\n\n    public void safeTransfer() {\n        boolean acquired = false;\n        while (!acquired) {\n            try {\n                if (lock1.tryLock(100, TimeUnit.MILLISECONDS)) {\n                    try {\n                        if (lock2.tryLock(100, TimeUnit.MILLISECONDS)) {\n                            try {\n                                System.out.println(\"Both locks acquired safely\");\n                                acquired = true;\n                            } finally {\n                                lock2.unlock();\n                            }\n                        }\n                    } finally {\n                        if (!acquired) lock1.unlock(); // Release if lock2 failed\n                        else lock1.unlock();\n                    }\n                }\n            } catch (InterruptedException e) {\n                Thread.currentThread().interrupt();\n                return;\n            }\n        }\n    }\n\n    // === FIX 3: Lock ordering by System.identityHashCode ===\n    public static void transferMoney(Object fromAcct, Object toAcct, int amount) {\n        int fromHash = System.identityHashCode(fromAcct);\n        int toHash = System.identityHashCode(toAcct);\n        Object first  = fromHash < toHash ? fromAcct : toAcct;\n        Object second = fromHash < toHash ? toAcct : fromAcct;\n\n        synchronized (first) {\n            synchronized (second) {\n                System.out.println(\"Transfer \" + amount + \" safely\");\n            }\n        }\n    }\n}",
-              explanation: "The deadlock scenario shows method1 acquiring lockA→lockB while method2 acquires lockB→lockA — a classic circular wait. Fix 1 enforces consistent ordering (always lockA before lockB). Fix 2 uses ReentrantLock.tryLock with a 100ms timeout — if the second lock isn't available, the first is released and the thread retries, breaking the no-preemption condition. Fix 3 demonstrates a dynamic ordering strategy using System.identityHashCode when you don't know which object will be passed first — this is the technique used in java.util.concurrent.ConcurrentHashMap and is recommended by 'Java Concurrency in Practice'."
+              code: "// Global lock ordering prevents A->B vs B->A deadlocks with zero runtime cost!\npublic static void transfer(Account from, Account to, int amount) {\n    Account first  = from.id() < to.id() ? from : to;\n    Account second = from.id() < to.id() ? to   : from;\n\n    synchronized (first) {\n        synchronized (second) {\n            from.debit(amount);\n            to.credit(amount);\n        }\n    }\n}",
+              explanation: "Ordering locks by unique account `id` ensures Thread 1 and Thread 2 always acquire locks in ascending order — making circular wait impossible."
             },
-            tradeoffs: "**Lock ordering**: Simple, zero runtime overhead, but requires discipline across the entire codebase. Hard to enforce in large teams without code reviews or static analysis.\n\n**tryLock with timeout**: Eliminates deadlock entirely but adds complexity (retry logic, potential livelock if all threads retry simultaneously). Slight performance cost from timeout checks.\n\n**Coarser locks**: Simplest approach but reduces concurrency — a single global lock means only one thread works at a time. Acceptable for low-contention scenarios.\n\n**Lock-free alternatives**: Using AtomicReference, ConcurrentHashMap, etc. eliminates deadlock risk but shifts complexity to understanding CAS semantics and the ABA problem.\n\n**Common pitfalls**: (1) Calling alien methods (callbacks, listener notifications) while holding a lock — the alien code might acquire another lock, creating unexpected ordering. (2) Lock ordering by hashCode can collide — use a tiebreaker lock for equal hashes (as shown in JCIP). (3) Logging inside synchronized blocks — if the logger itself synchronizes internally, you introduce an implicit lock dependency.",
+            tradeoffs: "• **Lock ordering**: Zero overhead, but needs discipline across large teams.\n• **`tryLock` with timeout**: Handles arbitrary lock graphs, but requires randomized retry backoff to avoid **Livelock** (threads backing off repeatedly in lockstep).",
             followUpQuestions: [
               {
-                question: "What is the difference between deadlock and livelock?",
-                answer: "In a deadlock, threads are permanently blocked — they do nothing and wait forever. In a livelock, threads are actively running but making no progress because they keep responding to each other's actions. Imagine two people in a hallway — they both step left to let the other pass, then both step right, then both step left again, endlessly. In code, this often happens with tryLock retry loops: two threads repeatedly acquire one lock, fail to get the second, release the first, and retry — both in lockstep. The fix is to add randomized backoff (Thread.sleep with a random delay) so threads desynchronize. There's also thread starvation, where low-priority threads never get scheduled because high-priority threads consume all CPU — the thread is runnable but never actually runs."
-              },
-              {
-                question: "How would you detect a deadlock in production?",
-                answer: "Step 1: Take a thread dump using `jstack <pid>`, `kill -3 <pid>` (sends SIGQUIT), or via JMX. The JVM automatically detects deadlocks involving synchronized blocks and ReentrantLocks, printing 'Found one Java-level deadlock' with the full chain. Step 2: For programmatic detection, use `ThreadMXBean bean = ManagementFactory.getThreadMXBean(); long[] deadlocked = bean.findDeadlockedThreads();` — this returns thread IDs involved in deadlocks, and you can log their stack traces. Step 3: Set up monitoring — tools like VisualVM, JConsole, or APM solutions (Datadog, New Relic) can periodically check for deadlocks. Step 4: In Kubernetes/Docker, configure liveness probes that call a health endpoint; if the main threads are deadlocked, the health check times out and the container is restarted."
-              },
-              {
-                question: "What are the Dining Philosophers solutions and how do they map to Java?",
-                answer: "The Dining Philosophers problem (5 philosophers, 5 forks, each needs 2 forks to eat) has several classic solutions: (1) **Resource ordering** — number the forks 1-5, always pick up the lower-numbered fork first. Maps to Java lock ordering: assign an integer rank to each lock and always acquire in ascending order. (2) **Arbitrator** — a waiter (semaphore) allows at most 4 philosophers to sit at once, preventing circular wait. Maps to a Semaphore(4) guarding access to the table. (3) **Chandy/Misra** — forks are 'dirty' or 'clean', philosophers request dirty forks from neighbors. Maps to message-passing concurrency (actor model, Akka). (4) **Timeout** — if a philosopher can't get both forks in time, they put down what they have. Maps to tryLock with timeout. In production Java, solution (1) is most common because it's simplest and has zero overhead."
+                question: "What is the difference between Deadlock, Livelock, and Starvation?",
+                answer: "**Deadlock**: Threads sleep frozen forever doing 0 CPU work. **Livelock**: Threads keep running CPU loops (repeated `tryLock` acquire/release) without making forward progress. **Starvation**: Low-priority threads stay `RUNNABLE` forever without getting scheduled."
               }
             ],
-            usedInProduction: "The `transferMoney` lock-ordering pattern from 'Java Concurrency in Practice' by Brian Goetz is used extensively in banking and payment systems (Stripe, Square) to prevent deadlocks during concurrent account transfers. Uber's microservices use distributed lock timeouts (via Redis/Redlock) — the same tryLock-with-timeout concept applied at the distributed systems level. Netflix's Zuul gateway avoids deadlocks by using lock-free concurrent data structures (ConcurrentHashMap, AtomicReference) instead of explicit synchronization. Amazon's internal coding standards mandate lock ordering documentation for any class with multiple locks. Kubernetes itself (written in Go, but same principles) uses lock ordering hierarchies — documented as comments above each mutex — to prevent deadlocks in the API server.",
-            relatedTopics: ["synchronized", "ReentrantLock", "ThreadMXBean", "Dining Philosophers", "Livelock"]
+            usedInProduction: "Banking/ledger transfers, database row lock ordering (`ORDER BY id` before `SELECT FOR UPDATE`), and distributed Redis lock leases.",
+            relatedTopics: ["ReentrantLock", "jstack Deadlock Detection", "Java Memory Model"]
           }
         }
       ]
     },
     {
       id: "thread-executors",
-      title: "Threads & ExecutorService",
+      title: "Threads, ExecutorService & Coordination",
       questions: [
         {
           id: "jc-con-3",
           question: "Thread vs Runnable vs Callable — what are the differences?",
           difficulty: "Easy",
           frequency: 5,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Thread is a class you extend (limited by single inheritance), Runnable is a functional interface with a void run() method (no return value, no checked exceptions), and Callable<V> is a functional interface with a V call() method that returns a result and can throw checked exceptions.",
-            mentalModel: "Think of it like hiring a worker. Thread is like hiring a full employee — they come with a desk, a badge, and overhead, and you can only have one job title (single inheritance). Runnable is handing someone a task on a sticky note — 'do this, don't bother telling me the result.' Callable is handing them a task with a return envelope — 'do this and mail me back the answer, or tell me if something went wrong.'",
-            whatItIs: "**Thread (class)**:\n• `java.lang.Thread` — a concrete class. You extend it and override `run()`.\n• Limitations: Java does not support multiple inheritance, so extending Thread prevents your class from extending any other class.\n• The thread IS the task — the class both defines the business work and manages the OS thread.\n• Start it with `thread.start()` (not `thread.run()`, which executes synchronously on the caller thread).\n\n**Runnable (interface, Java 1.0)**:\n• `@FunctionalInterface public interface Runnable { void run(); }`\n• Separates the task logic from execution mechanics — pass a Runnable to `new Thread(runnable)` or submit to an ExecutorService.\n• Returns void and cannot throw checked exceptions from `run()`.\n• Your class can implement Runnable and still extend any other class.\n• Since Java 8, use lambdas: `Runnable r = () -> System.out.println(\"task\");`\n\n**Callable<V> (interface, Java 5)**:\n• `@FunctionalInterface public interface Callable<V> { V call() throws Exception; }`\n• Returns a typed result `V` and can propagate checked exceptions.\n• Submitted to an ExecutorService: `executor.submit(callable)` returns a `Future<V>`.\n• Use `Future.get()` to retrieve the result or `cancel()` to abort.",
-            whyItExists: "Thread was Java's original concurrency mechanism (1.0), tightly coupling the task with the execution mechanism. Runnable was introduced alongside Thread to allow separation of concerns — define the task independently and run it on any thread. This was critical because Java lacks multiple inheritance. Callable was added in Java 5 (JSR-166, by Doug Lea) because Runnable had two significant limitations: no return value and no checked exception propagation. The introduction of ExecutorService alongside Callable created a clean task-submission model: submit tasks, get Futures, retrieve results — instead of manually managing Thread objects. This evolution reflects a broader design principle: decouple WHAT you want to do (the task) from HOW it gets executed (the thread/pool).",
+            quickAnswer: "Extending `Thread` mixes task logic with the worker mechanism and wastes Java's single inheritance slot. Implementing `Runnable` (`void run()`) decouples the task for thread pools cleanly, with no return value. Implementing `Callable<V>` (`V call() throws Exception`) returns a typed result via `Future<V>` and can throw checked exceptions.",
+            mentalModel: "`Thread` is hiring an employee whose badge doubles as the sticky note (rigid). `Runnable` is handing a sticky note task to a thread pool (run this, no reply needed). `Callable` is handing a task with a return-receipt envelope (`Future<V>`) for the answer or error.",
+            whatItIs: "• **`Thread` (Class)**: Overrides `run()`; started via `.start()` (calling `.run()` runs on the caller thread!). Avoid extending directly.\n\n• **`Runnable` (Functional Interface)**: `void run()` — ideal for fire-and-forget work submitted to `ExecutorService` or `CompletableFuture.runAsync()`.\n\n• **`Callable<V>` (Functional Interface, Java 5+)**: `V call() throws Exception` — returns `Future<V>` when submitted to `executor.submit(callable)`, bubbling task exceptions inside `ExecutionException` upon `future.get()`.",
+            whyItExists: "Separates *WHAT work runs* (`Runnable`/`Callable`) from *WHO runs it* (`ExecutorService` / Virtual Threads).",
             comparisonTable: {
-              title: "Thread vs Runnable vs Callable<V> Comparison",
-              headers: ["Feature / Dimension", "Thread", "Runnable", "Callable<V>"],
+              title: "Thread vs Runnable vs Callable<V>",
+              headers: ["Attribute", "Thread", "Runnable", "Callable<V>"],
               rows: [
-                ["Type", "Class (`java.lang.Thread`)", "Functional Interface (`java.lang`)", "Functional Interface (`java.util.concurrent`)"],
-                ["Return Value", "None (`void`)", "None (`void`)", "Generic `V` (via `Future<V>`)"],
-                ["Checked Exceptions", "Cannot throw checked exceptions", "Cannot throw checked exceptions", "Can throw checked `Exception`"],
-                ["Introduced In", "Java 1.0", "Java 1.0", "Java 5 (JSR-166)"],
-                ["Thread Pool Usage", "Not directly pooled", "Executed via `execute()` or `submit()`", "Submitted via `submit()`"],
-                ["Lambda Compatibility", "No (Concrete class)", "Yes (`() -> void`)", "Yes (`() -> V`)"]
+                ["Type", "Concrete class", "Functional Interface", "Functional Interface"],
+                ["Return Value", "None (`void`)", "None (`void`)", "Typed `V` via `Future<V>`"],
+                ["Checked Exceptions", "No", "No", "Yes (`throws Exception`)"],
+                ["Lambda Friendly?", "No", "Yes `() -> ...`", "Yes `() -> result`"]
               ]
             },
             codeDemo: {
               language: "java",
-              code: "import java.util.concurrent.*;\n\npublic class ThreadRunnableCallable {\n\n    // === 1. Extending Thread (avoid in production) ===\n    static class MyThread extends Thread {\n        @Override\n        public void run() {\n            System.out.println(\"Thread: \" + getName());\n        }\n    }\n\n    // === 2. Implementing Runnable ===\n    static class MyRunnable implements Runnable {\n        @Override\n        public void run() {\n            System.out.println(\"Runnable: \" + Thread.currentThread().getName());\n        }\n    }\n\n    // === 3. Implementing Callable ===\n    static class MyCallable implements Callable<Integer> {\n        @Override\n        public Integer call() throws Exception {\n            Thread.sleep(1000); // Simulate work\n            return 42;\n        }\n    }\n\n    public static void main(String[] args) throws Exception {\n        // Thread\n        MyThread t = new MyThread();\n        t.start();\n\n        // Runnable — with lambda (Java 8+)\n        Thread t2 = new Thread(() -> System.out.println(\"Lambda Runnable\"));\n        t2.start();\n\n        // Callable + Future via ExecutorService\n        ExecutorService executor = Executors.newFixedThreadPool(2);\n\n        // submit(Callable) returns Future\n        Future<Integer> future = executor.submit(new MyCallable());\n        System.out.println(\"Doing other work...\");\n        Integer result = future.get(); // Blocks until result ready\n        System.out.println(\"Callable returned: \" + result);\n\n        // submit(Runnable) also returns Future<?> (result is null)\n        Future<?> runnableFuture = executor.submit(new MyRunnable());\n        runnableFuture.get(); // Blocks until done, returns null\n\n        // execute(Runnable) returns void — fire and forget\n        executor.execute(() -> System.out.println(\"execute() fire-and-forget\"));\n\n        executor.shutdown();\n    }\n}",
-              explanation: "MyThread extends Thread — simple but inflexible due to single inheritance. MyRunnable implements Runnable — can be passed to Thread or ExecutorService, but run() returns void. MyCallable implements Callable<Integer> — call() returns an Integer and can throw exceptions. The ExecutorService.submit(Callable) call returns a Future<Integer> that we can use to get the result. Note the difference between executor.submit() (returns Future) and executor.execute() (returns void, only accepts Runnable). Lambda syntax works for both Runnable and Callable since they're functional interfaces."
+              code: "ExecutorService pool = Executors.newFixedThreadPool(2);\n\n// Runnable: void return, fire-and-forget\npool.execute(() -> System.out.println(\"Email queued\"));\n\n// Callable: returns typed value & propagates checked exceptions\nFuture<Integer> resultFuture = pool.submit(() -> {\n    Thread.sleep(50);\n    return 42;\n});\nSystem.out.println(\"Result: \" + resultFuture.get()); // 42\npool.shutdown();",
+              explanation: "Using lambda tasks with `ExecutorService` separates business jobs cleanly from OS thread lifecycle management."
             },
-            tradeoffs: "**Thread**: Never extend Thread in production code. It wastes the single inheritance slot, tightly couples task logic with thread management, and doesn't work with thread pools. The only valid use is when you need to customize thread behavior (priority, daemon status, uncaught exception handler).\n\n**Runnable**: Preferred over Thread in virtually all cases. Works with ExecutorService, Thread, CompletableFuture, ForkJoinPool. Limitation: if your task computes a result, you need a shared mutable variable or a side-effect to communicate it back.\n\n**Callable**: Preferred when the task produces a result or might throw a checked exception. The Future mechanism provides clean result retrieval, cancellation, and exception propagation. Limitation: Future.get() is blocking — for non-blocking composition, use CompletableFuture (Java 8).\n\n**Modern best practice**: Use CompletableFuture.supplyAsync() instead of manually creating Callables. For simple fire-and-forget tasks, use CompletableFuture.runAsync(). For structured concurrency (Java 21+), use StructuredTaskScope which manages Callable-like subtasks with automatic cancellation and error propagation.",
+            tradeoffs: "• **`executor.execute()` vs `executor.submit()`**: Uncaught exceptions in `execute(Runnable)` kill the worker thread and hit logs immediately, whereas `submit()` captures exceptions inside `Future` — silently swallowing errors if you never call `future.get()`!",
             followUpQuestions: [
               {
-                question: "What is the difference between execute() and submit() in ExecutorService?",
-                answer: "execute(Runnable) is defined in the Executor interface (parent of ExecutorService). It takes only a Runnable, returns void, and any uncaught exception from the task is handled by the thread's UncaughtExceptionHandler (typically printed to stderr). submit() is defined in ExecutorService and is overloaded for Runnable, Callable, and Runnable-with-result. It returns a Future<?> or Future<V>. If the task throws an exception, it's captured inside the Future — you only see it when you call future.get(), which throws ExecutionException wrapping the original exception. This means submit() can silently swallow exceptions if you never call get(). Best practice: always handle the Future returned by submit(), or use execute() if you don't need a result and want exceptions to surface immediately."
-              },
-              {
-                question: "How does CompletableFuture improve upon Future?",
-                answer: "Future (Java 5) is blocking and non-composable: get() blocks the calling thread, you can't chain operations, and you can't combine results from multiple futures without blocking. CompletableFuture (Java 8) is non-blocking and composable: thenApply() chains a transformation, thenCompose() chains a dependent async call (like flatMap), thenCombine() merges two futures, and exceptionally() handles errors — all without blocking. Example: `CompletableFuture.supplyAsync(() -> fetchUser(id)).thenApply(user -> user.getEmail()).thenAccept(email -> sendNotification(email)).exceptionally(ex -> { log.error(ex); return null; });` — this entire pipeline is non-blocking. You can also use allOf() to wait for multiple futures and anyOf() to race them. CompletableFuture uses ForkJoinPool.commonPool() by default but accepts a custom Executor."
+                question: "Why prefer `CompletableFuture.supplyAsync()` over `ExecutorService.submit(Callable)` in modern Java?",
+                answer: "`Future.get()` blocks the calling thread. `CompletableFuture` supports non-blocking chaining (`.thenApply`, `.thenCompose`, `.orTimeout`, `.exceptionally`) without tying up waiting threads."
               }
             ],
-            usedInProduction: "Spring Framework's @Async annotation wraps methods in Callable tasks submitted to a configured TaskExecutor (backed by ThreadPoolExecutor). When @Async methods return CompletableFuture<T>, Spring automatically wires the result pipeline. Apache Kafka's producer.send() returns a Future<RecordMetadata> — internally it uses a Callable-like pattern to asynchronously send records. Spark (the big data framework) uses Callable tasks submitted to thread pools for parallel partition processing. Netflix's Hystrix (deprecated in favor of Resilience4j) wrapped every service call in a Callable submitted to a thread pool, with a Future.get(timeout) to enforce latency budgets.",
-            relatedTopics: ["ExecutorService", "Future", "CompletableFuture", "ForkJoinPool", "StructuredTaskScope"]
+            usedInProduction: "Spring `@Async` task wrappers, Kafka asynchronous callbacks, and `ExecutorService` / Virtual Thread task dispatch.",
+            relatedTopics: ["ExecutorService", "CompletableFuture", "Virtual Threads"]
           }
         },
         {
           id: "jc-con-4",
-          question: "How does ExecutorService work and what are the different thread pool types?",
+          question: "How does ExecutorService work internals and what are the thread pool types?",
           difficulty: "Medium",
-          frequency: 4,
-          lastVerified: "2026-10-29",
+          frequency: 5,
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "ExecutorService is a higher-level abstraction over threads that manages a pool of worker threads via ThreadPoolExecutor. The key pool types are FixedThreadPool (fixed number of threads, unbounded queue), CachedThreadPool (unbounded threads, zero queue), SingleThreadExecutor (one thread, FIFO ordering), and ScheduledThreadPool (for delayed/periodic tasks).",
-            mentalModel: "Think of ExecutorService as a restaurant kitchen. ThreadPoolExecutor is the kitchen manager who decides how many cooks (threads) to hire. FixedThreadPool = a kitchen with exactly 4 cooks — extra orders pile up on the counter (queue). CachedThreadPool = a catering company that hires temp cooks on demand and fires idle ones after 60 seconds. SingleThreadExecutor = a food truck with one cook — orders are processed strictly in order. ScheduledThreadPool = cooks with timers — 'prepare this appetizer in 10 minutes, then repeat every 30 minutes.'",
-            whatItIs: "**ThreadPoolExecutor** is the core implementation. Its constructor takes 7 parameters:\n\n```\nThreadPoolExecutor(\n  int corePoolSize,       // Threads kept alive even when idle\n  int maximumPoolSize,    // Max threads ever created\n  long keepAliveTime,     // Idle time before non-core threads die\n  TimeUnit unit,          // Unit for keepAliveTime\n  BlockingQueue<Runnable> workQueue,  // Queue for pending tasks\n  ThreadFactory factory,  // Creates threads (naming, daemon, priority)\n  RejectedExecutionHandler handler    // Policy when queue and pool are full\n)\n```\n\n**Task Submission Lifecycle (4 Rules)**:\n1. If active threads < corePoolSize → create a new core worker thread for the task.\n2. If active threads >= corePoolSize → offer task to the workQueue.\n3. If workQueue is full AND active threads < maximumPoolSize → spawn a new non-core worker thread.\n4. If workQueue is full AND active threads == maximumPoolSize → trigger the RejectedExecutionHandler.\n\n**Common Factory Methods & Production Dangers**:\n• `Executors.newFixedThreadPool(n)`: Bounded thread count (n), but uses unbounded `LinkedBlockingQueue`. If tasks arrive faster than processed, the queue consumes infinite heap until `OutOfMemoryError`.\n• `Executors.newCachedThreadPool()`: 0 core threads, `Integer.MAX_VALUE` max threads, 60s idle timeout. Spawns a new thread for every task under load, leading to thread thrashing and OS process limits.\n• `Executors.newSingleThreadExecutor()`: 1 worker thread with unbounded queue. Serializes tasks sequentially; vulnerable to unbounded queue OOM.\n• `Executors.newScheduledThreadPool(n)`: Fixed core threads with delayed work queue; uncaught exceptions silently cancel future recurring executions.\n\n**RejectedExecutionHandler Policies (Backpressure)**:\n• **AbortPolicy** (default): Throws `RejectedExecutionException`. Caller must catch and handle.\n• **CallerRunsPolicy**: The submitting caller thread executes the task itself, applying natural backpressure to slow down production.\n• **DiscardPolicy**: Silently drops rejected tasks without notifying the caller.\n• **DiscardOldestPolicy**: Evicts the oldest pending task from the head of the queue, then retries submission.\n\n**Graceful Shutdown Sequence**:\n• `shutdown()`: Rejects new submissions; processes all remaining queued tasks.\n• `shutdownNow()`: Halts queue processing, attempts to cancel active threads via `Thread.interrupt()`, returns unexecuted task list.\n• `awaitTermination(timeout, unit)`: Blocks caller until all running tasks terminate or timeout expires.",
-            whyItExists: "Creating a new OS thread per task is expensive — each thread costs ~1MB of stack memory, and context switching between thousands of threads kills performance. Thread pools solve this by reusing a fixed number of threads. The java.util.concurrent package (Java 5, JSR-166, designed by Doug Lea) introduced ExecutorService as the standard way to decouple task submission from execution. Before Java 5, developers manually created Thread objects, leading to thread leaks, resource exhaustion, and ad-hoc pool implementations. The Executors factory class provides convenience, but its unbounded defaults have caused so many production OutOfMemoryErrors that Google's, Alibaba's, and most enterprise coding standards explicitly ban Executors factory methods in favor of manually constructing ThreadPoolExecutor with bounded queues and bounded thread counts.",
+            quickAnswer: "`ThreadPoolExecutor` processes tasks in a specific 4-step order: create up to **`corePoolSize`** threads first -> put extra tasks into **`workQueue`** -> ONLY if the queue is completely full, grow up to **`maximumPoolSize`** -> if both queue and max threads are full, run **`RejectedExecutionHandler`**. Never use `Executors.newFixedThreadPool()` or `newCachedThreadPool()` blindly in production because their unbounded queues or unbounded threads cause `OutOfMemoryError`.",
+            mentalModel: "Imagine a restaurant kitchen (`core = 4 cooks`, `queue counter = 100 tickets`, `max = 8 cooks`).\n• First 4 orders go straight to the 4 cooks.\n• Order #5 waits on the ticket counter (`workQueue`) — temp cooks are NOT hired yet!\n• Only once all 100 ticket hooks overflow do we hire up to 8 temp cooks (`maximumPoolSize`).\n• If tickets AND temp cooks are full, we reject (`AbortPolicy`) or make the waiter cook (`CallerRunsPolicy`).",
+            whatItIs: "**4-Step Task Routing Inside `ThreadPoolExecutor.execute()`:**\n1. Active threads `< corePoolSize` -> Spawn new **core thread** immediately.\n2. Else offer task into **`workQueue`**.\n3. Queue **FULL** and active `< maximumPoolSize` -> Spawn non-core thread (dies after `keepAliveTime` idle).\n4. Queue **FULL** and active `== maximumPoolSize` -> Run **`RejectedExecutionHandler`**.\n\n• **Why Default `Executors` Factories Fail in Production**:\n  - `newFixedThreadPool` / `newSingleThreadExecutor`: Uses unbounded `LinkedBlockingQueue` (`Integer.MAX_VALUE`) -> queue backlog causes **Heap OOM**!\n  - `newCachedThreadPool`: `maximumPoolSize = Integer.MAX_VALUE` -> burst traffic spawns thousands of threads -> **OS thread OOM**!\n\n• **4 Rejection Policies**: `AbortPolicy` (throws exception), `CallerRunsPolicy` (caller thread runs task -> natural backpressure), `DiscardPolicy` (drops silently), `DiscardOldestPolicy`.",
+            whyItExists: "Reusing pooled worker threads eliminates `~1MB` per-thread stack churn while bounded queues enforce explicit production capacity limits.",
+            flowDiagram: {
+              title: "ThreadPoolExecutor Task Routing Decision Flow",
+              subtitle: "Exact sequence execute(task) follows before scaling to maximumPoolSize or rejecting",
+              steps: [
+                {
+                  step: 1,
+                  icon: "📨",
+                  title: "pool.execute(task) Called",
+                  desc: "Check active worker count vs corePoolSize"
+                }
+              ],
+              branches: {
+                condition: "Where Does the Submitted Task Route?",
+                options: [
+                  {
+                    label: "Active < corePoolSize",
+                    color: "green",
+                    badgeText: "✓ SPAWN CORE THREAD",
+                    description: "Pool warming up",
+                    steps: [
+                      {
+                        step: "1",
+                        icon: "🧵",
+                        title: "Create New Core Worker",
+                        desc: "Stays alive even idle unless allowCoreThreadTimeOut=true"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Core Full -> Offer Queue",
+                    color: "blue",
+                    badgeText: "▸ QUEUE IF ROOM EXISTS",
+                    description: "workQueue.offer(task)",
+                    steps: [
+                      {
+                        step: "2",
+                        icon: "📥",
+                        title: "Wait in Bounded Queue",
+                        desc: "Unbounded LinkedBlockingQueue never fills past this -> risky OOM!"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Queue Full -> Max / Reject",
+                    color: "red",
+                    badgeText: "⚠ SCALE OR REJECT",
+                    description: "Pool & Queue saturated",
+                    steps: [
+                      {
+                        step: "3",
+                        icon: "🚦",
+                        title: "Grow up to maxPool OR Run Handler",
+                        desc: "If at maximumPoolSize, run CallerRunsPolicy / AbortPolicy"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "USE BOUNDED ArrayBlockingQueue + NAMED ThreadFactory",
+              terminalDesc: "Remember to call shutdown() + awaitTermination() on application exit"
+            },
             comparisonTable: {
-              title: "Executors Factory Methods vs Production Failure Modes",
-              headers: ["Factory Method", "Core Pool", "Max Pool", "Keep-Alive", "Queue Type & Capacity", "Production Failure Mode"],
+              title: "Executors Factory Defaults vs Custom Pool",
+              headers: ["Pool Type", "Core / Max", "Queue Type", "Production Risk"],
               rows: [
-                ["newFixedThreadPool(n)", "n", "n", "0 ms", "LinkedBlockingQueue (Integer.MAX_VALUE)", "OOM from unbounded queue accumulation"],
-                ["newCachedThreadPool()", "0", "Integer.MAX_VALUE", "60 seconds", "SynchronousQueue (0 capacity)", "OOM & CPU thrashing from unbounded thread spawning"],
-                ["newSingleThreadExecutor()", "1", "1", "0 ms", "LinkedBlockingQueue (Integer.MAX_VALUE)", "OOM from queue backlog buildup"],
-                ["newScheduledThreadPool(n)", "n", "Integer.MAX_VALUE", "10 ms", "DelayedWorkQueue (unbounded)", "OOM & silent failure on unhandled task exceptions"]
+                ["newFixedThreadPool(n)", "n / n", "Unbounded LinkedBlockingQueue", "Heap OOM under spike backlog"],
+                ["newCachedThreadPool()", "0 / Integer.MAX_VALUE", "SynchronousQueue (0 cap)", "10,000+ OS threads -> CPU crash"],
+                ["newScheduledThreadPool(n)", "n / Integer.MAX_VALUE", "DelayedWorkQueue (unbounded)", "Silent cancel if task throws!"],
+                ["Custom ThreadPoolExecutor", "Explicit core / max", "Bounded ArrayBlockingQueue", "Safe (controlled backpressure)"]
               ]
             },
             codeDemo: {
               language: "java",
-              code: "import java.util.concurrent.*;\n\npublic class ExecutorServiceDemo {\n\n    public static void main(String[] args) throws Exception {\n\n        // === WRONG: Unbounded queue can cause OOM ===\n        // ExecutorService bad = Executors.newFixedThreadPool(10);\n\n        // === RIGHT: Custom ThreadPoolExecutor with bounded queue ===\n        ThreadPoolExecutor executor = new ThreadPoolExecutor(\n            4,                                    // corePoolSize\n            8,                                    // maximumPoolSize\n            60L, TimeUnit.SECONDS,                // keepAliveTime\n            new ArrayBlockingQueue<>(100),         // bounded queue (100 tasks)\n            new ThreadFactory() {                  // custom thread naming\n                private int count = 0;\n                @Override\n                public Thread newThread(Runnable r) {\n                    Thread t = new Thread(r, \"worker-\" + count++);\n                    t.setDaemon(false);\n                    return t;\n                }\n            },\n            new ThreadPoolExecutor.CallerRunsPolicy() // backpressure\n        );\n\n        // Submit tasks\n        for (int i = 0; i < 200; i++) {\n            final int taskId = i;\n            executor.submit(() -> {\n                System.out.println(Thread.currentThread().getName()\n                    + \" executing task \" + taskId);\n                try { Thread.sleep(100); } catch (InterruptedException e) {\n                    Thread.currentThread().interrupt();\n                }\n            });\n        }\n\n        // Monitor pool stats\n        System.out.println(\"Active: \" + executor.getActiveCount());\n        System.out.println(\"Queue size: \" + executor.getQueue().size());\n        System.out.println(\"Completed: \" + executor.getCompletedTaskCount());\n\n        // Graceful shutdown\n        executor.shutdown();\n        if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {\n            executor.shutdownNow(); // Force if graceful fails\n        }\n\n        // === ScheduledThreadPool for periodic tasks ===\n        ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2);\n        scheduler.scheduleAtFixedRate(\n            () -> System.out.println(\"Heartbeat at \" + System.currentTimeMillis()),\n            0,          // initial delay\n            5,          // period\n            TimeUnit.SECONDS\n        );\n        // scheduler.shutdown(); // Call when done\n    }\n}",
-              explanation: "The custom ThreadPoolExecutor uses 4 core threads (always alive), can scale to 8 under load, has a bounded ArrayBlockingQueue of 100 tasks, and uses CallerRunsPolicy as backpressure — when the pool and queue are full, the submitting thread runs the task itself, naturally slowing down the producer. The custom ThreadFactory names threads 'worker-0', 'worker-1', etc. — critical for debugging thread dumps. The monitoring calls (getActiveCount, getQueue().size(), getCompletedTaskCount) show real-time pool statistics. The ScheduledExecutorService demonstrates periodic task execution — ideal for heartbeats, cache refresh, and health checks."
+              code: "ThreadPoolExecutor customPool = new ThreadPoolExecutor(\n    4, 8, 60L, TimeUnit.SECONDS,\n    new ArrayBlockingQueue<>(200),            // Bounded capacity prevents Heap OOM!\n    r -> new Thread(r, \"api-worker\"),\n    new ThreadPoolExecutor.CallerRunsPolicy() // Slows caller safely when full\n);\n\n// Graceful shutdown sequence:\ncustomPool.shutdown();\nif (!customPool.awaitTermination(15, TimeUnit.SECONDS)) {\n    customPool.shutdownNow();\n}",
+              explanation: "Custom `ThreadPoolExecutor` enforces bounded queue capacity, readable thread naming, `CallerRunsPolicy` backpressure, and graceful shutdown."
             },
-            tradeoffs: "**FixedThreadPool**: Predictable resource usage, but unbounded LinkedBlockingQueue can accumulate millions of tasks → OOM. Use when task count is bounded or tasks complete fast.\n\n**CachedThreadPool**: Great for short-lived tasks with burst traffic, but can create thousands of threads if tasks are slow → OOM and context-switch thrashing. Never use for I/O-bound tasks with unknown latency.\n\n**SingleThreadExecutor**: Guarantees sequential execution, useful for event loops or write-behind logging. But single thread is a bottleneck and a single point of failure — if the thread dies from an uncaught exception, a new one is created, but in-progress work is lost.\n\n**ScheduledThreadPool**: Built for periodic tasks, but scheduleAtFixedRate swallows exceptions silently — wrap task body in try-catch or the schedule stops without warning.\n\n**Custom ThreadPoolExecutor**: Production best practice. Always set bounded queue + bounded max threads + CallerRunsPolicy (for backpressure) or AbortPolicy (for explicit rejection handling). Name your threads via ThreadFactory for debuggability.\n\n**Virtual Threads (Java 21)**: For I/O-bound workloads, Executors.newVirtualThreadPerTaskExecutor() creates cheap virtual threads — eliminates the need to pool threads for blocking I/O. Thread pools remain necessary for CPU-bound work.",
+            tradeoffs: "• **Pool Sizing Rule of Thumb**: CPU-bound = `CPU cores + 1`. Blocking I/O = `cores * (1 + waitTime / computeTime)` — OR simply use Java 21 **Virtual Threads** for blocking I/O!",
             followUpQuestions: [
               {
-                question: "Why does the Alibaba Java Coding Guideline ban Executors factory methods?",
-                answer: "The Alibaba guideline (widely adopted in Chinese tech companies and increasingly globally) bans Executors.newFixedThreadPool and newSingleThreadExecutor because they use LinkedBlockingQueue with Integer.MAX_VALUE capacity — effectively unbounded. If tasks arrive faster than they're processed, the queue grows until the JVM runs out of memory (OOM). Similarly, newCachedThreadPool uses Integer.MAX_VALUE for maximumPoolSize, so it can create millions of threads. The guideline mandates manually constructing ThreadPoolExecutor with explicit bounded queue sizes, bounded max thread counts, and a conscious choice of rejection policy. This forces developers to think about capacity planning: 'What happens when my pool is saturated?' — a question the factory methods hide."
-              },
-              {
-                question: "How do you properly size a thread pool?",
-                answer: "Brian Goetz's formula from 'Java Concurrency in Practice': For CPU-bound tasks: threads = number of CPU cores + 1 (the +1 accounts for a thread occasionally pausing for a page fault or context switch). For I/O-bound tasks: threads = CPU cores × (1 + wait_time / compute_time). If a task spends 90% waiting for I/O and 10% computing, on an 8-core machine: 8 × (1 + 9) = 80 threads. In practice, you should benchmark and tune. Netflix uses a formula based on measured request latency and target throughput. With Java 21+ Virtual Threads, pool sizing for I/O-bound work becomes irrelevant — just use one virtual thread per task."
-              },
-              {
-                question: "What happens when a thread in a pool throws an uncaught exception?",
-                answer: "Behavior differs between execute() and submit(). With execute(Runnable): the thread dies, UncaughtExceptionHandler is invoked (defaults to printing the stack trace), and the pool creates a replacement thread. The task is lost. With submit(Callable/Runnable): the exception is captured inside the Future. The thread does NOT die — it returns to the pool. The exception only surfaces when you call future.get(), which throws ExecutionException. If you never call get(), the exception is silently swallowed. For ScheduledExecutorService.scheduleAtFixedRate, an uncaught exception cancels all future executions of that task silently. Best practice: always wrap task bodies in try-catch, log exceptions, and always call future.get() or use CompletableFuture's exceptionally() handler."
+                question: "Why didn't Tomcat's request pool grow to `maxThreads` even when load spiked?",
+                answer: "Because `ThreadPoolExecutor` ONLY grows past `corePoolSize` *after* `workQueue` is 100% full! An oversized queue (`10,000`) delays spawning extra threads until queue lag explodes (Tomcat solves this internally using a custom `TaskQueue` that tricks the pool into scaling first)."
               }
             ],
-            usedInProduction: "Spring Boot uses ThreadPoolTaskExecutor (a wrapper around ThreadPoolExecutor) for @Async methods, configurable via application.properties (spring.task.execution.pool.core-size, max-size, queue-capacity). Tomcat uses a custom ThreadPoolExecutor for HTTP request handling — typically configured with maxThreads=200, minSpareThreads=10, and acceptCount=100. Netflix Zuul uses separate thread pools per downstream service (bulkhead pattern) — each pool is a manually configured ThreadPoolExecutor with bounded queues, so a slow downstream service can only saturate its own pool without affecting others. Elasticsearch uses multiple named thread pools (search, write, analyze) with different sizes tuned to their workload characteristics. Apache Kafka uses separate pools for network I/O threads and request handler threads.",
-            relatedTopics: ["ThreadPoolExecutor", "CompletableFuture", "Virtual Threads", "ForkJoinPool", "Bulkhead Pattern"]
+            usedInProduction: "Spring `ThreadPoolTaskExecutor`, Tomcat connectors, and isolated microservice bulkhead pools.",
+            relatedTopics: ["Virtual Threads (Project Loom)", "Thread Concurrency Scenarios", "CountDownLatch & Semaphore"]
           }
-        }
-      ]
-    },
-    {
-      id: "thread-lifecycle",
-      title: "Thread Lifecycle & Atomic Operations",
-      questions: [
+        },
         {
           id: "jc-con-5",
           question: "Explain the thread lifecycle and how Atomic classes work in Java",
           difficulty: "Medium",
           frequency: 4,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "A Java thread moves through six states: NEW → RUNNABLE → BLOCKED/WAITING/TIMED_WAITING → TERMINATED. Atomic classes (AtomicInteger, AtomicLong, AtomicReference) provide lock-free thread-safe operations using CPU-level Compare-And-Swap (CAS) instructions, avoiding the overhead of synchronized blocks.",
-            mentalModel: "A thread's lifecycle is like an airline passenger: NEW (has a ticket but hasn't boarded), RUNNABLE (on the plane, either taxiing or flying — the OS scheduler decides when), BLOCKED (waiting at a locked gate for another passenger to exit), WAITING (parked at the gate indefinitely until someone signals), TIMED_WAITING (parked with an alarm set), TERMINATED (arrived at destination, journey over). Atomic classes work like a self-checkout machine with an optimistic protocol: read the price, scan your item, and at the last step the machine checks 'is the price still what you read?' If yes, transaction completes. If someone changed it, you re-read and retry. That's CAS — no locks, just retry until you succeed.",
-            whatItIs: "**Thread Lifecycle (java.lang.Thread.State enum — 6 states)**:\n\n1. **NEW**: Thread object created (`new Thread()`), `start()` not yet called. Not scheduled by the OS.\n\n2. **RUNNABLE**: After `start()` is called. The thread is eligible to run. It may be actually executing on a CPU core or waiting in the OS run queue. Java doesn't distinguish between 'ready' and 'running' — both are RUNNABLE.\n\n3. **BLOCKED**: The thread tried to enter a synchronized block/method but another thread holds the monitor. It waits until the monitor is released. Only applies to intrinsic locks (synchronized), NOT to ReentrantLock (which puts threads in WAITING).\n\n4. **WAITING**: The thread is waiting indefinitely for another thread's action. Caused by: `Object.wait()` (without timeout), `Thread.join()` (without timeout), `LockSupport.park()`, `Condition.await()`. Exits when another thread calls `notify()`, `notifyAll()`, `unpark()`, or the joined thread terminates.\n\n5. **TIMED_WAITING**: Same as WAITING but with a timeout. Caused by: `Thread.sleep(ms)`, `Object.wait(ms)`, `Thread.join(ms)`, `LockSupport.parkNanos()`, `LockSupport.parkUntil()`. Exits when notified/unparked OR the timeout expires.\n\n6. **TERMINATED**: The `run()` method has completed (normally or via exception). The thread cannot be restarted — calling `start()` again throws IllegalThreadStateException.\n\n**State transitions**:\n- NEW → RUNNABLE: `thread.start()`\n- RUNNABLE → BLOCKED: thread hits a synchronized block held by another thread\n- RUNNABLE → WAITING: `wait()`, `join()`, `park()`\n- RUNNABLE → TIMED_WAITING: `sleep(ms)`, `wait(ms)`, `join(ms)`\n- BLOCKED/WAITING/TIMED_WAITING → RUNNABLE: lock released, notify, timeout\n- RUNNABLE → TERMINATED: `run()` completes or throws uncaught exception\n\n**Interrupt mechanism**: `thread.interrupt()` sets the interrupt flag. If the thread is in WAITING/TIMED_WAITING, it throws InterruptedException and clears the flag. If the thread is RUNNABLE, the flag is set but nothing happens automatically — the thread must check `Thread.interrupted()` or `isInterrupted()` and decide what to do.\n\n**Atomic Classes (java.util.concurrent.atomic)**:\n\nAtomic classes use **CAS (Compare-And-Swap)** — a CPU instruction (e.g., `CMPXCHG` on x86) that atomically: reads the current value, compares it to an expected value, and writes a new value only if they match. If they don't match (another thread modified it), the operation returns false and the caller retries in a spin loop.\n\nKey classes:\n- `AtomicInteger`, `AtomicLong` — atomic int/long with `get()`, `set()`, `incrementAndGet()`, `compareAndSet()`, `getAndUpdate(lambda)`\n- `AtomicBoolean` — atomic boolean flag\n- `AtomicReference<V>` — atomic reference to an object\n- `AtomicStampedReference<V>` — solves the ABA problem by pairing a reference with a version stamp\n- `LongAdder` (Java 8) — high-performance counter for high-contention scenarios; maintains per-thread cells that are summed on read\n\n**ABA Problem**: Thread-1 reads value A, gets preempted. Thread-2 changes A→B→A. Thread-1 wakes up, sees A, and CAS succeeds — but the value was modified in between. This can corrupt linked data structures. AtomicStampedReference solves it by attaching a version number.",
-            whyItExists: "The thread lifecycle states were formalized in Java 5 (the Thread.State enum didn't exist in Java 1.4). Before that, developers relied on `isAlive()` and `getState()` was not available. The explicit state model helps in debugging — `jstack` output shows each thread's state, making it easy to identify blocked, waiting, or deadlocked threads.\n\nAtomic classes were introduced in Java 5 as part of JSR-166 because synchronized (and even volatile) had significant overhead for simple atomic operations like counters. On modern hardware, a CAS instruction takes ~10ns vs ~30-50ns for an uncontended synchronized lock acquisition and release. Under contention, the difference grows dramatically: CAS scales linearly while synchronized creates a convoy of blocked threads. LongAdder was added in Java 8 because even CAS struggles under extreme contention — when 64 threads CAS on the same AtomicLong, most iterations fail and retry, wasting CPU cycles. LongAdder distributes the counter across cells, so each thread mostly hits its own cell, dramatically reducing contention.",
+            quickAnswer: "Java threads pass through 6 `Thread.State` values: **`NEW` -> `RUNNABLE` <-> `BLOCKED` / `WAITING` / `TIMED_WAITING` -> `TERMINATED`**. Atomic classes (`AtomicInteger`, `AtomicReference`, `LongAdder`) update single values safely **without locks** using a CPU instruction called **CAS (Compare-And-Swap)**.",
+            mentalModel: "CAS is optimistic like checking out at a grocery store: read price `$10`, add `$1` in your hand (`$11`), and check at the register: Is it still `$10`? If yes, stamp `$11` atomically; if someone else changed it while you walked up, re-read the new total and retry!",
+            whatItIs: "• **6 Thread States (`Thread.State`)**:\n  - **`NEW`**: Constructed (`new Thread()`), `.start()` not yet called.\n  - **`RUNNABLE`**: Started — either running on CPU or ready in OS queue.\n  - **`BLOCKED`**: Waiting solely for an intrinsic **`synchronized`** monitor lock.\n  - **`WAITING`**: Paused indefinitely via `wait()`, `join()`, `LockSupport.park()`, or `ReentrantLock.lock()`.\n  - **`TIMED_WAITING`**: Paused with timeout (`sleep(ms)`, `wait(ms)`, `tryLock(ms)`).\n  - **`TERMINATED`**: Execution finished (cannot restart).\n\n• **How Atomic Classes & CAS Work**:\n  - Hardware `CMPXCHG` instruction atomically checks: `if (memory == expected) memory = newVal;`\n  - **`AtomicStampedReference`**: Pairs a version stamp with the reference to fix the **ABA problem** (`A -> B -> A` misleading CAS).\n  - **`LongAdder` (Java 8+)**: Splits hot counters across striped `Cell[]` arrays (`@Contended`) so high-contention writes scale 10x faster than `AtomicLong`.",
+            whyItExists: "Mutex locks (`synchronized`) park/unpark OS threads (microseconds of context switching), whereas uncontended CPU CAS updates complete in ~10 nanoseconds.",
+            flowDiagram: {
+              title: "Java Thread Lifecycle States & CAS Spin Update",
+              subtitle: "How threads transition cleanly between RUNNABLE, waiting states, and lock-free CAS retries",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🆕",
+                  title: "NEW -> start() -> RUNNABLE",
+                  desc: "Thread is scheduled by OS to execute or wait in CPU ready queue"
+                }
+              ],
+              branches: {
+                condition: "What Happens During Wait or Lock-Free Counter Update?",
+                options: [
+                  {
+                    label: "Waiting / Locking States",
+                    color: "amber",
+                    badgeText: "⏱️ BLOCKED / WAITING",
+                    description: "Thread yields CPU temporarily",
+                    steps: [
+                      {
+                        step: "W1",
+                        icon: "🔒",
+                        title: "BLOCKED (synchronized) or WAITING (park / wait)",
+                        desc: "Resumes RUNNABLE on lock release, notifyAll(), unpark(), or sleep timeout"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Atomic CAS Update (No Blocking!)",
+                    color: "green",
+                    badgeText: "⚡ LOCK-FREE SPIN LOOP",
+                    description: "compareAndSet(expected, updated)",
+                    steps: [
+                      {
+                        step: "C1",
+                        icon: "🔄",
+                        title: "Read -> Compute -> CPU CAS Check",
+                        desc: "Commits immediately if unchanged; retries spin if another thread beat us"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "TERMINATED ON run() EXIT | USE LongAdder FOR HOT COUNTERS",
+              terminalDesc: "Always restore interrupt flag inside catch (InterruptedException) via Thread.currentThread().interrupt()"
+            },
             codeDemo: {
               language: "java",
-              code: "import java.util.concurrent.atomic.*;\nimport java.util.concurrent.*;\n\npublic class LifecycleAndAtomics {\n\n    // === Thread Lifecycle Demo ===\n    public static void lifecycleDemo() throws Exception {\n        Thread thread = new Thread(() -> {\n            try {\n                Thread.sleep(1000); // TIMED_WAITING\n            } catch (InterruptedException e) {\n                System.out.println(\"Interrupted!\");\n            }\n        });\n\n        System.out.println(\"After new:   \" + thread.getState()); // NEW\n        thread.start();\n        System.out.println(\"After start: \" + thread.getState()); // RUNNABLE\n        Thread.sleep(100); // Give it time to enter sleep\n        System.out.println(\"During sleep:\" + thread.getState()); // TIMED_WAITING\n        thread.join(); // Wait for completion\n        System.out.println(\"After join:  \" + thread.getState()); // TERMINATED\n    }\n\n    // === AtomicInteger: Lock-free counter ===\n    private static final AtomicInteger counter = new AtomicInteger(0);\n\n    public static void atomicDemo() throws Exception {\n        ExecutorService pool = Executors.newFixedThreadPool(10);\n        for (int i = 0; i < 10_000; i++) {\n            pool.execute(() -> counter.incrementAndGet()); // CAS under the hood\n        }\n        pool.shutdown();\n        pool.awaitTermination(5, TimeUnit.SECONDS);\n        System.out.println(\"Counter: \" + counter.get()); // Always 10000\n    }\n\n    // === CAS: Manual compare-and-swap ===\n    private static final AtomicInteger balance = new AtomicInteger(1000);\n\n    public static boolean withdraw(int amount) {\n        while (true) {\n            int current = balance.get();\n            if (current < amount) return false;\n            int newBalance = current - amount;\n            if (balance.compareAndSet(current, newBalance)) { // CAS\n                return true; // Success: no other thread modified it\n            }\n            // CAS failed — another thread changed balance, retry\n        }\n    }\n\n    // === LongAdder: High-contention counter ===\n    private static final LongAdder adder = new LongAdder();\n\n    public static void longAdderDemo() throws Exception {\n        ExecutorService pool = Executors.newFixedThreadPool(64);\n        for (int i = 0; i < 1_000_000; i++) {\n            pool.execute(() -> adder.increment()); // Distributed cells\n        }\n        pool.shutdown();\n        pool.awaitTermination(10, TimeUnit.SECONDS);\n        System.out.println(\"LongAdder sum: \" + adder.sum()); // 1000000\n    }\n\n    // === AtomicStampedReference: Solving ABA ===\n    public static void abaDemo() {\n        AtomicStampedReference<String> ref =\n            new AtomicStampedReference<>(\"A\", 0);\n\n        int[] stampHolder = new int[1];\n        String current = ref.get(stampHolder);\n        int stamp = stampHolder[0];\n\n        // Even if another thread changes A→B→A, the stamp changes 0→1→2\n        // so this CAS only succeeds if stamp is still 0\n        boolean success = ref.compareAndSet(current, \"B\", stamp, stamp + 1);\n        System.out.println(\"CAS success: \" + success + \", stamp: \" + (stamp + 1));\n    }\n\n    public static void main(String[] args) throws Exception {\n        lifecycleDemo();\n        atomicDemo();\n        longAdderDemo();\n        abaDemo();\n    }\n}",
-              explanation: "lifecycleDemo() prints the thread's state at each phase — NEW before start(), RUNNABLE after start(), TIMED_WAITING during sleep(), TERMINATED after join(). atomicDemo() shows 10,000 increments across 10 threads — AtomicInteger.incrementAndGet() uses CAS internally, guaranteeing the final count is exactly 10000 without any synchronized block. The withdraw() method demonstrates manual CAS in a spin loop: read the balance, compute the new balance, and atomically swap only if no other thread changed it in between. longAdderDemo() shows the Java 8 LongAdder, which under 64-thread contention is 5-10x faster than AtomicLong because it distributes the counter across CPU-local cells. abaDemo() uses AtomicStampedReference to pair a version stamp with the reference, preventing the ABA problem."
+              code: "// Lock-free CAS spin pattern (what incrementAndGet does internally!)\nAtomicInteger balance = new AtomicInteger(100);\nboolean updated;\ndo {\n    int current = balance.get();\n    int next = current - 25;\n    updated = balance.compareAndSet(current, next); // Single atomic CPU instruction!\n} while (!updated);\n\n// Under heavy multi-core contention, prefer LongAdder over AtomicLong:\nLongAdder requests = new LongAdder();\nrequests.increment(); // Striped per-thread cells eliminate CAS spin traffic!",
+              explanation: "Shows manual CAS loop via `compareAndSet` and why `LongAdder` beats `AtomicLong` for high-throughput API metrics counters."
             },
-            tradeoffs: "**Thread states**: Understanding states is critical for debugging. If `jstack` shows many threads in BLOCKED, you have lock contention. Many threads in WAITING suggests threads are stuck waiting for signals (possible missed notify or deadlock). TIMED_WAITING on Thread.sleep is normal for periodic tasks.\n\n**AtomicInteger/Long vs synchronized**:\n- Atomic: No blocking, no deadlock risk, no context switching. ~2-5x faster than synchronized for simple operations. But only works for single-variable operations — you can't atomically update two AtomicIntegers together.\n- synchronized: Can protect multi-variable updates, arbitrary code blocks. But causes blocking, context switching, and potential deadlock.\n\n**AtomicLong vs LongAdder**:\n- AtomicLong: Better when you need to read the exact value frequently (get() is O(1)). Under low contention, CAS rarely fails.\n- LongAdder: Better for write-heavy, high-contention counters (metrics, request counts). sum() has to aggregate all cells — slightly slower reads, but dramatically faster writes under contention. Internally uses Striped64 with @Contended annotation to prevent false sharing.\n\n**CAS spin loop pitfall**: Under extreme contention, CAS can degenerate into a busy-wait loop that wastes CPU. LongAdder was specifically designed to address this.\n\n**ABA problem**: Only matters for reference-based CAS on linked data structures (lock-free stacks/queues). For numeric counters, ABA is irrelevant because the semantic meaning of 'same number' is identical regardless of intermediate changes.",
+            tradeoffs: "• **CAS limitation**: Only covers ONE variable atomically; heavy spin contention wastes CPU (use `LongAdder` for counters!).\n• **Thread interrupt trap**: Swallowing `InterruptedException` clears the interrupt flag — always call `Thread.currentThread().interrupt()`.",
             followUpQuestions: [
               {
-                question: "What is false sharing and how does @Contended help?",
-                answer: "False sharing occurs when two threads modify different variables that happen to sit on the same CPU cache line (typically 64 bytes). When Thread-A writes variable X, the entire cache line is invalidated in Thread-B's cache — even though Thread-B only uses variable Y on the same line. This forces Thread-B to reload the cache line from main memory, dramatically hurting performance. The @jdk.internal.misc.Contended annotation (used internally by LongAdder's Cell class) adds ~128 bytes of padding around the annotated field, ensuring each Cell occupies its own cache line. This is why LongAdder is fast under contention — each thread's Cell is on a separate cache line, so no false sharing occurs. Without @Contended, LongAdder's performance would be similar to AtomicLong under high contention."
-              },
-              {
-                question: "What's the difference between Thread.interrupted() and Thread.isInterrupted()?",
-                answer: "Both check the thread's interrupt flag, but with a critical difference: Thread.interrupted() is a static method that checks AND CLEARS the current thread's interrupt flag. Thread.isInterrupted() is an instance method that checks BUT DOES NOT CLEAR the flag. This matters in interrupt handling: if you catch InterruptedException (which clears the flag automatically), you should either re-throw it or call Thread.currentThread().interrupt() to restore the flag so callers higher up the stack can detect the interruption. A common bug is catching InterruptedException, swallowing it, and not restoring the flag — this breaks the entire cooperative interruption model. Best practice: `catch (InterruptedException e) { Thread.currentThread().interrupt(); // Restore flag. throw new RuntimeException(e); }`"
-              },
-              {
-                question: "When would you use AtomicReference vs synchronized for protecting an object?",
-                answer: "AtomicReference is ideal when you need to atomically swap one immutable object reference for another — like updating a cached configuration, a routing table, or a snapshot. The pattern is: create a new immutable object with the desired changes, then CAS the reference from the old to the new. This gives lock-free reads (just AtomicReference.get()) with safe updates. Use synchronized when you need to (1) read and modify fields of a mutable object (AtomicReference only protects the reference itself, not the object's internal fields), (2) atomically update multiple variables, or (3) perform complex multi-step operations. Example: an in-memory cache that's rebuilt periodically — store it as AtomicReference<Map<String, Config>> and atomically swap the entire map. Readers always get a consistent snapshot without locking."
+                question: "Why are threads blocked on `ReentrantLock` reported as `WAITING` instead of `BLOCKED` in thread dumps?",
+                answer: "Java reserves `BLOCKED` strictly for intrinsic JVM monitor (`synchronized`) locks! `ReentrantLock` uses `AbstractQueuedSynchronizer` (`LockSupport.park()`), putting parked threads into `WAITING` / `TIMED_WAITING`."
               }
             ],
-            usedInProduction: "Java's ConcurrentHashMap uses CAS extensively — its internal counter uses LongAdder (via CounterCell), and bucket operations use AtomicReference-style CAS on the table array. Netty uses AtomicIntegerFieldUpdater to apply CAS on plain int fields without the memory overhead of AtomicInteger objects — crucial when you have millions of channel objects. Kafka's producer uses AtomicInteger for sequence numbers and partition assignment. Prometheus's Java client library (Micrometer) uses LongAdder for counters because they're incremented on every HTTP request under high concurrency. Spring Boot Actuator's metrics system wraps LongAdder for request counters and DistributionSummary for latency tracking. Disruptor (LMAX) uses AtomicLong sequence barriers with careful padding to prevent false sharing, achieving ~25 million messages/second on a single thread.",
-            relatedTopics: ["CAS", "LongAdder", "Thread.State", "InterruptedException", "AtomicStampedReference"]
+            usedInProduction: "`Micrometer`/`Prometheus` HTTP counters (`LongAdder`), `ConcurrentHashMap` cell sizing, and Netty atomic updaters.",
+            relatedTopics: ["Java Memory Model", "ABA Problem", "Synchronized vs ReentrantLock"]
+          }
+        },
+        {
+          id: "jc-con-6",
+          question: "What are `CountDownLatch`, `CyclicBarrier`, and `Semaphore` — how do they differ?",
+          difficulty: "Medium",
+          frequency: 5,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer: "**`CountDownLatch`** is a **one-shot countdown** where waiting thread(s) stay paused until workers call `countDown()` N times to reach `0` (cannot reset). **`CyclicBarrier`** pauses N peer threads at a **reusable rendezvous point** until all N arrive (`await()`), then resets automatically for the next phase. **`Semaphore`** caps how many concurrent threads can access a limited resource pool via **permits** (`acquire()` / `release()`).",
+            mentalModel: "• **`CountDownLatch`**: A marathon starting pistol / launch check — wait until 3 engine checks finish (`countDown()`), then fire ONCE (`count == 0`).\n• **`CyclicBarrier`**: 4 friends agreeing Wait at the trailhead until all 4 arrive, then hike Stage 1 together; repeat at Stage 2! (**reusable**!).\n• **`Semaphore`**: A parking garage with 10 permits — full at 10 cars, 11th waits until someone exits (`release()`).",
+            whatItIs: "• **`CountDownLatch(int N)`**:\n  - Main thread calls `latch.await()`; N tasks call `latch.countDown()`.\n  - **One-time use** (once `count == 0`, cannot reset!).\n\n• **`CyclicBarrier(int N, Runnable barrierAction)`**:\n  - All N worker threads call `barrier.await()` and wait for each other.\n  - Runs an optional `barrierAction` when the last thread arrives, then resets for reuse!\n\n• **`Semaphore(int permits, boolean fair)`**:\n  - Restricts max simultaneous access (`N` DB connections, `N` downstream API calls — **rate limiting / bulkhead**).\n  - Unlike `ReentrantLock`, any thread can call `semaphore.release()` even if it didn't call `acquire()`.",
+            whyItExists: "Built cleanly on AQS (`AbstractQueuedSynchronizer`) in Java 5 so developers never have to hand-roll fragile `wait()`/`notifyAll()` counters.",
+            flowDiagram: {
+              title: "Choosing Between CountDownLatch, CyclicBarrier & Semaphore",
+              subtitle: "Coordinate startup gates vs multi-stage peer sync vs max concurrency throttling",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🧭",
+                  title: "Identify Coordination Pattern Needed",
+                  desc: "Match one-shot startup gate vs repeatable group rendezvous vs resource permit cap"
+                }
+              ],
+              branches: {
+                condition: "Which Concurrency Coordinator Fits Best?",
+                options: [
+                  {
+                    label: "CountDownLatch (One-Time Gate)",
+                    color: "blue",
+                    badgeText: "▸ WAIT FOR N EVENTS",
+                    description: "Service startup / cache warmup",
+                    steps: [
+                      {
+                        step: "L1",
+                        icon: "🚀",
+                        title: "Waiters await() -> Workers countDown() to 0",
+                        desc: "Gate opens permanently once count hits 0 (cannot reset)"
+                      }
+                    ]
+                  },
+                  {
+                    label: "CyclicBarrier (Reusable Peers)",
+                    color: "green",
+                    badgeText: "♻️ SYNC PHASES & RESET",
+                    description: "Parallel matrix / multi-round batch",
+                    steps: [
+                      {
+                        step: "B1",
+                        icon: "🤝",
+                        title: "All N Threads Block at barrier.await()",
+                        desc: "All release together when last thread arrives; resets automatically!"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Semaphore (Permit Cap / Throttling)",
+                    color: "amber",
+                    badgeText: "🚦 MAX K CONCURRENT THREADS",
+                    description: "API rate limit / connection bulkhead",
+                    steps: [
+                      {
+                        step: "S1",
+                        icon: "🎟️",
+                        title: "acquire() Takes Permit -> release() Frees Slot",
+                        desc: "Caps max parallel callers even across large thread pools / Virtual Threads!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "USE SEMAPHORE (NOT POOLS!) TO LIMIT CONCURRENCY ON VIRTUAL THREADS",
+              terminalDesc: "In Java 21+, Semaphore replaces fixed thread pools for throttling calls to downstream APIs"
+            },
+            comparisonTable: {
+              title: "CountDownLatch vs CyclicBarrier vs Semaphore",
+              headers: ["Attribute", "CountDownLatch", "CyclicBarrier", "Semaphore"],
+              rows: [
+                ["Primary Goal", "1+ threads wait for N tasks to finish", "N peer threads wait for each other at point", "Limit max K threads accessing resource"],
+                ["Reusable / Resettable?", "No (one-shot only)", "Yes (auto-resets + reset())", "Yes (`release()` restores permit)"],
+                ["Action on Trigger", "Blocked await() threads proceed", "Runs optional barrierAction callback", "Next queued waiter gets permit"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Semaphore: ideal bulkhead to protect a DB even inside Java 21 Virtual Threads!\nSemaphore dbLimit = new Semaphore(10);\n\npublic void queryDatabase() throws InterruptedException {\n    dbLimit.acquire();\n    try {\n        // Max 10 concurrent threads enter here at once\n    } finally {\n        dbLimit.release(); // Always release inside finally!\n    }\n}",
+              explanation: "Calling `release()` inside `finally` ensures exceptions never permanently leak permits out of a `Semaphore`."
+            },
+            tradeoffs: "• **`CyclicBarrier` BrokenBarrier**: If one thread at a `CyclicBarrier` times out or interrupts, ALL waiting peers throw `BrokenBarrierException` immediately.\n• **`Phaser` (Java 7+)**: Like a dynamic `CyclicBarrier` when the number of participating threads changes per step.",
+            followUpQuestions: [
+              {
+                question: "How do you prevent Virtual Threads from overwhelming a database if you don't pool Virtual Threads?",
+                answer: "Wrap database or external SDK calls with a **`Semaphore(maxConcurrentRequests)`**! Virtual threads park cheaply on `acquire()` without blocking OS threads while strictly protecting downstream capacity."
+              }
+            ],
+            usedInProduction: "`CountDownLatch` in microservice health readiness checks; `Semaphore` as bulkhead throttles around rate-limited external APIs and Java 21 Virtual Thread DB guards.",
+            relatedTopics: ["Virtual Threads (Project Loom)", "ThreadPoolExecutor", "Resilience4j Bulkhead"]
           }
         }
       ]

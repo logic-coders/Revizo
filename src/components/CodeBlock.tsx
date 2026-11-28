@@ -14,6 +14,7 @@ import "prismjs/components/prism-yaml";
 import "prismjs/components/prism-sql";
 
 import TableView, { parseTableData } from "./TableView";
+import { formatInlineText } from "./FormattedText";
 
 interface CodeBlockProps {
   code: string;
@@ -125,7 +126,7 @@ export default function CodeBlock({ code, language, explanation }: CodeBlockProp
         </pre>
       </div>
       {explanation && (
-        <div className="code-explanation">{explanation}</div>
+        <div className="code-explanation">{formatInlineText(explanation)}</div>
       )}
     </div>
   );

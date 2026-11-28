@@ -1,160 +1,24 @@
 import { LLDClassDiagram } from "@/types";
 
 export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
-  "sd-lld-case-10": {
-    title: "ATM Controller UML Class Architecture",
-    subtitle: "State Machine Pattern (Lifecycle Transitions) & Chain of Responsibility (Cash Dispenser)",
-    designPatterns: ["State Pattern", "Chain of Responsibility Pattern", "Singleton Pattern"],
-    classes: [
-      {
-        name: "ATMController",
-        stereotype: "class",
-        patternTag: "Context (State Pattern)",
-        description: "Central orchestrator maintaining current ATM state, inventory, and hardware components",
-        attributes: [
-          { visibility: "-", name: "currentState", type: "ATMState" },
-          { visibility: "-", name: "cashDispenser", type: "CashDispenser" },
-          { visibility: "-", name: "atmBalance", type: "double" },
-          { visibility: "-", name: "insertedCard", type: "Card" }
-        ],
-        methods: [
-          { visibility: "+", name: "changeState", parameters: "newState: ATMState", returnType: "void" },
-          { visibility: "+", name: "insertCard", parameters: "card: Card", returnType: "void" },
-          { visibility: "+", name: "authenticatePin", parameters: "pin: int", returnType: "boolean" },
-          { visibility: "+", name: "withdrawCash", parameters: "amount: double", returnType: "void" },
-          { visibility: "+", name: "ejectCard", parameters: "", returnType: "void" }
-        ]
-      },
-      {
-        name: "ATMState",
-        stereotype: "interface",
-        patternTag: "State Interface",
-        description: "Defines contracts for all allowable user actions across lifecycle phases",
-        attributes: [],
-        methods: [
-          { visibility: "+", name: "insertCard", parameters: "atm: ATMController, card: Card", returnType: "void" },
-          { visibility: "+", name: "authenticatePin", parameters: "atm: ATMController, pin: int", returnType: "boolean" },
-          { visibility: "+", name: "selectOperation", parameters: "atm: ATMController, op: TransactionType", returnType: "void" },
-          { visibility: "+", name: "withdrawCash", parameters: "atm: ATMController, amount: double", returnType: "void" },
-          { visibility: "+", name: "ejectCard", parameters: "atm: ATMController", returnType: "void" }
-        ]
-      },
-      {
-        name: "IdleState",
-        stereotype: "class",
-        patternTag: "Concrete State",
-        description: "Default state waiting for card insertion; rejects cash withdrawal and PIN inputs",
-        attributes: [],
-        methods: [
-          { visibility: "+", name: "insertCard", parameters: "atm: ATMController, card: Card", returnType: "void" },
-          { visibility: "+", name: "authenticatePin", parameters: "atm: ATMController, pin: int", returnType: "boolean" }
-        ]
-      },
-      {
-        name: "HasCardState",
-        stereotype: "class",
-        patternTag: "Concrete State",
-        description: "Card inserted; prompts user for PIN and verifies against Bank API",
-        attributes: [
-          { visibility: "-", name: "failedAttempts", type: "int" }
-        ],
-        methods: [
-          { visibility: "+", name: "authenticatePin", parameters: "atm: ATMController, pin: int", returnType: "boolean" },
-          { visibility: "+", name: "ejectCard", parameters: "atm: ATMController", returnType: "void" }
-        ]
-      },
-      {
-        name: "DispensingState",
-        stereotype: "class",
-        patternTag: "Concrete State",
-        description: "Executes hardware cash dispensing and balance deduction via Chain of Responsibility",
-        attributes: [],
-        methods: [
-          { visibility: "+", name: "withdrawCash", parameters: "atm: ATMController, amount: double", returnType: "void" }
-        ]
-      },
-      {
-        name: "CashDispenser",
-        stereotype: "abstract",
-        patternTag: "Handler (Chain of Responsibility)",
-        description: "Abstract handler dispensing notes of specific denomination and passing remainder to next handler",
-        attributes: [
-          { visibility: "#", name: "nextDispenser", type: "CashDispenser" },
-          { visibility: "#", name: "denominationValue", type: "int" }
-        ],
-        methods: [
-          { visibility: "+", name: "setNextDispenser", parameters: "next: CashDispenser", returnType: "void" },
-          { visibility: "+", name: "dispense", parameters: "amount: int", returnType: "void" }
-        ]
-      },
-      {
-        name: "HundredDollarDispenser",
-        stereotype: "class",
-        patternTag: "Concrete Handler ($100)",
-        description: "Dispenses $100 notes first to minimize note count, then invokes FiftyDollarDispenser",
-        attributes: [
-          { visibility: "-", name: "availableNotes", type: "int" }
-        ],
-        methods: [
-          { visibility: "+", name: "dispense", parameters: "amount: int", returnType: "void" }
-        ]
-      },
-      {
-        name: "Card",
-        stereotype: "class",
-        description: "Represents customer plastic payment card with chip and magnetic stripe",
-        attributes: [
-          { visibility: "-", name: "cardNumber", type: "String" },
-          { visibility: "-", name: "customerName", type: "String" },
-          { visibility: "-", name: "expiryDate", type: "Date" },
-          { visibility: "-", name: "bankAccount", type: "BankAccount" }
-        ],
-        methods: [
-          { visibility: "+", name: "getCardNumber", parameters: "", returnType: "String" },
-          { visibility: "+", name: "validatePin", parameters: "pin: int", returnType: "boolean" }
-        ]
-      },
-      {
-        name: "BankAccount",
-        stereotype: "class",
-        description: "Authoritative bank account record managing balance and ledger",
-        attributes: [
-          { visibility: "-", name: "accountNumber", type: "String" },
-          { visibility: "-", name: "currentBalance", type: "double" }
-        ],
-        methods: [
-          { visibility: "+", name: "debitBalance", parameters: "amount: double", returnType: "boolean" },
-          { visibility: "+", name: "creditBalance", parameters: "amount: double", returnType: "void" }
-        ]
-      }
-    ],
-    relationships: [
-      { from: "ATMController", to: "ATMState", type: "composition", label: "maintains currentState", multiplicity: "1" },
-      { from: "ATMController", to: "CashDispenser", type: "composition", label: "has dispenser chain", multiplicity: "1" },
-      { from: "IdleState", to: "ATMState", type: "implements", label: "implements" },
-      { from: "HasCardState", to: "ATMState", type: "implements", label: "implements" },
-      { from: "DispensingState", to: "ATMState", type: "implements", label: "implements" },
-      { from: "HundredDollarDispenser", to: "CashDispenser", type: "extends", label: "extends" },
-      { from: "CashDispenser", to: "CashDispenser", type: "aggregation", label: "next in chain", multiplicity: "0..1" },
-      { from: "ATMController", to: "Card", type: "aggregation", label: "holds currently inserted", multiplicity: "0..1" },
-      { from: "Card", to: "BankAccount", type: "composition", label: "linked account", multiplicity: "1" }
-    ]
-  },
+  // ============================================================================
+  // PART 1: TOP 10 LLD & MACHINE CODING CASE STUDIES (Aligned 1-to-1 with IDs)
+  // ============================================================================
 
   "sd-lld-case-1": {
     title: "Parking Lot System UML Class Architecture",
-    subtitle: "Factory Pattern (Spots & Vehicles) & Strategy Pattern (Optimal Spot Allocation & Fee Calculator)",
-    designPatterns: ["Factory Pattern", "Strategy Pattern", "Observer Pattern"],
+    subtitle: "Singleton Lot Coordinator, Strategy Spot Allocation & Polymorphic Vehicles/Spots",
+    designPatterns: ["Singleton Pattern", "Strategy Pattern", "Factory Pattern"],
     classes: [
       {
         name: "ParkingLot",
         stereotype: "class",
-        patternTag: "Singleton",
-        description: "Manages multiple parking floors, entry/exit gates, and spot allocation",
+        patternTag: "Singleton Coordinator",
+        description: "Manages floors, entry/exit panels, spot allocation strategy, and active tickets",
         attributes: [
-          { visibility: "-", name: "name", type: "String" },
           { visibility: "-", name: "floors", type: "List<ParkingFloor>" },
-          { visibility: "-", name: "parkingStrategy", type: "ParkingStrategy" }
+          { visibility: "-", name: "parkingStrategy", type: "ParkingStrategy" },
+          { visibility: "-", name: "pricingStrategy", type: "PricingStrategy" }
         ],
         methods: [
           { visibility: "+", name: "parkVehicle", parameters: "vehicle: Vehicle", returnType: "Ticket" },
@@ -162,9 +26,41 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
         ]
       },
       {
+        name: "ParkingStrategy",
+        stereotype: "interface",
+        patternTag: "Strategy Interface",
+        description: "Pluggable algorithm picking nearest or best-fit vacant spot",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "findSpot", parameters: "floors: List<ParkingFloor>, v: Vehicle", returnType: "ParkingSpot" }
+        ]
+      },
+      {
+        name: "NearestEntranceStrategy",
+        stereotype: "class",
+        patternTag: "Concrete Strategy",
+        description: "Uses per-gate min-heap to return closest vacant compatible bay in O(log N)",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "findSpot", parameters: "floors: List<ParkingFloor>, v: Vehicle", returnType: "ParkingSpot" }
+        ]
+      },
+      {
+        name: "ParkingFloor",
+        stereotype: "class",
+        description: "Partitions spots per floor to avoid global lock contention across gates",
+        attributes: [
+          { visibility: "-", name: "floorNumber", type: "int" },
+          { visibility: "-", name: "spots", type: "Map<SpotType, Queue<ParkingSpot>>" }
+        ],
+        methods: [
+          { visibility: "+", name: "getAvailableSpot", parameters: "type: SpotType", returnType: "ParkingSpot" }
+        ]
+      },
+      {
         name: "ParkingSpot",
         stereotype: "abstract",
-        description: "Abstract parking space with status and distance weights",
+        description: "Abstract bay holding spot occupancy and distance weights",
         attributes: [
           { visibility: "#", name: "spotId", type: "String" },
           { visibility: "#", name: "isOccupied", type: "boolean" },
@@ -178,7 +74,7 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
       {
         name: "Vehicle",
         stereotype: "abstract",
-        description: "Abstract vehicle with license plate and required spot type",
+        description: "Base vehicle carrying license plate and required size category",
         attributes: [
           { visibility: "#", name: "licensePlate", type: "String" },
           { visibility: "#", name: "type", type: "VehicleType" }
@@ -188,24 +84,13 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
         ]
       },
       {
-        name: "ParkingStrategy",
-        stereotype: "interface",
-        patternTag: "Strategy Pattern",
-        description: "Strategy for choosing optimal spot (Nearest-to-Entrance, Best-Fit, Even-Distribution)",
-        attributes: [],
-        methods: [
-          { visibility: "+", name: "findSpot", parameters: "floors: List<ParkingFloor>, v: Vehicle", returnType: "ParkingSpot" }
-        ]
-      },
-      {
         name: "Ticket",
         stereotype: "class",
-        description: "Issued at entry gate to track timestamp and allocated spot",
+        description: "Entry timestamp receipt bound to allocated bay and vehicle",
         attributes: [
           { visibility: "-", name: "ticketId", type: "String" },
           { visibility: "-", name: "entryTime", type: "long" },
-          { visibility: "-", name: "allocatedSpot", type: "ParkingSpot" },
-          { visibility: "-", name: "vehicle", type: "Vehicle" }
+          { visibility: "-", name: "allocatedSpot", type: "ParkingSpot" }
         ],
         methods: [
           { visibility: "+", name: "calculateDuration", parameters: "", returnType: "long" }
@@ -213,99 +98,25 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
       }
     ],
     relationships: [
-      { from: "ParkingLot", to: "ParkingSpot", type: "composition", label: "contains", multiplicity: "1..*" },
-      { from: "ParkingLot", to: "ParkingStrategy", type: "composition", label: "uses strategy", multiplicity: "1" },
-      { from: "ParkingSpot", to: "Vehicle", type: "aggregation", label: "holds currently parked", multiplicity: "0..1" },
-      { from: "Ticket", to: "ParkingSpot", type: "aggregation", label: "records assigned spot", multiplicity: "1" }
+      { from: "ParkingLot", to: "ParkingFloor", type: "composition", label: "owns floors", multiplicity: "1..*" },
+      { from: "ParkingLot", to: "ParkingStrategy", type: "aggregation", label: "uses strategy", multiplicity: "1" },
+      { from: "NearestEntranceStrategy", to: "ParkingStrategy", type: "implements", label: "implements" },
+      { from: "ParkingFloor", to: "ParkingSpot", type: "composition", label: "contains spots", multiplicity: "1..*" },
+      { from: "ParkingSpot", to: "Vehicle", type: "aggregation", label: "parks", multiplicity: "0..1" },
+      { from: "Ticket", to: "ParkingSpot", type: "aggregation", label: "references", multiplicity: "1" }
     ]
   },
 
   "sd-lld-case-2": {
-    title: "Snake & Ladder Game UML Class Architecture",
-    subtitle: "Game Loop Architecture & Composite / Strategy Jump Mechanics",
-    designPatterns: ["Game Loop Pattern", "Strategy Pattern"],
-    classes: [
-      {
-        name: "Game",
-        stereotype: "class",
-        description: "Controls game loop, active player queue, and winning condition checks",
-        attributes: [
-          { visibility: "-", name: "board", type: "Board" },
-          { visibility: "-", name: "players", type: "Queue<Player>" },
-          { visibility: "-", name: "dice", type: "Dice" },
-          { visibility: "-", name: "winner", type: "Player" }
-        ],
-        methods: [
-          { visibility: "+", name: "playTurn", parameters: "", returnType: "void" },
-          { visibility: "+", name: "startGame", parameters: "", returnType: "void" }
-        ]
-      },
-      {
-        name: "Board",
-        stereotype: "class",
-        description: "Grid of 100 cells with fixed snake and ladder jump entities",
-        attributes: [
-          { visibility: "-", name: "cells", type: "Cell[][]" },
-          { visibility: "-", name: "size", type: "int" }
-        ],
-        methods: [
-          { visibility: "+", name: "getCell", parameters: "position: int", returnType: "Cell" }
-        ]
-      },
-      {
-        name: "Cell",
-        stereotype: "class",
-        description: "Represents square on the board; may contain a Jump (Snake/Ladder)",
-        attributes: [
-          { visibility: "-", name: "position", type: "int" },
-          { visibility: "-", name: "jump", type: "Jump" }
-        ],
-        methods: [
-          { visibility: "+", name: "hasJump", parameters: "", returnType: "boolean" }
-        ]
-      },
-      {
-        name: "Jump",
-        stereotype: "class",
-        description: "Represents either a Snake (head > tail) or Ladder (start < end)",
-        attributes: [
-          { visibility: "-", name: "start", type: "int" },
-          { visibility: "-", name: "end", type: "int" }
-        ],
-        methods: [
-          { visibility: "+", name: "getDestination", parameters: "", returnType: "int" }
-        ]
-      },
-      {
-        name: "Dice",
-        stereotype: "class",
-        description: "Simulates rolling N-sided dice with uniform random distribution",
-        attributes: [
-          { visibility: "-", name: "diceCount", type: "int" }
-        ],
-        methods: [
-          { visibility: "+", name: "roll", parameters: "", returnType: "int" }
-        ]
-      }
-    ],
-    relationships: [
-      { from: "Game", to: "Board", type: "composition", label: "has board", multiplicity: "1" },
-      { from: "Game", to: "Dice", type: "composition", label: "rolls dice", multiplicity: "1" },
-      { from: "Board", to: "Cell", type: "composition", label: "composed of 100 cells", multiplicity: "100" },
-      { from: "Cell", to: "Jump", type: "aggregation", label: "optional obstacle/shortcut", multiplicity: "0..1" }
-    ]
-  },
-
-  "sd-lld-case-3": {
     title: "Elevator Management System UML Class Architecture",
-    subtitle: "State Pattern (Car Lifecycle) & Strategy Pattern (LOOK/SCAN Dispatcher Algorithm)",
+    subtitle: "Controller Mediator, Strategy LOOK/SCAN Dispatcher & Elevator State Machine",
     designPatterns: ["State Pattern", "Strategy Pattern", "Observer Pattern"],
     classes: [
       {
         name: "ElevatorController",
         stereotype: "class",
         patternTag: "Controller / Mediator",
-        description: "Central dispatcher coordinating multiple elevator cars to minimize wait times",
+        description: "Central dispatcher picking optimal elevator car for inbound hall calls",
         attributes: [
           { visibility: "-", name: "elevatorCars", type: "List<ElevatorCar>" },
           { visibility: "-", name: "dispatcherStrategy", type: "DispatcherStrategy" }
@@ -316,16 +127,35 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
         ]
       },
       {
+        name: "DispatcherStrategy",
+        stereotype: "interface",
+        patternTag: "Strategy Pattern",
+        description: "Selects optimal elevator car via proximity + direction mismatch cost",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "selectCar", parameters: "cars: List<ElevatorCar>, req: Request", returnType: "ElevatorCar" }
+        ]
+      },
+      {
+        name: "LookDispatcherStrategy",
+        stereotype: "class",
+        patternTag: "Concrete Strategy",
+        description: "Schedules same-direction stops greedily before reversing without starvation",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "selectCar", parameters: "cars: List<ElevatorCar>, req: Request", returnType: "ElevatorCar" }
+        ]
+      },
+      {
         name: "ElevatorCar",
         stereotype: "class",
-        description: "Individual elevator car maintaining floor position, doors, and internal pending queue",
+        description: "Car tracking current floor, active state, and sorted TreeSet stop queues",
         attributes: [
           { visibility: "-", name: "id", type: "int" },
           { visibility: "-", name: "currentFloor", type: "int" },
-          { visibility: "-", name: "currentDirection", type: "Direction" },
           { visibility: "-", name: "state", type: "ElevatorState" },
-          { visibility: "-", name: "upRequests", type: "TreeSet<Integer>" },
-          { visibility: "-", name: "downRequests", type: "TreeSet<Integer>" }
+          { visibility: "-", name: "upStops", type: "TreeSet<Integer>" },
+          { visibility: "-", name: "downStops", type: "TreeSet<Integer>" }
         ],
         methods: [
           { visibility: "+", name: "moveNextFloor", parameters: "", returnType: "void" },
@@ -333,50 +163,231 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
         ]
       },
       {
-        name: "DispatcherStrategy",
+        name: "ElevatorState",
         stereotype: "interface",
-        patternTag: "Strategy Pattern",
-        description: "Selects best elevator car for inbound floor call (LOOK / SCAN / Proximity)",
+        patternTag: "State Pattern",
+        description: "Encapsulates MovingUp, MovingDown, Idle, and Emergency fire-override transitions",
         attributes: [],
         methods: [
-          { visibility: "+", name: "selectCar", parameters: "cars: List<ElevatorCar>, req: Request", returnType: "ElevatorCar" }
+          { visibility: "+", name: "move", parameters: "car: ElevatorCar", returnType: "void" },
+          { visibility: "+", name: "triggerEmergency", parameters: "car: ElevatorCar", returnType: "void" }
+        ]
+      },
+      {
+        name: "Request",
+        stereotype: "class",
+        description: "Encapsulates source/destination floors and UP/DOWN request direction",
+        attributes: [
+          { visibility: "-", name: "floor", type: "int" },
+          { visibility: "-", name: "direction", type: "Direction" }
+        ],
+        methods: []
+      }
+    ],
+    relationships: [
+      { from: "ElevatorController", to: "ElevatorCar", type: "composition", label: "coordinates cars", multiplicity: "1..*" },
+      { from: "ElevatorController", to: "DispatcherStrategy", type: "aggregation", label: "delegates dispatch", multiplicity: "1" },
+      { from: "LookDispatcherStrategy", to: "DispatcherStrategy", type: "implements", label: "implements" },
+      { from: "ElevatorCar", to: "ElevatorState", type: "composition", label: "holds state", multiplicity: "1" },
+      { from: "ElevatorController", to: "Request", type: "dependency", label: "routes request" }
+    ]
+  },
+
+  "sd-lld-case-3": {
+    title: "N x N Tic-Tac-Toe UML Class Architecture",
+    subtitle: "O(1) Row/Col/Diagonal Counter Arrays & Command Pattern Move Undo History",
+    designPatterns: ["Command Pattern", "Strategy Pattern"],
+    classes: [
+      {
+        name: "TicTacToeGame",
+        stereotype: "class",
+        patternTag: "Game Controller",
+        description: "Coordinates turn Deque, executes moves, and tracks undo history stack",
+        attributes: [
+          { visibility: "-", name: "board", type: "Board" },
+          { visibility: "-", name: "players", type: "Deque<Player>" },
+          { visibility: "-", name: "moveHistory", type: "Deque<MoveCommand>" }
+        ],
+        methods: [
+          { visibility: "+", name: "makeMove", parameters: "row: int, col: int", returnType: "boolean" },
+          { visibility: "+", name: "undoLastMove", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "Board",
+        stereotype: "class",
+        description: "NxN grid keeping row/col/diagonal counters for O(1) winner checks",
+        attributes: [
+          { visibility: "-", name: "size", type: "int" },
+          { visibility: "-", name: "grid", type: "PlayingPiece[][]" },
+          { visibility: "-", name: "rowSums", type: "int[]" },
+          { visibility: "-", name: "colSums", type: "int[]" }
+        ],
+        methods: [
+          { visibility: "+", name: "placePiece", parameters: "r: int, c: int, playerVal: int", returnType: "boolean" },
+          { visibility: "+", name: "isWin", parameters: "r: int, c: int", returnType: "boolean" }
+        ]
+      },
+      {
+        name: "Player",
+        stereotype: "class",
+        description: "Holds player identity, signed weight (+1 / -1), and PlayingPiece",
+        attributes: [
+          { visibility: "-", name: "name", type: "String" },
+          { visibility: "-", name: "piece", type: "PlayingPiece" }
+        ],
+        methods: []
+      },
+      {
+        name: "PlayingPiece",
+        stereotype: "abstract",
+        description: "Extensible symbol abstraction (X, O, Triangle, etc.)",
+        attributes: [
+          { visibility: "#", name: "pieceType", type: "PieceType" }
+        ],
+        methods: [
+          { visibility: "+", name: "getPieceType", parameters: "", returnType: "PieceType" }
+        ]
+      },
+      {
+        name: "MoveCommand",
+        stereotype: "class",
+        patternTag: "Command Pattern",
+        description: "Records move coordinates so Board counters decrement cleanly on Undo",
+        attributes: [
+          { visibility: "-", name: "row", type: "int" },
+          { visibility: "-", name: "col", type: "int" },
+          { visibility: "-", name: "player", type: "Player" }
+        ],
+        methods: [
+          { visibility: "+", name: "execute", parameters: "", returnType: "void" },
+          { visibility: "+", name: "undo", parameters: "", returnType: "void" }
         ]
       }
     ],
     relationships: [
-      { from: "ElevatorController", to: "ElevatorCar", type: "composition", label: "manages multiple cars", multiplicity: "1..*" },
-      { from: "ElevatorController", to: "DispatcherStrategy", type: "composition", label: "delegates dispatch", multiplicity: "1" }
+      { from: "TicTacToeGame", to: "Board", type: "composition", label: "owns board", multiplicity: "1" },
+      { from: "TicTacToeGame", to: "Player", type: "aggregation", label: "manages turns", multiplicity: "2..*" },
+      { from: "TicTacToeGame", to: "MoveCommand", type: "composition", label: "pushes undo stack", multiplicity: "*" },
+      { from: "Board", to: "PlayingPiece", type: "aggregation", label: "stores pieces", multiplicity: "N*N" },
+      { from: "Player", to: "PlayingPiece", type: "composition", label: "plays symbol", multiplicity: "1" }
     ]
   },
 
   "sd-lld-case-4": {
+    title: "Snake & Ladder Board Game UML Class Architecture",
+    subtitle: "Unified Jumper Portal Model, Pluggable Dice Strategy & FIFO Turn Queue",
+    designPatterns: ["Strategy Pattern", "Game Loop Pattern"],
+    classes: [
+      {
+        name: "GameEngine",
+        stereotype: "class",
+        patternTag: "Game Controller",
+        description: "Manages FIFO player turns, dice rolls, jumper hops, and win conditions",
+        attributes: [
+          { visibility: "-", name: "board", type: "Board" },
+          { visibility: "-", name: "players", type: "Deque<Player>" },
+          { visibility: "-", name: "dice", type: "DiceStrategy" }
+        ],
+        methods: [
+          { visibility: "+", name: "startGame", parameters: "", returnType: "void" },
+          { visibility: "+", name: "playTurn", parameters: "p: Player", returnType: "boolean" }
+        ]
+      },
+      {
+        name: "DiceStrategy",
+        stereotype: "interface",
+        patternTag: "Strategy Interface",
+        description: "Allows swapping 1-die, N-dice sum, or loaded bonus dice rules cleanly",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "roll", parameters: "", returnType: "int" }
+        ]
+      },
+      {
+        name: "StandardDice",
+        stereotype: "class",
+        patternTag: "Concrete Strategy",
+        description: "Generates uniform 1..6 steps across configured dice count",
+        attributes: [
+          { visibility: "-", name: "diceCount", type: "int" }
+        ],
+        methods: [
+          { visibility: "+", name: "roll", parameters: "", returnType: "int" }
+        ]
+      },
+      {
+        name: "Board",
+        stereotype: "class",
+        description: "NxN numbered board storing fast cell-to-Jumper portal mappings",
+        attributes: [
+          { visibility: "-", name: "size", type: "int" },
+          { visibility: "-", name: "jumpers", type: "Map<Integer, Jumper>" }
+        ],
+        methods: [
+          { visibility: "+", name: "resolvePosition", parameters: "pos: int", returnType: "int" }
+        ]
+      },
+      {
+        name: "Jumper",
+        stereotype: "class",
+        patternTag: "Unified DRY Abstraction",
+        description: "Models both Ladder (start < end) and Snake (start > end) in one entity",
+        attributes: [
+          { visibility: "-", name: "start", type: "int" },
+          { visibility: "-", name: "end", type: "int" }
+        ],
+        methods: [
+          { visibility: "+", name: "isLadder", parameters: "", returnType: "boolean" }
+        ]
+      },
+      {
+        name: "Player",
+        stereotype: "class",
+        description: "Tracks current square coordinate and consecutive roll-6 streaks",
+        attributes: [
+          { visibility: "-", name: "name", type: "String" },
+          { visibility: "-", name: "position", type: "int" }
+        ],
+        methods: []
+      }
+    ],
+    relationships: [
+      { from: "GameEngine", to: "Board", type: "composition", label: "owns board", multiplicity: "1" },
+      { from: "GameEngine", to: "DiceStrategy", type: "aggregation", label: "rolls via", multiplicity: "1" },
+      { from: "GameEngine", to: "Player", type: "aggregation", label: "rotates turns", multiplicity: "2..*" },
+      { from: "StandardDice", to: "DiceStrategy", type: "implements", label: "implements" },
+      { from: "Board", to: "Jumper", type: "composition", label: "maps portals", multiplicity: "*" }
+    ]
+  },
+
+  "sd-lld-case-5": {
     title: "Splitwise Expense Sharing System UML Class Architecture",
-    subtitle: "Strategy Pattern (Equal, Exact, Percentage Splits) & Graph Simplification (Debt Minimization)",
-    designPatterns: ["Strategy Pattern", "Factory Pattern", "Observer Pattern"],
+    subtitle: "Factory/Strategy Splits (Equal, Exact, Percent) & Greedy Min-Cash-Flow Heaps",
+    designPatterns: ["Factory Pattern", "Strategy Pattern", "Observer Pattern"],
     classes: [
       {
         name: "ExpenseManager",
         stereotype: "class",
-        patternTag: "Façade / Controller",
-        description: "Top-level controller adding expenses and calculating pairwise balances",
+        patternTag: "Facade / Service",
+        description: "Creates group expenses, validates splits, and maintains pairwise ledger",
         attributes: [
           { visibility: "-", name: "userMap", type: "Map<String, User>" },
-          { visibility: "-", name: "balanceSheet", type: "Map<String, Map<String, Double>>" },
-          { visibility: "-", name: "expenses", type: "List<Expense>" }
+          { visibility: "-", name: "balanceSheet", type: "Map<String, BigDecimal>" },
+          { visibility: "-", name: "simplifier", type: "DebtSimplifier" }
         ],
         methods: [
-          { visibility: "+", name: "addExpense", parameters: "type: ExpenseType, amount: double, paidBy: String, splits: List<Split>", returnType: "void" },
-          { visibility: "+", name: "showBalance", parameters: "userId: String", returnType: "void" },
-          { visibility: "+", name: "simplifyDebts", parameters: "", returnType: "void" }
+          { visibility: "+", name: "addExpense", parameters: "req: ExpenseRequest", returnType: "Expense" },
+          { visibility: "+", name: "settleGroupDebts", parameters: "groupId: String", returnType: "List<Transaction>" }
         ]
       },
       {
         name: "Expense",
         stereotype: "abstract",
-        description: "Abstract representation of financial transaction among users",
+        description: "Abstract financial expense carrying payer, BigDecimal total, and splits",
         attributes: [
           { visibility: "#", name: "id", type: "String" },
-          { visibility: "#", name: "amount", type: "double" },
+          { visibility: "#", name: "amountCents", type: "long" },
           { visibility: "#", name: "paidBy", type: "User" },
           { visibility: "#", name: "splits", type: "List<Split>" }
         ],
@@ -388,7 +399,7 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
         name: "EqualExpense",
         stereotype: "class",
         patternTag: "Concrete Expense",
-        description: "Validates and divides amount equally among participants",
+        description: "Divides cents evenly and assigns remainder pennies fairly",
         attributes: [],
         methods: [
           { visibility: "+", name: "validate", parameters: "", returnType: "boolean" }
@@ -397,295 +408,2054 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
       {
         name: "Split",
         stereotype: "class",
-        description: "Individual user share of an expense",
+        description: "Represents an individual participant owe share within an expense",
         attributes: [
           { visibility: "-", name: "user", type: "User" },
-          { visibility: "-", name: "amount", type: "double" }
+          { visibility: "-", name: "amountCents", type: "long" }
         ],
         methods: [
-          { visibility: "+", name: "getAmount", parameters: "", returnType: "double" }
+          { visibility: "+", name: "getAmountCents", parameters: "", returnType: "long" }
         ]
+      },
+      {
+        name: "DebtSimplifier",
+        stereotype: "class",
+        patternTag: "Greedy Dual-Heap Algorithm",
+        description: "Uses Max-Creditor and Max-Debtor heaps to settle balances in <= N-1 transfers",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "simplify", parameters: "netBalances: Map<String, Long>", returnType: "List<Transaction>" }
+        ]
+      },
+      {
+        name: "User",
+        stereotype: "class",
+        description: "Member participating across shared expenses and settlement groups",
+        attributes: [
+          { visibility: "-", name: "userId", type: "String" },
+          { visibility: "-", name: "name", type: "String" }
+        ],
+        methods: []
       }
     ],
     relationships: [
-      { from: "ExpenseManager", to: "Expense", type: "composition", label: "tracks all expenses", multiplicity: "*" },
+      { from: "ExpenseManager", to: "Expense", type: "composition", label: "creates & stores", multiplicity: "*" },
+      { from: "ExpenseManager", to: "DebtSimplifier", type: "dependency", label: "delegates graph settle" },
       { from: "EqualExpense", to: "Expense", type: "extends", label: "extends" },
-      { from: "Expense", to: "Split", type: "composition", label: "divided into splits", multiplicity: "1..*" }
-    ]
-  },
-
-  "sd-lld-case-5": {
-    title: "Tic-Tac-Toe Game UML Class Architecture",
-    subtitle: "Command Pattern (Move History) & State / Strategy Checkers",
-    designPatterns: ["Strategy Pattern", "Command Pattern"],
-    classes: [
-      {
-        name: "TicTacToeGame",
-        stereotype: "class",
-        description: "Main game orchestrator managing board grid, player turns, and O(1) win verification",
-        attributes: [
-          { visibility: "-", name: "board", type: "Board" },
-          { visibility: "-", name: "players", type: "Deque<Player>" }
-        ],
-        methods: [
-          { visibility: "+", name: "makeMove", parameters: "row: int, col: int", returnType: "boolean" },
-          { visibility: "+", name: "checkWinner", parameters: "row: int, col: int, piece: PieceType", returnType: "boolean" }
-        ]
-      },
-      {
-        name: "Board",
-        stereotype: "class",
-        description: "NxN grid storing playing pieces with row/col/diag counters",
-        attributes: [
-          { visibility: "-", name: "size", type: "int" },
-          { visibility: "-", name: "grid", type: "PlayingPiece[][]" },
-          { visibility: "-", name: "rowCount", type: "int[]" },
-          { visibility: "-", name: "colCount", type: "int[]" }
-        ],
-        methods: [
-          { visibility: "+", name: "placePiece", parameters: "row: int, col: int, piece: PlayingPiece", returnType: "boolean" }
-        ]
-      },
-      {
-        name: "PlayingPiece",
-        stereotype: "abstract",
-        description: "Abstract marker piece placed on board",
-        attributes: [
-          { visibility: "#", name: "pieceType", type: "PieceType" }
-        ],
-        methods: [
-          { visibility: "+", name: "getPieceType", parameters: "", returnType: "PieceType" }
-        ]
-      }
-    ],
-    relationships: [
-      { from: "TicTacToeGame", to: "Board", type: "composition", label: "maintains board", multiplicity: "1" },
-      { from: "Board", to: "PlayingPiece", type: "aggregation", label: "contains pieces", multiplicity: "N*N" }
+      { from: "Expense", to: "Split", type: "composition", label: "splits into", multiplicity: "1..*" },
+      { from: "Split", to: "User", type: "aggregation", label: "belongs to", multiplicity: "1" }
     ]
   },
 
   "sd-lld-case-6": {
-    title: "Hotel Management System UML Class Architecture",
-    subtitle: "Factory Pattern (Rooms) & State Pattern (Booking Lifecycle & Housekeeping)",
-    designPatterns: ["Factory Pattern", "State Pattern", "Singleton Pattern"],
+    title: "BookMyShow Ticket Booking UML Class Architecture",
+    subtitle: "Two-Phase Seat TTL Locking, Deadlock-Free Sorting & Booking State Machine",
+    designPatterns: ["State Pattern", "Strategy Pattern", "Distributed Lock"],
     classes: [
       {
-        name: "Hotel",
+        name: "BookingService",
         stereotype: "class",
-        description: "Manages room inventory, bookings, guests, and payments",
+        patternTag: "Orchestrator Service",
+        description: "Coordinates sorted seat locking, dynamic pricing, and atomic confirmation",
         attributes: [
-          { visibility: "-", name: "name", type: "String" },
-          { visibility: "-", name: "rooms", type: "List<Room>" }
+          { visibility: "-", name: "seatLockProvider", type: "SeatLockProvider" },
+          { visibility: "-", name: "pricingStrategy", type: "PricingStrategy" }
         ],
         methods: [
-          { visibility: "+", name: "bookRoom", parameters: "type: RoomType, checkIn: Date, checkOut: Date", returnType: "Booking" }
+          { visibility: "+", name: "lockAndCreateBooking", parameters: "showId: String, seatIds: List<String>, user: User", returnType: "Booking" },
+          { visibility: "+", name: "confirmBooking", parameters: "bookingId: String, paymentId: String", returnType: "Booking" }
         ]
       },
       {
-        name: "Room",
+        name: "SeatLockProvider",
+        stereotype: "interface",
+        patternTag: "Concurrency Lock Contract",
+        description: "Acquires 10-minute temporary TTL holds atomically in sorted order",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "lockSeats", parameters: "show: Show, seats: List<ShowSeat>, user: User", returnType: "void" },
+          { visibility: "+", name: "unlockSeats", parameters: "show: Show, seats: List<ShowSeat>", returnType: "void" }
+        ]
+      },
+      {
+        name: "RedisSeatLockProvider",
         stereotype: "class",
-        description: "Individual room with type (Deluxe, Suite, Standard) and status (Available, Occupied, Cleaning)",
+        patternTag: "Distributed Redis Implementation",
+        description: "Sorts seat IDs ascending (preventing deadlocks) and runs SET NX TTL locks",
         attributes: [
-          { visibility: "-", name: "roomNumber", type: "int" },
-          { visibility: "-", name: "type", type: "RoomType" },
-          { visibility: "-", name: "status", type: "RoomStatus" }
+          { visibility: "-", name: "lockTimeoutSeconds", type: "long" }
         ],
         methods: [
-          { visibility: "+", name: "markOccupied", parameters: "", returnType: "void" },
-          { visibility: "+", name: "markCleaning", parameters: "", returnType: "void" }
+          { visibility: "+", name: "lockSeats", parameters: "show: Show, seats: List<ShowSeat>, user: User", returnType: "void" }
         ]
+      },
+      {
+        name: "Show",
+        stereotype: "class",
+        description: "Specific movie screening inside a Cinema Screen holding ShowSeat statuses",
+        attributes: [
+          { visibility: "-", name: "showId", type: "String" },
+          { visibility: "-", name: "movie", type: "Movie" },
+          { visibility: "-", name: "seats", type: "List<ShowSeat>" }
+        ],
+        methods: [
+          { visibility: "+", name: "getAvailableSeats", parameters: "", returnType: "List<ShowSeat>" }
+        ]
+      },
+      {
+        name: "ShowSeat",
+        stereotype: "class",
+        description: "Per-show inventory unit with tier (VIP/Gold/Silver) and status",
+        attributes: [
+          { visibility: "-", name: "seatId", type: "String" },
+          { visibility: "-", name: "tier", type: "SeatTier" },
+          { visibility: "-", name: "status", type: "SeatStatus" }
+        ],
+        methods: []
       },
       {
         name: "Booking",
         stereotype: "class",
-        description: "Tracks reservation dates, guest details, invoice, and booking confirmation status",
+        patternTag: "FSM Entity (Created -> Confirmed / Expired)",
+        description: "Tracks reserved ShowSeats, payment status, and expiration lifecycle",
         attributes: [
           { visibility: "-", name: "bookingId", type: "String" },
-          { visibility: "-", name: "room", type: "Room" },
-          { visibility: "-", name: "guest", type: "Guest" },
+          { visibility: "-", name: "bookedSeats", type: "List<ShowSeat>" },
           { visibility: "-", name: "status", type: "BookingStatus" }
         ],
         methods: [
-          { visibility: "+", name: "cancelBooking", parameters: "", returnType: "boolean" }
+          { visibility: "+", name: "confirm", parameters: "", returnType: "void" },
+          { visibility: "+", name: "expire", parameters: "", returnType: "void" }
         ]
       }
     ],
     relationships: [
-      { from: "Hotel", to: "Room", type: "composition", label: "owns rooms", multiplicity: "1..*" },
-      { from: "Booking", to: "Room", type: "aggregation", label: "reserves room", multiplicity: "1" }
+      { from: "BookingService", to: "SeatLockProvider", type: "aggregation", label: "acquires TTL lock", multiplicity: "1" },
+      { from: "RedisSeatLockProvider", to: "SeatLockProvider", type: "implements", label: "implements" },
+      { from: "BookingService", to: "Booking", type: "dependency", label: "creates & confirms" },
+      { from: "Show", to: "ShowSeat", type: "composition", label: "tracks inventory", multiplicity: "1..*" },
+      { from: "Booking", to: "ShowSeat", type: "aggregation", label: "reserves seats", multiplicity: "1..*" }
     ]
   },
 
   "sd-lld-case-7": {
-    title: "Cricbuzz Live Cricket Scoring UML Class Architecture",
-    subtitle: "Observer Pattern (Ball-by-Ball Broadcast) & Strategy Pattern (Strike Rotation & Run Rate)",
-    designPatterns: ["Observer Pattern", "Strategy Pattern"],
+    title: "Async Logging Framework (Log4j / SLF4J) UML Class Architecture",
+    subtitle: "Chain of Responsibility (Severity Levels), Async RingBuffer Queue & Appender Sinks",
+    designPatterns: ["Singleton Pattern", "Chain of Responsibility", "Observer / Strategy"],
     classes: [
       {
-        name: "Match",
+        name: "LogManager",
         stereotype: "class",
-        description: "Represents live match with innings, teams, and active scorecard",
+        patternTag: "Singleton Factory",
+        description: "Configures logger hierarchy, root severity thresholds, and shared async dispatcher",
         attributes: [
-          { visibility: "-", name: "matchId", type: "String" },
-          { visibility: "-", name: "teamA", type: "Team" },
-          { visibility: "-", name: "teamB", type: "Team" },
-          { visibility: "-", name: "innings", type: "List<Inning>" }
+          { visibility: "-", name: "registry", type: "ConcurrentHashMap<String, Logger>" }
         ],
         methods: [
-          { visibility: "+", name: "recordBall", parameters: "ball: Ball", returnType: "void" },
-          { visibility: "+", name: "getCurrentScore", parameters: "", returnType: "ScoreCard" }
+          { visibility: "+", name: "getLogger", parameters: "name: String", returnType: "Logger" }
         ]
       },
+      {
+        name: "Logger",
+        stereotype: "class",
+        description: "App thread entry point building LogMessage and pushing non-blockingly",
+        attributes: [
+          { visibility: "-", name: "minLevel", type: "LogLevel" },
+          { visibility: "-", name: "dispatcher", type: "AsyncLogDispatcher" }
+        ],
+        methods: [
+          { visibility: "+", name: "log", parameters: "level: LogLevel, msg: String", returnType: "void" },
+          { visibility: "+", name: "error", parameters: "msg: String, ex: Throwable", returnType: "void" }
+        ]
+      },
+      {
+        name: "AsyncLogDispatcher",
+        stereotype: "class",
+        patternTag: "Producer-Consumer Queue",
+        description: "Pre-allocated RingBuffer / BlockingQueue draining events cleanly on daemon thread",
+        attributes: [
+          { visibility: "-", name: "queue", type: "BlockingQueue<LogMessage>" },
+          { visibility: "-", name: "appenders", type: "List<LogAppender>" }
+        ],
+        methods: [
+          { visibility: "+", name: "offer", parameters: "event: LogMessage", returnType: "boolean" },
+          { visibility: "-", name: "flushLoop", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "LogAppender",
+        stereotype: "interface",
+        patternTag: "Sink Strategy",
+        description: "Destination contract formatting and writing messages out-of-band",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "append", parameters: "event: LogMessage", returnType: "void" }
+        ]
+      },
+      {
+        name: "ConsoleAppender",
+        stereotype: "class",
+        patternTag: "Concrete Appender",
+        description: "Writes formatted structured JSON/ANSI lines to stdout",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "append", parameters: "event: LogMessage", returnType: "void" }
+        ]
+      },
+      {
+        name: "RollingFileAppender",
+        stereotype: "class",
+        patternTag: "Concrete Appender",
+        description: "Rotates files past 50MB and compresses historical archives with GZIP",
+        attributes: [
+          { visibility: "-", name: "maxFileBytes", type: "long" },
+          { visibility: "-", name: "filePath", type: "Path" }
+        ],
+        methods: [
+          { visibility: "+", name: "append", parameters: "event: LogMessage", returnType: "void" },
+          { visibility: "-", name: "rotateAndCompress", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "LogMessage",
+        stereotype: "class",
+        description: "Immutable event payload stamped with timestamp, thread name, and level",
+        attributes: [
+          { visibility: "-", name: "level", type: "LogLevel" },
+          { visibility: "-", name: "timestamp", type: "long" },
+          { visibility: "-", name: "threadName", type: "String" }
+        ],
+        methods: []
+      }
+    ],
+    relationships: [
+      { from: "LogManager", to: "Logger", type: "dependency", label: "creates & caches" },
+      { from: "Logger", to: "AsyncLogDispatcher", type: "aggregation", label: "enqueues non-blocking", multiplicity: "1" },
+      { from: "Logger", to: "LogMessage", type: "dependency", label: "builds event" },
+      { from: "AsyncLogDispatcher", to: "LogAppender", type: "aggregation", label: "fans out to sinks", multiplicity: "1..*" },
+      { from: "ConsoleAppender", to: "LogAppender", type: "implements", label: "implements" },
+      { from: "RollingFileAppender", to: "LogAppender", type: "implements", label: "implements" }
+    ]
+  },
+
+  "sd-lld-case-8": {
+    title: "Thread-Safe In-Memory LRU Cache UML Class Architecture",
+    subtitle: "O(1) HashMap + Sentinel Doubly Linked List with Pluggable Eviction & Striped Locking",
+    designPatterns: ["Strategy Pattern", "Striped Concurrency", "Sentinel Pattern"],
+    classes: [
+      {
+        name: "Cache",
+        stereotype: "interface",
+        patternTag: "Core Cache Contract",
+        description: "Public cache contract supporting O(1) lookups, TTL expiry, and writes",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "get", parameters: "key: K", returnType: "V" },
+          { visibility: "+", name: "put", parameters: "key: K, val: V, ttlMs: long", returnType: "void" }
+        ]
+      },
+      {
+        name: "LRUCache",
+        stereotype: "class",
+        patternTag: "Concrete Implementation",
+        description: "Coordinates HashMap O(1) indexing with DLL ordering and striped ReentrantLocks",
+        attributes: [
+          { visibility: "-", name: "capacity", type: "int" },
+          { visibility: "-", name: "map", type: "Map<K, CacheNode<K,V>>" },
+          { visibility: "-", name: "dll", type: "DoublyLinkedList<K,V>" },
+          { visibility: "-", name: "lock", type: "ReentrantLock" }
+        ],
+        methods: [
+          { visibility: "+", name: "get", parameters: "key: K", returnType: "V" },
+          { visibility: "+", name: "put", parameters: "key: K, val: V, ttlMs: long", returnType: "void" }
+        ]
+      },
+      {
+        name: "DoublyLinkedList",
+        stereotype: "class",
+        patternTag: "Sentinel Head/Tail Structure",
+        description: "Dummy head/tail nodes eliminate null checks on promote-to-head and tail eviction",
+        attributes: [
+          { visibility: "-", name: "head", type: "CacheNode<K,V>" },
+          { visibility: "-", name: "tail", type: "CacheNode<K,V>" }
+        ],
+        methods: [
+          { visibility: "+", name: "moveToFront", parameters: "node: CacheNode<K,V>", returnType: "void" },
+          { visibility: "+", name: "removeTail", parameters: "", returnType: "CacheNode<K,V>" }
+        ]
+      },
+      {
+        name: "CacheNode",
+        stereotype: "class",
+        description: "Stores entry key, value, prev/next pointers, and expiresAt epoch millis",
+        attributes: [
+          { visibility: "-", name: "key", type: "K" },
+          { visibility: "-", name: "value", type: "V" },
+          { visibility: "-", name: "expiresAt", type: "long" }
+        ],
+        methods: [
+          { visibility: "+", name: "isExpired", parameters: "", returnType: "boolean" }
+        ]
+      },
+      {
+        name: "EvictionPolicy",
+        stereotype: "interface",
+        patternTag: "Strategy Interface",
+        description: "Optional pluggable hook swapping LRU, LFU, or FIFO key eviction policies",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "recordAccess", parameters: "key: K", returnType: "void" },
+          { visibility: "+", name: "evictKey", parameters: "", returnType: "K" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "LRUCache", to: "Cache", type: "implements", label: "implements" },
+      { from: "LRUCache", to: "DoublyLinkedList", type: "composition", label: "orders recency", multiplicity: "1" },
+      { from: "LRUCache", to: "EvictionPolicy", type: "aggregation", label: "delegates policy", multiplicity: "1" },
+      { from: "DoublyLinkedList", to: "CacheNode", type: "composition", label: "links nodes O(1)", multiplicity: "0..*" }
+    ]
+  },
+
+  "sd-lld-case-9": {
+    title: "Cricbuzz Live Cricket Scoreboard UML Class Architecture",
+    subtitle: "Observer Broadcast (Ball-by-Ball Events), Command Undo & DLS Target Strategy",
+    designPatterns: ["Observer Pattern", "Command Pattern", "Strategy Pattern"],
+    classes: [
       {
         name: "MatchSubject",
         stereotype: "interface",
         patternTag: "Subject (Observer Pattern)",
-        description: "Allows commentary and scoreboard listeners to receive real-time ball updates",
+        description: "Registers live scorecard, commentary, and push notification observers",
         attributes: [],
         methods: [
-          { visibility: "+", name: "registerObserver", parameters: "obs: MatchObserver", returnType: "void" },
+          { visibility: "+", name: "registerObserver", parameters: "obs: ScoreObserver", returnType: "void" },
           { visibility: "+", name: "notifyObservers", parameters: "event: BallEvent", returnType: "void" }
+        ]
+      },
+      {
+        name: "Match",
+        stereotype: "class",
+        patternTag: "Concrete Subject",
+        description: "Maintains innings, overs, teams, and emits immutable BallEvents on each delivery",
+        attributes: [
+          { visibility: "-", name: "matchId", type: "String" },
+          { visibility: "-", name: "innings", type: "List<Inning>" },
+          { visibility: "-", name: "observers", type: "List<ScoreObserver>" },
+          { visibility: "-", name: "targetStrategy", type: "TargetStrategy" }
+        ],
+        methods: [
+          { visibility: "+", name: "recordBall", parameters: "ball: BallEvent", returnType: "void" },
+          { visibility: "+", name: "undoBall", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "ScoreObserver",
+        stereotype: "interface",
+        patternTag: "Observer Interface",
+        description: "Subscriber contract triggered on runs, wickets, extras, and over ends",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "onBallUpdate", parameters: "event: BallEvent", returnType: "void" }
         ]
       },
       {
         name: "CommentaryService",
         stereotype: "class",
         patternTag: "Concrete Observer",
-        description: "Receives ball events and generates localized textual commentary",
+        description: "Translates raw BallEvent metadata into rich localized text commentary",
         attributes: [
-          { visibility: "-", name: "commentaryLog", type: "List<String>" }
+          { visibility: "-", name: "feed", type: "List<String>" }
         ],
         methods: [
-          { visibility: "+", name: "onBallEvent", parameters: "event: BallEvent", returnType: "void" }
+          { visibility: "+", name: "onBallUpdate", parameters: "event: BallEvent", returnType: "void" }
         ]
+      },
+      {
+        name: "ScorecardDisplay",
+        stereotype: "class",
+        patternTag: "Concrete Observer",
+        description: "Rotates batter strike on odd runs/over completion and pushes UI updates",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "onBallUpdate", parameters: "event: BallEvent", returnType: "void" }
+        ]
+      },
+      {
+        name: "TargetStrategy",
+        stereotype: "interface",
+        patternTag: "Strategy Pattern (Standard vs DLS)",
+        description: "Computes par target dynamically during standard vs rain-interrupted matches",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "calculateTarget", parameters: "match: Match", returnType: "int" }
+        ]
+      },
+      {
+        name: "BallEvent",
+        stereotype: "class",
+        description: "Immutable ball outcome record (runs, extra type, wicket flag, striker)",
+        attributes: [
+          { visibility: "-", name: "runs", type: "int" },
+          { visibility: "-", name: "isWideOrNoBall", type: "boolean" },
+          { visibility: "-", name: "wicket", type: "Wicket" }
+        ],
+        methods: []
       }
     ],
     relationships: [
       { from: "Match", to: "MatchSubject", type: "implements", label: "implements" },
-      { from: "CommentaryService", to: "MatchSubject", type: "dependency", label: "subscribes to events" }
+      { from: "Match", to: "ScoreObserver", type: "aggregation", label: "notifies async", multiplicity: "*" },
+      { from: "Match", to: "TargetStrategy", type: "aggregation", label: "computes DLS target", multiplicity: "1" },
+      { from: "Match", to: "BallEvent", type: "dependency", label: "records & emits" },
+      { from: "CommentaryService", to: "ScoreObserver", type: "implements", label: "implements" },
+      { from: "ScorecardDisplay", to: "ScoreObserver", type: "implements", label: "implements" }
     ]
   },
 
-  "sd-lld-case-8": {
-    title: "Distributed Rate Limiter UML Class Architecture",
-    subtitle: "Strategy Pattern (Algorithm Swapping) & Factory Pattern (Limiter Instantiation)",
-    designPatterns: ["Strategy Pattern", "Factory Pattern"],
+  "sd-lld-case-10": {
+    title: "ATM Controller UML Class Architecture",
+    subtitle: "State Machine Pattern (Lifecycle Transitions) & Chain of Responsibility (Cash Dispenser)",
+    designPatterns: ["State Pattern", "Chain of Responsibility Pattern", "Singleton Pattern"],
     classes: [
       {
-        name: "RateLimiter",
+        name: "ATMController",
+        stereotype: "class",
+        patternTag: "Context (State Pattern)",
+        description: "Central orchestrator maintaining current ATM state, inventory, and hardware",
+        attributes: [
+          { visibility: "-", name: "currentState", type: "ATMState" },
+          { visibility: "-", name: "cashDispenser", type: "CashDispenser" },
+          { visibility: "-", name: "atmBalance", type: "double" },
+          { visibility: "-", name: "insertedCard", type: "Card" }
+        ],
+        methods: [
+          { visibility: "+", name: "changeState", parameters: "newState: ATMState", returnType: "void" },
+          { visibility: "+", name: "insertCard", parameters: "card: Card", returnType: "void" },
+          { visibility: "+", name: "authenticatePin", parameters: "pin: int", returnType: "boolean" },
+          { visibility: "+", name: "withdrawCash", parameters: "amount: double", returnType: "void" }
+        ]
+      },
+      {
+        name: "ATMState",
         stereotype: "interface",
-        patternTag: "Strategy Interface",
-        description: "Defines contracts for token granting against client identifier",
+        patternTag: "State Interface",
+        description: "Defines contracts for all allowable user actions across lifecycle phases",
         attributes: [],
         methods: [
-          { visibility: "+", name: "allowRequest", parameters: "clientId: String, tokens: int", returnType: "boolean" }
+          { visibility: "+", name: "insertCard", parameters: "atm: ATMController, card: Card", returnType: "void" },
+          { visibility: "+", name: "authenticatePin", parameters: "atm: ATMController, pin: int", returnType: "boolean" },
+          { visibility: "+", name: "withdrawCash", parameters: "atm: ATMController, amount: double", returnType: "void" }
         ]
       },
       {
-        name: "TokenBucketRateLimiter",
+        name: "IdleState",
         stereotype: "class",
-        patternTag: "Concrete Strategy",
-        description: "Replenishes fixed tokens per second with maximum bucket burst capacity",
-        attributes: [
-          { visibility: "-", name: "capacity", type: "long" },
-          { visibility: "-", name: "refillRate", type: "long" },
-          { visibility: "-", name: "currentTokens", type: "long" }
-        ],
-        methods: [
-          { visibility: "+", name: "allowRequest", parameters: "clientId: String, tokens: int", returnType: "boolean" }
-        ]
-      },
-      {
-        name: "SlidingWindowRateLimiter",
-        stereotype: "class",
-        patternTag: "Concrete Strategy",
-        description: "Computes weighted request rate across previous and current time slices",
-        attributes: [
-          { visibility: "-", name: "windowSizeMs", type: "long" }
-        ],
-        methods: [
-          { visibility: "+", name: "allowRequest", parameters: "clientId: String, tokens: int", returnType: "boolean" }
-        ]
-      },
-      {
-        name: "RateLimiterFactory",
-        stereotype: "class",
-        patternTag: "Factory Pattern",
-        description: "Factory instantiating optimal rate limiting algorithm based on client configuration",
+        patternTag: "Concrete State",
+        description: "Default state waiting for card insertion; rejects PIN/cash withdrawals",
         attributes: [],
         methods: [
-          { visibility: "+", name: "createLimiter", parameters: "type: LimiterType, config: Config", returnType: "RateLimiter" }
+          { visibility: "+", name: "insertCard", parameters: "atm: ATMController, card: Card", returnType: "void" }
+        ]
+      },
+      {
+        name: "HasCardState",
+        stereotype: "class",
+        patternTag: "Concrete State",
+        description: "Card inserted; prompts PIN and enforces max 3 failed attempts",
+        attributes: [
+          { visibility: "-", name: "failedAttempts", type: "int" }
+        ],
+        methods: [
+          { visibility: "+", name: "authenticatePin", parameters: "atm: ATMController, pin: int", returnType: "boolean" }
+        ]
+      },
+      {
+        name: "DispensingState",
+        stereotype: "class",
+        patternTag: "Concrete State",
+        description: "Triggers physical bill dispensing via Chain of Responsibility handlers",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "withdrawCash", parameters: "atm: ATMController, amount: double", returnType: "void" }
+        ]
+      },
+      {
+        name: "CashDispenser",
+        stereotype: "abstract",
+        patternTag: "Chain Handler",
+        description: "Dispenses notes of specific denomination and delegates remainder downstream",
+        attributes: [
+          { visibility: "#", name: "nextDispenser", type: "CashDispenser" },
+          { visibility: "#", name: "denominationValue", type: "int" }
+        ],
+        methods: [
+          { visibility: "+", name: "setNextDispenser", parameters: "next: CashDispenser", returnType: "void" },
+          { visibility: "+", name: "dispense", parameters: "amount: int", returnType: "void" }
+        ]
+      },
+      {
+        name: "HundredDollarDispenser",
+        stereotype: "class",
+        patternTag: "Concrete Handler ($100)",
+        description: "Dispenses $100 bills first, then forwards remainder to $50/$20 dispensers",
+        attributes: [
+          { visibility: "-", name: "availableNotes", type: "int" }
+        ],
+        methods: [
+          { visibility: "+", name: "dispense", parameters: "amount: int", returnType: "void" }
+        ]
+      },
+      {
+        name: "Card",
+        stereotype: "class",
+        description: "Plastic card carrying card metadata linked to customer BankAccount",
+        attributes: [
+          { visibility: "-", name: "cardNumber", type: "String" },
+          { visibility: "-", name: "bankAccount", type: "BankAccount" }
+        ],
+        methods: [
+          { visibility: "+", name: "validatePin", parameters: "pin: int", returnType: "boolean" }
         ]
       }
     ],
     relationships: [
-      { from: "TokenBucketRateLimiter", to: "RateLimiter", type: "implements", label: "implements" },
-      { from: "SlidingWindowRateLimiter", to: "RateLimiter", type: "implements", label: "implements" },
-      { from: "RateLimiterFactory", to: "RateLimiter", type: "dependency", label: "creates" }
+      { from: "ATMController", to: "ATMState", type: "composition", label: "maintains state", multiplicity: "1" },
+      { from: "ATMController", to: "CashDispenser", type: "composition", label: "runs chain", multiplicity: "1" },
+      { from: "IdleState", to: "ATMState", type: "implements", label: "implements" },
+      { from: "HasCardState", to: "ATMState", type: "implements", label: "implements" },
+      { from: "DispensingState", to: "ATMState", type: "implements", label: "implements" },
+      { from: "HundredDollarDispenser", to: "CashDispenser", type: "extends", label: "extends" },
+      { from: "CashDispenser", to: "CashDispenser", type: "aggregation", label: "next in chain", multiplicity: "0..1" },
+      { from: "ATMController", to: "Card", type: "aggregation", label: "holds inserted", multiplicity: "0..1" }
     ]
   },
 
-  "sd-lld-case-9": {
-    title: "Coffee Vending Machine UML Class Architecture",
-    subtitle: "State Pattern (Machine Hardware Lifecycle) & Decorator / Strategy Pattern (Ingredient Customization)",
-    designPatterns: ["State Pattern", "Decorator Pattern", "Strategy Pattern"],
+  // ============================================================================
+  // PART 2: ALL 25 LLD DESIGN PATTERNS & SOLID PRINCIPLES
+  // ============================================================================
+
+  "lld-solid-1": {
+    title: "Single Responsibility Principle (SRP) Refactoring UML",
+    subtitle: "Breaking a Monolithic God Class into Cohesive Collaborators",
+    designPatterns: ["Single Responsibility (SRP)", "Separation of Concerns"],
     classes: [
       {
-        name: "CoffeeMachine",
+        name: "InvoiceFacade",
         stereotype: "class",
-        patternTag: "Context (State Pattern)",
-        description: "Orchestrates user coin insertion, recipe selection, and inventory dispensing",
+        patternTag: "Thin Orchestrator",
+        description: "Coordinates tax math, persistence, and notification without owning their logic",
         attributes: [
-          { visibility: "-", name: "currentState", type: "MachineState" },
-          { visibility: "-", name: "inventory", type: "Inventory" },
-          { visibility: "-", name: "insertedCoins", type: "double" }
+          { visibility: "-", name: "calculator", type: "InvoiceCalculator" },
+          { visibility: "-", name: "repository", type: "InvoiceRepository" },
+          { visibility: "-", name: "notifier", type: "InvoiceNotifier" }
         ],
         methods: [
-          { visibility: "+", name: "insertMoney", parameters: "amount: double", returnType: "void" },
-          { visibility: "+", name: "selectBeverage", parameters: "beverage: Beverage", returnType: "void" },
-          { visibility: "+", name: "dispense", parameters: "", returnType: "void" }
+          { visibility: "+", name: "process", parameters: "inv: Invoice", returnType: "void" }
         ]
       },
       {
-        name: "Beverage",
-        stereotype: "abstract",
-        description: "Abstract coffee drink with recipe and price calculation",
+        name: "InvoiceCalculator",
+        stereotype: "class",
+        patternTag: "Domain Logic Only",
+        description: "Changes ONLY when finance/tax calculation rules evolve",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "calculateTotal", parameters: "inv: Invoice", returnType: "BigDecimal" }
+        ]
+      },
+      {
+        name: "InvoiceRepository",
+        stereotype: "class",
+        patternTag: "Persistence Only",
+        description: "Changes ONLY when database schema or SQL storage engine changes",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "save", parameters: "inv: Invoice", returnType: "void" }
+        ]
+      },
+      {
+        name: "InvoiceNotifier",
+        stereotype: "class",
+        patternTag: "Messaging Only",
+        description: "Changes ONLY when email templates or delivery channels change",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "sendNotification", parameters: "inv: Invoice", returnType: "void" }
+        ]
+      },
+      {
+        name: "Invoice",
+        stereotype: "class",
+        description: "Core domain entity holding line items and calculated totals",
         attributes: [
-          { visibility: "#", name: "name", type: "String" },
-          { visibility: "#", name: "basePrice", type: "double" }
+          { visibility: "-", name: "id", type: "String" },
+          { visibility: "-", name: "total", type: "BigDecimal" }
+        ],
+        methods: []
+      }
+    ],
+    relationships: [
+      { from: "InvoiceFacade", to: "InvoiceCalculator", type: "aggregation", label: "delegates pricing", multiplicity: "1" },
+      { from: "InvoiceFacade", to: "InvoiceRepository", type: "aggregation", label: "persists via", multiplicity: "1" },
+      { from: "InvoiceFacade", to: "InvoiceNotifier", type: "aggregation", label: "notifies via", multiplicity: "1" },
+      { from: "InvoiceCalculator", to: "Invoice", type: "dependency", label: "computes on" }
+    ]
+  },
+
+  "lld-solid-2": {
+    title: "Open/Closed Principle (OCP) via Strategy UML",
+    subtitle: "Extending Behavior by Adding Classes Rather Than Editing Existing Switch Statements",
+    designPatterns: ["Open/Closed Principle (OCP)", "Strategy Pattern"],
+    classes: [
+      {
+        name: "PaymentService",
+        stereotype: "class",
+        patternTag: "Closed for Modification",
+        description: "Receives auto-wired strategy map; adding new payment methods needs 0 edits here",
+        attributes: [
+          { visibility: "-", name: "strategies", type: "Map<String, PaymentStrategy>" }
+        ],
+        methods: [
+          { visibility: "+", name: "execute", parameters: "type: String, amount: double", returnType: "void" }
+        ]
+      },
+      {
+        name: "PaymentStrategy",
+        stereotype: "interface",
+        patternTag: "Extension Seam",
+        description: "Stable contract implemented by every payment mechanism",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "pay", parameters: "amount: double", returnType: "void" }
+        ]
+      },
+      {
+        name: "CreditCardPayment",
+        stereotype: "class",
+        patternTag: "Open Extension",
+        description: "Encapsulates card authorization and 3DS processing cleanly",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "pay", parameters: "amount: double", returnType: "void" }
+        ]
+      },
+      {
+        name: "CryptoPayment",
+        stereotype: "class",
+        patternTag: "Open Extension",
+        description: "Encapsulates blockchain wallet settlement cleanly",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "pay", parameters: "amount: double", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "PaymentService", to: "PaymentStrategy", type: "aggregation", label: "invokes by key", multiplicity: "1..*" },
+      { from: "CreditCardPayment", to: "PaymentStrategy", type: "implements", label: "implements" },
+      { from: "CryptoPayment", to: "PaymentStrategy", type: "implements", label: "implements" }
+    ]
+  },
+
+  "lld-solid-3": {
+    title: "Liskov Substitution Principle (LSP) Fix UML",
+    subtitle: "Replacing Broken Square-Extends-Rectangle Inheritance with a Shared Shape Contract",
+    designPatterns: ["Liskov Substitution (LSP)", "Composition over Inheritance"],
+    classes: [
+      {
+        name: "ShapeCalculator",
+        stereotype: "class",
+        description: "Calls getArea() safely on any Shape without hidden setter side-effect bugs",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "sumAreas", parameters: "shapes: List<Shape>", returnType: "int" }
+        ]
+      },
+      {
+        name: "Shape",
+        stereotype: "interface",
+        patternTag: "Behavioral Contract",
+        description: "Immutable behavioral contract fulfilled honestly by all geometries",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "getArea", parameters: "", returnType: "int" }
+        ]
+      },
+      {
+        name: "Rectangle",
+        stereotype: "class",
+        patternTag: "Independent Shape",
+        description: "Maintains independent immutable width and height fields",
+        attributes: [
+          { visibility: "-", name: "width", type: "int" },
+          { visibility: "-", name: "height", type: "int" }
+        ],
+        methods: [
+          { visibility: "+", name: "getArea", parameters: "", returnType: "int" }
+        ]
+      },
+      {
+        name: "Square",
+        stereotype: "class",
+        patternTag: "Independent Shape",
+        description: "Maintains single side field without breaking Rectangle's width/height invariant",
+        attributes: [
+          { visibility: "-", name: "side", type: "int" }
+        ],
+        methods: [
+          { visibility: "+", name: "getArea", parameters: "", returnType: "int" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "ShapeCalculator", to: "Shape", type: "dependency", label: "substitutes safely" },
+      { from: "Rectangle", to: "Shape", type: "implements", label: "implements" },
+      { from: "Square", to: "Shape", type: "implements", label: "implements" }
+    ]
+  },
+
+  "lld-solid-4": {
+    title: "Interface Segregation Principle (ISP) UML",
+    subtitle: "Splitting a Bloated Fat Interface into Role-Specific Contracts",
+    designPatterns: ["Interface Segregation (ISP)", "Role Interfaces"],
+    classes: [
+      {
+        name: "Workable",
+        stereotype: "interface",
+        patternTag: "Role Interface 1",
+        description: "Contains ONLY task execution contract",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "work", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "Feedable",
+        stereotype: "interface",
+        patternTag: "Role Interface 2",
+        description: "Separated break/meal contract so robots aren't forced to implement it",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "eat", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "HumanWorker",
+        stereotype: "class",
+        description: "Implements both Workable and Feedable cleanly",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "work", parameters: "", returnType: "void" },
+          { visibility: "+", name: "eat", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "RobotWorker",
+        stereotype: "class",
+        description: "Implements ONLY Workable — zero dummy UnsupportedOperationException stubs!",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "work", parameters: "", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "HumanWorker", to: "Workable", type: "implements", label: "implements" },
+      { from: "HumanWorker", to: "Feedable", type: "implements", label: "implements" },
+      { from: "RobotWorker", to: "Workable", type: "implements", label: "implements only needed" }
+    ]
+  },
+
+  "lld-solid-5": {
+    title: "Dependency Inversion Principle (DIP) & DI UML",
+    subtitle: "High-Level Business Logic Owns the Interface; Infrastructure Plugs Into It",
+    designPatterns: ["Dependency Inversion (DIP)", "Constructor DI"],
+    classes: [
+      {
+        name: "NotificationService",
+        stereotype: "class",
+        patternTag: "High-Level Domain Policy",
+        description: "Depends strictly on UserRepository port rather than concrete SQL drivers",
+        attributes: [
+          { visibility: "-", name: "userRepo", type: "UserRepository" }
+        ],
+        methods: [
+          { visibility: "+", name: "sendWelcome", parameters: "id: UUID", returnType: "void" }
+        ]
+      },
+      {
+        name: "UserRepository",
+        stereotype: "interface",
+        patternTag: "Domain Port (Owned by Core)",
+        description: "Abstraction defining persistence needs without leaking JDBC/JPA types",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "findById", parameters: "id: UUID", returnType: "User" }
+        ]
+      },
+      {
+        name: "PostgresUserRepository",
+        stereotype: "class",
+        patternTag: "Low-Level Infrastructure Adapter",
+        description: "Inverted dependency: concrete infrastructure implements the domain contract",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "findById", parameters: "id: UUID", returnType: "User" }
+        ]
+      },
+      {
+        name: "MockUserRepository",
+        stereotype: "class",
+        patternTag: "Fast Unit Test Double",
+        description: "Dropped seamlessly via constructor injection without spinning up a DB",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "findById", parameters: "id: UUID", returnType: "User" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "NotificationService", to: "UserRepository", type: "aggregation", label: "injected via ctor", multiplicity: "1" },
+      { from: "PostgresUserRepository", to: "UserRepository", type: "implements", label: "implements (inverted)" },
+      { from: "MockUserRepository", to: "UserRepository", type: "implements", label: "implements in tests" }
+    ]
+  },
+
+  "lld-solid-6": {
+    title: "Law of Demeter (Tell, Don't Ask) Delegation UML",
+    subtitle: "Eliminating Brittle order.getCustomer().getAddress().getCity() Chaining",
+    designPatterns: ["Law of Demeter", "Tell Don't Ask"],
+    classes: [
+      {
+        name: "ShippingClient",
+        stereotype: "class",
+        description: "Talks ONLY to its immediate friend Order via order.getCustomerCity()",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "printLabel", parameters: "order: Order", returnType: "void" }
+        ]
+      },
+      {
+        name: "Order",
+        stereotype: "class",
+        patternTag: "Delegation Boundary",
+        description: "Encapsulates Customer reference and delegates getCustomerCity() cleanly",
+        attributes: [
+          { visibility: "-", name: "customer", type: "Customer" }
+        ],
+        methods: [
+          { visibility: "+", name: "getCustomerCity", parameters: "", returnType: "String" }
+        ]
+      },
+      {
+        name: "Customer",
+        stereotype: "class",
+        patternTag: "Encapsulated Internal Friend",
+        description: "Owns Address internal representation; shields callers if schema changes",
+        attributes: [
+          { visibility: "-", name: "address", type: "Address" }
+        ],
+        methods: [
+          { visibility: "+", name: "getCity", parameters: "", returnType: "String" }
+        ]
+      },
+      {
+        name: "Address",
+        stereotype: "class",
+        description: "Hidden leaf value object unknown to ShippingClient",
+        attributes: [
+          { visibility: "-", name: "city", type: "String" }
+        ],
+        methods: [
+          { visibility: "+", name: "getCity", parameters: "", returnType: "String" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "ShippingClient", to: "Order", type: "dependency", label: "asks immediate friend only" },
+      { from: "Order", to: "Customer", type: "aggregation", label: "delegates cleanly", multiplicity: "1" },
+      { from: "Customer", to: "Address", type: "composition", label: "hides internals", multiplicity: "1" }
+    ]
+  },
+
+  "lld-create-1": {
+    title: "Thread-Safe Singleton Variants UML",
+    subtitle: "Double-Checked Locking (volatile), Bill Pugh Static Holder & Enum Singleton",
+    designPatterns: ["Singleton Pattern", "Lazy Holder", "Thread Safety"],
+    classes: [
+      {
+        name: "ServiceConsumer",
+        stereotype: "class",
+        description: "Accesses global coordinator via static getInstance() or Enum.INSTANCE",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "run", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "DclSingleton",
+        stereotype: "class",
+        patternTag: "Double-Checked + volatile",
+        description: "Locks once on first call; volatile prevents instruction reordering bugs",
+        attributes: [
+          { visibility: "-", name: "instance", type: "volatile DclSingleton" }
+        ],
+        methods: [
+          { visibility: "-", name: "DclSingleton", parameters: "", returnType: "ctor" },
+          { visibility: "+", name: "getInstance", parameters: "", returnType: "DclSingleton" }
+        ]
+      },
+      {
+        name: "BillPughSingleton",
+        stereotype: "class",
+        patternTag: "Zero-Lock ClassLoader Lazy",
+        description: "Relies on JVM class-loading guarantees inside static inner Holder",
+        attributes: [],
+        methods: [
+          { visibility: "-", name: "BillPughSingleton", parameters: "", returnType: "ctor" },
+          { visibility: "+", name: "getInstance", parameters: "", returnType: "BillPughSingleton" }
+        ]
+      },
+      {
+        name: "SingletonHolder",
+        stereotype: "class",
+        patternTag: "Static Inner Class",
+        description: "Loaded lazily by JVM only when getInstance() is invoked",
+        attributes: [
+          { visibility: "-", name: "INSTANCE", type: "static final BillPughSingleton" }
+        ],
+        methods: []
+      },
+      {
+        name: "EnumSingleton",
+        stereotype: "enum",
+        patternTag: "Effective Java Gold Standard",
+        description: "Naturally serialization-safe & immune to reflection attacks",
+        attributes: [
+          { visibility: "+", name: "INSTANCE", type: "EnumSingleton" }
+        ],
+        methods: [
+          { visibility: "+", name: "doWork", parameters: "", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "ServiceConsumer", to: "DclSingleton", type: "dependency", label: "calls getInstance()" },
+      { from: "ServiceConsumer", to: "EnumSingleton", type: "dependency", label: "uses INSTANCE" },
+      { from: "BillPughSingleton", to: "SingletonHolder", type: "composition", label: "loads lazily", multiplicity: "1" },
+      { from: "ServiceConsumer", to: "BillPughSingleton", type: "dependency", label: "calls getInstance()" }
+    ]
+  },
+
+  "lld-create-2": {
+    title: "Factory Method Pattern UML Architecture",
+    subtitle: "Decoupling Callers From Concrete Constructors via Factory Abstraction",
+    designPatterns: ["Factory Method Pattern", "Open/Closed Principle"],
+    classes: [
+      {
+        name: "AlertService",
+        stereotype: "class",
+        patternTag: "Client",
+        description: "Depends ONLY on Notification interface — never uses new EmailNotification()",
+        attributes: [
+          { visibility: "-", name: "factory", type: "NotificationFactory" }
+        ],
+        methods: [
+          { visibility: "+", name: "notifyUser", parameters: "channel: String, msg: String", returnType: "void" }
+        ]
+      },
+      {
+        name: "NotificationFactory",
+        stereotype: "class",
+        patternTag: "Factory Creator",
+        description: "Centralizes object creation and channel selection switch cleanly in one spot",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "createNotification", parameters: "channel: String", returnType: "Notification" }
+        ]
+      },
+      {
+        name: "Notification",
+        stereotype: "interface",
+        patternTag: "Product Interface",
+        description: "Uniform sending contract shared across delivery implementations",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "send", parameters: "message: String", returnType: "void" }
+        ]
+      },
+      {
+        name: "EmailNotification",
+        stereotype: "class",
+        patternTag: "Concrete Product",
+        description: "Dispatches SMTP / SendGrid alert emails",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "send", parameters: "message: String", returnType: "void" }
+        ]
+      },
+      {
+        name: "SmsNotification",
+        stereotype: "class",
+        patternTag: "Concrete Product",
+        description: "Dispatches Twilio SMS text messages",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "send", parameters: "message: String", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "AlertService", to: "NotificationFactory", type: "aggregation", label: "asks factory", multiplicity: "1" },
+      { from: "AlertService", to: "Notification", type: "dependency", label: "invokes interface" },
+      { from: "NotificationFactory", to: "Notification", type: "dependency", label: "instantiates" },
+      { from: "EmailNotification", to: "Notification", type: "implements", label: "implements" },
+      { from: "SmsNotification", to: "Notification", type: "implements", label: "implements" }
+    ]
+  },
+
+  "lld-create-3": {
+    title: "Builder Pattern (Immutability & Validation) UML",
+    subtitle: "Eliminating Telescoping Constructors with Fluent Step-by-Step Construction",
+    designPatterns: ["Builder Pattern", "Immutable Object"],
+    classes: [
+      {
+        name: "RegistrationController",
+        stereotype: "class",
+        patternTag: "Director / Caller",
+        description: "Chains fluent Builder setters cleanly before calling validating build()",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "register", parameters: "dto: UserDto", returnType: "UserProfile" }
+        ]
+      },
+      {
+        name: "UserProfile",
+        stereotype: "class",
+        patternTag: "Immutable Product",
+        description: "Final fields & private constructor accepting Builder ensure safe thread sharing",
+        attributes: [
+          { visibility: "-", name: "username", type: "final String" },
+          { visibility: "-", name: "email", type: "final String" },
+          { visibility: "-", name: "age", type: "final int" }
+        ],
+        methods: [
+          { visibility: "-", name: "UserProfile", parameters: "builder: Builder", returnType: "ctor" },
+          { visibility: "+", name: "getUsername", parameters: "", returnType: "String" }
+        ]
+      },
+      {
+        name: "UserProfileBuilder",
+        stereotype: "class",
+        patternTag: "Static Inner Builder",
+        description: "Collects optional args fluently and enforces cross-field validation inside build()",
+        attributes: [
+          { visibility: "-", name: "username", type: "String" },
+          { visibility: "-", name: "email", type: "String" },
+          { visibility: "-", name: "age", type: "int" }
+        ],
+        methods: [
+          { visibility: "+", name: "username", parameters: "u: String", returnType: "Builder" },
+          { visibility: "+", name: "email", parameters: "e: String", returnType: "Builder" },
+          { visibility: "+", name: "age", parameters: "a: int", returnType: "Builder" },
+          { visibility: "+", name: "build", parameters: "", returnType: "UserProfile" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "RegistrationController", to: "UserProfileBuilder", type: "dependency", label: "chains fluent setters" },
+      { from: "UserProfileBuilder", to: "UserProfile", type: "dependency", label: "validates & constructs" }
+    ]
+  },
+
+  "lld-create-4": {
+    title: "Prototype Pattern (Deep Copy Cloning) UML",
+    subtitle: "Cloning Expensive Objects Safely Without Sharing Mutable Child Lists",
+    designPatterns: ["Prototype Pattern", "Copy Constructor"],
+    classes: [
+      {
+        name: "CharacterSpawner",
+        stereotype: "class",
+        patternTag: "Prototype Registry",
+        description: "Caches pre-built heavy NPC templates and spawns independent clones fast",
+        attributes: [
+          { visibility: "-", name: "templates", type: "Map<String, GameCharacter>" }
+        ],
+        methods: [
+          { visibility: "+", name: "spawn", parameters: "key: String", returnType: "GameCharacter" }
+        ]
+      },
+      {
+        name: "Cloneable",
+        stereotype: "interface",
+        patternTag: "Prototype Marker",
+        description: "Marker contract indicating clone support (prefer copy constructors for safety)",
+        attributes: [],
+        methods: []
+      },
+      {
+        name: "GameCharacter",
+        stereotype: "class",
+        patternTag: "Concrete Prototype",
+        description: "Implements Deep Copy constructor duplicating nested Item instances individually",
+        attributes: [
+          { visibility: "-", name: "name", type: "String" },
+          { visibility: "-", name: "inventory", type: "List<Item>" }
+        ],
+        methods: [
+          { visibility: "+", name: "GameCharacter", parameters: "prototype: GameCharacter", returnType: "ctor" }
+        ]
+      },
+      {
+        name: "Item",
+        stereotype: "class",
+        description: "Mutable child element duplicated deeply so clones cannot mutate template inventory",
+        attributes: [
+          { visibility: "-", name: "itemName", type: "String" },
+          { visibility: "-", name: "durability", type: "int" }
+        ],
+        methods: [
+          { visibility: "+", name: "Item", parameters: "other: Item", returnType: "ctor" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "CharacterSpawner", to: "GameCharacter", type: "aggregation", label: "caches templates", multiplicity: "*" },
+      { from: "GameCharacter", to: "Cloneable", type: "implements", label: "implements" },
+      { from: "GameCharacter", to: "Item", type: "composition", label: "deep-copies items", multiplicity: "*" }
+    ]
+  },
+
+  "lld-create-5": {
+    title: "Object Pool Pattern UML Architecture",
+    subtitle: "Pre-Warming and Thread-Safe Borrowing via Bounded BlockingQueue",
+    designPatterns: ["Object Pool Pattern", "Producer-Consumer Reuse"],
+    classes: [
+      {
+        name: "WorkerService",
+        stereotype: "class",
+        patternTag: "Pool Borrower",
+        description: "Borrows warm socket handles and strictly returns them inside try/finally",
+        attributes: [
+          { visibility: "-", name: "pool", type: "GenericObjectPool<T>" }
+        ],
+        methods: [
+          { visibility: "+", name: "executeQuery", parameters: "sql: String", returnType: "void" }
+        ]
+      },
+      {
+        name: "GenericObjectPool",
+        stereotype: "class",
+        patternTag: "Resource Pool Manager",
+        description: "Manages bounded BlockingQueue of pre-warmed reusable instances",
+        attributes: [
+          { visibility: "-", name: "pool", type: "BlockingQueue<T>" },
+          { visibility: "-", name: "creator", type: "Supplier<T>" }
+        ],
+        methods: [
+          { visibility: "+", name: "acquire", parameters: "", returnType: "T" },
+          { visibility: "+", name: "release", parameters: "object: T", returnType: "void" }
+        ]
+      },
+      {
+        name: "PooledConnection",
+        stereotype: "class",
+        patternTag: "Reusable Heavy Resource",
+        description: "Expensive TCP/TLS handle reused indefinitely instead of 50ms reconnects",
+        attributes: [
+          { visibility: "-", name: "socketId", type: "String" },
+          { visibility: "-", name: "lastUsedMs", type: "long" }
+        ],
+        methods: [
+          { visibility: "+", name: "resetState", parameters: "", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "WorkerService", to: "GenericObjectPool", type: "aggregation", label: "acquire / release", multiplicity: "1" },
+      { from: "GenericObjectPool", to: "PooledConnection", type: "composition", label: "pre-warms & caches", multiplicity: "1..*" }
+    ]
+  },
+
+  "lld-create-6": {
+    title: "Abstract Factory Pattern UML Architecture",
+    subtitle: "Factory of Factories Guaranteeing Matching Cross-Product Families (Mac vs Windows)",
+    designPatterns: ["Abstract Factory Pattern", "Dependency Inversion"],
+    classes: [
+      {
+        name: "ApplicationUI",
+        stereotype: "class",
+        patternTag: "Client",
+        description: "Renders matched controls purely against interfaces — blind to concrete OS",
+        attributes: [
+          { visibility: "-", name: "factory", type: "GUIFactory" }
+        ],
+        methods: [
+          { visibility: "+", name: "renderScreen", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "GUIFactory",
+        stereotype: "interface",
+        patternTag: "Abstract Factory",
+        description: "Declares factory methods for every co-dependent member of a UI family",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "createButton", parameters: "", returnType: "Button" },
+          { visibility: "+", name: "createCheckbox", parameters: "", returnType: "Checkbox" }
+        ]
+      },
+      {
+        name: "MacFactory",
+        stereotype: "class",
+        patternTag: "Concrete Family Factory",
+        description: "Guarantees MacButton and MacCheckbox are always instantiated together",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "createButton", parameters: "", returnType: "Button" },
+          { visibility: "+", name: "createCheckbox", parameters: "", returnType: "Checkbox" }
+        ]
+      },
+      {
+        name: "WindowsFactory",
+        stereotype: "class",
+        patternTag: "Concrete Family Factory",
+        description: "Guarantees WinButton and WinCheckbox never mix with macOS widgets",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "createButton", parameters: "", returnType: "Button" },
+          { visibility: "+", name: "createCheckbox", parameters: "", returnType: "Checkbox" }
+        ]
+      },
+      {
+        name: "Button",
+        stereotype: "interface",
+        patternTag: "Abstract Product A",
+        description: "Cross-platform button widget contract",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "render", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "Checkbox",
+        stereotype: "interface",
+        patternTag: "Abstract Product B",
+        description: "Cross-platform checkbox widget contract",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "render", parameters: "", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "ApplicationUI", to: "GUIFactory", type: "aggregation", label: "builds via family", multiplicity: "1" },
+      { from: "ApplicationUI", to: "Button", type: "dependency", label: "renders" },
+      { from: "ApplicationUI", to: "Checkbox", type: "dependency", label: "renders" },
+      { from: "MacFactory", to: "GUIFactory", type: "implements", label: "implements" },
+      { from: "WindowsFactory", to: "GUIFactory", type: "implements", label: "implements" },
+      { from: "MacFactory", to: "Button", type: "dependency", label: "creates MacButton" },
+      { from: "WindowsFactory", to: "Checkbox", type: "dependency", label: "creates WinCheckbox" }
+    ]
+  },
+
+  "lld-struct-1": {
+    title: "Adapter Pattern UML Architecture",
+    subtitle: "Wrapping Incompatible Third-Party Vendor SDKs Behind Clean Domain Interfaces",
+    designPatterns: ["Object Adapter Pattern", "Ports & Adapters"],
+    classes: [
+      {
+        name: "CheckoutService",
+        stereotype: "class",
+        patternTag: "Domain Client",
+        description: "Calls unified BigDecimal PaymentGateway without touching Stripe cents types",
+        attributes: [
+          { visibility: "-", name: "gateway", type: "PaymentGateway" }
+        ],
+        methods: [
+          { visibility: "+", name: "payOrder", parameters: "cust: String, amt: BigDecimal", returnType: "void" }
+        ]
+      },
+      {
+        name: "PaymentGateway",
+        stereotype: "interface",
+        patternTag: "Target Domain Interface",
+        description: "Clean internal payment contract owned by the application",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "charge", parameters: "customerId: String, amount: BigDecimal", returnType: "void" }
+        ]
+      },
+      {
+        name: "StripePaymentAdapter",
+        stereotype: "class",
+        patternTag: "Object Adapter Wrapper",
+        description: "Translates BigDecimal dollars to Stripe long cents cleanly via composition",
+        attributes: [
+          { visibility: "-", name: "stripeApi", type: "StripeApi" }
+        ],
+        methods: [
+          { visibility: "+", name: "charge", parameters: "customerId: String, amount: BigDecimal", returnType: "void" }
+        ]
+      },
+      {
+        name: "StripeApi",
+        stereotype: "class",
+        patternTag: "Incompatible Adaptee SDK",
+        description: "External vendor API expecting proprietary token & integer cents format",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "makePayment", parameters: "stripeToken: String, cents: long", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "CheckoutService", to: "PaymentGateway", type: "aggregation", label: "calls target contract", multiplicity: "1" },
+      { from: "StripePaymentAdapter", to: "PaymentGateway", type: "implements", label: "implements target" },
+      { from: "StripePaymentAdapter", to: "StripeApi", type: "composition", label: "wraps & translates", multiplicity: "1" }
+    ]
+  },
+
+  "lld-struct-2": {
+    title: "Decorator Pattern UML Architecture",
+    subtitle: "Stacking Dynamic Behaviors Recursive-Wrapper Style Without Subclass Explosion",
+    designPatterns: ["Decorator Pattern", "Open/Closed Principle"],
+    classes: [
+      {
+        name: "Coffee",
+        stereotype: "interface",
+        patternTag: "Base Component",
+        description: "Shared contract implemented by both plain coffee and stacked decorators",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "getCost", parameters: "", returnType: "double" },
+          { visibility: "+", name: "getDescription", parameters: "", returnType: "String" }
+        ]
+      },
+      {
+        name: "SimpleCoffee",
+        stereotype: "class",
+        patternTag: "Concrete Component",
+        description: "Base object wrapped dynamically by outer decorators",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "getCost", parameters: "", returnType: "double" },
+          { visibility: "+", name: "getDescription", parameters: "", returnType: "String" }
+        ]
+      },
+      {
+        name: "CoffeeDecorator",
+        stereotype: "abstract",
+        patternTag: "Base Decorator Wrapper",
+        description: "Both implements Coffee AND holds a reference to wrapped Coffee component",
+        attributes: [
+          { visibility: "#", name: "decoratedCoffee", type: "Coffee" }
         ],
         methods: [
           { visibility: "+", name: "getCost", parameters: "", returnType: "double" },
-          { visibility: "+", name: "getIngredients", parameters: "", returnType: "Map<Ingredient, Integer>" }
+          { visibility: "+", name: "getDescription", parameters: "", returnType: "String" }
         ]
       },
       {
-        name: "Espresso",
+        name: "MilkDecorator",
         stereotype: "class",
-        patternTag: "Concrete Beverage",
-        description: "Pure espresso shot: 20g ground coffee + 50ml hot water",
+        patternTag: "Concrete Decorator",
+        description: "Adds +0.50 and milk label dynamically around the wrapped component output",
         attributes: [],
         methods: [
-          { visibility: "+", name: "getCost", parameters: "", returnType: "double" }
-        ]
-      },
-      {
-        name: "Inventory",
-        stereotype: "class",
-        description: "Tracks physical volume of coffee beans, milk, sugar, and water with low-level alerts",
-        attributes: [
-          { visibility: "-", name: "ingredients", type: "Map<Ingredient, Integer>" }
-        ],
-        methods: [
-          { visibility: "+", name: "hasSufficient", parameters: "req: Map<Ingredient, Integer>", returnType: "boolean" },
-          { visibility: "+", name: "consume", parameters: "req: Map<Ingredient, Integer>", returnType: "void" }
+          { visibility: "+", name: "getCost", parameters: "", returnType: "double" },
+          { visibility: "+", name: "getDescription", parameters: "", returnType: "String" }
         ]
       }
     ],
     relationships: [
-      { from: "CoffeeMachine", to: "Inventory", type: "composition", label: "tracks inventory", multiplicity: "1" },
-      { from: "Espresso", to: "Beverage", type: "extends", label: "extends" },
-      { from: "CoffeeMachine", to: "Beverage", type: "dependency", label: "dispenses" }
+      { from: "SimpleCoffee", to: "Coffee", type: "implements", label: "implements" },
+      { from: "CoffeeDecorator", to: "Coffee", type: "implements", label: "implements" },
+      { from: "CoffeeDecorator", to: "Coffee", type: "aggregation", label: "wraps component", multiplicity: "1" },
+      { from: "MilkDecorator", to: "CoffeeDecorator", type: "extends", label: "extends" }
+    ]
+  },
+
+  "lld-struct-3": {
+    title: "Proxy Pattern (Virtual Lazy-Loading Proxy) UML",
+    subtitle: "Controlling & Deferring Access to Heavy Resources Behind Identical Interface",
+    designPatterns: ["Virtual Proxy Pattern", "Lazy Initialization"],
+    classes: [
+      {
+        name: "GalleryViewer",
+        stereotype: "class",
+        patternTag: "Client",
+        description: "Holds lightweight ProxyImage placeholder references smoothly until display()",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "renderThumbnail", parameters: "img: Image", returnType: "void" }
+        ]
+      },
+      {
+        name: "Image",
+        stereotype: "interface",
+        patternTag: "Subject Interface",
+        description: "Shared interface hiding whether target is real object or lazy gatekeeper",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "display", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "ProxyImage",
+        stereotype: "class",
+        patternTag: "Virtual Proxy Gatekeeper",
+        description: "Defers expensive RealImage disk/network allocation until first display() call",
+        attributes: [
+          { visibility: "-", name: "filename", type: "String" },
+          { visibility: "-", name: "realImage", type: "RealImage" }
+        ],
+        methods: [
+          { visibility: "+", name: "display", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "RealImage",
+        stereotype: "class",
+        patternTag: "Heavy Real Subject",
+        description: "Allocates 50MB decoded image bitmap from disk inside constructor",
+        attributes: [
+          { visibility: "-", name: "filename", type: "String" }
+        ],
+        methods: [
+          { visibility: "-", name: "loadFromDisk", parameters: "", returnType: "void" },
+          { visibility: "+", name: "display", parameters: "", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "GalleryViewer", to: "Image", type: "dependency", label: "calls display()" },
+      { from: "ProxyImage", to: "Image", type: "implements", label: "implements" },
+      { from: "RealImage", to: "Image", type: "implements", label: "implements" },
+      { from: "ProxyImage", to: "RealImage", type: "composition", label: "lazy-creates & delegates", multiplicity: "0..1" }
+    ]
+  },
+
+  "lld-struct-4": {
+    title: "Facade Pattern UML Architecture",
+    subtitle: "Exposing One Clean High-Level Entry Point Over Complex Subsystem Wiring",
+    designPatterns: ["Facade Pattern", "Least Knowledge"],
+    classes: [
+      {
+        name: "ClientApp",
+        stereotype: "class",
+        patternTag: "Caller",
+        description: "Calls one clean convertVideo() API without importing internal codecs",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "exportMovie", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "VideoConverterFacade",
+        stereotype: "class",
+        patternTag: "Simplified Unified Facade",
+        description: "Orchestrates initialization order and calls across 3 complex codecs cleanly",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "convertVideo", parameters: "filename: String, format: String", returnType: "File" }
+        ]
+      },
+      {
+        name: "AudioCodec",
+        stereotype: "class",
+        patternTag: "Subsystem Class",
+        description: "Decodes raw AAC/PCM audio tracks",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "decode", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "VideoCodec",
+        stereotype: "class",
+        patternTag: "Subsystem Class",
+        description: "Compresses video frames using H.264/HEVC",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "compress", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "BitrateOptimizer",
+        stereotype: "class",
+        patternTag: "Subsystem Class",
+        description: "Normalizes target CBR/VBR bitrates and audio/video sync",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "optimize", parameters: "", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "ClientApp", to: "VideoConverterFacade", type: "dependency", label: "single simple call" },
+      { from: "VideoConverterFacade", to: "AudioCodec", type: "dependency", label: "coordinates step 1" },
+      { from: "VideoConverterFacade", to: "VideoCodec", type: "dependency", label: "coordinates step 2" },
+      { from: "VideoConverterFacade", to: "BitrateOptimizer", type: "dependency", label: "coordinates step 3" }
+    ]
+  },
+
+  "lld-struct-5": {
+    title: "Composite Pattern (Recursive Tree Hierarchy) UML",
+    subtitle: "Treating Leaf Files and Nested Directories Uniformly Through FileSystemItem",
+    designPatterns: ["Composite Pattern", "Recursive Polymorphism"],
+    classes: [
+      {
+        name: "FileExplorer",
+        stereotype: "class",
+        patternTag: "Uniform Client",
+        description: "Calls getSize() transparently on single files or giant folder trees",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "renderSize", parameters: "node: FileSystemItem", returnType: "long" }
+        ]
+      },
+      {
+        name: "FileSystemItem",
+        stereotype: "interface",
+        patternTag: "Component Interface",
+        description: "Common tree contract shared by both Leaves and Composite containers",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "getSize", parameters: "", returnType: "long" },
+          { visibility: "+", name: "print", parameters: "indent: String", returnType: "void" }
+        ]
+      },
+      {
+        name: "FileItem",
+        stereotype: "class",
+        patternTag: "Leaf Node",
+        description: "Terminal tree node returning its own byte size directly",
+        attributes: [
+          { visibility: "-", name: "name", type: "String" },
+          { visibility: "-", name: "size", type: "long" }
+        ],
+        methods: [
+          { visibility: "+", name: "getSize", parameters: "", returnType: "long" },
+          { visibility: "+", name: "print", parameters: "indent: String", returnType: "void" }
+        ]
+      },
+      {
+        name: "DirectoryItem",
+        stereotype: "class",
+        patternTag: "Composite Container",
+        description: "Holds List<FileSystemItem> children and recursively sums/prints subtrees",
+        attributes: [
+          { visibility: "-", name: "name", type: "String" },
+          { visibility: "-", name: "children", type: "List<FileSystemItem>" }
+        ],
+        methods: [
+          { visibility: "+", name: "add", parameters: "item: FileSystemItem", returnType: "void" },
+          { visibility: "+", name: "getSize", parameters: "", returnType: "long" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "FileExplorer", to: "FileSystemItem", type: "dependency", label: "treats uniformly" },
+      { from: "FileItem", to: "FileSystemItem", type: "implements", label: "implements" },
+      { from: "DirectoryItem", to: "FileSystemItem", type: "implements", label: "implements" },
+      { from: "DirectoryItem", to: "FileSystemItem", type: "composition", label: "contains children", multiplicity: "0..*" }
+    ]
+  },
+
+  "lld-struct-6": {
+    title: "Flyweight Pattern Memory Optimization UML",
+    subtitle: "Separating Shared Immutable Intrinsic State (TreeType) From Lightweight Coordinates (Tree)",
+    designPatterns: ["Flyweight Pattern", "Factory Cache"],
+    classes: [
+      {
+        name: "TreeFactory",
+        stereotype: "class",
+        patternTag: "Flyweight Cache Factory",
+        description: "Pools immutable TreeType instances in a HashMap to prevent duplicate allocations",
+        attributes: [
+          { visibility: "-", name: "types", type: "static Map<String, TreeType>" }
+        ],
+        methods: [
+          { visibility: "+", name: "getTreeType", parameters: "name: String, color: String, tex: byte[]", returnType: "TreeType" }
+        ]
+      },
+      {
+        name: "TreeType",
+        stereotype: "class",
+        patternTag: "Shared Intrinsic Flyweight",
+        description: "Heavy immutable record (3D mesh + textures) shared by 1,000,000 trees",
+        attributes: [
+          { visibility: "-", name: "name", type: "final String" },
+          { visibility: "-", name: "color", type: "final String" },
+          { visibility: "-", name: "texture3D", type: "final byte[]" }
+        ],
+        methods: [
+          { visibility: "+", name: "draw", parameters: "x: int, y: int", returnType: "void" }
+        ]
+      },
+      {
+        name: "Tree",
+        stereotype: "class",
+        patternTag: "Extrinsic Context Object",
+        description: "Lightweight per-instance object holding unique (x, y) coords + shared pointer",
+        attributes: [
+          { visibility: "-", name: "x", type: "int" },
+          { visibility: "-", name: "y", type: "int" },
+          { visibility: "-", name: "type", type: "TreeType" }
+        ],
+        methods: [
+          { visibility: "+", name: "render", parameters: "", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "TreeFactory", to: "TreeType", type: "composition", label: "caches & shares", multiplicity: "1..*" },
+      { from: "Tree", to: "TreeType", type: "aggregation", label: "shares flyweight ref", multiplicity: "1" },
+      { from: "Tree", to: "TreeFactory", type: "dependency", label: "requests shared type" }
+    ]
+  },
+
+  "lld-behav-1": {
+    title: "Strategy Pattern UML Architecture",
+    subtitle: "Injecting & Swapping Independent Algorithms at Runtime Inside Navigator Context",
+    designPatterns: ["Strategy Pattern", "Open/Closed Principle"],
+    classes: [
+      {
+        name: "Navigator",
+        stereotype: "class",
+        patternTag: "Context",
+        description: "Maintains interchangeable strategy reference chosen dynamically by client",
+        attributes: [
+          { visibility: "-", name: "strategy", type: "RouteStrategy" }
+        ],
+        methods: [
+          { visibility: "+", name: "setStrategy", parameters: "s: RouteStrategy", returnType: "void" },
+          { visibility: "+", name: "calculate", parameters: "a: Point, b: Point", returnType: "Route" }
+        ]
+      },
+      {
+        name: "RouteStrategy",
+        stereotype: "interface",
+        patternTag: "Strategy Interface",
+        description: "Uniform contract implemented independently by routing modes",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "buildRoute", parameters: "start: Point, end: Point", returnType: "Route" }
+        ]
+      },
+      {
+        name: "WalkingRouteStrategy",
+        stereotype: "class",
+        patternTag: "Concrete Strategy",
+        description: "Optimizes footpaths and crosswalk segments",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "buildRoute", parameters: "start: Point, end: Point", returnType: "Route" }
+        ]
+      },
+      {
+        name: "DrivingRouteStrategy",
+        stereotype: "class",
+        patternTag: "Concrete Strategy",
+        description: "Optimizes live highway speeds & turn restrictions",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "buildRoute", parameters: "start: Point, end: Point", returnType: "Route" }
+        ]
+      },
+      {
+        name: "PublicTransitRouteStrategy",
+        stereotype: "class",
+        patternTag: "Concrete Strategy",
+        description: "Coordinates bus/metro schedules cleanly",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "buildRoute", parameters: "start: Point, end: Point", returnType: "Route" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "Navigator", to: "RouteStrategy", type: "aggregation", label: "delegates algorithm", multiplicity: "1" },
+      { from: "WalkingRouteStrategy", to: "RouteStrategy", type: "implements", label: "implements" },
+      { from: "DrivingRouteStrategy", to: "RouteStrategy", type: "implements", label: "implements" },
+      { from: "PublicTransitRouteStrategy", to: "RouteStrategy", type: "implements", label: "implements" }
+    ]
+  },
+
+  "lld-behav-2": {
+    title: "Observer Pattern & Leak-Free Pub-Sub UML",
+    subtitle: "Decoupled Publisher Subscriptions Guarded Against Lapsed Listener Leaks",
+    designPatterns: ["Observer Pattern", "WeakReference Leak Prevention"],
+    classes: [
+      {
+        name: "StockTicker",
+        stereotype: "class",
+        patternTag: "Concrete Subject",
+        description: "Maintains thread-safe/weak observer registry and broadcasts price updates",
+        attributes: [
+          { visibility: "-", name: "observers", type: "List<StockObserver>" }
+        ],
+        methods: [
+          { visibility: "+", name: "register", parameters: "o: StockObserver", returnType: "void" },
+          { visibility: "+", name: "unregister", parameters: "o: StockObserver", returnType: "void" },
+          { visibility: "+", name: "updatePrice", parameters: "stock: String, price: double", returnType: "void" }
+        ]
+      },
+      {
+        name: "StockObserver",
+        stereotype: "interface",
+        patternTag: "Observer Contract",
+        description: "Decoupled callback invoked whenever monitored stock price changes",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "onPriceUpdate", parameters: "stock: String, price: double", returnType: "void" }
+        ]
+      },
+      {
+        name: "MobileAlertObserver",
+        stereotype: "class",
+        patternTag: "Concrete Observer",
+        description: "Pushes threshold alerts to mobile devices asynchronously",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "onPriceUpdate", parameters: "stock: String, price: double", returnType: "void" }
+        ]
+      },
+      {
+        name: "TradingDashboard",
+        stereotype: "class",
+        patternTag: "Concrete Observer (Unsubscribes on Close)",
+        description: "Updates UI chart live and calls unregister() to avoid memory leaks",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "onPriceUpdate", parameters: "stock: String, price: double", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "StockTicker", to: "StockObserver", type: "aggregation", label: "notifies on change", multiplicity: "*" },
+      { from: "MobileAlertObserver", to: "StockObserver", type: "implements", label: "implements" },
+      { from: "TradingDashboard", to: "StockObserver", type: "implements", label: "implements" }
+    ]
+  },
+
+  "lld-behav-3": {
+    title: "State Pattern (Finite State Machine) UML",
+    subtitle: "Encapsulating Per-State Behavior & Allowed Transitions Without Huge Switch Blocks",
+    designPatterns: ["State Pattern", "Finite State Machine"],
+    classes: [
+      {
+        name: "OrderContext",
+        stereotype: "class",
+        patternTag: "Context",
+        description: "Delegates pay/ship/cancel operations directly to current OrderState instance",
+        attributes: [
+          { visibility: "-", name: "state", type: "OrderState" }
+        ],
+        methods: [
+          { visibility: "+", name: "setState", parameters: "next: OrderState", returnType: "void" },
+          { visibility: "+", name: "pay", parameters: "", returnType: "void" },
+          { visibility: "+", name: "ship", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "OrderState",
+        stereotype: "interface",
+        patternTag: "State Contract",
+        description: "Defines valid & rejected lifecycle actions across order stages",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "pay", parameters: "ctx: OrderContext", returnType: "void" },
+          { visibility: "+", name: "ship", parameters: "ctx: OrderContext", returnType: "void" },
+          { visibility: "+", name: "cancel", parameters: "ctx: OrderContext", returnType: "void" }
+        ]
+      },
+      {
+        name: "CreatedState",
+        stereotype: "class",
+        patternTag: "Concrete State",
+        description: "Allows pay() -> transitions to PaidState; throws on premature ship()",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "pay", parameters: "ctx: OrderContext", returnType: "void" },
+          { visibility: "+", name: "ship", parameters: "ctx: OrderContext", returnType: "void" }
+        ]
+      },
+      {
+        name: "PaidState",
+        stereotype: "class",
+        patternTag: "Concrete State",
+        description: "Rejects duplicate pay(); promotes order cleanly on ship() to ShippedState",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "ship", parameters: "ctx: OrderContext", returnType: "void" },
+          { visibility: "+", name: "cancel", parameters: "ctx: OrderContext", returnType: "void" }
+        ]
+      },
+      {
+        name: "ShippedState",
+        stereotype: "class",
+        patternTag: "Concrete State",
+        description: "Final post-dispatch state governing returns cleanly",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "cancel", parameters: "ctx: OrderContext", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "OrderContext", to: "OrderState", type: "composition", label: "delegates & swaps state", multiplicity: "1" },
+      { from: "CreatedState", to: "OrderState", type: "implements", label: "implements" },
+      { from: "PaidState", to: "OrderState", type: "implements", label: "implements" },
+      { from: "ShippedState", to: "OrderState", type: "implements", label: "implements" },
+      { from: "CreatedState", to: "OrderContext", type: "dependency", label: "transitions via setState" }
+    ]
+  },
+
+  "lld-behav-4": {
+    title: "Command Pattern & Undo/Redo Stack UML",
+    subtitle: "Reifying Operations as Objects with Inverse State Restoration on TextEditor",
+    designPatterns: ["Command Pattern", "Memento Snapshot"],
+    classes: [
+      {
+        name: "CommandManager",
+        stereotype: "class",
+        patternTag: "Invoker",
+        description: "Executes Commands and maintains LIFO history stack for reversible Undo",
+        attributes: [
+          { visibility: "-", name: "history", type: "Deque<Command>" }
+        ],
+        methods: [
+          { visibility: "+", name: "executeCommand", parameters: "c: Command", returnType: "void" },
+          { visibility: "+", name: "undo", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "Command",
+        stereotype: "interface",
+        patternTag: "Command Interface",
+        description: "Uniform contract pairing forward execution and inverse rollback",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "execute", parameters: "", returnType: "void" },
+          { visibility: "+", name: "undo", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "BoldCommand",
+        stereotype: "class",
+        patternTag: "Concrete Command",
+        description: "Captures previousState snapshot before mutation to revert cleanly on undo()",
+        attributes: [
+          { visibility: "-", name: "editor", type: "TextEditor" },
+          { visibility: "-", name: "previousState", type: "String" }
+        ],
+        methods: [
+          { visibility: "+", name: "execute", parameters: "", returnType: "void" },
+          { visibility: "+", name: "undo", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "TextEditor",
+        stereotype: "class",
+        patternTag: "Receiver",
+        description: "Document target holding actual mutable text buffer",
+        attributes: [
+          { visibility: "-", name: "text", type: "String" }
+        ],
+        methods: [
+          { visibility: "+", name: "getText", parameters: "", returnType: "String" },
+          { visibility: "+", name: "setText", parameters: "t: String", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "CommandManager", to: "Command", type: "composition", label: "pushes history stack", multiplicity: "*" },
+      { from: "BoldCommand", to: "Command", type: "implements", label: "implements" },
+      { from: "BoldCommand", to: "TextEditor", type: "aggregation", label: "mutates & reverts", multiplicity: "1" }
+    ]
+  },
+
+  "lld-behav-5": {
+    title: "Chain of Responsibility (Middleware Pipeline) UML",
+    subtitle: "Sequential Intercepting Handlers With Self-Linked Next Reference & Early Reject",
+    designPatterns: ["Chain of Responsibility Pattern", "Middleware Pipeline"],
+    classes: [
+      {
+        name: "SecurityPipeline",
+        stereotype: "class",
+        patternTag: "Chain Client",
+        description: "Builds ordered Middleware chain and invokes head.check(user, role)",
+        attributes: [
+          { visibility: "-", name: "head", type: "Middleware" }
+        ],
+        methods: [
+          { visibility: "+", name: "handleRequest", parameters: "user: String, role: String", returnType: "boolean" }
+        ]
+      },
+      {
+        name: "Middleware",
+        stereotype: "abstract",
+        patternTag: "Abstract Chain Handler",
+        description: "Maintains next link pointer and checkNext() forwarding helper",
+        attributes: [
+          { visibility: "-", name: "next", type: "Middleware" }
+        ],
+        methods: [
+          { visibility: "+", name: "link", parameters: "first: Middleware, chain: Middleware...", returnType: "Middleware" },
+          { visibility: "+", name: "check", parameters: "user: String, role: String", returnType: "boolean" },
+          { visibility: "#", name: "checkNext", parameters: "user: String, role: String", returnType: "boolean" }
+        ]
+      },
+      {
+        name: "RateLimitMiddleware",
+        stereotype: "class",
+        patternTag: "Concrete Handler 1",
+        description: "Short-circuits abusive callers early before forwarding down the chain",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "check", parameters: "user: String, role: String", returnType: "boolean" }
+        ]
+      },
+      {
+        name: "RoleCheckMiddleware",
+        stereotype: "class",
+        patternTag: "Concrete Handler 2",
+        description: "Verifies user authorization before reaching controller logic",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "check", parameters: "user: String, role: String", returnType: "boolean" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "SecurityPipeline", to: "Middleware", type: "aggregation", label: "invokes head handler", multiplicity: "1" },
+      { from: "Middleware", to: "Middleware", type: "aggregation", label: "links next handler", multiplicity: "0..1" },
+      { from: "RateLimitMiddleware", to: "Middleware", type: "extends", label: "extends" },
+      { from: "RoleCheckMiddleware", to: "Middleware", type: "extends", label: "extends" }
+    ]
+  },
+
+  "lld-behav-6": {
+    title: "Producer-Consumer Bounded BlockingQueue UML",
+    subtitle: "ReentrantLock Split Into Dual Conditions (notFull / notEmpty) Over Circular Ring",
+    designPatterns: ["Producer-Consumer Pattern", "Monitor Dual Condition"],
+    classes: [
+      {
+        name: "ProducerWorker",
+        stereotype: "class",
+        patternTag: "Producer Thread",
+        description: "Produces work items and blocks cleanly when buffer reaches capacity",
+        attributes: [
+          { visibility: "-", name: "queue", type: "CustomBlockingQueue<T>" }
+        ],
+        methods: [
+          { visibility: "+", name: "run", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "ConsumerWorker",
+        stereotype: "class",
+        patternTag: "Consumer Thread",
+        description: "Takes items safely and signals waiting producers on slot release",
+        attributes: [
+          { visibility: "-", name: "queue", type: "CustomBlockingQueue<T>" }
+        ],
+        methods: [
+          { visibility: "+", name: "run", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "CustomBlockingQueue",
+        stereotype: "class",
+        patternTag: "Thread-Safe Circular Buffer",
+        description: "Uses ReentrantLock + while loops on notFull & notEmpty Conditions",
+        attributes: [
+          { visibility: "-", name: "items", type: "Object[]" },
+          { visibility: "-", name: "lock", type: "ReentrantLock" },
+          { visibility: "-", name: "notEmpty", type: "Condition" },
+          { visibility: "-", name: "notFull", type: "Condition" }
+        ],
+        methods: [
+          { visibility: "+", name: "put", parameters: "item: T", returnType: "void" },
+          { visibility: "+", name: "take", parameters: "", returnType: "T" }
+        ]
+      },
+      {
+        name: "ReentrantLock",
+        stereotype: "class",
+        patternTag: "JUC Concurrency Lock",
+        description: "Provides mutual exclusion & spawns multiple independent wait Conditions",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "lock", parameters: "", returnType: "void" },
+          { visibility: "+", name: "newCondition", parameters: "", returnType: "Condition" },
+          { visibility: "+", name: "unlock", parameters: "", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "ProducerWorker", to: "CustomBlockingQueue", type: "dependency", label: "calls put(item)" },
+      { from: "ConsumerWorker", to: "CustomBlockingQueue", type: "dependency", label: "calls take()" },
+      { from: "CustomBlockingQueue", to: "ReentrantLock", type: "composition", label: "synchronizes via", multiplicity: "1" }
+    ]
+  },
+
+  "lld-behav-7": {
+    title: "Template Method Pattern UML Architecture",
+    subtitle: "Locking Step Order in final Parent Method While Deferring Hook Parse Steps",
+    designPatterns: ["Template Method Pattern", "Hollywood Principle"],
+    classes: [
+      {
+        name: "EtlRunner",
+        stereotype: "class",
+        patternTag: "Caller",
+        description: "Invokes final processData() on abstract DataParserTemplate seamlessly",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "ingestFile", parameters: "parser: DataParserTemplate", returnType: "void" }
+        ]
+      },
+      {
+        name: "DataParserTemplate",
+        stereotype: "abstract",
+        patternTag: "Invariant Skeleton Parent",
+        description: "Locks fixed pipeline sequence inside final processData(); calls subclass parse()",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "processData", parameters: "", returnType: "final void" },
+          { visibility: "#", name: "parse", parameters: "", returnType: "abstract void" },
+          { visibility: "-", name: "readRawData", parameters: "", returnType: "void" },
+          { visibility: "-", name: "saveToDatabase", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "CsvParser",
+        stereotype: "class",
+        patternTag: "Concrete Subclass",
+        description: "Provides CSV comma-splitting logic inside parse() hook only",
+        attributes: [],
+        methods: [
+          { visibility: "#", name: "parse", parameters: "", returnType: "void" }
+        ]
+      },
+      {
+        name: "JsonParser",
+        stereotype: "class",
+        patternTag: "Concrete Subclass",
+        description: "Provides Jackson JSON node extraction inside parse() hook only",
+        attributes: [],
+        methods: [
+          { visibility: "#", name: "parse", parameters: "", returnType: "void" }
+        ]
+      }
+    ],
+    relationships: [
+      { from: "EtlRunner", to: "DataParserTemplate", type: "dependency", label: "calls final template" },
+      { from: "CsvParser", to: "DataParserTemplate", type: "extends", label: "overrides parse()" },
+      { from: "JsonParser", to: "DataParserTemplate", type: "extends", label: "overrides parse()" }
     ]
   }
 };

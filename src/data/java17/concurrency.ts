@@ -18,7 +18,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "synchronized is a built-in Java keyword for mutual exclusion — simple but limited. ReentrantLock is an API-based lock from java.util.concurrent.locks supporting try-locking, timed locking, interruptible locking, and fairness policies.",
             mentalModel: "Think of synchronized as a hotel room key — if someone else has it, you wait with no way out. ReentrantLock is a smart lock with a keypad: you can knock and walk away if no one answers (tryLock), set a timeout, or ask to be let in in the order you arrived (fairness).",
-            whatItIs: "synchronized is a language keyword that implicitly acquires an intrinsic monitor lock on an object or class. ReentrantLock implements the Lock interface, providing identical mutual-exclusion semantics with explicit control. Both locks are reentrant: a thread holding the lock can re-acquire it without self-deadlock.",
+            whatItIs: "- synchronized is a language keyword that implicitly acquires an intrinsic monitor lock on an object or class.\n\n- ReentrantLock implements the Lock interface, providing identical mutual-exclusion semantics with explicit control.\n\n- **Both locks are reentrant**: a thread holding the lock can re-acquire it without self-deadlock.",
             whyItExists: "synchronized lacked non-blocking lock attempts, interruptibility, and fairness. ReentrantLock was added in Java 5 to provide flexible, advanced synchronization primitives for high-concurrency systems.",
             comparisonTable: {
               title: "synchronized vs ReentrantLock Comparison",
@@ -39,7 +39,7 @@ export const java17ConcurrencyCategory: Category = {
               code: "// 1. synchronized: simple, implicit\npublic class Counter {\n    private int count = 0;\n    public synchronized void increment() {\n        count++; // Lock acquired on 'this', released automatically\n    }\n}\n\n// 2. ReentrantLock: explicit, flexible\npublic class BankAccount {\n    private double balance;\n    private final ReentrantLock lock = new ReentrantLock(true); // Fair lock\n\n    public void withdraw(double amount) {\n        lock.lock(); // MUST unlock in finally!\n        try {\n            if (balance >= amount) balance -= amount;\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    // tryLock: avoid blocking indefinitely\n    public boolean tryWithdraw(double amount) {\n        if (lock.tryLock()) {\n            try {\n                if (balance >= amount) { balance -= amount; return true; }\n            } finally {\n                lock.unlock();\n            }\n        }\n        return false; // Lock was busy, do something else\n    }\n}",
               explanation: "ReentrantLock requires unlocking inside a finally block to prevent permanent deadlocks if an exception is thrown."
             },
-            tradeoffs: "Always prefer synchronized when sufficient — it is less verbose, impossible to forget to unlock, and heavily optimized by the JVM. Use ReentrantLock when you require tryLock, timeouts, fairness, or multiple Condition variables.",
+            tradeoffs: "- Always prefer synchronized when sufficient — it is less verbose, impossible to forget to unlock, and heavily optimized by the JVM.\n\n- Use ReentrantLock when you require tryLock, timeouts, fairness, or multiple Condition variables.",
             followUpQuestions: [
               {
                 question: "How do you prevent deadlocks between two account transfers?",
@@ -59,12 +59,12 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "tryLock(timeout, unit) attempts to acquire the lock within the specified time; if unavailable, it returns false rather than blocking indefinitely, allowing the thread to back off and release held locks.",
             mentalModel: "Two people trying to pass each other in a narrow hallway: instead of standing stubbornly face-to-face forever (deadlock), one person waits 2 seconds, steps backward (backs off), and lets the other pass before trying again.",
-            whatItIs: "In the classic Dining Philosophers problem, threads deadlock because they block forever waiting for a second resource while holding a first. tryLock() breaks the 'Hold and Wait' condition. If the second lock cannot be acquired within a timeout, the thread releases its first lock, waits for a randomized backoff period, and retries.",
+            whatItIs: "- In the classic Dining Philosophers problem, threads deadlock because they block forever waiting for a second resource while holding a first. tryLock() breaks the Hold and Wait condition.\n\n- If the second lock cannot be acquired within a timeout, the thread releases its first lock, waits for a randomized backoff period, and retries.",
             whyItExists: "Indefinite blocking with synchronized is the leading cause of hung threads and unresponsive microservice outages.",
             codeDemo: {
               language: "java",
               code: "public boolean transferMoney(Account from, Account to, double amount, long timeoutMs) \n        throws InterruptedException {\n    long stopTime = System.currentTimeMillis() + timeoutMs;\n    while (true) {\n        if (from.lock.tryLock(50, TimeUnit.MILLISECONDS)) {\n            try {\n                if (to.lock.tryLock(50, TimeUnit.MILLISECONDS)) {\n                    try {\n                        from.debit(amount);\n                        to.credit(amount);\n                        return true; // Successfully transferred!\n                    } finally {\n                        to.lock.unlock();\n                    }\n                }\n            } finally {\n                from.lock.unlock(); // Back off and release first lock!\n            }\n        }\n        if (System.currentTimeMillis() > stopTime) return false; // Timed out\n        Thread.sleep(ThreadLocalRandom.current().nextInt(10, 50)); // Random backoff\n    }\n}",
-              explanation: "If 'to' cannot be locked, 'from' is released immediately, breaking the deadlock condition."
+              explanation: "If to cannot be locked, from is released immediately, breaking the deadlock condition."
             },
             tradeoffs: "High contention can cause livelock (threads repeatedly trying, failing, and backing off together); randomize backoff intervals to prevent resonance.",
             followUpQuestions: [
@@ -86,7 +86,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "ReentrantReadWriteLock allows multiple concurrent readers but blocks all readers during writes; StampedLock adds an optimistic reading mode that does not acquire a lock at all, providing dramatically higher read throughput.",
             mentalModel: "A library reference board: ReentrantReadWriteLock requires readers to wear a visitor badge that blocks the librarian from writing updates. StampedLock's optimistic read lets you glance at the board without touching a badge; you only check if the version number changed after reading.",
-            whatItIs: "ReentrantReadWriteLock can cause write starvation if readers constantly arrive. StampedLock (introduced in Java 8, heavily used in 17) returns a stamp (long version). tryOptimisticRead() acquires no lock. You read fields, then call validate(stamp). If true, the read is valid. If false (a writer modified data concurrently), you fall back to a full read lock.",
+            whatItIs: "- ReentrantReadWriteLock can cause write starvation if readers constantly arrive.\n\n- StampedLock (introduced in Java 8, heavily used in 17) returns a stamp (long version). tryOptimisticRead() acquires no lock.\n\n- You read fields, then call validate(stamp).\n\n- If true, the read is valid.\n\n- If false (a writer modified data concurrently), you fall back to a full read lock.",
             whyItExists: "Caches and in-memory indexes with 99% read workloads suffer reader lock contention under ReentrantReadWriteLock.",
             comparisonTable: {
               title: "ReentrantReadWriteLock vs StampedLock Comparison",
@@ -118,29 +118,29 @@ export const java17ConcurrencyCategory: Category = {
         },
         {
           id: "java-17-conc-4",
-          question: "What are the 4 conditions for a Deadlock and how do you detect and resolve them using thread dumps?",
+          question: "How do you detect and diagnose a Deadlock or Livelock in production using jstack and ThreadMXBean?",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-03",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Deadlock requires Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait; breaking any ONE condition prevents deadlock. Detect via jstack <pid> or JConsole, which highlights deadlock cycles automatically.",
-            mentalModel: "A 4-way traffic gridlock intersection: 4 cars enter simultaneously, each blocking the car to its left. No car can move forward without another backing up.",
-            whatItIs: "Coffman conditions: (1) Mutual Exclusion: resources cannot be shared. (2) Hold and Wait: thread holds one resource while requesting another. (3) No Preemption: resources cannot be forcibly seized. (4) Circular Wait: Thread A waits for B, B waits for A. Running jstack <pid> scans the JVM monitor tables and explicitly outputs: 'Found 1 deadlock.' listing the offending threads and lock addresses.",
-            whyItExists: "Deadlocks freeze production server instances without crashing or throwing exceptions, causing silent service failure.",
+            quickAnswer: "When production threads freeze silently, take thread dumps via **`jstack <pid>`** or **`jcmd <pid> Thread.print`** — the JVM scans monitor tables and explicitly reports `Found 1 Java-level deadlock` with exact lock addresses and stack frames. Inside Java services, health probes can run `ManagementFactory.getThreadMXBean().findDeadlockedThreads()`.",
+            mentalModel: "A thread dump (`jstack`) is a security freeze-frame camera inside the JVM: it catches Thread-1 holding Lock-A while staring at Lock-B, and Thread-2 holding Lock-B while staring at Lock-A — naming exact line numbers in seconds.",
+            whatItIs: "1. **Step 1 — Capture Thread Dumps (`jcmd` / `jstack`)**:\n  - Run `jstack <pid> > dump.txt` (or `jcmd <pid> Thread.print`) twice 5 seconds apart to separate transient blocking from stuck deadlocks.\n2. **Step 2 — Inspect JVM Deadlock Report**:\n  - HotSpot automatically prints `Found one Java-level deadlock` across both `synchronized` monitors and `ReentrantLock` ownable synchronizers!\n3. **Step 3 — Programmatic Health Check (`ThreadMXBean`)**:\n  - `ManagementFactory.getThreadMXBean().findDeadlockedThreads()` detects frozen monitor & `Lock` cycles inside health endpoints.",
+            whyItExists: "Production deadlocks throw zero exceptions and leave HTTP requests hanging forever until inspected via thread dumps.",
             codeDemo: {
               language: "bash",
-              code: "# 1. Generate thread dump using jstack:\njstack 12345 > thread_dump.txt\n\n# 2. Inspecting Deadlock output in the dump:\n# Found one Java-level deadlock:\n# =============================\n# \"Thread-1\":\n#   waiting to lock monitor 0x00007f (object 0x00000007), which is held by \"Thread-2\"\n# \"Thread-2\":\n#   waiting to lock monitor 0x00008a (object 0x00000006), which is held by \"Thread-1\"\n\n# 3. Prevention via Global Lock Ordering in Java:\n// ALWAYS acquire locks in ascending order of their IDs:\npublic void lockBoth(Account a1, Account a2) {\n    Account first = a1.getId() < a2.getId() ? a1 : a2;\n    Account second = a1.getId() < a2.getId() ? a2 : a1;\n    synchronized (first) {\n        synchronized (second) {\n            // Safe: Circular wait is mathematically impossible!\n        }\n    }\n}",
-              explanation: "Enforcing consistent global resource ordering mathematically breaks the Circular Wait condition."
+              code: "# 1. Capture live thread dump safely in production:\njcmd <pid> Thread.print > thread_dump.txt\n\n# 2. Sample HotSpot deadlock output:\n# Found one Java-level deadlock:\n# =============================\n# \"Thread-1\": waiting to lock monitor 0x7f (held by \"Thread-2\")\n# \"Thread-2\": waiting to lock monitor 0x8a (held by \"Thread-1\")\n\n# 3. Runtime check in Java:\nlong[] deadlocked = java.lang.management.ManagementFactory\n    .getThreadMXBean().findDeadlockedThreads();",
+              explanation: "`jcmd Thread.print` prints exact monitor ownership and stack line numbers directly for deadlocked `synchronized` and `ReentrantLock` threads."
             },
-            tradeoffs: "Global lock ordering requires all developers across a team to adhere strictly to the established sorting rule.",
+            tradeoffs: "• `findDeadlockedThreads()` inspects JVM lock ownership graphs — call it periodically on a background watchdog (e.g. every 30s), NOT on every incoming HTTP request.",
             followUpQuestions: [
               {
-                question: "Can programmatic deadlocks be detected at runtime inside Java code?",
-                answer: "Yes, using ManagementFactory.getThreadMXBean().findDeadlockedThreads()."
+                question: "How do you spot a Livelock in thread dumps if `findDeadlockedThreads()` returns null?",
+                answer: "Take 3 thread dumps 3 seconds apart — threads stuck in Livelock stay in **`RUNNABLE`** (not `BLOCKED`/`WAITING`) repeating the exact same retry method (`tryLock` loop) with surging CPU!"
               }
             ],
-            usedInProduction: "Standard SRE diagnostic playbook during high-severity production outage triage.",
-            relatedTopics: ["Coffman Conditions", "jstack", "Thread Dumps"]
+            usedInProduction: "Standard SRE diagnostic playbook during silent request-hang outages alongside Kubernetes liveness probes.",
+            relatedTopics: ["Deadlock Prevention", "jcmd & jstack", "Thread States"]
           }
         },
         {
@@ -152,7 +152,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "ThreadLocal provides thread-confined variables; in thread pools (Tomcat/Spring), worker threads never die, so failing to call threadLocal.remove() retains references indefinitely, causing major memory leaks.",
             mentalModel: "Leaving your winter coat inside a rental bowling locker: if the bowling alley never resets the locker for the next bowler, coats accumulate until the facility runs out of space.",
-            whatItIs: "ThreadLocal<T> stores data in a ThreadLocalMap held by the current Thread object. In a web server, worker threads are reused across thousands of HTTP requests. If Request 1 sets ThreadLocal<UserContext> and fails to call .remove(), the UserContext object remains pinned in memory for the lifetime of the JVM thread pool, causing OutOfMemoryError and security data leaks across users.",
+            whatItIs: "- ThreadLocal<T> stores data in a ThreadLocalMap held by the current Thread object.\n\n- In a web server, worker threads are reused across thousands of HTTP requests.\n\n- If Request 1 sets ThreadLocal<UserContext> and fails to call .remove(), the UserContext object remains pinned in memory for the lifetime of the JVM thread pool, causing OutOfMemoryError and security data leaks across users.",
             whyItExists: "Allows passing contextual data (security tokens, transaction IDs, database connections) through deeply nested calls without passing them as explicit method parameters.",
             codeDemo: {
               language: "java",
@@ -179,7 +179,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Condition decouples thread waiting into multiple distinct wait-sets per lock (await/signal), solving the notifyAll() herd effect inherent in object monitors.",
             mentalModel: "A doctor's office with two separate waiting rooms: one for patients waiting for X-rays (notFull), one for patients waiting for test results (notEmpty). The receptionist can summon only the X-ray patients without disturbing the test-result patients.",
-            whatItIs: "An intrinsic synchronized monitor lock has only ONE single wait-set (calling wait() or notify() wakes arbitrary threads). A single ReentrantLock can create multiple distinct Condition instances: lock.newCondition(). A thread can wait specifically on notFull.await() or notEmpty.await(), allowing targeted signaling via signal().",
+            whatItIs: "- An intrinsic synchronized monitor lock has only ONE single wait-set (calling wait() or notify() wakes arbitrary threads).\n\n- A single ReentrantLock can create multiple distinct Condition instances: lock.newCondition().\n\n- A thread can wait specifically on notFull.await() or notEmpty.await(), allowing targeted signaling via signal().",
             whyItExists: "Enables efficient bounded buffers and queues without waking up dozens of threads that cannot proceed (thundering herd problem).",
             codeDemo: {
               language: "java",
@@ -211,8 +211,8 @@ export const java17ConcurrencyCategory: Category = {
           lastVerified: "2026-10-01",
           answer: {
             quickAnswer: "The JMM defines the rules for how changes made by one thread to shared memory become visible to other threads, governed by the Happens-Before relationship which guarantees memory visibility and ordering.",
-            mentalModel: "Writing an entry in an official ledger: if Action A 'happens-before' Action B, any auditor reading the ledger at Action B is mathematically guaranteed to see all changes written at Action A.",
-            whatItIs: "Modern CPUs reorder instructions and use multi-level hardware caches (L1/L2/L3). Without rules, Thread 2 might see Thread 1's writes out of order or never see them at all. The Happens-Before relationship guarantees that memory writes by one action are visible to another action. Key rules: (1) Program order: each action in a thread happens-before later actions. (2) Monitor lock: unlock on a monitor happens-before subsequent lock. (3) Volatile write: write to a volatile field happens-before subsequent read. (4) Thread start/join.",
+            mentalModel: "Writing an entry in an official ledger: if Action A happens-before Action B, any auditor reading the ledger at Action B is mathematically guaranteed to see all changes written at Action A.",
+            whatItIs: "Modern CPUs reorder instructions and use multi-level hardware caches (L1/L2/L3).\n\nWithout rules, Thread 2 might see Thread 1's writes out of order or never see them at all.\n\nThe Happens-Before relationship guarantees that memory writes by one action are visible to another action.\n\nKey rules:\n\n1. **Program order**: each action in a thread happens-before later actions.\n\n2. **Monitor lock**: unlock on a monitor happens-before subsequent lock.\n\n3. **Volatile write**: write to a volatile field happens-before subsequent read.\n\n4. Thread start/join.",
             whyItExists: "Provides a strict formal specification ensuring multithreaded Java code behaves predictably across all CPU architectures (x86, ARM, Apple Silicon).",
             codeDemo: {
               language: "java",
@@ -232,67 +232,39 @@ export const java17ConcurrencyCategory: Category = {
         },
         {
           id: "java-17-atom-2",
-          question: "What does the volatile keyword guarantee (visibility vs atomicity)?",
+          question: "How does volatile prevent Instruction Reordering via CPU Memory Barriers (DCL & Happens-Before)?",
           difficulty: "Medium",
           frequency: 5,
-          lastVerified: "2026-10-02",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "volatile guarantees Visibility (all threads see the latest value immediately from main memory) and Ordering (prevents instruction reordering), but it does NOT guarantee Atomicity.",
-            mentalModel: "A glass whiteboard in the office: when someone writes a number on the glass, everyone in the room sees it instantly (visibility). But if two people try to write on the same glass at the exact same second, their markers collide and produce illegible scribbles (no atomicity).",
-            whatItIs: "Marking a field volatile forces the CPU to flush writes to main memory and invalidate local CPU caches on reads. However, compound operations like count++ (which consists of read -> increment -> write) are NOT atomic. Two threads executing count++ concurrently will overwrite each other even if count is volatile.",
-            whyItExists: "Provides a lightweight synchronization mechanism without the overhead of locks for simple state flags.",
+            quickAnswer: "Beyond forcing main-memory visibility, `volatile` inserts **JVM/CPU Memory Barriers** (`StoreStore`, `StoreLoad`, `LoadLoad`, `LoadStore`) that stop the JIT compiler and out-of-order CPU cores from reordering instructions across a `volatile` write/read — essential for preventing half-constructed objects in Double-Checked Locking.",
+            mentalModel: "A `volatile` access is a one-way traffic spike strip in an assembly line: no step written *before* setting `volatile ready = true` can accidentally execute *after* another thread sees `ready`!",
+            whatItIs: "1. **Why Out-of-Order Execution Breaks Plain Objects**: Compilers and CPUs freely reorder `allocate(); runCtor(); ready = true;` unless a memory barrier blocks reordering.\n2. **How `volatile` Memory Barriers Enforce Ordering**:\n  - **Volatile Write**: Inserts `StoreStore` before (all prior field writes finish first!) and `StoreLoad` after.\n  - **Volatile Read**: Inserts `LoadLoad` + `LoadStore` after (reader loads initialized fields cleanly!).\n3. **Happens-Before Transitivity**: Any field written by Thread A *before* writing `volatile flag = true` becomes guaranteed visible to Thread B *after* reading `volatile flag == true`.\n4. **Why `count++` Still Races**: Memory barriers order single loads/stores — they do NOT lock across a 3-step `read + 1 + write`!",
+            whyItExists: "Before JSR-133 in Java 5, `volatile` lacked strict instruction reordering guarantees, breaking Double-Checked Locking across multi-core servers.",
             comparisonTable: {
-              title: "volatile vs Synchronized / Atomic (Visibility vs Atomicity)",
-              headers: ["Property / Operation", "volatile Keyword", "Atomic Variables (e.g. AtomicInteger)", "synchronized / ReentrantLock"],
+              title: "volatile vs AtomicInteger vs synchronized",
+              headers: ["Guarantee", "volatile Field", "AtomicInteger / LongAdder", "synchronized / ReentrantLock"],
               rows: [
-                ["Visibility Guarantee", "Yes: writes immediately flushed to main memory", "Yes: volatile memory semantics on internal value", "Yes: memory barrier on lock acquisition/release"],
-                ["Instruction Reordering", "Prevented via memory barriers (Happens-Before)", "Prevented via memory barriers", "Prevented across lock boundaries"],
-                ["Compound Operations (e.g. count++)", "No: prone to race conditions and lost updates", "Yes: hardware CAS loop ensures atomicity", "Yes: mutually exclusive block ensures atomicity"],
-                ["Locking Overhead", "Zero locking overhead (pure CPU cache control)", "Zero mutex locking; non-blocking CAS", "Thread suspension, context switching overhead"],
-                ["Primary Use Case", "Status flags, cancellation signals, one-writer flags", "High-frequency counters, sequence generators", "Complex multi-variable transactional updates"]
+                ["Memory Visibility", "Yes (RAM flush / cache invalidate)", "Yes (volatile internal value)", "Yes (on unlock -> lock)"],
+                ["Instruction Reordering Guard", "Yes (Memory Barriers around access)", "Yes", "Yes (critical section fence)"],
+                ["Compound Atomicity (`count++`)", "NO (race condition!)", "Yes (hardware CPU CAS loop)", "Yes (mutex lock)"],
+                ["Thread Contention Cost", "Zero locking", "Low lock-free CAS", "Blocks threads under contention"]
               ]
             },
             codeDemo: {
               language: "java",
-              code: "public class VolatileTest {\n    // ✅ CORRECT USE OF VOLATILE: Simple boolean shutdown flag\n    private volatile boolean running = true;\n\n    public void stop() { running = false; } // Visible to worker thread instantly\n    public void run() {\n        while (running) {\n            // Worker executes without infinite loop caching bug\n        }\n    }\n\n    // ❌ FLAWED USE OF VOLATILE: Counter (NOT thread-safe!)\n    private volatile int counter = 0;\n    public void increment() {\n        // Race condition! counter++ is THREE bytecode steps:\n        // 1. getfield (read)\n        // 2. iadd (add 1)\n        // 3. putfield (write)\n        counter++; // Inaccurate under multiple threads! Use AtomicInteger instead!\n    }\n}",
-              explanation: "volatile ensures running=false is seen instantly, but counter++ suffers from race conditions."
+              code: "// Double-Checked Locking REQUIRES volatile memory barrier!\npublic class LazyClient {\n    private static volatile LazyClient instance; // Prevents ctor/ref reordering!\n\n    public static LazyClient getInstance() {\n        if (instance == null) {\n            synchronized (LazyClient.class) {\n                if (instance == null) instance = new LazyClient();\n            }\n        }\n        return instance;\n    }\n}",
+              explanation: "Without `volatile` on `instance`, another thread could read a non-null pointer before the constructor finishes initializing fields."
             },
-            tradeoffs: "Use volatile for single-write status flags; use AtomicInteger, LongAdder, or synchronized when multiple threads perform read-modify-write compound actions.",
+            tradeoffs: "• Avoid redundant `volatile` reads inside tight numerical loops — hoist into a local variable once when appropriate.",
             followUpQuestions: [
               {
-                question: "How do you make counter++ thread-safe?",
-                answer: "Use AtomicInteger.incrementAndGet() (lock-free CAS) or wrap the increment in synchronized."
+                question: "How do `VarHandle` acquire/release modes improve over plain `volatile` in Java 9+ libraries?",
+                answer: "`VarHandle.setRelease()` / `getAcquire()` avoid the expensive full `StoreLoad` barrier on writes while preserving one-way producer-consumer visibility (used heavily inside `ConcurrentHashMap` & queues)."
               }
             ],
-            usedInProduction: "Graceful shutdown flags in background worker threads and double-checked locking in lazy singletons.",
-            relatedTopics: ["AtomicInteger", "Race Condition", "Double-Checked Locking"]
-          }
-        },
-        {
-          id: "java-conc-bigdecimal-1",
-          question: "Why is BigDecimal preferred over double for monetary calculations? Why avoid double even when the database uses DECIMAL?",
-          difficulty: "Intermediate",
-          frequency: 5,
-          lastVerified: "2026-10-17",
-          answer: {
-            quickAnswer: "double uses IEEE 754 binary floating-point which cannot precisely represent decimal fractions (0.1 + 0.2 != 0.3); BigDecimal provides exact arbitrary-precision decimal representation with configurable rounding modes.",
-            mentalModel: "Imagine measuring fine gold dust with a crude carpenter's tape measure (double) vs an ultra-precise digital scale (BigDecimal). The tape measure rounds off fractions, losing gold on every transaction.",
-            whatItIs: "double is a binary floating-point type where base-10 fractions like 0.1 become repeating infinite fractions in base-2 (0.10000000000000000555...). BigDecimal stores an unscaled BigInteger and an integer scale, allowing exact decimal calculations. Even if a SQL database stores DECIMAL, loading it into a Java double converts the exact decimal into an imprecise binary approximation.",
-            whyItExists: "Financial regulations require exact penny precision; compounding rounding errors in high-volume banking cause real financial losses.",
-            codeDemo: {
-              language: "java",
-              code: "// ❌ The double trap:\ndouble d1 = 0.1;\ndouble d2 = 0.2;\nSystem.out.println(d1 + d2); // 0.30000000000000004 (WRONG!)\n\n// ❌ WRONG: Creating BigDecimal from double retains the flaw!\nBigDecimal bad = new BigDecimal(0.1); // 0.10000000000000000555...\n\n// ✅ CORRECT: Always use String constructor or BigDecimal.valueOf:\nBigDecimal b1 = new BigDecimal(\"0.1\");\nBigDecimal b2 = new BigDecimal(\"0.2\");\nBigDecimal sum = b1.add(b2);\nSystem.out.println(sum); // 0.3 (EXACT!)\n\n// ✅ Safe comparison with compareTo (equals checks scale too!):\nBigDecimal one = new BigDecimal(\"1.0\");\nBigDecimal oneZero = new BigDecimal(\"1.00\");\nSystem.out.println(one.equals(oneZero)); // false! (Scale differs)\nSystem.out.println(one.compareTo(oneZero) == 0); // true! (Values equal)",
-              explanation: "Always use new BigDecimal(String) and use compareTo() for value comparisons."
-            },
-            tradeoffs: "BigDecimal is immutable and slower than primitive double; use compareTo() instead of equals() to ignore trailing zeroes.",
-            followUpQuestions: [
-              {
-                question: "Why does BigDecimal.equals() return false for 1.0 and 1.00?",
-                answer: "Because equals() compares both numerical value AND scale (number of digits to the right of the decimal point). Use compareTo() to compare numerical value only."
-              }
-            ],
-            usedInProduction: "Core banking platforms (Stripe, PayPal, Adyen) for all monetary amounts, fees, and currency conversions.",
-            relatedTopics: ["IEEE 754", "RoundingMode", "Financial Computing"]
+            usedInProduction: "Shutdown flags, Double-Checked Locking singletons, LMAX Disruptor ring buffers, and `ConcurrentHashMap` metadata.",
+            relatedTopics: ["Java Memory Model", "VarHandle JEP 193", "synchronized vs volatile"]
           }
         },
         {
@@ -303,8 +275,8 @@ export const java17ConcurrencyCategory: Category = {
           lastVerified: "2026-10-03",
           answer: {
             quickAnswer: "Atomic classes use non-blocking CPU instructions (Compare-And-Swap) that update memory only if it matches an expected value; if another thread updated it first, the operation retries in an optimistic loop without locking.",
-            mentalModel: "Reserving a seat on an airplane: you tell the server 'I want seat 4A, assuming it is currently EMPTY'. If someone booked it half a second before you, the server rejects your update, and your app refreshes the screen to pick another seat.",
-            whatItIs: "CAS is a single atomic hardware CPU instruction (e.g. CMPXCHG on x86). It accepts: memory address (V), expected value (A), and new value (B). If V == A, V is updated to B and returns true. If V != A, it does nothing and returns false. AtomicInteger.incrementAndGet() executes CAS in a loop until it succeeds, achieving thread safety with zero mutex lock overhead.",
+            mentalModel: "Reserving a seat on an airplane: you tell the server I want seat 4A, assuming it is currently EMPTY. If someone booked it half a second before you, the server rejects your update, and your app refreshes the screen to pick another seat.",
+            whatItIs: "- CAS is a single atomic hardware CPU instruction (e.g. CMPXCHG on x86).\n\n- **It accepts**: memory address (V), expected value (A), and new value (B).\n\n- If V == A, V is updated to B and returns true.\n\n- If V != A, it does nothing and returns false.\n\n- AtomicInteger.incrementAndGet() executes CAS in a loop until it succeeds, achieving thread safety with zero mutex lock overhead.",
             whyItExists: "Locks (synchronized/mutex) involve kernel transitions, context switching, and thread suspension. CAS operates directly at hardware CPU speeds.",
             codeDemo: {
               language: "java",
@@ -331,7 +303,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "AtomicLong uses a single memory location where all threads contend on one CAS loop; LongAdder stripes the counter across an internal array of cells, allowing threads to update different cells without contention and summing them on demand.",
             mentalModel: "A grocery store with 1 register (AtomicLong) where 100 shoppers fight to pay. LongAdder opens 8 self-checkout lanes (cells); each shopper uses an open lane, and the manager sums receipts at the end of the day.",
-            whatItIs: "Introduced in Java 8 and standard in Java 17: under low contention, LongAdder updates a base variable like AtomicLong. Under high contention, it dynamically expands an array of Cell objects. Each thread hashes to a separate Cell to avoid cache line bouncing. calling sum() aggregates all cells.",
+            whatItIs: "- **Introduced in Java 8 and standard in Java 17**: under low contention, LongAdder updates a base variable like AtomicLong.\n\n- Under high contention, it dynamically expands an array of Cell objects.\n\n- Each thread hashes to a separate Cell to avoid cache line bouncing. calling sum() aggregates all cells.",
             whyItExists: "AtomicLong performance collapses exponentially under high contention as CPU cores repeatedly invalidate each other's L1/L2 caches.",
             comparisonTable: {
               title: "LongAdder vs AtomicLong Comparison Matrix",
@@ -371,7 +343,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "VarHandle is a standard, safe, and performant API introduced to perform atomic memory operations (CAS, volatile reads/writes, acquire/release fences) on variables without resorting to proprietary sun.misc.Unsafe.",
             mentalModel: "Upgrading from an illegal back-alley lockpick (Unsafe) to an official certified electronic master keycard (VarHandle).",
-            whatItIs: "Historically, high-performance library authors used sun.misc.Unsafe for low-overhead volatile and CAS operations. Java 9 introduced java.lang.invoke.VarHandle, which provides typed variable references supporting fine-grained memory access modes: get/set (plain), getVolatile/setVolatile, getAcquire/setRelease, and compareAndSet.",
+            whatItIs: "- Historically, high-performance library authors used sun.misc.Unsafe for low-overhead volatile and CAS operations.\n\n- Java 9 introduced java.lang.invoke.VarHandle, which provides typed variable references supporting fine-grained memory access modes: get/set (plain), getVolatile/setVolatile, getAcquire/setRelease, and compareAndSet.",
             whyItExists: "Java 17 strongly encapsulates JDK internals and deprecates Unsafe; VarHandle provides an official, safe alternative with zero JVM overhead.",
             codeDemo: {
               language: "java",
@@ -398,7 +370,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "False sharing occurs when independent variables accessed by different threads reside on the same 64-byte CPU cache line, causing unnecessary cache invalidation; @Contended adds padding to isolate variables onto distinct cache lines.",
             mentalModel: "Two neighbors sharing a duplex wall: whenever neighbor A hammers a nail, neighbor B's pictures fall off the wall, even though neither enters the other's apartment.",
-            whatItIs: "CPUs manage memory in 64-byte cache lines. If Thread 1 updates variable X and Thread 2 updates variable Y, and both X and Y sit in the same 64-byte chunk of memory, core 1 invalidates core 2's cache line on every single write. @jdk.internal.vm.annotation.Contended inserts 128 bytes of padding around fields to prevent this ping-pong effect.",
+            whatItIs: "- CPUs manage memory in 64-byte cache lines.\n\n- If Thread 1 updates variable X and Thread 2 updates variable Y, and both X and Y sit in the same 64-byte chunk of memory, core 1 invalidates core 2's cache line on every single write. @jdk.internal.vm.annotation.Contended inserts 128 bytes of padding around fields to prevent this ping-pong effect.",
             whyItExists: "Crucial for ultra-high-throughput architectures where cache invalidation is the primary latency bottleneck.",
             codeDemo: {
               language: "java",
@@ -423,45 +395,6 @@ export const java17ConcurrencyCategory: Category = {
       title: "Concurrent Collections",
       questions: [
         {
-          id: "java-conc-map-1",
-          question: "What is the difference between HashMap and ConcurrentHashMap? Why is HashMap dangerous in concurrent applications?",
-          difficulty: "Intermediate",
-          frequency: 5,
-          lastVerified: "2026-10-17",
-          answer: {
-            quickAnswer: "HashMap is not thread-safe — concurrent puts can cause data loss, corruption, or infinite loops (Java 7). ConcurrentHashMap uses CAS + per-bucket synchronization, allowing high-concurrency reads and writes without locking the entire map.",
-            mentalModel: "Imagine a library where anyone can simultaneously rearrange shelves (HashMap). If two librarians rearrange at the same time, books end up misplaced or a shelf collapses. ConcurrentHashMap assigns each shelf its own librarian — only that shelf pauses during rearrangement; all others operate normally.",
-            whatItIs: "HashMap has zero synchronization. ConcurrentHashMap is designed specifically for thread-safety. In Java 8/17, reads are completely lock-free via volatile node references. Writes use Compare-And-Swap (CAS) to insert the first node in a bucket, or synchronize only on the head node of that specific bucket, allowing concurrent writes to different buckets.",
-            whyItExists: "Hashtable and Collections.synchronizedMap() lock the entire map on every operation, creating an intolerable performance bottleneck in modern multi-core servers.",
-            comparisonTable: {
-              title: "HashMap vs ConcurrentHashMap Comparison",
-              headers: ["Dimension", "HashMap", "ConcurrentHashMap (Java 8/17)"],
-              rows: [
-                ["Thread Safety", "Not thread-safe (data corruption, infinite loops)", "Thread-safe across all concurrent operations"],
-                ["Locking Strategy", "None (completely unsynchronized)", "Lock-free volatile reads; CAS + per-bucket head-node locks"],
-                ["Null Keys and Values", "Allows 1 null key and multiple null values", "Disallows null keys AND null values (throws NPE)"],
-                ["Concurrency Overhead", "Zero overhead (fastest for single-threaded usage)", "Slight memory and CPU overhead for concurrency metadata"],
-                ["Atomic Compound Methods", "No native atomic operations (e.g. `putIfAbsent`)", "Rich atomic API: `computeIfAbsent`, `merge`, `replace`"],
-                ["Performance Under Contention", "Unsafe / corrupted data structure", "High throughput: concurrent writes to different buckets without blocking"]
-              ]
-            },
-            codeDemo: {
-              language: "java",
-              code: "// ❌ DANGEROUS: HashMap in concurrent threads leads to race conditions:\nMap<String, Integer> unsafeMap = new HashMap<>();\n\n// ✅ ConcurrentHashMap: Thread-safe, highly scalable\nMap<String, Integer> safeMap = new ConcurrentHashMap<>();\n\n// Atomic computeIfAbsent: executes lambda only if key absent\nsafeMap.computeIfAbsent(\"user_101\", k -> 100);\n\n// Atomic merge: sums counter safely across threads\nsafeMap.merge(\"visitors\", 1, Integer::sum);\n\n// ⚠️ Gotcha: ConcurrentHashMap disallows NULL keys and NULL values!\n// safeMap.put(null, 1); // Throws NullPointerException!\n// safeMap.put(\"key\", null); // Throws NullPointerException!",
-              explanation: "ConcurrentHashMap disallows null keys and values to prevent ambiguous concurrency states."
-            },
-            tradeoffs: "ConcurrentHashMap is slightly slower than HashMap in single-threaded code and disallows null keys/values.",
-            followUpQuestions: [
-              {
-                question: "Why does ConcurrentHashMap disallow null keys and null values?",
-                answer: "Because in a concurrent context, map.get(k) == null is ambiguous: does the key not exist, or is it mapped to null? Checking containsKey(k) after get(k) is a race condition because another thread could have added the key in between."
-              }
-            ],
-            usedInProduction: "Caching session tokens, frequency counters, and rate-limiting buckets in Spring Boot web apps.",
-            relatedTopics: ["ConcurrentHashMap", "Thread Safety", "Collections.synchronizedMap"]
-          }
-        },
-        {
           id: "java-17-c-coll-2",
           question: "How does ConcurrentHashMap achieve thread-safety internally in Java 8/17 without segment locking?",
           difficulty: "Hard",
@@ -470,7 +403,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Java 8/17 replaced Java 7's Segment array with a Node array using lock-free CAS for empty buckets and synchronized locks on individual bucket head nodes for populated buckets, converting long collision lists into Red-Black Trees.",
             mentalModel: "Upgrading from 16 warehouse security zones (Java 7 segments) to a smart warehouse where every individual shelf bin has its own lock, and checking inventory (reading) requires no lock at all.",
-            whatItIs: "Internal mechanics: (1) Reads: completely lock-free using volatile memory reads on node items and next pointers. (2) Writes to empty bucket: uses CAS to insert the new Node without locking. (3) Writes to existing bucket: uses synchronized(headNode) to lock only that specific bucket. (4) Treeification: when a bucket exceeds 8 nodes (TREEIFY_THRESHOLD) and table capacity >= 64, it converts into a Red-Black Tree (TreeBin) with O(log N) operations.",
+            whatItIs: "Internal mechanics:\n\n1. **Reads**: completely lock-free using volatile memory reads on node items and next pointers.\n\n2. **Writes to empty bucket**: uses CAS to insert the new Node without locking.\n\n3. **Writes to existing bucket**: uses synchronized(headNode) to lock only that specific bucket.\n\n4. **Treeification**: when a bucket exceeds 8 nodes (TREEIFY_THRESHOLD) and table capacity >= 64, it converts into a Red-Black Tree (TreeBin) with O(log N) operations.",
             whyItExists: "Java 7 had a fixed concurrency level of 16 Segments. Modern Java scales concurrency dynamically to match the number of buckets in the hash table.",
             codeDemo: {
               language: "java",
@@ -497,7 +430,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "CopyOnWriteArrayList creates a fresh copy of the backing array on every write (add, set, remove); reads are completely lock-free and iterate over an immutable snapshot without ConcurrentModificationException.",
             mentalModel: "Publishing a printed daily newspaper: printing a new edition is expensive (copy on write), but thousands of commuters can read their copies simultaneously on the train without bothering each other (lock-free reads).",
-            whatItIs: "An implementation of List where all mutative operations make a clone of the underlying array. Readers read from the current immutable array reference without any locking or synchronization. Iterators iterate over the snapshot taken at creation time and do not support remove().",
+            whatItIs: "- An implementation of List where all mutative operations make a clone of the underlying array.\n\n- Readers read from the current immutable array reference without any locking or synchronization.\n\n- Iterators iterate over the snapshot taken at creation time and do not support remove().",
             whyItExists: "Designed for scenarios where reads vastly outnumber writes (e.g. 99% reads, 1% writes) like event listener registries.",
             codeDemo: {
               language: "java",
@@ -524,7 +457,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "BlockingQueue blocks producers when the queue is full (put) and blocks consumers when the queue is empty (take), providing backpressure and thread coordination for producer-consumer workflows.",
             mentalModel: "A restaurant kitchen ticket rack: if the rack has 10 tickets (full), the waiter waits before posting more orders. If the rack is empty, the chef waits for a new ticket to appear.",
-            whatItIs: "Key implementations: (1) ArrayBlockingQueue: bounded queue backed by a circular array using a single lock for both put and take. (2) LinkedBlockingQueue: optionally bounded queue backed by linked nodes using two separate locks (takeLock and putLock) for higher producer-consumer concurrency.",
+            whatItIs: "Key implementations:\n\n1. **ArrayBlockingQueue**: bounded queue backed by a circular array using a single lock for both put and take.\n\n2. **LinkedBlockingQueue**: optionally bounded queue backed by linked nodes using two separate locks (takeLock and putLock) for higher producer-consumer concurrency.",
             whyItExists: "Core concurrency primitive that prevents producers from overwhelming consumers and running the system out of memory.",
             codeDemo: {
               language: "java",
@@ -551,7 +484,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "ConcurrentLinkedQueue is an unbounded thread-safe FIFO queue that uses non-blocking Compare-And-Swap (CAS) pointers rather than locks, based on the Michael & Scott algorithm.",
             mentalModel: "A conveyor belt where packages are attached using magnets that automatically latch on with zero gears or brake pads.",
-            whatItIs: "Unlike BlockingQueue which blocks threads when empty/full, ConcurrentLinkedQueue never blocks. Operations like poll() return null if empty, and offer() always succeeds immediately. It maintains volatile head and tail pointers and updates node links atomically using CAS loops.",
+            whatItIs: "- Unlike BlockingQueue which blocks threads when empty/full, ConcurrentLinkedQueue never blocks.\n\n- Operations like poll() return null if empty, and offer() always succeeds immediately.\n\n- It maintains volatile head and tail pointers and updates node links atomically using CAS loops.",
             whyItExists: "Delivers maximum throughput for non-blocking task distribution where threads should never be put to sleep by the OS.",
             codeDemo: {
               language: "java",
@@ -578,7 +511,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "ConcurrentHashMap is an unordered O(1) hash table; ConcurrentSkipListMap is a thread-safe, sorted, lock-free map implementing NavigableMap with O(log N) operations based on a Skip List.",
             mentalModel: "ConcurrentHashMap is numbered storage bins (fast O(1) lookups, but unsorted). ConcurrentSkipListMap is an alphabetized card catalog with express express-elevator skip tabs to jump directly to sections (sorted, O(log N)).",
-            whatItIs: "ConcurrentSkipListMap is the concurrent equivalent of TreeMap. It maintains keys in sorted natural order (or via a custom Comparator). A Skip List is a probabilistic multi-level linked list where higher levels skip over elements to achieve O(log N) search, insertion, and deletion without complex tree rebalancing locks.",
+            whatItIs: "- ConcurrentSkipListMap is the concurrent equivalent of TreeMap.\n\n- It maintains keys in sorted natural order (or via a custom Comparator).\n\n- A Skip List is a probabilistic multi-level linked list where higher levels skip over elements to achieve O(log N) search, insertion, and deletion without complex tree rebalancing locks.",
             whyItExists: "TreeMap cannot be safely concurrent without locking the entire tree; ConcurrentSkipListMap provides a lock-free concurrent sorted map.",
             comparisonTable: {
               title: "ConcurrentHashMap vs ConcurrentSkipListMap",
@@ -623,8 +556,8 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Platform threads are heavy 1-to-1 OS kernel threads with fixed 1MB stacks; Virtual Threads are ultra-lightweight JVM-managed threads with small dynamic stacks (few hundred bytes) that allow running millions of concurrent threads.",
             mentalModel: "Platform threads are full-sized commercial airplanes (expensive, limited to a few hundred flights). Virtual threads are passengers: millions of passengers ride on a few dozen planes (carrier threads) without each passenger needing their own private jet.",
-            whatItIs: "Introduced in preview in Java 19 and finalized in Java 21 (incubated in 17 via Project Loom). In standard Java, Thread is a wrapper around an OS thread (limited to ~2,000–5,000 threads before RAM exhaustion). Virtual threads are managed entirely by the JVM runtime and multiplexed over a small pool of carrier OS platform threads.",
-            whyItExists: "Brings back the simplicity of the 'one thread per request' programming model while achieving the scalability of asynchronous/reactive frameworks.",
+            whatItIs: "- Introduced in preview in Java 19 and finalized in Java 21 (incubated in 17 via Project Loom).\n\n- In standard Java, Thread is a wrapper around an OS thread (limited to ~2,000–5,000 threads before RAM exhaustion).\n\n- Virtual threads are managed entirely by the JVM runtime and multiplexed over a small pool of carrier OS platform threads.",
+            whyItExists: "Brings back the simplicity of the one thread per request programming model while achieving the scalability of asynchronous/reactive frameworks.",
             comparisonTable: {
               title: "Virtual Threads (Project Loom) vs Platform (OS) Threads",
               headers: ["Dimension", "Platform (OS) Threads", "Virtual Threads (Project Loom)"],
@@ -662,8 +595,62 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Virtual threads run on OS carrier threads; when a virtual thread encounters blocking I/O, its stack state is frozen into a Continuation object on the heap, and the carrier thread is freed to run another task.",
             mentalModel: "Playing a video game and pausing to go eat dinner: your game state is saved to memory (continuation). Your brother sits down at the console (carrier thread) and plays his game. When you return, your saved state is loaded right where you left off.",
-            whatItIs: "Under the hood, Project Loom relies on java.lang.Continuation. When a virtual thread executes Socket.read() or Thread.sleep(): (1) The JVM catches the park request. (2) The call stack frames are copied from the carrier thread onto the JVM heap. (3) The carrier thread immediately picks up another virtual thread. (4) When the OS socket receives bytes, an event triggers unparking, and the continuation is mounted back onto any available carrier thread.",
+            whatItIs: "Under the hood, Project Loom relies on java.lang.Continuation. When a virtual thread executes Socket.read() or Thread.sleep():\n\n1. The JVM catches the park request.\n\n2. The call stack frames are copied from the carrier thread onto the JVM heap.\n\n3. The carrier thread immediately picks up another virtual thread.\n\n4. When the OS socket receives bytes, an event triggers unparking, and the continuation is mounted back onto any available carrier thread.",
             whyItExists: "Decouples thread scheduling from OS kernel context switches, making blocking operations virtually free.",
+            flowDiagram: {
+              "title": "Virtual Thread Continuation Mount & Unmount Cycle",
+              "subtitle": "How 100,000+ blocking I/O tasks run cleanly over ~8 OS carrier threads",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "🪶",
+                  "title": "Virtual Thread Mounted on ForkJoinPool Carrier Thread",
+                  "desc": "Executes normal imperative Java code at full speed on OS core"
+                },
+                {
+                  "step": 2,
+                  "icon": "🌐",
+                  "title": "Hits Blocking Call (Socket.read, JDBC Query, Thread.sleep)",
+                  "desc": "JDK intercepts blocking hook automatically",
+                  "highlight": true
+                }
+              ],
+              "branches": {
+                "condition": "Is Virtual Thread Inside a synchronized Block or Native Frame?",
+                "options": [
+                  {
+                    "label": "Normal Clean Call (ReentrantLock / IO)",
+                    "color": "green",
+                    "badgeText": "✓ UNMOUNTS TO HEAP CONTINUATION",
+                    "description": "Carrier OS thread freed instantly!",
+                    "steps": [
+                      {
+                        "step": "U1",
+                        "icon": "🚀",
+                        "title": "Saves Stack Chunk to Heap -> Carrier Runs Next Task",
+                        "desc": "Remounts automatically when socket data returns from epoll/kqueue"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Inside synchronized / JNI Native Call (Java 21)",
+                    "color": "red",
+                    "badgeText": "✕ THREAD PINNING!",
+                    "description": "OS carrier thread stays stuck waiting",
+                    "steps": [
+                      {
+                        "step": "P1",
+                        "icon": "📌",
+                        "title": "Replace Long I/O synchronized Blocks with ReentrantLock",
+                        "desc": "(Note: JEP 491 in Java 24 resolves synchronized pinning too!)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "MILLIONS OF CONCURRENT I/O TASKS WITH SIMPLE BLOCKING CODE",
+              "terminalDesc": "Detect pinning via -Djdk.tracePinnedThreads=short or JFR jdk.VirtualThreadPinned events"
+            },
             codeDemo: {
               language: "java",
               code: "// How virtual threads eliminate blocking penalties:\nRunnable ioTask = () -> {\n    // When calling an external REST API or Database:\n    String response = makeHttpCall(); // Blocking call!\n    // The JVM unmounts this virtual thread automatically.\n    // The underlying ForkJoinPool worker thread keeps serving other requests!\n    process(response);\n};",
@@ -689,7 +676,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Reactive programming was invented solely to avoid blocking scarce OS threads; Virtual Threads allow writing simple, sequential, readable blocking code with the same massive concurrency scale as reactive frameworks.",
             mentalModel: "Reactive programming is speaking in complicated sign language because the room is too small for everyone to talk. Virtual Threads expands the room to the size of a stadium, so everyone can speak plain English again.",
-            whatItIs: "Reactive libraries (Spring WebFlux, Project Reactor, Mono/Flux) achieve scalability by breaking code into complex callback chains (flatMap, zip, map). However, reactive code is notoriously difficult to debug, write, test, and trace (stack traces are obfuscated). Virtual threads deliver the same non-blocking scalability while letting developers write plain try-catch blocks and sequential lines of code.",
+            whatItIs: "- Reactive libraries (Spring WebFlux, Project Reactor, Mono/Flux) achieve scalability by breaking code into complex callback chains (flatMap, zip, map).\n\n- However, reactive code is notoriously difficult to debug, write, test, and trace (stack traces are obfuscated).\n\n- Virtual threads deliver the same non-blocking scalability while letting developers write plain try-catch blocks and sequential lines of code.",
             whyItExists: "Restores human readability and debuggability to concurrent enterprise Java applications.",
             codeDemo: {
               language: "java",
@@ -716,7 +703,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Use Executors.newVirtualThreadPerTaskExecutor() to create an ExecutorService that spawns a new, short-lived virtual thread for every submitted task.",
             mentalModel: "A disposable coffee cup: you grab a fresh cup for every cup of coffee, use it, and discard it. You never wash and store 10,000 coffee cups in a shared cabinet (no pooling).",
-            whatItIs: "Modern Java introduces: (1) Thread.ofVirtual().start(runnable): starts a single virtual thread. (2) Thread.ofVirtual().unstarted(runnable): creates an unstarted virtual thread. (3) Executors.newVirtualThreadPerTaskExecutor(): creates an ExecutorService where submit(task) spawns a dedicated virtual thread that terminates upon task completion.",
+            whatItIs: "Modern Java introduces:\n\n1. **Thread.ofVirtual().start(runnable)**: starts a single virtual thread.\n\n2. **Thread.ofVirtual().unstarted(runnable)**: creates an unstarted virtual thread.\n\n3. **Executors.newVirtualThreadPerTaskExecutor()**: creates an ExecutorService where submit(task) spawns a dedicated virtual thread that terminates upon task completion.",
             whyItExists: "Seamlessly integrates virtual threads with existing ExecutorService APIs across all existing Java frameworks.",
             codeDemo: {
               language: "java",
@@ -730,7 +717,7 @@ export const java17ConcurrencyCategory: Category = {
                 answer: "Yes, in Java 19+, ExecutorService implements AutoCloseable and its close() method waits for all tasks to complete."
               }
             ],
-            usedInProduction: "Configuring Tomcat in Spring Boot 3 via 'spring.threads.virtual.enabled=true'.",
+            usedInProduction: "Configuring Tomcat in Spring Boot 3 via spring.threads.virtual.enabled=true.",
             relatedTopics: ["ExecutorService", "try-with-resources", "Thread.ofVirtual"]
           }
         },
@@ -743,7 +730,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Thread pinning occurs when a virtual thread cannot be unmounted from its OS carrier thread during blocking I/O, typically caused by executing I/O inside a synchronized block or native method (JNI).",
             mentalModel: "Handcuffing the airline passenger to the pilot's seat: the passenger cannot step off the plane during a layover, forcing the entire airplane to stay grounded on the runway.",
-            whatItIs: "When a virtual thread executes a blocking operation inside a synchronized block/method or calling a native JNI method, the JVM's current implementation cannot unmount the virtual thread. The virtual thread is 'pinned' to the carrier OS thread, blocking the carrier thread from serving other virtual threads. Replacing synchronized with ReentrantLock resolves pinning!",
+            whatItIs: "- When a virtual thread executes a blocking operation inside a synchronized block/method or calling a native JNI method, the JVM's current implementation cannot unmount the virtual thread.\n\n- The virtual thread is pinned to the carrier OS thread, blocking the carrier thread from serving other virtual threads.\n\n- Replacing synchronized with ReentrantLock resolves pinning!",
             whyItExists: "The #1 production performance trap when adopting Virtual Threads in existing Java codebases.",
             codeDemo: {
               language: "java",
@@ -770,7 +757,7 @@ export const java17ConcurrencyCategory: Category = {
           answer: {
             quickAnswer: "Virtual threads are cheap, short-lived objects designed to be created and discarded per task; pooling them wastes memory, introduces state contamination, and limits concurrency.",
             mentalModel: "Pooling platform threads is like owning a taxi fleet because cars are expensive. Pooling virtual threads is like reusing paper coffee cups — unnecessary, unhygienic, and defeating the point of disposable convenience.",
-            whatItIs: "Thread pools (Executors.newFixedThreadPool) were invented solely because OS platform threads are expensive (1MB stack + OS kernel creation). Virtual threads cost less than 1KB and take microseconds to instantiate. Pooling virtual threads caps concurrency artificially and introduces bugs if ThreadLocal state bleeds between tasks.",
+            whatItIs: "- Thread pools (Executors.newFixedThreadPool) were invented solely because OS platform threads are expensive (1MB stack + OS kernel creation).\n\n- Virtual threads cost less than 1KB and take microseconds to instantiate.\n\n- Pooling virtual threads caps concurrency artificially and introduces bugs if ThreadLocal state bleeds between tasks.",
             whyItExists: "A vital architectural shift: developers must unlearn 20 years of thread-pooling muscle memory when moving to modern Java.",
             codeDemo: {
               language: "java",

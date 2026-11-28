@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { formatInlineText } from "./FormattedText";
 
 export interface ParsedTable {
   title?: string;
@@ -249,35 +250,37 @@ export default function TableView({
 
     // First column: attribute / dimension label
     if (isFirstCol) {
-      return <span className="table-first-col">{cell}</span>;
+      return <span className="table-first-col">{formatInlineText(cell)}</span>;
     }
+
+    const plain = cell.replace(/`/g, "");
 
     // Formulas or code chips
     if (
-      /^[N = 2F \+ 1|N = 3F \+ 1|\(N \/ 2\) \+ 1|\(2N \/ 3\) \+ 1|O\(log N\)|3F \+ 1]/.test(cell) ||
-      cell.includes("N = ") ||
-      cell.includes("QPS") ||
-      cell.includes("O(")
+      /^[N = 2F \+ 1|N = 3F \+ 1|\(N \/ 2\) \+ 1|\(2N \/ 3\) \+ 1|O\(log N\)|3F \+ 1]/.test(plain) ||
+      plain.includes("N = ") ||
+      plain.includes("QPS") ||
+      plain.includes("O(")
     ) {
-      return <code className="table-formula-chip">{cell}</code>;
+      return <code className="table-formula-chip">{plain}</code>;
     }
 
     // Cost chip: $, $$, $$$, $$$$$
-    if (/^\${1,5}$/.test(cell.trim())) {
-      const level = cell.trim().length;
+    if (/^\${1,5}$/.test(plain.trim())) {
+      const level = plain.trim().length;
       return (
         <span className={`table-cost-chip cost-level-${level}`}>
-          {cell}
+          {plain}
         </span>
       );
     }
 
     // Node count badge: "3 nodes", "4 nodes", "7 nodes"
-    if (/^\d+\s*nodes$/i.test(cell.trim())) {
-      return <span className="table-badge-chip">{cell}</span>;
+    if (/^\d+\s*nodes$/i.test(plain.trim())) {
+      return <span className="table-badge-chip">{plain}</span>;
     }
 
-    return <span>{cell}</span>;
+    return <span>{formatInlineText(cell)}</span>;
   };
 
   return (
@@ -286,7 +289,7 @@ export default function TableView({
         <div className="styled-table-title-area">
           <span className="styled-table-icon">📊</span>
           <span className="styled-table-title">
-            {table.title || "Architectural Comparison Matrix"}
+            {formatInlineText(table.title || "Architectural Comparison Matrix")}
           </span>
           <span className="styled-table-tag">Structured Table</span>
         </div>
@@ -347,7 +350,7 @@ export default function TableView({
               <tr>
                 {table.headers.map((header, hIdx) => (
                   <th key={hIdx} className={hIdx === 0 ? "th-primary" : "th-secondary"}>
-                    {header}
+                    {formatInlineText(header)}
                   </th>
                 ))}
               </tr>
@@ -370,7 +373,7 @@ export default function TableView({
       {explanation && (
         <div className="code-explanation">
           <span style={{ marginRight: "6px" }}>💡</span>
-          {explanation}
+          {formatInlineText(explanation)}
         </div>
       )}
     </div>

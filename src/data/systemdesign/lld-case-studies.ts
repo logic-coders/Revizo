@@ -13,12 +13,41 @@ export const lldCaseStudiesCategory: Category = {
           question: "Design a Parking Lot System",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design a multi-floor, multi-vehicle parking lot supporting automated spot assignment, dynamic ticket pricing, and concurrent entry/exit. How to attempt: Define domain models (Vehicle, ParkingSpot, Floor, Ticket), enforce polymorphism for spot-vehicle compatibility, apply Strategy Pattern for spot allocation and fee calculation, and ensure thread safety using concurrent collections or fine-grained locks.",
-            mentalModel: "Think of an automated robotic warehouse: cars arrive at multiple gates simultaneously. The system locates the closest vacant spot fitting the vehicle size, locks it atomically, dispenses a ticket with timestamp, and calculates the fee upon exit based on duration and vehicle type.",
-            whatItIs: "The most classic LLD machine coding problem used by Amazon, Uber, Swiggy, and Microsoft to evaluate OOP modeling, SOLID principles, and concurrency handling.",
-            whyItExists: "Tests whether a candidate creates clean abstractions (e.g. separating Vehicle from ParkingSpot) or writes brittle procedural if-else code.",
+            quickAnswer: "Design a multi-floor, multi-vehicle parking lot supporting dynamic spot assignment, automated ticket pricing, and concurrent multi-gate entry and exit without double-booking.",
+            mentalModel: "Like an automated multi-story garage:\n• Cars enter independent gates concurrently, claim the nearest compatible open bay atomically, stamp an entry ticket, and pay duration-based fees on exit.",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Clarify Scope & Vehicles**: Confirm vehicle tiers (`MOTORCYCLE`, `CAR`, `TRUCK`), spot compatibility rules, multi-gate concurrency, and dynamic pricing models.\n2. **Design Core Domain Entities**: `ParkingLot` (Singleton/Coordinator), `ParkingFloor`, `ParkingSpot` (compact/large/bike), `Vehicle`, `EntryPanel`, `ExitPanel`, and `ParkingTicket`.\n3. **Apply Design Patterns Cleanly**: Use **Strategy Pattern** for `SpotAssignmentStrategy` (nearest-to-gate `PriorityQueue` vs floor-first) and `PricingStrategy` (hourly vs flat).\n4. **Prevent Multi-Gate Double Booking**: Maintain available spots per floor/type inside thread-safe `ConcurrentHashMap` / `PriorityBlockingQueue` buckets rather than locking the whole parking lot globally.",
+            whyItExists: "Evaluates OOP class cohesion, Strategy/Factory usage, and partitioned lock concurrency cleanly under time constraints.",
+            comparisonTable: {
+              "title": "Parking Spot Allocation Strategies",
+              "headers": [
+                "Approach",
+                "Pickup Time Complexity",
+                "Concurrency Contention",
+                "Best Trade-Off"
+              ],
+              "rows": [
+                [
+                  "Linear Scan Across Floors",
+                  "O(F * S) per car",
+                  "High lock hold duration",
+                  "Simple prototype only"
+                ],
+                [
+                  "Per-Type FIFO Queue",
+                  "O(1)",
+                  "Low (ConcurrentLinkedQueue)",
+                  "Ignores walking distance to gate"
+                ],
+                [
+                  "Min-Heap by Entrance Distance",
+                  "O(log S)",
+                  "Partition lock per gate/type",
+                  "Nearest spot UX in large malls"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `// --- 1. ENUMS & CORE VALUE OBJECTS ---
@@ -159,10 +188,10 @@ public class ParkingLot {
 }`,
               explanation: "Demonstrates Strategy Pattern for pricing, Singleton for the lot coordinator, Polymorphism for vehicle-spot sizing, and synchronized atomic spot assignment."
             },
-            tradeoffs: "Global synchronization on `parkVehicle` limits throughput under high concurrent entry gates. In production, use concurrent lock-free queues or `ConcurrentSkipListSet` per floor to partition locks.",
+            tradeoffs: "• **Global Lot Lock vs Per-Floor Locking**: Synchronizing `parkVehicle()` globally throttles concurrent entry lanes; sharding spot queues by gate distance or floor preserves high throughput.",
             followUpQuestions: [
               {
-                question: "How would you optimize spot allocation to find the 'nearest spot to entrance'?",
+                question: "How would you optimize spot allocation to find the nearest spot to entrance?",
                 answer: "Maintain a `PriorityQueue<ParkingSpot>` per vehicle type sorted by distance to the entry gate; park operations poll in O(log N) and unpark offers back in O(log N)."
               },
               {
@@ -179,12 +208,41 @@ public class ParkingLot {
           question: "Design an Elevator / Lift Management System",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design a multi-elevator scheduling and dispatch system for a skyscraper. How to attempt: Model Elevator (current floor, direction, state, floor requests), Request (source floor, destination floor, direction), and ElevatorController (dispatcher algorithm). Implement the SCAN / LOOK elevator algorithm (handling all requests in the current direction before reversing) and State Pattern for elevator movement.",
-            mentalModel: "Think of a subway train: It moves in one direction (Northbound) stopping at all requested stations on its route until it hits the terminal station or no more Northbound requests exist. Then it changes direction to Southbound and services requests on the way back.",
-            whatItIs: "A classic concurrency and real-time scheduling problem testing state machines, priority queues, and dispatcher algorithms.",
-            whyItExists: "Tests an engineer's ability to coordinate asynchronous worker threads, prevent starvation of distant floors, and optimize energy and wait times.",
+            quickAnswer: "Design a multi-elevator skyscraper scheduling and dispatch controller that serves hall calls and cabin requests efficiently without starving outer floors.",
+            mentalModel: "Like a commuter subway train:\n• Finish every stop heading Northbound until the top requested stop passes, then cleanly reverse direction Southbound instead of zig-zagging randomly.",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Clarify Hardware & Dispatch Rules**: Multi-elevator fleet count, hall (`UP`/`DOWN`) vs internal destination buttons, weight limits, and emergency override mode.\n2. **Model State & Requests**: `ElevatorCar` (`currentFloor`, `Direction`, `ElevatorState`), `Request` (`source`, `target`, `direction`), `Door`, and `ElevatorController`.\n3. **Implement LOOK / SCAN Scheduling**: Keep ascending `TreeSet` stops while moving `UP` and descending `TreeSet` stops while moving `DOWN` so stops serve cleanly without starvation.\n4. **Pick Best Car via Cost Strategy**: Dispatch whichever car minimizes `distance + directionMismatchPenalty + crowdWeight`, switching seamlessly to `EmergencyState` via **State Pattern** on fire alarms.",
+            whyItExists: "Tests real-time thread coordination, Finite State Machines, and ordered priority queue algorithms together.",
+            comparisonTable: {
+              "title": "Elevator Dispatching Algorithms Compared",
+              "headers": [
+                "Algorithm",
+                "Behavior",
+                "Starvation Risk",
+                "Production Fit"
+              ],
+              "rows": [
+                [
+                  "FCFS (First-Come)",
+                  "Serves strictly in button-press order",
+                  "None, terrible travel thrashing",
+                  "Slow / naive only"
+                ],
+                [
+                  "SSTF (Shortest Seek First)",
+                  "Picks nearest floor each step",
+                  "High starvation on top/bottom floors",
+                  "Unfair in tall towers"
+                ],
+                [
+                  "SCAN / LOOK (`TreeSet` Up/Down)",
+                  "Sweeps current direction to last stop then reverses",
+                  "Bounded fair wait time",
+                  "Standard industry dispatch baseline"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `public enum Direction { UP, DOWN, IDLE }
@@ -280,7 +338,7 @@ public class Elevator implements Runnable {
 }`,
               explanation: "Using `TreeSet` with ascending and descending order naturally implements the LOOK disk-scheduling algorithm, guaranteeing fair floor servicing without starvation."
             },
-            tradeoffs: "The LOOK algorithm minimizes total travel distance but can make a passenger on floor 2 wait longer if an elevator is servicing a burst of upper-floor requests.",
+            tradeoffs: "• **LOOK Efficiency vs Boundary Wait**: Serving all active same-direction floors lowers motor switches globally, though rare ground passengers wait during heavy top-floor surges.",
             followUpQuestions: [
               {
                 question: "How does the Elevator Dispatcher choose which elevator to send to a hall call?",
@@ -300,12 +358,41 @@ public class Elevator implements Runnable {
           question: "Design an N x N Tic-Tac-Toe Game with O(1) Move Validation",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design an extensible N x N Tic-Tac-Toe game supporting multiple players and pieces. How to attempt: Model Player, Piece (X, O), and Board. Optimize move validation from naive O(N) row/column scanning to O(1) time using row, column, and diagonal counter arrays (+1 for Player 1, -1 for Player 2).",
-            mentalModel: "Think of an abacus counter for each row, column, and diagonal: Whenever Player X places a stone, add 1 to that row's bead counter. Whenever Player O places a stone, subtract 1. If any counter hits +N, Player X wins instantly without scanning the board!",
-            whatItIs: "A top-frequency machine coding problem that tests clean modular object orientation combined with optimal algorithmic data structures.",
-            whyItExists: "Junior candidates write nested loops scanning the board on every move (O(N) time); senior candidates implement O(1) state tracking with boundary validation.",
+            quickAnswer: "Design an extensible N x N Tic-Tac-Toe game engine supporting variable board sizes, multiple symbol pieces, and O(1) instant win detection after every move.",
+            mentalModel: "Think of sliding beads along one row counter, column counter, and diagonal counter per move:\n• Hitting `+N` or `-N` proves victory immediately in O(1) without rescanning board cells.",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Scope Extensions Early**: Ask about board size `N`, number of players (`2` vs `K`), win rule variants, and optional Undo support.\n2. **Separate Game Entities**: `Player`, `Piece` (`X`, `O`, extensible symbol), `Board` (encapsulates `Piece[][]` grid), and `GameController` (FIFO `Deque<Player>` turn queue).\n3. **Optimize Win Check to `O(1)`**: Replace naive `O(N)` line scans with running arrays `rowSums[N]`, `colSums[N]`, `diagSum`, and `antiDiagSum` (`+1` Player 1, `-1` Player 2).\n4. **Support K-Player Extensibility & Undo**: Generalize counts into `Map<Piece, Integer>[]` for `K > 2` players, and push moves onto a **Command Pattern** `Stack` for `undo()`.",
+            whyItExists: "Quickly differentiates engineers defaulting to nested O(N) loops from engineers spotting O(1) invariant counters and clean OOP turn abstraction.",
+            comparisonTable: {
+              "title": "Win Validation Complexity in N x N Board Games",
+              "headers": [
+                "Technique",
+                "Win Check Time",
+                "Extra Memory",
+                "K > 2 Players Support"
+              ],
+              "rows": [
+                [
+                  "Full Board Nested Scan",
+                  "O(N^2)",
+                  "O(1)",
+                  "Yes"
+                ],
+                [
+                  "Placed Row / Col / Diag Line Scan",
+                  "O(N)",
+                  "O(1)",
+                  "Yes"
+                ],
+                [
+                  "Signed Running Counter Arrays",
+                  "O(1)",
+                  "O(N)",
+                  "Use `Map<Symbol, Integer>[]` per line"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `public enum PieceType { X, O }
@@ -373,7 +460,7 @@ public class TicTacToeGame {
 }`,
               explanation: "Tracking running sums in rowCounts and colCounts reduces win detection from O(N) to O(1) time and O(N) space."
             },
-            tradeoffs: "The +1/-1 counter approach works natively for 2 players. For K players (K > 2), replace integer sums with an array of maps `Map<PieceType, Integer>[]` per row/column.",
+            tradeoffs: "• **2-Player Integers vs K-Player Maps**: Simple `+1/-1` int counters run ultra-fast for 2 players; K-player generalization needs `O(N * K)` counter maps.",
             followUpQuestions: [
               {
                 question: "How do you implement an Undo Move feature?",
@@ -393,12 +480,37 @@ public class TicTacToeGame {
           question: "Design Snake and Ladder Board Game",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design an extensible Snake and Ladder game supporting customizable board dimensions, multiple players, and custom snakes/ladders. How to attempt: Model Board, Cell, Jumper (Snake/Ladder base abstraction), Dice, and Player. Encapsulate the game loop in a GameController, inject dice rolling strategy (Strategy Pattern), and use a FIFO Queue for turn management.",
-            mentalModel: "Think of an airport conveyor belt with shortcut portals: players take turns rolling a die and stepping forward. Landing on a Ladder cell teleports them forward; landing on a Snake cell slides them backward. The first person to step on the exact final cell wins.",
-            whatItIs: "A quintessential machine coding round problem testing inheritance, polymorphically unified jumpers, and clean game loop encapsulation.",
-            whyItExists: "Tests if a candidate unifies Snakes and Ladders under a single abstraction (`Jumper` with `start` and `end`) rather than writing duplicated logic for each.",
+            quickAnswer: "Design an extensible Snake and Ladder engine supporting configurable board dimensions, customizable snakes and ladders, custom dice rules, and sequential multiplayer turn management.",
+            mentalModel: "Think of one unified `Jumper(start, end)` portal entity:\n• Jumping up (`start < end`) is a Ladder, sliding down (`start > end`) is a Snake — uniting both in one clean rule.",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Unify Snakes & Ladders via DRY Abstraction**: Replace duplicate Snake/Ladder classes with a single `Jumper(start, end)` object mapped onto `Cell` positions.\n2. **Model Core Game Objects**: `Board` (`cells`, `Map<Integer, Jumper>`), `Player` (`name`, `currentPos`), `Dice` interface (**Strategy Pattern**: standard 1-6 vs crooked/multi-dice), and `GameEngine`.\n3. **Prevent Infinite Graph Cycles on Init**: Validate jumper links via DFS visited cycle detection so a snake tail and ladder base never create infinite loops.\n4. **Manage Turns with FIFO Deque**: Poll front player, roll dice, apply boundary win rules, resolve chained jumpers, and re-enqueue (`addFirst` on Roll-6 bonus, `addLast` normally).",
+            whyItExists: "Measures cleanly whether a candidate spots unifying abstractions (`Jumper`) vs copy-pasting nearly identical classes.",
+            comparisonTable: {
+              "title": "Snake & Ladder Domain Abstractions",
+              "headers": [
+                "Component",
+                "Pattern Applied",
+                "Responsibility"
+              ],
+              "rows": [
+                [
+                  "`Jumper(start, end)`",
+                  "Polymorphic / Unified Model",
+                  "Single abstraction for both ascending Ladders and descending Snakes"
+                ],
+                [
+                  "`DiceStrategy`",
+                  "Strategy Pattern",
+                  "Pluggable 1-die, 2-dice sum, or weighted bonus roll strategies"
+                ],
+                [
+                  "Cycle Validator",
+                  "DFS Directed Graph Check",
+                  "Guards board config against impossible infinite jump loops"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `// --- 1. JUMPER (Unifies Snake and Ladder) ---
@@ -486,14 +598,14 @@ public class SnakeAndLadderGame {
 }`,
               explanation: "Treating Snakes and Ladders as instances of `Jumper` (where start > end is a snake and start < end is a ladder) eliminates redundant code and adheres to DRY."
             },
-            tradeoffs: "Using a single `Queue<Player>` enforces sequential turns; in distributed gaming, game state must be persisted in Redis and protected with distributed locks.",
+            tradeoffs: "• **Chained Jumpers vs Single Hop**: Clearly clarify with the interviewer whether landing on a ladder foot that lands on a snake head chains recursively (using cycle detection) or triggers once.",
             followUpQuestions: [
               {
                 question: "How do you detect infinite loops in board configuration (e.g., Snake at 14 drops to 7, Ladder at 7 climbs to 14)?",
                 answer: "Model the board as a Directed Graph where jumpers are directed edges; run Cycle Detection (DFS with visited sets or Kahn's algorithm) during board initialization."
               },
               {
-                question: "How would you handle the 'roll 6 gets another turn' rule?",
+                question: "How would you handle the roll 6 gets another turn rule?",
                 answer: "Check `if (roll == 6)`: re-add player to the FRONT of the queue using `Deque.addFirst()` instead of the back, and track consecutive sixes (3 consecutive sixes cancels turn)."
               }
             ],
@@ -506,12 +618,41 @@ public class SnakeAndLadderGame {
           question: "Design Splitwise (Expense Sharing & Debt Simplification)",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design an expense sharing app supporting Equal, Exact, and Percentage splits, with an algorithm to simplify group debts (minimizing the total number of cash transactions). How to attempt: Model User, Expense, Split (EqualSplit, ExactSplit, PercentSplit), and Group. Apply Factory Pattern for expense creation, Strategy Pattern for split validation, and a Min-Cash-Flow Greedy Heap algorithm to simplify balances.",
-            mentalModel: "Think of a group vacation tab: Alice paid $60 for dinner for Bob and Charlie ($20 each). Bob paid $30 for snacks for Alice and Charlie ($10 each). Rather than settling 6 tiny payments between everyone, calculate net balances (+Alice, -Bob, -Charlie) and settle directly between the biggest creditor and biggest debtor.",
-            whatItIs: "The premier financial LLD problem testing complex business validation, inheritance, and algorithmic graph simplification.",
-            whyItExists: "Tests an engineer's ability to combine clean domain-driven design with graph/greedy debt minimization algorithms.",
+            quickAnswer: "Design an expense-sharing backend like Splitwise supporting Equal, Exact, and Percentage group splits, accurate ledger balances, and greedy settlement simplification minimizing transactions.",
+            mentalModel: "Net out every friend's positive (owed money) and negative (owes money) balance first, then pair the biggest debtor directly with the biggest creditor to clear balances in at most N - 1 payments.",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Clarify Money Math & Split Types**: Enforce integer cents or `BigDecimal` (handling remainder pennies on `$100 / 3` fairly) and confirm Equal, Exact, and Percentage splits.\n2. **Model Entities & Split Hierarchy**: `User`, `Group`, `Expense`, `Split` (`EqualSplit`, `ExactSplit`, `PercentSplit`), `BalanceSheet`, and `ExpenseManager`.\n3. **Use Strategy + Factory Patterns**: `SplitFactory` constructs concrete splits while `ExpenseValidationStrategy` verifies exact sums match total or percentages total `100%` before persisting.\n4. **Simplify Group Debt with Dual Heaps**: Compute net user balances, ignore `0` balances, load `MaxHeap<Creditor>` + `MaxHeap<Debtor>`, and settle `min(owed, owes)` greedily (`<= N - 1` transactions).",
+            whyItExists: "Combines financial arithmetic precision, Factory/Strategy extensibility, and greedy heap graph optimization.",
+            comparisonTable: {
+              "title": "Debt Settlement Simplification Approaches",
+              "headers": [
+                "Approach",
+                "Total Payments",
+                "Time Complexity",
+                "Precision & Practicality"
+              ],
+              "rows": [
+                [
+                  "Naive Pairwise Balances",
+                  "Up to O(N^2)",
+                  "O(1) insert",
+                  "Annoying flurry of ping-pong payments"
+                ],
+                [
+                  "Greedy Creditor/Debtor Heaps",
+                  "Guaranteed <= N - 1",
+                  "O(N log N)",
+                  "Production standard (`BigDecimal` cents math)"
+                ],
+                [
+                  "Exact Backtracking Subset-Sum",
+                  "Absolute theoretical minimum",
+                  "Exponential O(2^N)",
+                  "Impractical beyond tiny groups"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `public enum SplitType { EQUAL, EXACT, PERCENT }
@@ -569,7 +710,7 @@ public class DebtSimplifier {
 }`,
               explanation: "The Greedy Min-Cash-Flow algorithm uses two PriorityQueues (max-creditor and max-debtor) to reduce O(N^2) peer debts to at most N-1 total transactions."
             },
-            tradeoffs: "The greedy approach guarantees at most N-1 transactions, which is near-optimal. Finding the absolute theoretical minimum is an NP-Hard problem reducible to Subset-Sum.",
+            tradeoffs: "• **Greedy Min-Cash-Flow vs Optimal NP-Hard**: Two-heap matching produces at most `N - 1` transfers in `O(N log N)` time, whereas absolute mathematical minimum settlement is Subset-Sum NP-Hard.",
             followUpQuestions: [
               {
                 question: "How do you handle floating point rounding issues (e.g., $100 split equally among 3 people = $33.3333...)?",
@@ -589,12 +730,41 @@ public class DebtSimplifier {
           question: "Design BookMyShow / Movie Ticket Booking System",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design a concurrent movie ticket booking system with temporary seat locking. How to attempt: Model Cinema, Hall, Movie, Show, Seat, Booking, and Payment. Implement temporary seat reservation with a 10-minute TTL, ensure no two users can book the same seat simultaneously using Redis Distributed Locks or DB Optimistic Locking, and apply State Pattern for booking lifecycles.",
-            mentalModel: "Think of a physical theater box office: You point to Seat E-12. The clerk places a plastic 'RESERVED' cone on that seat for 10 minutes while you take out your credit card. If you pay, the seat turns permanently red. If your card declines or you walk away, the clerk removes the cone and the seat turns green again.",
-            whatItIs: "The premier concurrency and inventory reservation machine coding problem.",
-            whyItExists: "Tests an engineer's ability to prevent race conditions during high-demand seat booking under high traffic.",
+            quickAnswer: "Design a concurrent movie ticket booking platform that handles seat selection, temporary TTL reservation locks during payment checkout, and zero double-booking across competing users.",
+            mentalModel: "Placing a plastic `RESERVED` cone on seats for 10 minutes at the box office while a customer pays—cleaning seats automatically if payment cancels or times out.",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Structure Theater Entities**: `City -> Cinema -> Hall -> Show -> ShowSeat`, plus `User`, `Booking` (`CREATED`, `CONFIRMED`, `EXPIRED` via **State Pattern**), and `Payment`.\n2. **Implement Two-Phase Seat Locking**: Step 1 grabs temporary locks (`LOCKED` for `10m` TTL) while checking out; Step 2 promotes seats permanently to `BOOKED` on verified payment.\n3. **Eliminate Multi-Seat Deadlocks**: Always sort requested `seatIds` ascending before acquiring row/Redis locks so User A `[E1, E2]` and User B `[E2, E1]` never deadlock!\n4. **Apply Pricing Strategy & Background Reaper**: Plug **Strategy Pattern** for Gold/VIP/Weekend surge fees, and clear abandoned `LOCKED` holds cleanly on TTL expiry.",
+            whyItExists: "Directly mirrors real-world transactional locking, TTL reservation cleanup, and race-condition avoidance.",
+            comparisonTable: {
+              "title": "Concurrent Seat Locking Strategies",
+              "headers": [
+                "Mechanism",
+                "Contention Behavior",
+                "Multi-Pod Scale?",
+                "Failure Safety"
+              ],
+              "rows": [
+                [
+                  "DB Optimistic (`@Version`)",
+                  "High retry churn under flash crowds",
+                  "Yes",
+                  "Strong ACID commit check"
+                ],
+                [
+                  "DB Pessimistic (`FOR UPDATE`)",
+                  "Blocks other buyers waiting on lock",
+                  "Yes (DB bound)",
+                  "Heavy lock contention on popular shows"
+                ],
+                [
+                  "Redis TTL Lock (`SET NX EX 600`) + State Check",
+                  "Instant fast fail (`Seat Locked`)",
+                  "Yes (Multi-region scales fast)",
+                  "Auto-releases abandoned browser tabs cleanly on TTL"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `public enum SeatStatus { AVAILABLE, TEMPORARILY_LOCKED, BOOKED }
@@ -649,7 +819,7 @@ public class SeatLockManager {
 }`,
               explanation: "Atomically checking all seats before claiming any of them prevents deadlocks (where User A holds Seat 1 waiting for Seat 2, while User B holds Seat 2 waiting for Seat 1)."
             },
-            tradeoffs: "In-memory locks do not survive server restarts. In production, use Redis distributed locks with key `seat_lock:{show_id}:{seat_id}` and `SETNX ... PX 600000`.",
+            tradeoffs: "• **Pessimistic DB Locks vs Optimistic `@Version` vs Redis TTL**: Single-app `synchronized` breaks horizontal scaling; distribute holds cleanly with Redis `SETNX` TTL or DB `SELECT ... FOR UPDATE SKIP LOCKED`.",
             followUpQuestions: [
               {
                 question: "What happens if a user closes the browser tab while seats are locked?",
@@ -669,12 +839,41 @@ public class SeatLockManager {
           question: "Design a Logging Framework (like Log4j / SLF4J)",
           difficulty: "Hard",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design an extensible, high-throughput asynchronous logging framework supporting multiple log levels and appender sinks. How to attempt: Model LogLevel, LogMessage, LogFilter, and LogAppender (ConsoleAppender, FileAppender). Apply Chain of Responsibility for log level hierarchy and RingBuffer / BlockingQueue for asynchronous non-blocking log ingestion.",
-            mentalModel: "Think of an office suggestion box connected to a conveyor belt: Employees drop notes into the slot instantly without waiting. In the basement, a sorting machine reads each note's urgency stamp and distributes copies to the recycling bin, filing cabinet, or CEO desk without slowing down the office upstairs.",
-            whatItIs: "A core systems LLD problem evaluating asynchronous thread decoupling, buffering, and extensible appender chains.",
-            whyItExists: "Synchronous file logging blocks application worker threads on disk I/O; an asynchronous logger offloads writes to a background worker.",
+            quickAnswer: "Design an asynchronous, extensible logging framework supporting severity thresholds, dynamic message formatting, and multiple output sinks without blocking application worker threads.",
+            mentalModel: "An express drop-box feeding a basement sorting belt:\n• Application threads toss log envelopes onto the belt in nanoseconds while background workers inspect severity levels and write to console, rolling files, or Splunk.",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Clarify Severity & Sinks**: Trace `DEBUG < INFO < WARN < ERROR < FATAL`, formatters (`JSON`/`PlainText`), multiple appenders (Console, File, Kafka), and async non-blocking SLA.\n2. **Core Classes & Singleton Factory**: `LogLevel` enum, immutable `LogMessage` (`timestamp`, `level`, `threadName`, `body`), `LogManager` (Singleton), `Logger`, `LogAppender`, and `LogFormatter`.\n3. **Apply Chain of Responsibility + Observer/Strategy**: Chain level processors (`ErrorLogger -> WarnLogger -> InfoLogger`) or filter levels dynamically, broadcasting accepted events to plugged-in `LogAppender` sinks.\n4. **Decouple Disk I/O via Queue / RingBuffer**: Enqueue messages via non-blocking `offer()` into a bounded queue / **LMAX Disruptor RingBuffer** drained by background daemon writer threads.",
+            whyItExists: "Reveals how candidates separate high-throughput memory queues from slow filesystem syscalls and handle backpressure gracefully.",
+            comparisonTable: {
+              "title": "Async Logging Queue Backbones",
+              "headers": [
+                "Queue Mechanism",
+                "Throughput / Latency",
+                "GC Pressure",
+                "Used In"
+              ],
+              "rows": [
+                [
+                  "Synchronous Mutex Write",
+                  "Low (blocked by disk `fsync`)",
+                  "Low",
+                  "Naive console toys only"
+                ],
+                [
+                  "`BlockingQueue` Async Thread",
+                  "High (~100k–500k logs/s)",
+                  "Moderate node allocations",
+                  "Logback `AsyncAppender`"
+                ],
+                [
+                  "LMAX Disruptor Lock-Free RingBuffer",
+                  "Extreme (millions/sec, zero locks)",
+                  "Near Zero (pre-allocated slots)",
+                  "Apache Log4j 2 Async Logger"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `public enum LogLevel { DEBUG(1), INFO(2), WARN(3), ERROR(4);
@@ -737,7 +936,7 @@ public class AsyncLogger {
 }`,
               explanation: "Application threads call `logQueue.offer()` in nanoseconds; disk writes occur on a dedicated background daemon thread, eliminating application latency spikes."
             },
-            tradeoffs: "If the log queue fills up during a sudden surge, you must choose between dropping logs (lossy) or blocking application threads (safe but degrades latency).",
+            tradeoffs: "• **Drop Logs vs Block Threads on Queue Full**: Under massive error storms, dropping low-severity `INFO/DEBUG` events keeps production latency safe rather than stalling app request threads.",
             followUpQuestions: [
               {
                 question: "How does LMAX Disruptor improve Log4j 2 performance over LinkedBlockingQueue?",
@@ -757,12 +956,41 @@ public class AsyncLogger {
           question: "Design an In-Memory Key-Value Store / Cache with LRU Eviction",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design an in-memory cache supporting O(1) Get and Put operations with Least Recently Used (LRU) eviction and TTL expiration. How to attempt: Combine a HashMap (for O(1) key-to-node lookup) with a Doubly Linked List (for O(1) removal and re-insertion at the head). Synchronize with a ReadWriteLock to allow concurrent reads.",
-            mentalModel: "Think of a pile of books on your desk: When you pick up a book to read, you place it back on top of the pile. When the pile gets too tall, you discard the book at the very bottom.",
-            whatItIs: "The classic algorithmic and low-level system design problem asked by almost every tech company.",
-            whyItExists: "Tests pointer manipulation, invariant maintenance, and thread-safety under concurrent access.",
+            quickAnswer: "Design a thread-safe in-memory cache guaranteeing O(1) `get()` and `put()`, automatic Least Recently Used (LRU) capacity eviction, and configurable entry expiration (TTL).",
+            mentalModel: "Like stacking reference books on your desk:\n• Picking a book moves it straight to the top (`O(1)`); exceeding shelf limit cleanly pulls the untouched bottom book (`O(1)`).",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Pair Two Data Structures for `O(1)`**: Use a `HashMap<K, Node<K, V>>` for instant key lookup paired with a custom **Doubly Linked List** supporting `O(1)` move-to-head and tail removal.\n2. **Eliminate Null Branches via Sentinels**: Initialize dummy `head` and `tail` boundary nodes so inserts and evictions never need empty-list null edge checks.\n3. **Support TTL + Safe Eviction Strategy**: Attach `expiresAt` on entries for lazy expiry on `get()` + background periodic cleanup (and abstract **EvictionStrategy** cleanly for LRU/LFU swapping).\n4. **Scale Concurrency via Striped Locks**: Because `get()` mutates pointer order, replace a single global lock with striped bucket locks (`ConcurrentHashMap` segments or `W-TinyLFU` read ring buffer like Java Caffeine).",
+            whyItExists: "Benchmarks clean linked-pointer invariant maintenance alongside real concurrency lock contention tuning.",
+            comparisonTable: {
+              "title": "Thread-Safe In-Memory Cache Synchronization",
+              "headers": [
+                "Synchronization Approach",
+                "Read Concurrency",
+                "Implementation Complexity",
+                "Production Equivalence"
+              ],
+              "rows": [
+                [
+                  "Single `ReentrantLock` / `synchronized`",
+                  "Serialized (1 thread at a time)",
+                  "Simple",
+                  "Basic single-instance cache"
+                ],
+                [
+                  "Lock Striping (`N` independent shards)",
+                  "N parallel operations safely",
+                  "Medium",
+                  "Classic Guava Cache / `ConcurrentHashMap` pre-Java 8"
+                ],
+                [
+                  "Async Read Buffer + W-TinyLFU",
+                  "Near lock-free non-blocking reads",
+                  "High",
+                  "Java Caffeine high-throughput engine"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `public class LRUCache<K, V> {
@@ -850,7 +1078,7 @@ public class AsyncLogger {
 }`,
               explanation: "Using dummy head and tail sentinel nodes eliminates null-pointer edge cases when inserting into an empty list or deleting the last element."
             },
-            tradeoffs: "Because `get()` mutates the linked list (moving the accessed node to head), it requires an exclusive write lock, bottlenecking concurrent read throughput.",
+            tradeoffs: "• **Read Mutation Bottleneck**: Unlike read-only hash lookups, LRU `get()` writes list pointers—requiring exclusive per-stripe locking or batched read buffers like **Caffeine W-TinyLFU**.",
             followUpQuestions: [
               {
                 question: "How do you allow concurrent read operations without locking the entire cache?",
@@ -870,12 +1098,41 @@ public class AsyncLogger {
           question: "Design Cricbuzz / Live Cricket Scoreboard System",
           difficulty: "Hard",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design a real-time cricket scoreboard processing live ball-by-ball updates and broadcasting score changes to millions of viewers. How to attempt: Model Match, Inning, Over, Ball, Player, Team, and ScoreCard. Apply the Command Pattern to encapsulate ball events, and the Observer Pattern to push live score and commentary updates to web/mobile clients via WebSockets.",
-            mentalModel: "Think of an umpire signaling events to the control room: The third umpire records 'Boundary 4 runs'. This event is validated and recorded on the official ledger, triggering immediate visual score updates on stadium screens and phone notifications worldwide.",
-            whatItIs: "The event-driven sports commentary and statistics architecture testing state mutation, observer notifications, and domain-driven design.",
-            whyItExists: "Complex business rules (strike rotation, extra runs, wickets, over completion) require clean encapsulation to avoid spaghetti code.",
+            quickAnswer: "Design a real-time sports scoring engine tracking ball-by-ball match states, automatic batting strike/over rotation rules, and pushing live scorecard and commentary streams to millions of clients.",
+            mentalModel: "Every verified scorer tap creates an immutable ball event that drives match state updates locally while firing asynchronous pub-sub updates out to WebSocket fans, push notifications, and fantasy leaderboards.",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Model Cricket Domain Graph**: `Match`, `Team`, `Player`, `Innings`, `Over`, `Ball` (`RunType`: normal/wide/no-ball, optional `Wicket`), and live `MatchStats`.\n2. **Apply Command + Strategy Patterns**: Wrap each incoming delivery inside a `RecordBallCommand` (enabling clean **umpire review undo!**), and use `TargetStrategy` for Normal vs **DLS rain-adjusted** rules.\n3. **Automate Crisp State Transitions**: Handle odd runs (`swap striker`), legal 6th ball (`end over + swap ends`), wides/no-balls (add extra run without burning legal over ball count), and fall-of-wicket batsman swaps.\n4. **Fan Out Cleanly via Observer / Pub-Sub**: Broadcast match snapshot updates to decoupled `Observer` listeners (WebSocket feed, commentary push, fantasy points calculator) on async workers.",
+            whyItExists: "Tests complex domain rule encapsulation (`swap strike`, `extras`, `undo umpire override`) cleanly separated from live client fan-out.",
+            comparisonTable: {
+              "title": "Live Sports State Mutation Approaches",
+              "headers": [
+                "Design",
+                "Umpire Correction / Undo",
+                "Replay / Audit Trail",
+                "Complexity"
+              ],
+              "rows": [
+                [
+                  "Mutable In-Place Counters Only",
+                  "Hard (error-prone manual decrements)",
+                  "None",
+                  "Low"
+                ],
+                [
+                  "Command Stack (`execute` / `undo`)",
+                  "Easy last-ball revert",
+                  "Limited undo stack",
+                  "Medium"
+                ],
+                [
+                  "Event Sourcing (`List<BallEvent>` + Snapshots)",
+                  "Compensating/rebuilt ball log cleanly",
+                  "Full exact ball-by-ball replay",
+                  "Production Standard"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `public enum BallType { NORMAL, WIDE, NO_BALL }
@@ -944,7 +1201,7 @@ public class MatchScore {
 }`,
               explanation: "The Observer pattern completely decouples ball scoring rules from downstream consumer systems (WebSocket broadcast, push notification dispatchers, historical stats engines)."
             },
-            tradeoffs: "Broadcasting synchronously to thousands of observers inside `recordBall` will block the scoring engine. In production, publish score update events to Kafka/Redis PubSub.",
+            tradeoffs: "• **Sync Observer Stall**: Blocking scoring threads to push WebSockets/emails stalls live scorekeepers — isolate listeners cleanly onto async event dispatch queues.",
             followUpQuestions: [
               {
                 question: "How do you calculate Duckworth-Lewis-Stern (DLS) par scores during rain interruptions?",
@@ -964,12 +1221,37 @@ public class MatchScore {
           question: "Design an ATM (Automated Teller Machine) State Machine",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Design an ATM controller handling card authentication, cash withdrawal, and hardware dispensing. How to attempt: Model ATMController, Card, Account, and CashDispenser. Apply the State Pattern to model ATM lifecycles (IdleState, HasCardState, PinEnteredState, DispensingState) and the Chain of Responsibility Pattern to dispense optimal bill denominations ($100, $50, $20, $10).",
-            mentalModel: "Think of an arcade game with a coin slot: You can't press the 'Start Game' button until you insert a coin (Idle -> CoinInserted). Once playing, pressing the coin eject does nothing. The machine strictly enforces which buttons are valid in each state.",
-            whatItIs: "The quintessential State Pattern and Chain of Responsibility machine coding problem.",
-            whyItExists: "Tests an engineer's ability to eliminate spaghetti if-else flags and prevent illegal operations (e.g., dispensing cash before PIN verification).",
+            quickAnswer: "Design a fault-tolerant ATM machine controller handling card/PIN verification, atomic account withdrawals, hardware bill dispensing in greedy denominations, and strict hardware failure rollbacks.",
+            mentalModel: "Like an arcade terminal locked tightly to sequential stages:\n• Only after card insertion -> valid PIN -> withdrawal selection can physical cash eject — eliminating invalid button actions completely via State Pattern.",
+            whatItIs: "**How to Attempt This LLD Problem Step-by-Step:**\n\n1. **Clarify Security & Hardware Failure Cases**: Verify card/PIN retries (`max 3 wrong tries -> capture card`), insufficient ATM physical cash tray vs bank balance, and dispensing jam rollback.\n2. **Model Clean FSM with State Pattern**: Build explicit `IdleState`, `HasCardState`, `SelectionState`, `CashWithdrawalState`, and `BalanceCheckState` eliminating giant flag booleans.\n3. **Dispense Cash via Chain of Responsibility**: Link `$100Dispenser -> $50Dispenser -> $20Dispenser -> $10Dispenser` cleanly, checking combined greedy cash feasibility BEFORE dispensing physical bills!\n4. **Protect Money with Two-Phase Ledger Commit**: Debit provisionally only when hardware dispense confirmation completes (or trigger instant compensating refund on mechanical sensor jam).",
+            whyItExists: "Classic benchmark combining **State Pattern** UI transitions with **Chain of Responsibility** cash breakdown algorithms cleanly.",
+            comparisonTable: {
+              "title": "ATM Architecture Design Patterns Used",
+              "headers": [
+                "Pattern",
+                "Where Applied",
+                "Key Safety Benefit"
+              ],
+              "rows": [
+                [
+                  "State Pattern",
+                  "`Idle -> HasCard -> Authenticated -> Dispensing`",
+                  "Makes dispensing cash before PIN check structurally impossible"
+                ],
+                [
+                  "Chain of Responsibility",
+                  "`$100 -> $50 -> $20 -> $10` Bill Handlers",
+                  "Cleanly adds/removes currency cassettes without editing core controller"
+                ],
+                [
+                  "Compensating / Two-Phase Commit",
+                  "Bank Debit + Physical Optical Sensor Ack",
+                  "Prevents charging users if cash tray jams mid-dispense"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `// --- 1. STATE PATTERN INTERFACE ---
@@ -1046,7 +1328,7 @@ public class HasCardState implements ATMState {
 }`,
               explanation: "Combining State Pattern (for flow enforcement) with Chain of Responsibility (for bill dispensing) produces clean, bulletproof, extensible code."
             },
-            tradeoffs: "State pattern introduces multiple small state classes, but it eliminates bug-prone nested boolean flags.",
+            tradeoffs: "• **Greedy Denominations Pitfall**: Standard Chain of Responsibility fails rare tricky amounts if e.g. ATM lacks `$10` bills for `$60` while holding one `$50` and three `$20` bills (`3 x $20` works if `$50` backtracks) — always compute valid bill combinations upfront before physically dispensing!",
             followUpQuestions: [
               {
                 question: "What happens if hardware jams halfway through dispensing cash?",

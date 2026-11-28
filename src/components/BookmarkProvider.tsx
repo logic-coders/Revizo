@@ -9,6 +9,10 @@ interface BookmarkContextType {
   revisedTopics: Set<string>;
   markRevised: (topicKey: string) => void;
   isRevised: (topicKey: string) => boolean;
+  revisedQuestions: Set<string>;
+  toggleQuestionRevised: (questionId: string) => void;
+  isQuestionRevised: (questionId: string) => boolean;
+  setQuestionsRevised: (questionIds: string[], mark: boolean) => void;
   getProgressForSubject: (subjectSlug: string, totalTopics: number) => number;
 }
 
@@ -19,12 +23,17 @@ const BookmarkContext = createContext<BookmarkContextType>({
   revisedTopics: new Set(),
   markRevised: () => {},
   isRevised: () => false,
+  revisedQuestions: new Set(),
+  toggleQuestionRevised: () => {},
+  isQuestionRevised: () => false,
+  setQuestionsRevised: () => {},
   getProgressForSubject: () => 0,
 });
 
 export function BookmarkProvider({ children }: { children: ReactNode }) {
   const [bookmarks, setBookmarks] = useState<Set<string>>(new Set());
   const [revisedTopics, setRevisedTopics] = useState<Set<string>>(new Set());
+  const [revisedQuestions, setRevisedQuestions] = useState<Set<string>>(new Set());
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -36,6 +45,10 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
       const storedRevised = localStorage.getItem("revizo-revised");
       if (storedRevised) {
         setRevisedTopics(new Set(JSON.parse(storedRevised)));
+      }
+      const storedRevisedQuestions = localStorage.getItem("revizo-revised-questions");
+      if (storedRevisedQuestions) {
+        setRevisedQuestions(new Set(JSON.parse(storedRevisedQuestions)));
       }
     } catch {
       // ignore parse errors
@@ -54,6 +67,12 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("revizo-revised", JSON.stringify([...revisedTopics]));
     }
   }, [revisedTopics, mounted]);
+
+  useEffect(() => {
+    if (mounted) {
+      localStorage.setItem("revizo-revised-questions", JSON.stringify([...revisedQuestions]));
+    }
+  }, [revisedQuestions, mounted]);
 
   const toggleBookmark = useCallback((questionId: string) => {
     setBookmarks((prev) => {
@@ -89,6 +108,34 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
     [revisedTopics]
   );
 
+  const toggleQuestionRevised = useCallback((questionId: string) => {
+    setRevisedQuestions((prev) => {
+      const next = new Set(prev);
+      if (next.has(questionId)) {
+        next.delete(questionId);
+      } else {
+        next.add(questionId);
+      }
+      return next;
+    });
+  }, []);
+
+  const isQuestionRevised = useCallback(
+    (questionId: string) => revisedQuestions.has(questionId),
+    [revisedQuestions]
+  );
+
+  const setQuestionsRevised = useCallback((questionIds: string[], mark: boolean) => {
+    setRevisedQuestions((prev) => {
+      const next = new Set(prev);
+      for (const id of questionIds) {
+        if (mark) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+
   const getProgressForSubject = useCallback(
     (subjectSlug: string, totalTopics: number) => {
       if (totalTopics === 0) return 0;
@@ -109,6 +156,10 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
         revisedTopics,
         markRevised,
         isRevised,
+        revisedQuestions,
+        toggleQuestionRevised,
+        isQuestionRevised,
+        setQuestionsRevised,
         getProgressForSubject,
       }}
     >

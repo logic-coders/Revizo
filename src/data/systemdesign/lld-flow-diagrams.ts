@@ -166,7 +166,7 @@ export const lldFlowDiagrams: Record<string, SystemFlowDiagram> = {
       { step: 3, title: "Update Net Balance Sheet", desc: "Credits payer +amount; debits participants by their allocated split amount", icon: "📒" }
     ],
     branches: {
-      condition: "User Requests 'Simplify Group Debts'",
+      condition: "User Requests Simplify Group Debts",
       options: [
         {
           label: "Min-Cash-Flow Simplification",
@@ -187,7 +187,7 @@ export const lldFlowDiagrams: Record<string, SystemFlowDiagram> = {
       ]
     },
     postBranchSteps: [
-      { step: 7, title: "Generate Settlement Transactions", desc: "Outputs clean transaction instructions: 'Alice pays Bob $20'", icon: "💸" }
+      { step: 7, title: "Generate Settlement Transactions", desc: "Outputs clean transaction instructions: Alice pays Bob $20", icon: "💸" }
     ],
     advancedFeatures: [
       { title: "Greedy Min-Cash-Flow", desc: "Reduces complex multi-party debts to minimal transfers", icon: "🧠" },

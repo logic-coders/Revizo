@@ -19,8 +19,62 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "A Collection is an in-memory data structure holding elements, whereas a Stream is a pipeline of computational steps over a sequence of elements that does not store data and computes results lazily on demand.",
             mentalModel: "Think of a Collection as a DVD holding an entire movie in storage; a Stream is like streaming that movie from Netflix — bytes flow past your screen one packet at a time, processed on the fly without storing the whole file on your disk.",
-            whatItIs: "Key differences: (1) Storage: Collections hold data in memory; Streams do not store data, they process data from a source (collection, array, I/O channel). (2) Modification: Collections can be modified (add/remove); Streams are immutable views that produce new results. (3) Iteration: Collections use external iteration (for-each loops); Streams use internal iteration managed by the runtime. (4) Traversal: Collections can be iterated indefinitely; Streams can be consumed only once.",
-            whyItExists: "Prior to Java 8, manipulating collections required verbose loops and temporary accumulators. Streams bring declarative, functional, SQL-like data manipulation to Java with built-in multicore parallelism support.",
+            whatItIs: "Key differences:\n\n1. **Storage**: Collections hold data in memory; Streams do not store data, they process data from a source (collection, array, I/O channel).\n\n2. **Modification**: Collections can be modified (add/remove); Streams are immutable views that produce new results.\n\n3. **Iteration**: Collections use external iteration (for-each loops); Streams use internal iteration managed by the runtime.\n\n4. **Traversal**: Collections can be iterated indefinitely; Streams can be consumed only once.",
+            whyItExists: "- Prior to Java 8, manipulating collections required verbose loops and temporary accumulators.\n\n- Streams bring declarative, functional, SQL-like data manipulation to Java with built-in multicore parallelism support.",
+            flowDiagram: {
+              "title": "Collection (In-Memory Data) vs Lazy Stream Pipeline",
+              "subtitle": "Vertical element-by-element fusion inside Java 8 Streams",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "📦",
+                  "title": "Source Collection / Array / Generator",
+                  "desc": "Holds data elements passively without computing intermediate copies"
+                },
+                {
+                  "step": 2,
+                  "icon": "🔗",
+                  "title": "Chain Lazy Intermediate Stages (filter -> map)",
+                  "desc": "Zero execution occurs yet — only constructs pipeline stage descriptors",
+                  "highlight": true
+                }
+              ],
+              "branches": {
+                "condition": "When Terminal Operation (collect / findFirst) Fires",
+                "options": [
+                  {
+                    "label": "Full Traversal (collect / reduce)",
+                    "color": "blue",
+                    "badgeText": "▸ VERTICAL FUSION",
+                    "description": "Processes items top-to-bottom per element",
+                    "steps": [
+                      {
+                        "step": "T1",
+                        "icon": "⚡",
+                        "title": "Each Element Flows Filter -> Map -> Accumulator",
+                        "desc": "Avoids allocating wasted temporary Lists between stages"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Short-Circuit (findFirst / anyMatch)",
+                    "color": "green",
+                    "badgeText": "✓ STOPS ON MATCH",
+                    "description": "Early termination saves CPU",
+                    "steps": [
+                      {
+                        "step": "S1",
+                        "icon": "🏁",
+                        "title": "Halts Pipeline Immediately After First Match",
+                        "desc": "Remaining elements are never filtered or mapped!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "STREAMS ARE SINGLE-USE (CONSUMED ON TERMINAL OP)",
+              "terminalDesc": "Reuse the underlying Collection or Supplier<Stream> if iterating twice"
+            },
             comparisonTable: {
               title: "Java Collection vs Java 8 Stream API Comparison",
               headers: ["Feature / Dimension", "Collection (e.g. List, Set, Map)", "Stream (java.util.stream.Stream)"],
@@ -58,7 +112,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "Intermediate operations return another Stream and are evaluated lazily; Terminal operations trigger execution of the pipeline, return a non-stream result (or side effect), and consume the stream.",
             mentalModel: "An assembly conveyor belt: Intermediate operations are inspection robots lined up along the belt (they do nothing until the master switch is pressed). The terminal operation is the power switch that turns the motor on.",
-            whatItIs: "Intermediate operations (filter, map, flatMap, distinct, sorted, peek, limit, skip) configure the transformation pipeline without executing until a terminal operation is called. Terminal operations (collect, forEach, reduce, count, min, max, findFirst, anyMatch) start the pull-based traversal of data, materialize the result, and terminate stream consumption.",
+            whatItIs: "- Intermediate operations (filter, map, flatMap, distinct, sorted, peek, limit, skip) configure the transformation pipeline without executing until a terminal operation is called.\n\n- Terminal operations (collect, forEach, reduce, count, min, max, findFirst, anyMatch) start the pull-based traversal of data, materialize the result, and terminate stream consumption.",
             whyItExists: "Enables laziness, operation fusion (combining multiple steps into a single pass), and short-circuit optimizations (stopping early once criteria are met).",
             comparisonTable: {
               title: "Intermediate vs Terminal Operations in Java Streams",
@@ -97,12 +151,66 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "Lazy evaluation defers processing until the terminal operation demands results; short-circuiting stops traversal the instant the final answer is determined without evaluating remaining elements.",
             mentalModel: "Looking for your lost car keys in a drawer: you don't examine every single item in the entire house first (eager); you look through items one by one and STOP searching the exact moment you locate the keys (lazy + short-circuit).",
-            whatItIs: "Intermediate stream operations do not process elements sequentially in separate passes. Instead, each element flows vertically through the entire pipeline one-by-one. When a short-circuiting operation (e.g., findFirst() or anyMatch()) achieves its goal, processing halts immediately, completely skipping all subsequent elements in the source.",
+            whatItIs: "- Intermediate stream operations do not process elements sequentially in separate passes.\n\n- Instead, each element flows vertically through the entire pipeline one-by-one.\n\n- When a short-circuiting operation (e.g., findFirst() or anyMatch()) achieves its goal, processing halts immediately, completely skipping all subsequent elements in the source.",
             whyItExists: "Prevents wasted CPU cycles and allows Streams to safely operate on massive collections or even infinite data streams.",
+            flowDiagram: {
+              "title": "Stream Lazy Evaluation & Loop Fusion",
+              "subtitle": "Why findFirst() inspects 2 elements instead of scanning 1,000,000",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "😴",
+                  "title": "filter() & map() Execute NOTHING Alone",
+                  "desc": "Intermediate stages sit idle until a terminal op pulls data"
+                },
+                {
+                  "step": 2,
+                  "icon": "⏩",
+                  "title": "Terminal Op Pulls Elements One-at-a-Time Vertically",
+                  "desc": "Item 1 checks filter -> if false drops immediately without ever running map()!",
+                  "highlight": true
+                }
+              ],
+              "branches": {
+                "condition": "Does Terminal Operation Short-Circuit (limit / findFirst / anyMatch)?",
+                "options": [
+                  {
+                    "label": "Short-Circuit Match Found",
+                    "color": "green",
+                    "badgeText": "✓ EARLY EXIT IN O(k)",
+                    "description": "Works even on infinite streams!",
+                    "steps": [
+                      {
+                        "step": "E1",
+                        "icon": "🎯",
+                        "title": "Stops Pulling Source Elements Immediately",
+                        "desc": "Skips 999,990 remaining elements with zero wasted map() calls"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Stateful Op Inserted Early (sorted / distinct)",
+                    "color": "amber",
+                    "badgeText": "⚠ REQUIRES FULL BUFFER",
+                    "description": "Blocks downstream short-circuit until collected",
+                    "steps": [
+                      {
+                        "step": "B1",
+                        "icon": "⏳",
+                        "title": "Must Drain Stream Before Yielding Sorted First Item",
+                        "desc": "Place filter() / limit() BEFORE sorted() whenever possible!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "ORDER INTERMEDIATE OPS AS: filter() -> map() -> sorted()",
+              "terminalDesc": "Filtering first shrinks sorting and mapping cost drastically"
+            },
             codeDemo: {
               language: "java",
               code: "List<String> names = Arrays.asList(\"Adam\", \"Alexander\", \"Ben\", \"Catherine\", \"Arthur\");\n\n// Finding first name starting with 'A' having length > 5:\nOptional<String> match = names.stream()\n    .filter(name -> {\n        System.out.println(\"Checking filter for: \" + name);\n        return name.startsWith(\"A\");\n    })\n    .filter(name -> {\n        System.out.println(\"Checking length for: \" + name);\n        return name.length() > 5;\n    })\n    .findFirst(); // Short-circuiting terminal operation\n\nSystem.out.println(\"Result: \" + match.orElse(\"none\"));\n// Output shows 'Ben', 'Catherine', and 'Arthur' are NEVER even inspected!",
-              explanation: "As soon as 'Alexander' satisfies both filters, findFirst() halts stream traversal."
+              explanation: "As soon as Alexander satisfies both filters, findFirst() halts stream traversal."
             },
             tradeoffs: "Stateful operations like sorted() break simple vertical laziness because all elements must be examined to establish ordering before continuing.",
             followUpQuestions: [
@@ -124,7 +232,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "No, a Java 8 Stream cannot be reused; once a terminal operation is called, the stream is consumed and any subsequent operation throws java.lang.IllegalStateException.",
             mentalModel: "A disposable camera. Once you shoot all photos and send the film reel for processing, you cannot shoot more photos with the same exposed film; you must load a new roll.",
-            whatItIs: "A Stream represents a one-time data pipeline. It maintains internal state tracking whether it has been consumed or closed. Calling another intermediate or terminal operation on a consumed stream causes the JVM to throw IllegalStateException: stream has already been operated upon or closed.",
+            whatItIs: "- A Stream represents a one-time data pipeline.\n\n- It maintains internal state tracking whether it has been consumed or closed.\n\n- Calling another intermediate or terminal operation on a consumed stream causes the JVM to throw IllegalStateException: stream has already been operated upon or closed.",
             whyItExists: "Streams are designed to support streaming I/O and parallel pipelines without retaining processed elements in memory, preventing memory leaks.",
             codeDemo: {
               language: "java",
@@ -151,7 +259,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "Streams can be created from Collections (collection.stream()), Arrays (Arrays.stream()), explicit values (Stream.of()), file I/O (Files.lines()), numeric ranges (IntStream.range()), and infinite generators (Stream.iterate / Stream.generate).",
             mentalModel: "Water can flow from many sources: a bottled supply (Collection), a storage tank (Array), a natural spring (Stream.of), a fire hydrant (infinite Stream.iterate), or a municipal aqueduct (Files.lines).",
-            whatItIs: "Java 8 provides multiple entry points to instantiate a Stream pipeline: (1) Collection.stream() / parallelStream(). (2) Arrays.stream(array). (3) Stream.of(val1, val2, ...). (4) Stream.empty(). (5) Stream.builder(). (6) Stream.generate(Supplier) & Stream.iterate(seed, UnaryOperator). (7) IntStream.range() / rangeClosed(). (8) Files.lines(Path) for file I/O. (9) Pattern.splitAsStream() for regex.",
+            whatItIs: "Java 8 provides multiple entry points to instantiate a Stream pipeline:\n\n1. Collection.stream() / parallelStream().\n\n2. Arrays.stream(array).\n\n3. Stream.of(val1, val2, ...).\n\n4. Stream.empty().\n\n5. Stream.builder().\n\n6. Stream.generate(Supplier) & Stream.iterate(seed, UnaryOperator).\n\n7. IntStream.range() / rangeClosed().\n\n8. Files.lines(Path) for file I/O.\n\n9. Pattern.splitAsStream() for regex.",
             whyItExists: "Provides a unified, consistent API across memory collections, primitive ranges, files, and algorithmic generators.",
             codeDemo: {
               language: "java",
@@ -178,7 +286,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "Infinite streams produce unbounded sequences using Stream.iterate() or Stream.generate(); they must be constrained with short-circuiting operations like limit() or findFirst() to prevent infinite loops.",
             mentalModel: "A conveyor belt hooked to an endless river. If you don't place a cutoff gate (limit(100)), the belt will run forever until your warehouse runs out of physical space (OutOfMemoryError).",
-            whatItIs: "An infinite stream has no predefined size. Stream.iterate(seed, unaryOperator) produces an ordered infinite sequence: seed, f(seed), f(f(seed)). Stream.generate(Supplier) produces an unordered infinite stream where each element is generated by calling the supplier. Calling a non-short-circuiting terminal operation (like collect(toList()) or count()) on an unconstrained infinite stream causes an infinite loop and OOM.",
+            whatItIs: "- An infinite stream has no predefined size.\n\n- Stream.iterate(seed, unaryOperator) produces an ordered infinite sequence: seed, f(seed), f(f(seed)).\n\n- Stream.generate(Supplier) produces an unordered infinite stream where each element is generated by calling the supplier.\n\n- Calling a non-short-circuiting terminal operation (like collect(toList()) or count()) on an unconstrained infinite stream causes an infinite loop and OOM.",
             whyItExists: "Useful for generating random numbers, UUIDs, mathematical series (Fibonacci, primes), and clock ticks.",
             codeDemo: {
               language: "java",
@@ -211,7 +319,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "map() transforms each element into another object (1-to-1 mapping), whereas flatMap() transforms each element into a Stream of elements and flattens all nested streams into a single combined stream (1-to-many mapping).",
             mentalModel: "map is opening a shipment of boxes and painting each box red (1 box in -> 1 red box out). flatMap is opening each shipment box, dumping all the individual toys out on the floor, and having one giant continuous pile of toys.",
-            whatItIs: "map(Function<T, R>) produces Stream<R> where each element is mapped to exactly one output value. flatMap(Function<T, Stream<R>>) maps each element to a stream of sub-elements, then flattens all those individual streams into a single Stream<R>. If you use map() on a nested collection (e.g., List<List<String>>), you get Stream<List<String>>; flatMap() yields Stream<String>.",
+            whatItIs: "- map(Function<T, R>) produces Stream<R> where each element is mapped to exactly one output value. flatMap(Function<T, Stream<R>>) maps each element to a stream of sub-elements, then flattens all those individual streams into a single Stream<R>.\n\n- If you use map() on a nested collection (e.g., List<List<String>>), you get Stream<List<String>>; flatMap() yields Stream<String>.",
             whyItExists: "Crucial for navigating nested structures, such as extracting order line-items from a list of orders, or parsing words from a list of sentences.",
             comparisonTable: {
               title: "Stream.map() vs Stream.flatMap() Comparison Matrix",
@@ -249,7 +357,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "filter() evaluates each element against a Predicate<T>; elements that return true pass through to the next pipeline stage, while elements returning false are discarded.",
             mentalModel: "A sieve or water filter: water molecules pass through the mesh (test() returns true), while gravel and sediment are blocked and left behind (test() returns false).",
-            whatItIs: "filter(Predicate<? super T> predicate) is a lazy intermediate operation. It retains elements matching the given condition. Because it uses internal iteration, it does not create temporary intermediate collections in memory.",
+            whatItIs: "- filter(Predicate<? super T> predicate) is a lazy intermediate operation.\n\n- It retains elements matching the given condition.\n\n- Because it uses internal iteration, it does not create temporary intermediate collections in memory.",
             whyItExists: "Eliminates nested if-statements inside traditional for-loops, expressing business filtering rules declaratively.",
             codeDemo: {
               language: "java",
@@ -276,7 +384,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "distinct() uses an internal HashSet to eliminate duplicate elements based on the Object.equals() and Object.hashCode() contract.",
             mentalModel: "A nightclub bouncer holding a guest registry: before letting you enter the club (stream), he checks if your name has already been stamped into the registry. If already checked in, you are turned away.",
-            whatItIs: "distinct() is a stateful intermediate operation. For ordered streams, the selection of distinct elements is stable (the first occurrence is preserved). Under the hood, distinct() checks if an internal set can add the element; this relies strictly on correct equals() and hashCode() implementations.",
+            whatItIs: "- distinct() is a stateful intermediate operation.\n\n- For ordered streams, the selection of distinct elements is stable (the first occurrence is preserved).\n\n- Under the hood, distinct() checks if an internal set can add the element; this relies strictly on correct equals() and hashCode() implementations.",
             whyItExists: "Provides a clean one-line mechanism to deduplicate collections without having to manually dump elements into a Set and back to a List.",
             codeDemo: {
               language: "java",
@@ -303,7 +411,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "sorted() with no arguments requires elements to implement Comparable (natural order); sorted(Comparator) sorts elements according to the provided custom ordering rules.",
             mentalModel: "Natural order is alphabetical or numerical order by default. Custom comparator is sorting books by color, weight, or publication date rather than title.",
-            whatItIs: "sorted() is a stateful intermediate operation. It buffers all upstream elements into an array and sorts them using TimSort. If elements do not implement Comparable and sorted() is called with no arguments, a ClassCastException is thrown at runtime.",
+            whatItIs: "- sorted() is a stateful intermediate operation.\n\n- It buffers all upstream elements into an array and sorts them using TimSort.\n\n- If elements do not implement Comparable and sorted() is called with no arguments, a ClassCastException is thrown at runtime.",
             whyItExists: "Provides declarative sorting with full composability using Java 8's enhanced Comparator methods (comparing, thenComparing, reversed).",
             comparisonTable: {
               title: "Stream.sorted() Natural Order vs Custom Comparator",
@@ -342,7 +450,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "peek() is an intermediate operation designed exclusively for debugging pipeline flow by viewing elements as they pass; mutating element state or performing business logic inside peek() is an anti-pattern that breaks laziness and parallel guarantees.",
             mentalModel: "peek() is an inspection window on a sealed grain silo pipe. You look through the glass to see grain moving; you must NOT reach inside the glass with a wrench to change the grain.",
-            whatItIs: "peek(Consumer<? super T> action) returns an identical stream consisting of the elements of this stream, additionally performing the provided action on each element as elements are consumed from the resulting stream. The Java specification explicitly notes that peek exists mainly to support debugging.",
+            whatItIs: "- peek(Consumer<? super T> action) returns an identical stream consisting of the elements of this stream, additionally performing the provided action on each element as elements are consumed from the resulting stream.\n\n- The Java specification explicitly notes that peek exists mainly to support debugging.",
             whyItExists: "Enables logging and inspecting intermediate values between filter and map stages without breaking the fluent chain.",
             codeDemo: {
               language: "java",
@@ -369,7 +477,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "skip(n) discards the first n elements of a stream, while limit(maxSize) truncates the stream to be no longer than maxSize; together they implement pagination (page number and page size).",
             mentalModel: "A book reader: skip(20) skips past the first 20 pages (chapters 1 & 2); limit(10) reads only the next 10 pages and closes the book.",
-            whatItIs: "skip(long n) is an intermediate operation that drops the first n elements. limit(long maxSize) is a short-circuiting intermediate operation that consumes at most maxSize elements. Both operations preserve encounter order.",
+            whatItIs: "- skip(long n) is an intermediate operation that drops the first n elements. limit(long maxSize) is a short-circuiting intermediate operation that consumes at most maxSize elements.\n\n- Both operations preserve encounter order.",
             whyItExists: "Enables straightforward in-memory pagination for APIs, tables, and search query results.",
             comparisonTable: {
               title: "Stream.limit() vs Stream.skip() Pagination Comparison",
@@ -404,7 +512,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "Primitive streams operate directly on raw unboxed primitives (int, long, double) in CPU registers, eliminating object wrapper heap allocation, pointer chasing, and garbage collection pauses.",
             mentalModel: "Stream<Integer> is carrying 1,000 tennis balls where each ball is sealed inside an individual wooden crate. IntStream is a tube where raw tennis balls roll directly through friction-free.",
-            whatItIs: "Stream<Integer> requires autoboxing every primitive int into a 24-byte Integer object on the heap. IntStream, LongStream, and DoubleStream are specialized stream implementations that store raw primitives in contiguous CPU cache-friendly memory. They also provide convenient mathematical terminal operations: sum(), average(), min(), max(), and summaryStatistics().",
+            whatItIs: "- Stream<Integer> requires autoboxing every primitive int into a 24-byte Integer object on the heap.\n\n- IntStream, LongStream, and DoubleStream are specialized stream implementations that store raw primitives in contiguous CPU cache-friendly memory.\n\n- **They also provide convenient mathematical terminal operations**: sum(), average(), min(), max(), and summaryStatistics().",
             whyItExists: "For numeric computing and big data where processing 10 million numbers as objects would consume hundreds of megabytes of RAM and trigger severe GC stalls.",
             codeDemo: {
               language: "java",
@@ -437,7 +545,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "reduce() combines all elements of a stream into a single result by repeatedly applying an accumulator function, guided by an initial identity value and an optional parallel combiner.",
             mentalModel: "Think of an old mechanical adding machine: The identity is 0 on the odometer before you start. The accumulator adds the next receipt number to the current odometer display. The combiner sums subtotals calculated by different accountants in parallel.",
-            whatItIs: "reduce() has 3 overloaded variants: (1) reduce(BinaryOperator<T> acc): Returns Optional<T>. (2) reduce(T identity, BinaryOperator<T> acc): Returns T. Identity is both the starting value and the default if the stream is empty. (3) reduce(U identity, BiFunction<U, T, U> acc, BinaryOperator<U> combiner): Used when the result type U differs from element type T, where combiner merges parallel chunk results.",
+            whatItIs: "reduce() has 3 overloaded variants:\n\n1. **reduce(BinaryOperator<T> acc)**: Returns Optional<T>.\n\n2. **reduce(T identity, BinaryOperator<T> acc)**: Returns T. Identity is both the starting value and the default if the stream is empty.\n\n3. reduce(U identity, BiFunction<U, T, U> acc, BinaryOperator<U> combiner): Used when the result type U differs from element type T, where combiner merges parallel chunk results.",
             whyItExists: "The fundamental primitive of functional reduction (fold-left) capable of expressing sum, product, min, max, concatenation, and custom object rollups.",
             codeDemo: {
               language: "java",
@@ -464,7 +572,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "forEach() does not guarantee element processing order on parallel streams (maximizing throughput), while forEachOrdered() strictly honors the stream's encounter order at the cost of parallelism benefits.",
             mentalModel: "Students leaving a lecture hall: forEach is opening all emergency exits at once — students burst out in arbitrary order. forEachOrdered is forcing them to exit through a single file line strictly by their row and seat numbers.",
-            whatItIs: "forEach(Consumer) executes the consumer on every element in arbitrary order if the stream is parallel. forEachOrdered(Consumer) forces the runtime to buffer and print elements in the exact encounter order of the source, eliminating the speed advantage of parallel streams.",
+            whatItIs: "• **`forEach(Consumer)`**: Processes elements in parallel in arbitrary order for maximum speed.\n\n• **`forEachOrdered(Consumer)`**: Forces the runtime to respect original encounter order even on parallel streams, erasing parallel speedups.",
             whyItExists: "Gives developers explicit control over whether encounter order must be preserved during terminal consumption.",
             comparisonTable: {
               title: "forEach() vs forEachOrdered() Comparison Matrix",
@@ -502,7 +610,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "findFirst() strictly returns the first element in encounter order, whereas findAny() returns any matching element from any thread, offering dramatically higher performance on parallel streams.",
             mentalModel: "You ask 5 assistants to find any red pen in the office. findAny accepts whichever assistant returns first. findFirst forces all assistants to wait until the assistant checking drawer #1 confirms if he found one.",
-            whatItIs: "Both operations return Optional<T> and short-circuit. In a sequential stream, findAny() almost always returns the first element. In a parallel stream, findAny() returns the first element completed by any parallel worker thread, avoiding costly inter-thread synchronization.",
+            whatItIs: "- Both operations return Optional<T> and short-circuit.\n\n- In a sequential stream, findAny() almost always returns the first element.\n\n- In a parallel stream, findAny() returns the first element completed by any parallel worker thread, avoiding costly inter-thread synchronization.",
             whyItExists: "Maximizes throughput in parallel multi-core searches where any valid match satisfies the requirement.",
             comparisonTable: {
               title: "Stream.findFirst() vs Stream.findAny() Comparison Matrix",
@@ -541,7 +649,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "They evaluate a Predicate against stream elements and short-circuit immediately: anyMatch returns true on the first true; allMatch returns false on the first false; noneMatch returns false on the first true.",
             mentalModel: "A security scanner: allMatch ensures every single passenger has a valid passport (stops and sounds alarm on first invalid passport). anyMatch scans for any VIP passenger (greets immediately upon finding the first).",
-            whatItIs: "Terminal operations returning a boolean: (1) anyMatch(p): Returns true if at least one element satisfies p. (2) allMatch(p): Returns true if all elements satisfy p (returns true on empty stream — vacuous truth). (3) noneMatch(p): Returns true if zero elements satisfy p (returns true on empty stream).",
+            whatItIs: "Terminal operations returning a boolean:\n\n1. **anyMatch(p)**: Returns true if at least one element satisfies p.\n\n2. **allMatch(p)**: Returns true if all elements satisfy p (returns true on empty stream — vacuous truth).\n\n3. **noneMatch(p)**: Returns true if zero elements satisfy p (returns true on empty stream).",
             whyItExists: "Declarative boolean queries over collections that minimize CPU cycles through early termination.",
             codeDemo: {
               language: "java",
@@ -568,7 +676,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "toArray(IntFunction<A[]> generator) allocates and populates a strongly-typed array of the exact required size using a constructor reference like String[]::new.",
             mentalModel: "Ordering custom storage bins: stream.toArray() without arguments gives you generic cardboard boxes (Object[]); passing String[]::new gives you custom-fitted plastic containers labeled specifically for Strings.",
-            whatItIs: "Stream has two toArray methods: (1) toArray(): Returns Object[]. Due to Java type erasure, the stream runtime does not know the runtime component type of generic T. (2) toArray(IntFunction<A[]> generator): Returns A[]. The constructor reference Type[]::new receives the exact element count as an int and allocates the properly typed array.",
+            whatItIs: "Stream has two toArray methods:\n\n1. **toArray()**: Returns Object[]. Due to Java type erasure, the stream runtime does not know the runtime component type of generic T.\n\n2. **toArray(IntFunction<A[]> generator)**: Returns A[]. The constructor reference Type[]::new receives the exact element count as an int and allocates the properly typed array.",
             whyItExists: "Eliminates type casting and ArrayStoreException when converting Stream results to legacy array-based APIs.",
             codeDemo: {
               language: "java",
@@ -595,7 +703,7 @@ export const java8StreamsCategory: Category = {
           answer: {
             quickAnswer: "min(Comparator) and max(Comparator) evaluate all stream elements against the provided Comparator and return an Optional containing the minimum or maximum element.",
             mentalModel: "An awards ceremony: the judges use a scoring rubric (Comparator) to review every contestant. The winner (max) receives the trophy wrapped in a gift box (Optional) in case nobody entered the contest.",
-            whatItIs: "min() and max() are specialized reductions. min(c) is equivalent to reduce(BinaryOperator.minBy(c)). max(c) is equivalent to reduce(BinaryOperator.maxBy(c)). Both return Optional<T> because the stream might be empty.",
+            whatItIs: "- min() and max() are specialized reductions. min(c) is equivalent to reduce(BinaryOperator.minBy(c)). max(c) is equivalent to reduce(BinaryOperator.maxBy(c)).\n\n- Both return Optional<T> because the stream might be empty.",
             whyItExists: "Provides idiomatic, readable extremum search without writing manual loop comparisons or sorting the entire stream.",
             codeDemo: {
               language: "java",

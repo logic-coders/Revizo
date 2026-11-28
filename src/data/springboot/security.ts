@@ -2,7 +2,7 @@ import { Category } from "@/types";
 
 export const springBootSecurityCategory: Category = {
   id: "sb-security",
-  title: "Spring Security & Authentication",
+  title: "Spring Security, JWT & OAuth2",
   icon: "🔒",
   subTopics: [
     {
@@ -14,25 +14,59 @@ export const springBootSecurityCategory: Category = {
           question: "How does Spring Security work internally? Explain DelegatingFilterProxy, FilterChainProxy, and SecurityFilterChain.",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "The Servlet container registers `DelegatingFilterProxy`, which bridges servlet lifecycle to Spring's `FilterChainProxy` bean. `FilterChainProxy` evaluates requests against matching `SecurityFilterChain` instances, executing a series of security filters (Authentication, CSRF, Authorization).",
-            mentalModel: "Think of an international airport security checkpoint: The Servlet container is the airport terminal entrance. DelegatingFilterProxy is the security line entrance. FilterChainProxy is the Chief of Security who directs you to Terminal 1 security vs Terminal 2 security (SecurityFilterChain), where you pass through metal detectors, passport scanners, and luggage inspection in order (Filters).",
-            whatItIs: "Standard servlet filters are managed by the Servlet container (Tomcat) before Spring's ApplicationContext exists. `DelegatingFilterProxy` is a standard servlet filter that looks up the Spring bean `springSecurityFilterChain` (`FilterChainProxy`) in the ApplicationContext and delegates all filtering to it.",
-            whyItExists: "Enables Spring-managed dependency injection, bean lifecycle, and dynamic configuration inside low-level servlet filter execution.",
+            quickAnswer: "Tomcat registers `DelegatingFilterProxy`, which forwards requests to Spring's `FilterChainProxy` bean. `FilterChainProxy` picks the matching `SecurityFilterChain` for the URL and runs a sequence of security filters (CORS, CSRF, JWT Auth, Authorization) *before* the request ever reaches `DispatcherServlet`.",
+            mentalModel: "Think of airport security before boarding:\n• **Tomcat** is the airport terminal door.\n• **`DelegatingFilterProxy`** passes you from Tomcat into Spring's security team (`FilterChainProxy`).\n• **`FilterChainProxy`** directs you to the right security lane (`SecurityFilterChain`) — ID check, X-ray scan, VIP check — before letting you reach your gate (`@RestController`).",
+            whatItIs: "**The 3 Core Components Simply Explained:**\n1. **`DelegatingFilterProxy` (Servlet Bridge)**: Standard Tomcat servlet filter that knows nothing about Spring beans — it simply delegates to the Spring bean named `springSecurityFilterChain`.\n2. **`FilterChainProxy` (Main Security Router)**: Lives inside Spring context, holds one or more `SecurityFilterChain` beans, and picks the matching one for the incoming URL.\n3. **`SecurityFilterChain` (The Checklist of Filters)**: Runs filters in strict order (CORS -> CSRF -> JWT Filter -> `ExceptionTranslationFilter` -> `AuthorizationFilter`). You can even define multiple chains using `@Order(1)` (e.g., JWT for `/api/**`, Form Login for `/admin/**`).",
+            whyItExists: "• Standard Servlet Filters managed by Tomcat can't easily use `@Service` / `@Repository` Dependency Injection.\n• Spring Security bridges Tomcat's filter chain cleanly into Spring's IoC container.",
+            flowDiagram: {
+              title: "Inside Spring Security Filter Architecture",
+              subtitle: "Every step before a request reaches DispatcherServlet & @RestController",
+              phase1Label: "SERVLET SECURITY FILTER CHAIN",
+              steps: [
+                { step: 1, title: "HTTP Request Hits Tomcat", desc: "Before Spring MVC / DispatcherServlet", icon: "🌐" },
+                { step: 2, title: "DelegatingFilterProxy -> FilterChainProxy", desc: "Bridges Servlet container into Spring IoC Security Bean", icon: "🔀" },
+                { step: 3, title: "SecurityFilterChain Executes Ordered Filters", desc: "CorsFilter -> JwtAuthFilter -> AuthorizationFilter", icon: "🛡️", highlight: true }
+              ],
+              branches: {
+                condition: "Did Authentication & Role Checks Pass?",
+                options: [
+                  {
+                    label: "Authorized (Valid User + Role)",
+                    badgeText: "✓ PASS TO CONTROLLER",
+                    description: "SecurityContextHolder populated cleanly",
+                    color: "green",
+                    steps: [
+                      { step: "4a", title: "Enters DispatcherServlet -> @RestController", desc: "Handles request & clears SecurityContext on exit", icon: "🚀" }
+                    ]
+                  },
+                  {
+                    label: "Failed Auth / Missing Role",
+                    badgeText: "❌ 401 / 403 RETURNED",
+                    description: "ExceptionTranslationFilter intercepts",
+                    color: "red",
+                    steps: [
+                      { step: "4b", title: "AuthenticationEntryPoint / AccessDeniedHandler", desc: "Returns JSON 401/403 (bypasses @ControllerAdvice!)", icon: "🛑" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "java",
-              code: "// Conceptual Flow:\n// HTTP Request \n//   -> Servlet Container (Tomcat)\n//   -> DelegatingFilterProxy (in web.xml / Spring Boot AutoConfig)\n//   -> FilterChainProxy (Spring Bean: springSecurityFilterChain)\n//   -> List<SecurityFilterChain>\n//        -> SecurityContextHolderFilter\n//        -> HeaderWriterFilter\n//        -> CorsFilter\n//        -> CsrfFilter\n//        -> JwtAuthenticationFilter\n//        -> UsernamePasswordAuthenticationFilter\n//        -> ExceptionTranslationFilter\n//        -> AuthorizationFilter\n//   -> DispatcherServlet -> @RestController"
+              code: "// Request path summary:\n// Tomcat -> DelegatingFilterProxy -> FilterChainProxy -> SecurityFilterChain\n//   [1] CorsFilter\n//   [2] CsrfFilter (disabled for stateless REST)\n//   [3] JwtAuthenticationFilter (your custom OncePerRequestFilter)\n//   [4] ExceptionTranslationFilter (catches 401 / 403)\n//   [5] AuthorizationFilter (checks roles/paths)\n// -> DispatcherServlet -> @RestController\n\n// Multiple Filter Chains Example:\n@Bean @Order(1)\nSecurityFilterChain apiChain(HttpSecurity http) throws Exception {\n    return http.securityMatcher(\"/api/**\")\n        .authorizeHttpRequests(a -> a.anyRequest().authenticated()).build();\n}",
+              explanation: "Because filters run **before** `DispatcherServlet`, exceptions thrown inside Security filters must be handled by `AuthenticationEntryPoint` or `AccessDeniedHandler` — not `@RestControllerAdvice`."
             },
-            tradeoffs: "Because filters execute before DispatcherServlet, any exceptions thrown in security filters cannot be caught by `@ControllerAdvice` or `@ExceptionHandler`. They must be handled by `AuthenticationEntryPoint` or `AccessDeniedHandler`.",
-            theyMightAskNext: [
+            tradeoffs: "• **Filter Exception Gap**: `@RestControllerAdvice` does NOT catch `401`/`403` errors thrown in security filters unless explicitly forwarded with `HandlerExceptionResolver`.\n• **Multiple chains tip**: When defining multiple `SecurityFilterChain` beans, always set `.securityMatcher(...)` + `@Order(1)` or the first chain matches every URL!",
+            followUpQuestions: [
               {
                 question: "Can an application have multiple SecurityFilterChain beans?",
-                answer: "Yes, by using `@Order(1)`, `@Order(2)` on `SecurityFilterChain` beans with distinct `securityMatcher(\"/api/**\")` patterns (e.g., stateless JWT for `/api/**` and session-based form login for `/admin/**`)."
+                answer: "• **Yes!** Use `@Order(1)` with `.securityMatcher(\"/api/**\")` for stateless JWT APIs, and `@Order(2)` for Actuator or web admin login routes."
               }
             ],
-            usedInProduction: "Fundamental knowledge required for debugging why a JWT filter or CORS header was skipped or blocked before reaching Spring MVC controllers.",
-            relatedTopics: ["sb-security-filter-chain-dsl", "sb-jwt-authentication-flow", "sb-cors-configuration"]
+            usedInProduction: "• Essential knowledge when debugging why a custom JWT filter ran twice (registered both as `@Component` and `.addFilterBefore(...)`!) or why CORS failed before a controller.",
+            relatedTopics: ["sb-security-filter-chain-dsl", "sb-jwt-authentication-flow", "sb-filter-vs-interceptor"]
           }
         },
         {
@@ -40,25 +74,36 @@ export const springBootSecurityCategory: Category = {
           question: "How has Spring Security 6+ changed configuration, and why was WebSecurityConfigurerAdapter removed?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`WebSecurityConfigurerAdapter` was deprecated in Spring Boot 2.7 and removed completely in Spring Boot 3.0 (Security 6). Modern Spring Security uses a component-based configuration exposing a `SecurityFilterChain` bean using the lambda-based DSL (`authorizeHttpRequests`, `csrf`, `cors`).",
-            mentalModel: "Old way was subclassing a monolithic mega-class and overriding methods (rigid inheritance). New way is assembling lightweight LEGO bricks into a custom filter chain bean using clean lambda functional builders (composition over inheritance).",
-            whatItIs: "Security 6 eliminates `authorizeRequests()` in favor of `authorizeHttpRequests()`, requires lambda DSL to prevent chaining confusion, and replaces `antMatchers()` with `requestMatchers()`.",
-            whyItExists: "Encourages composition, simplifies custom filter ordering, prevents subclassing bugs, and prepares applications for GraalVM Native Image Ahead-of-Time compilation.",
+            quickAnswer: "`WebSecurityConfigurerAdapter` was removed completely in **Spring Boot 3 / Security 6**. Now you simply expose a **`@Bean SecurityFilterChain`** configured with clean Lambda DSL methods (`authorizeHttpRequests`, `requestMatchers`, `csrf(csrf -> csrf.disable())`) and use `@EnableMethodSecurity`.",
+            mentalModel: "Think of upgrading old inheritance to clean LEGO blocks:\n• **Old Security 5**: Extend one huge `WebSecurityConfigurerAdapter` class and override 5 confusing methods.\n• **New Security 6**: Build a clean `@Bean SecurityFilterChain` using fluent Lambda blocks — shorter, clearer, and GraalVM-friendly.",
+            whatItIs: "**Top 5 Breaking Changes from Security 5 -> Security 6:**\n1. **`WebSecurityConfigurerAdapter` Removed**: Define `@Bean SecurityFilterChain securityFilterChain(HttpSecurity http)` directly.\n2. **`authorizeRequests()` -> `authorizeHttpRequests()`**: Uses faster `AuthorizationManager`.\n3. **`antMatchers()` / `mvcMatchers()` -> `requestMatchers()`**: Unified cleaner URL matcher.\n4. **Lambda DSL Mandatory (No `.and()`)**: Write `.csrf(c -> c.disable())` instead of chaining `.csrf().disable().and()`.\n5. **`@EnableGlobalMethodSecurity` -> `@EnableMethodSecurity`**: Simpler annotation (`prePostEnabled = true` is on by default!).",
+            whyItExists: "• Encourages composition over inheritance, eliminates `.and()` chaining bugs, and supports Spring Boot 3 Ahead-of-Time (AOT) compilation.",
+            comparisonTable: {
+              title: "Spring Security 5 vs Security 6 (Boot 3+)",
+              headers: ["Legacy Security 5", "Modern Security 6 (Boot 3+)"],
+              rows: [
+                ["Extend `WebSecurityConfigurerAdapter`", "Expose `@Bean SecurityFilterChain`"],
+                ["`authorizeRequests()` + `.antMatchers()`", "`authorizeHttpRequests()` + `.requestMatchers()`"],
+                ["`.csrf().disable().and()`", "Lambda DSL: `.csrf(c -> c.disable())`"],
+                ["`@EnableGlobalMethodSecurity(prePostEnabled = true)`", "`@EnableMethodSecurity`"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "@Configuration\n@EnableWebSecurity\n@EnableMethodSecurity // Replaces @EnableGlobalMethodSecurity\npublic class SecurityConfig {\n\n    @Bean\n    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {\n        return http\n            .csrf(csrf -> csrf.disable()) // Stateless API\n            .cors(Customizer.withDefaults())\n            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n            .authorizeHttpRequests(auth -> auth\n                .requestMatchers(\"/api/v1/auth/**\", \"/swagger-ui/**\", \"/v3/api-docs/**\").permitAll()\n                .requestMatchers(\"/api/v1/admin/**\").hasRole(\"ADMIN\")\n                .anyRequest().authenticated()\n            )\n            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)\n            .build();\n    }\n}"
+              code: "@Configuration\n@EnableWebSecurity\n@EnableMethodSecurity // Replaces @EnableGlobalMethodSecurity\npublic class SecurityConfig {\n\n    @Bean\n    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtFilter) throws Exception {\n        return http\n            .csrf(csrf -> csrf.disable()) // Safe ONLY for stateless Bearer JWT APIs\n            .cors(Customizer.withDefaults())\n            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n            .authorizeHttpRequests(auth -> auth\n                .requestMatchers(\"/api/v1/auth/**\", \"/actuator/health\").permitAll()\n                .requestMatchers(\"/api/v1/admin/**\").hasRole(\"ADMIN\")\n                .anyRequest().authenticated()\n            )\n            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)\n            .build();\n    }\n}",
+              explanation: "Order matters inside `authorizeHttpRequests`: always list specific `.permitAll()` and `.hasRole(...)` rules *before* `.anyRequest().authenticated()`."
             },
-            tradeoffs: "Migrating from Spring Security 5 to 6 requires rewriting method chains into lambda syntax; attempting to call `.and()` is now deprecated and removed.",
-            theyMightAskNext: [
+            tradeoffs: "• **Migration note**: Deprecated chaining methods like `.and()` won't compile cleanly (and are removed completely in Security 7) — convert all rules to Lambda DSL during Spring Boot 3 upgrades.",
+            followUpQuestions: [
               {
-                question: "What replaced @EnableGlobalMethodSecurity in Spring Security 6?",
-                answer: "`@EnableMethodSecurity` (prePostEnabled = true by default). It enables `@PreAuthorize`, `@PostAuthorize`, and `@PreFilter` using modern JSR-250 and Spring SpEL authorization rules."
+                question: "Why might your custom JwtAuthFilter execute TWICE in Spring Boot?",
+                answer: "• If `JwtAuthFilter` is marked `@Component` **AND** also added inside `SecurityFilterChain` via `.addFilterBefore(...)`, Spring Boot auto-registers `@Component` filters in Tomcat *and* Security registers it again! Extend `OncePerRequestFilter` OR instantiate without `@Component` / disable via `FilterRegistrationBean`."
               }
             ],
-            usedInProduction: "Mandatory standard for all Spring Boot 3 enterprise services; eliminating `WebSecurityConfigurerAdapter` is step 1 in Spring Boot 3 migration roadmaps.",
-            relatedTopics: ["sb-security-architecture", "sb-jwt-authentication-flow", "sb-spring-boot-3-migration"]
+            usedInProduction: "• Mandatory baseline in 100% of Spring Boot 3.x microservices.",
+            relatedTopics: ["sb-security-architecture", "sb-spring-boot-3-migration", "sb-jwt-authentication-flow"]
           }
         },
         {
@@ -66,37 +111,36 @@ export const springBootSecurityCategory: Category = {
           question: "What is the difference between Authentication and Authorization, and how does SecurityContextHolder manage state?",
           difficulty: "Easy",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Authentication verifies WHO you are (identity: username, password, JWT). Authorization determines WHAT you are allowed to do (permissions, roles: ROLE_ADMIN, read:orders). SecurityContextHolder stores the current Authentication object in a ThreadLocal by default.",
-            mentalModel: "Authentication is showing your passport at the border to prove your identity. Authorization is the visa stamped inside that allows you to work, study, or only visit as a tourist.",
-            whatItIs: "`SecurityContextHolder` -> `SecurityContext` -> `Authentication` (contains `Principal`, `Credentials`, `Authorities`). `SecurityContextHolder.MODE_THREADLOCAL` is the default strategy.",
-            whyItExists: "Allows any service, repository, or controller to inspect the currently logged-in user and their roles without explicitly passing user objects through every method parameter.",
+            quickAnswer: "**Authentication** checks **who you are** (password / JWT / OAuth2 — failure returns `401 Unauthorized`). **Authorization** checks **what you are allowed to do** (roles / permissions — failure returns `403 Forbidden`). Once authenticated, Spring stores the `Authentication` object in **`SecurityContextHolder`** (inside a `ThreadLocal` by default) for the duration of that HTTP request.",
+            mentalModel: "Think of entering an office building:\n• **Authentication (`401`)**: Scanning your passport/ID at the lobby desk to prove who you are.\n• **Authorization (`403`)**: Trying to swipe your employee badge into the Server Room — if you lack `ROLE_ADMIN`, access is denied.\n• **`SecurityContextHolder`**: The badge clipped to your shirt while walking around inside the building for that request.",
+            whatItIs: "**How They Work Together:**\n• **`SecurityContextHolder`**: Stores `SecurityContext` -> `Authentication` (holds `Principal`, `Authorities`, `isAuthenticated = true`). Uses `ThreadLocal` so any Controller or Service on that HTTP thread can check the user.\n• **Roles vs Authorities**:\n  - A **Role** is just an Authority with prefix **`ROLE_`** (e.g., `ROLE_ADMIN`).\n  - `.hasRole(\"ADMIN\")` automatically checks for `ROLE_ADMIN`.\n  - `.hasAuthority(\"orders:write\")` checks the exact string without adding `ROLE_`.",
+            whyItExists: "• Lets any service or controller check the logged-in user cleanly without passing `User user` through every method signature.",
             comparisonTable: {
-              title: "Authentication vs Authorization in Spring Security",
-              headers: ["Feature / Dimension", "Authentication (AuthN)", "Authorization (AuthZ)"],
+              title: "Authentication vs Authorization",
+              headers: ["Aspect", "Authentication (AuthN)", "Authorization (AuthZ)"],
               rows: [
-                ["Fundamental Question", "\"Who are you?\" (Identity verification)", "\"What are you allowed to do?\" (Permission grant)"],
-                ["Mechanism / Proof", "Credentials: username/password, JWT signature, OAuth token, API key", "Authorities, Roles (`ROLE_ADMIN`, `ROLE_USER`), scopes (`read:reports`)"],
-                ["Primary Component", "AuthenticationManager, AuthenticationProvider, UserDetailsService", "AuthorizationManager, SecurityFilterChain authorization rules, AccessDecisionManager"],
-                ["HTTP Status Code on Failure", "401 Unauthorized (unauthenticated or invalid credentials)", "403 Forbidden (authenticated user lacks required permission)"],
-                ["Spring Security Object", "Authentication (Principal, Credentials, isAuthenticated() = true)", "Collection<GrantedAuthority> (`getAuthorities()`) evaluated against security rules"],
-                ["Execution Sequence", "Step 1: Executes first to establish identity", "Step 2: Executes after authentication succeeds"]
+                ["Core Question", "**Who are you?**", "**What can you do?**"],
+                ["When It Runs", "First (Step 1)", "Second (Step 2)"],
+                ["HTTP Failure Code", "`401 Unauthorized`", "`403 Forbidden`"],
+                ["Spring Classes", "`AuthenticationManager`, `UserDetailsService`", "`AuthorizationFilter`, `@PreAuthorize`"]
               ]
             },
             codeDemo: {
               language: "java",
-              code: "// Accessing currently authenticated user anywhere in the application:\nAuthentication auth = SecurityContextHolder.getContext().getAuthentication();\nif (auth != null && auth.isAuthenticated()) {\n    String username = auth.getName();\n    Collection<? extends GrantedAuthority> roles = auth.getAuthorities();\n    boolean isAdmin = roles.stream()\n        .anyMatch(r -> r.getAuthority().equals(\"ROLE_ADMIN\"));\n}\n\n// In Spring MVC Controller, inject directly:\n@GetMapping(\"/me\")\npublic UserProfile getProfile(@AuthenticationPrincipal CustomUserDetails user) {\n    return userProfileService.get(user.getId());\n}"
+              code: "// Preferred in Controller: inject user directly via @AuthenticationPrincipal\n@GetMapping(\"/api/v1/me\")\npublic UserProfile getCurrentUser(@AuthenticationPrincipal UserDetails user) {\n    return profileService.getByEmail(user.getUsername());\n}\n\n// Accessing inside any Service on the same thread:\nAuthentication auth = SecurityContextHolder.getContext().getAuthentication();\nString currentUsername = auth.getName();",
+              explanation: "`@AuthenticationPrincipal` keeps your Controllers clean and easy to unit test compared to calling `SecurityContextHolder.getContext()` everywhere."
             },
-            tradeoffs: "Because `SecurityContextHolder` uses ThreadLocal, spawning asynchronous threads (`new Thread()`, `@Async`, or parallel streams) will lose the security context unless configured with `SecurityContextHolder.MODE_INHERITABLETHREADLOCAL` or delegating task decorators.",
-            theyMightAskNext: [
+            tradeoffs: "• **`@Async` ThreadLocal Trap**: Because `SecurityContextHolder` uses `ThreadLocal`, child threads (`@Async` or `CompletableFuture.supplyAsync()`) start with an **empty** `SecurityContext`!\n• **Fix**: Wrap executors with **`DelegatingSecurityContextAsyncTaskExecutor`** (or Spring's Virtual Thread context propagation).",
+            followUpQuestions: [
               {
-                question: "What is the convention for Spring Security Roles vs Authorities?",
-                answer: "A Role is an Authority prefixed with `ROLE_` (e.g., `ROLE_ADMIN`). Calling `.hasRole(\"ADMIN\")` automatically checks for the authority `ROLE_ADMIN`. Calling `.hasAuthority(\"READ_PRIVILEGE\")` checks the exact string."
+                question: "What happens if you pass \"ROLE_ADMIN\" into hasRole(\"ROLE_ADMIN\")?",
+                answer: "• Spring throws an `IllegalArgumentException`! Because `hasRole()` already prepends `ROLE_`, pass `.hasRole(\"ADMIN\")` OR use `.hasAuthority(\"ROLE_ADMIN\")`."
               }
             ],
-            usedInProduction: "Used everywhere to enforce multi-tenant tenancy checks and audit user actions via `SecurityContextHolder`.",
-            relatedTopics: ["sb-security-architecture", "sb-method-security", "sb-async-task-executor"]
+            usedInProduction: "• Used across multi-tenant services to read the current user's `tenantId` & roles safely before executing DB queries.",
+            relatedTopics: ["sb-security-architecture", "sb-security-exception-handling", "sb-async-task-executor"]
           }
         },
         {
@@ -104,25 +148,59 @@ export const springBootSecurityCategory: Category = {
           question: "How do UserDetailsService, PasswordEncoder, and AuthenticationManager interact during authentication?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`AuthenticationManager` (usually `ProviderManager`) delegates an `Authentication` token to an `AuthenticationProvider` (like `DaoAuthenticationProvider`). The provider calls `UserDetailsService.loadUserByUsername()` to fetch user credentials, and compares hashes using `PasswordEncoder.matches()`.",
-            mentalModel: "Think of checking into a hotel: The front desk clerk (AuthenticationManager) sends your ID to the reservation desk (DaoAuthenticationProvider). The reservation desk looks up your file in the filing cabinet (UserDetailsService), and compares your face to the photo on file (PasswordEncoder). If matched, you get a room keycard (authenticated token).",
-            whatItIs: "Core authentication pipeline. `PasswordEncoder` MUST use adaptive one-way hashing algorithms (e.g. `BCryptPasswordEncoder`, `Argon2PasswordEncoder`) with salts; never use MD5 or plain SHA-256.",
-            whyItExists: "Decouples credential storage (SQL database, LDAP, Active Directory, Cognito) from authentication and password verification algorithms.",
+            quickAnswer: "During login, **`AuthenticationManager`** passes your credentials (`UsernamePasswordAuthenticationToken`) to **`DaoAuthenticationProvider`**. That provider calls **`UserDetailsService.loadUserByUsername()`** to fetch the user from your DB, checks the hashed password using **`PasswordEncoder.matches()`**, and returns an authenticated token.",
+            mentalModel: "Think of verifying a member at a gym desk:\n• **`AuthenticationManager`**: Front desk coordinator.\n• **`DaoAuthenticationProvider`**: Clerk verifying username & password.\n• **`UserDetailsService`**: Looks up your member profile from Postgres.\n• **`PasswordEncoder`**: Verifies your raw password matches the stored `BCrypt` hash.",
+            whatItIs: "**Step-by-Step Login Verification:**\n1. **Submit Login**: Auth controller passes `new UsernamePasswordAuthenticationToken(email, rawPassword)` to `AuthenticationManager.authenticate(...)`.\n2. **`ProviderManager` Delegates**: Loops through providers until **`DaoAuthenticationProvider`** handles it.\n3. **Load User**: Calls `yourUserDetailsService.loadUserByUsername(email)` -> fetches user + `BCrypt` hash + roles.\n4. **Verify Password**: Calls `passwordEncoder.matches(rawPassword, dbHash)`. Always use **`BCryptPasswordEncoder`** or **`Argon2PasswordEncoder`** (never MD5 or plain SHA-256!).\n5. **Success**: Returns fully populated `Authentication` so you can issue a JWT (or start a session).",
+            whyItExists: "• Cleanly decouples *where* users live (Postgres, LDAP, Cognito) from *how* passwords are verified and *what* login protocol is used.",
+            flowDiagram: {
+              title: "Username / Password Authentication Flow in Spring Security",
+              subtitle: "How AuthenticationManager -> DaoAuthenticationProvider -> UserDetailsService work together",
+              steps: [
+                { step: 1, title: "POST /login -> AuthenticationManager.authenticate()", desc: "Passes UsernamePasswordAuthenticationToken(email, rawPassword)", icon: "🔑" },
+                { step: 2, title: "DaoAuthenticationProvider Intercepts", desc: "Selected by ProviderManager for username/password tokens", icon: "🕵️" },
+                { step: 3, title: "UserDetailsService.loadUserByUsername(email)", desc: "Queries Postgres/DB to load UserDetails (hashed password + roles)", icon: "🗄️" },
+                { step: 4, title: "PasswordEncoder.matches(raw, hashed)", desc: "Compares salted BCrypt / Argon2 hash safely in constant time", icon: "🔐", highlight: true }
+              ],
+              branches: {
+                condition: "Does Password Match & Account Is Active?",
+                options: [
+                  {
+                    label: "Valid Credentials",
+                    badgeText: "✓ AUTHENTICATED",
+                    description: "Returns populated Authentication object",
+                    color: "green",
+                    steps: [
+                      { step: "5a", title: "Generate JWT / Set SecurityContext", desc: "User logs in cleanly with 200 OK", icon: "✅" }
+                    ]
+                  },
+                  {
+                    label: "Invalid Email or Password",
+                    badgeText: "❌ 401 BAD CREDENTIALS",
+                    description: "Masks UsernameNotFound as BadCredentials",
+                    color: "red",
+                    steps: [
+                      { step: "5b", title: "Throws BadCredentialsException", desc: "Prevents user-enumeration email guessing attacks!", icon: "🛑" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "java",
-              code: "@Service\npublic class CustomUserDetailsService implements UserDetailsService {\n    private final UserRepository userRepo;\n    public CustomUserDetailsService(UserRepository userRepo) { this.userRepo = userRepo; }\n\n    @Override\n    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {\n        User user = userRepo.findByEmail(email)\n            .orElseThrow(() -> new UsernameNotFoundException(\"User not found with email: \" + email));\n        return new org.springframework.security.core.userdetails.User(\n            user.getEmail(),\n            user.getPasswordHash(), // BCrypt hashed\n            user.getRoles().stream().map(SimpleGrantedAuthority::new).toList()\n        );\n    }\n}\n\n// PasswordEncoder Bean:\n@Bean\npublic PasswordEncoder passwordEncoder() {\n    return new BCryptPasswordEncoder(12); // Strength 12\n}"
+              code: "@Service\npublic class CustomUserDetailsService implements UserDetailsService {\n    private final UserRepository userRepo;\n    public CustomUserDetailsService(UserRepository userRepo) { this.userRepo = userRepo; }\n\n    @Override\n    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {\n        var user = userRepo.findByEmail(email)\n            .orElseThrow(() -> new UsernameNotFoundException(\"User not found\"));\n        return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())\n            .password(user.getPasswordHash()) // BCrypt stored in DB!\n            .roles(user.getRole())\n            .build();\n    }\n}\n\n@Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(12); }\n@Bean AuthenticationManager authManager(AuthenticationConfiguration cfg) throws Exception {\n    return cfg.getAuthenticationManager();\n}",
+              explanation: "In Spring Security 6 / Boot 3, expose `AuthenticationManager` easily from `AuthenticationConfiguration.getAuthenticationManager()` without manual builder wiring."
             },
-            tradeoffs: "Setting BCrypt strength too high (e.g., 16+) can cause 1,000ms+ CPU latency per login attempt, which attackers can exploit for Denial of Service (DoS) attacks by flooding login endpoints.",
-            theyMightAskNext: [
+            tradeoffs: "• **BCrypt Cost Factor Warning**: Don't set BCrypt strength too high (e.g. `16`) — each login could burn >1 second of CPU, making your login API an easy **CPU Denial-of-Service target**! Use `10–12`.",
+            followUpQuestions: [
               {
                 question: "Why does DaoAuthenticationProvider hide UsernameNotFoundException by default?",
-                answer: "To prevent User Enumeration attacks. By default, it catches `UsernameNotFoundException` and re-throws a generic `BadCredentialsException` so attackers cannot guess which emails are registered."
+                answer: "• To prevent **User Enumeration attacks**: returning identical `401 Bad credentials` stops attackers from probing which email addresses exist in your database."
               }
             ],
-            usedInProduction: "Standard implementation for database-backed username/password authentication in customer portals and administration dashboards.",
-            relatedTopics: ["sb-security-architecture", "sb-jwt-authentication-flow"]
+            usedInProduction: "• Standard database-backed authentication flow for email/password REST logins before issuing JWTs.",
+            relatedTopics: ["sb-jwt-authentication-flow", "sb-authentication-vs-authorization", "sb-security-architecture"]
           }
         },
         {
@@ -130,25 +208,57 @@ export const springBootSecurityCategory: Category = {
           question: "How does Method Security (@PreAuthorize, @PostAuthorize, @Secured) work in Spring Boot?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Enable with `@EnableMethodSecurity`. `@PreAuthorize` evaluates a Spring Expression Language (SpEL) expression before method execution. `@PostAuthorize` executes after the method and can inspect the return object (`returnObject`). `@Secured` is a legacy role-only check without SpEL support.",
-            mentalModel: "PreAuthorize is a security guard checking tickets before you enter the stadium. PostAuthorize is a receipt checker at the exit of an electronics store verifying that the item in your bag matches your receipt before letting you leave.",
-            whatItIs: "Implemented via Spring AOP proxies (`MethodSecurityInterceptor` / `AuthorizationManagerBeforeMethodInterceptor`). It intercepts method invocations at the service or repository layer, evaluating user roles and dynamic entity ownership.",
-            whyItExists: "URL-level security (`requestMatchers`) only checks coarse path segments. Method security allows fine-grained domain authorization (e.g. 'users can only edit orders where `order.customerId == authentication.principal.id`').",
+            quickAnswer: "Enable it with **`@EnableMethodSecurity`** (replaces old `@EnableGlobalMethodSecurity` in Boot 3). Put **`@PreAuthorize`** on service methods to check roles or resource ownership using SpEL *before* the method runs (e.g., `#customerId == authentication.principal.id or hasRole('ADMIN')`), preventing IDOR attacks cleanly.",
+            mentalModel: "Think of checking a hotel room key:\n• **URL Security (`requestMatchers`)**: Checks if you are allowed inside the hotel building.\n• **`@PreAuthorize`**: Checks if YOUR keycard actually unlocks **Room 405** before opening the door (stops a user from changing `/orders/101` to `/orders/102` and viewing someone else's order!).",
+            whatItIs: "**The 3 Method Security Annotations Compared:**\n• **`@PreAuthorize` (Most Useful & Common)**: Supports rich SpEL expressions + inspects method arguments (`#userId == authentication.name`) **before** executing the method.\n• **`@PostAuthorize`**: Runs **after** the method returns so you can check `returnObject.owner == authentication.name`.\n• **`@Secured` / `@RolesAllowed`**: Older simple role-only list checks — **no SpEL**, so cannot check method arguments or ownership!",
+            whyItExists: "• URL rules like `.requestMatchers(\"/orders/**\").authenticated()` only prove you logged in — they don't verify you actually **own** that specific order (**OWASP #1 Broken Access Control / IDOR**).",
+            flowDiagram: {
+              title: "How @PreAuthorize Prevents Broken Access Control (IDOR)",
+              subtitle: "Spring AOP intercepts service method call before running database logic",
+              steps: [
+                { step: 1, title: "Authenticated User Calls orderService.getOrder(userId, orderId)", desc: "Passes URL auth, reaches @Service AOP proxy", icon: "📞" },
+                { step: 2, title: "AuthorizationManagerBeforeMethodInterceptor", desc: "Evaluates SpEL: #userId == authentication.name or hasRole('ADMIN')", icon: "🔎", highlight: true }
+              ],
+              branches: {
+                condition: "Did the SpEL Ownership / Role Expression Return True?",
+                options: [
+                  {
+                    label: "Owner or Admin (true)",
+                    badgeText: "✓ EXECUTE METHOD",
+                    description: "Calls real database method cleanly",
+                    color: "green",
+                    steps: [
+                      { step: "3a", title: "OrderService.getOrder() Executes", desc: "Returns user's own order DTO safely", icon: "✅" }
+                    ]
+                  },
+                  {
+                    label: "Another User's ID (false)",
+                    badgeText: "❌ 403 ACCESS DENIED",
+                    description: "Blocked BEFORE touching the DB",
+                    color: "red",
+                    steps: [
+                      { step: "3b", title: "Throws AccessDeniedException (403)", desc: "Attacker blocked from viewing someone else's data!", icon: "🛑" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "java",
-              code: "@Service\npublic class AccountService {\n\n    // 1. Role-based check with SpEL\n    @PreAuthorize(\"hasRole('ADMIN') or hasAuthority('SCOPE_account:write')\")\n    public void freezeAccount(UUID accountId) { ... }\n\n    // 2. Fine-grained ownership check using SpEL parameters\n    @PreAuthorize(\"#customerId == authentication.principal.id or hasRole('ADMIN')\")\n    public AccountDetails getAccount(UUID customerId) { ... }\n\n    // 3. PostAuthorize: Inspect return value before returning to caller\n    @PostAuthorize(\"returnObject.ownerUsername == authentication.name\")\n    public Order getOrder(UUID orderId) {\n        return orderRepo.findById(orderId).orElseThrow();\n    }\n}"
+              code: "@Configuration\n@EnableMethodSecurity // Required in Security Config!\npublic class MethodSecConfig {}\n\n@Service\npublic class AccountService {\n    // 1. Role OR Parameter Ownership check (Blocks IDOR attacks!)\n    @PreAuthorize(\"#email == authentication.name or hasRole('ADMIN')\")\n    public AccountDto getByEmail(String email) {\n        return repo.findDtoByEmail(email);\n    }\n\n    // 2. Inspect returned object before sending back\n    @PostAuthorize(\"returnObject.ownerUsername() == authentication.name\")\n    public OrderDto getOrder(Long orderId) {\n        return repo.findDto(orderId);\n    }\n}",
+              explanation: "Because `@PreAuthorize` uses Spring AOP proxies, it must be on a `public` bean method called from outside — same-class `this.` calls bypass it!"
             },
-            tradeoffs: "Overusing `@PostAuthorize` with database mutations is dangerous: the database update method has ALREADY EXECUTED before `@PostAuthorize` evaluates. If authorization fails, the method throws `AccessDeniedException`, but changes may have committed unless wrapped in `@Transactional`.",
-            theyMightAskNext: [
+            tradeoffs: "• **`@PostAuthorize` Danger on Writes**: Never put `@PostAuthorize` on `UPDATE`/`DELETE` methods! The database update **already ran** before `@PostAuthorize` checks `returnObject` (only use `@PostAuthorize` on read methods).\n• **Tip**: Ensure compiled bytecode preserves parameter names (`-parameters` javac flag, enabled automatically by Spring Boot Maven/Gradle plugin).",
+            followUpQuestions: [
               {
-                question: "What is the difference between @PreFilter and @PostFilter?",
-                answer: "`@PreFilter` filters an incoming collection argument before the method runs. `@PostFilter` filters elements out of the returned collection based on a SpEL expression for each item."
+                question: "What replaced @EnableGlobalMethodSecurity in Spring Boot 3?",
+                answer: "• **`@EnableMethodSecurity`**! Notice `@PreAuthorize` / `@PostAuthorize` are enabled by default in it without needing `(prePostEnabled = true)`."
               }
             ],
-            usedInProduction: "Ubiquitous in multi-tenant SaaS applications to ensure users cannot view or manipulate records belonging to competing tenants (preventing Insecure Direct Object Reference / IDOR vulnerabilities).",
-            relatedTopics: ["sb-authentication-vs-authorization", "sb-security-filter-chain-dsl"]
+            usedInProduction: "• Standard defense against IDOR (Insecure Direct Object Reference) vulnerabilities across multi-tenant SaaS & FinTech APIs.",
+            relatedTopics: ["sb-authentication-vs-authorization", "sb-aop-internals", "sb-security-exception-handling"]
           }
         },
         {
@@ -156,57 +266,120 @@ export const springBootSecurityCategory: Category = {
           question: "What is CSRF (Cross-Site Request Forgery) and why is csrf.disable() common for stateless REST APIs?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "CSRF tricks an authenticated user's browser into executing unwanted actions on a trusted site by automatically transmitting browser session cookies. REST APIs using stateless JWT authentication in HTTP `Authorization: Bearer <token>` headers are immune to CSRF, so `csrf.disable()` is safe and standard.",
-            mentalModel: "Think of a pre-signed check: If your bank uses signature stamps stored in your coat pocket (browser session cookies sent automatically on every visit to a website), a thief can secretly trigger payments. But if the bank requires you to recite a secret code from your smartphone app (Authorization header), no website can send it on your behalf.",
-            whatItIs: "Spring Security enables CSRF protection by default using the Synchronizer Token Pattern (`CsrfFilter`). When using cookie-based session authentication, requests must submit a random token in `X-XSRF-TOKEN`.",
-            whyItExists: "Protects browser-rendered web applications (Thymeleaf, JSP, traditional MVC) against forged form submissions from third-party websites.",
+            quickAnswer: "**CSRF** tricks a victim's browser into making an unwanted `POST`/`DELETE` request to a trusted bank site because the browser **automatically sends session cookies** on every request. When your REST API uses stateless **JWTs sent via the `Authorization: Bearer` header** (NOT cookies!), browsers cannot auto-send that header from third-party sites — so `csrf.disable()` is safe.",
+            mentalModel: "Think of a pre-signed check in your coat pocket (`Cookie`) vs typing a 6-digit app PIN (`Authorization header`):\n• If a trick website submits a hidden form to `bank.com/transfer`, your browser **automatically attaches your bank Cookie** -> money stolen!\n• If `bank.com` requires `Authorization: Bearer <token>` in a custom HTTP header, JavaScript on another website cannot read or auto-attach it!",
+            whatItIs: "**The Golden Rule on `csrf.disable()`:**\n• **Safe to disable CSRF (`http.csrf(c -> c.disable())`)**: ONLY when authentication relies on non-cookie headers (e.g., `Authorization: Bearer <jwt>`, API Keys).\n• **MUST KEEP CSRF ENABLED**: Whenever your app stores a session cookie (`JSESSIONID`) OR stores JWT tokens inside an **`HttpOnly` Cookie**! Browsers automatically attach `HttpOnly` cookies on cross-site requests.\n• **How Spring Protects Against CSRF**: Uses a secret random `XSRF-TOKEN` (`CsrfFilter`) checked on `POST`, `PUT`, `PATCH`, `DELETE` (not `GET`).",
+            whyItExists: "• Spring Security enables CSRF by default, which surprises beginners when their `POST /api/login` returns `403 Forbidden` even without security rules!",
+            flowDiagram: {
+              title: "When to Disable vs Enable CSRF Protection",
+              subtitle: "Depends on WHERE your client stores and sends the auth token",
+              steps: [
+                { step: 1, title: "Malicious Evil Site Submits Hidden POST -> api.bank.com", desc: "Attempts to forge an action while victim is logged in", icon: "🕵️" }
+              ],
+              branches: {
+                condition: "How Does Client Send Credentials?",
+                options: [
+                  {
+                    label: "Authorization: Bearer JWT Header",
+                    badgeText: "✓ IMMUNE -> CSRF OFF OK",
+                    description: "Browsers never auto-attach custom headers",
+                    color: "green",
+                    steps: [
+                      { step: "2a", title: "Request Arrives Without Auth Header", desc: "Rejected with 401 -> Safe to keep csrf.disable()", icon: "🛡️" }
+                    ]
+                  },
+                  {
+                    label: "Session / JWT Stored in Cookies",
+                    badgeText: "⚠️ VULNERABLE -> KEEP CSRF ON",
+                    description: "Browsers auto-attach cookies automatically!",
+                    color: "amber",
+                    steps: [
+                      { step: "2b", title: "Require X-XSRF-TOKEN + SameSite=Lax/Strict", desc: "Use CookieCsrfTokenRepository to block forged forms", icon: "🔐" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "java",
-              code: "// 1. Stateless REST API (JWT in Authorization header) -> Disable CSRF\nhttp.csrf(csrf -> csrf.disable());\n\n// 2. Cookie-based SPA (React / Angular with session cookies) -> Enable with CookieCsrfTokenRepository\nhttp.csrf(csrf -> csrf\n    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())\n    .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())\n);"
+              code: "// Case 1: Stateless REST API using `Authorization: Bearer <jwt>`\nhttp.csrf(csrf -> csrf.disable());\n\n// Case 2: React/Angular SPA using Session Cookies OR HttpOnly JWT Cookies -> Keep CSRF ON!\nhttp.csrf(csrf -> csrf\n    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())\n    .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()) // Boot 3 SPA support\n);",
+              explanation: "In Spring Security 6, if you enable cookie CSRF for a React/Next.js SPA, use `SpaCsrfTokenRequestHandler` so BREACH protection works seamlessly."
             },
-            tradeoffs: "WARNING: If your REST API stores JWTs in `HttpOnly` cookies rather than local memory or Authorization headers, you ARE vulnerable to CSRF and MUST NOT disable CSRF protection!",
-            theyMightAskNext: [
+            tradeoffs: "• **#1 Production Mistake**: Developers store JWTs inside an **`HttpOnly` Cookie** (for XSS safety) AND copy-paste `csrf.disable()`, leaving the app vulnerable to CSRF!\n• **Rule**: `HttpOnly Cookie` = keep CSRF enabled + `SameSite=Strict/Lax`. `Authorization: Bearer` header = disable CSRF safely.",
+            followUpQuestions: [
               {
-                question: "Which HTTP methods are checked by CsrfFilter by default?",
-                answer: "State-modifying methods: POST, PUT, DELETE, and PATCH. Safe idempotent methods (GET, HEAD, OPTIONS, TRACE) are not checked."
+                question: "Which HTTP methods does Spring's CsrfFilter protect by default?",
+                answer: "• State-changing methods: **`POST`**, **`PUT`**, **`PATCH`**, **`DELETE`**.\n• Safe read methods (`GET`, `HEAD`, `OPTIONS`, `TRACE`) are skipped."
               }
             ],
-            usedInProduction: "Standard pattern in all mobile and SPA backend microservices using Bearer JWT authentication.",
-            relatedTopics: ["sb-jwt-authentication-flow", "sb-cors-configuration"]
+            usedInProduction: "• Mobile backends and API clients use `Bearer` headers (`csrf.disable()`), while BFF (Backend-for-Frontend) web architectures use `HttpOnly` cookies with `CookieCsrfTokenRepository`.",
+            relatedTopics: ["sb-jwt-authentication-flow", "sb-cors-configuration", "sb-session-management-stateless"]
           }
         }
       ]
     },
     {
       id: "jwt-oauth2-microservices",
-      title: "JWT, OAuth2 & Microservices Security",
+      title: "JWT, OAuth2 & Stateless API Security",
       questions: [
         {
           id: "sb-jwt-authentication-flow",
           question: "How do you design a complete stateless JWT Authentication Filter in Spring Boot?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Create a `JwtAuthenticationFilter` extending `OncePerRequestFilter`. 1. Extract `Authorization: Bearer <token>` header, 2. Validate token signature and expiration with JJWT, 3. Extract claims (username, roles), 4. Construct `UsernamePasswordAuthenticationToken`, 5. Set it in `SecurityContextHolder.getContext().setAuthentication(auth)`.",
-            mentalModel: "Like an electronic wristband at a music festival: security checks your ID once at the gate and clamps the encrypted digital wristband on your arm (JWT). At every stage or VIP lounge, the guard merely scans the wristband's digital cryptographic signature without looking up the central server database.",
-            whatItIs: "Stateless authentication: the server stores no session state in memory (zero `HttpSession`). Scalable horizontally across thousands of microservices because any service holding the public key / secret can verify the token independently.",
-            whyItExists: "Session replication across distributed Kubernetes pods requires sticky sessions or shared Redis clusters. JWT eliminates session storage entirely.",
+            quickAnswer: "Build a **`JwtAuthFilter extends OncePerRequestFilter`** and register it before `UsernamePasswordAuthenticationFilter`. On each request: **1.** Read `Authorization: Bearer <token>`, **2.** Verify cryptographic signature & expiration (`exp`), **3.** Extract username & roles, and **4.** Set `UsernamePasswordAuthenticationToken` inside `SecurityContextHolder`.",
+            mentalModel: "Think of a tamper-proof music festival wristband:\n• You show your ID once at `/login` and receive a digitally signed **JWT wristband**.\n• At every bar or VIP stage, the guard just verifies the wristband's signature offline using the festival's secret/public key — zero trips back to the central database!",
+            whatItIs: "**Step-by-Step JWT Filter Execution:**\n1. **Check Header**: Read `Authorization` header. If missing or doesn't start with `Bearer `, skip filter and let Security reject protected endpoints.\n2. **Verify Signature & Expiry**: Parse the token (`Jwts.parser().verifyWith(secretKey)...`). Reject tampered or expired tokens cleanly.\n3. **Populate `SecurityContextHolder`**: Build `UsernamePasswordAuthenticationToken(principal, null, authorities)` and call `SecurityContextHolder.getContext().setAuthentication(auth)`.\n4. **Stateless Policy**: Keep `SessionCreationPolicy.STATELESS` so Spring never saves `HttpSession` in memory.\n\n• **Bonus Speed Tip**: Store roles inside the JWT claims if ultra-stateless, OR hit Redis/DB only when you need instant account-ban checks.",
+            whyItExists: "• Horizontal scaling across 50 Kubernetes pods becomes effortless when any pod can verify tokens locally without sticky sessions or shared session RAM.",
+            flowDiagram: {
+              title: "Stateless JWT Authentication Request Flow",
+              subtitle: "Inside OncePerRequestFilter -> SecurityContextHolder -> Controller",
+              steps: [
+                { step: 1, title: "Request Arrives with Authorization: Bearer <JWT>", desc: "Hits JwtAuthenticationFilter (OncePerRequestFilter)", icon: "🎫" },
+                { step: 2, title: "Parse Header.Payload.Signature with Secret / Public Key", desc: "Checks cryptographic HMAC/RSA signature + exp timestamp", icon: "🔐", highlight: true }
+              ],
+              branches: {
+                condition: "Is the JWT Signature Valid & Not Expired?",
+                options: [
+                  {
+                    label: "Valid JWT",
+                    badgeText: "✓ AUTHENTICATED",
+                    description: "Sets SecurityContextHolder cleanly",
+                    color: "green",
+                    steps: [
+                      { step: "3a", title: "Set UsernamePasswordAuthenticationToken", desc: "Passes to DispatcherServlet -> @RestController", icon: "🚀" }
+                    ]
+                  },
+                  {
+                    label: "Invalid / Expired / Missing JWT",
+                    badgeText: "❌ 401 UNAUTHORIZED",
+                    description: "Context stays empty -> AuthenticationEntryPoint triggers",
+                    color: "red",
+                    steps: [
+                      { step: "3b", title: "Reject Request at Security Entry Point", desc: "Returns clean JSON 401 Unauthorized without touching Controller", icon: "🛑" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "java",
-              code: "@Component\npublic class JwtAuthenticationFilter extends OncePerRequestFilter {\n    private final JwtService jwtService;\n    private final UserDetailsService userDetailsService;\n\n    @Override\n    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)\n            throws ServletException, IOException {\n        final String authHeader = request.getHeader(\"Authorization\");\n        if (authHeader == null || !authHeader.startsWith(\"Bearer \")) {\n            filterChain.doFilter(request, response);\n            return;\n        }\n\n        final String jwt = authHeader.substring(7);\n        final String username = jwtService.extractUsername(jwt);\n\n        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {\n            UserDetails userDetails = userDetailsService.loadUserByUsername(username);\n            if (jwtService.isTokenValid(jwt, userDetails)) {\n                var authToken = new UsernamePasswordAuthenticationToken(\n                    userDetails, null, userDetails.getAuthorities());\n                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));\n                SecurityContextHolder.getContext().setAuthentication(authToken);\n            }\n        }\n        filterChain.doFilter(request, response);\n    }\n}"
+              code: "// 1. Register inside SecurityConfig: .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)\npublic class JwtAuthenticationFilter extends OncePerRequestFilter {\n    private final JwtService jwtService;\n    private final UserDetailsService userDetailsService;\n\n    @Override\n    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)\n            throws ServletException, IOException {\n        String header = req.getHeader(\"Authorization\");\n        if (header == null || !header.startsWith(\"Bearer \")) {\n            chain.doFilter(req, res);\n            return;\n        }\n\n        String token = header.substring(7);\n        String username = jwtService.extractUsername(token); // Throws if signature/exp invalid!\n\n        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {\n            UserDetails user = userDetailsService.loadUserByUsername(username);\n            if (jwtService.isValid(token, user)) {\n                var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());\n                auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(req));\n                SecurityContextHolder.getContext().setAuthentication(auth);\n            }\n        }\n        chain.doFilter(req, res);\n    }\n}",
+              explanation: "Checking `SecurityContextHolder.getContext().getAuthentication() == null` prevents re-authenticating if already set, and extending `OncePerRequestFilter` guarantees single execution per request."
             },
-            tradeoffs: "Revocation problem: Once issued, a JWT is valid until it expires. You cannot immediately invalidate a compromised token without maintaining an in-memory or Redis-based token blacklist (which partially undermines statelessness). Use short expiration times (15 mins) and refresh tokens.",
-            theyMightAskNext: [
+            tradeoffs: "• **Revocation Problem**: A valid JWT stays valid until it expires (`exp`) even if the user clicks Logout!\n• **Production solution**: Use **short-lived Access Tokens (5–15 min)** + **Refresh Tokens** in DB/Redis, or blacklist logged-out `jti` token IDs in Redis until expiry.\n• **Never store sensitive secrets in JWT Payload**: The Header and Payload are only Base64-encoded (anyone can decode them at `jwt.io`), NOT encrypted!",
+            followUpQuestions: [
               {
                 question: "What is the difference between Access Tokens and Refresh Tokens?",
-                answer: "Access tokens are short-lived (10–15 min) and passed on every API call. Refresh tokens are long-lived (7–30 days), stored securely in a database, and used solely to obtain a new access token without re-entering credentials."
+                answer: "• **Access Token**: Short-lived (10–15 min), sent on every API call.\n• **Refresh Token**: Long-lived (7–30 days), stored securely (`HttpOnly` cookie / DB), sent only to `/auth/refresh` to mint a fresh Access Token without re-logging in."
               }
             ],
-            usedInProduction: "Standard authentication architecture across Netflix, Spotify, and Uber for client-to-service communication.",
-            relatedTopics: ["sb-security-filter-chain-dsl", "sb-oauth2-resource-server"]
+            usedInProduction: "• Powers custom auth microservices, mobile app APIs, and internal tokens (note: large orgs also pair with OAuth2/Keycloak).",
+            relatedTopics: ["sb-security-architecture", "sb-scn-8", "sb-oauth2-resource-server"]
           }
         },
         {
@@ -214,25 +387,36 @@ export const springBootSecurityCategory: Category = {
           question: "How do you configure Spring Boot as an OAuth2 Resource Server with JWT verification?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Add `spring-boot-starter-oauth2-resource-server`, set `spring.security.oauth2.resourceserver.jwt.issuer-uri` to your Identity Provider (Keycloak, Okta, Auth0), and configure `.oauth2ResourceServer(oauth2 -> oauth2.jwt(...))` in your `SecurityFilterChain`.",
-            mentalModel: "Think of an airport lounge that accepts Amex Platinum cards: the lounge doesn't issue cards or hold user passwords; it checks the cryptographic signature of the card against American Express's public certificate (JWKS URL) to grant entry.",
-            whatItIs: "An OAuth2 Resource Server hosts protected resources and accepts Bearer tokens issued by an external Authorization Server. Spring Boot automatically downloads public keys from the provider's `/.well-known/jwks.json` endpoint to verify token integrity.",
-            whyItExists: "Separates identity management (SSO, MFA, password resets, social login) from business microservices.",
-            codeDemo: {
-              language: "properties",
-              code: "# application.yml\nspring:\n  security:\n    oauth2:\n      resourceserver:\n        jwt:\n          issuer-uri: https://auth.revizo.com/realms/production\n          # Or directly: jwk-set-uri: https://auth.revizo.com/realms/production/protocol/openid-connect/certs\n\n// Java SecurityFilterChain:\n@Bean\npublic SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {\n    return http\n        .authorizeHttpRequests(auth -> auth\n            .requestMatchers(\"/public/**\").permitAll()\n            .requestMatchers(\"/orders/**\").hasAuthority(\"SCOPE_orders:read\")\n            .anyRequest().authenticated()\n        )\n        .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))\n        .build();\n}"
+            quickAnswer: "Add `spring-boot-starter-oauth2-resource-server`, point `spring.security.oauth2.resourceserver.jwt.issuer-uri` to your identity provider (Keycloak, Auth0, Okta, Cognito), and enable `.oauth2ResourceServer(o -> o.jwt(...))`. Spring Boot downloads the provider's **public RSA keys (`/.well-known/jwks.json`)** automatically and validates incoming JWTs without writing custom JJWT filter code!",
+            mentalModel: "Think of an airport lounge checking Amex cards:\n• The lounge (`Resource Server`) never issues credit cards or stores user passwords.\n• It simply checks the cryptographic signature using Amex's published public keys (`JWKS URL`) to verify the card is genuine and hasn't expired.",
+            whatItIs: "**Why Resource Server Beats Hand-Rolled JWT Filters in Enterprise Microservices:**\n• **Zero Shared Secrets**: Auth server signs with its **private RSA key**; microservices verify with public keys cached from `jwks.json`.\n• **Zero Password Tables in Business Services**: Identity stays centralized in Keycloak / Auth0 / AWS Cognito.\n• **Built-in Key Rotation**: When the Auth server rotates keys, Spring's `JwtDecoder` refreshes `jwks.json` automatically.\n• **Role Mapping**: Configure a custom `JwtAuthenticationConverter` to map custom claims (like Keycloak's `realm_access.roles`) into Spring's `ROLE_*` authorities.",
+            whyItExists: "• Keeps authentication, MFA, SSO, and user management out of your 20 domain microservices.",
+            flowDiagram: {
+              title: "Spring Boot OAuth2 Resource Server + JWKS Verification",
+              subtitle: "Stateless asymmetric RSA verification with Keycloak / Auth0 / Cognito",
+              steps: [
+                { step: 1, title: "Client Logs In at Auth Server (Keycloak / Okta)", desc: "Receives RS256-signed Access Token (JWT)", icon: "🔑" },
+                { step: 2, title: "Client Sends Bearer JWT to Spring Boot Microservice", desc: "Authorization: Bearer eyJhbGciOiJSUzI1Ni...", icon: "🌐" },
+                { step: 3, title: "Spring Resource Server Fetches Public Keys (JWKS)", desc: "Cached automatically from /.well-known/jwks.json", icon: "📜", highlight: true },
+                { step: 4, title: "Verifies Signature, Expiry & Custom Role Claims", desc: "Allows @PreAuthorize(\"hasRole('ADMIN')\") cleanly!", icon: "✅" }
+              ]
             },
-            tradeoffs: "Keycloak/Auth0 JWTs store roles in custom claims (`realm_access.roles`). You must configure a custom `JwtAuthenticationConverter` to map nested JSON claims into Spring `GrantedAuthority` objects.",
-            theyMightAskNext: [
+            codeDemo: {
+              language: "java",
+              code: "// 1. application.yml\n// spring.security.oauth2.resourceserver.jwt.issuer-uri=https://auth.revizo.com/realms/prod\n\n// 2. SecurityFilterChain\n@Bean\npublic SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {\n    return http\n        .authorizeHttpRequests(auth -> auth\n            .requestMatchers(\"/public/**\").permitAll()\n            .requestMatchers(\"/orders/**\").hasAuthority(\"SCOPE_orders:read\")\n            .anyRequest().authenticated()\n        )\n        .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))\n        .build();\n}",
+              explanation: "Adding that 1 `issuer-uri` line + `.oauth2ResourceServer(...)` auto-configures `BearerTokenAuthenticationFilter`, `NimbusJwtDecoder`, and JWKS caching."
+            },
+            tradeoffs: "• **Custom Role Mapping Needed**: Spring expects claims in `scope` (`SCOPE_...`) by default. For Keycloak/Auth0 custom role arrays, write a tiny `JwtAuthenticationConverter` bean.\n• **Startup Dependency**: If the Auth server is down at app boot, `issuer-uri` lookup fails startup — set **`jwk-set-uri`** directly if your service must boot independently.",
+            followUpQuestions: [
               {
                 question: "What is a JWKS endpoint?",
-                answer: "JSON Web Key Set (JWKS) is an endpoint hosted by the authorization server exposing public RSA/EC cryptographic keys used by resource servers to verify token signatures without sharing secrets."
+                answer: "• **JSON Web Key Set (`/.well-known/jwks.json`)**: A public endpoint hosted by the Authorization Server exposing current **public** cryptographic keys so microservices verify signatures without ever sharing a private secret."
               }
             ],
-            usedInProduction: "Standard enterprise microservice architecture where Keycloak, Okta, or AWS Cognito manages identities and Spring Boot services act purely as resource servers.",
-            relatedTopics: ["sb-jwt-authentication-flow", "sb-security-filter-chain-dsl"]
+            usedInProduction: "• Standard architecture in enterprise Kubernetes microservice fleets paired with Keycloak, Auth0, Okta, or AWS Cognito.",
+            relatedTopics: ["sb-jwt-authentication-flow", "sb-oauth2-client-login", "sb-scn-8"]
           }
         },
         {
@@ -240,24 +424,35 @@ export const springBootSecurityCategory: Category = {
           question: "What is OAuth2 Authorization Code Grant with PKCE and how does Spring Boot implement it?",
           difficulty: "Advanced",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Authorization Code Grant with PKCE (Proof Key for Code Exchange) is the most secure OAuth2 flow for web and mobile clients. The client redirects to the authorization server with a `code_challenge`; upon approval, an authorization code is returned and exchanged for tokens using the secret `code_verifier`.",
-            mentalModel: "Like picking up a registered package: you generate a secret password and send its encrypted hash to the post office. When your courier picks up the package, they must state the original secret password to prove they are authorized by you.",
-            whatItIs: "PKCE prevents authorization code interception attacks. In Spring Boot, adding `spring-boot-starter-oauth2-client` provides `.oauth2Login()` which handles authorization redirects, callback handling, token exchange, and user profile population automatically.",
-            whyItExists: "Replaces deprecated Implicit Grant and Resource Owner Password Credentials (ROPC) grants that leaked access tokens in browser URLs or exposed user passwords to clients.",
-            codeDemo: {
-              language: "properties",
-              code: "# application.yml - Social Login with GitHub & Google\nspring:\n  security:\n    oauth2:\n      client:\n        registration:\n          github:\n            client-id: ${GITHUB_CLIENT_ID}\n            client-secret: ${GITHUB_CLIENT_SECRET}\n            scope: read:user,user:email\n\n// Java SecurityFilterChain:\n@Bean\npublic SecurityFilterChain clientFilterChain(HttpSecurity http) throws Exception {\n    return http\n        .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())\n        .oauth2Login(Customizer.withDefaults()) // Enables auto redirect & callback handling\n        .build();\n}"
+            quickAnswer: "**Authorization Code Grant + PKCE** (Proof Key for Code Exchange) is the modern secure OAuth2 login flow. The client generates a random secret **`code_verifier`**, sends its SHA-256 hash (**`code_challenge`**) during redirect, gets a one-time `code`, and swaps `code + code_verifier` at the backend for tokens — stopping code interception attacks.",
+            mentalModel: "Think of picking up a locked parcel:\n• You lock a briefcase with a secret password (`code_verifier`) and give the post office ONLY its fingerprint (`code_challenge`).\n• Even if a thief steals the pickup slip (`authorization code`), they can't exchange it without the original secret `code_verifier`!",
+            whatItIs: "**Step-by-Step Auth Code + PKCE Flow:**\n1. **Redirect to Login**: App redirects user to Google/GitHub/Keycloak with `code_challenge = SHA256(code_verifier)`.\n2. **User Approves**: Provider redirects back to your callback URL with a short-lived `?code=xyz`.\n3. **Secure Back-Channel Swap**: App sends `code + code_verifier` directly over HTTPS to `/oauth/token` -> receives `Access Token`, `Refresh Token`, and `ID Token` (OIDC).\n• **In Spring Boot**: Add `spring-boot-starter-oauth2-client` and enable `.oauth2Login(Customizer.withDefaults())`.",
+            whyItExists: "• Deprecated OAuth2 Implicit Grant leaked tokens straight inside browser URL fragments (`#access_token=...`); PKCE secures both SPAs, Mobile apps, and Server-side BFF apps.",
+            flowDiagram: {
+              title: "OAuth2 Authorization Code Flow with PKCE",
+              subtitle: "Step-by-step Login with Google / GitHub / Keycloak in Spring Boot",
+              steps: [
+                { step: 1, title: "Client Creates code_verifier + SHA256 code_challenge", desc: "Keeps verifier secret locally", icon: "🔐" },
+                { step: 2, title: "User Redirected to Provider Login (GitHub / Keycloak)", desc: "Logs in + consents -> Provider returns temporary ?code=abc", icon: "🌐" },
+                { step: 3, title: "Spring Sends code + code_verifier to /token Endpoint", desc: "Provider verifies SHA256(verifier) == stored code_challenge", icon: "⚡", highlight: true },
+                { step: 4, title: "Issues Access Token + ID Token (OIDC)", desc: "Authenticated safely without exposing tokens in browser URL!", icon: "✅" }
+              ]
             },
-            tradeoffs: "Managing session state across client-side single page apps (Next.js/React) and Spring Boot OAuth2 client requires handling cross-site cookies, SameSite attributes, and session replication.",
-            theyMightAskNext: [
+            codeDemo: {
+              language: "java",
+              code: "// 1. application.yml (pom: spring-boot-starter-oauth2-client)\n// spring.security.oauth2.client.registration.github:\n//   client-id: ${GITHUB_CLIENT_ID}\n//   client-secret: ${GITHUB_CLIENT_SECRET}\n//   scope: read:user,user:email\n\n// 2. SecurityFilterChain\n@Bean\npublic SecurityFilterChain oauthLoginChain(HttpSecurity http) throws Exception {\n    return http\n        .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())\n        .oauth2Login(Customizer.withDefaults()) // Handles redirect, PKCE & /login/oauth2/code/* callback!\n        .build();\n}",
+              explanation: "With `spring-boot-starter-oauth2-client`, Spring Boot auto-wires Google, GitHub, Facebook, and Okta endpoints by default — just supply client credentials."
+            },
+            tradeoffs: "• **BFF Architecture Pattern**: In modern React/Next.js apps, keep tokens safely inside a Spring Cloud Gateway / Spring Boot **BFF (`oauth2Login`)** using encrypted `HttpOnly` session cookies (stored in Redis via Spring Session) instead of storing tokens in browser `localStorage`.",
+            followUpQuestions: [
               {
                 question: "What is the difference between OAuth2 and OpenID Connect (OIDC)?",
-                answer: "OAuth2 is for AUTHORIZATION (accessing API resources via access token). OIDC is an identity layer built ON TOP OF OAuth2 for AUTHENTICATION (verifying identity via ID token)."
+                answer: "• **OAuth2**: For **Authorization** (gives an Access Token letting an app call APIs on your behalf).\n• **OIDC**: Identity layer **on top of OAuth2** for **Authentication** (adds a signed `ID Token` telling the app *who* logged in)."
               }
             ],
-            usedInProduction: "Used for 'Login with Google / GitHub / Microsoft' and enterprise corporate single-sign-on (SSO) portals.",
+            usedInProduction: "• Powers Sign in with Google / GitHub / Microsoft Entra ID in B2C portals and enterprise SSO BFF gateways.",
             relatedTopics: ["sb-oauth2-resource-server", "sb-session-management-stateless"]
           }
         },
@@ -266,25 +461,36 @@ export const springBootSecurityCategory: Category = {
           question: "What are the 4 SessionCreationPolicy modes in Spring Security and when should you use each?",
           difficulty: "Intermediate",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "1. STATELESS (Spring Security never creates or uses an HttpSession; mandatory for JWT APIs), 2. IF_REQUIRED (creates session only when needed; default), 3. ALWAYS (always creates session if one doesn't exist), 4. NEVER (never creates session, but will use one if it already exists).",
-            mentalModel: "STATELESS is like paying with cash at a convenience store: zero records kept, no customer account created. IF_REQUIRED is like opening a tab at a bar only when you order a second drink.",
-            whatItIs: "Configured via `http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))`. In STATELESS mode, the `SecurityContextRepository` does not store `SecurityContext` in the HTTP session between requests.",
-            whyItExists: "Prevents memory bloat and allows distributed microservice pods to scale horizontally without session synchronization bottlenecks.",
+            quickAnswer: "Spring Security supports 4 session modes: **`STATELESS`** (never create/use `HttpSession` — required for JWT APIs), **`IF_REQUIRED`** (default — creates session only when needed like form login), **`ALWAYS`** (always creates session), and **`NEVER`** (never creates a session itself, but reuses one if something else created it).",
+            mentalModel: "Think of paying at a café:\n• **`STATELESS`**: Pay cash each time — zero tabs or accounts stored (`JWT`).\n• **`IF_REQUIRED`**: Open a customer tab only if you ask for ongoing table service.\n• **`ALWAYS`**: Force every person walking in to open a tab.",
+            whatItIs: "**The 4 Modes at a Glance:**\n1. **`SessionCreationPolicy.STATELESS`**: Spring Security **never** creates or reads `HttpSession` (`JSESSIONID`). Every request must carry a JWT / API Key.\n2. **`SessionCreationPolicy.IF_REQUIRED` (Default)**: Creates a session only if Security needs one (e.g., Form Login or OAuth2 `oauth2Login`).\n3. **`SessionCreationPolicy.ALWAYS`**: Always creates an `HttpSession` even on anonymous requests.\n4. **`SessionCreationPolicy.NEVER`**: Spring Security won't create one, **but** will still read an existing session created by your app code.",
+            whyItExists: "• Keeping `HttpSession` alive across millions of API calls wastes server RAM and forces sticky load balancers unless externalized to Redis.",
+            comparisonTable: {
+              title: "4 SessionCreationPolicy Modes",
+              headers: ["Policy", "Creates Session?", "Reads Existing Session?", "Best Used For"],
+              rows: [
+                ["`STATELESS`", "❌ Never", "❌ Never", "**REST APIs using JWT / Bearer tokens**"],
+                ["`IF_REQUIRED`", "Only when needed", "✅ Yes", "Traditional web login / OAuth2 BFF"],
+                ["`ALWAYS`", "✅ Always", "✅ Yes", "Rare stateful tracking portals"],
+                ["`NEVER`", "❌ Never", "✅ Yes (if app created)", "Hybrid apps managing session manually"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "@Bean\npublic SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n    return http\n        // Mandatory for REST APIs using Bearer JWT:\n        .sessionManagement(session -> session\n            .sessionCreationPolicy(SessionCreationPolicy.STATELESS)\n        )\n        .build();\n}"
+              code: "@Bean\npublic SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {\n    return http\n        .csrf(csrf -> csrf.disable())\n        // Mandatory for scalable JWT REST microservices!\n        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n        .authorizeHttpRequests(a -> a.anyRequest().authenticated())\n        .build();\n}",
+              explanation: "Notice that `STATELESS` disables `HttpSessionSecurityContextRepository`, so Spring never sets `JSESSIONID` cookies on API responses."
             },
-            tradeoffs: "In `STATELESS` mode, every single incoming HTTP request MUST include credentials (JWT Bearer token); if a request lacks the header, it is immediately treated as anonymous.",
-            theyMightAskNext: [
+            tradeoffs: "• **Watch out**: Forgetting `.sessionCreationPolicy(STATELESS)` on a JWT login endpoint can cause Spring to cache your logged-in `Authentication` inside `JSESSIONID` — masking broken JWT verification during testing!",
+            followUpQuestions: [
               {
-                question: "What is Spring Session and how does it relate to SessionCreationPolicy?",
-                answer: "Spring Session externalizes servlet HTTP session storage to Redis or Hazelcast, enabling session clustering for stateful applications without relying on container-specific session replication."
+                question: "If a stateful app MUST scale across multiple Kubernetes pods, how do you scale HttpSession?",
+                answer: "• Add **`spring-session-data-redis`** (`@EnableRedisHttpSession`) so Tomcat stores sessions centrally inside Redis instead of single-pod JVM memory."
               }
             ],
-            usedInProduction: "`STATELESS` is configured across 100% of microservice REST backends.",
-            relatedTopics: ["sb-jwt-authentication-flow", "sb-security-filter-chain-dsl"]
+            usedInProduction: "• `STATELESS` is standard on 100% of Bearer/JWT microservice APIs; BFF gateways use `IF_REQUIRED` + Spring Session Redis.",
+            relatedTopics: ["sb-jwt-authentication-flow", "sb-cors-csrf-protection"]
           }
         },
         {
@@ -292,68 +498,99 @@ export const springBootSecurityCategory: Category = {
           question: "How do you handle 401 Unauthorized vs 403 Forbidden custom JSON responses in Spring Security?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Configure `AuthenticationEntryPoint` for 401 Unauthorized (unauthenticated user attempting access), and `AccessDeniedHandler` for 403 Forbidden (authenticated user lacking necessary permissions/roles) in the `exceptionHandling()` DSL.",
-            mentalModel: "401 Unauthorized is being stopped at the nightclub entrance because you don't have an ID: 'Who are you?'. 403 Forbidden is being stopped at the VIP lounge door with your standard ID: 'I know who you are, but you are not on the VIP guest list.'",
-            whatItIs: "Default Spring Security returns HTML error pages or empty bodies. Implementing custom handlers ensures clean JSON payloads (`application/json`) matching your application's error schema.",
-            whyItExists: "REST API frontend clients (React/iOS/Android) need machine-readable JSON status codes and messages, not redirecting to an HTML `/login` page.",
+            quickAnswer: "Because security filters run before `@RestControllerAdvice`, you must customize Security errors using **`AuthenticationEntryPoint`** (for **`401 Unauthorized`** when missing/invalid credentials) and **`AccessDeniedHandler`** (for **`403 Forbidden`** when a logged-in user lacks required roles) inside `http.exceptionHandling(...)`.",
+            mentalModel: "Think of a VIP lounge:\n• **`401 Unauthorized` (`AuthenticationEntryPoint`)**: You have no ticket or an expired ticket — Who are you? Log in first!\n• **`403 Forbidden` (`AccessDeniedHandler`)**: Your ticket is real, **but** you don't have VIP access — I know you are Alice, but only Admins may enter here.",
+            whatItIs: "**Why `@RestControllerAdvice` Misses Security Errors (and Two Ways to Fix):**\n• `FilterChainProxy` runs *before* `DispatcherServlet`, so `ExceptionTranslationFilter` catches auth failures first.\n• **Fix Option A**: Write clean JSON directly in `AuthenticationEntryPoint` (`401`) & `AccessDeniedHandler` (`403`).\n• **Fix Option B (Ultra Clean!)**: Inject `HandlerExceptionResolver` into both handlers and delegate to `@RestControllerAdvice` so ALL errors use one RFC 7807 format!",
+            whyItExists: "• By default, unconfigured Security redirects API calls to an HTML `/login` page (`302`) or empty `403` body — breaking React/mobile JSON parsers.",
             comparisonTable: {
-              title: "401 Unauthorized vs 403 Forbidden Comparison Matrix",
-              headers: ["Dimension", "401 Unauthorized", "403 Forbidden"],
+              title: "401 Unauthorized vs 403 Forbidden",
+              headers: ["Aspect", "401 Unauthorized", "403 Forbidden"],
               rows: [
-                ["Root Cause", "Missing, expired, malformed, or invalid authentication credentials", "Valid credentials, but authenticated user lacks required roles/permissions"],
-                ["Spring Handler Interface", "AuthenticationEntryPoint (`commence()`)", "AccessDeniedHandler (`handle()`)"],
-                ["Trigger Condition", "Anonymous user requests protected resource (`InsufficientAuthenticationException`)", "Authenticated user accesses forbidden resource (`AccessDeniedException`)"],
-                ["Client Action Required", "Re-authenticate: log in, provide valid API key, or exchange refresh token", "Do NOT re-authenticate; escalate permissions or request administrative approval"],
-                ["Typical REST Response", "{\"status\": 401, \"error\": \"Unauthorized\", \"message\": \"JWT token expired\"}", "{\"status\": 403, \"error\": \"Forbidden\", \"message\": \"Role ROLE_ADMIN required\"}"]
+                ["Meaning", "Not logged in / bad or expired token", "Logged in, but lacks Role / Permission"],
+                ["Spring Interface", "`AuthenticationEntryPoint`", "`AccessDeniedHandler`"],
+                ["Exception Caught", "`AuthenticationException`", "`AccessDeniedException`"],
+                ["Frontend Action", "Redirect to Login / Refresh JWT", "Show Permission Denied message"]
               ]
+            },
+            flowDiagram: {
+              title: "Spring Security 401 vs 403 Exception Handling",
+              subtitle: "Inside ExceptionTranslationFilter before DispatcherServlet",
+              steps: [
+                { step: 1, title: "Request Fails Security Check", desc: "Caught by ExceptionTranslationFilter inside SecurityFilterChain", icon: "🚨" }
+              ],
+              branches: {
+                condition: "Which Exception Was Thrown?",
+                options: [
+                  {
+                    label: "AuthenticationException (Missing / Expired JWT)",
+                    badgeText: "🔑 401 ENTRY POINT",
+                    description: "User identity unknown or invalid",
+                    color: "amber",
+                    steps: [
+                      { step: "2a", title: "Calls AuthenticationEntryPoint.commence()", desc: "Returns JSON 401 Unauthorized (never HTML redirect!)", icon: "📄" }
+                    ]
+                  },
+                  {
+                    label: "AccessDeniedException (Missing ROLE_ADMIN)",
+                    badgeText: "🚫 403 ACCESS DENIED",
+                    description: "User is authenticated, lacks permission",
+                    color: "red",
+                    steps: [
+                      { step: "2b", title: "Calls AccessDeniedHandler.handle()", desc: "Returns JSON 403 Forbidden", icon: "🛑" }
+                    ]
+                  }
+                ]
+              }
             },
             codeDemo: {
               language: "java",
-              code: "@Configuration\npublic class SecurityExceptionConfig {\n\n    @Bean\n    public AuthenticationEntryPoint customAuthEntryPoint() {\n        return (request, response, authException) -> {\n            response.setContentType(MediaType.APPLICATION_JSON_VALUE);\n            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED); // 401\n            response.getWriter().write(\"\"\"\n                {\"status\": 401, \"error\": \"Unauthorized\", \"message\": \"Full authentication is required to access this resource\"}\n            \"\"\");\n        };\n    }\n\n    @Bean\n    public AccessDeniedHandler customAccessDeniedHandler() {\n        return (request, response, accessDeniedException) -> {\n            response.setContentType(MediaType.APPLICATION_JSON_VALUE);\n            response.setStatus(HttpServletResponse.SC_FORBIDDEN); // 403\n            response.getWriter().write(\"\"\"\n                {\"status\": 403, \"error\": \"Forbidden\", \"message\": \"You do not have permission to access this resource\"}\n            \"\"\");\n        };\n    }\n\n    // In SecurityFilterChain:\n    // http.exceptionHandling(ex -> ex\n    //     .authenticationEntryPoint(customAuthEntryPoint())\n    //     .accessDeniedHandler(customAccessDeniedHandler())\n    // );\n}"
+              code: "@Configuration\npublic class SecurityExceptionsConfig {\n\n    // Pro Tip: Delegate to HandlerExceptionResolver so @RestControllerAdvice handles JSON formatting!\n    @Bean\n    public AuthenticationEntryPoint authEntryPoint(\n            @Qualifier(\"handlerExceptionResolver\") HandlerExceptionResolver resolver) {\n        return (req, res, ex) -> resolver.resolveException(req, res, null, ex);\n    }\n\n    @Bean\n    public AccessDeniedHandler accessDeniedHandler(\n            @Qualifier(\"handlerExceptionResolver\") HandlerExceptionResolver resolver) {\n        return (req, res, ex) -> resolver.resolveException(req, res, null, ex);\n    }\n\n    // Wire in SecurityFilterChain:\n    // http.exceptionHandling(ex -> ex\n    //     .authenticationEntryPoint(authEntryPoint(resolver))\n    //     .accessDeniedHandler(accessDeniedHandler(resolver)));\n}",
+              explanation: "Delegating via `@Qualifier(\"handlerExceptionResolver\")` routes `401` and `403` straight into your `@RestControllerAdvice`, keeping one consistent JSON error structure across the whole app!"
             },
-            tradeoffs: "Ensure the handlers set `HttpServletResponse.SC_UNAUTHORIZED` (401) and `SC_FORBIDDEN` (403) explicitly so API gateways and HTTP client interceptors trigger proper token refresh or login redirects.",
-            theyMightAskNext: [
+            tradeoffs: "• **Tip if writing to `response.getWriter()` manually**: Always set `response.setStatus(...)` AND `response.setContentType(MediaType.APPLICATION_JSON_VALUE)` before writing JSON bytes.",
+            followUpQuestions: [
               {
-                question: "Can you delegate Security exceptions to @ControllerAdvice?",
-                answer: "Yes, by injecting `HandlerExceptionResolver` into your `AuthenticationEntryPoint` and calling `resolver.resolveException(request, response, null, authException)`."
+                question: "Why would @PreAuthorize AccessDeniedException actually hit @RestControllerAdvice while URL requestMatchers hits AccessDeniedHandler?",
+                answer: "• **Catch**: If you have a broad `@ExceptionHandler(Exception.class)` inside `@RestControllerAdvice`, it catches `@PreAuthorize` `AccessDeniedException` inside MVC and turns it into `500 Internal Server Error` unless you add a specific `@ExceptionHandler(AccessDeniedException.class)` returning `403`!"
               }
             ],
-            usedInProduction: "Standard implementation in enterprise REST APIs to maintain consistent RFC 7807 error responses across both security and business layers.",
-            relatedTopics: ["sb-global-exception-handling", "sb-problem-details-rfc7807"]
+            usedInProduction: "• Standard setup in all REST APIs using unified RFC 7807 `ProblemDetail` responses across both MVC and Security layers.",
+            relatedTopics: ["sb-security-architecture", "sb-global-exception-handling", "sb-problem-details-rfc7807"]
           }
         }
       ]
     },
     {
       id: "security-best-practices",
-      title: "Security Hardening & Best Practices",
+      title: "Security Hardening & Production Ops",
       questions: [
         {
           id: "sb-sql-injection-xss-prevention",
           question: "How does Spring Boot prevent SQL Injection and Cross-Site Scripting (XSS) vulnerabilities?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Spring Data JPA and JDBC use parameterized queries (`PreparedStatement`) by default, rendering SQL injection impossible. Spring Security adds XSS protection headers (`Content-Security-Policy`, `X-XSS-Protection`). XSS in HTML views is mitigated by auto-escaping in template engines (Thymeleaf).",
-            mentalModel: "Parameterized SQL is like a pre-molded coin slot: only legitimate currency tokens fit the slot. Raw string concatenation is opening the vending machine door and letting customers throw in stones, paper, and metal wires.",
-            whatItIs: "SQL Injection occurs when untrusted input is concatenated into query strings (`\"WHERE name = '\" + input + \"'\"`). XSS occurs when malicious JavaScript is stored and reflected into other users' web browsers.",
-            whyItExists: "OWASP Top 10 vulnerabilities that cause catastrophic data breaches and credential theft.",
+            quickAnswer: "Spring Data JPA and `JdbcTemplate` bind parameters safely via **`PreparedStatement`** (`:param` / `?`), stopping SQL Injection by default (unless you manually concatenate strings in native queries). For XSS, Spring Security sets protective HTTP headers (`Content-Security-Policy`, `X-Content-Type-Options`) and Thymeleaf auto-escapes HTML output.",
+            mentalModel: "Think of a coin-slot vending machine:\n• **Parameterized Queries (`PreparedStatement`)**: Inputs are strictly treated as plain data values inside dedicated parameter slots — never executed as SQL commands.\n• **String Concatenation (`\"...\" + userInput`)**: Lets attackers drop SQL commands (`' OR 1=1 --`) straight into the engine!",
+            whatItIs: "**How to Keep Queries & Views 100% Safe:**\n• **SQL Injection Rules**:\n  - Derived JPA methods (`findByName`), JPQL `:param`, and `JdbcTemplate` `?` placeholders are **automatically safe**.\n  - **Danger Spots**: String concatenation inside `nativeQuery = true`, `entityManager.createNativeQuery(...)`, OR unvalidated **`Sort.by(userInput)`** / `ORDER BY` dynamic column names! (Always whitelist allowed sort columns!).\n• **XSS (Cross-Site Scripting) Rules**:\n  - Rest JSON APIs shouldn't render raw HTML; set `Content-Security-Policy` headers in Spring Security.\n  - If saving/rendering user HTML (rich text comments), sanitize first with **OWASP Java HTML Sanitizer**.",
+            whyItExists: "• SQL Injection & XSS are consistently in the OWASP Top 10 and remain top causes of enterprise customer data breaches.",
             codeDemo: {
               language: "java",
-              code: "// ❌ VULNERABLE: String concatenation in native query\n@Query(value = \"SELECT * FROM users WHERE name = '\" + userInput + \"'\", nativeQuery = true)\n\n// ✅ SECURE: Parameterized binding via Spring Data JPA\n@Query(\"SELECT u FROM User u WHERE u.name = :name\")\nOptional<User> findByNameSafe(@Param(\"name\") String name);\n\n// Spring Security Content-Security-Policy header configuration:\nhttp.headers(headers -> headers\n    .contentSecurityPolicy(csp -> csp.policyDirectives(\"default-src 'self'; script-src 'self'\"))\n    .frameOptions(frame -> frame.deny()) // Clickjacking protection\n);"
+              code: "// ❌ DANGEROUS: Never concatenate strings in SQL / Native Queries!\n// @Query(value = \"SELECT * FROM users WHERE name = '\" + name + \"'\", nativeQuery = true)\n\n// ✅ SAFE: Use named parameter binding (:name)\n@Query(\"SELECT u FROM User u WHERE u.name = :name\")\nOptional<User> findByNameSafe(@Param(\"name\") String name);\n\n// ✅ Security Headers in SecurityFilterChain:\nhttp.headers(headers -> headers\n    .contentSecurityPolicy(csp -> csp.policyDirectives(\"default-src 'self'; script-src 'self'\"))\n    .frameOptions(frame -> frame.deny()) // Blocks Clickjacking\n);",
+              explanation: "Also whitelist allowed `Sort` properties from query parameters (`ALLOWED_SORT_FIELDS`) — passing raw `Sort.by(requestParam)` can cause Hibernate exceptions or data probing."
             },
-            tradeoffs: "Beware of dynamic JPQL or CriteriaBuilder queries where developers accidentally concatenate strings instead of using `builder.equal(...)` or `:parameter`.",
-            theyMightAskNext: [
+            tradeoffs: "• **False sense of safety**: Spring Security's default `X-XSS-Protection` header is obsolete in modern browsers — **`Content-Security-Policy` (`CSP`)** + proper input validation & output escaping are what actually prevent XSS.",
+            followUpQuestions: [
               {
-                question: "How do you sanitize user-submitted HTML in Spring Boot?",
-                answer: "Use OWASP Java HTML Sanitizer library to strip dangerous `<script>` and `onload=` attributes before storing content in databases."
+                question: "Can SQL Injection still happen in Spring Data JPA?",
+                answer: "• **Yes** — if a developer builds dynamic queries via string concatenation (`\"ORDER BY \" + userSortCol` or `\"WHERE name = '\" + input`), or misuses SpEL inside unsafe native queries."
               }
             ],
-            usedInProduction: "Enforced via automated SAST (Static Application Security Testing) tools like SonarQube, Veracode, and Snyk in continuous delivery pipelines.",
-            relatedTopics: ["sb-jpa-1", "sb-derived-queries-jpql"]
+            usedInProduction: "• Verified automatically in CI/CD pipelines using SAST scanners (SonarQube, Snyk, Checkmarx) blocking any unparameterized SQL string concatenation.",
+            relatedTopics: ["sb-derived-queries-jpql", "sb-bean-validation", "sb-security-filter-chain-dsl"]
           }
         },
         {
@@ -361,25 +598,26 @@ export const springBootSecurityCategory: Category = {
           question: "How do you securely expose and restrict Spring Boot Actuator endpoints in production?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "1. Expose only required endpoints (`management.endpoints.web.exposure.include=health,info,metrics`), 2. Move actuator to a separate internal management port (`management.server.port=8081`), 3. Secure sensitive endpoints (`/actuator/env`, `/heapdump`) with `hasRole('ADMIN')` in Spring Security.",
-            mentalModel: "Think of an electrical substation: the main building door is open to employees, but the high-voltage breaker room is locked behind a separate heavy steel door with biometric badge access on a private service alley.",
-            whatItIs: "Spring Boot Actuator exposes operational endpoints. Exposing `/actuator/env` or `/actuator/heapdump` publicly can reveal database passwords, encryption keys, and internal IP addresses.",
-            whyItExists: "Ensures monitoring agents (Prometheus, Datadog) can scrape metrics without exposing infrastructure internals to public internet attackers.",
+            quickAnswer: "Follow 3 rules in production: **1.** Expose ONLY safe needed endpoints (`health,info,prometheus` — NEVER `*`!), **2.** Put Actuator on a separate internal port (`management.server.port=8081`) hidden from your public internet load balancer, and **3.** Lock sensitive endpoints (`/env`, `/heapdump`, `/loggers`) behind `EndpointRequest.toAnyEndpoint().hasRole(\"ADMIN\")`.",
+            mentalModel: "Think of a building utility control room:\n• The main lobby door (`/actuator/health`) is visible so Kubernetes knows you're alive.\n• The breaker box & master keys (`/env`, `/heapdump`, `/loggers`) sit behind a locked back-alley door (`port 8081`) requiring an admin badge!",
+            whatItIs: "**Why Exposed Actuator Is a Critical Security Risk:**\n• `/actuator/heapdump` downloads ALL JVM RAM — containing live passwords, JWT signing keys, and user PII!\n• `/actuator/env` lists environment keys (even masked ones leak internal URLs/config).\n• `/actuator/loggers` or `/shutdown` lets attackers change logs or crash pods.\n\n**3-Layer Production Hardening:**\n1. **Minimal Exposure**: `management.endpoints.web.exposure.include=health,metrics,prometheus`.\n2. **Separate Internal Port**: `management.server.port=8081` (Ingress/Nginx only exposes public port `8080`!).\n3. **RBAC + Hide Details**: `show-details=when-authorized` so anonymous `/health` only shows `{\"status\":\"UP\"}`.",
+            whyItExists: "• One of the most common real-world misconfigurations in cloud bug bounties is accidentally exposing `*` on public port `8080`.",
             codeDemo: {
-              language: "properties",
-              code: "# application.properties - Secure Production Actuator Setup\nmanagement.server.port=8081 # Separate port (not exposed to external load balancer)\nmanagement.endpoints.web.exposure.include=health,metrics,prometheus\nmanagement.endpoint.health.show-details=when-authorized\nmanagement.endpoint.health.roles=ACTUATOR_ADMIN\n\n// In SecurityFilterChain:\nhttp.authorizeHttpRequests(auth -> auth\n    .requestMatchers(EndpointRequest.to(\"health\", \"info\")).permitAll()\n    .requestMatchers(EndpointRequest.toAnyEndpoint()).hasRole(\"ACTUATOR_ADMIN\")\n);"
+              language: "yaml",
+              code: "# application-prod.yml\nserver:\n  port: 8080 # Public API port exposed to Ingress\nmanagement:\n  server:\n    port: 8081 # Internal cluster-only port (Prometheus / K8s probes only!)\n  endpoints:\n    web:\n      exposure:\n        include: health,info,metrics,prometheus # NEVER use '*' in prod!\n  endpoint:\n    health:\n      show-details: when-authorized\n\n// In SecurityFilterChain:\n// http.authorizeHttpRequests(a -> a\n//     .requestMatchers(EndpointRequest.to(\"health\")).permitAll()\n//     .requestMatchers(EndpointRequest.toAnyEndpoint()).hasRole(\"ACTUATOR_ADMIN\"));",
+              explanation: "Moving `management.server.port` to `8081` guarantees that public load balancers forwarding port `8080` cannot even reach `/actuator/prometheus` or `/env`."
             },
-            tradeoffs: "Binding Actuator to a separate port (`management.server.port`) starts a separate internal Tomcat connector, which requires configuring Kubernetes liveness/readiness probes to target that port.",
-            theyMightAskNext: [
+            tradeoffs: "• **Kubernetes Probe Reminder**: When changing `management.server.port=8081`, update your Kubernetes `livenessProbe` and `readinessProbe` YAML to hit port **`8081`** (not `8080`), otherwise Kubernetes kills the pod thinking it is dead!",
+            followUpQuestions: [
               {
-                question: "What is the security risk of exposing /actuator/restart or /actuator/env?",
-                answer: "Remote Code Execution (RCE) and credential leakage. Attackers can view environment variables containing AWS/database keys or reconfigure logging/datasource endpoints dynamically."
+                question: "How does Spring Boot protect sensitive values in /actuator/env?",
+                answer: "• Spring Boot masks values in `/env` and `/configprops` by default in Boot 3 (`show-values: never` — even more strict than Boot 2!)."
               }
             ],
-            usedInProduction: "Strict requirement in every cloud deployment: management ports are bound to private VPC subnets and blocked from external ingress controllers.",
-            relatedTopics: ["sb-actuator-overview", "sb-security-filter-chain-dsl"]
+            usedInProduction: "• Mandatory checklist item across cloud security audits (CIS benchmarks & SOC2) for every Kubernetes Spring Boot deployment.",
+            relatedTopics: ["sb-actuator-overview", "sb-kubernetes-probes", "sb-security-filter-chain-dsl"]
           }
         },
         {
@@ -387,25 +625,26 @@ export const springBootSecurityCategory: Category = {
           question: "How should sensitive credentials (passwords, API keys) be managed in Spring Boot without hardcoding?",
           difficulty: "Intermediate",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Never commit secrets to Git. Use externalized secret providers: HashiCorp Vault (`spring-cloud-starter-vault-config`), AWS Secrets Manager / Parameter Store, or Kubernetes Secrets mounted as environment variables.",
-            mentalModel: "Storing passwords in `application.yml` in Git is like taping your house key to the front door. External secrets management is a bank safe-deposit box: the application presents a temporary badge at startup to retrieve its secret keys.",
-            whatItIs: "Spring Boot's `PropertySource` abstraction seamlessly integrates with HashiCorp Vault and cloud secret stores to inject credentials into `@Value` or `@ConfigurationProperties` transparently.",
-            whyItExists: "Prevents credential leaks in source code repositories, enables automated secret rotation, and complies with security certifications (PCI-DSS, SOC2).",
+            quickAnswer: "Never commit plain passwords or API keys into Git or `application.yml`. Inject secrets at runtime from **Environment Variables** (populated by **Kubernetes Secrets** / **AWS Secrets Manager** / **GCP Secret Manager**) or use **HashiCorp Vault** (`spring-cloud-starter-vault-config`) for encrypted dynamic secrets & auto-rotation.",
+            mentalModel: "Think of house keys:\n• Putting DB passwords in `application.yml` inside Git is taping your house key to your public Instagram.\n• Using Secrets Manager / Vault is storing keys inside a bank safe that hands your running pod temporary credentials after verifying its cloud identity.",
+            whatItIs: "**3 Safe Tiers for Secrets (Simple -> Enterprise):**\n1. **Kubernetes / Cloud Env Vars (`${DB_PASSWORD}`)**: Simple & works out of the box via Spring Boot property binding.\n2. **AWS Secrets Manager / GCP Secret Manager (`spring.config.import`)**: Fetches secrets directly over IAM without storing plain env vars inside pod YAML.\n3. **HashiCorp Vault**: Issues **short-lived dynamic database credentials** (e.g., auto-expires and rotates every few hours) + handles encryption-as-a-service.",
+            whyItExists: "• Credentials pushed once to Git stay in Git history forever and are the #1 vector for cloud breaches.",
             codeDemo: {
-              language: "properties",
-              code: "# Option 1: Kubernetes Secrets mapped to environment variables\n# SPRING_DATASOURCE_PASSWORD is populated from secretKeyRef in Pod spec\nspring.datasource.password=${DB_PASSWORD}\n\n# Option 2: Spring Cloud Vault Config\nspring.cloud.vault.uri=https://vault.internal.company.com\nspring.cloud.vault.authentication=KUBERNETES\nspring.cloud.vault.kubernetes.role=order-service-role\nspring.config.import=vault://secret/order-service"
+              language: "yaml",
+              code: "# Option 1: Placeholder injected from K8s Secret / OS Env Var (DB_PASSWORD)\nspring:\n  datasource:\n    url: jdbc:postgresql://db.internal:5432/orders\n    username: ${DB_USERNAME}\n    password: ${DB_PASSWORD}\n\n# Option 2: Direct import from HashiCorp Vault / AWS Secrets Manager\n# spring.config.import: vault://secret/order-service\n# spring.cloud.vault.authentication: KUBERNETES",
+              explanation: "Because placeholders (`${DB_PASSWORD}`) resolve from OS environment variables at startup, one JAR image cleanly pulls different credentials in Dev vs Prod."
             },
-            tradeoffs: "If the external secrets store (Vault) is unreachable during pod startup, the application context fails to refresh and the pod will crash-loop until Vault recovers.",
-            theyMightAskNext: [
+            tradeoffs: "• **Startup Dependency**: When pulling directly from Vault or AWS Secrets Manager over HTTP at startup, add `optional:vault://` or retry/backoff so brief network blips don't crash-loop pods.\n• **Secret rotation**: With `@RefreshScope` or Spring Cloud Vault lease renewal, DB connections can refresh cleanly without pod restarts.",
+            followUpQuestions: [
               {
-                question: "How do you handle secret rotation without restarting Spring Boot pods?",
-                answer: "Use `@RefreshScope` on beans that consume secrets and trigger `/actuator/refresh` (or rely on Spring Cloud Vault automatic background renewal leases)."
+                question: "How do you prevent developers from accidentally committing secrets to Git?",
+                answer: "• Install pre-commit secret scanners (**Gitleaks** / **TruffleHog**) locally and enable GitHub Secret Scanning push protection in CI."
               }
             ],
-            usedInProduction: "Standard corporate policy in every mature software engineering organization; Git pre-commit hooks (TruffleHog, GitGuardian) reject any commit with hardcoded credentials.",
-            relatedTopics: ["sb-profiles-external-config", "sb-value-vs-configprops"]
+            usedInProduction: "• Cloud teams pair IAM roles (AWS IRSA / GCP Workload Identity) + External Secrets Operator (ESO) or HashiCorp Vault across all microservices.",
+            relatedTopics: ["sb-profiles-external-config", "sb-secure-actuator-endpoints", "sb-mtls-microservices"]
           }
         },
         {
@@ -413,25 +652,57 @@ export const springBootSecurityCategory: Category = {
           question: "How do you implement API Rate Limiting in Spring Boot using Bucket4j and Redis?",
           difficulty: "Advanced",
           frequency: 5,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Implement a Servlet Filter or Spring Cloud Gateway filter using the Token Bucket algorithm (Bucket4j). Store token buckets in Redis for distributed clusters to throttle requests by client IP or API key, returning HTTP 429 Too Many Requests when limits are exceeded.",
-            mentalModel: "Think of an arcade game dispenser: the machine drops 10 tokens into the bowl every minute (refill rate). Each game play consumes 1 token. If you mash the button 20 times in 5 seconds, the dispenser locks and tells you to wait until more tokens drop into the bowl.",
-            whatItIs: "Token Bucket algorithm maintains a bucket with a maximum capacity and a refill rate. When a request arrives, it attempts to consume tokens; if empty, the request is rejected with `X-RateLimit-Retry-After-Seconds`.",
-            whyItExists: "Protects microservices against DoS attacks, abusive API scrapers, and brute-force password attacks while enforcing tiered pricing (Free vs Pro tiers).",
+            quickAnswer: "Use **Bucket4j** (Token Bucket algorithm) inside an API Gateway or `OncePerRequestFilter`, backed by **Redis** so request counts share across all Kubernetes pods. Each API key / user starts with `N` tokens refilling steadily; when empty, return **`429 Too Many Requests`** with a `Retry-After` header.",
+            mentalModel: "Think of a coin-operated arcade:\n• A bucket holds max 100 coins (`capacity`) and refills 100 coins every minute (`refill`).\n• Every API request spends 1 coin.\n• If a bot fires 150 requests in 2 seconds, the first 100 pass, and requests 101–150 immediately get **`429 Too Many Requests`** before touching your database!",
+            whatItIs: "**Why Token Bucket + Redis Works Best:**\n• **Allows Controlled Bursts**: Unlike strict timers, Token Bucket lets legitimate users burst briefly while capping sustained abuse.\n• **Needs Redis Across Pods**: An in-memory `ConcurrentHashMap<String, Bucket>` fails in Kubernetes because 5 pods each give the attacker 100 requests (= 500 allowed!). Redis (`bucket4j-redis`) synchronizes counters atomically across all pods.\n• **Where to Place It**: Best at the **API Gateway** (Spring Cloud Gateway `RequestRateLimiter`) or early inside a Servlet `OncePerRequestFilter`.",
+            whyItExists: "• Protects APIs & databases from scraping bots, credential brute-force attacks, noisy-neighbor customers, and accidental client retry loops.",
+            flowDiagram: {
+              title: "Distributed API Rate Limiting with Bucket4j + Redis",
+              subtitle: "Atomic token bucket check protecting backend services and databases",
+              steps: [
+                { step: 1, title: "Request Arrives at RateLimitingFilter / Gateway", desc: "Extracts User ID / API Key / Client IP", icon: "🌐" },
+                { step: 2, title: "Atomic Token Check in Redis (Bucket4j ProxyManager)", desc: "Tries bucket.tryConsume(1) atomically across all pods", icon: "⚡", highlight: true }
+              ],
+              branches: {
+                condition: "Are Tokens Available in Client's Bucket?",
+                options: [
+                  {
+                    label: "Token Consumed (Pass)",
+                    badgeText: "✓ 200 FORWARD",
+                    description: "Includes X-Rate-Limit-Remaining header",
+                    color: "green",
+                    steps: [
+                      { step: "3a", title: "Forward Request to Controller", desc: "Decrements remaining tokens cleanly", icon: "🚀" }
+                    ]
+                  },
+                  {
+                    label: "Bucket Empty (Exceeds Quota)",
+                    badgeText: "❌ 429 TOO MANY REQUESTS",
+                    description: "Protects DB without running business code",
+                    color: "red",
+                    steps: [
+                      { step: "3b", title: "Reject Immediately with HTTP 429 + Retry-After", desc: "Client waits until tokens refill", icon: "🛑" }
+                    ]
+                  }
+                ]
+              }
+            },
             codeDemo: {
               language: "java",
-              code: "@Component\npublic class RateLimitingFilter extends OncePerRequestFilter {\n    private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();\n\n    private Bucket createNewBucket() {\n        // 100 requests per minute with burst up to 100\n        Bandwidth limit = Bandwidth.classic(100, Refill.greedy(100, Duration.ofMinutes(1)));\n        return Bucket.builder().addLimit(limit).build();\n    }\n\n    @Override\n    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)\n            throws ServletException, IOException {\n        String apiKey = request.getHeader(\"X-API-KEY\");\n        if (apiKey == null) apiKey = request.getRemoteAddr();\n\n        Bucket bucket = buckets.computeIfAbsent(apiKey, k -> createNewBucket());\n        if (bucket.tryConsume(1)) {\n            filterChain.doFilter(request, response);\n        } else {\n            response.setStatus(429); // Too Many Requests\n            response.setHeader(\"X-Rate-Limit-Retry-After-Seconds\", \"60\");\n            response.getWriter().write(\"{\\\"error\\\": \\\"Rate limit exceeded. Please try again later.\\\"}\");\n        }\n    }\n}"
+              code: "@Component\npublic class RateLimitFilter extends OncePerRequestFilter {\n    private final ProxyManager<String> redisBuckets; // Injected Bucket4j Redis ProxyManager\n\n    public RateLimitFilter(ProxyManager<String> redisBuckets) { this.redisBuckets = redisBuckets; }\n\n    @Override\n    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)\n            throws ServletException, IOException {\n        String key = Optional.ofNullable(req.getHeader(\"X-API-KEY\")).orElse(req.getRemoteAddr());\n        Bucket bucket = redisBuckets.builder().build(key, () -> BucketConfiguration.builder()\n            .addLimit(Bandwidth.builder().capacity(100).refillGreedy(100, Duration.ofMinutes(1)).build())\n            .build());\n\n        ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);\n        if (probe.isConsumed()) {\n            res.setHeader(\"X-Rate-Limit-Remaining\", String.valueOf(probe.getRemainingTokens()));\n            chain.doFilter(req, res);\n        } else {\n            res.setStatus(429);\n            res.setHeader(\"Retry-After\", String.valueOf(probe.getNanosToWaitForRefill() / 1_000_000_000));\n        }\n    }\n}",
+              explanation: "`tryConsumeAndReturnRemaining(1)` atomically checks & decrements Redis in one hop and tells the client both remaining tokens and exact wait seconds on `429`."
             },
-            tradeoffs: "In-memory rate limiters (`ConcurrentHashMap`) do not work across multiple load-balanced pods. Production distributed systems MUST back Bucket4j with Redis (`bucket4j-redis`) to share rate limits across instances.",
-            theyMightAskNext: [
+            tradeoffs: "• **Fail-Open vs Fail-Closed**: If Redis briefly goes offline, catch Redis connection errors and decide whether to fail-open (let requests through so customers aren't blocked) or fail-closed on critical endpoints.\n• **NAT / Shared IP Warning**: Rate limiting purely by IP can block an entire office or university sharing one IP — prefer User ID / API Key on authenticated routes.",
+            followUpQuestions: [
               {
-                question: "What is the difference between Token Bucket and Leaky Bucket algorithms?",
-                answer: "Token Bucket allows traffic bursts up to bucket capacity. Leaky Bucket processes requests at a strictly constant, smoothed output rate regardless of incoming bursts."
+                question: "What is the difference between Token Bucket and Sliding Window?",
+                answer: "• **Token Bucket**: Great for allowing brief bursts while limiting average rate.\n• **Sliding Window**: Counts exact requests in the last 60 rolling seconds — prevents 2x bursts right across minute boundaries (e.g., 100 requests at `12:00:59` + 100 at `12:01:01`)."
               }
             ],
-            usedInProduction: "Standard implementation for public developer APIs (Stripe, GitHub, Twilio) to enforce rate limits and prevent service degradation.",
-            relatedTopics: ["sb-security-architecture", "sb-spring-cloud-gateway"]
+            usedInProduction: "• Protects login/OTP endpoints (anti-brute force) and enforces Free/Pro API quota tiers in public APIs like Stripe & GitHub.",
+            relatedTopics: ["sb-spring-cloud-gateway", "sb-rate-limiter-resilience4j", "sb-filter-vs-interceptor"]
           }
         },
         {
@@ -439,25 +710,36 @@ export const springBootSecurityCategory: Category = {
           question: "What is Mutual TLS (mTLS) and how is it configured in Spring Boot for zero-trust microservice communication?",
           difficulty: "Advanced",
           frequency: 4,
-          lastVerified: "2026-10-17",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Standard TLS only verifies the server's identity to the client. Mutual TLS (mTLS) requires BOTH the client and server to authenticate each other using X.509 digital certificates. In Spring Boot, configure `server.ssl.client-auth=need` with a truststore containing authorized client certificates.",
-            mentalModel: "Standard TLS is like showing your driver's license to a bouncer (one-way). mTLS is like two undercover secret agents meeting in an alley: Agent 1 checks Agent 2's badge, and Agent 2 simultaneously inspects Agent 1's badge before either speaks a single word.",
-            whatItIs: "Provides Zero Trust network security. Even if an attacker gains access to the internal Kubernetes network, they cannot spoof microservice requests without the private certificate.",
-            whyItExists: "Mandatory compliance for banking (PSD2 / Open Banking), payment networks, and zero-trust cloud infrastructure.",
-            codeDemo: {
-              language: "properties",
-              code: "# application.properties - Server mTLS Configuration\nserver.port=8443\nserver.ssl.enabled=true\nserver.ssl.key-store=classpath:keystore.p12\nserver.ssl.key-store-password=secretKeystorePassword\nserver.ssl.key-store-type=PKCS12\n\n# Mutual Authentication (Require client certificate)\nserver.ssl.client-auth=need\nserver.ssl.trust-store=classpath:truststore.p12\nserver.ssl.trust-store-password=secretTruststorePassword\nserver.ssl.trust-store-type=PKCS12"
+            quickAnswer: "In normal HTTPS (TLS), only the **server** proves its identity with a certificate. In **Mutual TLS (mTLS)**, **BOTH the server and the calling client verify each other's X.509 certificates** during the TLS handshake (`server.ssl.client-auth=need`). In Kubernetes, service meshes like **Istio / Linkerd** handle mTLS automatically via sidecars.",
+            mentalModel: "Think of two secret agents meeting:\n• **Regular TLS**: Only the nightclub bouncer shows a badge; any customer can walk in.\n• **mTLS (Zero-Trust)**: Service A shows its badge to Service B **AND** Service B shows its badge to Service A before a single byte of JSON moves!",
+            whatItIs: "**How mTLS Works in Spring Boot (and Kubernetes):**\n• **Keystore (`keystore.p12`)**: Holds *my own* private key + certificate (`server.ssl.key-store`).\n• **Truststore (`truststore.p12`)**: Holds certificates of trusted callers I accept (`server.ssl.trust-store`).\n• **Spring Boot 3.1+ SSL Bundles**: Clean centralized config (`spring.ssl.bundle.jks.*`) shared across both embedded Tomcat AND outgoing `RestClient` / `WebClient`!",
+            whyItExists: "• Enforces **Zero Trust** inside private networks: even if an attacker gets inside the VPC, rogue pods without valid signed client certs cannot call Payment or Core Banking APIs.",
+            flowDiagram: {
+              title: "Two-Way Mutual TLS (mTLS) Handshake",
+              subtitle: "Both Client Microservice and Server Microservice present X.509 certificates",
+              steps: [
+                { step: 1, title: "OrderService Connects to PaymentService (HTTPS)", desc: "Starts TLS handshake", icon: "🤝" },
+                { step: 2, title: "PaymentService Sends Its Server Certificate", desc: "OrderService verifies it against its Truststore", icon: "📜" },
+                { step: 3, title: "PaymentService Demands Client Cert (client-auth=need)", desc: "OrderService sends its own X.509 Client Certificate!", icon: "🪪", highlight: true },
+                { step: 4, title: "Both Certs Verified -> Encrypted Tunnel Opened", desc: "Zero-trust service-to-service communication!", icon: "🔒" }
+              ]
             },
-            tradeoffs: "Managing certificate lifecycles, expiration dates, and renewals across hundreds of services can be an administrative nightmare. Most modern architectures offload mTLS to service meshes like Istio or Linkerd via sidecar proxies.",
-            theyMightAskNext: [
+            codeDemo: {
+              language: "yaml",
+              code: "# application.yml (Spring Boot 3 Server mTLS)\nserver:\n  port: 8443\n  ssl:\n    enabled: true\n    client-auth: need # Rejects any caller missing a trusted client cert!\n    key-store: classpath:server-keystore.p12\n    key-store-password: ${KEYSTORE_PASS}\n    trust-store: classpath:trusted-clients-truststore.p12\n    trust-store-password: ${TRUSTSTORE_PASS}",
+              explanation: "In Spring Boot 3.1+, you can also use **SSL Bundles** (`spring.ssl.bundle.pem` / `.jks`) which supports hot-reloading rotated certificates without restarting the app!"
+            },
+            tradeoffs: "• **Operational headache**: Manually rotating `.p12` files across 50 Spring Boot services is error-prone.\n• **Modern best practice**: Use **Istio / Linkerd service mesh** (sidecar proxies handle & auto-rotate mTLS every 24h invisibly) or **Spring Boot 3.1+ SSL Bundles (`reload-on-update: true`)**.",
+            followUpQuestions: [
               {
-                question: "What is the difference between server.ssl.client-auth=want and need?",
-                answer: "`want`: the server requests a client certificate; if provided, it is validated; if not, connection proceeds. `need`: client certificate is strictly mandatory; connection is dropped if absent."
+                question: "What is the difference between client-auth: want vs need?",
+                answer: "• **`want`**: Asks for a client cert — verifies it if provided, **but allows** connections with no certificate.\n• **`need`**: Strictly **requires** a valid trusted client certificate — drops the TLS connection immediately if missing."
               }
             ],
-            usedInProduction: "Enforced across all inter-service communication in financial core banking backbones and healthcare health-record data exchanges.",
-            relatedTopics: ["sb-security-architecture", "sb-secrets-management-vault"]
+            usedInProduction: "• Mandatory compliance for PSD2 Open Banking, core payment networks, and zero-trust microservice platforms (commonly offloaded to Istio/Envoy or Spring Boot SSL Bundles).",
+            relatedTopics: ["sb-secrets-management-vault", "sb-security-architecture"]
           }
         }
       ]

@@ -19,7 +19,7 @@ export const sqlTop10Category: Category = {
             quickAnswer: "The gold-standard modern approach is using a CTE with DENSE_RANK() OVER (ORDER BY salary DESC) because it correctly handles duplicate salaries without skipping ranks and works seamlessly per-department using PARTITION BY.",
             mentalModel: "Think of an Olympic podium where two athletes tie for 1st place. DENSE_RANK puts both athletes at Rank 1, and the next athlete gets Rank 2 (so the 2nd highest salary exists). Standard RANK would skip to Rank 3, causing you to miss the 2nd highest salary entirely!",
             whatItIs: "Finding the Nth highest salary tests candidate mastery over duplicate handling, NULL return values when fewer than N records exist, window functions, and correlated subquery execution cost.",
-            whyItExists: "In real-world databases, multiple employees frequently earn identical salaries. Naive approaches like 'ORDER BY salary DESC LIMIT 1 OFFSET 1' fail immediately if two people tie for the highest salary, returning the identical highest salary instead of the true second-highest.",
+            whyItExists: "In real-world databases, multiple employees frequently earn identical salaries. Naive approaches like ORDER BY salary DESC LIMIT 1 OFFSET 1 fail immediately if two people tie for the highest salary, returning the identical highest salary instead of the true second-highest.",
             comparisonTable: {
               title: "5 Approaches to Find Nth Highest Salary Compared",
               headers: ["Approach / Method", "Handles Duplicate Salaries?", "RDBMS Portability", "Partition By Dept?", "Performance (Big Data)"],
@@ -66,7 +66,7 @@ export const sqlTop10Category: Category = {
             quickAnswer: "WHERE filters individual rows before grouping or aggregation; HAVING filters aggregated groups after the GROUP BY phase.",
             mentalModel: "WHERE is a bouncer at the club door checking IDs of individual people before they enter. HAVING is an inspector who looks at tables inside the club and removes any table that has fewer than 4 people sitting at it.",
             whatItIs: "WHERE operates on raw table rows and evaluates boolean predicates individually before groups are formed. HAVING operates on grouped summary rows and evaluates predicates against aggregate calculations like COUNT(), SUM(), AVG(), MIN(), or MAX().",
-            whyItExists: "Relational algebra separates row-level filtering (selection σ) from group-level filtering. Without HAVING, you could never filter datasets based on summary metrics like 'departments spending more than $1,000,000 in total payroll'.",
+            whyItExists: "Relational algebra separates row-level filtering (selection σ) from group-level filtering. Without HAVING, you could never filter datasets based on summary metrics like departments spending more than $1,000,000 in total payroll.",
             comparisonTable: {
               title: "Head-to-Head Comparison: WHERE vs HAVING",
               headers: ["Feature / Dimension", "WHERE Clause", "HAVING Clause"],
@@ -84,7 +84,7 @@ export const sqlTop10Category: Category = {
               language: "sql",
               code: "-- Combining WHERE and HAVING in the same query:\nSELECT \n    department_id,\n    job_title,\n    COUNT(*) AS total_hires,\n    AVG(salary) AS avg_dept_salary\nFROM employees\nWHERE hire_date >= '2023-01-01'        -- WHERE: Filters individual rows (hired in 2023+)\nGROUP BY department_id, job_title     -- Groups remaining rows\nHAVING AVG(salary) > 85000            -- HAVING: Filters groups where average salary > 85k\n   AND COUNT(*) >= 2;                 -- and at least 2 people were hired in that role"
             },
-            tradeoffs: "Never put a non-aggregate filter into HAVING. If you write 'HAVING department_id = 10', the database groups all departments first and then discards all except 10. Writing 'WHERE department_id = 10' filters first via index seek, resulting in 100x faster execution.",
+            tradeoffs: "Never put a non-aggregate filter into HAVING. If you write HAVING department_id = 10, the database groups all departments first and then discards all except 10. Writing WHERE department_id = 10 filters first via index seek, resulting in 100x faster execution.",
             followUpQuestions: [
               {
                 question: "Can HAVING be used without a GROUP BY clause?",
@@ -408,14 +408,14 @@ export const sqlTop10Category: Category = {
               language: "sql",
               code: "-- Month-over-Month (MoM) Revenue Growth Calculation:\nWITH MonthlyRevenue AS (\n    SELECT \n        DATE_TRUNC('month', order_date) AS sales_month,\n        SUM(amount) AS current_revenue\n    FROM orders\n    GROUP BY DATE_TRUNC('month', order_date)\n)\nSELECT \n    sales_month,\n    current_revenue,\n    LAG(current_revenue, 1) OVER (ORDER BY sales_month) AS previous_month_revenue,\n    ROUND(\n        (current_revenue - LAG(current_revenue, 1) OVER (ORDER BY sales_month)) * 100.0 / \n        NULLIF(LAG(current_revenue, 1) OVER (ORDER BY sales_month), 0),\n        2\n    ) AS mom_growth_percentage\nFROM MonthlyRevenue\nORDER BY sales_month;"
             },
-            tradeoffs: "Always wrap the denominator in `NULLIF(val, 0)` when computing growth percentages. For the very first row, LAG returns NULL; without NULLIF or safe division, encountering a zero-revenue month triggers a fatal 'Division by zero' error.",
+            tradeoffs: "Always wrap the denominator in `NULLIF(val, 0)` when computing growth percentages. For the very first row, LAG returns NULL; without NULLIF or safe division, encountering a zero-revenue month triggers a fatal Division by zero error.",
             followUpQuestions: [
               {
                 question: "Can LAG() and LEAD() accept dynamic offsets?",
                 answer: "In most SQL engines, the offset must be a non-negative integer literal or an expression that evaluates to an integer constant per row."
               },
               {
-                question: "How do you solve the 'Active Consecutive Login Streak' problem?",
+                question: "How do you solve the Active Consecutive Login Streak problem?",
                 answer: "Subtract a ROW_NUMBER() from the login date: (login_date - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) * INTERVAL '1 day'). Consecutive days produce an identical date difference anchor, allowing simple GROUP BY user_id, anchor."
               }
             ],
@@ -437,7 +437,7 @@ export const sqlTop10Category: Category = {
           lastVerified: "2026-10-15",
           answer: {
             quickAnswer: "The ANSI SQL standard defines 4 isolation levels: Read Uncommitted (allows dirty reads), Read Committed (prevents dirty reads), Repeatable Read (prevents non-repeatable reads), and Serializable (prevents phantom reads and all concurrency anomalies).",
-            mentalModel: "Think of working on a shared Google Doc: Read Uncommitted is seeing what someone is typing while they're still in the middle of typing a word. Read Committed is seeing text only after they press 'Enter' and save. Repeatable Read locks the paragraph you're reading so no one can edit it. Serializable locks the entire document so only one person can touch it at a time.",
+            mentalModel: "Think of working on a shared Google Doc: Read Uncommitted is seeing what someone is typing while they're still in the middle of typing a word. Read Committed is seeing text only after they press Enter and save. Repeatable Read locks the paragraph you're reading so no one can edit it. Serializable locks the entire document so only one person can touch it at a time.",
             whatItIs: "Transaction isolation levels govern the degree to which modifications made by one transaction are visible to concurrent transactions, trading off strict data consistency against database throughput and parallelism.",
             whyItExists: "In multi-user concurrent systems, allowing transactions to execute without isolation causes data corruption, inventory overselling, and lost financial updates. Higher isolation levels prevent anomalies at the cost of lock contention or serialization aborts.",
             comparisonTable: {
@@ -458,7 +458,7 @@ export const sqlTop10Category: Category = {
             followUpQuestions: [
               {
                 question: "What is the difference between a Non-Repeatable Read and a Phantom Read?",
-                answer: "A Non-Repeatable Read occurs when transaction T1 reads a specific row, T2 MODIFIES/UPDATES that existing row and commits, and T1 re-reads the row finding changed values. A Phantom Read occurs when T2 INSERTS new rows matching T1's WHERE range query, so T1 re-reads and discovers 'ghost' rows that didn't exist before."
+                answer: "A Non-Repeatable Read occurs when transaction T1 reads a specific row, T2 MODIFIES/UPDATES that existing row and commits, and T1 re-reads the row finding changed values. A Phantom Read occurs when T2 INSERTS new rows matching T1's WHERE range query, so T1 re-reads and discovers ghost rows that didn't exist before."
               },
               {
                 question: "How does MVCC (Multi-Version Concurrency Control) implement non-blocking reads?",

@@ -17,7 +17,7 @@ export const sqlPerformanceIndexingCategory: Category = {
           lastVerified: "2026-10-16",
           answer: {
             quickAnswer: "A Composite Index indexes multiple columns together in a single B-Tree sorted hierarchically. The Leftmost Prefix Rule states that the query optimizer can only use the index if the query filters on the leftmost (leading) column(s) in exact sequential order.",
-            mentalModel: "Think of an old telephone book sorted by (LastName, FirstName, MiddleName). You can easily find 'Smith, John' (uses both) or everyone with last name 'Smith' (uses leading column). But if someone asks for everyone whose first name is 'John' without providing a last name, the phonebook is useless — you have to scan all 500 pages from front to back!",
+            mentalModel: "Think of an old telephone book sorted by (LastName, FirstName, MiddleName). You can easily find Smith, John (uses both) or everyone with last name Smith (uses leading column). But if someone asks for everyone whose first name is John without providing a last name, the phonebook is useless — you have to scan all 500 pages from front to back!",
             whatItIs: "An index created on two or more columns of a table: `CREATE INDEX idx ON table(col1, col2, col3)`. Internally, the B-Tree keys are composite tuples sorted primarily by col1, secondarily by col2, and tertiarily by col3.",
             whyItExists: "Queries frequently filter on multiple dimensions simultaneously (e.g., `WHERE tenant_id = 5 AND status = 'ACTIVE'`). A single composite index satisfies both filters in one B-Tree traversal, avoiding bitmap index merges.",
             comparisonTable: {
@@ -76,7 +76,7 @@ export const sqlPerformanceIndexingCategory: Category = {
             tradeoffs: "An Index Seek is not always faster than a Table Scan! When selecting 40% of rows from a table, following secondary index pointers causes random single-page disk seeks (Bookmark Lookups). A Sequential Table Scan with read-ahead caching is much faster.",
             followUpQuestions: [
               {
-                question: "What is the 'Tipping Point' in query optimization?",
+                question: "What is the Tipping Point in query optimization?",
                 answer: "The tipping point is the selectivity threshold (typically 2% to 20%) where the query optimizer decides that performing index seeks + bookmark lookups is more expensive than simply performing a sequential table scan."
               }
             ],
@@ -92,7 +92,7 @@ export const sqlPerformanceIndexingCategory: Category = {
           lastVerified: "2026-10-15",
           answer: {
             quickAnswer: "A SARGable (Search Argument Able) query enables the database engine to use a B-Tree index seek to locate matching rows; a Non-SARGable query wraps indexed columns in functions, leading wildcards, or type conversions, blinding the optimizer and forcing a full table scan.",
-            mentalModel: "Think of an alphabetical phone directory. If someone says 'Find everyone whose last name starts with Sm' (SARGable), you flip directly to the 'Sm' section. If they say 'Find everyone whose last name ends in son' or 'whose name length is 5' (Non-SARGable), you have to read every single name in the entire phonebook from start to finish.",
+            mentalModel: "Think of an alphabetical phone directory. If someone says Find everyone whose last name starts with Sm (SARGable), you flip directly to the Sm section. If they say Find everyone whose last name ends in son or whose name length is 5 (Non-SARGable), you have to read every single name in the entire phonebook from start to finish.",
             whatItIs: "SARGability describes whether a predicate in the WHERE or ON clause can leverage B-Tree range seek operations. Predicates formatted as `column OPERATOR constant` are SARGable.",
             whyItExists: "B-Tree indexes are sorted by raw column values. Applying a function like `LOWER(email)` or `YEAR(created_at)` transforms the values; because the index does not contain pre-transformed values, the database cannot navigate the tree.",
             comparisonTable: {
@@ -170,7 +170,7 @@ export const sqlPerformanceIndexingCategory: Category = {
             quickAnswer: "B-Tree is the universal default for equality and range queries (`=, <, >`); Hash is specialized for O(1) equality only; GIN (Generalized Inverted Index) is optimized for composite/multi-element types like JSONB, full-text search, and arrays; GiST (Generalized Search Tree) handles spatial (PostGIS), geometric, and range-overlap queries.",
             mentalModel: "B-Tree is an alphabetical phonebook. Hash is a locker room where each locker number is computed from a key. GIN is the back-of-the-book index that lists every page number where a specific keyword appears. GiST is a tree of bounding boxes on a geographic map.",
             whatItIs: "Specialized index access methods available in advanced relational engines like PostgreSQL designed to accelerate diverse data types beyond scalar numbers and strings.",
-            whyItExists: "Modern databases store rich data types: geospatial coordinates (lat/long), full-text articles, JSON documents, and IP network ranges. Standard B-Trees cannot efficiently query 'Does this polygon intersect with that polygon?' or 'Does this JSON array contain key X?'.",
+            whyItExists: "Modern databases store rich data types: geospatial coordinates (lat/long), full-text articles, JSON documents, and IP network ranges. Standard B-Trees cannot efficiently query Does this polygon intersect with that polygon? or Does this JSON array contain key X?.",
             comparisonTable: {
               title: "Head-to-Head Comparison: PostgreSQL Index Types",
               headers: ["Index Type", "Supported Operators", "Internal Architecture", "Update Overhead", "Best Suited For"],
@@ -205,7 +205,7 @@ export const sqlPerformanceIndexingCategory: Category = {
           lastVerified: "2026-10-16",
           answer: {
             quickAnswer: "EXPLAIN prints the optimizer's estimated execution plan without running the query; EXPLAIN ANALYZE actually executes the query on the database, recording true elapsed runtime, actual row counts, loop iterations, and buffer memory hits.",
-            mentalModel: "EXPLAIN is Google Maps estimating: 'This route should take 20 minutes based on historical traffic statistics'. EXPLAIN ANALYZE is actually driving the car on the highway with a stopwatch: 'It actually took 45 minutes because of an unexpected construction detour'.",
+            mentalModel: "EXPLAIN is Google Maps estimating: This route should take 20 minutes based on historical traffic statistics. EXPLAIN ANALYZE is actually driving the car on the highway with a stopwatch: It actually took 45 minutes because of an unexpected construction detour.",
             whatItIs: "The premier diagnostic tool used by database engineers to inspect the query planner's choices, cost calculations, index usage, join algorithms, and physical resource bottlenecks.",
             whyItExists: "Diagnosing slow queries without an execution plan is blind guesswork. Comparing estimated rows against actual rows instantly reveals stale database statistics or poor cardinality estimations.",
             comparisonTable: {
@@ -226,8 +226,8 @@ export const sqlPerformanceIndexingCategory: Category = {
             tradeoffs: "Never run `EXPLAIN ANALYZE` on a raw `DELETE FROM users` in production without an explicit `BEGIN; ... ROLLBACK;` wrapper, as it will permanently delete the records.",
             followUpQuestions: [
               {
-                question: "What does 'Buffers: shared hit=421 read=12' mean in EXPLAIN ANALYZE?",
-                answer: "'shared hit' means pages were retrieved directly from database RAM (buffer pool). 'read' means pages had to be fetched via physical disk I/O. A slow query with high 'read' is I/O-bound."
+                question: "What does Buffers: shared hit=421 read=12 mean in EXPLAIN ANALYZE?",
+                answer: "shared hit means pages were retrieved directly from database RAM (buffer pool). read means pages had to be fetched via physical disk I/O. A slow query with high read is I/O-bound."
               }
             ],
             usedInProduction: "Site Reliability Engineers automate continuous query profiling via `auto_explain` in PostgreSQL, automatically logging EXPLAIN ANALYZE trees for any query taking longer than 500ms.",

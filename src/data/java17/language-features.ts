@@ -18,8 +18,62 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Records are immutable data carriers introduced in Java 14 (standardized in Java 16/17) that automatically generate boilerplate code like constructors, getters, equals(), hashCode(), and toString().",
             mentalModel: "Think of a Record like a sealed Tupperware container for your data. Once you snap the lid on (instantiate it), the data inside cannot be changed, and it perfectly fits the shape of what you put in it without you having to describe the container manually.",
-            whatItIs: "A record is a special kind of class in Java designed to hold immutable data. By declaring public record Point(int x, int y) {}, the compiler automatically generates a canonical constructor, read-only accessor methods (e.g., x() and y()), and correct implementations of equals(), hashCode(), and toString() based on the components.",
-            whyItExists: "Before records, creating a simple Data Transfer Object (DTO) required dozens of lines of boilerplate code or relying on third-party libraries like Lombok. Records solve this by making data-only classes concise, readable, and natively supported by the JDK.",
+            whatItIs: "- A record is a special kind of class in Java designed to hold immutable data.\n\n- By declaring public record Point(int x, int y) {}, the compiler automatically generates a canonical constructor, read-only accessor methods (e.g., x() and y()), and correct implementations of equals(), hashCode(), and toString() based on the components.",
+            whyItExists: "- Before records, creating a simple Data Transfer Object (DTO) required dozens of lines of boilerplate code or relying on third-party libraries like Lombok.\n\n- Records solve this by making data-only classes concise, readable, and natively supported by the JDK.",
+            flowDiagram: {
+              "title": "What javac Automatically Generates for a Java Record",
+              "subtitle": "Immutable data carrier synthesis from a single line declaration",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "✍️",
+                  "title": "Developer Writes: public record Point(int x, int y) {}",
+                  "desc": "Implicitly `final` class extending `java.lang.Record` — concise domain DTO"
+                },
+                {
+                  "step": 2,
+                  "icon": "⚙️",
+                  "title": "javac Generates Private Final Fields + Canonical Constructor",
+                  "desc": "Compact constructors (`public Point { ... }`) run validation before assigning fields",
+                  "highlight": true
+                }
+              ],
+              "branches": {
+                "condition": "Inspect Auto-Generated Record Members vs Manual Mutable Fields",
+                "options": [
+                  {
+                    "label": "Standard Generated Methods",
+                    "color": "green",
+                    "badgeText": "✓ ZERO BOILERPLATE",
+                    "description": "Value-based contract built in",
+                    "steps": [
+                      {
+                        "step": "M1",
+                        "icon": "🔑",
+                        "title": "Accessors x() / y(), equals(), hashCode(), toString()",
+                        "desc": "Safe as HashMap keys & Kafka/JSON payloads cleanly"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "Contains Mutable List / Array",
+                    "color": "amber",
+                    "badgeText": "⚠ SHALLOW BY DEFAULT",
+                    "description": "Guard with defensive copy",
+                    "steps": [
+                      {
+                        "step": "D1",
+                        "icon": "🛡️",
+                        "title": "Add Compact Constructor: items = List.copyOf(items)",
+                        "desc": "Guarantees deep immutability across callers and threads"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "JACKSON & SPRING BOOT 3 SERIALIZE RECORDS NATIVELY",
+              "terminalDesc": "Note: Records cannot extend other classes (already extend Record) and have no setters"
+            },
             comparisonTable: {
               title: "Java Records vs Traditional POJO vs Lombok",
               headers: ["Dimension", "Java Record (Java 16/17)", "Traditional POJO", "Lombok Class (@Data / @Value)"],
@@ -61,7 +115,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "A compact constructor has no parameter parentheses and no explicit field assignments; it runs before field assignment to validate and normalize input parameters cleanly.",
             mentalModel: "A security scanner at an airport terminal: you don't repack your luggage at the gate; you simply pass through the scanner where your passport is verified and normalized before you are seated.",
-            whatItIs: "A canonical constructor takes all record components as parameters and assigns them to private final fields. A compact constructor eliminates the parameter list entirely (e.g. public Range { ... }). Inside, you can modify parameter values or throw IllegalArgumentException. At the end of the compact constructor block, the compiler automatically assigns the parameters to the fields.",
+            whatItIs: "- A canonical constructor takes all record components as parameters and assigns them to private final fields.\n\n- A compact constructor eliminates the parameter list entirely (e.g. public Range { ... }).\n\n- Inside, you can modify parameter values or throw IllegalArgumentException.\n\n- At the end of the compact constructor block, the compiler automatically assigns the parameters to the fields.",
             whyItExists: "Eliminates repetitive parameter assignment boilerplate (this.x = x; this.y = y;) while giving developers a clean hook for validation and defensive copying.",
             comparisonTable: {
               title: "Compact Constructor vs Canonical Constructor in Records",
@@ -99,7 +153,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Records make their component references final, but if a component references a mutable object (like ArrayList), its internal contents can still be mutated; deep immutability requires defensive copying in the constructor and accessors.",
             mentalModel: "A locked glass display case holding a puppy: the case is bolted to the floor (reference is final), but the puppy inside can still wag its tail and move around (internal state is mutable).",
-            whatItIs: "Record fields are implicitly private and final. However, in Java, final on an object reference only guarantees the reference cannot point to a different object on the heap; it does NOT freeze the state of the object itself. If a record holds a List<String>, callers can still call record.items().add(\"hacked\").",
+            whatItIs: "- Record fields are implicitly private and final.\n\n- However, in Java, final on an object reference only guarantees the reference cannot point to a different object on the heap; it does NOT freeze the state of the object itself.\n\n- If a record holds a List<String>, callers can still call record.items().add(\"hacked\").",
             whyItExists: "Developers often mistakenly assume records guarantee deep immutability out of the box, leading to accidental state mutation bugs in multi-threaded code.",
             codeDemo: {
               language: "java",
@@ -126,7 +180,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "No. A record implicitly extends java.lang.Record and is implicitly final; it cannot extend any other class, and no other class can extend a record.",
             mentalModel: "A record is a closed steel shipping container. It cannot be welded onto the chassis of a truck (cannot extend classes), and you cannot weld another container on top of it (cannot be extended).",
-            whatItIs: "The Java Language Specification strictly enforces: (1) All records implicitly extend java.lang.Record. Because Java supports single class inheritance, a record cannot extend any other class (e.g. public record Point(...) extends BasePoint is a compile error). (2) All records are implicitly final; you cannot subclass a record.",
+            whatItIs: "The Java Language Specification strictly enforces:\n\n1. All records implicitly extend java.lang.Record. Because Java supports single class inheritance, a record cannot extend any other class (e.g. public record Point(...) extends BasePoint is a compile error).\n\n2. All records are implicitly final; you cannot subclass a record.",
             whyItExists: "Preserves the mathematical semantics of algebraic data carriers. If a record could be extended with additional state, equals() and hashCode() contracts would break.",
             codeDemo: {
               language: "java",
@@ -153,7 +207,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Jackson 2.12+ (standard in Spring Boot 2.5+ and 3.x) natively supports Java records out of the box, using the canonical constructor for deserialization and accessors for serialization without annotations.",
             mentalModel: "Jackson speaks Record natively: it reads JSON keys and feeds them straight into the record's canonical constructor arguments without needing reflection hacks or private field injection.",
-            whatItIs: "Traditional classes required Jackson to use a default no-arg constructor and set private fields via reflection or setters. Records have no no-arg constructor. Jackson detects records automatically, extracts constructor parameter names, and deserializes JSON directly through the canonical constructor.",
+            whatItIs: "- Traditional classes required Jackson to use a default no-arg constructor and set private fields via reflection or setters.\n\n- Records have no no-arg constructor.\n\n- Jackson detects records automatically, extracts constructor parameter names, and deserializes JSON directly through the canonical constructor.",
             whyItExists: "Eliminates @JsonCreator, @JsonProperty, and @NoArgsConstructor annotations, making API DTO layers exceptionally clean.",
             codeDemo: {
               language: "java",
@@ -180,7 +234,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Local records are records declared inside a method body, used as temporary strongly-typed tuples for intermediate calculations without polluting the class namespace.",
             mentalModel: "Scratch paper on your desk: you need a quick table to calculate intermediate numbers for your taxes, but you shred the scratch paper once the final tax return is signed.",
-            whatItIs: "Java 16/17 allows declaring records inside methods. Unlike local classes, local records are implicitly static (they cannot capture local variables of the enclosing method). They provide type-safe intermediate data carriers in stream pipelines or complex algorithms.",
+            whatItIs: "- Java 16/17 allows declaring records inside methods.\n\n- Unlike local classes, local records are implicitly static (they cannot capture local variables of the enclosing method).\n\n- They provide type-safe intermediate data carriers in stream pipelines or complex algorithms.",
             whyItExists: "Before local records, developers either had to create awkward generic Pair<L, R> classes or pollute top-level package files with single-use helper classes.",
             codeDemo: {
               language: "java",
@@ -207,7 +261,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Record serialization is based purely on component state and cannot be customized via writeObject/readObject; deserialization always invokes the canonical constructor, guaranteeing validation cannot be bypassed.",
             mentalModel: "Standard serialization is a backdoor into your house where burglars can deposit objects directly into rooms without passing through the front door. Record serialization forces every object through the front door (canonical constructor) where guards check IDs.",
-            whatItIs: "In standard Java serialization, readObject bypasses constructors entirely, allowing corrupted byte streams to instantiate objects in invalid states. For Records: (1) readObject, writeObject, and readObjectNoData methods are completely ignored. (2) Deserialization extracts the component stream and passes them directly to the canonical constructor. (3) serialVersionUID is always 0L by default.",
+            whatItIs: "In standard Java serialization, readObject bypasses constructors entirely, allowing corrupted byte streams to instantiate objects in invalid states.\n\nFor Records:\n\n1. readObject, writeObject, and readObjectNoData methods are completely ignored.\n\n2. Deserialization extracts the component stream and passes them directly to the canonical constructor.\n\n3. serialVersionUID is always 0L by default.",
             whyItExists: "Fixes a 25-year-old security vulnerability in Java serialization where deserialization could bypass validation logic.",
             codeDemo: {
               language: "java",
@@ -240,8 +294,55 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Sealed classes and interfaces restrict which other classes or interfaces may extend or implement them, providing precise control over class hierarchies.",
             mentalModel: "A VIP guest list at a private event: instead of an open public door (anyone can enter) or a deadbolt lock (final class — no one can enter), the bouncer has an explicit permitted list of names (permits clause).",
-            whatItIs: "Before Java 17, inheritance was binary: either a class was open to everyone (default/public) or closed to everyone (final). Sealed classes introduce a middle ground: public sealed class Shape permits Circle, Square, Triangle {}. Only the classes listed in the permits clause are allowed to extend Shape.",
+            whatItIs: "- **Before Java 17, inheritance was binary**: either a class was open to everyone (default/public) or closed to everyone (final).\n\n- **Sealed classes introduce a middle ground**: public sealed class Shape permits Circle, Square, Triangle {}.\n\n- Only the classes listed in the permits clause are allowed to extend Shape.",
             whyItExists: "Enables robust Domain-Driven Design (DDD), models Algebraic Data Types (ADT), and enables the compiler to verify exhaustive pattern matching without needing defensive default branches.",
+            flowDiagram: {
+              "title": "Sealed Classes Hierarchy & Exhaustive Switch Verification",
+              "subtitle": "Closed domain polymorphism verified strictly at compile time",
+              "steps": [
+                {
+                  "step": 1,
+                  "icon": "🔒",
+                  "title": "sealed interface Payment permits Card, Upi, Bank",
+                  "desc": "Compiler enforces strict closed whitelist — rogue external subclasses fail compile!"
+                }
+              ],
+              "branches": {
+                "condition": "3 Permitted Subclass Modifier Rules in Java 17",
+                "options": [
+                  {
+                    "label": "final class Card",
+                    "color": "green",
+                    "badgeText": "✓ CLOSED LEAF",
+                    "description": "No further inheritance allowed",
+                    "steps": [
+                      {
+                        "step": "1",
+                        "icon": "🍃",
+                        "title": "Terminates Inheritance Branch",
+                        "desc": "Ideal for Records (all records are implicitly final!)"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "sealed / non-sealed Subclass",
+                    "color": "blue",
+                    "badgeText": "▸ CONTROLLED OR OPEN",
+                    "description": "Explicit sub-hierarchy choice",
+                    "steps": [
+                      {
+                        "step": "2",
+                        "icon": "🔀",
+                        "title": "sealed (new permits) or non-sealed (reopens branch)",
+                        "desc": "Enables exhaustive switch without needing an error-prone `default`!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "terminalTitle": "PAIR SEALED INTERFACES + RECORDS FOR ALGEBRAIC DATA TYPES",
+              "terminalDesc": "Adding a 4th permitted subtype immediately highlights every unhandled switch at compile time"
+            },
             codeDemo: {
               language: "java",
               code: "// Sealed interface permitting only two outcomes:\npublic sealed interface PaymentResult permits Success, Failure {}\n\n// Subclasses MUST specify their own inheritance modifier:\npublic final class Success implements PaymentResult {\n    private final String transactionId;\n    public Success(String txId) { this.transactionId = txId; }\n    public String transactionId() { return transactionId; }\n}\n\npublic final class Failure implements PaymentResult {\n    private final String errorMessage;\n    public Failure(String msg) { this.errorMessage = msg; }\n    public String errorMessage() { return errorMessage; }\n}\n\n// Any other class attempting: class Pending implements PaymentResult {} -> COMPILE ERROR!",
@@ -267,7 +368,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "final closes the branch completely; sealed continues restricted inheritance with its own permits list; non-sealed opens the branch back up to arbitrary unrestricted inheritance.",
             mentalModel: "final is a cul-de-sac (dead end). sealed is a gated private road with its own security booth. non-sealed is an open public highway connecting to the rest of the world.",
-            whatItIs: "Every permitted subclass of a sealed class must declare one of three modifiers: (1) final: prevents any further subclassing. (2) sealed: permits only a specified subset of subclasses down the hierarchy. (3) non-sealed: removes the sealing restriction, allowing any arbitrary class to extend it.",
+            whatItIs: "Every permitted subclass of a sealed class must declare one of three modifiers:\n\n1. **final**: prevents any further subclassing.\n\n2. **sealed**: permits only a specified subset of subclasses down the hierarchy.\n\n3. **non-sealed**: removes the sealing restriction, allowing any arbitrary class to extend it.",
             whyItExists: "Gives library authors fine-grained control over which parts of a framework hierarchy remain closed vs open for extension.",
             comparisonTable: {
               title: "Permitted Subclass Modifiers: final vs sealed vs non-sealed",
@@ -303,7 +404,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Permitted subclasses must reside in the same module as the sealed class, or in the exact same package if working in an unnamed module (traditional classpath).",
             mentalModel: "You can't write someone into your will who lives in an uncharted, inaccessible foreign country that your lawyer cannot verify at probate time.",
-            whatItIs: "The Java compiler enforces: (1) In a named module: the sealed class and all permitted subclasses must be declared in the same module (can be in different packages within that module). (2) In an unnamed module (no module-info.java): the sealed class and all permitted subclasses must reside in the exact same package.",
+            whatItIs: "The Java compiler enforces:\n\n1. **In a named module**: the sealed class and all permitted subclasses must be declared in the same module (can be in different packages within that module).\n\n2. **In an unnamed module (no module-info.java)**: the sealed class and all permitted subclasses must reside in the exact same package.",
             whyItExists: "Ensures the compiler can discover and verify all subclasses at compile-time to guarantee hierarchy closure and exhaustiveness.",
             codeDemo: {
               language: "java",
@@ -313,7 +414,7 @@ export const java17LanguageFeaturesCategory: Category = {
             tradeoffs: "External consumer libraries cannot add implementations to a sealed interface unless granted a non-sealed extension point.",
             followUpQuestions: [
               {
-                question: "When can the 'permits' clause be omitted?",
+                question: "When can the permits clause be omitted?",
                 answer: "When all permitted subclasses are declared inside the exact same source file (.java file) as the sealed class; the compiler infers them automatically."
               }
             ],
@@ -329,8 +430,8 @@ export const java17LanguageFeaturesCategory: Category = {
           lastVerified: "2026-10-02",
           answer: {
             quickAnswer: "Because the compiler knows every possible subclass of a sealed class at compile-time, it can verify whether a switch covers all cases; if exhaustive, no default branch is required.",
-            mentalModel: "A traffic signal with only Red, Yellow, Green. If you program actions for all three lights, an 'other' condition is impossible because the physical universe of lights has been sealed.",
-            whatItIs: "When switching over an instance of a sealed class/interface, if you handle every permitted subclass, the compiler recognizes the switch as exhaustive. This provides a massive advantage: if someone adds a new permitted subclass tomorrow, the compiler throws a compile error at every switch site, forcing developers to update their business logic.",
+            mentalModel: "A traffic signal with only Red, Yellow, Green. If you program actions for all three lights, an other condition is impossible because the physical universe of lights has been sealed.",
+            whatItIs: "- When switching over an instance of a sealed class/interface, if you handle every permitted subclass, the compiler recognizes the switch as exhaustive.\n\n- **This provides a massive advantage**: if someone adds a new permitted subclass tomorrow, the compiler throws a compile error at every switch site, forcing developers to update their business logic.",
             whyItExists: "Traditional default branches hide bugs: when a new type is added, the code silently falls into default instead of failing at compile-time.",
             codeDemo: {
               language: "java",
@@ -340,7 +441,7 @@ export const java17LanguageFeaturesCategory: Category = {
             tradeoffs: "If any subclass in the hierarchy is declared non-sealed, the compiler cannot guarantee exhaustiveness and will require a default branch.",
             followUpQuestions: [
               {
-                question: "Why is avoiding a 'default' branch considered a best practice with sealed classes?",
+                question: "Why is avoiding a default branch considered a best practice with sealed classes?",
                 answer: "Because a default branch silently consumes newly added subclasses, preventing the compiler from alerting you to unhandled business cases."
               }
             ],
@@ -357,7 +458,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Enums represent fixed singletons with no distinct per-instance state; sealed interfaces represent fixed type families where each instance can have distinct state, constructors, and behavior.",
             mentalModel: "Enums are a set of color chips (RED, GREEN, BLUE — each is just a constant). Sealed classes are a set of blueprints (Circle with radius, Rectangle with width/height — each has distinct data).",
-            whatItIs: "Enums are essentially sealed classes with a fixed set of singleton values. Sealed interfaces (Algebraic Data Types) allow each permitted subclass or record to carry its own custom fields, state, and methods, combining the closed hierarchy of enums with the rich data modeling of classes.",
+            whatItIs: "- Enums are essentially sealed classes with a fixed set of singleton values.\n\n- Sealed interfaces (Algebraic Data Types) allow each permitted subclass or record to carry its own custom fields, state, and methods, combining the closed hierarchy of enums with the rich data modeling of classes.",
             whyItExists: "Enums cannot hold unique per-event payload data; sealed interfaces solve this cleanly.",
             comparisonTable: {
               title: "Sealed Interfaces vs Enum Types Comparison",
@@ -396,7 +497,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Yes! Records are implicitly final, satisfying the requirement that permitted subclasses must specify their inheritance modifier.",
             mentalModel: "Peanut butter and jelly: Records provide transparent, immutable data containers; Sealed Interfaces provide the closed umbrella hierarchy. Together they create clean Algebraic Data Types.",
-            whatItIs: "When public sealed interface Command permits AddUser, DeleteUser {} is defined, records can directly implement it: public record AddUser(String name) implements Command {}. Because records are automatically final, you don't even need to write the final keyword.",
+            whatItIs: "- When public sealed interface Command permits AddUser, DeleteUser {} is defined, records can directly implement it: public record AddUser(String name) implements Command {}.\n\n- Because records are automatically final, you don't even need to write the final keyword.",
             whyItExists: "This combination is the idiomatic modern Java way to express sum types (tagged unions) found in languages like Haskell, Scala, and Rust.",
             codeDemo: {
               language: "java",
@@ -406,7 +507,7 @@ export const java17LanguageFeaturesCategory: Category = {
             tradeoffs: "Records cannot extend abstract classes; they can only implement sealed interfaces.",
             followUpQuestions: [
               {
-                question: "Do you need to write 'public final record'?",
+                question: "Do you need to write public final record?",
                 answer: "No, records are implicitly final; writing final is redundant."
               }
             ],
@@ -423,7 +524,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Use classObj.isSealed() to check if a class is sealed, and classObj.getPermittedSubclasses() to retrieve an array of ClassDesc representing permitted subclasses.",
             mentalModel: "Looking at the building directory in the lobby: isSealed() checks if the building is a private membership club, and getPermittedSubclasses() reads the list of approved member firms.",
-            whatItIs: "Java 17 added two new methods to java.lang.Class: (1) public boolean isSealed(): returns true if the class or interface is sealed. (2) public Class<?>[] getPermittedSubclasses(): returns an array of Class objects representing the permitted direct subclasses, or null if the class is not sealed.",
+            whatItIs: "Java 17 added two new methods to java.lang.Class:\n\n1. **public boolean isSealed()**: returns true if the class or interface is sealed.\n\n2. **public Class<?>[] getPermittedSubclasses()**: returns an array of Class objects representing the permitted direct subclasses, or null if the class is not sealed.",
             whyItExists: "Allows frameworks, serialization engines, and bytecode generators to inspect and validate sealed type constraints at runtime.",
             codeDemo: {
               language: "java",
@@ -456,7 +557,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "It combines the type check and explicit type cast into a single operation: if (obj instanceof String s), automatically declaring and casting the pattern variable s.",
             mentalModel: "An automated security scanner: it scans your luggage and, if approved, immediately unpacks the laptop onto the tray for you, rather than making you unlock and unpack it manually.",
-            whatItIs: "In pre-Java 16 code, every instanceof check was immediately followed by a redundant cast: if (o instanceof String) { String s = (String) o; ... }. Pattern matching binds the cast object to a pattern variable s in the same expression.",
+            whatItIs: "- In pre-Java 16 code, every instanceof check was immediately followed by a redundant cast: if (o instanceof String) { String s = (String) o; ... }.\n\n- Pattern matching binds the cast object to a pattern variable s in the same expression.",
             whyItExists: "Eliminates repetitive, error-prone manual casts that cluttered Java codebases for 25 years.",
             comparisonTable: {
               title: "Pattern Matching for instanceof vs Traditional instanceof + Cast",
@@ -473,13 +574,13 @@ export const java17LanguageFeaturesCategory: Category = {
             codeDemo: {
               language: "java",
               code: "Object obj = \"Java 17 LTS\";\n\n// Old way (Pre-Java 16):\nif (obj instanceof String) {\n    String s = (String) obj; // Redundant manual cast\n    System.out.println(s.toLowerCase());\n}\n\n// Java 17 Pattern Matching:\nif (obj instanceof String s) {\n    // 's' is automatically cast and in scope!\n    System.out.println(s.toLowerCase());\n}",
-              explanation: "Variable 's' is only in scope where the condition is guaranteed to be true."
+              explanation: "Variable s is only in scope where the condition is guaranteed to be true."
             },
             tradeoffs: "Pattern variables cannot shadow existing local variables in the same scope.",
             followUpQuestions: [
               {
-                question: "What happens if obj is null in 'if (obj instanceof String s)'?",
-                answer: "The instanceof check returns false, 's' is not bound, and the if block is skipped safely without NullPointerException."
+                question: "What happens if obj is null in if (obj instanceof String s)?",
+                answer: "The instanceof check returns false, s is not bound, and the if block is skipped safely without NullPointerException."
               }
             ],
             usedInProduction: "Writing equals() methods, request dispatchers, and polymorphic event listeners.",
@@ -495,17 +596,17 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "A pattern variable is only in scope in code branches where the compiler can prove the pattern has matched; it works with &&, but causes compile errors with ||.",
             mentalModel: "A key that only exists inside the room it unlocks. In any room where the door did not unlock, the key does not physically exist.",
-            whatItIs: "Flow scoping determines variable scope based on compiler reachability and boolean logic. In if (obj instanceof String s && s.length() > 5), the right side of && is only evaluated if the left side was true, so s is validly in scope! In contrast, in if (obj instanceof String s || ...), if the left side is false, the right side still executes where s was NOT matched, so using s on the right causes a compile error.",
+            whatItIs: "- Flow scoping determines variable scope based on compiler reachability and boolean logic.\n\n- In if (obj instanceof String s && s.length() > 5), the right side of && is only evaluated if the left side was true, so s is validly in scope!\n\n- In contrast, in if (obj instanceof String s || ...), if the left side is false, the right side still executes where s was NOT matched, so using s on the right causes a compile error.",
             whyItExists: "Guarantees complete compile-time type safety: a pattern variable is never accessible when null or of an incorrect type.",
             codeDemo: {
               language: "java",
               code: "public void process(Object obj) {\n    // LEGAL: 's' is in scope on the right side of &&\n    if (obj instanceof String s && s.length() > 3) {\n        System.out.println(\"Long string: \" + s.toUpperCase());\n    }\n\n    // COMPILE ERROR: Cannot use || because if obj is NOT String, right side still runs!\n    // if (obj instanceof String s || s.length() > 3) {}\n\n    // LEGAL with Early Return:\n    if (!(obj instanceof String s)) {\n        return; // Exits if NOT string\n    }\n    // 's' is in scope for the REST of the method because compiler knows it matched!\n    System.out.println(\"Rest of method: \" + s.toLowerCase());\n}",
-              explanation: "Notice how early return makes 's' accessible throughout the remainder of the method."
+              explanation: "Notice how early return makes s accessible throughout the remainder of the method."
             },
             tradeoffs: "Developers unfamiliar with flow scoping may be confused when a variable remains in scope after an inverted if (!instanceof) block.",
             followUpQuestions: [
               {
-                question: "Why does inverted if (!(obj instanceof String s)) allow 's' to be used after the block?",
+                question: "Why does inverted if (!(obj instanceof String s)) allow s to be used after the block?",
                 answer: "Because if the condition was false (meaning obj WAS a String), the method did not return, so obj is guaranteed to be String."
               }
             ],
@@ -522,7 +623,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "It condenses the classic 5-line equals() ceremony (null check, type check, casting) into a single, elegant one-line boolean expression.",
             mentalModel: "Revising a 3-page contract down to a single bullet point that says the exact same thing without the legal fluff.",
-            whatItIs: "Pre-Java 16 equals() implementations required checking (o == this), checking (o instanceof MyClass), casting (MyClass other = (MyClass) o), and comparing fields. Pattern matching collapses the type check and field comparisons into a single return statement.",
+            whatItIs: "- Pre-Java 16 equals() implementations required checking (o == this), checking (o instanceof MyClass), casting (MyClass other = (MyClass) o), and comparing fields.\n\n- Pattern matching collapses the type check and field comparisons into a single return statement.",
             whyItExists: "Reduces boilerplate, avoids ClassCastException, and makes equality checks concise and scannable.",
             codeDemo: {
               language: "java",
@@ -532,8 +633,8 @@ export const java17LanguageFeaturesCategory: Category = {
             tradeoffs: "If subclassing is allowed and symmetry is required, getClass() checks may be needed instead of instanceof depending on your domain.",
             followUpQuestions: [
               {
-                question: "Does 'o instanceof Employee other' handle null checks automatically?",
-                answer: "Yes, 'null instanceof Anything' always evaluates to false, so nulls are handled safely."
+                question: "Does o instanceof Employee other handle null checks automatically?",
+                answer: "Yes, null instanceof Anything always evaluates to false, so nulls are handled safely."
               }
             ],
             usedInProduction: "Standard implementation generated by modern IDEs (IntelliJ, Eclipse) and written in production POJOs.",
@@ -549,7 +650,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Pattern matching for switch allows switching on any object type and matching case labels against types and patterns (e.g. case String s), replacing long if-else-if instanceof chains.",
             mentalModel: "An automated postal sorting machine: boxes arriving on the belt are routed to bins based on their physical shape (case Envelope e, case Parcel p, case Tube t) rather than checking a number tag.",
-            whatItIs: "In Java 17 (previewed in 17, standardized in 21), switch can test for type patterns. Instead of switching only on primitives, Strings, and Enums, you can switch on any Object and bind typed pattern variables in each case branch.",
+            whatItIs: "- In Java 17 (previewed in 17, standardized in 21), switch can test for type patterns.\n\n- Instead of switching only on primitives, Strings, and Enums, you can switch on any Object and bind typed pattern variables in each case branch.",
             whyItExists: "Eliminates repetitive and error-prone if-instanceof-else chains, providing cleaner syntax and compile-time exhaustiveness checking.",
             codeDemo: {
               language: "java",
@@ -574,9 +675,9 @@ export const java17LanguageFeaturesCategory: Category = {
           frequency: 4,
           lastVerified: "2026-10-05",
           answer: {
-            quickAnswer: "Guarded patterns append a boolean condition to a type pattern (using && in Java 17 preview, or 'when' in Java 21), allowing a case branch to match only if both the type matches and the condition evaluates to true.",
-            mentalModel: "A bouncer with a two-part VIP rule: 'If the guest is a Student (type check) AND their ID shows they are under 21 (guard condition), grant free entry.'",
-            whatItIs: "Type matching alone is often not enough; you frequently need to check a property of the matched object. Guarded patterns allow refining the pattern: case String s && s.length() > 10 in Java 17 preview (standardized as case String s when s.length() > 10 in Java 21).",
+            quickAnswer: "Guarded patterns append a boolean condition to a type pattern (using && in Java 17 preview, or when in Java 21), allowing a case branch to match only if both the type matches and the condition evaluates to true.",
+            mentalModel: "A bouncer with a two-part VIP rule: If the guest is a Student (type check) AND their ID shows they are under 21 (guard condition), grant free entry.",
+            whatItIs: "- Type matching alone is often not enough; you frequently need to check a property of the matched object.\n\n- **Guarded patterns allow refining the pattern**: case String s && s.length() > 10 in Java 17 preview (standardized as case String s when s.length() > 10 in Java 21).",
             whyItExists: "Avoids nested if-else statements inside the case block, keeping the switch dispatch logic purely declarative.",
             codeDemo: {
               language: "java",
@@ -602,8 +703,8 @@ export const java17LanguageFeaturesCategory: Category = {
           lastVerified: "2026-10-06",
           answer: {
             quickAnswer: "Java 17 allows declaring case null directly inside a switch, executing a dedicated branch without throwing NullPointerException.",
-            mentalModel: "Putting a designated mail slot labeled 'Blank / Unaddressed' on the sorting wall instead of letting the sorting machine jam and sound an alarm every time an unaddressed envelope appears.",
-            whatItIs: "Historically, passing null to switch(x) resulted in an immediate, unavoidable NullPointerException before any case was evaluated. Modern switch allows case null -> ... or combined case null, default -> ..., making null a first-class citizen of switch control flow.",
+            mentalModel: "Putting a designated mail slot labeled Blank / Unaddressed on the sorting wall instead of letting the sorting machine jam and sound an alarm every time an unaddressed envelope appears.",
+            whatItIs: "- Historically, passing null to switch(x) resulted in an immediate, unavoidable NullPointerException before any case was evaluated.\n\n- Modern switch allows case null -> ... or combined case null, default -> ..., making null a first-class citizen of switch control flow.",
             whyItExists: "Eliminates the defensive if (x == null) check that developers were forced to write before every switch statement.",
             codeDemo: {
               language: "java",
@@ -614,7 +715,7 @@ export const java17LanguageFeaturesCategory: Category = {
             followUpQuestions: [
               {
                 question: "Can you combine null with default in a switch branch?",
-                answer: "Yes, 'case null, default -> ...' handles both null and all unmatched values in a single branch."
+                answer: "Yes, case null, default -> ... handles both null and all unmatched values in a single branch."
               }
             ],
             usedInProduction: "Null-safe API response formatters and webhook event payload processors.",
@@ -636,7 +737,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "Switch expressions return a value, use arrow syntax (->) to eliminate fall-through bugs without break, require exhaustive coverage, and end with a semicolon.",
             mentalModel: "A switch statement is like a sequence of hallways with doors where you might slide through multiple doors unless you hit a stop sign (break). A switch expression is a clean vending machine: you press a button, and exactly one item drops out into your hand.",
-            whatItIs: "Traditional switch was purely a control flow statement. Standardized in Java 14 (part of Java 17 LTS), switch expressions: (1) Can return a value assigned to a variable. (2) Use case X -> expression which has no fall-through. (3) Support comma-separated multiple labels: case A, B, C ->. (4) Must be exhaustive (cover all possible input values or provide default).",
+            whatItIs: "Traditional switch was purely a control flow statement. Standardized in Java 14 (part of Java 17 LTS), switch expressions:\n\n1. Can return a value assigned to a variable.\n\n2. Use case X -> expression which has no fall-through.\n\n3. **Support comma-separated multiple labels**: case A, B, C ->.\n\n4. Must be exhaustive (cover all possible input values or provide default).",
             whyItExists: "Eliminates notorious fall-through bugs where forgetting a break statement caused silent execution of subsequent cases.",
             comparisonTable: {
               title: "Switch Expressions vs Traditional Switch Statements",
@@ -659,7 +760,7 @@ export const java17LanguageFeaturesCategory: Category = {
             followUpQuestions: [
               {
                 question: "Can you use the traditional colon syntax with switch expressions?",
-                answer: "Yes, but you must use the yield keyword to return values (e.g. case MONDAY: yield 'Busy';)."
+                answer: "Yes, but you must use the yield keyword to return values (e.g. case MONDAY: yield Busy;)."
               }
             ],
             usedInProduction: "Mapping HTTP status codes, parsing command-line flags, and resolving business tier rates.",
@@ -674,15 +775,15 @@ export const java17LanguageFeaturesCategory: Category = {
           lastVerified: "2026-10-02",
           answer: {
             quickAnswer: "yield produces the final value of a multi-statement block inside a switch expression, distinguishing returning a value from the switch vs returning from the enclosing method.",
-            mentalModel: "yield is a local return for the switch expression box. If you used 'return', you would exit the entire building (the method); 'yield' simply hands the item out of the vending machine (the switch).",
-            whatItIs: "When a case branch in a switch expression requires multiple statements, you enclose the branch in curly braces {}. You cannot use return because return would terminate the enclosing method. yield specifies the value that the switch expression evaluates to.",
+            mentalModel: "yield is a local return for the switch expression box. If you used return, you would exit the entire building (the method); yield simply hands the item out of the vending machine (the switch).",
+            whatItIs: "- When a case branch in a switch expression requires multiple statements, you enclose the branch in curly braces {}.\n\n- You cannot use return because return would terminate the enclosing method. yield specifies the value that the switch expression evaluates to.",
             whyItExists: "Solves the naming conflict between exiting a method (return) and resolving the value of a switch expression.",
             codeDemo: {
               language: "java",
               code: "int statusCode = 503;\n\nString statusMessage = switch (statusCode) {\n    case 200 -> \"OK\";\n    case 404 -> \"Not Found\";\n    case 500, 502, 503 -> {\n        // Multi-line block: perform logging or computation\n        System.err.println(\"Critical Server Error encountered: \" + statusCode);\n        String alertId = UUID.randomUUID().toString();\n        // yield produces the value for statusMessage:\n        yield \"Server Error [Alert: \" + alertId + \"]\";\n    }\n    default -> {\n        yield \"Unknown Status\";\n    }\n};\n\nSystem.out.println(statusMessage);",
               explanation: "yield exits the switch block with the computed String value."
             },
-            tradeoffs: "yield is a contextual keyword, not a reserved word; existing variables named 'yield' will still compile.",
+            tradeoffs: "yield is a contextual keyword, not a reserved word; existing variables named yield will still compile.",
             followUpQuestions: [
               {
                 question: "Can yield be used outside a switch expression?",
@@ -701,8 +802,8 @@ export const java17LanguageFeaturesCategory: Category = {
           lastVerified: "2026-10-01",
           answer: {
             quickAnswer: "Text Blocks are multiline string literals enclosed in triple double quotes (\"\"\") that preserve formatting without string concatenation or explicit \\n escape sequences.",
-            mentalModel: "Writing an email in a rich text editor where you press Enter naturally, rather than writing a continuous telegram and typing 'STOP' at every line break.",
-            whatItIs: "Standardized in Java 15 and part of Java 17 LTS, a text block opens with \"\"\" followed by a mandatory line break, and closes with \"\"\". Everything between the opening and closing delimiters is treated as a String literal, preserving newlines and quotes without escaping.",
+            mentalModel: "Writing an email in a rich text editor where you press Enter naturally, rather than writing a continuous telegram and typing STOP at every line break.",
+            whatItIs: "- Standardized in Java 15 and part of Java 17 LTS, a text block opens with \"\"\" followed by a mandatory line break, and closes with \"\"\".\n\n- Everything between the opening and closing delimiters is treated as a String literal, preserving newlines and quotes without escaping.",
             whyItExists: "Embedding SQL queries, JSON payloads, XML, and HTML inside Java previously required ugly string concatenations and dozens of escaped quotes (\\\" or \\n).",
             codeDemo: {
               language: "java",
@@ -729,7 +830,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "The compiler determines common indentation by looking at the leftmost non-whitespace character across all lines and the position of the closing \"\"\", automatically stripping all shared leading indentation.",
             mentalModel: "A teacher adjusting test margins: if every student indented their paragraph by 4 inches to match the page margin, the teacher ignores the 4 inches (incidental) and only grades relative indents (essential).",
-            whatItIs: "Incidental whitespace is the indentation added purely to align code with surrounding Java class methods. Essential whitespace is the indentation meant to be part of the actual string value. The compiler finds the minimum indentation across all lines (including the closing delimiter line) and removes it from every line.",
+            whatItIs: "- Incidental whitespace is the indentation added purely to align code with surrounding Java class methods.\n\n- Essential whitespace is the indentation meant to be part of the actual string value.\n\n- The compiler finds the minimum indentation across all lines (including the closing delimiter line) and removes it from every line.",
             whyItExists: "Prevents text blocks from carrying 20 unwanted leading spaces just because they were indented inside a nested Java method.",
             codeDemo: {
               language: "java",
@@ -756,7 +857,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "\\s explicitly preserves trailing whitespace (which the compiler strips by default); \\ suppresses line terminators to allow writing a single logical line across multiple source lines.",
             mentalModel: "\\s is an anchor holding invisible spaces in place. \\ is a needle and thread sewing two lines of text into one seamless continuous line.",
-            whatItIs: "Text blocks automatically strip trailing whitespace from every line by default. (1) \\s translates to a single ASCII space (0x20) and prevents the compiler from stripping preceding trailing spaces. (2) \\ at the end of a line acts as a line-continuation character, preventing the newline from being included in the resulting string.",
+            whatItIs: "Text blocks automatically strip trailing whitespace from every line by default.\n\n1. \\s translates to a single ASCII space (0x20) and prevents the compiler from stripping preceding trailing spaces.\n\n2. \\ at the end of a line acts as a line-continuation character, preventing the newline from being included in the resulting string.",
             whyItExists: "Provides precise control over trailing spaces in fixed-width formats and prevents long SQL queries from wrapping newlines if not desired.",
             codeDemo: {
               language: "java",
@@ -783,7 +884,7 @@ export const java17LanguageFeaturesCategory: Category = {
           answer: {
             quickAnswer: "formatted(Object... args) is an instance method on String that works like String.format() but can be called fluently on any string or text block directly.",
             mentalModel: "Filling out a pre-printed form: instead of putting the form through an external printing machine (String.format(form, a, b)), the form has a self-filling stamp (form.formatted(a, b)).",
-            whatItIs: "Java 15 introduced public String formatted(Object... args). Instead of wrapping a text block inside verbose String.format(\"\"\"...\"\"\", arg1, arg2), you chain .formatted() directly at the closing delimiter.",
+            whatItIs: "- Java 15 introduced public String formatted(Object... args).\n\n- Instead of wrapping a text block inside verbose String.format(\"\"\"...\"\"\", arg1, arg2), you chain .formatted() directly at the closing delimiter.",
             whyItExists: "Improves readability and eliminates awkward nested parenthesis syntax when injecting variables into multiline templates.",
             codeDemo: {
               language: "java",

@@ -2,116 +2,706 @@ import { Category } from "@/types";
 
 export const architecturePatternsCategory: Category = {
   id: "ms-architecture",
-  title: "Architecture & Patterns",
+  title: "Architecture & Service Decomposition",
   icon: "🏛️",
   subTopics: [
     {
       id: "microservices-fundamentals",
-      title: "Microservices Fundamentals",
+      title: "Monolith, Decomposition & Migration",
       questions: [
         {
           id: "ms-arch-1",
-          question: "Monolith vs Microservices — when would you choose each?",
+          question: "Monolith vs Modular Monolith vs Microservices — when should you choose each?",
           difficulty: "Medium",
           frequency: 5,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Choose a monolith for small teams, early-stage products, and tight deadlines where simplicity and fast iteration matter; choose microservices when you need independent scaling, team autonomy, fault isolation, and your domain is well-understood enough to draw clean service boundaries.",
-            mentalModel: "Think of a monolith as a single all-in-one Swiss Army knife — compact, easy to carry, everything in one place. Microservices are a professional workshop with dedicated power tools — each tool does one job exceptionally well, but you need a bigger garage, a workbench, and the discipline to keep everything organized. You don't build a workshop to fix a leaky faucet.",
-            whatItIs: "A monolith is a single deployable unit where all application modules (user management, orders, payments, notifications) share the same process, memory, and database. All modules communicate via in-process method calls. A microservices architecture decomposes the application into independently deployable services, each owning its own data store (Database-per-Service pattern), communicating over the network via REST, gRPC, or messaging. Each service can be developed, deployed, and scaled independently.\n\nKey characteristics of a monolith:\n• Single codebase and deployment artifact (one WAR/JAR)\n• Shared database with ACID transactions across modules\n• In-process communication (method calls, no network latency)\n• Single technology stack enforced across all modules\n• Simpler debugging — one process, one log, one stack trace\n\nKey characteristics of microservices:\n• Each service is a separate process with its own repository, CI/CD pipeline, and database\n• Services communicate over the network (HTTP, gRPC, messaging)\n• Each team owns one or more services end-to-end (you build it, you run it)\n• Technology diversity — each service can use the best language/framework for its problem\n• Independent scaling — scale only the services that need it\n\nConway's Law plays a critical role: your system architecture will mirror your team communication structure. A team of 5 developers forcing microservices will create an over-engineered mess. A team of 200 working on a monolith will create merge conflicts and deployment bottlenecks.\n\nMigration strategy — the Strangler Fig pattern: gradually extract modules from the monolith into microservices, routing traffic through an API gateway or facade. The monolith shrinks over time until it can be fully decommissioned. This avoids risky big-bang rewrites.",
-            whyItExists: "Microservices emerged because large engineering organizations (Netflix, Amazon, Uber) hit scaling limits with monoliths: deployment cycles took weeks, a single bug could bring down the entire system, teams blocked each other on shared codebases, and scaling required replicating the entire application even if only one module was under load. Microservices solve organizational scaling (team autonomy), technical scaling (independent resource allocation), and resilience (fault isolation). However, they introduce distributed system challenges: network partitions, eventual consistency, operational complexity (service discovery, distributed tracing, configuration management), and higher infrastructure costs.",
+            quickAnswer:
+              "Start with a **Modular Monolith** when your team is small (`under 15 engineers`) or your product rules are still changing — you get fast local debugging, simple ACID database transactions, and one easy deployment. Move to **Microservices** only when multiple independent teams need to deploy separately, scale specific features independently, and isolate crashes across services.",
+            mentalModel:
+              "• **Classic Monolith**: One giant house where everyone shares one open room — cheap to build, hard to renovate later.\n• **Modular Monolith**: A well-planned apartment building with separate locked rooms (**strict module boundaries**) sharing one foundation (**1 database**).\n• **Microservices**: Separate houses across a city — any house can rebuild cleanly on its own, but talking across houses needs roads, traffic lights, and delivery tracking (**network + tracing + retries**).",
+            whatItIs:
+              "**Compare the 3 Architectures Clearly:**\n• **Classic Monolith**: One single codebase and one database where any class can call any table freely. Easy to start, but turns into messy tightly coupled spaghetti as teams grow.\n• **Modular Monolith (Best Default Start)**: Runs inside **one deployable JAR** and **one database**, but separates code into strict modules (`orders`, `billing`, `inventory`) with private tables and clean internal Java interfaces.\n• **Microservices**: Splits each business domain into an **independent process** with its **own CI/CD pipeline** and **own private database**.\n\n**4-Step Decision Guide Before Splitting into Microservices:**\n1. **Check team size**: Do you have 3+ autonomous teams stepping on each other's Git pull requests?\n2. **Check scaling needs**: Does one hot feature (`search`) need 20 pods while `billing` only needs 2 pods?\n3. **Check deployment speed**: Are teams blocked waiting for a risky all-in-one weekly release train?\n4. **Check operational readiness**: Do you already have centralized logs, distributed tracing, automated CI/CD, and Kubernetes/container ops?",
+            whyItExists:
+              "Choosing microservices too early crushes small teams with network bugs and DevOps overhead; staying in an unstructured monolith forever slows down large engineering organizations.",
+            flowDiagram: {
+              title: "Architecture Decision Guide: Modular Monolith vs Microservices",
+              subtitle: "Follow a clear step-by-step decision instead of splitting prematurely",
+              steps: [
+                {
+                  step: 1,
+                  icon: "📐",
+                  title: "Step 1: Evaluate Team Count, Domain Stability & Scaling Needs",
+                  desc: "Ask if domain boundaries are clear and whether independent deploys actually solve a bottleneck"
+                }
+              ],
+              branches: {
+                condition: "Small/Evolving Team OR Multi-Team Independent Scale?",
+                options: [
+                  {
+                    label: "Modular Monolith",
+                    color: "green",
+                    badgeText: "✓ BEST STARTING DEFAULT",
+                    description: "Strict modules inside 1 deployable app",
+                    steps: [
+                      {
+                        step: "M1",
+                        icon: "🏠",
+                        title: "Fast In-Memory Calls + Single ACID Database",
+                        desc: "Zero network retries or distributed Sagas; extract any hot module cleanly later"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Microservices Architecture",
+                    color: "blue",
+                    badgeText: "▸ AUTONOMOUS TEAMS & SCALE",
+                    description: "Separate processes with private databases",
+                    steps: [
+                      {
+                        step: "S1",
+                        icon: "🔗",
+                        title: "Independent Pipelines, Scaling & Fault Isolation",
+                        desc: "Supported by API Gateway, Distributed Tracing, Circuit Breakers & Sagas"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "AVOID THE DISTRIBUTED MONOLITH TRAP",
+              terminalDesc: "Microservices that share one database or must deploy together suffer the pain of both architectures!"
+            },
+            comparisonTable: {
+              title: "Classic Monolith vs Modular Monolith vs Microservices",
+              headers: ["Dimension", "Classic Monolith", "Modular Monolith", "Microservices"],
+              rows: [
+                ["Deploy Units", "1 single JAR / WAR", "1 modular JAR (e.g. Spring Modulith)", "1 separate service per domain"],
+                ["Cross-Module Calls", "Direct Java method calls", "Public module interfaces only", "Network calls (REST, gRPC, Kafka)"],
+                ["Transactions", "Simple local `@Transactional`", "Simple local `@Transactional`", "Eventual consistency (Saga / Outbox)"],
+                ["Scaling", "Scale entire application", "Scale entire application", "Scale hot services independently"],
+                ["Operational Effort", "Low (1 pipeline, 1 DB)", "Low (clean module tests)", "High (Gateway, Tracing, CI/CD, K8s)"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "// === MONOLITH: Single Spring Boot application ===\n@SpringBootApplication\npublic class MonolithApp {\n    public static void main(String[] args) {\n        SpringApplication.run(MonolithApp.class, args);\n    }\n}\n\n@Service\npublic class OrderService {\n    private final PaymentService paymentService; // Direct method call\n    private final InventoryService inventoryService;\n\n    @Transactional // Single ACID transaction across modules\n    public Order placeOrder(OrderRequest request) {\n        inventoryService.reserve(request.getItems());\n        paymentService.charge(request.getPaymentDetails());\n        return orderRepository.save(new Order(request));\n    }\n}\n\n// === MICROSERVICES: Separate Spring Boot applications ===\n// order-service/src/main/java/OrderServiceApp.java\n@SpringBootApplication\npublic class OrderServiceApp {\n    public static void main(String[] args) {\n        SpringApplication.run(OrderServiceApp.class, args);\n    }\n}\n\n@Service\npublic class OrderService {\n    private final WebClient paymentClient;  // Network call\n    private final WebClient inventoryClient;\n\n    public Mono<Order> placeOrder(OrderRequest request) {\n        return inventoryClient.post()\n            .uri(\"/api/inventory/reserve\")\n            .bodyValue(request.getItems())\n            .retrieve()\n            .bodyToMono(ReservationResponse.class)\n            .flatMap(reservation -> paymentClient.post()\n                .uri(\"/api/payments/charge\")\n                .bodyValue(request.getPaymentDetails())\n                .retrieve()\n                .bodyToMono(PaymentResponse.class))\n            .map(payment -> orderRepository.save(new Order(request)));\n    }\n}",
-              explanation: "The monolith uses direct method calls and a single @Transactional boundary across all modules. The microservices version makes network calls via WebClient and must handle partial failures — if payment succeeds but inventory fails, you need compensating transactions (Saga pattern). This illustrates the fundamental tradeoff: simplicity vs resilience."
+              code: "// In a Modular Monolith, both steps share ONE atomic database transaction:\n@Transactional\npublic void placeOrder(OrderRequest req) {\n    orderRepo.save(Order.from(req));\n    paymentService.charge(req.amount()); // If this fails, order ALSO rolls back automatically!\n}\n\n// In Microservices, payment lives across a network boundary:\npublic void placeOrder(OrderRequest req) {\n    orderRepo.savePending(Order.from(req));       // Step 1: Local DB commit\n    paymentGrpcClient.charge(req.amount());       // Step 2: Network call (can timeout! Requires Saga/Retry)\n}",
+              explanation: "Crossing a network boundary turns simple `@Transactional` rollback guarantees into partial-failure workflows that need timeouts, retries, and Sagas."
             },
-            tradeoffs: "Monolith Pros: Simple to develop, test, deploy, and debug; single ACID transaction support; no network latency between modules; easier onboarding for new developers; lower infrastructure costs. Monolith Cons: Tight coupling makes changes risky; entire app must be redeployed for any change; cannot scale individual modules independently; technology lock-in; large codebase becomes unwieldy. Microservices Pros: Independent deployment and scaling; fault isolation (one service crash doesn't take down others); team autonomy; technology diversity; better alignment with CI/CD. Microservices Cons: Distributed system complexity (network failures, eventual consistency); operational overhead (monitoring, tracing, service mesh); data consistency challenges (Saga pattern instead of ACID); higher latency for cross-service calls; harder debugging across services; infrastructure cost.",
+            tradeoffs:
+              "• **Golden rule**: Never build a **Distributed Monolith** (services that live in separate containers but share one database and must deploy together in lockstep).",
             followUpQuestions: [
               {
-                question: "What is the Strangler Fig migration pattern?",
-                answer: "Named after the strangler fig vine that grows around a tree, this pattern incrementally replaces monolith functionality by routing specific API calls to new microservices through an API gateway or reverse proxy. Old routes go to the monolith; new/migrated routes go to the new service. Over time, more routes are strangled away from the monolith until it can be decommissioned. Martin Fowler popularized this approach as the safest way to decompose monoliths."
-              },
-              {
-                question: "How does Conway's Law affect architecture decisions?",
-                answer: "Conway's Law states that organizations design systems that mirror their communication structures. If you have 4 teams, you'll get 4 services. This means you should align service boundaries with team boundaries. Amazon's 'two-pizza teams' (6-10 people) each own one or more microservices. Trying to split a service owned by one team into microservices across teams — or forcing one team to maintain 20 microservices — will fail. Architecture follows organization."
-              },
-              {
-                question: "When should you NOT use microservices?",
-                answer: "Don't use microservices when: (1) Your team is small (< 10 developers) — the operational overhead will slow you down. (2) You're an early-stage startup still discovering your domain — you'll draw service boundaries wrong and face expensive refactors. (3) Your app has strong ACID transaction requirements across modules. (4) You don't have the infrastructure maturity (CI/CD, monitoring, container orchestration). (5) Your modules are tightly coupled and share a lot of data. Start with a well-structured modular monolith and extract services only when you feel the pain."
+                question: "What is Conway's Law and why does it matter for microservices?",
+                answer:
+                  "Conway's Law states that software architecture mirrors how your engineering teams communicate. If two features are owned by the same 5-person team and always change together, splitting them into two microservices only creates extra network hops and coordination pain."
               }
             ],
-            usedInProduction: "Netflix migrated from a monolith to ~1000 microservices to handle 200M+ subscribers. Amazon decomposed its monolith after engineers spent 70% of their time coordinating deployments. Uber started as a monolith and moved to microservices when their team grew to 2000+ engineers. Shopify, however, deliberately chose a modular monolith (Ruby on Rails) and scales it successfully — proving that microservices aren't always the answer.",
-            relatedTopics: ["Strangler Fig Pattern", "Conway's Law", "Domain-Driven Design", "Database-per-Service", "Saga Pattern"]
+            usedInProduction:
+              "Shopify scales massively with a well-structured Modular Monolith; Amazon, Uber, and Netflix run hundreds of microservices for independent team speed.",
+            relatedTopics: ["Bounded Contexts (DDD)", "Strangler Fig Pattern", "Database-per-Service"]
           }
         },
         {
-          id: "ms-arch-2",
-          question: "Explain the Circuit Breaker pattern and how it prevents cascading failures",
+          id: "ms-arch-7",
+          question: "How do you decompose a Monolith into Microservices using Bounded Contexts (DDD)?",
           difficulty: "Medium",
           frequency: 5,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "The Circuit Breaker pattern wraps remote service calls and monitors failures; when failures exceed a threshold, it 'trips open' and immediately returns a fallback response instead of waiting for timeouts, preventing a slow or failing downstream service from cascading failures upstream.",
-            mentalModel: "It works exactly like an electrical circuit breaker in your home. When too much current flows (too many failed requests), the breaker trips open to protect the entire house (system) from burning down. After a cooldown period, the breaker goes to half-open — it lets a test amount of current through to check if the problem is fixed. If the test succeeds, the circuit closes and normal operation resumes.",
-            whatItIs: "The Circuit Breaker pattern has three states:\n\n1. CLOSED (normal): All requests pass through to the downstream service. The circuit breaker monitors the failure rate. If failures exceed the configured threshold (e.g., 50% of the last 100 calls), it transitions to OPEN.\n\n2. OPEN (protecting): All requests are immediately rejected or routed to a fallback — no calls to the failing service. This prevents threads from being tied up waiting for timeouts. After a configured wait duration (e.g., 30 seconds), it transitions to HALF_OPEN.\n\n3. HALF_OPEN (testing): A limited number of trial requests are allowed through. If they succeed, the circuit CLOSES. If they fail, it goes back to OPEN.\n\nKey configuration parameters:\n• failureRateThreshold: Percentage of failures to trip (e.g., 50%)\n• slidingWindowSize: Number of calls to evaluate (e.g., 100)\n• waitDurationInOpenState: How long to stay open before trying again (e.g., 30s)\n• permittedNumberOfCallsInHalfOpenState: How many test calls in half-open (e.g., 10)\n• slowCallRateThreshold: Percentage of slow calls to trip (e.g., 80%)\n• slowCallDurationThreshold: What counts as 'slow' (e.g., 2 seconds)\n\nThe circuit breaker is often combined with the Bulkhead pattern (isolate thread pools per service) and Retry pattern (with exponential backoff) for comprehensive resilience.",
-            whyItExists: "Without a circuit breaker, when Service B is slow or down, Service A's threads pile up waiting for responses (each blocked for the full timeout duration). Thread pools exhaust, requests queue up, and soon Service A itself becomes unresponsive — even for requests that don't involve Service B. This cascading failure can take down the entire system. Netflix experienced this in production: a single slow recommendation service brought down their entire streaming platform. The circuit breaker pattern was popularized by Michael Nygard in 'Release It!' and implemented at scale by Netflix with Hystrix (now deprecated in favor of Resilience4j).",
+            quickAnswer:
+              "Break down a monolith by **business capabilities (Bounded Contexts)** using Domain-Driven Design — NOT by technical layers like UI/Controller/DB services and NOT by splitting every single table into its own microservice. Each service should own complete workflows and data that change together for the same team.",
+            mentalModel:
+              "• Notice how the word **Customer** means different things in different rooms of a company:\n  - To **Shipping**, a Customer is a name and street address.\n  - To **Billing**, a Customer is a tax ID and credit card.\n• Instead of forcing one giant `Customer` mega-service that everyone fights over, each **Bounded Context** owns only the exact fields and rules it cares about!",
+            whatItIs:
+              "**5-Step Process to Split Services Cleanly:**\n1. **Map business workflows (Event Storming)**: List the key actions in your company (`Order Placed`, `Payment Charged`, `Package Shipped`).\n2. **Find natural Bounded Contexts**: Group features and data that are edited together by the same team and use shared business terms (`Orders`, `Payments`, `Inventory`, `Shipping`).\n3. **Enforce private data boundaries**: Ensure only ONE service owns write permissions for each concept (`InventoryService` owns stock count — never `OrderService`).\n4. **Check communication frequency**: If two candidate services call each other back and forth 10 times per request (**chatty calls**), merge them back into one service!\n5. **Connect services with stable contracts**: Use lightweight async events (`Kafka`) or clean read APIs so internal database renames never break other teams.\n\n**2 Common Mistakes to Avoid:**\n• **Nano-services**: Splitting `OrderController`, `OrderValidator`, and `OrderRepo` into tiny services creates extreme latency.\n• **Noun-based mega-services**: A central `UserService` or `CommonDatabase` that 15 other services depend on becomes a single bottleneck.",
+            whyItExists:
+              "Getting service boundaries wrong at the beginning is the #1 reason microservice migrations become slow, chatty, and impossible to maintain.",
+            flowDiagram: {
+              title: "E-Commerce Bounded Context Decomposition (DDD)",
+              subtitle: "Each service owns its own model and communicates through clean events and APIs",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🗺️",
+                  title: "Step 1: Separate Domain Capabilities Instead of Technical Layers",
+                  desc: "One user checkout touches distinct independent business domains"
+                }
+              ],
+              branches: {
+                condition: "Independent Bounded Contexts",
+                options: [
+                  {
+                    label: "Orders Context",
+                    color: "blue",
+                    badgeText: "▸ OWNS CART & ORDER ITEMS",
+                    description: "Emits OrderCreated event",
+                    steps: [
+                      {
+                        step: "O1",
+                        icon: "🛒",
+                        title: "Stores Order Status & Line Items Only",
+                        desc: "Does not store warehouse bin locations or card CVVs"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Inventory & Shipping Context",
+                    color: "green",
+                    badgeText: "✓ OWNS STOCK & WAREHOUSE",
+                    description: "Listens to OrderCreated -> reserves SKU",
+                    steps: [
+                      {
+                        step: "I1",
+                        icon: "📦",
+                        title: "Focuses on SKU Counts & Delivery Weight",
+                        desc: "Refers only to orderId without querying Order DB directly"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "SERVICES SHOULD BE HIGH COHESION, LOOSELY COUPLED",
+              terminalDesc: "If Service A and Service B always deploy together on every ticket, they belong in one service!"
+            },
+            comparisonTable: {
+              title: "Good Decomposition vs Bad Decomposition",
+              headers: ["Signal", "Healthy Microservice Boundary", "Broken / Distributed Monolith"],
+              rows: [
+                ["How Boundaries Are Chosen", "By business capability (Bounded Context)", "By technical layer (DB Service, Auth Service, Logic Service)"],
+                ["Cross-Service Calls", "1 async event or 1 coarse API call", "5–10 chatty round-trips per user click"],
+                ["Database Ownership", "Each service owns private tables cleanly", "Multiple services read/write the same tables"],
+                ["Team Ownership", "1 team deploys independently anytime", "3 teams must coordinate Friday release calls"]
+              ]
+            },
             codeDemo: {
               language: "java",
-              code: "// build.gradle: implementation 'io.github.resilience4j:resilience4j-spring-boot3:2.1.0'\n\n// application.yml configuration:\n// resilience4j.circuitbreaker.instances.paymentService:\n//   failureRateThreshold: 50\n//   slidingWindowSize: 100\n//   waitDurationInOpenState: 30s\n//   permittedNumberOfCallsInHalfOpenState: 10\n//   slowCallRateThreshold: 80\n//   slowCallDurationThreshold: 2s\n\n@Service\npublic class OrderService {\n\n    private final PaymentClient paymentClient;\n\n    @CircuitBreaker(name = \"paymentService\", fallbackMethod = \"paymentFallback\")\n    @Retry(name = \"paymentService\", fallbackMethod = \"paymentFallback\")\n    @Bulkhead(name = \"paymentService\", type = Bulkhead.Type.THREADPOOL)\n    public PaymentResponse processPayment(PaymentRequest request) {\n        // This call is protected by circuit breaker\n        return paymentClient.charge(request);\n    }\n\n    // Fallback when circuit is OPEN or call fails after retries\n    private PaymentResponse paymentFallback(PaymentRequest request, Throwable t) {\n        log.warn(\"Payment service unavailable, using fallback. Error: {}\", t.getMessage());\n        // Strategy 1: Return cached/default response\n        // Strategy 2: Queue for async processing\n        // Strategy 3: Return degraded response\n        return PaymentResponse.builder()\n            .status(PaymentStatus.PENDING)\n            .message(\"Payment queued for processing\")\n            .build();\n    }\n}\n\n// Monitoring circuit breaker state via Actuator\n// GET /actuator/circuitbreakers\n// GET /actuator/circuitbreakerevents\n\n// Programmatic circuit breaker usage:\n@Service\npublic class ProgrammaticExample {\n    private final CircuitBreakerRegistry registry;\n\n    public String callWithCircuitBreaker() {\n        CircuitBreaker cb = registry.circuitBreaker(\"myService\");\n\n        // Register event listeners for monitoring\n        cb.getEventPublisher()\n            .onStateTransition(event ->\n                log.info(\"State transition: {}\", event.getStateTransition()));\n\n        return CircuitBreaker.decorateSupplier(cb, () ->\n            restTemplate.getForObject(\"http://my-service/api/data\", String.class)\n        ).get();\n    }\n}",
-              explanation: "The @CircuitBreaker annotation wraps processPayment() — when failures exceed 50% of the last 100 calls, the circuit trips OPEN and all calls go to paymentFallback(). After 30 seconds, 10 test calls are allowed (HALF_OPEN). The @Bulkhead annotation isolates this call in its own thread pool so failures don't exhaust the main thread pool. The programmatic example shows how to register event listeners for monitoring state transitions."
+              code: "// Clean Context Boundary: Inventory receives ONLY the exact data it needs\npublic record OrderCreatedEvent(\n    UUID orderId,\n    List<StockReservationItem> items // Just skuId + quantity (no card or promo details!)\n) {}\n\n// Shipping stores its OWN minimal CustomerShippingAddress copy from Customer events\npublic record ShippingLabelRequest(UUID orderId, String recipientName, String postalAddress) {}",
+              explanation: "Each Bounded Context shares only minimal IDs and purpose-built contracts rather than leaking its full database schema."
             },
-            tradeoffs: "Pros: Prevents cascading failures; fails fast instead of timing out; provides graceful degradation; auto-recovers when downstream heals; provides clear metrics on service health. Cons: Adds complexity to configure thresholds correctly (too aggressive = false positives; too lenient = doesn't protect); fallback logic can be complex (what's the right degraded behavior?); can mask underlying issues if not monitored properly; may cause thundering herd when circuit closes and all queued requests hit the recovering service simultaneously. Best practice: combine with retry (with jitter) and bulkhead patterns.",
+            tradeoffs:
+              "• **Cost of Duplication vs Coupling**: Storing `customerName` in both `Customer` and `Order` introduces slight data duplication — that small duplication is intentionally healthier than calling `CustomerService` on every single order page render!",
             followUpQuestions: [
               {
-                question: "How do you choose the right failure threshold and window size?",
-                answer: "Start with conservative defaults: 50% failure rate threshold, sliding window of 100 calls, 30-second open duration. Then tune based on production data. For critical services (payments), use a lower threshold (30%) and shorter window. For non-critical services (recommendations), use a higher threshold (70%). Use count-based sliding windows for high-throughput services and time-based windows for low-throughput ones. Always monitor circuit breaker events in Grafana/Prometheus to detect false positives."
-              },
-              {
-                question: "What is the difference between Netflix Hystrix and Resilience4j?",
-                answer: "Hystrix (2011, Netflix) is deprecated and in maintenance mode. Resilience4j (2017) is the modern replacement. Key differences: (1) Resilience4j is lightweight — designed for Java 8+ with functional programming support, no heavy dependencies. (2) Hystrix uses thread pool isolation by default; Resilience4j uses semaphore isolation with optional thread pool via Bulkhead. (3) Resilience4j has a modular architecture — you pick only the modules you need (CircuitBreaker, RateLimiter, Retry, Bulkhead, TimeLimiter). (4) Resilience4j has native Spring Boot 3 support with auto-configuration and Actuator integration."
-              },
-              {
-                question: "What fallback strategies are commonly used?",
-                answer: "Five common fallback strategies: (1) Cached response — return the last known good response from a local cache. (2) Default value — return a sensible default (e.g., empty recommendations list). (3) Degraded mode — return partial data without the unavailable service's contribution. (4) Queue for later — accept the request and process it asynchronously when the service recovers. (5) Alternative service — route to a backup service or different region. The choice depends on the business requirement: payments might queue, while recommendations return an empty list."
+                question: "How big should a microservice be? Is there a lines-of-code rule?",
+                answer:
+                  "Forget lines of code — size by **team ownership**. A good rule is that one small 2-pizza team (5–8 developers) should comfortably understand, deploy, and run 1 to 3 cohesive services on call."
               }
             ],
-            usedInProduction: "Netflix pioneered the circuit breaker pattern with Hystrix to protect their streaming service from cascading failures across 1000+ microservices. Spring Cloud Circuit Breaker provides an abstraction layer over Resilience4j. Amazon uses circuit breakers extensively in their retail platform. Uber uses circuit breakers in their payment processing pipeline where a slow fraud-detection service must not block ride completions.",
-            relatedTopics: ["Resilience4j", "Bulkhead Pattern", "Retry with Backoff", "Fallback Pattern", "Health Checks"]
+            usedInProduction:
+              "Amazon two-pizza team domain ownership, Uber domain-oriented microservice architecture (DOMA), and Spring Modulith boundaries.",
+            relatedTopics: ["Monolith vs Microservices", "Strangler Fig Pattern", "Database-per-Service"]
           }
         },
         {
-          id: "ms-arch-3",
-          question: "How does an API Gateway work and why is it needed?",
+          id: "ms-arch-4",
+          question: "What is the Strangler Fig Pattern and how do you migrate safely step by step?",
+          difficulty: "Medium",
+          frequency: 5,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "Instead of stopping feature work for an 18-month all-or-nothing rewrite, the **Strangler Fig Pattern** extracts **one small feature at a time** from your monolith behind an **API Gateway**. New requests gradually shift (`5% -> 25% -> 100%`) to the new microservice while the monolith keeps serving everything else safely until the old code can be deleted.",
+            mentalModel:
+              "• Think of renovating a busy airport terminal while flights keep landing:\n  - You build one brand-new Gate B next door, redirect `10%` of passengers to test it, verify bags and check-in work smoothly, then move `100%` of flights and tear down old Gate A — **zero shutdown days**!",
+            whatItIs:
+              "**Step-by-Step Strangler Fig Migration:**\n1. **Place an API Gateway in front of the monolith**: Send 100% of external client traffic through one edge proxy (`Spring Cloud Gateway`, `NGINX`, or `Envoy`). Clients keep calling the same stable URLs.\n2. **Pick an independent low-risk feature first**: Start with something on the edge (such as `Notifications` or `Product Search`), rather than deeply tangled `Checkout` logic.\n3. **Build the new microservice with an Anti-Corruption Layer (ACL)**: Give the new service its own clean database synced from legacy tables using CDC (`Debezium`), and translate messy legacy codes inside the ACL so old debt stays out.\n4. **Dark-launch and shift live traffic with Canary weights**: Compare responses silently (`shadow read`), then shift `5% -> 25% -> 50% -> 100%` traffic via Gateway routing rules (rolling back in seconds if errors rise).\n5. **Retire and delete old monolith code**: After running cleanly at 100% for a soak period, remove the dead module from the monolith.",
+            whyItExists:
+              "Big-bang rewrites almost always run over budget, freeze new business features for a year, and fail while trying to match edge cases hidden in legacy code.",
+            flowDiagram: {
+              title: "Strangler Fig Incremental Migration Pipeline",
+              subtitle: "Zero-downtime traffic shift behind one stable API Gateway",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🌐",
+                  title: "Step 1: All Clients Hit One Stable API Gateway",
+                  desc: "Gateway inspects URL path and routing weights on every request"
+                }
+              ],
+              branches: {
+                condition: "Gateway Routing Decision",
+                options: [
+                  {
+                    label: "/api/billing/* (Legacy Untouched)",
+                    color: "amber",
+                    badgeText: "▸ STAY ON MONOLITH",
+                    description: "Still serves 100% of untouched endpoints",
+                    steps: [
+                      {
+                        step: "L1",
+                        icon: "🏛️",
+                        title: "Continues Running Safely Inside Monolith",
+                        desc: "Zero disruption to live payments while other slices move"
+                      }
+                    ]
+                  },
+                  {
+                    label: "/api/orders/* (Newly Extracted)",
+                    color: "green",
+                    badgeText: "✓ CANARY 5% -> 100%",
+                    description: "Shifts traffic smoothly with instant rollback",
+                    steps: [
+                      {
+                        step: "N1",
+                        icon: "🚀",
+                        title: "Serves Traffic From New Order Microservice",
+                        desc: "Data kept synced during migration via Debezium CDC"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "DELIVER VALUE EVERY SPRINT WITH ZERO FREEZE",
+              terminalDesc: "Always include an Anti-Corruption Layer (ACL) so ugly legacy fields don't pollute your new domain"
+            },
+            comparisonTable: {
+              title: "Big Bang Rewrite vs Strangler Fig Migration",
+              headers: ["Factor", "Big Bang Rewrite", "Strangler Fig Pattern"],
+              rows: [
+                ["Time to Production", "12–24 months before users see anything", "Weeks for the first extracted slice"],
+                ["Rollback Safety", "Hard/risky (switch everything at once)", "Instant (flip Gateway weight back to 0%)"],
+                ["Business Impact", "Feature freeze during long rewrite", "New features ship continuously alongside migration"],
+                ["Risk Level", "Very High", "Low & controlled"]
+              ]
+            },
+            codeDemo: {
+              language: "yaml",
+              code: "# Spring Cloud Gateway weighted Canary routing during Strangler Fig migration:\nspring:\n  cloud:\n    gateway:\n      routes:\n        - id: orders-new-microservice\n          uri: lb://order-microservice\n          predicates:\n            - Path=/api/v1/orders/**\n            - Weight=orders-split, 20   # Step 4: Send 20% live canary traffic to new service\n        - id: orders-old-monolith\n          uri: http://legacy-monolith:8080\n          predicates:\n            - Path=/api/v1/orders/**\n            - Weight=orders-split, 80   # 80% stays safely on the Monolith",
+              explanation: "Changing `Weight=orders-split` from `20/80` to `100/0` transitions production traffic seamlessly without any client app updates."
+            },
+            tradeoffs:
+              "• **Temporary data sync complexity**: While both systems coexist briefly, syncing legacy data to the new DB (preferably via Debezium CDC instead of risky dual writes) adds temporary operational work.",
+            followUpQuestions: [
+              {
+                question: "What is an Anti-Corruption Layer (ACL) during Strangler Fig migration?",
+                answer:
+                  "An ACL is a small adapter layer sitting at the border of your new microservice. It translates cryptic legacy codes (like status 02 or XML payloads) into clean domain objects so old technical debt never leaks inside the new service."
+              }
+            ],
+            usedInProduction:
+              "Amazon migrating off its early C++/Obidos monolith, SoundCloud, and banks modernizing core payment engines cleanly.",
+            relatedTopics: ["API Gateway & BFF", "Transactional Outbox & CDC", "Bounded Contexts (DDD)"]
+          }
+        },
+        {
+          id: "ms-arch-8",
+          question: "What are common Microservices Anti-Patterns (Distributed Monolith, Chatty RPCs, Shared DB & Nano-services)?",
+          difficulty: "Medium",
+          frequency: 5,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "Splitting code across network processes does NOT automatically create good architecture. Watch out for four top anti-patterns: **1. Distributed Monolith** (services forced to deploy together in lockstep), **2. Shared Database** (multiple services writing to the same schema), **3. Chatty Microservices** (10 network calls just to load one screen), and **4. Nano-services** (over-splitting tiny 50-line helper methods into standalone deployments).",
+            mentalModel:
+              "• Turning a messy monolith into **nano-services sharing one database** is like cutting one bowl of spaghetti into 12 separate bowls while keeping all the noodles tied together underneath the table — now every tug spills soup everywhere (**network failure + shared lock**)! ",
+            whatItIs:
+              "**4 Anti-Patterns & How to Spot Them Early:**\n1. **Anti-Pattern 1 — The Distributed Monolith**: Team A cannot deploy `order-service` on Tuesday unless Team B deploys `pricing-service` and Team C runs migrations simultaneously. Fix by adding strict API contracts, Tolerant Readers, and async events.\n2. **Anti-Pattern 2 — Shared Database Schema**: Five services query the same `users` table directly. One column rename crashes every consumer. Fix with Database-per-Service and public API/Kafka views.\n3. **Anti-Pattern 3 — Chatty Loops / Network N+1 Calls**: Checking out calls `getUser()` -> loops 20 cart items calling `getPrice(sku)` 20 times over REST! Fix with batch APIs (`/prices?skus=...`) or local Event-Carried read snapshots.\n4. **Anti-Pattern 4 — Nano-Services (Too Granular)**: Creating dedicated Kubernetes deployments just for `EmailFormatterService` or `ZipValidatorService`. Keep tiny utilities inside the owning service or a small stateless package.",
+            whyItExists:
+              "Over 60% of failed microservices migrations stall because teams split processes without fixing data ownership or synchronous coupling.",
+            flowDiagram: {
+              title: "Spotting a Distributed Monolith vs Healthy Microservices",
+              subtitle: "4 key architectural smell checks before shipping your service map",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🚨",
+                  title: "Step 1: Check Release Independence & Database Ownership",
+                  desc: "Ask: Can 1 service deploy cleanly alone with zero coordinated DB edits?"
+                }
+              ],
+              branches: {
+                condition: "Architectural Health Assessment",
+                options: [
+                  {
+                    label: "Distributed Monolith (Anti-Pattern)",
+                    color: "red",
+                    badgeText: "✕ SHARED DB + LOCKSTEP DEPLOY",
+                    description: "Slow deploys + network failures combined",
+                    steps: [
+                      {
+                        step: "B1",
+                        icon: "🕸️",
+                        title: "Services Query Same DB & Call Each Other 10x in Loops",
+                        desc: "One schema change breaks multiple unrelated teams"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Decoupled Microservices (Healthy)",
+                    color: "green",
+                    badgeText: "✓ PRIVATE DB + ASYNC CONTRACTS",
+                    description: "Autonomous pipelines & batch/event reads",
+                    steps: [
+                      {
+                        step: "H1",
+                        icon: "🧩",
+                        title: "Independent Releases + Coarse APIs / Kafka Events",
+                        desc: "Each bounded context evolves internally without external locks"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "MERGE NANOSERVICES BACK TOGETHER WHENEVER DEPLOYED IN LOCKSTEP",
+              terminalDesc: "Notice: modularity comes from clean boundaries — network hops are purely an operational deployment choice!"
+            },
+            comparisonTable: {
+              title: "4 Microservices Anti-Patterns & Exact Fixes",
+              headers: ["Anti-Pattern", "Symptom in Production", "Clean Fix"],
+              rows: [
+                ["**Distributed Monolith**", "Teams need weekly coordinated big release calls", "Backward-compatible schemas + async Kafka + Contract tests"],
+                ["**Shared Database**", "Hidden cross-team SQL joins break migrations", "Private schemas/DBs + API Composition or CQRS views"],
+                ["**Chatty N+1 RPCs**", "1 page click fires 40 internal HTTP requests", "Batch endpoints (`ids=...`), DataLoader, or ECST snapshots"],
+                ["**Nano-Services**", "Tiny 1-method pods causing high pod RAM & network latency", "Merge tightly coupled nano-slices into cohesive Bounded Context"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Anti-Pattern (Chatty Network N+1 inside loop):\n// for (var item : cart.items()) { prices.add(pricingClient.getPrice(item.sku())); }\n\n// Clean Coarse-Grained Batch Call (1 roundtrip instead of 25!):\nList<String> skus = cart.items().stream().map(CartItem::sku).distinct().toList();\nMap<String, Money> batchPrices = pricingClient.getBatchPrices(new BatchPriceReq(skus));",
+              explanation: "Replacing per-item remote calls inside `for` loops with single coarse-grained batch requests cuts latency and socket overhead dramatically."
+            },
+            tradeoffs:
+              "• **When Merge Back?** Merging two tiny services that always change together back into one Bounded Context isn't failure — it simplifies deployments and deletes fragile network error paths.",
+            followUpQuestions: [
+              {
+                question: "How can an Entity Service anti-pattern (`OrderService` with pure CRUD getters/setters only) hurt design?",
+                answer:
+                  "Anemic CRUD entity services force business orchestration logic up into callers, making every feature touch 5 separate services! Keep domain logic and validations encapsulated cleanly inside the service owning that Bounded Context."
+              }
+            ],
+            usedInProduction:
+              "Segment and Istio engineering postmortems consolidating hundreds of premature nano-services back into right-sized Bounded Contexts.",
+            relatedTopics: ["Bounded Contexts (DDD)", "Monolith vs Microservices", "Database-per-Service"]
+          }
+        }
+      ]
+    },
+    {
+      id: "design-principles",
+      title: "12-Factor, Events & Coupling Rules",
+      questions: [
+        {
+          id: "ms-arch-9",
+          question: "What are the 12-Factor App Principles and why do they matter for Microservices?",
           difficulty: "Medium",
           frequency: 4,
-          lastVerified: "2026-10-29",
+          lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "An API Gateway is a single entry point for all client requests that handles cross-cutting concerns like routing, authentication, rate limiting, load balancing, and request transformation — so individual microservices don't have to implement these concerns themselves.",
-            mentalModel: "Think of the API Gateway as the reception desk of a large corporate building. Instead of visitors wandering the hallways trying to find the right department (service), they check in at reception. The receptionist verifies their identity (authentication), checks if they have an appointment (authorization), directs them to the right floor (routing), and makes sure no single department is overwhelmed with too many visitors (rate limiting). Without reception, every department would need its own security guard and receptionist.",
-            whatItIs: "An API Gateway sits between clients and backend microservices, providing:\n\n1. Request Routing: Routes /api/orders/** to Order Service, /api/users/** to User Service based on path, headers, or query parameters.\n\n2. Authentication & Authorization: Validates JWT tokens, OAuth2 flows, API keys at the edge before requests reach services. Services trust the gateway's identity assertions.\n\n3. Rate Limiting & Throttling: Protects services from abuse. e.g., 1000 requests/minute per API key using token bucket or sliding window algorithms.\n\n4. Load Balancing: Distributes traffic across service instances using round-robin, weighted, or least-connections strategies.\n\n5. Request/Response Transformation: Aggregates responses from multiple services into a single response (API composition), adds/removes headers, transforms payloads.\n\n6. SSL Termination: Handles HTTPS at the edge; internal communication can use plain HTTP (within a trusted network/service mesh).\n\n7. Caching: Caches frequently requested, rarely-changing responses at the edge.\n\n8. Circuit Breaking: Gateway-level circuit breakers protect against cascading failures.\n\n9. Observability: Centralized access logging, request tracing, metrics collection.\n\nPopular implementations:\n• Spring Cloud Gateway — reactive, built on Spring WebFlux and Project Reactor, Java-native\n• Kong — Lua/Nginx-based, plugin architecture, high performance\n• AWS API Gateway — fully managed, integrates with Lambda and AWS services\n• NGINX / Envoy — high-performance reverse proxies often used as gateways\n\nBFF (Backend for Frontend) pattern: Deploy separate gateway instances optimized for each client type (mobile, web, IoT). Mobile BFF returns compressed, minimal payloads; web BFF returns rich, full payloads.",
-            whyItExists: "Without an API Gateway, every microservice must independently handle authentication, rate limiting, SSL, CORS, and logging — leading to duplicated code and inconsistent security policies. Clients must know the addresses of every service (tight coupling). The gateway centralizes these cross-cutting concerns, decouples clients from the internal service topology, and provides a stable API surface even as services are added, removed, or refactored internally. It also reduces client-to-service round trips through API composition — one gateway call replaces multiple backend calls.",
-            codeDemo: {
-              language: "java",
-              code: "// Spring Cloud Gateway configuration (application.yml style in Java config)\n@Configuration\npublic class GatewayConfig {\n\n    @Bean\n    public RouteLocator customRoutes(RouteLocatorBuilder builder) {\n        return builder.routes()\n            // Route to Order Service with circuit breaker\n            .route(\"order-service\", r -> r\n                .path(\"/api/orders/**\")\n                .filters(f -> f\n                    .stripPrefix(1)  // Remove /api prefix\n                    .addRequestHeader(\"X-Gateway-Source\", \"spring-cloud\")\n                    .circuitBreaker(config -> config\n                        .setName(\"orderServiceCB\")\n                        .setFallbackUri(\"forward:/fallback/orders\"))\n                    .retry(config -> config.setRetries(3))\n                    .requestRateLimiter(config -> config\n                        .setRateLimiter(redisRateLimiter())))\n                .uri(\"lb://order-service\"))  // Load-balanced via service discovery\n\n            // Route to User Service\n            .route(\"user-service\", r -> r\n                .path(\"/api/users/**\")\n                .filters(f -> f\n                    .stripPrefix(1)\n                    .tokenRelay())  // Forward OAuth2 token\n                .uri(\"lb://user-service\"))\n            .build();\n    }\n\n    @Bean\n    public RedisRateLimiter redisRateLimiter() {\n        // 10 requests per second, burst of 20\n        return new RedisRateLimiter(10, 20);\n    }\n}\n\n// Global authentication filter\n@Component\npublic class JwtAuthenticationFilter implements GlobalFilter, Ordered {\n\n    @Override\n    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {\n        String token = exchange.getRequest().getHeaders()\n            .getFirst(HttpHeaders.AUTHORIZATION);\n\n        if (token == null || !token.startsWith(\"Bearer \")) {\n            exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);\n            return exchange.getResponse().setComplete();\n        }\n\n        // Validate JWT and extract claims\n        Claims claims = jwtParser.parseClaimsJws(token.substring(7)).getBody();\n        exchange.getRequest().mutate()\n            .header(\"X-User-Id\", claims.getSubject())\n            .header(\"X-User-Roles\", claims.get(\"roles\", String.class))\n            .build();\n\n        return chain.filter(exchange);\n    }\n\n    @Override\n    public int getOrder() { return -1; } // Run before route filters\n}\n\n// Fallback controller\n@RestController\npublic class FallbackController {\n    @GetMapping(\"/fallback/orders\")\n    public ResponseEntity<Map<String, String>> ordersFallback() {\n        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)\n            .body(Map.of(\"message\", \"Order service temporarily unavailable\"));\n    }\n}",
-              explanation: "Spring Cloud Gateway uses reactive programming (Project Reactor) for non-blocking request handling. Routes define path-based routing to load-balanced service instances discovered via Eureka/Consul. The JwtAuthenticationFilter validates JWT tokens at the gateway edge and injects user identity as headers for downstream services. Rate limiting uses Redis for distributed counter storage. Circuit breaker provides fallback responses when services are down."
+            quickAnswer:
+              "The **Twelve-Factor App** methodology is the blueprint for building cloud-ready containerized microservices that autoscale, restart, and deploy reliably on Kubernetes. Key rules: **1 Git repo per service**, **stateless processes** (store sessions/files in Redis/S3, never local disk), **externalized env config**, **treat DB/Kafka cleanly as attached backing services**, **fast startup + graceful shutdown**, and **stream logs to `stdout`**.",
+            mentalModel:
+              "• Imagine microservice pods as rental cars in a fleet rather than prized custom bikes (**Pets vs Cattle**):\n  - Any container can disappear in 1 second during autoscaling and a brand-new clone must boot cleanly using only environment config, saving zero files on its local hard drive!",
+            whatItIs:
+              "**Top 6 High-Impact 12-Factor Rules in Everyday Microservices:**\n1. **Rule 1 — Codebase & Explicit Dependencies (`I` & `II`)**: One Git repo/module produces **one** versioned immutable artifact declaring explicit `pom.xml`/`Dockerfile` dependencies (never assume system jars exist on the host VM!).\n2. **Rule 2 — Externalized Config (`III`)**: Keep URLs, timeouts, and secrets strictly outside the JAR in env vars / ConfigMaps / Vault (`Dev` == `Prod` code).\n3. **Rule 3 — Attached Backing Services (`IV`)**: Connect cleanly to Postgres, Redis, and Kafka over configurable network URLs so local Testcontainers vs AWS RDS swap seamlessly.\n4. **Rule 4 — Strict Build / Release / Run Separation (`V`)**: Never SSH into a production pod to edit config files or hot-patch classes!\n5. **Rule 5 — Stateless Processes (`VI` & `IX` Disposability)**: Never store HTTP sessions or uploaded images on container disk; start fast and shut down cleanly on `SIGTERM`.\n6. **Rule 6 — Logs as Event Streams (`XI`)**: Simply write structured JSON logs to `stdout` — let Kubernetes / Fluent Bit collect and ship them centrally.",
+            whyItExists:
+              "Apps storing files or user sessions on local container disk lose data immediately whenever Kubernetes reschedules or autoscales pods.",
+            flowDiagram: {
+              title: "How 12-Factor Principles Power Cloud-Native Autoscaling",
+              subtitle: "Making microservice containers 100% disposable, stateless, and portable",
+              steps: [
+                {
+                  step: 1,
+                  icon: "📦",
+                  title: "Step 1: Immutable Image Built Once in CI (Config Strictly External)",
+                  desc: "Same Docker artifact moves unchanged from Dev -> Staging -> Prod"
+                },
+                {
+                  step: 2,
+                  icon: "⚡",
+                  title: "Step 2: Container Keeps ZERO Local Sessions or Uploaded Files",
+                  desc: "State lives exclusively in attached Redis, Postgres & S3 buckets",
+                  highlight: true
+                },
+                {
+                  step: 3,
+                  icon: "📜",
+                  title: "Step 3: Logs Stream to stdout -> Graceful Shutdown Handles SIGTERM",
+                  desc: "Pods start in seconds and disappear safely without dropping live calls"
+                }
+              ],
+              terminalTitle: "NEVER STORE FILES ON POD LOCAL FILESYSTEM (`/tmp/uploads`)",
+              terminalDesc: "Notice: Kubernetes pods are ephemeral — restarts wipe local container storage completely!"
             },
-            tradeoffs: "Pros: Single entry point simplifies client integration; centralized security, rate limiting, and observability; decouples clients from internal service topology; enables BFF pattern for client-specific optimization. Cons: Single point of failure (must be highly available with redundancy); potential performance bottleneck if not scaled properly; adds latency (1-5ms per hop); complex routing rules become hard to maintain; risk of becoming a 'smart pipe' — business logic should NOT live in the gateway. API Gateway vs Service Mesh: The gateway handles north-south traffic (external → internal); a service mesh (Istio, Linkerd) handles east-west traffic (service → service). They complement each other.",
+            comparisonTable: {
+              title: "Legacy Stateful Server vs 12-Factor Microservice",
+              headers: ["Concern", "Legacy VM / Pet App", "12-Factor Microservice"],
+              rows: [
+                ["Environment Config", "Multiple builds (`dev.war` vs `prod.war`)", "One build + external Env/ConfigMaps"],
+                ["User Sessions & Files", "Tomcat JVM RAM / local `/var/uploads`", "External Redis Session + Object Storage (S3)"],
+                ["Log Handling", "Writes rotating `.log` files to VM disk", "Streams single-line JSON directly to `stdout`"],
+                ["Scaling Out", "Slow manual server cloning", "Instant Kubernetes HPA pod replication"]
+              ]
+            },
+            codeDemo: {
+              language: "yaml",
+              code: "# Cloud-Native Spring Boot 12-Factor Essentials (application.yml):\nspring:\n  datasource:\n    url: ${DB_URL}                # Factor IV: Backing service injected via URL!\n  session:\n    store-type: redis             # Factor VI: Stateless process — zero sticky session memory!\nserver:\n  shutdown: graceful              # Factor IX: Disposability — drain active calls on SIGTERM!\nlogging:\n  structured:\n    format:\n      console: ecs                # Factor XI: Stream structured JSON straight to stdout!",
+              explanation: "Connecting databases by env URLs, externalizing sessions into Redis, logging to `stdout`, and shutting down gracefully make pods 100% cloud-ready."
+            },
+            tradeoffs:
+              "• Beyond the original 12 factors, modern cloud standards (**15-Factor Apps**) emphasize explicit **API-First contracts**, **Telemetry/Tracing observability**, and **Zero-Trust Auth** as essential extras.",
             followUpQuestions: [
               {
-                question: "What is the BFF (Backend for Frontend) pattern?",
-                answer: "BFF deploys separate API gateway instances tailored to each client type. A mobile BFF optimizes for bandwidth (compressed, paginated responses), a web BFF returns rich HTML-friendly payloads, and an IoT BFF handles device-specific protocols. Each BFF is owned by the frontend team that consumes it, reducing coordination overhead. Netflix uses separate BFFs for TV, mobile, and web clients. In Spring Cloud Gateway, you'd deploy separate gateway instances with different route configurations and transformations."
-              },
-              {
-                question: "How is an API Gateway different from a Service Mesh?",
-                answer: "API Gateway handles north-south traffic (external clients to internal services) — authentication, rate limiting, SSL termination, API composition. A service mesh (Istio/Linkerd) handles east-west traffic (service-to-service communication) — mutual TLS, service discovery, load balancing, retry/timeout policies, distributed tracing. The gateway is a centralized component; the service mesh uses sidecar proxies (Envoy) injected alongside each service. They are complementary: gateway at the edge, mesh inside the cluster."
-              },
-              {
-                question: "How do you prevent the API Gateway from becoming a single point of failure?",
-                answer: "Deploy multiple gateway instances behind a cloud load balancer (AWS ALB, GCP LB) across multiple availability zones. Use health checks to remove unhealthy instances. Keep the gateway stateless — use Redis for distributed rate limiting and session storage. Use auto-scaling based on CPU/request count. Implement canary deployments for gateway updates. Use a CDN (CloudFront, Cloudflare) in front of the gateway for caching and DDoS protection."
+                question: "Why does Factor XI tell apps to log to `stdout` instead of rotating log files on disk inside Kubernetes?",
+                answer:
+                  "Managing rotating files consumes container disk space (`ephemeral-storage` evictions!). Writing JSON lines directly to `stdout` lets Kubernetes node agents (`Fluent Bit` / `Promtail`) stream logs centrally even right before a crashed container vanishes!"
               }
             ],
-            usedInProduction: "Netflix Zuul (now replaced by Spring Cloud Gateway) handled billions of requests daily. Amazon API Gateway is used for serverless architectures with Lambda. Kong powers API gateways at companies like Nasdaq and Honeywell. Uber uses an API gateway to handle 100M+ requests per day across their mobile and web clients. Spring Cloud Gateway is the standard choice for Spring Boot microservices deployments.",
-            relatedTopics: ["Spring Cloud Gateway", "Service Mesh", "BFF Pattern", "Rate Limiting", "OAuth2 / JWT"]
+            usedInProduction:
+              "Heroku, Cloud Foundry, AWS ECS/EKS, and every modern Kubernetes microservice reference architecture.",
+            relatedTopics: ["Externalized Config & Secrets", "Zero-Downtime & Graceful Shutdown", "API Gateway & BFF"]
+          }
+        },
+        {
+          id: "ms-arch-10",
+          question: "Explain Smart Endpoints and Dumb Pipes vs an Enterprise Service Bus (ESB)?",
+          difficulty: "Medium",
+          frequency: 4,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "**Smart Endpoints and Dumb Pipes** is a founding rule of microservices: **business logic and choreography belong inside your microservices (`Endpoints`)**, while the network/message broker between them (`Pipes` — REST HTTP, gRPC, Apache Kafka) should stay **simple and purely transport data** without heavy transformation or routing rules! Older SOA systems put complex XML scripts and branching logic inside central **Enterprise Service Buses (ESBs)**, turning the bus into a giant bottleneck and single point of failure.",
+            mentalModel:
+              "• **ESB (Smart Pipe)**: A postal truck driver opening every parcel on the highway to translate French into English, check bank limits, and re-pack boxes before driving (**huge traffic jam + hard to debug**).\n• **Smart Endpoints & Dumb Pipes (Microservices)**: Plain fast highway trucks (**Kafka / HTTP / Envoy**) simply moving sealed envelopes unchanged cleanly from smart Service A to smart Service B!",
+            whatItIs:
+              "**How Both Models Work:**\n1. **Legacy ESB Model (Anti-Pattern in Microservices)**:\n   - Services emit messy raw messages onto a heavyweight ESB (`Mule / BizTalk / WSO2`).\n   - Middleware developers maintain massive XML mapping scripts and business conditionals inside the shared bus.\n   - Any change risks breaking unrelated teams via the central ESB bottleneck.\n2. **Microservices Model (Smart Endpoints, Dumb Pipes)**:\n   - **Dumb Pipes (`Kafka`, `HTTP`, `gRPC`)**: Only deliver bytes reliably (`at-least-once` / partitioned routing) with zero domain logic.\n   - **Smart Endpoints (`order-service`, `payment-service`)**: Own all domain validations, DTO mappings, and state transitions cleanly in testable Java code owned by that service team!",
+            whyItExists:
+              "Putting business rules inside API Gateways or Kafka Connect scripts splits domain logic across two codebases and prevents independent testing and deploys.",
+            flowDiagram: {
+              title: "Enterprise Service Bus (ESB) vs Microservices Dumb Pipes",
+              subtitle: "Keep business logic inside services; keep transport pipes fast and simple",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🏛️",
+                  title: "Step 1: Compare Where Business Decisions Live",
+                  desc: "Central Shared Middleware vs Domain-Owned Microservices"
+                }
+              ],
+              branches: {
+                condition: "Where Does Workflow & Validation Logic Live?",
+                options: [
+                  {
+                    label: "Heavy Central ESB (Smart Pipe)",
+                    color: "red",
+                    badgeText: "✕ BOTTLENECK + SHARED BUS PAIN",
+                    description: "XML routing & business rules inside bus",
+                    steps: [
+                      {
+                        step: "E1",
+                        icon: "🐌",
+                        title: "Central ESB Team Becomes Deployment Bottleneck",
+                        desc: "Business logic scattered across middleware scripts & apps"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Smart Endpoints + Dumb Pipes",
+                    color: "green",
+                    badgeText: "✓ CLEAN & AUTONOMOUS",
+                    description: "Kafka/HTTP transfers bytes; services hold logic",
+                    steps: [
+                      {
+                        step: "M1",
+                        icon: "⚡",
+                        title: "Fast Transport Pipe Connects Self-Contained Services",
+                        desc: "Every business rule lives in clean versioned, unit-tested Java code!"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "KEEP BUSINESS IF/ELSE OUT OF API GATEWAYS & KAFKA CONNECTORS",
+              terminalDesc: "Gateways handle cross-cutting routing/auth/rate-limits only — never calculate discounts or invoice rules inside Gateway filters!"
+            },
+            comparisonTable: {
+              title: "ESB / Smart Pipes vs Smart Endpoints / Dumb Pipes",
+              headers: ["Aspect", "Traditional SOA / ESB", "Microservices (Smart Endpoints, Dumb Pipes)"],
+              rows: [
+                ["Where Business Rules Live", "Split between apps and central ESB XML flows", "100% inside the owning microservice"],
+                ["Transport Layer Role", "Transforms payloads, orchestrates DB lookups & business branches", "Pure routing / pub-sub message delivery (HTTP, gRPC, Kafka)"],
+                ["Testing & Debugging", "Requires running proprietary ESB runtime locally", "Standard JUnit + Testcontainers per service"],
+                ["Team Agility", "Central ESB middleware team slows all releases", "Every product team ships independently anytime"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Smart Endpoint: `OrderService` validates & enforces rules itself (never push this logic into API Gateway!):\n@Service\npublic class OrderDomainService {\n    public Order placeOrder(OrderRequest req, CustomerTier tier) {\n        if (req.items().isEmpty()) throw new InvalidOrderException(\"Cart cannot be empty\");\n        Money total = discountEngine.applyTierDiscount(req.items(), tier); // Smart domain logic stays HERE!\n        return Order.createPending(req.customerId(), total);\n    }\n}",
+              explanation: "Domain validations, pricing calculations, and state checks belong inside tested microservices while Gateways and Kafka stay fast and dumb."
+            },
+            tradeoffs:
+              "• **Saga Orchestrator Exception**: Running a dedicated **Saga Orchestrator** (`Temporal` or `OrderSagaOrchestrator`) for an Orders checkout flow is NOT a global ESB — because that orchestrator belongs solely to one team and domain (**Checkout**), NOT shared by all 20 company teams!",
+            followUpQuestions: [
+              {
+                question: "How is a BFF (Backend-for-Frontend) or GraphQL Gateway allowed if pipes should be dumb?",
+                answer:
+                  "A BFF does lightweight **presentation formatting and aggregation** for a specific mobile/web UI team — it must NEVER own authoritative pricing, fraud checks, inventory locks, or core business state transitions!"
+              }
+            ],
+            usedInProduction:
+              "Martin Fowler & James Lewis founding Microservices architecture rule across Netflix, Amazon, and modern Kafka platforms.",
+            relatedTopics: ["Bounded Contexts (DDD)", "API Gateway & BFF", "Saga Orchestration"]
+          }
+        },
+        {
+          id: "ms-arch-11",
+          question: "Domain Events vs Integration Events — how do services publish events without leaking internal DB models?",
+          difficulty: "Medium",
+          frequency: 4,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "**Domain Events** happen *inside* one bounded microservice (`OrderItemAdded`, handled in-process via Spring `ApplicationEventPublisher` to trigger internal audit or validation hooks). **Integration Events** cross the network over Kafka (`OrderConfirmedV1`) for **other microservices** — strictly decoupled from private JPA `@Entity` classes and versioned carefully so internal refactoring never breaks external listeners!",
+            mentalModel:
+              "• **Domain Event**: Internal kitchen conversation inside the bakery (Oven ready -> Decorator starts icing).\n• **Integration Event**: Clean official receipt handed out at the front counter (**OrderReadyForDeliveryV1**) — customers never see internal kitchen shorthand or raw ingredient IDs!",
+            whatItIs:
+              "**4-Step Pattern Separating Internal Domain Events From Public Integration Events:**\n1. **Step 1 — Keep JPA Entities & Internal Domain Logic Private**: Inside `Order`, raise fine-grained in-process `DomainEvent`s cleanly via Spring's `ApplicationEventPublisher` or DDD `AbstractAggregateRoot`.\n2. **Step 2 — Map Explicitly to a Clean Integration Contract**: Inside your `@Transactional` service + Outbox boundary, translate only stable public fields into a versioned `OrderConfirmedIntegrationEvent` DTO.\n3. **Step 3 — Publish via Transactional Outbox to Kafka**: Save the public integration JSON inside `outbox_events` so Debezium/Relay delivers it reliably.\n4. **Step 4 — Refactor Internal Models Freely**: Now you can split an internal `@Entity` table cleanly without changing external Kafka event payloads!",
+            whyItExists:
+              "Publishing raw Hibernate `@Entity` classes straight to Kafka locks external microservices tightly onto your internal database column names forever.",
+            flowDiagram: {
+              title: "Translating Private Domain Events Into Public Integration Events",
+              subtitle: "Keeping internal JPA database schemas free to refactor safely",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🏠",
+                  title: "Step 1: Internal Aggregate Emits Private Domain Events (In-Process)",
+                  desc: "Spring ApplicationEventPublisher triggers local hooks inside same JVM"
+                },
+                {
+                  step: 2,
+                  icon: "🔄",
+                  title: "Step 2: Explicit Mapper Builds Clean Integration Event DTO (Outbox)",
+                  desc: "Hides internal columns, foreign keys & draft flags inside same @Transactional",
+                  highlight: true
+                },
+                {
+                  step: 3,
+                  icon: "📡",
+                  title: "Step 3: Published Over Kafka (`orders.integration.v1`)",
+                  desc: "External microservices subscribe stably across internal refactors!"
+                }
+              ],
+              terminalTitle: "NEVER SERIALIZE RAW HIBERNATE @ENTITY CLASSES DIRECTLY TO KAFKA!",
+              terminalDesc: "Notice: raw @Entity serialization also causes LazyInitializationException and accidental password/PII leaks!"
+            },
+            comparisonTable: {
+              title: "Domain Events vs Integration Events",
+              headers: ["Attribute", "Domain Event", "Integration Event"],
+              rows: [
+                ["Scope", "**Internal** (inside 1 microservice / Bounded Context)", "**External** (crosses service & team boundaries over Kafka)"],
+                ["Delivery Channel", "In-memory (`ApplicationEventPublisher` / Mediator)", "Message Broker (Kafka / RabbitMQ via Outbox)"],
+                ["Schema Rules", "Private — rename freely any sprint!", "**Public Contract** — strict backward compatibility + versioning"],
+                ["Timing", "Synchronous inside same transaction OR `@TransactionalEventListener`", "Asynchronous & eventual consistency via Outbox"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// 1. Internal Domain Event (stays private inside Order Service):\nrecord OrderPaidInternalDomainEvent(OrderEntity entity, PaymentAudit audit) {}\n\n// 2. Explicit Mapper translates to stable public Integration Event saved in Outbox:\npublic record OrderConfirmedIntegrationEvent(\n    UUID eventId, int schemaVersion, UUID orderId, UUID customerId, BigDecimal totalAmount\n) {\n    public static OrderConfirmedIntegrationEvent from(OrderEntity order) {\n        return new OrderConfirmedIntegrationEvent(\n            UUID.randomUUID(), 1, order.getId(), order.getCustomerId(), order.getTotal()\n        );\n    }\n}",
+              explanation: "Separating internal domain objects from public integration contracts protects every downstream consumer from internal DB refactoring."
+            },
+            tradeoffs:
+              "• Writing explicit mapper DTOs adds a small mapping step per published topic — that small boilerplate pays huge dividends every time a team reorganizes internal tables.",
+            followUpQuestions: [
+              {
+                question: "What happens if you use `@EventListener` instead of `@TransactionalEventListener(phase = AFTER_COMMIT)` when sending emails on DB updates?",
+                answer:
+                  "Regular `@EventListener` runs *before* the DB transaction commits! If Postgres throws a unique-constraint failure 1ms later and rolls back, you already sent a false confirmation email. Always use **`AFTER_COMMIT`** or write to a **Transactional Outbox** table!"
+              }
+            ],
+            usedInProduction:
+              "Microsoft Cloud-Native Microservices DDD reference architecture, Axon, and Spring Modulith (`@ApplicationModuleListener`).",
+            relatedTopics: ["Transactional Outbox Pattern", "Bounded Contexts (DDD)", "Schema Evolution"]
+          }
+        },
+        {
+          id: "ms-arch-12",
+          question: "Shared Libraries vs Code Duplication across Microservices — when do shared JARs hurt teams?",
+          difficulty: "Medium",
+          frequency: 4,
+          lastVerified: "2026-11-28",
+          answer: {
+            quickAnswer:
+              "A **little small duplication between microservices is far healthier than sharing one giant business-domain JAR (`common-models.jar`)**! Only extract truly stable, zero-business-logic infrastructure libraries (logging formatter, JWT helper, OpenTelemetry filter). Sharing mutable domain DTOs or Hibernate `@Entity` classes across 10 repos forces **lockstep deploys** and creates a Distributed Monolith!",
+            mentalModel:
+              "• Sharing a common **fire extinguisher or power outlet spec** (infra logging/auth SDK) makes buildings safer.\n• Sharing **one master floorplan blueprint across 10 independent homeowners (`common-domain.jar`)** means changing a kitchen closet forces everyone to tear down walls simultaneously!",
+            whatItIs:
+              "**3 Clear Rules on When to Share vs Duplicate Code:**\n1. **Step 1 — NEVER Share Business Entities or Changing Domain Logic**: Never put `@Entity`, tax rules, or shared Kafka domain POJOs across 10 services inside one mutable Maven dependency — every minor field tweak requires re-building and coordinating 10 microservices!\n2. **Step 2 — Share ONLY Stable Infrastructure Cross-Cutting Starters**: Extract narrow technical starters (**OpenTelemetry filter**, **Structured JSON Logger**, **Spring Security JWT Resource Server config**) versioned cleanly with SemVer (`1.2.0`) so teams upgrade on their own schedule.\n3. **Step 3 — Generate Clients From API Specs Instead (`OpenAPI / .proto`)**: If callers need DTO classes for `payment-service`, auto-generate thin client DTOs from **`.proto` / OpenAPI specs** cleanly (plus Tolerant Reader) instead of leaking internal classes.",
+            whyItExists:
+              "Developers trained strictly in DRY (`Don't Repeat Yourself` within a single app) try applying DRY across independent microservices — turning decoupled teams into coordinated lockstep release trains.",
+            flowDiagram: {
+              title: "When to Share a Library vs Accept Clean Decoupled Duplication",
+              subtitle: "Keep Domain Models independent per service; share only stable platform utilities",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🤔",
+                  title: "Step 1: Inspect What Teams Want to Share Across Services",
+                  desc: "Check if it holds volatile business rules or stable technical plumbing"
+                }
+              ],
+              branches: {
+                condition: "What Kind of Code Is Being Shared?",
+                options: [
+                  {
+                    label: "Domain Entities / Tax Rules (`common-domain.jar`)",
+                    color: "red",
+                    badgeText: "✕ COUPLES ALL TEAMS TOGETHER",
+                    description: "Don't share! Causes lockstep JAR upgrades",
+                    steps: [
+                      {
+                        step: "D1",
+                        icon: "⛓️",
+                        title: "Changes in 1 Team Break 10 Builds Simultaneously",
+                        desc: "Duplicate small DTO views locally per service instead!"
+                      }
+                    ]
+                  },
+                  {
+                    label: "Technical Platform Starter (OTel / Auth / Error DTO)",
+                    color: "green",
+                    badgeText: "✓ VERSIONED INFRA STARTER",
+                    description: "Rarely changes; SemVer releases allow gradual adoption",
+                    steps: [
+                      {
+                        step: "I1",
+                        icon: "📦",
+                        title: "Teams Adopt New Starter Versions Independently",
+                        desc: "Standardizes telemetry, security headers & RFC 7807 format"
+                      }
+                    ]
+                  }
+                ]
+              },
+              terminalTitle: "PREFER DUPLICATION OVER THE WRONG ABSTRACTION ACROSS SERVICES",
+              terminalDesc: "Share specifications (OpenAPI / Protobuf / AsyncAPI), NOT mutable internal domain JARs!"
+            },
+            comparisonTable: {
+              title: "What to Share vs Duplicate Across Microservices",
+              headers: ["Artifact Type", "Share via Library?", "Reasoning"],
+              rows: [
+                ["JPA `@Entity` / DB Models", "**NEVER**", "Couples private databases directly across services!"],
+                ["Business Calculation Rules (`DiscountUtils`)", "**NEVER**", "Different Bounded Contexts evolve rules separately — keep inside owning service!"],
+                ["Client Integration DTOs", "**Generate from OpenAPI / `.proto`**", "Clean contract without forcing internal Spring JAR leaks"],
+                ["Platform Infra (`company-telemetry-starter`)", "**YES** (SemVer + thin!)", "Consistent JWT/OTel/JSON logging with independent upgrades"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// Good: Order Service defines ONLY the exact thin customer fields it needs locally!\n@JsonIgnoreProperties(ignoreUnknown = true)\npublic record CustomerNameView(UUID id, String displayName) {} // Intentionally NOT importing a 40-field User JAR!\n\n// Good: Shared purely technical platform starter (versioned independently):\n// implementation(\"com.myorg.platform:spring-observability-starter:2.1.0\")",
+              explanation: "Defining thin local record views (`CustomerNameView`) decouples `order-service` completely from internal upgrades inside `user-service`."
+            },
+            tradeoffs:
+              "• **Polyglot Limitation**: Even a shared Java JAR only helps Spring Boot services — any Go, Python, or Node microservice can't import Maven JARs anyway, which is why **Envoy sidecars** and **OpenAPI/.proto specs** scale better!",
+            followUpQuestions: [
+              {
+                question: "How do companies keep HTTP timeouts, logging fields, and JWT rules consistent across 50 services without sharing bloated JARs?",
+                answer:
+                  "Keep shared platform starters **small and decoupled**, publish template GitHub starter repos (`service template`), enforce standards automatically with **ArchUnit / CI linters**, and push networking rules (timeouts, retries, mTLS) cleanly down into a **Service Mesh**!"
+              }
+            ],
+            usedInProduction:
+              "Sam Newman (Building Microservices) core rule: share technical plumbing lightly, never share bounded-context domain models.",
+            relatedTopics: ["Bounded Contexts (DDD)", "Anti-Patterns", "Schema Evolution"]
           }
         }
       ]

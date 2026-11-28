@@ -3,6 +3,7 @@
 import { Subject, Category, SubTopic } from "@/types";
 import { useState, useEffect } from "react";
 import { useBookmarks } from "./BookmarkProvider";
+import { stripMarkdownInline } from "./FormattedText";
 
 interface SidebarProps {
   subject: Subject;
@@ -31,14 +32,13 @@ export default function Sidebar({
   const [expandedSubTopics, setExpandedSubTopics] = useState<Set<string>>(
     new Set()
   );
-  const { isRevised, getProgressForSubject, isBookmarked } = useBookmarks();
+  const { isRevised, isQuestionRevised, isBookmarked } = useBookmarks();
 
-  // Count total sub-topics for progress
+  // Count total sub-topics and total questions
   const totalSubTopics = subject.categories.reduce(
     (acc, cat) => acc + cat.subTopics.length,
     0
   );
-  const progress = getProgressForSubject(subject.slug, totalSubTopics);
 
   // Dynamically compute total questions — never stale
   const totalQuestionsActual = subject.categories.reduce(
@@ -47,6 +47,25 @@ export default function Sidebar({
       cat.subTopics.reduce((subAcc, st) => subAcc + (st.questions?.length || 0), 0),
     0
   );
+
+  // Track progress cleanly across individual questions (or whole-topic revised flag)
+  const revisedQuestionsCount = subject.categories.reduce(
+    (acc, cat) =>
+      acc +
+      cat.subTopics.reduce((subAcc, st) => {
+        const topicKey = `${subject.slug}/${cat.id}/${st.id}`;
+        const topicDone = isRevised(topicKey);
+        return (
+          subAcc +
+          st.questions.filter((q) => topicDone || isQuestionRevised(q.id)).length
+        );
+      }, 0),
+    0
+  );
+  const progress =
+    totalQuestionsActual === 0
+      ? 0
+      : Math.round((revisedQuestionsCount / totalQuestionsActual) * 100);
 
   // Expand active category and active subtopic by default
   useEffect(() => {
@@ -128,7 +147,7 @@ export default function Sidebar({
               />
             </div>
             <div className="progress-text">
-              {progress}% topics revised
+              {progress}% revised ({revisedQuestionsCount}/{totalQuestionsActual})
             </div>
           </div>
         </div>
@@ -162,7 +181,10 @@ export default function Sidebar({
                 <div className="sidebar-subtopics">
                   {category.subTopics.map((subTopic) => {
                     const topicKey = `${subject.slug}/${category.id}/${subTopic.id}`;
-                    const revised = isRevised(topicKey);
+                    const allInTopicDone =
+                      subTopic.questions.length > 0 &&
+                      subTopic.questions.every((q) => isQuestionRevised(q.id));
+                    const revised = isRevised(topicKey) || allInTopicDone;
                     const isSubTopicExpanded = expandedSubTopics.has(subTopic.id);
                     const hasQuestions = subTopic.questions && subTopic.questions.length > 0;
 
@@ -252,6 +274,7 @@ export default function Sidebar({
                                 activeSubTopicId === subTopic.id &&
                                 activeQuestionId === question.id;
                               const bookmarked = isBookmarked(question.id);
+                              const qRevised = revised || isQuestionRevised(question.id);
 
                               return (
                                 <button
@@ -269,13 +292,13 @@ export default function Sidebar({
                                     }
                                     onClose();
                                   }}
-                                  title={question.question}
+                                  title={stripMarkdownInline(question.question)}
                                 >
-                                  <span className="sidebar-question-num">
-                                    {qIdx + 1}
+                                  <span className={`sidebar-question-num ${qRevised ? "revised" : ""}`}>
+                                    {qRevised ? "✓" : qIdx + 1}
                                   </span>
                                   <span className="sidebar-question-title">
-                                    {question.question}
+                                    {stripMarkdownInline(question.question)}
                                   </span>
                                   {bookmarked && (
                                     <span

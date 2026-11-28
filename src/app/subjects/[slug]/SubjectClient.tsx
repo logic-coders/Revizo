@@ -8,6 +8,7 @@ import { Subject, Category, SubTopic, Question } from "@/types";
 import Sidebar from "@/components/Sidebar";
 import QuestionCard from "@/components/QuestionCard";
 import { useBookmarks } from "@/components/BookmarkProvider";
+import { stripMarkdownInline } from "@/components/FormattedText";
 
 interface SubjectWorkspaceContentProps {
   slug: string;
@@ -24,7 +25,7 @@ export default function SubjectWorkspaceContent({
   const subject = useMemo(() => getSubjectBySlug(slug), [slug]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { markRevised, isRevised } = useBookmarks();
+  const { markRevised, isRevised, isQuestionRevised, toggleQuestionRevised, setQuestionsRevised } = useBookmarks();
 
   // Compute a flat list of all questions in order
   const allQuestions = useMemo(() => {
@@ -53,28 +54,55 @@ export default function SubjectWorkspaceContent({
     return flat;
   }, [subject]);
 
-  // Handle default redirect if topicId/questionId are missing or invalid
+  // Handle default redirect, legacy subject aliases, or relocated question IDs
   useEffect(() => {
     if (subject && allQuestions.length > 0) {
-      const match = allQuestions.find(
-        (item) => item.subTopic.id === topicId && item.question.id === questionId
-      );
-      if (!match) {
-        const first = allQuestions[0];
-        router.replace(
-          `/subjects/${subject.slug}/${first.subTopic.id}/${first.question.id}/`
-        );
+      // Redirect legacy Kafka-inside-Microservices bookmarks directly into Apache Kafka track
+      if (slug === "microservices" && questionId?.startsWith("kf-")) {
+        router.replace(`/subjects/kafka/${topicId || "kafka-fundamentals"}/${questionId}/`);
+        return;
       }
+
+      const aliasedQuestionId =
+        questionId === "java-conc-map-1" ? "jc-col-2" : questionId;
+      const exactMatch = allQuestions.find(
+        (item) => item.subTopic.id === topicId && item.question.id === aliasedQuestionId
+      );
+      if (exactMatch && slug === subject.slug) {
+        return;
+      }
+
+      const byQuestionOnly = aliasedQuestionId
+        ? allQuestions.find((item) => item.question.id === aliasedQuestionId)
+        : undefined;
+      const byTopicOnly = topicId
+        ? allQuestions.find((item) => item.subTopic.id === topicId)
+        : undefined;
+      const fallback = byQuestionOnly ?? byTopicOnly ?? (
+        slug === "java-8"
+          ? allQuestions.find((item) => item.subTopic.id === "lambda-expressions")
+          : slug === "java-17"
+            ? allQuestions.find((item) => item.subTopic.id === "records")
+            : allQuestions[0]
+      ) ?? allQuestions[0];
+
+      router.replace(
+        `/subjects/${subject.slug}/${fallback.subTopic.id}/${fallback.question.id}/`
+      );
     }
-  }, [subject, topicId, questionId, allQuestions, router]);
+  }, [slug, subject, topicId, questionId, allQuestions, router]);
 
   // Find the active item from the flat list
   const activeItemIndex = useMemo(() => {
     if (!topicId || !questionId) return 0;
-    const idx = allQuestions.findIndex(
-      (item) => item.subTopic.id === topicId && item.question.id === questionId
+    const aliasedQuestionId =
+      questionId === "java-conc-map-1" ? "jc-col-2" : questionId;
+    const exactIdx = allQuestions.findIndex(
+      (item) => item.subTopic.id === topicId && item.question.id === aliasedQuestionId
     );
-    return idx >= 0 ? idx : 0;
+    if (exactIdx >= 0) return exactIdx;
+    const qIdx = allQuestions.findIndex((item) => item.question.id === aliasedQuestionId);
+    return qIdx >= 0 ? qIdx : 0;
   }, [allQuestions, topicId, questionId]);
 
   const activeItem = activeItemIndex >= 0 && activeItemIndex < allQuestions.length
@@ -87,25 +115,27 @@ export default function SubjectWorkspaceContent({
       ? allQuestions[activeItemIndex + 1]
       : null;
 
+  const targetSlug = subject?.slug ?? slug;
+
   const handleSelectSubTopic = useCallback(
     (categoryId: string, subTopicId: string) => {
       // Find the first question of the selected subtopic
       const firstQ = allQuestions.find((q) => q.subTopic.id === subTopicId);
       if (firstQ) {
         router.push(
-          `/subjects/${slug}/${firstQ.subTopic.id}/${firstQ.question.id}/`
+          `/subjects/${targetSlug}/${firstQ.subTopic.id}/${firstQ.question.id}/`
         );
       }
     },
-    [router, slug, allQuestions]
+    [router, targetSlug, allQuestions]
   );
 
   const navigateToQuestion = useCallback(
     (targetTopicId: string, targetQuestionId: string) => {
-      router.push(`/subjects/${slug}/${targetTopicId}/${targetQuestionId}/`);
+      router.push(`/subjects/${targetSlug}/${targetTopicId}/${targetQuestionId}/`);
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
-    [router, slug]
+    [router, targetSlug]
   );
 
   if (!subject) {
@@ -170,7 +200,7 @@ export default function SubjectWorkspaceContent({
               display: "inline-block",
               marginTop: "24px",
               padding: "12px 24px",
-              background: "var(--surface-hover)",
+              background: "var(--bg-tertiary)",
               borderRadius: "var(--radius-md)",
               color: "var(--text-primary)",
               textDecoration: "none",
@@ -185,7 +215,11 @@ export default function SubjectWorkspaceContent({
   }
 
   const topicKey = `${subject.slug}/${activeItem.categoryId}/${activeItem.subTopic.id}`;
-  const revised = isRevised(topicKey);
+  const subTopicQuestionIds = activeItem.subTopic.questions.map((q) => q.id);
+  const allSubQuestionsRevised =
+    subTopicQuestionIds.length > 0 &&
+    subTopicQuestionIds.every((id) => isQuestionRevised(id));
+  const revised = isRevised(topicKey) || allSubQuestionsRevised;
 
   return (
     <div className="workspace-layout">
@@ -199,6 +233,14 @@ export default function SubjectWorkspaceContent({
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
       />
+
+      {sidebarOpen && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
       {/* Mobile sidebar toggle */}
       <button
@@ -232,46 +274,30 @@ export default function SubjectWorkspaceContent({
           <span className="breadcrumb-current">{activeItem.subTopic.title}</span>
         </div>
 
-        {/* Topic Header */}
+        {/* Subtle Topic Context Bar (keeps Question Heading dominant) */}
         <div className="topic-header">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "16px",
-              flexWrap: "wrap",
-            }}
-          >
-            <h1 className="topic-title">{activeItem.subTopic.title}</h1>
+          <div className="topic-header-row">
+            <div className="topic-header-info">
+              <span className="topic-title">{activeItem.subTopic.title}</span>
+              <span className="topic-question-count">
+                • Question {activeItem.questionIndex + 1} of {activeItem.subTopic.questions.length}
+              </span>
+            </div>
             <button
-              onClick={() => markRevised(topicKey)}
-              style={{
-                padding: "8px 20px",
-                borderRadius: "var(--radius-full)",
-                border: revised
-                  ? "1px solid var(--success)"
-                  : "1px solid var(--border-primary)",
-                background: revised
-                  ? "rgba(34, 197, 94, 0.1)"
-                  : "var(--bg-tertiary)",
-                color: revised ? "var(--success)" : "var(--text-secondary)",
-                cursor: "pointer",
-                fontSize: "0.8rem",
-                fontWeight: 600,
-                fontFamily: "var(--font-sans)",
-                transition: "all var(--transition-fast)",
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
+              type="button"
+              onClick={() => {
+                const nextMark = !revised;
+                if (isRevised(topicKey) !== nextMark) {
+                  markRevised(topicKey);
+                }
+                setQuestionsRevised(subTopicQuestionIds, nextMark);
               }}
+              className={`topic-revise-pill ${revised ? "revised" : ""}`}
+              title="Mark all questions in this topic as revised"
             >
-              {revised ? "✓ Revised" : "Mark as Revised"}
+              {revised ? "✓ Topic Revised" : "Mark All Revised"}
             </button>
           </div>
-          <p className="topic-question-count">
-            Question {activeItem.questionIndex + 1} of {activeItem.subTopic.questions.length} in this topic
-          </p>
         </div>
 
         {/* SINGLE QUESTION RENDERING */}
@@ -279,6 +305,23 @@ export default function SubjectWorkspaceContent({
           key={activeItem.question.id}
           question={activeItem.question}
           index={activeItem.questionIndex}
+          isTopicRevised={isRevised(topicKey)}
+          onToggleRevised={() => {
+            const activeQId = activeItem.question.id;
+            if (isRevised(topicKey)) {
+              // Convert legacy/topic-level flag into per-question tracking excluding the toggled question
+              markRevised(topicKey);
+              setQuestionsRevised(
+                subTopicQuestionIds.filter((id) => id !== activeQId),
+                true
+              );
+              if (isQuestionRevised(activeQId)) {
+                toggleQuestionRevised(activeQId);
+              }
+            } else {
+              toggleQuestionRevised(activeQId);
+            }
+          }}
         />
 
         {/* Next/Previous Navigation (Between Questions) */}
@@ -294,9 +337,10 @@ export default function SubjectWorkspaceContent({
                 <span className="nav-btn-label">← Previous Question</span>
                 <span className="nav-btn-title">
                   {/* Truncate long question text for the button */}
-                  {prevItem.question.question.length > 50 
-                    ? prevItem.question.question.substring(0, 50) + "..." 
-                    : prevItem.question.question}
+                  {(() => {
+                    const cleanTitle = stripMarkdownInline(prevItem.question.question);
+                    return cleanTitle.length > 50 ? cleanTitle.substring(0, 50) + "..." : cleanTitle;
+                  })()}
                 </span>
                 <span style={{ fontSize: "0.75rem", color: "var(--text-tertiary)", marginTop: "4px" }}>
                   {prevItem.subTopic.id !== activeItem.subTopic.id 
@@ -317,9 +361,10 @@ export default function SubjectWorkspaceContent({
               >
                 <span className="nav-btn-label">Next Question →</span>
                 <span className="nav-btn-title">
-                  {nextItem.question.question.length > 50 
-                    ? nextItem.question.question.substring(0, 50) + "..." 
-                    : nextItem.question.question}
+                  {(() => {
+                    const cleanTitle = stripMarkdownInline(nextItem.question.question);
+                    return cleanTitle.length > 50 ? cleanTitle.substring(0, 50) + "..." : cleanTitle;
+                  })()}
                 </span>
                 <span style={{ fontSize: "0.75rem", color: "var(--text-tertiary)", marginTop: "4px" }}>
                   {nextItem.subTopic.id !== activeItem.subTopic.id 

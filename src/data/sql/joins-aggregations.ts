@@ -204,7 +204,7 @@ export const sqlJoinsAggregationsCategory: Category = {
             quickAnswer: "A standard CROSS JOIN cannot reference columns from preceding tables; CROSS APPLY (SQL Server) and LATERAL JOIN (Postgres) act like a for-each loop, allowing the right-side subquery or table-valued function to reference left-table columns.",
             mentalModel: "Standard JOIN is two people reading their own separate books. LATERAL / CROSS APPLY is the second person reading a book that was chosen specifically based on what the first person just whispered to them.",
             whatItIs: "LATERAL joins (SQL:1999 standard) evaluate the right-hand subquery once for every single row emitted by the left-hand table, passing values from the left row into the subquery like function arguments.",
-            whyItExists: "Before LATERAL / CROSS APPLY, querying 'Top 3 orders for every single customer' in a single query required complex window functions over the entire order table. LATERAL executes a parameterized top-N query directly per customer.",
+            whyItExists: "Before LATERAL / CROSS APPLY, querying Top 3 orders for every single customer in a single query required complex window functions over the entire order table. LATERAL executes a parameterized top-N query directly per customer.",
             comparisonTable: {
               title: "Head-to-Head Comparison: CROSS JOIN vs LATERAL / CROSS APPLY",
               headers: ["Feature / Dimension", "CROSS JOIN", "LATERAL JOIN (PostgreSQL) / CROSS APPLY (SQL Server)", "Subquery in SELECT"],
@@ -292,7 +292,7 @@ export const sqlJoinsAggregationsCategory: Category = {
               code: "// 1. Projection DTO Record\npublic record HighSpenderDTO(\n    Long userId,\n    String name,\n    String email,\n    BigDecimal totalSpent\n) {}\n\n// 2. Spring Data JPA Repository\npublic interface PurchaseRepository extends JpaRepository<Purchase, Long> {\n\n    @Query(\"\"\"\n        SELECT new com.revizo.dto.HighSpenderDTO(\n            u.id, u.name, u.email, SUM(p.amount)\n        )\n        FROM Purchase p JOIN p.user u\n        WHERE p.purchaseDate >= :startDate \n          AND p.purchaseDate < :endDate\n        GROUP BY u.id, u.name, u.email\n        HAVING SUM(p.amount) > :threshold\n        ORDER BY SUM(p.amount) DESC\n    \"\"\")\n    List<HighSpenderDTO> findHighSpenders(\n        @Param(\"startDate\") LocalDateTime startDate,\n        @Param(\"endDate\") LocalDateTime endDate,\n        @Param(\"threshold\") BigDecimal threshold,\n        Pageable pageable\n    );\n}",
               explanation: "Pure JPQL constructor expression projecting aggregated results into a type-safe Java Record without loading managed entities."
             },
-            tradeoffs: "Keyset pagination cannot jump to an arbitrary page (e.g. 'Jump to Page 47'); it only supports 'Next' and 'Previous' buttons (infinite scrolling), which is ideal for modern mobile and web interfaces.",
+            tradeoffs: "Keyset pagination cannot jump to an arbitrary page (e.g. Jump to Page 47); it only supports Next and Previous buttons (infinite scrolling), which is ideal for modern mobile and web interfaces.",
             followUpQuestions: [
               {
                 question: "Why should you never use EXTRACT(YEAR FROM date) = 2023 in the WHERE clause?",

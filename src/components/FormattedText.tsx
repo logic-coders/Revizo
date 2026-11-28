@@ -6,13 +6,25 @@ interface FormattedTextProps {
 }
 
 /**
- * Parses inline formatting like **bold** and `code` into React elements
+ * Strips inline markdown tokens (**bold**, `code`) for plain attributes & truncated nav labels.
  */
-export function formatInlineText(text: string): React.ReactNode[] {
-  if (!text) return [];
+export function stripMarkdownInline(text: string): string {
+  if (!text) return "";
+  return text
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*\s][^*]*?)\*/g, "$1");
+}
 
-  // Match either `code` or **bold** or *italic*
-  const regex = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+/**
+ * Parses inline formatting like **bold**, *italic*, and `code` (including nested `code` inside **bold**) into React elements.
+ */
+export function formatInlineText(text: string, depth = 0): React.ReactNode[] {
+  if (!text) return [];
+  if (depth > 3) return [<React.Fragment key={0}>{text}</React.Fragment>];
+
+  // Match `code` first, then **bold** (allowing nested `code`), then *italic*
+  const regex = /(`[^`]+`|\*\*(?:[^*`]|`[^`]+`|\*(?!\*))+?\*\*|\*(?:[^*`]|`[^`]+`)+?\*)/g;
   const parts = text.split(regex);
 
   return parts.map((part, index) => {
@@ -29,7 +41,7 @@ export function formatInlineText(text: string): React.ReactNode[] {
     if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
       return (
         <strong key={index} className="formatted-strong">
-          {part.slice(2, -2)}
+          {formatInlineText(part.slice(2, -2), depth + 1)}
         </strong>
       );
     }
@@ -37,7 +49,7 @@ export function formatInlineText(text: string): React.ReactNode[] {
     if (part.startsWith("*") && part.endsWith("*") && part.length >= 2) {
       return (
         <em key={index} className="formatted-em">
-          {part.slice(1, -1)}
+          {formatInlineText(part.slice(1, -1), depth + 1)}
         </em>
       );
     }
@@ -46,10 +58,16 @@ export function formatInlineText(text: string): React.ReactNode[] {
   });
 }
 
+type NumberedItem = {
+  num: string;
+  text: string;
+  subBullets?: string[];
+};
+
 type BlockType =
   | { type: "paragraph"; text: string }
   | { type: "header"; text: string }
-  | { type: "numbered-list"; items: { num: string; text: string }[] }
+  | { type: "numbered-list"; items: NumberedItem[] }
   | { type: "bullet-list"; items: string[] }
   | { type: "code-snippet"; code: string }
   | { type: "table"; headers: string[]; rows: string[][] };
@@ -129,7 +147,7 @@ export function parseContentBlocks(raw: string): BlockType[] {
 
   const blocks: BlockType[] = [];
 
-  let currentNumberedItems: { num: string; text: string }[] = [];
+  let currentNumberedItems: NumberedItem[] = [];
   let currentBulletItems: string[] = [];
   let currentParagraphLines: string[] = [];
   let inCodeBlock = false;
@@ -197,11 +215,13 @@ export function parseContentBlocks(raw: string): BlockType[] {
   };
 
   const numberedRegex = /^(\d+)[\.\)]\s+(.*)/;
+  const subBulletRegex = /^\s{2,}[\-\*•◦]\s+(.*)/;
   const bulletRegex = /^[\-\*•◦]\s+(.*)/;
   const headerRegex = /^(?:#{1,6}\s+.*|\*\*[^*]+\*\*:\s*)$/;
 
   for (let i = 0; i < rawLines.length; i++) {
-    const line = rawLines[i].trim();
+    const rawLine = rawLines[i];
+    const line = rawLine.trim();
 
     // Check code blocks
     if (line.startsWith("```")) {
@@ -217,7 +237,7 @@ export function parseContentBlocks(raw: string): BlockType[] {
     }
 
     if (inCodeBlock) {
-      codeBlockLines.push(rawLines[i]);
+      codeBlockLines.push(rawLine);
       continue;
     }
 
@@ -234,6 +254,15 @@ export function parseContentBlocks(raw: string): BlockType[] {
 
     if (!line) {
       flushAll();
+      continue;
+    }
+
+    // Keep indented sub-bullets nested inside their parent numbered step
+    const subBulletMatch = rawLine.match(subBulletRegex);
+    if (subBulletMatch && currentNumberedItems.length > 0) {
+      const lastIdx = currentNumberedItems.length - 1;
+      const existing = currentNumberedItems[lastIdx].subBullets ?? [];
+      currentNumberedItems[lastIdx].subBullets = [...existing, subBulletMatch[1]];
       continue;
     }
 
@@ -259,7 +288,12 @@ export function parseContentBlocks(raw: string): BlockType[] {
       // Continuation line or regular paragraph
       if (currentNumberedItems.length > 0 && !line.startsWith("**") && !line.startsWith("#")) {
         const lastIdx = currentNumberedItems.length - 1;
-        currentNumberedItems[lastIdx].text += " " + line;
+        if (currentNumberedItems[lastIdx].subBullets?.length) {
+          const sbIdx = currentNumberedItems[lastIdx].subBullets!.length - 1;
+          currentNumberedItems[lastIdx].subBullets![sbIdx] += " " + line;
+        } else {
+          currentNumberedItems[lastIdx].text += " " + line;
+        }
       } else if (currentBulletItems.length > 0 && !line.startsWith("**") && !line.startsWith("#")) {
         const lastIdx = currentBulletItems.length - 1;
         currentBulletItems[lastIdx] += " " + line;
@@ -343,7 +377,17 @@ export default function FormattedText({ content, className = "" }: FormattedText
                 <li key={itemIdx} className="formatted-numbered-item">
                   <span className="formatted-number-badge">{item.num}</span>
                   <div className="formatted-item-content">
-                    {formatInlineText(item.text)}
+                    <div>{formatInlineText(item.text)}</div>
+                    {item.subBullets && item.subBullets.length > 0 && (
+                      <ul className="formatted-sub-bullet-list">
+                        {item.subBullets.map((sub, sbIdx) => (
+                          <li key={sbIdx} className="formatted-sub-bullet-item">
+                            <span className="formatted-sub-bullet-dot" />
+                            <span>{formatInlineText(sub)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </li>
               ))}
