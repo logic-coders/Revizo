@@ -90,9 +90,12 @@ export const dataConsistencyCategory: Category = {
               "• Storing `userName` inside `order-service`'s read table duplicates small non-authoritative display fields — that trade-off eliminates cross-service runtime coupling.",
             followUpQuestions: [
               {
-                question: "Can multiple microservices share one physical PostgreSQL server using separate schemas to save cloud costs?",
-                answer:
-                  "Yes in early stages — ONLY if each service uses its **own separate DB username (`GRANT` access strictly to its own schema)**, separate Hikari connection pools, and zero cross-schema foreign keys or joins so logical separation stays strict!"
+                "question": "Can multiple microservices share one physical PostgreSQL server using separate schemas to save cloud costs?",
+                "answer": "Yes in early stages — ONLY if each service uses its **own separate DB username (`GRANT` access strictly to its own schema)**, separate Hikari connection pools, and zero cross-schema foreign keys or joins so logical separation stays strict!"
+              },
+              {
+                "question": "Compare **API Composition** vs **CQRS Read-Model Projections** when displaying an Order History page joining 4 microservices.",
+                "answer": "Use lightweight parallel API Composition for simple 20-item pages (`GET orders + batch GET products`), and switch to async Kafka **CQRS Materialized View** only when complex search/filters/sorting span across joined fields cleanly!"
               }
             ],
             usedInProduction:
@@ -181,9 +184,12 @@ export const dataConsistencyCategory: Category = {
               "• **Two-Tier Cache Warning**: Adding local in-memory `Caffeine` in front of `Redis` saves network hops on super-hot keys, but updates in Pod 1 stay invisible to Pod 2 until local TTL expires (unless you broadcast Redis Pub/Sub invalidation messages!).",
             followUpQuestions: [
               {
-                question: "How do you stop a Cache Penetration attack where attackers request thousands of fake missing IDs (`id=-9999`)?",
-                answer:
-                  "Each missing ID misses Redis AND hits PostgreSQL! Stop it by either: **1. Caching short-lived empty markers** (`NULL_OBJECT` for 30–60s) or **2. Checking a fast Bloom Filter** in front of the cache to reject impossible IDs immediately!"
+                "question": "How do you stop a Cache Penetration attack where attackers request thousands of fake missing IDs (`id=-9999`)?",
+                "answer": "Each missing ID misses Redis AND hits PostgreSQL! Stop it by either: **1. Caching short-lived empty markers** (`NULL_OBJECT` for 30–60s) or **2. Checking a fast Bloom Filter** in front of the cache to reject impossible IDs immediately!"
+              },
+              {
+                "question": "When caching DB queries in Redis, how do you prevent stale cached entities after DB update fails or rolls back?",
+                "answer": "Evict/delete Redis cache strictly **after transaction commit** (`@TransactionalEventListener(phase = AFTER_COMMIT)`)—or delete safely both before & 500ms after cleanly—never populate Redis inside uncommitted rollbackable transactions!"
               }
             ],
             usedInProduction:
@@ -203,7 +209,7 @@ export const dataConsistencyCategory: Category = {
             mentalModel:
               "• Two bank ATMs lose their phone wire between them (**Network Partition**):\n  - **CP (Consistent)**: Refuse withdrawals until the wire reconnects so you can never double-spend `$100` twice (**Payments / Stock**).\n  - **AP (Available)**: Keep letting customers view last-known balances or buy recommended items cleanly, syncing records once cables reconnect (**Cart / Product Catalog**).",
             whatItIs:
-              "**Applying CAP & PACELC Step by Step Across Your Microservices:**\n1. **Step 1 — Partition Tolerance (`P`) Is Mandatory**: Network packets drop daily across data centers and Kubernetes switches (`CA` is impossible in distributed microservices!).\n2. **Step 2 — Classify Each Service Separately (`CP` vs `AP`)**: Never pick one blanket database mode for the whole company!\n   - Mark **Ledger / Payment / Seat Booking** strictly **`CP`**: reject stale reads, lock rows (`PostgreSQL Primary` / `Raft` / `Spanner`).\n   - Mark **Search / Shopping Cart / Feed / Catalog** **`AP`**: answer via local Redis/DynamoDB/Elasticsearch read replicas cleanly during brief partitions.\n3. **Step 3 — Optimize Normal-Day Performance (`PACELC`)**: Even with zero network partition, synchronous cross-AZ writes cost `+20–50ms` latency; choose fast asynchronous replication for analytics/search views.",
+              "**Applying CAP & PACELC Step by Step Across Your Microservices:**\n1. **Step 1 — Partition Tolerance (`P`) Is Mandatory**: Network packets drop daily across data centers and Kubernetes switches (`CA` is impossible in distributed microservices!).\n2. **Step 2 — Classify Each Service Separately (`CP` vs `AP`)**: Never pick one blanket database mode for the whole company!\n   - Mark **Ledger / Payment / Seat Booking** strictly **`CP`**: reject stale reads, lock rows (`PostgreSQL Primary` / `Raft` / `Spanner`).\n   - Mark **Search / Shopping Cart / Feed / Catalog** **`AP`**: answer via local Redis/DynamoDB/Elasticsearch read replicas cleanly during brief partitions.\n3. **Step 3 — Optimize Normal-Day Performance (`PACELC`)**:\n  - Even with zero network partition, synchronous cross-AZ writes cost `+20–50ms` latency\n  - Choose fast asynchronous replication for analytics/search views.",
             whyItExists:
               "Engineers mistakenly force every microservice onto ultra-slow global quorum locks OR wrongly store financial balances in eventually consistent NoSQL caches.",
             flowDiagram: {
@@ -272,9 +278,12 @@ export const dataConsistencyCategory: Category = {
               "• **Even `CP` Systems Aren't Magic**: Network timeouts mean the client might not know whether a write committed or failed — always pair `CP` writes with **Idempotency Keys** so safe retries work cleanly.",
             followUpQuestions: [
               {
-                question: "Why is CA (Consistent + Available without Partition Tolerance) impossible in distributed microservices?",
-                answer:
-                  "Because microservices talk across physical network cables and routers which *can* fail or delay packets! A distributed system MUST survive partitions (`P`), leaving only `CP` or `AP` during network splits."
+                "question": "Why is CA (Consistent + Available without Partition Tolerance) impossible in distributed microservices?",
+                "answer": "Because microservices talk across physical network cables and routers which *can* fail or delay packets! A distributed system MUST survive partitions (`P`), leaving only `CP` or `AP` during network splits."
+              },
+              {
+                "question": "How does DynamoDB let developers switch dynamically between AP (`Eventually Consistent Reads`) and CP (`Strongly Consistent Reads`) per API call?",
+                "answer": "Standard reads sample any healthy replica fast at half cost (`AP` / low latency `EL`), whereas `ConsistentRead=true` routes strictly to the storage group Leader (`PC` — verifying latest quorum write!)."
               }
             ],
             usedInProduction:
@@ -294,7 +303,7 @@ export const dataConsistencyCategory: Category = {
             mentalModel:
               "• Suppose Worker A grabs a bathroom key (**Redis lock with 30s timeout**), freezes inside during a long 35-second GC nap, and the door auto-unlocks giving Worker B a new key.\n• When Worker A wakes up holding expired key #1, without a **Fencing Token check (`token 1 < latest token 2`)**, Worker A could overwrite Worker B's work!",
             whatItIs:
-              "**4 Mandatory Safety Rules for Redis Distributed Locks:**\n1. **Step 1 — Atomic Lock Acquire With TTL**: Always use single-command `SET key owner_uuid NX PX 30000` (never `SETNX` + `EXPIRE` separately, or a crash leaves the lock stuck forever!).\n2. **Step 2 — Store Unique Random Owner Token (`UUID`)**: Put each caller's random UUID inside the lock value so you know *who* holds it.\n3. **Step 3 — Atomic Lua Unlock Check**: Verify `GET key == my_uuid` before running `DEL key` inside one Lua script — prevents slow Pod A from accidentally deleting Pod B's newly acquired lock!\n4. **Step 4 — Guard Against GC Pauses (Watchdog OR Fencing Tokens)**: Redisson runs a background Watchdog extending TTL cleanly while healthy; for zero-corruption safety, pass a monotonically increasing **Fencing Token** (`version=1, 2, 3`) checked by Postgres (`WHERE lock_token <= new_token`).",
+              "**4 Mandatory Safety Rules for Redis Distributed Locks:**\n1. **Step 1 — Atomic Lock Acquire With TTL**: Always use single-command `SET key owner_uuid NX PX 30000` (never `SETNX` + `EXPIRE` separately, or a crash leaves the lock stuck forever!).\n2. **Step 2 — Store Unique Random Owner Token (`UUID`)**: Put each caller's random UUID inside the lock value so you know *who* holds it.\n3. **Step 3 — Atomic Lua Unlock Check**: Verify `GET key == my_uuid` before running `DEL key` inside one Lua script — prevents slow Pod A from accidentally deleting Pod B's newly acquired lock!\n4. **Step 4 — Guard Against GC Pauses (Watchdog OR Fencing Tokens)**:\n  - Redisson runs a background Watchdog extending TTL cleanly while healthy\n  - For zero-corruption safety, pass a monotonically increasing **Fencing Token** (`version=1, 2, 3`) checked by Postgres (`WHERE lock_token <= new_token`).",
             whyItExists:
               "In-memory Java `synchronized` or `ReentrantLock` only protects threads inside ONE pod — in a 10-pod Kubernetes cluster, 10 pods run concurrently!",
             flowDiagram: {
@@ -363,9 +372,12 @@ export const dataConsistencyCategory: Category = {
               "• **Redis Async Replication Caveat**: Standard Redis Sentinel replicates asynchronously to standby replicas — if Redis Master crashes 1ms after granting a lock before syncing to Replica, two pods can hold the lock briefly after failover (**use Fencing Tokens or Postgres ACID locks for financial correctness**!).",
             followUpQuestions: [
               {
-                question: "Why does Martin Kleppmann warn against relying solely on Redis Redlock for strict correctness?",
-                answer:
-                  "Because Redis leases depend on wall-clock TTL timers without returning a monotonic **Fencing Token**! A long JVM GC pause or NTP clock jump allows two processes to believe they both hold the lock simultaneously — only checking an incrementing **Fencing Token** at the database layer guarantees strict safety."
+                "question": "Why does Martin Kleppmann warn against relying solely on Redis Redlock for strict correctness?",
+                "answer": "Because Redis leases depend on wall-clock TTL timers without returning a monotonic **Fencing Token**! A long JVM GC pause or NTP clock jump allows two processes to believe they both hold the lock simultaneously — only checking an incrementing **Fencing Token** at the database layer guarantees strict safety."
+              },
+              {
+                "question": "When is **Optimistic SQL `@Version` locking** strictly superior to spinning up Redis Distributed Locks?",
+                "answer": "Whenever contention hits rows already stored in SQL (`bank balance`, `order status`), an atomic `UPDATE ... WHERE version = ?` guarantees exact linearizable storage correctness directly in 1 DB round-trip without Redis split-brain risks!"
               }
             ],
             usedInProduction:
@@ -454,9 +466,12 @@ export const dataConsistencyCategory: Category = {
               "• **JavaScript Precision & NTP Clock Drift**: Snowflake `64-bit` IDs exceed JavaScript's `Number.MAX_SAFE_INTEGER` (`2^53 - 1`), silently corrupting the last 2 digits unless serialized as **JSON Strings**! Also handle backward NTP clock jumps carefully in Snowflake workers.",
             followUpQuestions: [
               {
-                question: "Why does `UUID v7` leak creation timestamp, and when might that matter?",
-                answer:
-                  "Because the first 48 bits encode exact Unix milliseconds! For public order/invoice IDs that's usually harmless (or even helpful for range debugging), though you shouldn't guess-rely on it for secret unguessable auth tokens — use `UUID v4` or CSPRNG tokens strictly for reset links and secrets!"
+                "question": "Why does `UUID v7` leak creation timestamp, and when might that matter?",
+                "answer": "Because the first 48 bits encode exact Unix milliseconds! For public order/invoice IDs that's usually harmless (or even helpful for range debugging), though you shouldn't guess-rely on it for secret unguessable auth tokens — use `UUID v4` or CSPRNG tokens strictly for reset links and secrets!"
+              },
+              {
+                "question": "Compare Twitter Snowflake 64-bit IDs vs `UUID v7`: what subtle clock risk affects Snowflake generators?",
+                "answer": "If VM NTP steps backward (`clock skew`), Snowflake generators pause briefly or bump sequence/abort rather than issuing duplicate IDs; UUID v7 uses 48-bit Unix ms + 74 random bits staying collision-proof (`128-bit`) cleanly across restarts!"
               }
             ],
             usedInProduction:
@@ -564,9 +579,12 @@ export const dataConsistencyCategory: Category = {
               "• **No Isolation Between Steps**: Because `T1` (`Order=PENDING`) commits before `T3` finishes, another user API call can briefly see an in-progress order — protect UI and duplicate clicks using explicit `PENDING` statuses (**Semantic Locks**).",
             followUpQuestions: [
               {
-                question: "Why must a Compensating Transaction (`C2`, `C1`) never permanently fail and stop?",
-                answer:
-                  "Unlike forward actions which can stop cleanly, once `T3` fails you **must** eventually finish `C2` (`releaseStock`) so inventory isn't leaked forever! Compensating actions must be **idempotent** and retried via DLQ/Outbox/alerts until they succeed."
+                "question": "Why must a Compensating Transaction (`C2`, `C1`) never permanently fail and stop?",
+                "answer": "Unlike forward actions which can stop cleanly, once `T3` fails you **must** eventually finish `C2` (`releaseStock`) so inventory isn't leaked forever! Compensating actions must be **idempotent** and retried via DLQ/Outbox/alerts until they succeed."
+              },
+              {
+                "question": "Compare **Choreography** (pure Kafka events) vs **Orchestration** (Temporal / Camunda Saga coordinator) cleanly.",
+                "answer": "Choreography stays decoupled for simple 2–3 service flows (`Order -> Notify`), yet turns into opaque spaghetti past 5 steps! Use an explicit **Orchestrator (`Temporal`)** for complex branching financial/fulfillment Sagas needing central visibility & retry state!"
               }
             ],
             usedInProduction:
@@ -655,9 +673,12 @@ export const dataConsistencyCategory: Category = {
               "• **Cleanup Requirement**: Delete or partition processed `outbox_events` rows continuously so the table never grows infinitely on disk (when using Debezium CDC, you can delete the row cleanly or partition by hour/day).",
             followUpQuestions: [
               {
-                question: "How do you safely clean up `outbox_events` when using Debezium CDC?",
-                answer:
-                  "Because Debezium reads inserts straight from the PostgreSQL WAL stream, you can either partition `outbox_events` daily and `DROP` yesterday's partition in milliseconds, or let Debezium Outbox Router consume and prune automatically!"
+                "question": "How do you safely clean up `outbox_events` when using Debezium CDC?",
+                "answer": "Because Debezium reads inserts straight from the PostgreSQL WAL stream, you can either partition `outbox_events` daily and `DROP` yesterday's partition in milliseconds, or let Debezium Outbox Router consume and prune automatically!"
+              },
+              {
+                "question": "What keeps an Outbox table from bloating Postgres disk infinitely (`50M` stale sent rows)?",
+                "answer": "With **Debezium CDC** reading directly from PostgreSQL WAL (`pgoutput`), you can cleanly `DELETE` or partition-drop already-checkpointed Outbox rows right after flush—leaving table size near zero with zero polling!"
               }
             ],
             usedInProduction:
@@ -745,9 +766,12 @@ export const dataConsistencyCategory: Category = {
               "• **Eventual Consistency UX Bug**: If a user updates their shipping address and immediately redirects to `/profile`, they may see the old address for 200ms while Kafka updates the read model — fix cleanly with optimistic UI state or returning updated data on the write response.",
             followUpQuestions: [
               {
-                question: "How does Event Sourcing stay fast if a bank account has 50,000 events over 10 years?",
-                answer:
-                  "Save periodic **Snapshots** (e.g., store the balance at event `#1000`, `#2000`, ...). On load, read the latest snapshot and replay only the small tail of events after it!"
+                "question": "How does Event Sourcing stay fast if a bank account has 50,000 events over 10 years?",
+                "answer": "Save periodic **Snapshots** (e.g., store the balance at event `#1000`, `#2000`, ...). On load, read the latest snapshot and replay only the small tail of events after it!"
+              },
+              {
+                "question": "In **Event Sourcing**, what stops loading a 10-year customer bank account from replaying 500,000 events on every request?",
+                "answer": "Save periodic immutable **Snapshots** cleanly every e.g. `100` events (`AccountSnapshot at seq #499,900`), then replay strictly the trailing `~50` events since that latest snapshot in `< 2ms`!"
               }
             ],
             usedInProduction:
@@ -835,9 +859,12 @@ export const dataConsistencyCategory: Category = {
               "• **Eventual Consistency Lag in CQRS Views**: CQRS search views stay milliseconds behind live writes — if a user creates an item and refreshes immediately, temporarily merge their newly created item locally (`optimistic client cache`) until Kafka updates.",
             followUpQuestions: [
               {
-                question: "Why does tie-breaking a Cursor with `(created_at, id)` matter instead of sorting by `created_at` alone?",
-                answer:
-                  "Two orders can be saved at the exact same millisecond timestamp! Using a unique composite cursor `(created_at, id)` guarantees no items are skipped or duplicated between page boundaries."
+                "question": "Why does tie-breaking a Cursor with `(created_at, id)` matter instead of sorting by `created_at` alone?",
+                "answer": "Two orders can be saved at the exact same millisecond timestamp! Using a unique composite cursor `(created_at, id)` guarantees no items are skipped or duplicated between page boundaries."
+              },
+              {
+                "question": "How does **Keyset (`Cursor`) Pagination** across sharded/service feeds beat `OFFSET 100000 LIMIT 20`?",
+                "answer": "`OFFSET 100000` forces scanning and discarding 100k rows on every scroll (`O(N)`) plus causes duplicate/skipped items if live rows insert; Keyset `WHERE (ts, id) < (:cursorTs, :cursorId) LIMIT 20` uses constant `O(log N)` B-Tree seeks!"
               }
             ],
             usedInProduction:
@@ -905,9 +932,12 @@ export const dataConsistencyCategory: Category = {
               "• **Deadlock Risk From Semantic Locks**: If Saga A crashes permanently while leaving `order.status = PENDING`, a user can get stuck locked forever! Pair Semantic Locks cleanly with **Saga Timeouts / Deadman Reapers** that expire/compensate stalled `PENDING` rows cleanly after e.g. 5 minutes.",
             followUpQuestions: [
               {
-                question: "Why should you NEVER put Send Order Confirmation Email BEFORE the Pivot Payment transaction?",
-                answer:
-                  "Because sending an email is **non-compensatable** — you cannot un-send a customer email cleanly! Always place external irreversible notifications strictly as **Retriable steps AFTER the Pivot transaction** succeeds."
+                "question": "Why should you NEVER put Send Order Confirmation Email BEFORE the Pivot Payment transaction?",
+                "answer": "Because sending an email is **non-compensatable** — you cannot un-send a customer email cleanly! Always place external irreversible notifications strictly as **Retriable steps AFTER the Pivot transaction** succeeds."
+              },
+              {
+                "question": "Why must Compensating Actions in a Saga be strictly **Idempotent AND Retriable Forever** (`cannot abort backward!`)?",
+                "answer": "Notice a forward Saga step can fail and trigger rollbacks, yet a Compensation step (`RefundPayment`) **has no Undo-of-Undo**—so Saga engines retry failed compensations persistently via DLQ + ops alerting until completed cleanly!"
               }
             ],
             usedInProduction:

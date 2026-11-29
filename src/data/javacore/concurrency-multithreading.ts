@@ -39,8 +39,12 @@ export const concurrencyMultithreadingCategory: Category = {
             tradeoffs: "• **`synchronized` cost**: Contention parks threads via the OS kernel.\n• **`volatile` limit**: Slightly slower than plain variables (prevents register caching and inserts memory barriers), yet much faster than locking — just never trust it for counters.",
             followUpQuestions: [
               {
-                question: "How does Double-Checked Locking rely on `volatile`?",
-                answer: "Without `volatile`, the JVM can reorder instructions and assign a non-null pointer to `INSTANCE` *before* the constructor finishes initializing fields — letting another thread use a half-built object! `volatile` forbids that reordering."
+                "question": "How does Double-Checked Locking rely on `volatile`?",
+                "answer": "Without `volatile`, the JVM can reorder instructions and assign a non-null pointer to `INSTANCE` *before* the constructor finishes initializing fields — letting another thread use a half-built object! `volatile` forbids that reordering."
+              },
+              {
+                "question": "Does marking an object reference `volatile` (`volatile List<String> list`) make `list.add(x)` thread-safe?",
+                "answer": "NO! `volatile` ONLY guarantees visibility when re-assigning the reference (`list = newList`)—mutating internal fields of that referenced object remains completely unsynchronized!"
               }
             ],
             usedInProduction: "Circuit-breaker state flags (`volatile` in Resilience4j) and Double-Checked singleton initialization inside libraries.",
@@ -113,8 +117,12 @@ export const concurrencyMultithreadingCategory: Category = {
             tradeoffs: "• **Lock ordering**: Zero overhead, but needs discipline across large teams.\n• **`tryLock` with timeout**: Handles arbitrary lock graphs, but requires randomized retry backoff to avoid **Livelock** (threads backing off repeatedly in lockstep).",
             followUpQuestions: [
               {
-                question: "What is the difference between Deadlock, Livelock, and Starvation?",
-                answer: "**Deadlock**: Threads sleep frozen forever doing 0 CPU work. **Livelock**: Threads keep running CPU loops (repeated `tryLock` acquire/release) without making forward progress. **Starvation**: Low-priority threads stay `RUNNABLE` forever without getting scheduled."
+                "question": "What is the difference between Deadlock, Livelock, and Starvation?",
+                "answer": "**Deadlock**: Threads sleep frozen forever doing 0 CPU work. **Livelock**: Threads keep running CPU loops (repeated `tryLock` acquire/release) without making forward progress. **Starvation**: Low-priority threads stay `RUNNABLE` forever without getting scheduled."
+              },
+              {
+                "question": "How do you detect a live Deadlock quickly in a running production Java service without restarting it?",
+                "answer": "Capture thread dumps via `jstack <pid>` or `jcmd <pid> Thread.print`—JVM automatically appends `'Found 1 Java-level deadlock:'` highlighting exact blocked monitor IDs and owning thread stacks!"
               }
             ],
             usedInProduction: "Banking/ledger transfers, database row lock ordering (`ORDER BY id` before `SELECT FOR UPDATE`), and distributed Redis lock leases.",
@@ -136,7 +144,7 @@ export const concurrencyMultithreadingCategory: Category = {
           answer: {
             quickAnswer: "Extending `Thread` mixes task logic with the worker mechanism and wastes Java's single inheritance slot. Implementing `Runnable` (`void run()`) decouples the task for thread pools cleanly, with no return value. Implementing `Callable<V>` (`V call() throws Exception`) returns a typed result via `Future<V>` and can throw checked exceptions.",
             mentalModel: "`Thread` is hiring an employee whose badge doubles as the sticky note (rigid). `Runnable` is handing a sticky note task to a thread pool (run this, no reply needed). `Callable` is handing a task with a return-receipt envelope (`Future<V>`) for the answer or error.",
-            whatItIs: "• **`Thread` (Class)**: Overrides `run()`; started via `.start()` (calling `.run()` runs on the caller thread!). Avoid extending directly.\n\n• **`Runnable` (Functional Interface)**: `void run()` — ideal for fire-and-forget work submitted to `ExecutorService` or `CompletableFuture.runAsync()`.\n\n• **`Callable<V>` (Functional Interface, Java 5+)**: `V call() throws Exception` — returns `Future<V>` when submitted to `executor.submit(callable)`, bubbling task exceptions inside `ExecutionException` upon `future.get()`.",
+            whatItIs: "**`Thread` (Class):**\n• Overrides `run()`\n• Started via `.start()` (calling `.run()` runs on the caller thread!). Avoid extending directly.\n\n• **`Runnable` (Functional Interface)**: `void run()` — ideal for fire-and-forget work submitted to `ExecutorService` or `CompletableFuture.runAsync()`.\n\n• **`Callable<V>` (Functional Interface, Java 5+)**: `V call() throws Exception` — returns `Future<V>` when submitted to `executor.submit(callable)`, bubbling task exceptions inside `ExecutionException` upon `future.get()`.",
             whyItExists: "Separates *WHAT work runs* (`Runnable`/`Callable`) from *WHO runs it* (`ExecutorService` / Virtual Threads).",
             comparisonTable: {
               title: "Thread vs Runnable vs Callable<V>",
@@ -156,8 +164,12 @@ export const concurrencyMultithreadingCategory: Category = {
             tradeoffs: "• **`executor.execute()` vs `executor.submit()`**: Uncaught exceptions in `execute(Runnable)` kill the worker thread and hit logs immediately, whereas `submit()` captures exceptions inside `Future` — silently swallowing errors if you never call `future.get()`!",
             followUpQuestions: [
               {
-                question: "Why prefer `CompletableFuture.supplyAsync()` over `ExecutorService.submit(Callable)` in modern Java?",
-                answer: "`Future.get()` blocks the calling thread. `CompletableFuture` supports non-blocking chaining (`.thenApply`, `.thenCompose`, `.orTimeout`, `.exceptionally`) without tying up waiting threads."
+                "question": "Why prefer `CompletableFuture.supplyAsync()` over `ExecutorService.submit(Callable)` in modern Java?",
+                "answer": "`Future.get()` blocks the calling thread. `CompletableFuture` supports non-blocking chaining (`.thenApply`, `.thenCompose`, `.orTimeout`, `.exceptionally`) without tying up waiting threads."
+              },
+              {
+                "question": "How does `CompletableFuture.supplyAsync()` improve over blocking `Future.get()` cleanly?",
+                "answer": "`Future.get()` blocks the calling thread indefinitely, whereas `CompletableFuture` supports non-blocking callback chaining (`.thenApply()`, `.thenCombine()`, `.exceptionally()`) cleanly on custom executors."
               }
             ],
             usedInProduction: "Spring `@Async` task wrappers, Kafka asynchronous callbacks, and `ExecutorService` / Virtual Thread task dispatch.",
@@ -254,8 +266,12 @@ export const concurrencyMultithreadingCategory: Category = {
             tradeoffs: "• **Pool Sizing Rule of Thumb**: CPU-bound = `CPU cores + 1`. Blocking I/O = `cores * (1 + waitTime / computeTime)` — OR simply use Java 21 **Virtual Threads** for blocking I/O!",
             followUpQuestions: [
               {
-                question: "Why didn't Tomcat's request pool grow to `maxThreads` even when load spiked?",
-                answer: "Because `ThreadPoolExecutor` ONLY grows past `corePoolSize` *after* `workQueue` is 100% full! An oversized queue (`10,000`) delays spawning extra threads until queue lag explodes (Tomcat solves this internally using a custom `TaskQueue` that tricks the pool into scaling first)."
+                "question": "Why didn't Tomcat's request pool grow to `maxThreads` even when load spiked?",
+                "answer": "Because `ThreadPoolExecutor` ONLY grows past `corePoolSize` *after* `workQueue` is 100% full! An oversized queue (`10,000`) delays spawning extra threads until queue lag explodes (Tomcat solves this internally using a custom `TaskQueue` that tricks the pool into scaling first)."
+              },
+              {
+                "question": "Why is `Executors.newFixedThreadPool()` dangerous under unexpected slow downstream DB spikes (`OOM trap`)?",
+                "answer": "Both `newFixedThreadPool` and `newSingleThreadExecutor` use an **unbounded `LinkedBlockingQueue`** (`Integer.MAX_VALUE` capacity!), buffering millions of stalled request closures until `OutOfMemoryError`—production code uses bounded `ThreadPoolExecutor` + CallerRuns/Abort!"
               }
             ],
             usedInProduction: "Spring `ThreadPoolTaskExecutor`, Tomcat connectors, and isolated microservice bulkhead pools.",
@@ -325,11 +341,15 @@ export const concurrencyMultithreadingCategory: Category = {
               code: "// Lock-free CAS spin pattern (what incrementAndGet does internally!)\nAtomicInteger balance = new AtomicInteger(100);\nboolean updated;\ndo {\n    int current = balance.get();\n    int next = current - 25;\n    updated = balance.compareAndSet(current, next); // Single atomic CPU instruction!\n} while (!updated);\n\n// Under heavy multi-core contention, prefer LongAdder over AtomicLong:\nLongAdder requests = new LongAdder();\nrequests.increment(); // Striped per-thread cells eliminate CAS spin traffic!",
               explanation: "Shows manual CAS loop via `compareAndSet` and why `LongAdder` beats `AtomicLong` for high-throughput API metrics counters."
             },
-            tradeoffs: "• **CAS limitation**: Only covers ONE variable atomically; heavy spin contention wastes CPU (use `LongAdder` for counters!).\n• **Thread interrupt trap**: Swallowing `InterruptedException` clears the interrupt flag — always call `Thread.currentThread().interrupt()`.",
+            tradeoffs: "**CAS limitation:**\n• Only covers ONE variable atomically\n• Heavy spin contention wastes CPU (use `LongAdder` for counters!).\n• **Thread interrupt trap**: Swallowing `InterruptedException` clears the interrupt flag — always call `Thread.currentThread().interrupt()`.",
             followUpQuestions: [
               {
-                question: "Why are threads blocked on `ReentrantLock` reported as `WAITING` instead of `BLOCKED` in thread dumps?",
-                answer: "Java reserves `BLOCKED` strictly for intrinsic JVM monitor (`synchronized`) locks! `ReentrantLock` uses `AbstractQueuedSynchronizer` (`LockSupport.park()`), putting parked threads into `WAITING` / `TIMED_WAITING`."
+                "question": "Why are threads blocked on `ReentrantLock` reported as `WAITING` instead of `BLOCKED` in thread dumps?",
+                "answer": "Java reserves `BLOCKED` strictly for intrinsic JVM monitor (`synchronized`) locks! `ReentrantLock` uses `AbstractQueuedSynchronizer` (`LockSupport.park()`), putting parked threads into `WAITING` / `TIMED_WAITING`."
+              },
+              {
+                "question": "When should you swap `AtomicLong` for `LongAdder` under heavy contention?",
+                "answer": "Under 50+ concurrent threads incrementing metrics (`QPS counters`), `AtomicLong` spins endlessly retrying failed single-variable CAS; `LongAdder` stripes increments across per-thread `Cell[]` counters and sums only when `.sum()` is read (`10x+ throughput!`)."
               }
             ],
             usedInProduction: "`Micrometer`/`Prometheus` HTTP counters (`LongAdder`), `ConcurrentHashMap` cell sizing, and Netty atomic updaters.",
@@ -345,7 +365,7 @@ export const concurrencyMultithreadingCategory: Category = {
           answer: {
             quickAnswer: "**`CountDownLatch`** is a **one-shot countdown** where waiting thread(s) stay paused until workers call `countDown()` N times to reach `0` (cannot reset). **`CyclicBarrier`** pauses N peer threads at a **reusable rendezvous point** until all N arrive (`await()`), then resets automatically for the next phase. **`Semaphore`** caps how many concurrent threads can access a limited resource pool via **permits** (`acquire()` / `release()`).",
             mentalModel: "• **`CountDownLatch`**: A marathon starting pistol / launch check — wait until 3 engine checks finish (`countDown()`), then fire ONCE (`count == 0`).\n• **`CyclicBarrier`**: 4 friends agreeing Wait at the trailhead until all 4 arrive, then hike Stage 1 together; repeat at Stage 2! (**reusable**!).\n• **`Semaphore`**: A parking garage with 10 permits — full at 10 cars, 11th waits until someone exits (`release()`).",
-            whatItIs: "• **`CountDownLatch(int N)`**:\n  - Main thread calls `latch.await()`; N tasks call `latch.countDown()`.\n  - **One-time use** (once `count == 0`, cannot reset!).\n\n• **`CyclicBarrier(int N, Runnable barrierAction)`**:\n  - All N worker threads call `barrier.await()` and wait for each other.\n  - Runs an optional `barrierAction` when the last thread arrives, then resets for reuse!\n\n• **`Semaphore(int permits, boolean fair)`**:\n  - Restricts max simultaneous access (`N` DB connections, `N` downstream API calls — **rate limiting / bulkhead**).\n  - Unlike `ReentrantLock`, any thread can call `semaphore.release()` even if it didn't call `acquire()`.",
+            whatItIs: "• **`CountDownLatch(int N)`**:\n• Main thread calls `latch.await()`\n• N tasks call `latch.countDown()`.\n  - **One-time use** (once `count == 0`, cannot reset!).\n\n• **`CyclicBarrier(int N, Runnable barrierAction)`**:\n  - All N worker threads call `barrier.await()` and wait for each other.\n  - Runs an optional `barrierAction` when the last thread arrives, then resets for reuse!\n\n• **`Semaphore(int permits, boolean fair)`**:\n  - Restricts max simultaneous access (`N` DB connections, `N` downstream API calls — **rate limiting / bulkhead**).\n  - Unlike `ReentrantLock`, any thread can call `semaphore.release()` even if it didn't call `acquire()`.",
             whyItExists: "Built cleanly on AQS (`AbstractQueuedSynchronizer`) in Java 5 so developers never have to hand-roll fragile `wait()`/`notifyAll()` counters.",
             flowDiagram: {
               title: "Choosing Between CountDownLatch, CyclicBarrier & Semaphore",
@@ -425,11 +445,15 @@ export const concurrencyMultithreadingCategory: Category = {
             tradeoffs: "• **`CyclicBarrier` BrokenBarrier**: If one thread at a `CyclicBarrier` times out or interrupts, ALL waiting peers throw `BrokenBarrierException` immediately.\n• **`Phaser` (Java 7+)**: Like a dynamic `CyclicBarrier` when the number of participating threads changes per step.",
             followUpQuestions: [
               {
-                question: "How do you prevent Virtual Threads from overwhelming a database if you don't pool Virtual Threads?",
-                answer: "Wrap database or external SDK calls with a **`Semaphore(maxConcurrentRequests)`**! Virtual threads park cheaply on `acquire()` without blocking OS threads while strictly protecting downstream capacity."
+                "question": "How do you prevent Virtual Threads from overwhelming a database if you don't pool Virtual Threads?",
+                "answer": "Wrap database or external SDK calls with a **`Semaphore(maxConcurrentRequests)`**! Virtual threads park cheaply on `acquire()` without blocking OS threads while strictly protecting downstream capacity."
+              },
+              {
+                "question": "Can a `CountDownLatch` be reset and reused like `CyclicBarrier`, and how do you handle thread exits inside `Semaphore`?",
+                "answer": "`CountDownLatch` is one-shot only (`stays permanently at 0`); `CyclicBarrier` resets automatically once all parties cross (`or use Phaser for dynamic parties`). Always wrap `semaphore.release()` cleanly inside a `finally` block!"
               }
             ],
-            usedInProduction: "`CountDownLatch` in microservice health readiness checks; `Semaphore` as bulkhead throttles around rate-limited external APIs and Java 21 Virtual Thread DB guards.",
+            usedInProduction: "• `CountDownLatch` in microservice health readiness checks\n• `Semaphore` as bulkhead throttles around rate-limited external APIs and Java 21 Virtual Thread DB guards.",
             relatedTopics: ["Virtual Threads (Project Loom)", "ThreadPoolExecutor", "Resilience4j Bulkhead"]
           }
         }

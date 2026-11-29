@@ -97,9 +97,12 @@ export const gatewayRoutingCategory: Category = {
               "• **Avoid a Smart Gateway**: Never put database queries or domain rules inside the API Gateway (**Smart Endpoints, Dumb Pipes**), and never block Netty event-loop threads with slow synchronous I/O.",
             followUpQuestions: [
               {
-                question: "Why is Spring Cloud Gateway built on non-blocking WebFlux/Netty instead of Tomcat?",
-                answer:
-                  "An API Gateway spends almost all its time waiting for downstream services to reply. A non-blocking Netty event loop handles tens of thousands of waiting connections with just a handful of threads and tiny memory."
+                "question": "Why is Spring Cloud Gateway built on non-blocking WebFlux/Netty instead of Tomcat?",
+                "answer": "An API Gateway spends almost all its time waiting for downstream services to reply. A non-blocking Netty event loop handles tens of thousands of waiting connections with just a handful of threads and tiny memory."
+              },
+              {
+                "question": "Why do mobile apps and web portals frequently deploy **separate Backend-for-Frontend (BFF)** instances cleanly behind one Edge Gateway?",
+                "answer": "Mobile needs slim condensed single-screen JSON payloads saving cellular battery, whereas Web Dashboards fetch rich multi-widget data tables; isolated BFFs let mobile & web teams iterate UI payloads independently without breaking shared backend APIs!"
               }
             ],
             usedInProduction:
@@ -119,7 +122,7 @@ export const gatewayRoutingCategory: Category = {
             mentalModel:
               "• **Client-Side Discovery (Eureka)**: You look at the airport departures screen yourself, see 3 active check-in counters, and walk straight to Counter #2.\n• **Server-Side Discovery (Kubernetes Service)**: You dial one single company reception number (`http://payment-service`), and Kubernetes automatically connects you to an open, healthy agent.",
             whatItIs:
-              "**1. How Client-Side Discovery (Eureka / Spring Cloud LoadBalancer) Works:**\n1. **Startup Registration**: When a `payment-service` pod starts, it tells Eureka its name and IP (`10.0.1.5:8080`).\n2. **Periodic Heartbeats**: Every `30s`, healthy instances send heartbeats; crashed instances are removed after missed heartbeats.\n3. **Local Caching in Caller**: `order-service` downloads and caches the healthy IP list locally (so brief Eureka blips don't break traffic!).\n4. **Client Load Balancing**: `@LoadBalanced RestClient` picks one IP using Round-Robin and calls that pod directly.\n\n**2. How Server-Side / Kubernetes Discovery Works:**\n1. **Readiness Probes**: Kubernetes checks `/actuator/health/readiness` continuously and adds only ready pod IPs to the Service `EndpointSlice`.\n2. **Stable Virtual DNS**: Callers simply request `http://payment-service:8080` — zero Eureka server or discovery SDK required.\n3. **Platform Routing**: `kube-proxy` (iptables/IPVS) or an Envoy sidecar load-balances connections across healthy pods.",
+              "**1. How Client-Side Discovery (Eureka / Spring Cloud LoadBalancer) Works:**\n1. **Startup Registration**: When a `payment-service` pod starts, it tells Eureka its name and IP (`10.0.1.5:8080`).\n2. **Periodic Heartbeats**:\n  - Every `30s`, healthy instances send heartbeats\n  - Crashed instances are removed after missed heartbeats.\n3. **Local Caching in Caller**: `order-service` downloads and caches the healthy IP list locally (so brief Eureka blips don't break traffic!).\n4. **Client Load Balancing**: `@LoadBalanced RestClient` picks one IP using Round-Robin and calls that pod directly.\n\n**2. How Server-Side / Kubernetes Discovery Works:**\n1. **Readiness Probes**: Kubernetes checks `/actuator/health/readiness` continuously and adds only ready pod IPs to the Service `EndpointSlice`.\n2. **Stable Virtual DNS**: Callers simply request `http://payment-service:8080` — zero Eureka server or discovery SDK required.\n3. **Platform Routing**: `kube-proxy` (iptables/IPVS) or an Envoy sidecar load-balances connections across healthy pods.",
             whyItExists:
               "Hardcoded server IPs fail immediately whenever containers crash, scale up on traffic spikes, or roll during deployments.",
             flowDiagram: {
@@ -188,13 +191,16 @@ export const gatewayRoutingCategory: Category = {
               "• **gRPC + Kubernetes Trap**: Because gRPC sends thousands of requests over **one persistent HTTP/2 TCP connection**, standard L4 Kubernetes `ClusterIP` pins all gRPC traffic to the **first pod forever**! Fix this with an **Envoy Service Mesh (Istio/Linkerd)** or a Kubernetes **Headless Service** (`clusterIP: None`) + gRPC client-side `round_robin`.",
             followUpQuestions: [
               {
-                question: "What is Eureka's Self-Preservation Mode?",
-                answer:
-                  "If >15% of registered pods suddenly miss heartbeats at the exact same moment, Eureka assumes there is a temporary network partition rather than every server crashing simultaneously — so it pauses removing pods until connectivity stabilizes."
+                "question": "What is Eureka's Self-Preservation Mode?",
+                "answer": "If >15% of registered pods suddenly miss heartbeats at the exact same moment, Eureka assumes there is a temporary network partition rather than every server crashing simultaneously — so it pauses removing pods until connectivity stabilizes."
+              },
+              {
+                "question": "What subtle client caching bug causes `502` bursts in Kubernetes headless services when Pods scale down?",
+                "answer": "JVM DNS caching defaults (`networkaddress.cache.ttl` or persistent HTTP keep-alive connection pools) keep hitting terminated Pod IPs long after DNS updates unless connection max-lifetime rotates cleanly or Envoy/Istio L7 sidecars pool endpoints!"
               }
             ],
             usedInProduction:
-              "Kubernetes CoreDNS + Envoy in modern cloud clusters; Netflix Eureka on VM/ECS Spring Cloud platforms.",
+              "• Kubernetes CoreDNS + Envoy in modern cloud clusters\n• Netflix Eureka on VM/ECS Spring Cloud platforms.",
             relatedTopics: ["API Gateway & BFF", "Service Mesh vs API Gateway", "L4 vs L7 Load Balancing"]
           }
         },
@@ -259,9 +265,12 @@ export const gatewayRoutingCategory: Category = {
               "• **Resource Overhead**: Sidecar proxies across hundreds of pods add `~1–3ms` per hop plus CPU/RAM overhead (note newer **Istio Ambient Mesh** reduces sidecar memory).\n• **Double Retry Trap**: Choose **either** Java Resilience4j retries **or** Envoy proxy retries — doing both multiplies traffic storms.",
             followUpQuestions: [
               {
-                question: "Even with an Istio Service Mesh running, why must Java code still forward traceparent headers?",
-                answer:
-                  "Because Envoy sees incoming socket traffic and outgoing socket traffic separately — it cannot tell *which* inbound call caused *which* outbound call inside your JVM unless your code copies the `traceparent` header from incoming requests to outgoing requests!"
+                "question": "Even with an Istio Service Mesh running, why must Java code still forward traceparent headers?",
+                "answer": "Because Envoy sees incoming socket traffic and outgoing socket traffic separately — it cannot tell *which* inbound call caused *which* outbound call inside your JVM unless your code copies the `traceparent` header from incoming requests to outgoing requests!"
+              },
+              {
+                "question": "When does adopting Istio Service Mesh actually become over-engineering (`latency & RAM tax`)?",
+                "answer": "Running Envoy proxy sidecars beside every Pod adds ~`2–5ms` double-hop overhead plus ~`50–100MB` RAM per container plus steep YAML ops burden—only adopt once multi-team zero-trust mTLS, automated telemetry, and canary L7 routing demand platform-wide enforcement!"
               }
             ],
             usedInProduction:
@@ -281,7 +290,7 @@ export const gatewayRoutingCategory: Category = {
             mentalModel:
               "• **URI Versioning (`/v1/` vs `/v2/`)**: Clear signs outside store entrances (**V1** on left door, **V2** on right door) — effortless for Postman, CDNs, and API Gateways to direct.\n• **Media Type Versioning (`Accept` header)**: Same doorway, but callers hand a small preference card specifying which menu language they read (**v1** or **v2**).",
             whatItIs:
-              "**4 Common Versioning Styles:**\n• **URI Path (`/v1/orders`)**: Easiest to route in API Gateways (`Path=/v2/**`), trivial for browsers/curl, works naturally with CDNs. Used by Stripe, Twilio, Uber.\n• **Custom Header (`API-Version: 2026-11-01`)**: Keeps URLs clean; Stripe also uses date-based headers alongside URI versions.\n• **Accept / Content Negotiation (`application/vnd.app.v2+json`)**: Strict REST semantics cleanly supported by Spring MVC `produces = ...`; harder to test quickly in browsers.\n• **Query Param (`?version=2`)**: Easy to test, awkward with default HTTP caches.\n\n**4-Step Safe API Version Retirement Lifecycle:**\n1. **Step 1 — Launch `v2` Alongside `v1`**: Route `/v2/**` cleanly without removing or breaking `/v1/**` clients.\n2. **Step 2 — Emit Standard Deprecation Headers**: Return `Deprecation: true` and `Sunset: Wed, 01 Apr 2027 00:00:00 GMT` headers on `v1` responses.\n3. **Step 3 — Track Per-Client Usage Metrics**: Monitor `api_requests_total{version=v1, client_id=...}` in Prometheus and notify remaining callers.\n4. **Step 4 — Sunset Safely**: Disable `v1` routes at the API Gateway once active traffic hits `0%`.",
+              "**4 Common Versioning Styles:**\n• **URI Path (`/v1/orders`)**: Easiest to route in API Gateways (`Path=/v2/**`), trivial for browsers/curl, works naturally with CDNs. Used by Stripe, Twilio, Uber.\n**Custom Header (`API-Version: 2026-11-01`):**\n• Keeps URLs clean\n• Stripe also uses date-based headers alongside URI versions.\n**Accept / Content Negotiation (`application/vnd.app.v2+json`):**\n• Strict REST semantics cleanly supported by Spring MVC `produces = ...`\n• Harder to test quickly in browsers.\n• **Query Param (`?version=2`)**: Easy to test, awkward with default HTTP caches.\n\n**4-Step Safe API Version Retirement Lifecycle:**\n1. **Step 1 — Launch `v2` Alongside `v1`**: Route `/v2/**` cleanly without removing or breaking `/v1/**` clients.\n2. **Step 2 — Emit Standard Deprecation Headers**: Return `Deprecation: true` and `Sunset: Wed, 01 Apr 2027 00:00:00 GMT` headers on `v1` responses.\n3. **Step 3 — Track Per-Client Usage Metrics**: Monitor `api_requests_total{version=v1, client_id=...}` in Prometheus and notify remaining callers.\n4. **Step 4 — Sunset Safely**: Disable `v1` routes at the API Gateway once active traffic hits `0%`.",
             whyItExists:
               "Mobile apps often remain on older store releases for 6–18 months after a new version launches, making breaking unversioned changes impossible.",
             flowDiagram: {
@@ -350,9 +359,12 @@ export const gatewayRoutingCategory: Category = {
               "• **Version Sprawl**: Never create `/v7/` every sprint! Keep at most `2` supported active versions (`N` and `N-1`), and prefer backward-compatible optional fields whenever possible.",
             followUpQuestions: [
               {
-                question: "How do you avoid duplicating 500 lines of business logic when maintaining both `/v1/` and `/v2/`?",
-                answer:
-                  "Keep versioning strictly at the **Edge DTO Mapper / Controller boundary**! Map `v1` and `v2` requests into one shared canonical domain model so `OrderService` stays 100% single-sourced."
+                "question": "How do you avoid duplicating 500 lines of business logic when maintaining both `/v1/` and `/v2/`?",
+                "answer": "Keep versioning strictly at the **Edge DTO Mapper / Controller boundary**! Map `v1` and `v2` requests into one shared canonical domain model so `OrderService` stays 100% single-sourced."
+              },
+              {
+                "question": "Compare **URL Path Versioning (`/v1/orders`)** vs **Header Versioning (`Accept: application/vnd.orders.v2+json`)** cleanly.",
+                "answer": "URL Path (`/v1/`, `/v2/`) shines for clear public browser/CDN cacheability and debugging; Header/Media-Type keeps canonical resource URIs pure while complicating curl/browser testing (`most REST teams standardize cleanly on URL Major Version /v1/`!)."
               }
             ],
             usedInProduction:
@@ -441,9 +453,12 @@ export const gatewayRoutingCategory: Category = {
               "• **Thundering Herd on Consistent Round-Robin**: Standard `Least Connections` without sampling can swarm a brand-new booting pod until caches warm (`warm-up slow start` in Envoy fixes this smoothly!).",
             followUpQuestions: [
               {
-                question: "Why does Envoy use Power of 2 Random Choices instead of scanning every pod in a 1,000-pod cluster?",
-                answer:
-                  "Scanning 1,000 pods to find the global absolute minimum latency adds O(N) CPU synchronization bottlenecks and causes herding on #1! Picking 2 random pods and choosing the faster one runs in **O(1)** time while achieving nearly identical optimal balance!"
+                "question": "Why does Envoy use Power of 2 Random Choices instead of scanning every pod in a 1,000-pod cluster?",
+                "answer": "Scanning 1,000 pods to find the global absolute minimum latency adds O(N) CPU synchronization bottlenecks and causes herding on #1! Picking 2 random pods and choosing the faster one runs in **O(1)** time while achieving nearly identical optimal balance!"
+              },
+              {
+                "question": "Why does **Power-of-Two-Choices + EWMA (Peak Exponentially Weighted Moving Average)** beat naive Round-Robin cleanly?",
+                "answer": "Round-Robin blasts blind traffic straight onto a struggling GC-stalled pod; sampling 2 random pods and picking whichever currently exhibits lowest EWMA response time + active request count adapts instantly to gray degradation!"
               }
             ],
             usedInProduction:
@@ -469,7 +484,7 @@ export const gatewayRoutingCategory: Category = {
             mentalModel:
               "• **JSON REST**: Writing out full field names (`\"customerEmailAddress\": \"...\"`) in plain English on every envelope.\n• **gRPC Protobuf**: Agreeing upfront on numbered slot codes (`1` = ID, `2` = email, `3` = total) in a compressed binary packet sent down one fast multi-lane **HTTP/2 tunnel**!",
             whatItIs:
-              "**4 gRPC Communication Modes:**\n• **Unary (`Req -> Resp`)**: Like REST — 1 request returns 1 response (`GetOrder`). Covers ~80% of RPC calls.\n• **Server Streaming (`Req -> Stream<Resp>`)**: Subscribe once -> server pushes live price ticks or search batches cleanly.\n• **Client Streaming (`Stream<Req> -> Resp`)**: Upload audio chunks / sensor batches -> get 1 summary receipt.\n• **Bidirectional Streaming (`Stream <-> Stream`)**: Real-time two-way chat or live GPS driver dispatch.\n\n**4 Golden Rules for Production gRPC Microservices:**\n1. **Step 1 — Never Reuse Deleted Protobuf Field Numbers**: Add `reserved 3;` in `.proto` so old clients don't misread binary slot `3` as a brand-new field.\n2. **Step 2 — Always Attach Deadlines (`withDeadlineAfter`)**: Every RPC caller MUST pass a deadline; gRPC propagates remaining time downstream automatically so dead calls stop across all hops!\n3. **Step 3 — Solve HTTP/2 L4 Load Balancing**: Use Envoy/Istio (L7) or gRPC `round_robin` DNS client balancing so traffic spreads across all Kubernetes pods.\n4. **Step 4 — Use Protoc / Buf Schema Linting in CI**: Catch breaking wire-number or type modifications automatically before merging PRs.",
+              "**4 gRPC Communication Modes:**\n• **Unary (`Req -> Resp`)**: Like REST — 1 request returns 1 response (`GetOrder`). Covers ~80% of RPC calls.\n• **Server Streaming (`Req -> Stream<Resp>`)**: Subscribe once -> server pushes live price ticks or search batches cleanly.\n• **Client Streaming (`Stream<Req> -> Resp`)**: Upload audio chunks / sensor batches -> get 1 summary receipt.\n• **Bidirectional Streaming (`Stream <-> Stream`)**: Real-time two-way chat or live GPS driver dispatch.\n\n**4 Golden Rules for Production gRPC Microservices:**\n1. **Step 1 — Never Reuse Deleted Protobuf Field Numbers**: Add `reserved 3;` in `.proto` so old clients don't misread binary slot `3` as a brand-new field.\n2. **Step 2 — Always Attach Deadlines (`withDeadlineAfter`)**:\n  - Every RPC caller MUST pass a deadline\n  - GRPC propagates remaining time downstream automatically so dead calls stop across all hops!\n3. **Step 3 — Solve HTTP/2 L4 Load Balancing**: Use Envoy/Istio (L7) or gRPC `round_robin` DNS client balancing so traffic spreads across all Kubernetes pods.\n4. **Step 4 — Use Protoc / Buf Schema Linting in CI**: Catch breaking wire-number or type modifications automatically before merging PRs.",
             whyItExists:
               "High-throughput internal microservice meshes spend huge CPU parsing/serializing huge JSON strings across hundreds of hops.",
             flowDiagram: {
@@ -518,9 +533,12 @@ export const gatewayRoutingCategory: Category = {
               "• **Debugging & Browser Friction**: You cannot inspect raw binary gRPC frames easily with curl (use `grpcurl` or Postman gRPC + Server Reflection), and web browsers require `gRPC-Web` / Envoy JSON transcoding.",
             followUpQuestions: [
               {
-                question: "How does renaming a Protobuf field work vs changing its number?",
-                answer:
-                  "Because Protobuf encodes **field numbers** (`1, 2, 4`) on the wire rather than string keys, renaming `user_id` -> `customer_id` at tag `#1` is 100% wire-compatible! Conversely, changing tag `#2` from `int32` to `string` silently corrupts every existing caller."
+                "question": "How does renaming a Protobuf field work vs changing its number?",
+                "answer": "Because Protobuf encodes **field numbers** (`1, 2, 4`) on the wire rather than string keys, renaming `user_id` -> `customer_id` at tag `#1` is 100% wire-compatible! Conversely, changing tag `#2` from `int32` to `string` silently corrupts every existing caller."
+              },
+              {
+                "question": "In Protobuf migrations, why is **`reserved 4, \"legacyTax\";`** mandatory whenever deleting an old RPC field?",
+                "answer": "If a new developer innocently reuses tag `4` later for `discountRate`, old un-upgraded mobile clients still decode tag `4` as `legacyTax` silently corrupting wire data forever!"
               }
             ],
             usedInProduction:
@@ -616,9 +634,12 @@ export const gatewayRoutingCategory: Category = {
               "• **Attack Surface & Caching**: GraphQL uses `POST /graphql` returning `HTTP 200` even on errors — enforce **Persisted Queries**, max query depth limits, and complexity budgets before exposing GraphQL publicly.",
             followUpQuestions: [
               {
-                question: "Why do HTTP CDNs struggle to cache default GraphQL requests, and how do teams fix it?",
-                answer:
-                  "Standard GraphQL sends `POST /graphql` with a JSON query body, which CDNs ignore for caching. Teams solve it using **Automatic Persisted Queries (APQ)** (`GET /graphql?extensions=...hash...`) so repeated read queries cache cleanly at Cloudflare/Fastly!"
+                "question": "Why do HTTP CDNs struggle to cache default GraphQL requests, and how do teams fix it?",
+                "answer": "Standard GraphQL sends `POST /graphql` with a JSON query body, which CDNs ignore for caching. Teams solve it using **Automatic Persisted Queries (APQ)** (`GET /graphql?extensions=...hash...`) so repeated read queries cache cleanly at Cloudflare/Fastly!"
+              },
+              {
+                "question": "How do public GraphQL Federation gateways protect backends from malicious deeply nested `10-level cyclic` DoS queries?",
+                "answer": "Enforce explicit **Query Depth Limiting**, **Query Complexity Cost Scoring**, and **Persisted Queries (APQ)** rejecting unapproved arbitrary deep dynamic AST queries right at the edge!"
               }
             ],
             usedInProduction:
@@ -720,9 +741,12 @@ export const gatewayRoutingCategory: Category = {
               "• **Shutdown Order Race Bug**: Prior to Kubernetes 1.29 native sidecars, sending `SIGTERM` killed Envoy or `cloud-sql-proxy` *simultaneously* with your Java container — cutting off DB sockets while Spring Boot was still draining active requests! Use native `restartPolicy: Always` sidecars or `preStop` traps cleanly.",
             followUpQuestions: [
               {
-                question: "Why did old Kubernetes Deployments drop outbound calls during shutdown when Envoy ran as a regular container?",
-                answer:
-                  "Because Kubernetes sends `SIGTERM` to *every* container in a pod in parallel! If Envoy exited in `100ms` while your Java Spring Boot app needed `10s` to finish flushing active requests, outbound DB/HTTP calls crashed immediately. Native `initContainers` with `restartPolicy: Always` keep sidecars running until the main container exits!"
+                "question": "Why did old Kubernetes Deployments drop outbound calls during shutdown when Envoy ran as a regular container?",
+                "answer": "Because Kubernetes sends `SIGTERM` to *every* container in a pod in parallel! If Envoy exited in `100ms` while your Java Spring Boot app needed `10s` to finish flushing active requests, outbound DB/HTTP calls crashed immediately. Native `initContainers` with `restartPolicy: Always` keep sidecars running until the main container exits!"
+              },
+              {
+                "question": "Compare cleanly when a container uses an **Ambassador** pattern vs **Adapter** pattern inside Kubernetes.",
+                "answer": "**Ambassador** proxies outbound network dependencies (`local sharded Redis/DB router transparently exposed on localhost`); **Adapter** standardizes legacy app telemetry/log formats cleanly so Prometheus/FluentBit consume uniform outputs!"
               }
             ],
             usedInProduction:

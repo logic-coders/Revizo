@@ -65,8 +65,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Filter vs ControllerAdvice Trap**: Because Servlet Filters run *before* `DispatcherServlet`, exceptions thrown inside a Security/JWT Filter will **NOT** reach `@RestControllerAdvice`.\n• **Blocking model**: Standard `DispatcherServlet` holds one thread per request (upgrade to Java 21 Virtual Threads or WebFlux if handling huge concurrent I/O wait).",
             followUpQuestions: [
               {
-                question: "Why can't @RestControllerAdvice catch exceptions thrown inside a Filter?",
-                answer: "• `@RestControllerAdvice` is wired inside `DispatcherServlet`.\n• Filters execute in an outer ring *before* the request even enters `DispatcherServlet`."
+                "question": "Why can't @RestControllerAdvice catch exceptions thrown inside a Filter?",
+                "answer": "• `@RestControllerAdvice` is wired inside `DispatcherServlet`.\n• Filters execute in an outer ring *before* the request even enters `DispatcherServlet`."
+              },
+              {
+                "question": "What triggers `NoHandlerFoundException` (`404`) vs `HttpRequestMethodNotSupportedException` (`405`) cleanly inside `DispatcherServlet`?",
+                "answer": "`HandlerMapping` matches URL path FIRST: zero route match -> `404` (`thrown when throw-exception-if-no-handler-found=true`); matching URL path with wrong HTTP verb (`POST` on `@GetMapping`) -> `405 Method Not Allowed`!"
               }
             ],
             usedInProduction: "• Handles billions of HTTP API requests across enterprise Spring MVC microservices behind Kubernetes Ingress / Nginx.",
@@ -114,8 +118,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Rule of thumb**: Use **`OncePerRequestFilter`** for security, CORS, compression, and request-wide MDC logging.\n• **Use `HandlerInterceptor`** only when you need Spring MVC `HandlerMethod` metadata or want exceptions caught by `@RestControllerAdvice`.",
             followUpQuestions: [
               {
-                question: "How do you control execution order when you have multiple Filters?",
-                answer: "• Register filters with `FilterRegistrationBean` and call `.setOrder(1)`, or add `@Order(1)`.\n• Inside Spring Security, use `http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)`."
+                "question": "How do you control execution order when you have multiple Filters?",
+                "answer": "• Register filters with `FilterRegistrationBean` and call `.setOrder(1)`, or add `@Order(1)`.\n• Inside Spring Security, use `http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)`."
+              },
+              {
+                "question": "Why should Request Body Caching (`ContentCachingRequestWrapper`) happen inside a **Servlet Filter** rather than a `HandlerInterceptor`?",
+                "answer": "Filters run *before* `@RequestBody` Jackson deserialization consumes the raw ServletInputStream once (`streams cannot rewind!`)-wrapping inside a Filter preserves raw request payload cleanly for audit logs & HMAC verification!"
               }
             ],
             usedInProduction: "• Spring Security itself is a `FilterChainProxy` (Servlet Filter), while OpenAPI/custom audit annotations often use `HandlerInterceptor`.",
@@ -182,8 +190,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **String Return Trap**: If a `@RestController` method returns a raw `String`, Spring picks `StringHttpMessageConverter` (`text/plain`) instead of Jackson JSON!\n• **PDF/File download**: Even inside `@RestController`, you can return `ResponseEntity<byte[]>` or `ResponseEntity<Resource>` with `MediaType.APPLICATION_PDF`.",
             followUpQuestions: [
               {
-                question: "Why should you use Jackson2ObjectMapperBuilderCustomizer instead of defining a raw @Bean ObjectMapper?",
-                answer: "• Creating your own `@Bean ObjectMapper` disables Spring Boot's Jackson auto-configuration (`JavaTimeModule`, custom properties in `application.yml`).\n• A customizer adds your rules cleanly on top of Boot's defaults."
+                "question": "Why should you use Jackson2ObjectMapperBuilderCustomizer instead of defining a raw @Bean ObjectMapper?",
+                "answer": "• Creating your own `@Bean ObjectMapper` disables Spring Boot's Jackson auto-configuration (`JavaTimeModule`, custom properties in `application.yml`).\n• A customizer adds your rules cleanly on top of Boot's defaults."
+              },
+              {
+                "question": "What happens cleanly if you forget to exclude Jackson's Bidirectional `@OneToMany` back-references inside `@RestController` serialization?",
+                "answer": "Jackson traverses `Order -> User -> Orders -> User...` endlessly throwing `StackOverflowError` / `HttpMessageNotWritableException`! Fix cleanly by **returning flat Java Record DTOs** (`never serialize Entities!`), or `@JsonIgnore`."
               }
             ],
             usedInProduction: "• Standard base annotation for 99% of Spring Boot cloud APIs, paired with ISO-8601 date formatting.",
@@ -219,8 +231,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Security Warning**: Never pass passwords, tokens, or PII inside `@PathVariable` or `@RequestParam` — URLs get stored in browser history, Nginx logs, and proxy caches!\n• Put secrets only inside `@RequestHeader` or encrypted HTTPS `@RequestBody`.",
             followUpQuestions: [
               {
-                question: "What happens if a client omits a required parameter or sends malformed JSON?",
-                answer: "• Missing `@RequestParam`: `MissingServletRequestParameterException` -> `400 Bad Request`.\n• Malformed JSON `@RequestBody`: `HttpMessageNotReadableException` -> `400 Bad Request`."
+                "question": "What happens if a client omits a required parameter or sends malformed JSON?",
+                "answer": "• Missing `@RequestParam`: `MissingServletRequestParameterException` -> `400 Bad Request`.\n• Malformed JSON `@RequestBody`: `HttpMessageNotReadableException` -> `400 Bad Request`."
+              },
+              {
+                "question": "Compare `@PathVariable` vs `@RequestParam` vs Matrix variables in REST API URL resource design.",
+                "answer": "Use `@PathVariable` strictly to identify **specific resources** (`/orders/{orderId}`), and `@RequestParam` for **filtering, sorting, and pagination** (`/orders?status=PAID&page=2`)—returning clean `400` via validation!"
               }
             ],
             usedInProduction: "• Financial APIs combine `@PathVariable` for account IDs, `@RequestHeader(\"Idempotency-Key\")` for retry safety, and `@RequestBody` for payment payloads.",
@@ -236,7 +252,7 @@ export const springBootWebCategory: Category = {
           answer: {
             quickAnswer: "Content Negotiation lets clients pick whether they receive JSON, XML, or CSV from the same endpoint — mainly via the HTTP `Accept` header (e.g., `Accept: application/xml`). Add `jackson-dataformat-xml` to `pom.xml` and Spring Boot automatically supports both JSON and XML.",
             mentalModel: "Think of a bilingual menu at a restaurant:\n• The kitchen makes the exact same dish (`UserDto` Java object).\n• If the guest speaks English (`Accept: application/json`), the waiter brings JSON.\n• If a legacy system speaks Spanish (`Accept: application/xml`), the waiter brings XML.",
-            whatItIs: "**How Spring Chooses the Response Format:**\n1. **Checks `Accept` HTTP Header (Standard)**: `Accept: application/json` vs `Accept: application/xml`.\n2. **Optional Query Param (`?format=xml`)**: Disabled by default in Spring Boot 3; turn on via `spring.mvc.contentnegotiation.favor-parameter=true`.\n3. **URL Extensions (`/users/1.xml`)**: Deprecated and off by default for security.\n4. **Picks `HttpMessageConverter`**: Jackson serializes the exact same DTO object into JSON or XML automatically.",
+            whatItIs: "**How Spring Chooses the Response Format:**\n1. **Checks `Accept` HTTP Header (Standard)**: `Accept: application/json` vs `Accept: application/xml`.\n2. **Optional Query Param (`?format=xml`)**:\n  - Disabled by default in Spring Boot 3\n  - Turn on via `spring.mvc.contentnegotiation.favor-parameter=true`.\n3. **URL Extensions (`/users/1.xml`)**: Deprecated and off by default for security.\n4. **Picks `HttpMessageConverter`**: Jackson serializes the exact same DTO object into JSON or XML automatically.",
             whyItExists: "• Allows one API endpoint to serve modern browser/mobile clients (JSON) and legacy enterprise systems (XML) simultaneously without duplicating controller code.",
             flowDiagram: {
               title: "How Spring ContentNegotiationManager Selects Format",
@@ -277,8 +293,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Watch out**: Without setting a default content type, adding the XML library can accidentally switch API responses to XML when clients send `Accept: */*` or open the URL in Chrome.\n• **406 error**: If the client asks for a format you don't support (e.g. `application/pdf`), Spring automatically responds with HTTP `406 Not Acceptable`.",
             followUpQuestions: [
               {
-                question: "Which HTTP status is returned when the server cannot produce the requested Accept type?",
-                answer: "• **HTTP `406 Not Acceptable`** (`HttpMediaTypeNotAcceptableException`).\n• Conversely, if the client **sends** an unsupported `Content-Type` in a POST body, Spring returns **HTTP `415 Unsupported Media Type`**."
+                "question": "Which HTTP status is returned when the server cannot produce the requested Accept type?",
+                "answer": "• **HTTP `406 Not Acceptable`** (`HttpMediaTypeNotAcceptableException`).\n• Conversely, if the client **sends** an unsupported `Content-Type` in a POST body, Spring returns **HTTP `415 Unsupported Media Type`**."
+              },
+              {
+                "question": "Why should modern REST APIs disable risky suffix path extension content matching (`/users.json` -> Spring Boot 3 default `false`)?",
+                "answer": "URL suffix guessing caused Reflected File Download (RFD) vulnerabilities and broken dots in usernames (`/users/john.doe`)—rely purely on explicit HTTP **`Accept`** / **`Content-Type`** headers!"
               }
             ],
             usedInProduction: "• Banking and insurance gateways supporting both legacy SOAP/XML integrations and modern JSON React dashboards.",
@@ -314,8 +334,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Watch out**: Undertow uses slightly less RAM, **but** Java 21 Virtual Threads (`spring.threads.virtual.enabled=true`) currently work best with Tomcat/Jetty in Spring Boot 3.2+.\n• **Default advice**: Stick with Tomcat unless load benchmarks prove Undertow reduces latency for your workload.",
             followUpQuestions: [
               {
-                question: "How do you tweak Tomcat thread pools or timeouts in Spring Boot?",
-                answer: "• Via `application.yml`: `server.tomcat.threads.max=200` and `server.tomcat.connection-timeout=10s`.\n• Or programmatically via a `WebServerFactoryCustomizer<TomcatServletWebServerFactory>` bean."
+                "question": "How do you tweak Tomcat thread pools or timeouts in Spring Boot?",
+                "answer": "• Via `application.yml`: `server.tomcat.threads.max=200` and `server.tomcat.connection-timeout=10s`.\n• Or programmatically via a `WebServerFactoryCustomizer<TomcatServletWebServerFactory>` bean."
+              },
+              {
+                "question": "When switching embedded Tomcat -> **Undertow** or **Netty**, what happens to classic Servlet Blocking I/O under Java 21 **Virtual Threads**?",
+                "answer": "Turning on **`spring.threads.virtual.enabled=true`** lets classic Spring MVC + embedded Tomcat serve massive concurrent JDBC/HTTP I/O natively cleanly without rewriting teams into complex reactive Flux/Mono!"
               }
             ],
             usedInProduction: "• Almost all Spring Boot cloud Docker deployments run fat/layered JARs with embedded Tomcat (or Netty for Spring Cloud Gateway).",
@@ -372,11 +396,15 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Invalid combo**: Never combine `allowedOrigins(\"*\")` with `allowCredentials(true)` — browsers reject it! Use explicit origins or `setAllowedOriginPatterns(List.of(\"https://*.revizo.com\"))`.\n• **API Gateway note**: If Spring Cloud Gateway or Nginx already adds CORS headers, disable CORS on downstream Spring Boot services so duplicate headers don't break browsers.",
             followUpQuestions: [
               {
-                question: "Why does Postman work even when CORS is misconfigured, while React fails?",
-                answer: "• **CORS is enforced strictly by web browsers**, not by curl, Postman, or mobile native clients."
+                "question": "Why does Postman work even when CORS is misconfigured, while React fails?",
+                "answer": "• **CORS is enforced strictly by web browsers**, not by curl, Postman, or mobile native clients."
+              },
+              {
+                "question": "Why does browser security reject **`allowedOrigins(\"*\")` COMBINED WITH `allowCredentials(true)`** cleanly in `CorsConfiguration`?",
+                "answer": "The HTTP CORS spec forbids wildcard `*` origins alongside cookies/Auth headers (`CVE risk allowing any malicious domain to submit authenticated requests!`). Always configure `allowedOriginPatterns(\"https://*.acme.com\")` explicitly!"
               }
             ],
-            usedInProduction: "• Configured in every decoupled Next.js / React SPA backend; setting `maxAge(3600L)` dramatically reduces duplicate `OPTIONS` pre-flight traffic.",
+            usedInProduction: "• Configured in every decoupled Next.js / React SPA backend\n• Setting `maxAge(3600L)` dramatically reduces duplicate `OPTIONS` pre-flight traffic.",
             relatedTopics: ["sb-filter-vs-interceptor", "sb-security-filter-chain-dsl", "sb-cors-csrf-protection"]
           }
         }
@@ -395,7 +423,7 @@ export const springBootWebCategory: Category = {
           answer: {
             quickAnswer: "Create one central class marked `@RestControllerAdvice` with `@ExceptionHandler` methods for each error type (`ResourceNotFoundException` -> `404`, Validation -> `400`, unexpected `Exception` -> `500`). It catches controller exceptions globally and returns clean JSON without try-catch clutter.",
             mentalModel: "Think of a central emergency triage desk in a hospital:\n• Individual doctors (`@RestController`) stay focused on care instead of paperwork.\n• Whenever anything goes wrong, it goes straight to the triage desk (`@RestControllerAdvice`), which logs details safely and issues one consistent status report (`JSON / ProblemDetail`).",
-            whatItIs: "**How `@RestControllerAdvice` Works:**\n• Combines `@ControllerAdvice` + `@ResponseBody`.\n• Intercepts exceptions thrown from **any** `@RestController` in your app.\n• Matches the **most specific** `@ExceptionHandler` first (`OrderNotFoundException` beats generic `RuntimeException`).\n• Hides sensitive stack traces from end users while logging full error details internally.",
+            whatItIs: "**How `@RestControllerAdvice` Works:**\n• Combines `@ControllerAdvice` + `@ResponseBody`.\n• Intercepts exceptions thrown from **any** `@RestController` in your app.\n• Matches the **most specific** `@ExceptionHandler` first (`OrderNotFoundException` beats generic `RuntimeException`).\n• Hides sensitive stack traces from end users while logging full error details internally.\n\n**Concrete Clean Exception Hierarchy Example:**\nDefine domain exceptions (`OrderNotFoundException`, `InsufficientFundsException`), handle them cleanly inside one `@RestControllerAdvice` returning RFC 7807 `ProblemDetail`, and add a final `@ExceptionHandler(Exception.class)` fallback returning `500` with an internal `traceId` (`never leaking raw Java stack traces or SQL table names to clients!`).",
             whyItExists: "• Repeating `try/catch` in 30 controllers creates messy code.\n• Default Spring Boot `/error` responses don't match custom domain error codes and can leak internal details if misconfigured.",
             flowDiagram: {
               title: "How Exceptions Flow to @RestControllerAdvice",
@@ -415,8 +443,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Filter Gap**: Remember that Servlet Filter / Spring Security exceptions happen *before* `DispatcherServlet`, so they bypass `@RestControllerAdvice` (handle those via `AuthenticationEntryPoint` / `HandlerExceptionResolver`).\n• **Spring Boot 3 option**: Consider returning Spring 6's standard `ProblemDetail` (or extending `ResponseEntityExceptionHandler`) instead of inventing a custom `ApiError`.",
             followUpQuestions: [
               {
-                question: "How can @RestControllerAdvice handle exceptions thrown inside Spring Security filters?",
-                answer: "• Inject `@Qualifier(\"handlerExceptionResolver\") HandlerExceptionResolver` into your `AuthenticationEntryPoint` or filter and call `resolver.resolveException(request, response, null, authException)` to forward it cleanly into `@RestControllerAdvice`!"
+                "question": "How can @RestControllerAdvice handle exceptions thrown inside Spring Security filters?",
+                "answer": "• Inject `@Qualifier(\"handlerExceptionResolver\") HandlerExceptionResolver` into your `AuthenticationEntryPoint` or filter and call `resolver.resolveException(request, response, null, authException)` to forward it cleanly into `@RestControllerAdvice`!"
+              },
+              {
+                "question": "How do `@RestControllerAdvice` ordering conflicts resolve when defining specific handlers alongside generic `Exception.class`?",
+                "answer": "Spring selects the **most specific matching exception distance (`OrderNotFoundException`)** cleanly even when written below `Exception.class`, and supports `@Order(1)` cleanly when multiple advice classes exist!"
               }
             ],
             usedInProduction: "• Mandatory across enterprise APIs to comply with OWASP security standards (no leaking SQL table names or Java stack traces to callers).",
@@ -432,7 +464,7 @@ export const springBootWebCategory: Category = {
           answer: {
             quickAnswer: "Add `spring-boot-starter-validation`, put rules like `@NotBlank`, `@Email`, and `@Positive` on your DTO Record fields, and add `@Valid` next to `@RequestBody`. Invalid payloads automatically throw `MethodArgumentNotValidException` (`400 Bad Request`), which you format cleanly in `@RestControllerAdvice`.",
             mentalModel: "Think of a bouncer checking IDs at the door:\n• Instead of letting broken inputs (empty email, negative price) reach your Service and crash PostgreSQL, `@Valid` checks every field right at the Controller door and hands back clear per-field messages.",
-            whatItIs: "**Important Details to Remember:**\n• **Must add starter explicitly**: Since Boot 2.3+, `spring-boot-starter-validation` is NOT inside `starter-web`.\n• **Useful Annotations**: `@NotBlank` (strings: non-null + trimmed length > 0), `@NotNull` (objects/numbers), `@NotEmpty` (lists/collections), `@Email`, `@Min`/`@Max`, `@Positive`, `@Size`, `@Past`.\n• **Nested objects**: Put `@Valid` on nested child fields too (`@Valid AddressDto address`), otherwise nested fields won't validate!\n• **Exception difference**: `@RequestBody` throws `MethodArgumentNotValidException`; `@RequestParam`/`@PathVariable` with `@Validated` on the class throws `ConstraintViolationException`.",
+            whatItIs: "**Important Details to Remember:**\n• **Must add starter explicitly**: Since Boot 2.3+, `spring-boot-starter-validation` is NOT inside `starter-web`.\n• **Useful Annotations**: `@NotBlank` (strings: non-null + trimmed length > 0), `@NotNull` (objects/numbers), `@NotEmpty` (lists/collections), `@Email`, `@Min`/`@Max`, `@Positive`, `@Size`, `@Past`.\n• **Nested objects**: Put `@Valid` on nested child fields too (`@Valid AddressDto address`), otherwise nested fields won't validate!\n**Exception difference:**\n• `@RequestBody` throws `MethodArgumentNotValidException`\n• `@RequestParam`/`@PathVariable` with `@Validated` on the class throws `ConstraintViolationException`.",
             whyItExists: "• Writing `if (req.email() == null || req.email().isBlank())` for 20 fields in every service wastes time and scatters validation everywhere.",
             comparisonTable: {
               title: "`@Valid` vs Spring `@Validated`",
@@ -452,8 +484,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Nested validation trap**: Putting `@Valid` on the outer `@RequestBody` alone does NOT validate inner nested objects unless the inner field also has `@Valid`!\n• **String trap**: Always use `@NotBlank` (not `@NotNull`) for Strings so `\"   \"` whitespace fails validation.",
             followUpQuestions: [
               {
-                question: "How do you validate @PathVariable or @RequestParam constraints like @Min(1)?",
-                answer: "• Add `@Validated` at the **class level** on the `@RestController`, put `@Min(1)` on `@PathVariable Long id`, and handle `ConstraintViolationException` in `@RestControllerAdvice`."
+                "question": "How do you validate @PathVariable or @RequestParam constraints like @Min(1)?",
+                "answer": "• Add `@Validated` at the **class level** on the `@RestController`, put `@Min(1)` on `@PathVariable Long id`, and handle `ConstraintViolationException` in `@RestControllerAdvice`."
+              },
+              {
+                "question": "Why does forgetting **`@Valid`** right next to a nested DTO field (`@Valid private Address shippingAddress;`) silently skip validating nested ZIP/City checks?",
+                "answer": "Jakarta Validation inspects ONLY shallow top-level fields by default (`@NotNull` on nested object checks only non-nullity, NOT inner constraints!)—always add **`@Valid`** recursively onto nested objects/lists!"
               }
             ],
             usedInProduction: "• Used on every customer registration, payment, and search DTO endpoint to protect domain services and databases.",
@@ -479,8 +515,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Legacy Client Risk**: Enabling `spring.mvc.problemdetails.enabled=true` changes Spring's default error JSON shape — make sure frontend apps parsing old `timestamp/error/message` fields are updated first.",
             followUpQuestions: [
               {
-                question: "Why extend ResponseEntityExceptionHandler in your @RestControllerAdvice?",
-                answer: "• It already overrides 15+ built-in Spring MVC exceptions (`MethodArgumentNotValidException`, `NoHandlerFoundException`, `HttpRequestMethodNotSupportedException`) and formats them cleanly as `ProblemDetail`."
+                "question": "Why extend ResponseEntityExceptionHandler in your @RestControllerAdvice?",
+                "answer": "• It already overrides 15+ built-in Spring MVC exceptions (`MethodArgumentNotValidException`, `NoHandlerFoundException`, `HttpRequestMethodNotSupportedException`) and formats them cleanly as `ProblemDetail`."
+              },
+              {
+                "question": "Why enable **`spring.mvc.problemdetails.enabled=true`** in Spring Boot 3 APIs automatically?",
+                "answer": "It formats ALL built-in Spring MVC errors (`400`, `404`, `405`, `415`) cleanly into standardized RFC 7807 `application/problem+json` payloads (`type, title, status, detail, instance`) matching your `@RestControllerAdvice` format!"
               }
             ],
             usedInProduction: "• Standard error schema across OpenAPI 3 / Swagger contracts in modern Spring Boot 3 fintech and SaaS APIs.",
@@ -506,8 +546,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Avoid DB calls inside validators if possible**: Injecting a repository into a validator works in Spring, **but** under high traffic it hits the database before your `@Transactional` service even runs.\n• Keep custom validators fast and stateless (regex, checksums, cross-field date checks).",
             followUpQuestions: [
               {
-                question: "How do you validate across two fields (e.g. startDate < endDate)?",
-                answer: "• Target `ElementType.TYPE` on the class itself and implement `ConstraintValidator<ValidDateRange, BookingRequest>`.\n• Inside `isValid(BookingRequest req, ...)`, compare `req.startDate().isBefore(req.endDate())`."
+                "question": "How do you validate across two fields (e.g. startDate < endDate)?",
+                "answer": "• Target `ElementType.TYPE` on the class itself and implement `ConstraintValidator<ValidDateRange, BookingRequest>`.\n• Inside `isValid(BookingRequest req, ...)`, compare `req.startDate().isBefore(req.endDate())`."
+              },
+              {
+                "question": "How do you validate cross-field invariants (`endDate` strictly after `startDate`) cleanly in Jakarta Validation?",
+                "answer": "Define a **Class-Level (`ElementType.TYPE`) Custom Constraint Annotation** (`@ValidDateRange`) reading both `record.startDate()` and `record.endDate()` inside `ConstraintValidator<ValidDateRange, BookingRequest>`!"
               }
             ],
             usedInProduction: "• Used to validate payment IBANs, Luhn credit card checksums, GST/tax IDs, and date windows cleanly on API DTOs.",
@@ -542,11 +586,15 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Warning**: Never return HTTP `200 OK` with `{\"error\": \"not found\"}` inside the JSON body — use proper `404 Not Found` via `ResponseEntity.notFound().build()` or exceptions so monitoring tools & clients detect errors accurately.",
             followUpQuestions: [
               {
-                question: "How do you support HTTP ETag caching using ResponseEntity?",
-                answer: "• Return `ResponseEntity.ok().eTag(version).body(dto)`.\n• Spring can automatically compare the client's `If-None-Match` header and return `304 Not Modified` with zero body!"
+                "question": "How do you support HTTP ETag caching using ResponseEntity?",
+                "answer": "• Return `ResponseEntity.ok().eTag(version).body(dto)`.\n• Spring can automatically compare the client's `If-None-Match` header and return `304 Not Modified` with zero body!"
+              },
+              {
+                "question": "When returning `ResponseEntity.created(uri).body(dto)`, why set explicit **`Location`** headers cleanly?",
+                "answer": "REST maturity & OpenAPI clients read `HTTP 201 Created + Location: /api/v1/orders/88` directly to locate created resources programmatically without hardcoding client URL builders."
               }
             ],
-            usedInProduction: "• `ResponseEntity` is used on `POST` creation (`201`), conditional reads (`304`), and binary exports (`PDF`/`CSV`); simple reads and deletes use raw DTO or `@ResponseStatus`.",
+            usedInProduction: "• `ResponseEntity` is used on `POST` creation (`201`), conditional reads (`304`), and binary exports (`PDF`/`CSV`)\n• Simple reads and deletes use raw DTO or `@ResponseStatus`.",
             relatedTopics: ["sb-rest-1", "sb-controller-vs-restcontroller"]
           }
         }
@@ -607,8 +655,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Silent Exceptions on `void`**: If an `@Async void` method throws an exception, the caller never sees it — register an `AsyncUncaughtExceptionHandler` (or return `CompletableFuture`).\n• **Self-invocation fails**: Calling `this.sendAsync()` inside the same class runs synchronously on the current thread.",
             followUpQuestions: [
               {
-                question: "Why is default SimpleAsyncTaskExecutor dangerous if not overridden?",
-                answer: "• It does **not** pool or reuse threads — it spawns a brand-new OS thread for every single call, which can cause `OutOfMemoryError` under burst traffic (or virtual threads must be explicitly enabled in Boot 3.2+)."
+                "question": "Why is default SimpleAsyncTaskExecutor dangerous if not overridden?",
+                "answer": "• It does **not** pool or reuse threads — it spawns a brand-new OS thread for every single call, which can cause `OutOfMemoryError` under burst traffic (or virtual threads must be explicitly enabled in Boot 3.2+)."
+              },
+              {
+                "question": "What silent data drop risk hits `@Async` without configuring a custom **`AsyncUncaughtExceptionHandler`** cleanly?",
+                "answer": "If an `@Async void sendEmail()` throws an unhandled exception, no caller exists to catch it—logging vanishes or dies quietly unless `AsyncConfigurer` wires custom error alerts + Dead-Letter fallback!"
               }
             ],
             usedInProduction: "• Powers non-blocking receipt emails, webhook retries, and audit logging across e-commerce platforms while keeping full distributed `traceId` logs.",
@@ -640,11 +692,15 @@ export const springBootWebCategory: Category = {
               code: "// ✅ 1. Modern RestClient (Spring Boot 3.2+)\n@Service\npublic class PricingClient {\n    private final RestClient restClient;\n\n    public PricingClient(RestClient.Builder builder) {\n        this.restClient = builder.baseUrl(\"https://pricing.internal\").build();\n    }\n\n    public PriceDto getPrice(String sku) {\n        return restClient.get()\n            .uri(\"/api/prices/{sku}\", sku)\n            .retrieve()\n            .body(PriceDto.class);\n    }\n}\n\n// ✅ 2. Even cleaner: Declarative @HttpExchange Interface!\n// public interface PricingApi {\n//     @GetExchange(\"/api/prices/{sku}\") PriceDto getPrice(@PathVariable String sku);\n// }",
               explanation: "Always inject `RestClient.Builder` (not `RestClient.create()`) so Micrometer tracing headers (`traceId`), metrics, and message converters stay auto-configured."
             },
-            tradeoffs: "• **Important Boot Rule**: Never build `RestClient.create()` statically inside a method if you want distributed tracing — always build from Spring's injected `RestClient.Builder`!\n• **Always configure timeouts**: Default JDK clients can wait forever; configure connect and read timeouts (`JdkClientHttpRequestFactory` / `HttpComponentsClientHttpRequestFactory`).",
+            tradeoffs: "• **Important Boot Rule**: Never build `RestClient.create()` statically inside a method if you want distributed tracing — always build from Spring's injected `RestClient.Builder`!\n**Always configure timeouts:**\n• Default JDK clients can wait forever\n• Configure connect and read timeouts (`JdkClientHttpRequestFactory` / `HttpComponentsClientHttpRequestFactory`).",
             followUpQuestions: [
               {
-                question: "What are Spring 6 @HttpExchange HTTP Interfaces?",
-                answer: "• Built-in declarative clients (like OpenFeign) using `@GetExchange` / `@PostExchange` on an interface, backed at runtime by `RestClient` or `WebClient` via `HttpServiceProxyFactory`."
+                "question": "What are Spring 6 @HttpExchange HTTP Interfaces?",
+                "answer": "• Built-in declarative clients (like OpenFeign) using `@GetExchange` / `@PostExchange` on an interface, backed at runtime by `RestClient` or `WebClient` via `HttpServiceProxyFactory`."
+              },
+              {
+                "question": "Why does blocking **`WebClient.block()`** inside a Reactive WebFlux pipeline crash performance worse than plain `RestClient`?",
+                "answer": "Calling `.block()` pins precious Netty event-loop threads (`throwing UnsupportedOperationException on WebFlux threads`) cleanly breaking non-blocking I/O—use `RestClient` on MVC/Virtual Threads vs pure `.flatMap()` reactive chains on WebFlux!"
               }
             ],
             usedInProduction: "• Teams upgrading to Spring Boot 3.2+ migrate `RestTemplate` and OpenFeign clients to `RestClient` + `@HttpExchange` for simpler dependencies and Virtual Threads compatibility.",
@@ -711,11 +767,15 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **Complexity cost**: WebFlux code (`flatMap`, `zip`, `switchIfEmpty`), debugging stack traces, and MDC `ThreadLocal` context propagation are much harder to maintain.\n• **Modern shift**: With **Java 21 Virtual Threads**, regular Spring MVC matches WebFlux's high I/O concurrency while keeping simple synchronous Java code!",
             followUpQuestions: [
               {
-                question: "Can you use Spring Data JPA / Hibernate inside Spring WebFlux?",
-                answer: "• **No!** Standard JDBC & JPA block the calling thread waiting on DB sockets, starving Netty's tiny event-loop pool.\n• Use **Spring Data R2DBC** or Reactive NoSQL drivers if choosing WebFlux."
+                "question": "Can you use Spring Data JPA / Hibernate inside Spring WebFlux?",
+                "answer": "• **No!** Standard JDBC & JPA block the calling thread waiting on DB sockets, starving Netty's tiny event-loop pool.\n• Use **Spring Data R2DBC** or Reactive NoSQL drivers if choosing WebFlux."
+              },
+              {
+                "question": "Why did Java 21 **Virtual Threads (`Project Loom`)** eliminate 80% of reasons teams forced themselves onto WebFlux?",
+                "answer": "Teams endured painful Flux stack traces & R2DBC driver limits solely to scale beyond 200 Tomcat threads—with `spring.threads.virtual.enabled=true`, synchronous MVC JDBC code now scales cleanly to tens of thousands of connections with crystal-clear stack traces!"
               }
             ],
-            usedInProduction: "• Powers **Spring Cloud Gateway** and high-concurrency streaming telemetry services; standard business CRUD apps stay on Spring MVC + Virtual Threads.",
+            usedInProduction: "• Powers **Spring Cloud Gateway** and high-concurrency streaming telemetry services\n• Standard business CRUD apps stay on Spring MVC + Virtual Threads.",
             relatedTopics: ["sb-virtual-threads-boot32", "sb-spring-cloud-gateway", "sb-server-sent-events"]
           }
         },
@@ -747,8 +807,12 @@ export const springBootWebCategory: Category = {
             tradeoffs: "• **HTTP/1.1 Connection Limit**: Browsers allow max ~6 open HTTP/1.1 connections per domain — enable **HTTP/2** (`server.http2.enabled=true`) so browsers multiplex dozens of SSE streams over 1 connection.\n• **Proxy buffering trap**: Nginx buffers responses by default — set header `X-Accel-Buffering: no` so live events appear instantly.",
             followUpQuestions: [
               {
-                question: "Why are SSE streams preferred over WebSockets for AI / LLM ChatGPT-style responses?",
-                answer: "• LLMs only stream tokens from Server -> Client after a single user POST/GET.\n• SSE works over standard HTTP/2, plays cleanly with API gateways & JWT headers, and needs zero WebSocket socket-upgrade complexity."
+                "question": "Why are SSE streams preferred over WebSockets for AI / LLM ChatGPT-style responses?",
+                "answer": "• LLMs only stream tokens from Server -> Client after a single user POST/GET.\n• SSE works over standard HTTP/2, plays cleanly with API gateways & JWT headers, and needs zero WebSocket socket-upgrade complexity."
+              },
+              {
+                "question": "Why must NGINX / Ingress proxies disable response buffering (`X-Accel-Buffering: no`) cleanly in front of Spring **`SseEmitter` / `Flux<ServerSentEvent>`** AI streams?",
+                "answer": "Default proxy buffers hold `4–32KB` chunks cleanly before flushing bytes to browsers—turning smooth ChatGPT-style word-by-word token streaming into frozen 10-second chunks!"
               }
             ],
             usedInProduction: "• Powers OpenAI/LLM chat token streaming in Spring AI, food delivery order trackers, and real-time CI/CD log consoles.",

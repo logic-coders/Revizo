@@ -67,10 +67,95 @@ type NumberedItem = {
 type BlockType =
   | { type: "paragraph"; text: string }
   | { type: "header"; text: string }
+  | { type: "formula"; lines: string[] }
   | { type: "numbered-list"; items: NumberedItem[] }
   | { type: "bullet-list"; items: string[] }
   | { type: "code-snippet"; code: string }
   | { type: "table"; headers: string[]; rows: string[][] };
+
+/**
+ * Renders an inline math expression supporting \frac{num}{den}, \sqrt{x}, ^{sup}, _{sub}, and math symbols cleanly.
+ */
+function renderFormulaSegment(expr: string): React.ReactNode[] {
+  const cleaned = expr
+    .replace(/\\times/g, "×")
+    .replace(/\\cdot/g, "·")
+    .replace(/\\approx/g, "≈")
+    .replace(/\\le/g, "≤")
+    .replace(/\\ge/g, "≥")
+    .replace(/\\neq/g, "≠")
+    .replace(/\\to|->/g, "→")
+    .replace(/\\sum/g, "∑")
+    .replace(/\\sqrt\{([^}]+)\}/g, "√($1)")
+    .replace(/\\text\{([^}]+)\}/g, "$1")
+    .replace(/\\sigma/g, "σ")
+    .replace(/\\theta/g, "θ")
+    .replace(/\\lambda/g, "λ")
+    .replace(/\\alpha/g, "α")
+    .replace(/\\beta/g, "β")
+    .replace(/\\gamma/g, "γ")
+    .replace(/\\log/g, "log")
+    .replace(/\\exp/g, "exp")
+    .replace(/\\max/g, "max")
+    .replace(/\\min/g, "min");
+
+  const nodes: React.ReactNode[] = [];
+  let i = 0;
+  let key = 0;
+
+  const parseSubSup = (chunk: string): React.ReactNode[] => {
+    const tokenRegex = /(\^\{[^}]+\}|\^[A-Za-z0-9+\-*]+|_\{[^}]+\}|_[A-Za-z0-9,]+)/g;
+    return chunk.split(tokenRegex).map((part, idx) => {
+      if (!part) return null;
+      if (part.startsWith("^")) {
+        const val = part.startsWith("^{") ? part.slice(2, -1) : part.slice(1);
+        return <sup key={`sup-${idx}`}>{val}</sup>;
+      }
+      if (part.startsWith("_")) {
+        const val = part.startsWith("_{") ? part.slice(2, -1) : part.slice(1);
+        return <sub key={`sub-${idx}`}>{val}</sub>;
+      }
+      return <React.Fragment key={`t-${idx}`}>{part}</React.Fragment>;
+    });
+  };
+
+  while (i < cleaned.length) {
+    const fracIdx = cleaned.indexOf("\\frac{", i);
+    if (fracIdx === -1) {
+      nodes.push(<React.Fragment key={key++}>{parseSubSup(cleaned.slice(i))}</React.Fragment>);
+      break;
+    }
+    if (fracIdx > i) {
+      nodes.push(<React.Fragment key={key++}>{parseSubSup(cleaned.slice(i, fracIdx))}</React.Fragment>);
+    }
+
+    // Parse balanced {num}{den}
+    const readGroup = (start: number): [string, number] => {
+      if (cleaned[start] !== "{") return ["", start];
+      let depth = 0;
+      for (let j = start; j < cleaned.length; j++) {
+        if (cleaned[j] === "{") depth++;
+        else if (cleaned[j] === "}") {
+          depth--;
+          if (depth === 0) return [cleaned.slice(start + 1, j), j + 1];
+        }
+      }
+      return [cleaned.slice(start + 1), cleaned.length];
+    };
+
+    const [num, afterNum] = readGroup(fracIdx + 5);
+    const [den, afterDen] = readGroup(afterNum);
+    nodes.push(
+      <span key={key++} className="formula-fraction">
+        <span className="formula-frac-num">{renderFormulaSegment(num)}</span>
+        <span className="formula-frac-den">{renderFormulaSegment(den)}</span>
+      </span>
+    );
+    i = afterDen;
+  }
+
+  return nodes;
+}
 
 /**
  * Intelligent text parser that detects tables, numbered lists, bullet lists, code blocks, and paragraphs
@@ -152,6 +237,8 @@ export function parseContentBlocks(raw: string): BlockType[] {
   let currentParagraphLines: string[] = [];
   let inCodeBlock = false;
   let codeBlockLines: string[] = [];
+  let inFormulaBlock = false;
+  let formulaLines: string[] = [];
   let tableLines: string[] = [];
 
   const flushParagraph = () => {
@@ -238,6 +325,36 @@ export function parseContentBlocks(raw: string): BlockType[] {
 
     if (inCodeBlock) {
       codeBlockLines.push(rawLine);
+      continue;
+    }
+
+    // Single-line $$ ... $$ formula block
+    if (!inFormulaBlock && line.startsWith("$$") && line.endsWith("$$") && line.length > 4) {
+      flushAll();
+      const inner = line.slice(2, -2).trim();
+      if (inner) {
+        blocks.push({ type: "formula", lines: inner.split("\\\\").map((s) => s.trim()).filter(Boolean) });
+      }
+      continue;
+    }
+
+    // Multi-line $$ ... $$ formula block
+    if (line === "$$") {
+      flushAll();
+      if (inFormulaBlock) {
+        if (formulaLines.length > 0) {
+          blocks.push({ type: "formula", lines: [...formulaLines] });
+          formulaLines = [];
+        }
+        inFormulaBlock = false;
+      } else {
+        inFormulaBlock = true;
+      }
+      continue;
+    }
+
+    if (inFormulaBlock) {
+      if (line) formulaLines.push(line);
       continue;
     }
 
@@ -342,6 +459,18 @@ export default function FormattedText({ content, className = "" }: FormattedText
             <pre key={idx} className="formatted-pre">
               <code>{block.code}</code>
             </pre>
+          );
+        }
+
+        if (block.type === "formula") {
+          return (
+            <div key={idx} className="editorial-formula-box">
+              {block.lines.map((fLine, fIdx) => (
+                <div key={fIdx} className="editorial-formula-line">
+                  {renderFormulaSegment(fLine)}
+                </div>
+              ))}
+            </div>
           );
         }
 

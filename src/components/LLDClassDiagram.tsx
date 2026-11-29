@@ -22,11 +22,25 @@ interface PositionedNode {
   methodsHidden: number;
 }
 
-const BOX_W = 228;
-const COL_GAP = 42;
-const ROW_GAP = 68;
-const PAD_X = 28;
-const PAD_Y = 28;
+interface ComputedEdge {
+  rel: UMLClassRelationship;
+  idx: number;
+  pathD: string;
+  labelText: string;
+  labelX: number;
+  labelY: number;
+  labelW: number;
+  color: string;
+  dashed: boolean;
+  markerStart?: string;
+  markerEnd?: string;
+}
+
+const BOX_W = 246;
+const COL_GAP = 128;
+const ROW_GAP = 112;
+const PAD_X = 124;
+const PAD_Y = 64;
 const MAX_PER_ROW = 3;
 
 function getRelColor(type: UMLClassRelationship["type"]): string {
@@ -94,9 +108,103 @@ function getHeaderAccent(stereotype?: UMLClassEntity["stereotype"]): {
   }
 }
 
-function truncateLine(text: string, maxLen = 30): string {
+function truncateLine(text: string, maxLen = 32): string {
   if (text.length <= maxLen) return text;
   return text.slice(0, maxLen - 1) + "…";
+}
+
+function rectsOverlap(
+  ax: number,
+  ay: number,
+  aw: number,
+  ah: number,
+  bx: number,
+  by: number,
+  bw: number,
+  bh: number
+): boolean {
+  return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+}
+
+/**
+ * Generates an SVG orthogonal polyline with smooth rounded corners.
+ */
+function buildRoundedOrthoPath(points: [number, number][], radius = 8): string {
+  if (points.length < 2) return "";
+  if (points.length === 2) {
+    return `M ${points[0][0]},${points[0][1]} L ${points[1][0]},${points[1][1]}`;
+  }
+  const clean: [number, number][] = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const prev = clean[clean.length - 1];
+    if (Math.abs(points[i][0] - prev[0]) > 0.5 || Math.abs(points[i][1] - prev[1]) > 0.5) {
+      clean.push(points[i]);
+    }
+  }
+  if (clean.length < 2) return "";
+  if (clean.length === 2) {
+    return `M ${clean[0][0]},${clean[0][1]} L ${clean[1][0]},${clean[1][1]}`;
+  }
+
+  let d = `M ${clean[0][0]},${clean[0][1]}`;
+  for (let i = 1; i < clean.length - 1; i++) {
+    const [px, py] = clean[i - 1];
+    const [cx, cy] = clean[i];
+    const [nx, ny] = clean[i + 1];
+
+    const v1x = cx - px;
+    const v1y = cy - py;
+    const v2x = nx - cx;
+    const v2y = ny - cy;
+    const len1 = Math.hypot(v1x, v1y);
+    const len2 = Math.hypot(v2x, v2y);
+
+    if (len1 < 1 || len2 < 1) {
+      d += ` L ${cx},${cy}`;
+      continue;
+    }
+
+    const r = Math.min(radius, len1 / 2, len2 / 2);
+    const xBefore = cx - (v1x / len1) * r;
+    const yBefore = cy - (v1y / len1) * r;
+    const xAfter = cx + (v2x / len2) * r;
+    const yAfter = cy + (v2y / len2) * r;
+
+    d += ` L ${xBefore.toFixed(1)},${yBefore.toFixed(1)} Q ${cx.toFixed(1)},${cy.toFixed(1)} ${xAfter.toFixed(1)},${yAfter.toFixed(1)}`;
+  }
+  const last = clean[clean.length - 1];
+  d += ` L ${last[0]},${last[1]}`;
+  return d;
+}
+
+/**
+ * Checks whether a horizontal or vertical segment strictly cuts through any box interior.
+ */
+function segmentHitsAnyBox(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  nodes: PositionedNode[],
+  ignoreNames: Set<string>
+): boolean {
+  const minX = Math.min(x1, x2);
+  const maxX = Math.max(x1, x2);
+  const minY = Math.min(y1, y2);
+  const maxY = Math.max(y1, y2);
+
+  for (const n of nodes) {
+    if (ignoreNames.has(n.cls.name)) continue;
+    if (
+      maxX > n.x - 4 &&
+      minX < n.x + n.width + 4 &&
+      maxY > n.y - 4 &&
+      minY < n.y + n.height + 4
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function computeUMLLayout(
@@ -105,17 +213,21 @@ function computeUMLLayout(
 ): {
   nodes: PositionedNode[];
   nodeMap: Map<string, PositionedNode>;
+  edges: ComputedEdge[];
   svgWidth: number;
   svgHeight: number;
 } {
   if (classes.length === 0) {
-    return { nodes: [], nodeMap: new Map(), svgWidth: 700, svgHeight: 200 };
+    return {
+      nodes: [],
+      nodeMap: new Map(),
+      edges: [],
+      svgWidth: 720,
+      svgHeight: 220,
+    };
   }
 
   const names = new Set(classes.map((c) => c.name));
-  const classMap = new Map(classes.map((c) => [c.name, c]));
-
-  // Identify classes acting as abstraction parents (targets of implements / extends)
   const isHierarchyParent = new Set<string>();
   for (const r of relationships) {
     if ((r.type === "implements" || r.type === "extends") && names.has(r.to)) {
@@ -123,14 +235,11 @@ function computeUMLLayout(
     }
   }
 
-  // Assign base hierarchical tier cleanly
+  // Assign topological tiers cleanly
   const tierMap = new Map<string, number>();
-  for (const c of classes) {
-    tierMap.set(c.name, 0);
-  }
+  for (const c of classes) tierMap.set(c.name, 0);
 
-  // Pass 1: Inheritors sit strictly below base interfaces/classes
-  for (let pass = 0; pass < classes.length + 2; pass++) {
+  for (let pass = 0; pass < classes.length + 3; pass++) {
     let changed = false;
     for (const r of relationships) {
       if (!names.has(r.from) || !names.has(r.to) || r.from === r.to) continue;
@@ -138,20 +247,13 @@ function computeUMLLayout(
       const tTo = tierMap.get(r.to) ?? 0;
 
       if (r.type === "implements" || r.type === "extends") {
-        // Parent stays above child (child sits lower so upward triangle points cleanly up)
         if (tFrom <= tTo) {
           tierMap.set(r.from, tTo + 1);
           changed = true;
         }
       } else {
-        // Composition / Aggregation / Dependency:
-        // If target is NOT an abstraction parent, place owned leaf entity below owner
-        const targetCls = classMap.get(r.to);
-        const targetIsAbstraction =
-          isHierarchyParent.has(r.to) ||
-          targetCls?.stereotype === "interface" ||
-          targetCls?.stereotype === "abstract";
-        if (!targetIsAbstraction && tTo <= tFrom) {
+        const targetIsParentContract = isHierarchyParent.has(r.to);
+        if (!targetIsParentContract && tTo <= tFrom) {
           tierMap.set(r.to, Math.min(3, tFrom + 1));
           changed = true;
         }
@@ -160,7 +262,6 @@ function computeUMLLayout(
     if (!changed) break;
   }
 
-  // Group into tiers and wrap tiers larger than MAX_PER_ROW into clean sub-rows
   const tierGroups = new Map<number, UMLClassEntity[]>();
   for (const c of classes) {
     const t = tierMap.get(c.name) ?? 0;
@@ -173,7 +274,6 @@ function computeUMLLayout(
 
   for (const t of sortedTiers) {
     const group = tierGroups.get(t)!;
-    // Order left-to-right: Context/Coordinators (non-interface) first, abstractions right/center
     group.sort((a, b) => {
       const aAbs = a.stereotype === "interface" || a.stereotype === "abstract" ? 1 : 0;
       const bAbs = b.stereotype === "interface" || b.stereotype === "abstract" ? 1 : 0;
@@ -184,14 +284,40 @@ function computeUMLLayout(
     }
   }
 
+  // Single-pass top-down alignment so children sit directly underneath their parent columns
+  for (let rowIdx = 1; rowIdx < rows.length; rowIdx++) {
+    const prevRow = rows[rowIdx - 1];
+    const prevColMap = new Map<string, number>();
+    prevRow.items.forEach((c, idx) =>
+      prevColMap.set(c.name, idx + (MAX_PER_ROW - prevRow.items.length) / 2)
+    );
+    const r = rows[rowIdx];
+    if (r.items.length <= 1) continue;
+    const scores = new Map<string, number>();
+    r.items.forEach((c, idx) => {
+      let sum = 0;
+      let cnt = 0;
+      for (const rel of relationships) {
+        const peer = rel.from === c.name ? rel.to : rel.to === c.name ? rel.from : null;
+        if (peer && prevColMap.has(peer)) {
+          sum += prevColMap.get(peer)!;
+          cnt++;
+        }
+      }
+      scores.set(c.name, cnt > 0 ? sum / cnt : idx);
+    });
+    r.items.sort((a, b) => (scores.get(a.name) ?? 0) - (scores.get(b.name) ?? 0));
+  }
+
   const maxColsInDiagram = Math.max(...rows.map((r) => r.items.length), 1);
   const svgWidth = Math.max(
-    560,
+    640,
     PAD_X * 2 + maxColsInDiagram * BOX_W + Math.max(0, maxColsInDiagram - 1) * COL_GAP
   );
 
   const nodes: PositionedNode[] = [];
   const nodeMap = new Map<string, PositionedNode>();
+  const rowBounds: { top: number; bottom: number }[] = [];
   let curY = PAD_Y;
 
   rows.forEach((rowObj, rowIndex) => {
@@ -206,7 +332,7 @@ function computeUMLLayout(
       const methodsShown = (cls.methods || []).slice(0, 3);
       const methodsHidden = Math.max(0, (cls.methods || []).length - 3);
 
-      const headerH = cls.stereotype || cls.patternTag ? 46 : 34;
+      const headerH = cls.stereotype || cls.patternTag ? 48 : 34;
       const attrH =
         attrsShown.length > 0
           ? 12 + attrsShown.length * 15 + (attrsHidden > 0 ? 14 : 0)
@@ -235,6 +361,7 @@ function computeUMLLayout(
       };
     });
 
+    rowBounds.push({ top: curY, bottom: curY + maxRowHeight });
     for (const n of rowNodes) {
       nodes.push(n);
       nodeMap.set(n.cls.name, n);
@@ -242,8 +369,248 @@ function computeUMLLayout(
     curY += maxRowHeight + ROW_GAP;
   });
 
-  const svgHeight = Math.max(220, curY - ROW_GAP + PAD_Y + 12);
-  return { nodes, nodeMap, svgWidth, svgHeight };
+  const svgHeight = Math.max(240, curY - ROW_GAP + PAD_Y);
+
+  // Build strict non-overlapping orthogonal edge paths + corridor labels
+  const placedLabels: { x: number; y: number; w: number; h: number }[] = [];
+  const corridorSlotCount = new Map<string, number>();
+  const edges: ComputedEdge[] = [];
+
+  const nextSlotOffset = (key: string, step = 22) => {
+    const c = corridorSlotCount.get(key) ?? 0;
+    corridorSlotCount.set(key, c + 1);
+    const sign = c % 2 === 0 ? 1 : -1;
+    return sign * Math.ceil(c / 2) * step;
+  };
+
+  relationships.forEach((rel, idx) => {
+    const fromNode = nodeMap.get(rel.from);
+    const toNode = nodeMap.get(rel.to);
+    if (!fromNode || !toNode) return;
+
+    const color = getRelColor(rel.type);
+    const dashed = rel.type === "implements" || rel.type === "dependency";
+    const markerEnd =
+      rel.type === "implements"
+        ? "url(#uml-triangle-impl)"
+        : rel.type === "extends"
+        ? "url(#uml-triangle-ext)"
+        : rel.type === "dependency"
+        ? "url(#uml-arrow-dep)"
+        : undefined;
+    const markerStart =
+      rel.type === "composition"
+        ? "url(#uml-diamond-comp)"
+        : rel.type === "aggregation"
+        ? "url(#uml-diamond-agg)"
+        : undefined;
+
+    let pathD = "";
+    let rawLabelX = 0;
+    let rawLabelY = 0;
+    const ignoreNames = new Set([fromNode.cls.name, toNode.cls.name]);
+
+    // Determine exact box ports spread cleanly across nodes
+    const portSpread = ((idx % 5) - 2) * 14;
+
+    if (fromNode.cls.name === toNode.cls.name) {
+      // Self-reference cleanly outside right edge
+      const sx = fromNode.x + fromNode.width;
+      const sy = fromNode.y + 32;
+      const loopX = sx + 44;
+      pathD = buildRoundedOrthoPath([
+        [sx, sy],
+        [loopX, sy],
+        [loopX, sy + 32],
+        [sx, sy + 32],
+      ]);
+      rawLabelX = loopX + 46;
+      rawLabelY = sy + 16;
+    } else if (fromNode.row === toNode.row) {
+      const colDiff = Math.abs(fromNode.col - toNode.col);
+      if (colDiff === 1) {
+        // Adjacent columns: direct clean horizontal bridge inside the 108px COL_GAP
+        const leftToRight = fromNode.x < toNode.x;
+        const x1 = leftToRight ? fromNode.x + fromNode.width : fromNode.x;
+        const x2 = leftToRight ? toNode.x : toNode.x + toNode.width;
+        const slotOff = nextSlotOffset(`hrow-${fromNode.row}`, 24);
+        const yPos = Math.min(
+          Math.min(fromNode.y + fromNode.height - 16, toNode.y + toNode.height - 16),
+          Math.max(fromNode.y + 28, fromNode.y + 52 + slotOff)
+        );
+        pathD = `M ${x1},${yPos} L ${x2},${yPos}`;
+        rawLabelX = (x1 + x2) / 2;
+        rawLabelY = yPos - 14;
+      } else {
+        // Skip column on same row: clean orthogonal bracket into headroom corridor ABOVE row
+        const slotOff = nextSlotOffset(`top-${fromNode.row}`, 20);
+        const busY = Math.max(20, fromNode.y - 26 - Math.abs(slotOff));
+        const x1 = fromNode.x + fromNode.width / 2 + portSpread * 0.5;
+        const x2 = toNode.x + toNode.width / 2 - portSpread * 0.5;
+        pathD = buildRoundedOrthoPath([
+          [x1, fromNode.y],
+          [x1, busY],
+          [x2, busY],
+          [x2, toNode.y],
+        ]);
+        rawLabelX = (x1 + x2) / 2;
+        rawLabelY = busY;
+      }
+    } else if (Math.abs(fromNode.row - toNode.row) === 1) {
+      // Adjacent rows: crisp orthogonal Z-step strictly inside the 108px ROW_GAP corridor!
+      const corridorTop = rowBounds[Math.min(fromNode.row, toNode.row)].bottom;
+      const corridorBottom = rowBounds[Math.max(fromNode.row, toNode.row)].top;
+      const corridorMid = (corridorTop + corridorBottom) / 2;
+      const laneOff = nextSlotOffset(`corr-${Math.min(fromNode.row, toNode.row)}`, 22);
+      const laneY = Math.max(corridorTop + 16, Math.min(corridorBottom - 16, corridorMid + laneOff));
+
+      const x1 = fromNode.x + fromNode.width / 2 + portSpread * 0.7;
+      const y1 = fromNode.row < toNode.row ? fromNode.y + fromNode.height : fromNode.y;
+      const x2 = toNode.x + toNode.width / 2 + portSpread * 0.7;
+      const y2 = fromNode.row < toNode.row ? toNode.y : toNode.y + toNode.height;
+
+      pathD = buildRoundedOrthoPath([
+        [x1, y1],
+        [x1, laneY],
+        [x2, laneY],
+        [x2, y2],
+      ]);
+      rawLabelX = Math.abs(x1 - x2) < 40 ? x1 : (x1 + x2) / 2;
+      rawLabelY = laneY;
+    } else {
+      // Multi-row skip (|from.row - to.row| >= 2):
+      // Exit into nearest horizontal corridor adjacent to fromNode -> vertical unobstructed channel -> target corridor!
+      const goingDown = fromNode.row < toNode.row;
+      const exitCorrIdx = goingDown ? fromNode.row : fromNode.row - 1;
+      const enterCorrIdx = goingDown ? toNode.row - 1 : toNode.row;
+
+      const exitMid =
+        (rowBounds[exitCorrIdx].bottom + rowBounds[exitCorrIdx + 1].top) / 2 +
+        nextSlotOffset(`corr-${exitCorrIdx}`, 18);
+      const enterMid =
+        (rowBounds[enterCorrIdx].bottom + rowBounds[enterCorrIdx + 1].top) / 2 +
+        nextSlotOffset(`corr-${enterCorrIdx}`, 18);
+
+      const x1 = fromNode.x + fromNode.width / 2 + portSpread * 0.5;
+      const y1 = goingDown ? fromNode.y + fromNode.height : fromNode.y;
+      const x2 = toNode.x + toNode.width / 2 + portSpread * 0.5;
+      const y2 = goingDown ? toNode.y : toNode.y + toNode.height;
+
+      // Pick unobstructed vertical channel X (check inner gaps first, fallback outer left/right gutter)
+      const avgX = (x1 + x2) / 2;
+      const candidateChannels = [
+        44 + (idx % 3) * 14,
+        svgWidth - 44 - (idx % 3) * 14,
+      ];
+      // Also test gap midpoints between columns of maxColsInDiagram
+      const fullRowStart = (svgWidth - (maxColsInDiagram * BOX_W + (maxColsInDiagram - 1) * COL_GAP)) / 2;
+      for (let g = 0; g < maxColsInDiagram - 1; g++) {
+        candidateChannels.push(fullRowStart + (g + 1) * BOX_W + g * COL_GAP + COL_GAP / 2);
+      }
+
+      // Sort candidate channels nearest to avgX
+      candidateChannels.sort((a, b) => Math.abs(a - avgX) - Math.abs(b - avgX));
+
+      let bestChX = svgWidth - 44;
+      for (const chX of candidateChannels) {
+        if (!segmentHitsAnyBox(chX, Math.min(exitMid, enterMid), chX, Math.max(exitMid, enterMid), nodes, ignoreNames)) {
+          bestChX = chX;
+          break;
+        }
+      }
+
+      pathD = buildRoundedOrthoPath([
+        [x1, y1],
+        [x1, exitMid],
+        [bestChX, exitMid],
+        [bestChX, enterMid],
+        [x2, enterMid],
+        [x2, y2],
+      ]);
+      rawLabelX = bestChX;
+      rawLabelY = (exitMid + enterMid) / 2;
+    }
+
+    const rawBadge = rel.multiplicity
+      ? `${rel.label || rel.type} [${rel.multiplicity}]`
+      : rel.label || "";
+    const labelText = rawBadge ? truncateLine(rawBadge, 16) : "";
+    const labelW = labelText ? Math.min(108, labelText.length * 5.8 + 14) : 0;
+    const labelH = 18;
+
+    let bestX = rawLabelX;
+    let bestY = rawLabelY;
+    let placedCleanly = false;
+
+    if (labelText) {
+      const candidates: [number, number][] = [
+        [0, 0],
+        [0, 18],
+        [0, -18],
+        [45, 0],
+        [-45, 0],
+        [0, 32],
+        [0, -32],
+        [65, 18],
+        [-65, 18],
+        [65, -18],
+        [-65, -18],
+        [95, 0],
+        [-95, 0],
+        [120, 0],
+        [-120, 0],
+      ];
+
+      for (const [dx, dy] of candidates) {
+        const cx = Math.max(
+          labelW / 2 + 6,
+          Math.min(svgWidth - labelW / 2 - 6, rawLabelX + dx)
+        );
+        const cy = Math.max(12, Math.min(svgHeight - 12, rawLabelY + dy));
+        const rx = cx - labelW / 2;
+        const ry = cy - labelH / 2;
+
+        const hitsBox = nodes.some((n) =>
+          rectsOverlap(rx, ry, labelW, labelH, n.x - 4, n.y - 4, n.width + 8, n.height + 8)
+        );
+        const hitsLabel = placedLabels.some((pl) =>
+          rectsOverlap(rx, ry, labelW, labelH, pl.x - 4, pl.y - 4, pl.w + 8, pl.h + 8)
+        );
+
+        if (!hitsBox && !hitsLabel) {
+          bestX = cx;
+          bestY = cy;
+          placedCleanly = true;
+          break;
+        }
+      }
+
+      if (placedCleanly) {
+        placedLabels.push({
+          x: bestX - labelW / 2,
+          y: bestY - labelH / 2,
+          w: labelW,
+          h: labelH,
+        });
+      }
+    }
+
+    edges.push({
+      rel,
+      idx,
+      pathD,
+      labelText: placedCleanly ? labelText : "",
+      labelX: bestX,
+      labelY: bestY,
+      labelW,
+      color,
+      dashed,
+      markerStart,
+      markerEnd,
+    });
+  });
+
+  return { nodes, nodeMap, edges, svgWidth, svgHeight };
 }
 
 export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramProps) {
@@ -260,7 +627,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
 
   if (!diagram) return null;
 
-  // Filter connections related to currently selected class
   const activeRelationships = selectedClassName
     ? relationships.filter(
         (r) => r.from === selectedClassName || r.to === selectedClassName
@@ -350,7 +716,7 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
               className="lld-uml-svg"
               viewBox={`0 0 ${layout.svgWidth} ${layout.svgHeight}`}
               style={{
-                minWidth: `${Math.min(layout.svgWidth, 720)}px`,
+                minWidth: `${Math.min(layout.svgWidth, 760)}px`,
                 width: "100%",
                 height: "auto",
               }}
@@ -358,7 +724,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
               aria-label={diagram.title}
             >
               <defs>
-                {/* UML Hollow Triangle for implements / extends */}
                 <marker
                   id="uml-triangle-impl"
                   markerWidth="12"
@@ -389,7 +754,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                     strokeWidth="1.6"
                   />
                 </marker>
-                {/* UML Open Chevron Arrow for dependency */}
                 <marker
                   id="uml-arrow-dep"
                   markerWidth="10"
@@ -406,7 +770,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                     strokeLinecap="round"
                   />
                 </marker>
-                {/* UML Filled Diamond (Composition) at start */}
                 <marker
                   id="uml-diamond-comp"
                   markerWidth="14"
@@ -422,7 +785,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                     strokeWidth="1.2"
                   />
                 </marker>
-                {/* UML Hollow Diamond (Aggregation) at start */}
                 <marker
                   id="uml-diamond-agg"
                   markerWidth="14"
@@ -438,157 +800,31 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                     strokeWidth="1.5"
                   />
                 </marker>
-                {/* Small destination arrow for composition/aggregation readability */}
-                <marker
-                  id="uml-arrow-assoc"
-                  markerWidth="9"
-                  markerHeight="9"
-                  refX="8"
-                  refY="4.5"
-                  orient="auto"
-                >
-                  <path
-                    d="M 1,1.5 L 7.5,4.5 L 1,7.5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                  />
-                </marker>
               </defs>
 
-              {/* Draw UML Relationship Connectors First (Behind Boxes) */}
-              {relationships.map((rel, idx) => {
-                const fromNode = layout.nodeMap.get(rel.from);
-                const toNode = layout.nodeMap.get(rel.to);
-                if (!fromNode || !toNode) return null;
-
+              {/* PASS 1: Orthogonal Non-Overlapping Connector Lines */}
+              {layout.edges.map((edge) => {
                 const isHighlighted =
                   !selectedClassName ||
-                  rel.from === selectedClassName ||
-                  rel.to === selectedClassName;
-
-                const color = getRelColor(rel.type);
-                const dashed = rel.type === "implements" || rel.type === "dependency";
-                const markerEnd =
-                  rel.type === "implements"
-                    ? "url(#uml-triangle-impl)"
-                    : rel.type === "extends"
-                    ? "url(#uml-triangle-ext)"
-                    : rel.type === "dependency"
-                    ? "url(#uml-arrow-dep)"
-                    : undefined;
-                const markerStart =
-                  rel.type === "composition"
-                    ? "url(#uml-diamond-comp)"
-                    : rel.type === "aggregation"
-                    ? "url(#uml-diamond-agg)"
-                    : undefined;
-
-                // Spread connector anchor points so parallel edges never overlap
-                const laneOffset = ((idx % 5) - 2) * 14;
-                let pathD = "";
-                let labelX = 0;
-                let labelY = 0;
-
-                if (fromNode.cls.name === toNode.cls.name) {
-                  // Self-referential link (e.g., DirectoryItem -> DirectoryItem or Middleware.next)
-                  const sx = fromNode.x + fromNode.width;
-                  const sy = fromNode.y + 34;
-                  pathD = `M ${sx},${sy} C ${sx + 38},${sy - 16} ${sx + 38},${sy + 42} ${sx},${sy + 26}`;
-                  labelX = sx + 28;
-                  labelY = sy + 12;
-                } else if (fromNode.row === toNode.row) {
-                  const leftToRight = fromNode.x < toNode.x;
-                  const x1 = leftToRight
-                    ? fromNode.x + fromNode.width
-                    : fromNode.x;
-                  const x2 = leftToRight
-                    ? toNode.x
-                    : toNode.x + toNode.width;
-                  const y1 = fromNode.y + 36 + (idx % 3) * 12;
-                  const y2 = toNode.y + 36 + (idx % 3) * 12;
-
-                  if (Math.abs(fromNode.col - toNode.col) === 1) {
-                    const midX = (x1 + x2) / 2;
-                    pathD = `M ${x1},${y1} C ${midX},${y1} ${midX},${y2} ${x2},${y2}`;
-                    labelX = midX;
-                    labelY = (y1 + y2) / 2 - 7;
-                  } else {
-                    const arcY = Math.min(fromNode.y, toNode.y) - 22 - (idx % 3) * 10;
-                    const sx = fromNode.x + fromNode.width / 2 + laneOffset;
-                    const tx = toNode.x + toNode.width / 2 - laneOffset;
-                    pathD = `M ${sx},${fromNode.y} Q ${(sx + tx) / 2},${arcY} ${tx},${toNode.y}`;
-                    labelX = (sx + tx) / 2;
-                    labelY = arcY + 4;
-                  }
-                } else if (fromNode.row > toNode.row) {
-                  // From lower child UP to parent/interface
-                  const x1 = fromNode.x + fromNode.width / 2 + laneOffset * 0.6;
-                  const y1 = fromNode.y;
-                  const x2 = toNode.x + toNode.width / 2 + laneOffset * 0.8;
-                  const y2 = toNode.y + toNode.height;
-                  const midY = (y1 + y2) / 2 + ((idx % 3) - 1) * 6;
-                  pathD = `M ${x1},${y1} C ${x1},${midY} ${x2},${midY} ${x2},${y2}`;
-                  labelX = (x1 + x2) / 2;
-                  labelY = midY;
-                } else {
-                  // From upper owner/caller DOWN to target
-                  const x1 = fromNode.x + fromNode.width / 2 + laneOffset * 0.6;
-                  const y1 = fromNode.y + fromNode.height;
-                  const x2 = toNode.x + toNode.width / 2 + laneOffset * 0.8;
-                  const y2 = toNode.y;
-                  const midY = (y1 + y2) / 2 + ((idx % 3) - 1) * 6;
-                  pathD = `M ${x1},${y1} C ${x1},${midY} ${x2},${midY} ${x2},${y2}`;
-                  labelX = (x1 + x2) / 2;
-                  labelY = midY;
-                }
-
-                const badgeText = rel.multiplicity
-                  ? `${rel.label || rel.type} [${rel.multiplicity}]`
-                  : rel.label || "";
+                  edge.rel.from === selectedClassName ||
+                  edge.rel.to === selectedClassName;
 
                 return (
-                  <g
-                    key={idx}
+                  <path
+                    key={`path-${edge.idx}`}
+                    d={edge.pathD}
+                    fill="none"
+                    stroke={edge.color}
+                    strokeWidth={selectedClassName && isHighlighted ? 2.4 : 1.75}
+                    strokeDasharray={edge.dashed ? "5 4" : undefined}
+                    markerStart={edge.markerStart}
+                    markerEnd={edge.markerEnd}
                     className={`uml-svg-edge ${isHighlighted ? "edge-active" : "edge-dimmed"}`}
-                  >
-                    <path
-                      d={pathD}
-                      fill="none"
-                      stroke={color}
-                      strokeWidth={selectedClassName && isHighlighted ? 2.4 : 1.75}
-                      strokeDasharray={dashed ? "5 4" : undefined}
-                      markerStart={markerStart}
-                      markerEnd={markerEnd}
-                    />
-                    {badgeText && (
-                      <g transform={`translate(${labelX}, ${labelY})`}>
-                        <rect
-                          x={-Math.min(72, badgeText.length * 3.2 + 8)}
-                          y={-9}
-                          width={Math.min(144, badgeText.length * 6.4 + 16)}
-                          height={17}
-                          rx={5}
-                          className="uml-edge-label-bg"
-                          stroke={color}
-                          strokeWidth={0.8}
-                        />
-                        <text
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          className="uml-edge-label-text"
-                          style={{ fill: color }}
-                        >
-                          {truncateLine(badgeText, 22)}
-                        </text>
-                      </g>
-                    )}
-                  </g>
+                  />
                 );
               })}
 
-              {/* Draw UML 3-Compartment Class Boxes */}
+              {/* PASS 2: Opaque 3-Compartment UML Class Boxes */}
               {layout.nodes.map((node) => {
                 const { cls, x, y, width, height } = node;
                 const accent = getHeaderAccent(cls.stereotype);
@@ -604,7 +840,7 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                   selectedClassName && !isSelected && !isConnected
                 );
 
-                const headerH = cls.stereotype || cls.patternTag ? 46 : 34;
+                const headerH = cls.stereotype || cls.patternTag ? 48 : 34;
                 const attrH =
                   node.attrsShown.length > 0
                     ? 12 + node.attrsShown.length * 15 + (node.attrsHidden > 0 ? 14 : 0)
@@ -636,7 +872,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                       strokeWidth={isSelected ? 2.4 : isConnected ? 2 : 1.4}
                     />
 
-                    {/* Compartment 1 Header tint */}
                     <path
                       d={`M ${x + 1},${y + 8} Q ${x + 1},${y + 1} ${x + 8},${y + 1} L ${x + width - 8},${y + 1} Q ${x + width - 1},${y + 1} ${x + width - 1},${y + 8} L ${x + width - 1},${y + headerH} L ${x + 1},${y + headerH} Z`}
                       fill={accent.fill}
@@ -666,33 +901,32 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                       textAnchor="middle"
                       className="uml-svg-classname"
                     >
-                      {truncateLine(cls.name, 22)}
+                      {truncateLine(cls.name, 28)}
                     </text>
                     {cls.patternTag && (
                       <text
                         x={x + width / 2}
-                        y={y + 41}
+                        y={y + 42}
                         textAnchor="middle"
                         className="uml-svg-patterntag"
                       >
-                        {truncateLine(cls.patternTag, 28)}
+                        {truncateLine(cls.patternTag, 32)}
                       </text>
                     )}
 
-                    {/* Compartment 2: Attributes */}
                     {node.attrsShown.map((a, i) => (
                       <text
                         key={`a-${i}`}
-                        x={x + 9}
+                        x={x + 10}
                         y={y + headerH + 15 + i * 15}
                         className="uml-svg-member"
                       >
-                        {truncateLine(`${a.visibility} ${a.name}: ${a.type}`, 29)}
+                        {truncateLine(`${a.visibility} ${a.name}: ${a.type}`, 32)}
                       </text>
                     ))}
                     {node.attrsHidden > 0 && (
                       <text
-                        x={x + 9}
+                        x={x + 10}
                         y={y + headerH + 15 + node.attrsShown.length * 15}
                         className="uml-svg-more"
                       >
@@ -718,29 +952,65 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                       className="uml-svg-divider"
                     />
 
-                    {/* Compartment 3: Methods */}
                     {node.methodsShown.map((m, i) => (
                       <text
                         key={`m-${i}`}
-                        x={x + 9}
+                        x={x + 10}
                         y={y + headerH + attrH + 15 + i * 15}
                         className="uml-svg-member"
                       >
                         {truncateLine(
                           `${m.visibility} ${m.name}(${m.parameters ? "…" : ""}): ${m.returnType}`,
-                          29
+                          32
                         )}
                       </text>
                     ))}
                     {node.methodsHidden > 0 && (
                       <text
-                        x={x + 9}
+                        x={x + 10}
                         y={y + headerH + attrH + 15 + node.methodsShown.length * 15}
                         className="uml-svg-more"
                       >
                         +{node.methodsHidden} more method{node.methodsHidden > 1 ? "s" : ""}
                       </text>
                     )}
+                  </g>
+                );
+              })}
+
+              {/* PASS 3: Corridor Edge Label Pills Rendered Cleanly On Top */}
+              {layout.edges.map((edge) => {
+                if (!edge.labelText) return null;
+                const isHighlighted =
+                  !selectedClassName ||
+                  edge.rel.from === selectedClassName ||
+                  edge.rel.to === selectedClassName;
+
+                return (
+                  <g
+                    key={`lbl-${edge.idx}`}
+                    transform={`translate(${edge.labelX}, ${edge.labelY})`}
+                    className={`uml-svg-edge ${isHighlighted ? "edge-active" : "edge-dimmed"}`}
+                    style={{ pointerEvents: "none" }}
+                  >
+                    <rect
+                      x={-edge.labelW / 2}
+                      y={-9}
+                      width={edge.labelW}
+                      height={18}
+                      rx={5}
+                      className="uml-edge-label-bg"
+                      stroke={edge.color}
+                      strokeWidth={0.9}
+                    />
+                    <text
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      className="uml-edge-label-text"
+                      style={{ fill: edge.color }}
+                    >
+                      {edge.labelText}
+                    </text>
                   </g>
                 );
               })}
@@ -773,7 +1043,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
               } ${isDimmed ? "class-card-dimmed" : ""}`}
               onClick={() => toggleClass(cls.name)}
             >
-              {/* UML Class Header */}
               <div className={`class-card-header class-type-${cls.stereotype || "class"}`}>
                 {cls.stereotype && (
                   <span className="class-stereotype">«{cls.stereotype}»</span>
@@ -789,7 +1058,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                 )}
               </div>
 
-              {/* Attributes Compartment */}
               {cls.attributes && cls.attributes.length > 0 && (
                 <div className="class-compartment class-attributes-compartment">
                   <div className="compartment-label">ATTRIBUTES</div>
@@ -807,7 +1075,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                 </div>
               )}
 
-              {/* Methods Compartment */}
               {cls.methods && cls.methods.length > 0 && (
                 <div className="class-compartment class-methods-compartment">
                   <div className="compartment-label">METHODS & CONTRACT</div>
@@ -826,7 +1093,6 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
                 </div>
               )}
 
-              {/* Direct Connections Footer (Crystal clear on Mobile!) */}
               {(outgoing.length > 0 || incoming.length > 0) && (
                 <div className="class-compartment class-relations-footer">
                   <div className="compartment-label">HOW IT CONNECTS</div>

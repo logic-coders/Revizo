@@ -105,7 +105,7 @@ export const springBootCoreCategory: Category = {
               code: "// 1. Standard entry point — enables auto-configuration automatically\n@SpringBootApplication\npublic class PaymentApp {\n    public static void main(String[] args) {\n        SpringApplication.run(PaymentApp.class, args);\n    }\n}\n\n// 2. How an auto-config class backs off when you define your own bean\n@AutoConfiguration\n@ConditionalOnClass(MyClient.class)\npublic class MyClientAutoConfig {\n\n    @Bean\n    @ConditionalOnMissingBean // Only runs if YOU didn't define a MyClient bean!\n    public MyClient myClient() {\n        return new DefaultMyClient();\n    }\n}\n\n// Tip: Run app with --debug to print EVERY auto-config decision!",
               explanation: "`@ConditionalOnMissingBean` is the golden rule of Spring Boot: Spring only creates default beans if you have not already created your own."
             },
-            tradeoffs: "• **Pros**: Cuts project setup from hours to minutes; zero boilerplate.\n• **Cons**: Beginners may not realize a `DataSource`, security filter chain, or Jackson mapper was created silently behind the scenes.\n• **Tip**: Run with `--debug` or call `GET /actuator/conditions` to see exactly why an auto-config matched or did not match.",
+            tradeoffs: "**Pros:**\n• Cuts project setup from hours to minutes\n• Zero boilerplate.\n• **Cons**: Beginners may not realize a `DataSource`, security filter chain, or Jackson mapper was created silently behind the scenes.\n• **Tip**: Run with `--debug` or call `GET /actuator/conditions` to see exactly why an auto-config matched or did not match.",
             followUpQuestions: [
               {
                 question: "What happens if you define your own @Bean DataSource?",
@@ -228,7 +228,7 @@ export const springBootCoreCategory: Category = {
               code: "// 1. Custom Condition class\npublic class OnAwsCloudCondition implements Condition {\n    @Override\n    public boolean matches(ConditionContext context, AnnotatedTypeMetadata metadata) {\n        String provider = context.getEnvironment().getProperty(\"cloud.provider\");\n        return \"aws\".equalsIgnoreCase(provider);\n    }\n}\n\n// 2. Apply custom condition OR built-in property condition\n@Configuration\n@Conditional(OnAwsCloudCondition.class)\npublic class AwsStorageConfig {\n\n    @Bean\n    @ConditionalOnProperty(name = \"storage.s3.enabled\", havingValue = \"true\", matchIfMissing = true)\n    public StorageService s3StorageService() {\n        return new S3StorageService();\n    }\n}",
               explanation: "`AwsStorageConfig` is only loaded when `cloud.provider=aws`, and `s3StorageService()` is controlled by `storage.s3.enabled`."
             },
-            tradeoffs: "• **Order Trap**: Avoid `@ConditionalOnBean` on your own regular `@Configuration` classes — bean creation order is not guaranteed and may wrongly skip your bean.\n• **Safe choice**: Prefer `@ConditionalOnProperty`, `@ConditionalOnClass`, or `@Profile` in application code; keep `@ConditionalOnBean` inside ordered `@AutoConfiguration` classes.",
+            tradeoffs: "• **Order Trap**: Avoid `@ConditionalOnBean` on your own regular `@Configuration` classes — bean creation order is not guaranteed and may wrongly skip your bean.\n**Safe choice:**\n• Prefer `@ConditionalOnProperty`, `@ConditionalOnClass`, or `@Profile` in application code\n• Keep `@ConditionalOnBean` inside ordered `@AutoConfiguration` classes.",
             followUpQuestions: [
               {
                 question: "What is the difference between @ConditionalOnProperty and @Profile?",
@@ -262,8 +262,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **Cascading risk**: Excluding `DataSourceAutoConfiguration` also stops downstream auto-configs that depend on `DataSource` (like `JdbcTemplate` and `JpaRepositories`).\n• **Alternative**: If you only want to replace ONE bean (not the whole config), just declare your own `@Bean` — `@ConditionalOnMissingBean` will handle it automatically!",
             followUpQuestions: [
               {
-                question: "How do you exclude auto-configuration in test slices like @WebMvcTest?",
-                answer: "• Use the `excludeAutoConfiguration` attribute on the test annotation:\n  `@WebMvcTest(controllers = UserController.class, excludeAutoConfiguration = SecurityAutoConfiguration.class)`."
+                "question": "How do you exclude auto-configuration in test slices like @WebMvcTest?",
+                "answer": "• Use the `excludeAutoConfiguration` attribute on the test annotation:\n  `@WebMvcTest(controllers = UserController.class, excludeAutoConfiguration = SecurityAutoConfiguration.class)`."
+              },
+              {
+                "question": "How do you inspect *exactly* WHY Spring Boot activated or skipped an AutoConfiguration bean at runtime?",
+                "answer": "Launch with **`--debug`** (or set `logging.level.org.springframework.boot.autoconfigure=DEBUG`) printing the complete **Condition Evaluation Report** showing positive & negative `@ConditionalOn*` matches cleanly!"
               }
             ],
             usedInProduction: "• Used in multi-database microservices (e.g., reporting service reading from both Postgres and ClickHouse) where two custom `DataSource` beans are built manually.",
@@ -286,7 +290,7 @@ export const springBootCoreCategory: Category = {
               code: "// Module 1: autoconfigure -> AuditAutoConfiguration.java\n@AutoConfiguration\n@ConditionalOnClass(AuditTemplate.class)\n@EnableConfigurationProperties(AuditProperties.class)\npublic class AuditAutoConfiguration {\n\n    @Bean\n    @ConditionalOnMissingBean // Always allow services to override!\n    @ConditionalOnProperty(prefix = \"company.audit\", name = \"enabled\", havingValue = \"true\", matchIfMissing = true)\n    public AuditTemplate auditTemplate(AuditProperties props) {\n        return new AuditTemplate(props.serviceName());\n    }\n}\n\n// Register in: META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports\n// com.company.audit.AuditAutoConfiguration\n\n// Module 2: company-audit-spring-boot-starter/pom.xml -> bundles autoconfigure + deps",
               explanation: "Notice `@ConditionalOnMissingBean` and `@EnableConfigurationProperties`: client microservices get a working `AuditTemplate` automatically, yet can customize settings via `application.yml`."
             },
-            tradeoffs: "• **Pros**: Zero copy-pasted boilerplate across microservices; central bug fixes and security upgrades.\n• **Cons**: Requires strict testing with `ApplicationContextRunner` and semantic versioning — a buggy starter breaks every microservice that upgrades.",
+            tradeoffs: "**Pros:**\n• Zero copy-pasted boilerplate across microservices\n• Central bug fixes and security upgrades.\n• **Cons**: Requires strict testing with `ApplicationContextRunner` and semantic versioning — a buggy starter breaks every microservice that upgrades.",
             followUpQuestions: [
               {
                 question: "How do you enable IDE autocomplete for your custom starter's properties?",
@@ -338,8 +342,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **Pros of `ApplicationContext`**: Catches missing beans/bad config at startup and powers all Spring annotations.\n• **Cons**: Slightly higher startup memory/time than a bare `BeanFactory` (unless `spring.main.lazy-initialization=true` is enabled for local dev).",
             followUpQuestions: [
               {
-                question: "Which ApplicationContext implementations does Spring Boot use?",
-                answer: "• **`AnnotationConfigServletWebServerApplicationContext`**: For Spring MVC (Tomcat/Jetty/Undertow).\n• **`AnnotationConfigReactiveWebServerApplicationContext`**: For Spring WebFlux (Netty).\n• **`AnnotationConfigApplicationContext`**: For non-web CLI / batch applications."
+                "question": "Which ApplicationContext implementations does Spring Boot use?",
+                "answer": "• **`AnnotationConfigServletWebServerApplicationContext`**: For Spring MVC (Tomcat/Jetty/Undertow).\n• **`AnnotationConfigReactiveWebServerApplicationContext`**: For Spring WebFlux (Netty).\n• **`AnnotationConfigApplicationContext`**: For non-web CLI / batch applications."
+              },
+              {
+                "question": "Which Spring capabilities break completely if you instantiate raw `BeanFactory` instead of `ApplicationContext`?",
+                "answer": "Eager singleton pre-instantiation, AOP proxying (`BeanPostProcessor` auto-wiring), `@EventListener` publishing, declarative i18n `MessageSource`, and servlet integration all depend on `ApplicationContext`!"
               }
             ],
             usedInProduction: "• Every Spring Boot web service runs inside `AnnotationConfigServletWebServerApplicationContext` (or Reactive equivalent).",
@@ -416,8 +424,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **When is Field Injection okay?** Only inside test classes (`@SpringBootTest` / `@WebMvcTest` test fields) — never in `src/main/java` production beans.\n• **SonarQube rule**: `java:S6813` / `java:S3749` flags `@Autowired` field injection as a code smell in CI pipelines.",
             followUpQuestions: [
               {
-                question: "When is Setter Injection still useful?",
-                answer: "• Only when a dependency is truly optional (has a sensible default fallback) or may be reconfigured dynamically at runtime."
+                "question": "When is Setter Injection still useful?",
+                "answer": "• Only when a dependency is truly optional (has a sensible default fallback) or may be reconfigured dynamically at runtime."
+              },
+              {
+                "question": "What concrete unit-testing friction does Field Injection (`@Autowired private Repo repo;`) create immediately?",
+                "answer": "You cannot instantiate `new OrderService(mockRepo)` cleanly in plain sub-millisecond JUnit 5 tests without slow Spring contexts or hacky reflection (`ReflectionTestUtils`), and `final` immutability is impossible!"
               }
             ],
             usedInProduction: "• Enforced as a strict lint/SonarQube gate in enterprise Java codebases (cannot merge PRs with field `@Autowired`).",
@@ -453,11 +465,15 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **Watch out**: Technically, putting `@Component` on a service works, but you lose architectural clarity, clean AOP pointcut targeting, and DB exception translation on custom DAOs.",
             followUpQuestions: [
               {
-                question: "Does a Spring Data JPA interface extending JpaRepository need @Repository?",
-                answer: "• No! `SimpleJpaRepository` (Spring's runtime implementation class) is already annotated with `@Repository`, so it automatically gets exception translation."
+                "question": "Does a Spring Data JPA interface extending JpaRepository need @Repository?",
+                "answer": "• No! `SimpleJpaRepository` (Spring's runtime implementation class) is already annotated with `@Repository`, so it automatically gets exception translation."
+              },
+              {
+                "question": "What special runtime behavior does **`@Repository`** add beyond simple `@Component` bean scanning?",
+                "answer": "`PersistenceExceptionTranslationPostProcessor` wraps `@Repository` beans cleanly to translate vendor-specific `SQLException` / JPA exceptions into Spring's clean unified `DataAccessException` hierarchy!"
               }
             ],
-            usedInProduction: "• Standard across all enterprise Spring Boot apps; tools like ArchUnit enforce that `@RestController` only calls `@Service`, and `@Service` only calls `@Repository`.",
+            usedInProduction: "• Standard across all enterprise Spring Boot apps\n• Tools like ArchUnit enforce that `@RestController` only calls `@Service`, and `@Service` only calls `@Repository`.",
             relatedTopics: ["sb-di-1", "sb-controller-vs-restcontroller", "sb-jpa-1"]
           }
         },
@@ -490,8 +506,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **Magic string risk**: Typing `@Qualifier(\"paypal\")` uses a string — a typo or bean rename causes a startup crash (`NoSuchBeanDefinitionException`).\n• **Cleaner pattern**: For multiple active implementations (like Payment Providers), inject `Map<String, PaymentGateway>` so Spring injects every bean keyed by its bean name!",
             followUpQuestions: [
               {
-                question: "How can you make @Qualifier type-safe without magic strings?",
-                answer: "• Create a custom annotation meta-annotated with `@Qualifier` (e.g., `@PayPal`), and put `@PayPal` on both the implementation class and the constructor parameter."
+                "question": "How can you make @Qualifier type-safe without magic strings?",
+                "answer": "• Create a custom annotation meta-annotated with `@Qualifier` (e.g., `@PayPal`), and put `@PayPal` on both the implementation class and the constructor parameter."
+              },
+              {
+                "question": "How do you inject ALL implementations matching one interface (`e.g. Map<String, PaymentStrategy>`) instead of choosing just ONE via `@Primary`?",
+                "answer": "Declare `List<PaymentStrategy>` or `Map<String, PaymentStrategy>` in constructor parameters cleanly—Spring injects ALL matching beans automatically enabling pure Open/Closed strategy dispatch!"
               }
             ],
             usedInProduction: "• Payment routers and notification engines use `Map<String, NotificationSender>` or `@Qualifier` to dispatch messages across Email, SMS, and Push dynamically.",
@@ -605,8 +625,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **`@PostConstruct` Trap**: Do NOT call a `@Transactional` method on your bean from inside `@PostConstruct` — the AOP proxy is only wrapped **after** `@PostConstruct` completes (in Step 5).\n• **Best fix**: Use `@EventListener(ApplicationReadyEvent.class)` or `TransactionTemplate` for DB writes on startup.",
             followUpQuestions: [
               {
-                question: "What is the difference between BeanFactoryPostProcessor and BeanPostProcessor?",
-                answer: "• **`BeanFactoryPostProcessor`**: Runs **before any beans exist**. It modifies bean blueprints (`BeanDefinition`), such as replacing `${...}` placeholders from `application.yml`.\n• **`BeanPostProcessor`**: Runs **after bean objects are instantiated**, wrapping them in AOP proxies or inspecting fields."
+                "question": "What is the difference between BeanFactoryPostProcessor and BeanPostProcessor?",
+                "answer": "• **`BeanFactoryPostProcessor`**: Runs **before any beans exist**. It modifies bean blueprints (`BeanDefinition`), such as replacing `${...}` placeholders from `application.yml`.\n• **`BeanPostProcessor`**: Runs **after bean objects are instantiated**, wrapping them in AOP proxies or inspecting fields."
+              },
+              {
+                "question": "Where in the Spring Bean Lifecycle does AOP Proxying (`@Transactional`, `@Async`, `@Cacheable`) wrap your bean?",
+                "answer": "Inside `BeanPostProcessor.postProcessAfterInitialization()`—*strictly AFTER* dependency injection (`@Autowired`) and `@PostConstruct`, wrapping your live bean inside a JDK/CGLIB dynamic proxy!"
               }
             ],
             usedInProduction: "• Custom `BeanPostProcessor` beans are built by platform teams to automatically wrap metrics, custom decryption, or proxy tracing around company beans.",
@@ -663,8 +687,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **Watch out**: Never set `spring.main.allow-circular-references=true` in production unless upgrading a giant legacy app temporarily — it only hides tangled dependencies.\n• **With `@Lazy`**: If `PaymentService` has a config bug, you won't notice until the first runtime call hits the proxy.",
             followUpQuestions: [
               {
-                question: "How does @Lazy break a circular dependency under the hood?",
-                answer: "• Spring creates a CGLIB proxy shell for `@Lazy PaymentService` without actually instantiating `PaymentService` yet.\n• `OrderService` finishes constructing, then `PaymentService` constructs later (or on first method call)."
+                "question": "How does @Lazy break a circular dependency under the hood?",
+                "answer": "• Spring creates a CGLIB proxy shell for `@Lazy PaymentService` without actually instantiating `PaymentService` yet.\n• `OrderService` finishes constructing, then `PaymentService` constructs later (or on first method call)."
+              },
+              {
+                "question": "Why didn't Spring Boot's internal 3-level cache fix Circular Dependencies cleanly when using Constructor Injection?",
+                "answer": "Because constructors execute BEFORE an object exists in heap (`Step 1 instantiation`), neither Object A nor B can finish allocating a reference to pass to the other cleanly (`breaking the 3-level singleton cache cleanly`)—requiring architectural extraction or `@Lazy`!"
               }
             ],
             usedInProduction: "• Modern Spring Boot 3 teams enforce acyclic package dependencies with ArchUnit in CI builds so circular dependencies never reach production.",
@@ -758,8 +786,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **Watch out**: Using `@Value` without a default (`${my.key}`) crashes startup if the key is missing (`IllegalArgumentException: Could not resolve placeholder`). Always provide defaults like `${my.key:default}` when using `@Value`.",
             followUpQuestions: [
               {
-                question: "What is Relaxed Binding in Spring Boot?",
-                answer: "• Spring Boot maps `app.payment.max-retries` (YAML kebab-case), `app.payment.maxRetries` (camelCase), and `APP_PAYMENT_MAX_RETRIES` (OS env var) to the exact same Java field `maxRetries`."
+                "question": "What is Relaxed Binding in Spring Boot?",
+                "answer": "• Spring Boot maps `app.payment.max-retries` (YAML kebab-case), `app.payment.maxRetries` (camelCase), and `APP_PAYMENT_MAX_RETRIES` (OS env var) to the exact same Java field `maxRetries`."
+              },
+              {
+                "question": "Why validate `@ConfigurationProperties` using `@Validated` + JSR-380 (`@NotBlank`, `@Min`)?",
+                "answer": "Annotating `@ConfigurationProperties` with `@Validated` triggers startup **fail-fast boot validation**—catching missing API keys or negative timeouts at deploy time before customer traffic hits missing env vars!"
               }
             ],
             usedInProduction: "• Production microservices put all database, Kafka, third-party URLs, and timeouts into typed `@ConfigurationProperties` records with `@Validated` so broken deploys fail immediately.",
@@ -797,8 +829,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **Boot 2.4+ breaking change**: `spring.profiles.active` can no longer appear *inside* a profile-specific document (`application-prod.yml`).\n• **Tip**: Use **Profile Groups** (`spring.profiles.group.prod=proddb,prodmetrics`) to bundle multiple sub-profiles cleanly.",
             followUpQuestions: [
               {
-                question: "How do OS environment variables map to nested properties like spring.datasource.url?",
-                answer: "• Replace dots (`.`) and hyphens (`-`) with underscores (`_`) and convert to UPPERCASE:\n• `spring.datasource.url` -> `SPRING_DATASOURCE_URL`."
+                "question": "How do OS environment variables map to nested properties like spring.datasource.url?",
+                "answer": "• Replace dots (`.`) and hyphens (`-`) with underscores (`_`) and convert to UPPERCASE:\n• `spring.datasource.url` -> `SPRING_DATASOURCE_URL`."
+              },
+              {
+                "question": "What subtle precedence rule surprises teams when overriding properties with OS Environment Variables in Kubernetes?",
+                "answer": "OS Env Vars (`SPRING_DATASOURCE_URL` overriding `spring.datasource.url`) outrank bundled `application-prod.yml` files! Use Spring Boot 2.4+ **Config Data (`spring.config.import`)** cleanly alongside K8s ConfigMaps/Secrets."
               }
             ],
             usedInProduction: "• Standard Kubernetes workflow: same Docker image promotes Dev -> QA -> Prod while ConfigMaps/Secrets inject environment variables at runtime.",
@@ -835,8 +871,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **YAML trap**: One misplaced space or accidental Tab breaks YAML parsing and stops app startup (`YAMLException`).\n• **Safe tip**: Never keep both `application.properties` and `application.yml` in `src/main/resources` at the same time — pick one standard.",
             followUpQuestions: [
               {
-                question: "How can you load a custom YAML file using @PropertySource?",
-                answer: "• Implement `PropertySourceFactory` using Spring's `YamlPropertiesFactoryBean`, then specify `@PropertySource(value = \"classpath:custom.yml\", factory = YamlPropertySourceFactory.class)`.\n• Even easier in Boot 2.4+: just use `spring.config.import=classpath:custom.yml` in `application.yml`!"
+                "question": "How can you load a custom YAML file using @PropertySource?",
+                "answer": "• Implement `PropertySourceFactory` using Spring's `YamlPropertiesFactoryBean`, then specify `@PropertySource(value = \"classpath:custom.yml\", factory = YamlPropertySourceFactory.class)`.\n• Even easier in Boot 2.4+: just use `spring.config.import=classpath:custom.yml` in `application.yml`!"
+              },
+              {
+                "question": "What classic silent YAML pitfall breaks boolean/numeric values (`country: NO` -> `false`!) in `application.yml`?",
+                "answer": "YAML 1.1 treats bare `NO`, `OFF`, `ON`, and unquoted ports/octals weirdly (`Norway code NO parses as boolean false!`) unless safely quoted (`\"NO\"`)—one reason strict teams prefer explicit `.properties`!"
               }
             ],
             usedInProduction: "• Over 80% of Spring Boot microservice repositories standardize on `application.yml` for cleaner Git diffs.",
@@ -871,8 +911,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **Startup crash risk**: Any uncaught exception inside a `CommandLineRunner` or `ApplicationRunner` **aborts startup and shuts down the app**.\n• **Kubernetes timeout risk**: Doing a 90-second cache warm-up inside a Runner blocks the app from marking itself Ready, causing Kubernetes to kill the pod.",
             followUpQuestions: [
               {
-                question: "Why choose ApplicationRunner over CommandLineRunner?",
-                answer: "• `ApplicationRunner` parses `--flag=value` options cleanly out of the box, whereas `CommandLineRunner` forces you to split `String[]` manually."
+                "question": "Why choose ApplicationRunner over CommandLineRunner?",
+                "answer": "• `ApplicationRunner` parses `--flag=value` options cleanly out of the box, whereas `CommandLineRunner` forces you to split `String[]` manually."
+              },
+              {
+                "question": "Why prefer `@EventListener(ApplicationReadyEvent.class)` for warmup tasks over constructors or `@PostConstruct`?",
+                "answer": "`@PostConstruct` runs mid-context-refresh *before* Tomcat ports bind and proxies finish registering cleanly—`@ApplicationReadyEvent` fires ONLY after the entire server is healthy and live!"
               }
             ],
             usedInProduction: "• Used to seed lookup tables in staging/dev and trigger non-blocking cache warm-ups once Kubernetes pods start.",
@@ -888,7 +932,7 @@ export const springBootCoreCategory: Category = {
           answer: {
             quickAnswer: "Lazy initialization (`spring.main.lazy-initialization=true`) tells Spring NOT to create beans at startup, waiting until a bean is first needed. It dramatically speeds up local startup times, at the cost of slower first HTTP requests and hiding startup bugs until runtime.",
             mentalModel: "Think of a buffet vs cook-to-order:\n• **Eager (Default)**: Cooks all 50 dishes before opening the doors (slower startup, zero wait for the first customer).\n• **Lazy**: Starts cooking only when a customer orders a dish (instant opening, slower first order).",
-            whatItIs: "**How Lazy Initialization Works:**\n• Normally, Spring creates all singleton beans eagerly during startup.\n• Setting `spring.main.lazy-initialization=true` marks every bean as `@Lazy` by default.\n• You can also put `@Lazy` on a single heavy bean, or `@Lazy(false)` to keep critical beans eager even when global lazy init is on.",
+            whatItIs: "**How Lazy Initialization Works:**\n• Normally, Spring creates all singleton beans eagerly during startup.\n• Setting `spring.main.lazy-initialization=true` marks every bean as `@Lazy` by default.\n• You can also put `@Lazy` on a single heavy bean, or `@Lazy(false)` to keep critical beans eager even when global lazy init is on.\n\n**Concrete Production Trap Example:**\nEnabling `spring.main.lazy-initialization=true` cuts startup from 14s -> 5s, yet skips validating JDBC connection syntax, missing `@Value` env vars, and invalid JPA queries until the first real user HTTP request triggers lazy bean creation (`causing sudden latency spikes & surprise 500 errors at runtime!` — keep `false` in production!).",
             whyItExists: "• Large Spring apps with 1,500+ beans can take 30–90 seconds to boot locally — lazy init cuts local dev startup and slice test runs dramatically.",
             codeDemo: {
               language: "yaml",
@@ -898,8 +942,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **Delayed Failures**: Missing env vars, DB connection typos, or bean errors stay hidden until a live user hits that endpoint.\n• **First-Request Latency**: The very first HTTP request pays the cold-start price of creating the entire dependency chain.\n• **Production rule**: Keep lazy init **OFF (`false`)** in production so broken pods fail immediately before receiving traffic.",
             followUpQuestions: [
               {
-                question: "How do you achieve fast startup in production WITHOUT sacrificing fail-fast safety?",
-                answer: "• Keep eager initialization ON and use **AppCDS** (Application Class Data Sharing) or **GraalVM Native Image / Project CRaC**."
+                "question": "How do you achieve fast startup in production WITHOUT sacrificing fail-fast safety?",
+                "answer": "• Keep eager initialization ON and use **AppCDS** (Application Class Data Sharing) or **GraalVM Native Image / Project CRaC**."
+              },
+              {
+                "question": "Can you mark ONLY one heavy bean `@Lazy` cleanly without risking runtime surprises globally?",
+                "answer": "Yes! Annotate targeted expensive non-critical startup beans with local `@Lazy` cleanly (`breaking circular references or optional dev tools`) while keeping `spring.main.lazy-initialization=false` globally in prod."
               }
             ],
             usedInProduction: "• Teams enable `spring.main.lazy-initialization=true` in local dev profiles and unit/test suites to cut boot time by 50–70%.",
@@ -915,7 +963,7 @@ export const springBootCoreCategory: Category = {
           answer: {
             quickAnswer: "Add `@EnableCaching` and `spring-boot-starter-data-redis`. `@Cacheable` returns cached data if found (or runs the method and saves the result). `@CachePut` always runs the method and updates the cache. `@CacheEvict` deletes stale cache entries after updates or deletes.",
             mentalModel: "Think of checking your phone contacts vs calling directory assistance:\n• **`@Cacheable`**: Check your phone contacts first — if found, instant answer! If not, ask directory assistance and save it.\n• **`@CachePut`**: Friend changed numbers — save the updated number directly into contacts.\n• **`@CacheEvict`**: Friend deleted their account — remove them from contacts.",
-            whatItIs: "**The 4 Key Caching Annotations (Powered by Spring AOP):**\n• **`@EnableCaching`**: Turns on cache proxy interception (place on main class or config).\n• **`@Cacheable(value = \"users\", key = \"#id\")`**: Checks Redis first; only runs method on cache miss.\n• **`@CachePut(value = \"users\", key = \"#user.id\")`**: Always runs method AND overwrites the cache (great for updates!).\n• **`@CacheEvict(value = \"users\", key = \"#id\")`**: Removes entry from cache (use `allEntries = true` to wipe the whole region).\n• **Important**: Set a **TTL (Time-To-Live)** on Redis caches (`entryTtl(Duration.ofMinutes(15))`) and use `sync = true` to avoid **Cache Stampede** (100 threads hitting DB simultaneously on miss).",
+            whatItIs: "**The 4 Key Caching Annotations (Powered by Spring AOP):**\n• **`@EnableCaching`**: Turns on cache proxy interception (place on main class or config).\n**`@Cacheable(value = \"users\", key = \"#id\")`:**\n• Checks Redis first\n• Only runs method on cache miss.\n• **`@CachePut(value = \"users\", key = \"#user.id\")`**: Always runs method AND overwrites the cache (great for updates!).\n• **`@CacheEvict(value = \"users\", key = \"#id\")`**: Removes entry from cache (use `allEntries = true` to wipe the whole region).\n• **Important**: Set a **TTL (Time-To-Live)** on Redis caches (`entryTtl(Duration.ofMinutes(15))`) and use `sync = true` to avoid **Cache Stampede** (100 threads hitting DB simultaneously on miss).",
             whyItExists: "• Reading hot data (product pages, user profiles, config) from Redis takes **< 2ms** instead of **50ms+ SQL queries**, reducing database load by 80–90%.",
             comparisonTable: {
               title: "Spring Cache Annotations Comparison",
@@ -966,8 +1014,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **AOP self-invocation**: Calling `this.getProduct(id)` inside the same class skips `@Cacheable`.\n• **Redis Down Risk**: By default, if Redis goes down, `@Cacheable` throws an exception! Register a custom `CacheErrorHandler` so cache failures fall back safely to the database.",
             followUpQuestions: [
               {
-                question: "What is Cache Stampede (Thundering Herd) and how do you prevent it in @Cacheable?",
-                answer: "• When a popular cache key expires, 500 concurrent requests miss at the exact same millisecond and slam the database.\n• Fix with `@Cacheable(value = \"hot\", sync = true)` — only **one** thread fetches from the DB while others wait briefly for the populated value."
+                "question": "What is Cache Stampede (Thundering Herd) and how do you prevent it in @Cacheable?",
+                "answer": "• When a popular cache key expires, 500 concurrent requests miss at the exact same millisecond and slam the database.\n• Fix with `@Cacheable(value = \"hot\", sync = true)` — only **one** thread fetches from the DB while others wait briefly for the populated value."
+              },
+              {
+                "question": "Why must Spring `@Cacheable` methods avoid self-invocation AND handle Redis outages gracefully?",
+                "answer": "Same-class self-calls bypass Spring AOP proxies completely (`skipping Redis lookup!`). Also configure custom `CacheErrorHandler` logging cache timeouts and falling back straight to Postgres so Redis blips don't crash endpoints!"
               }
             ],
             usedInProduction: "• E-commerce product catalogs, user permissions, and exchange rate microservices pair `@Cacheable` with Redis Cluster + JSON serialization.",
@@ -1024,8 +1076,12 @@ export const springBootCoreCategory: Category = {
             tradeoffs: "• **When `@Scheduled` + ShedLock is enough**: Simple periodic cleanup, alerts, hourly reports.\n• **When NOT enough**: Complex multi-step retryable data pipelines (1M+ rows) — use **Spring Batch**, **Quartz**, or **Temporal** instead.",
             followUpQuestions: [
               {
-                question: "What is the difference between fixedRate and fixedDelay in @Scheduled?",
-                answer: "• **`fixedRate`**: Measures time from the **start** of the previous execution (e.g., 10:00:00, 10:00:05).\n• **`fixedDelay`**: Measures time from the **end** of the previous execution (e.g., finishes 10:00:08 -> next starts 10:00:13)."
+                "question": "What is the difference between fixedRate and fixedDelay in @Scheduled?",
+                "answer": "• **`fixedRate`**: Measures time from the **start** of the previous execution (e.g., 10:00:00, 10:00:05).\n• **`fixedDelay`**: Measures time from the **end** of the previous execution (e.g., finishes 10:00:08 -> next starts 10:00:13)."
+              },
+              {
+                "question": "Compare **ShedLock** (`SQL/Redis distributed row lock`) vs **Quartz Clustered JDBC** for multi-pod Spring Boot jobs.",
+                "answer": "Use ultra-lightweight **ShedLock (`@SchedulerLock`)** cleanly on `@Scheduled` crons ensuring 1 pod wins per interval (`5 mins setup`); adopt Quartz/Temporal strictly for user-created persistent ad-hoc schedules across nodes."
               }
             ],
             usedInProduction: "• Used across fintech/SaaS microservices on Kubernetes (backed by Postgres or Redis ShedLock) to guarantee single execution of nightly settlements and token cleanups.",

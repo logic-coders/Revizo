@@ -38,8 +38,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Critical Security Trap**: Never put `management.endpoints.web.exposure.include=*` on a public-facing port — `/heapdump` and `/env` can leak secrets!",
             followUpQuestions: [
               {
-                question: "How does Actuator hide secret values in /actuator/env?",
-                answer: "• In Spring Boot 3, Actuator masks **all** property values in `/env` and `/configprops` by default (`show-values: never`) unless explicitly authorized."
+                "question": "How does Actuator hide secret values in /actuator/env?",
+                "answer": "• In Spring Boot 3, Actuator masks **all** property values in `/env` and `/configprops` by default (`show-values: never`) unless explicitly authorized."
+              },
+              {
+                "question": "Why expose `/actuator/health` publicly on load balancers while isolating `/actuator/env`, `/heapdump`, and `/mappings` strictly to internal management ports?",
+                "answer": "`/actuator/env` leaks decrypted properties/hostnames and `/heapdump` exposes live customer PII + JWT secrets in RAM! Isolate via `management.server.port=8081` (blocked externally at Kubernetes Ingress) + strict RBAC."
               }
             ],
             usedInProduction: "• Installed in 100% of production Kubernetes Spring Boot apps to power Prometheus alerts and Kubernetes health probes.",
@@ -96,8 +100,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Latency Trap**: Calling an external third-party API on every `/health` ping adds external traffic and latency — wrap with a tiny 2s timeout and keep non-critical checks out of `liveness`.",
             followUpQuestions: [
               {
-                question: "What should you implement for WebFlux reactive applications?",
-                answer: "• Implement **`ReactiveHealthIndicator`** returning `Mono<Health>` so health checks never block Netty's event loop."
+                "question": "What should you implement for WebFlux reactive applications?",
+                "answer": "• Implement **`ReactiveHealthIndicator`** returning `Mono<Health>` so health checks never block Netty's event loop."
+              },
+              {
+                "question": "How does a slow external `HealthIndicator` accidentally crash your whole Kubernetes service if queried directly by Liveness Probes?",
+                "answer": "Liveness checks run on short `1–3s` timeouts; if Redis pauses cleanly during failover and fails `/health/liveness`, Kubernetes kills and restarts all healthy pods (`CrashLoopBackOff`)! Wire custom dependency health strictly to **`readinessState` / `readiness`** group!"
               }
             ],
             usedInProduction: "• Used in payment gateways and cloud adapters to surface dependency health cleanly in Ops dashboards.",
@@ -132,8 +140,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **High Cardinality Bomb (Critical!)**: NEVER put `userId`, `orderId`, or raw URL IDs (`/users/12345`) into `.tag(...)`!\n• Every unique tag creates a permanent new time-series in Prometheus memory, easily crashing the Prometheus server!",
             followUpQuestions: [
               {
-                question: "How do you avoid high-cardinality metrics explosion in Micrometer?",
-                answer: "• Restrict tags to tiny fixed sets (`status=200/500`, `region=us-east`, `tier=pro`).\n• Put unique IDs (`userId`, `orderId`) into **Logs (`MDC`)** or **Traces**, never into Metric tags!"
+                "question": "How do you avoid high-cardinality metrics explosion in Micrometer?",
+                "answer": "• Restrict tags to tiny fixed sets (`status=200/500`, `region=us-east`, `tier=pro`).\n• Put unique IDs (`userId`, `orderId`) into **Logs (`MDC`)** or **Traces**, never into Metric tags!"
+              },
+              {
+                "question": "Why avoid concatenating user IDs (`\"api.calls.\" + userId`) into Micrometer metric names or `.tag(\"userId\", id)`?",
+                "answer": "High-cardinality user ID tags explode millions of distinct Prometheus TSDB series exhausting container RAM overnight—keep Micrometer tags strictly bounded (`status=200|500`, `endpoint=/v1/orders`)."
               }
             ],
             usedInProduction: "• Powers production Grafana SLA dashboards and PagerDuty latency/error alerts across every Kubernetes cluster.",
@@ -149,7 +161,7 @@ export const springBootActuatorTestingCategory: Category = {
           answer: {
             quickAnswer: "Send a `POST /actuator/loggers/{packageName}` request with JSON body `{\"configuredLevel\": \"DEBUG\"}`. Spring Boot switches Logback/Log4j2 immediately in live memory — helping you debug a live bug and then flip right back to `INFO` (`null`) with zero downtime.",
             mentalModel: "Think of adjusting volume on a live radio:\n• Instead of turning the whole radio off and rebuilding it (`redeploying pods`), you simply turn the volume knob up to `DEBUG` for 5 minutes to hear a package clearly, then turn it back down to `INFO`!",
-            whatItIs: "**Step-by-Step Live Debugging Without Restarting:**\n1. **Inspect Current Level**: `GET /actuator/loggers/com.company.payment`\n2. **Enable `DEBUG` Temporarily**: `POST` `{\"configuredLevel\": \"DEBUG\"}` to that endpoint.\n3. **Capture Logs -> Reset Immediately**: `POST` `{\"configuredLevel\": null}` to restore inherited default level so disks/logs don't overflow!",
+            whatItIs: "**Step-by-Step Live Debugging Without Restarting:**\n1. **Inspect Current Level**: `GET /actuator/loggers/com.company.payment`\n2. **Enable `DEBUG` Temporarily**: `POST` `{\"configuredLevel\": \"DEBUG\"}` to that endpoint.\n3. **Capture Logs -> Reset Immediately**: `POST` `{\"configuredLevel\": null}` to restore inherited default level so disks/logs don't overflow!\n\n**Concrete Incident Trace:**\nWhen `PaymentService` throws vague errors at 2 AM in Kubernetes without recompiling JARs, send `POST /actuator/loggers/com.acme.pay` with `{\"configuredLevel\": \"DEBUG\"}` (`resets back safely cleanly via null` once captured!). Always lock `/actuator/loggers` cleanly behind internal ops admin auth.",
             whyItExists: "• Keeping `DEBUG` enabled permanently floods log storage and hurts latency, yet restarting pods clears live state and misses intermittent bugs.",
             codeDemo: {
               language: "bash",
@@ -159,8 +171,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Temporary In-Memory Change**: Dynamic logger edits affect ONLY that pod in RAM — if Kubernetes restarts or scales out a new pod, new pods revert to `application.yml` defaults.",
             followUpQuestions: [
               {
-                question: "How do you secure /actuator/loggers in production?",
-                answer: "• Bind Actuator to internal port `8081` blocked from public ingress AND lock `EndpointRequest.to(\"loggers\").hasRole(\"ADMIN\")` in Spring Security."
+                "question": "How do you secure /actuator/loggers in production?",
+                "answer": "• Bind Actuator to internal port `8081` blocked from public ingress AND lock `EndpointRequest.to(\"loggers\").hasRole(\"ADMIN\")` in Spring Security."
+              },
+              {
+                "question": "Are dynamic `/actuator/loggers` changes persisted across Kubernetes pod restarts or cluster-wide?",
+                "answer": "They apply strictly in-memory inside the targeted single JVM instance only (`cleared cleanly on pod restart`). For cluster-wide dynamic logging, integrate centralized Spring Cloud Bus or Envoy/gateway feature controls."
               }
             ],
             usedInProduction: "• Essential SRE triage step during P1 incidents to inspect SQL bindings or third-party HTTP debug logs briefly without dropping active user sessions.",
@@ -199,8 +215,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Hard Timeout Cut**: If a single bad query hangs past `30s`, Spring forces bean shutdown so the deployment isn't stuck forever.",
             followUpQuestions: [
               {
-                question: "Why do you STILL get occasional 502 errors during K8s deploys even with server.shutdown=graceful?",
-                answer: "• Because in Kubernetes, sending `SIGTERM` to your pod and updating Ingress/kube-proxy routing rules happen **in parallel**!\n• Adding a 5-second **`preStop: sleep 5`** lets Ingress drain routes *before* Tomcat rejects connections."
+                "question": "Why do you STILL get occasional 502 errors during K8s deploys even with server.shutdown=graceful?",
+                "answer": "• Because in Kubernetes, sending `SIGTERM` to your pod and updating Ingress/kube-proxy routing rules happen **in parallel**!\n• Adding a 5-second **`preStop: sleep 5`** lets Ingress drain routes *before* Tomcat rejects connections."
+              },
+              {
+                "question": "Why pair `server.shutdown=graceful` with a Kubernetes `preStop: sleep 5` lifecycle hook?",
+                "answer": "Kubernetes removes a terminating Pod's IP from LB endpoints *asynchronously* alongside sending `SIGTERM`; sleeping 5s lets in-flight DNS/LB updates drain safely BEFORE Tomcat rejects brand-new packets cleanly!"
               }
             ],
             usedInProduction: "• Mandatory baseline setting across all production Kubernetes Spring Boot services.",
@@ -256,11 +276,15 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Heap Dump Pause Warning**: Taking a live `/actuator/heapdump` on a 16GB JVM freezes the app for seconds — mount persistent storage for auto-OOM dumps or use low-overhead **Java Flight Recorder (`jcmd <pid> JFR.start`)** (<1% overhead).",
             followUpQuestions: [
               {
-                question: "Why does Kubernetes kill a Java pod with Exit Code 137 even when -Xmx wasn't exceeded?",
-                answer: "• JVM uses **more** memory than just Heap (`-Xmx`): Metaspace + Direct ByteBuffers (Netty) + Native Thread stacks (1MB/thread) add up.\n• Setting `-XX:MaxRAMPercentage=75.0` keeps Heap well inside Kubernetes container `limits.memory`."
+                "question": "Why does Kubernetes kill a Java pod with Exit Code 137 even when -Xmx wasn't exceeded?",
+                "answer": "• JVM uses **more** memory than just Heap (`-Xmx`): Metaspace + Direct ByteBuffers (Netty) + Native Thread stacks (1MB/thread) add up.\n• Setting `-XX:MaxRAMPercentage=75.0` keeps Heap well inside Kubernetes container `limits.memory`."
+              },
+              {
+                "question": "What flags capture automatic Heap Dumps safely inside Java containers on OOM without triggering infinite crash loops?",
+                "answer": "`-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps/ -XX:+ExitOnOutOfMemoryError` ensuring Kubernetes immediately kills frozen half-dead JVMs cleanly after dumping memory!"
               }
             ],
-            usedInProduction: "• Standard SRE incident runbook across cloud Java workloads; JFR continuous recording captures spikes automatically without manual intervention.",
+            usedInProduction: "• Standard SRE incident runbook across cloud Java workloads\n• JFR continuous recording captures spikes automatically without manual intervention.",
             relatedTopics: ["sb-actuator-overview", "sb-hikaricp-connection-pool", "sb-scn-5"]
           }
         }
@@ -298,8 +322,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Golden rule**: Never use `@SpringBootTest` when a fast Mockito unit test or `@WebMvcTest` / `@DataJpaTest` slice works just as well.",
             followUpQuestions: [
               {
-                question: "How does Spring TestContext caching keep slice & integration suites fast?",
-                answer: "• Spring reuses the same `ApplicationContext` across all test classes sharing the exact same active profiles, properties, and mock beans (`@MockBean`)."
+                "question": "How does Spring TestContext caching keep slice & integration suites fast?",
+                "answer": "• Spring reuses the same `ApplicationContext` across all test classes sharing the exact same active profiles, properties, and mock beans (`@MockBean`)."
+              },
+              {
+                "question": "Why keep end-to-end `@SpringBootTest` suites lean while scaling fast Mockito Unit Tests + `@WebMvcTest` / `@DataJpaTest` Slices?",
+                "answer": "Booting entire Spring ApplicationContexts repeatedly slows CI feedback loops by 5x–10x; fast slices test routing/serialization and SQL cleanly in sub-second feedback loops while `@SpringBootTest` + Testcontainers cover critical happy paths!"
               }
             ],
             usedInProduction: "• CI pipelines enforce fast PR feedback (<3 minutes) by keeping 70% pure unit tests and sharing one singleton Testcontainers Postgres container across integration tests.",
@@ -334,8 +362,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Auto-Rollback Illusion**: `@DataJpaTest` auto-rolls back after each test — meaning lazy-loading errors (`LazyInitializationException`) or constraint checks deferred to commit won't surface unless you call `TestEntityManager.flush()` explicitly.",
             followUpQuestions: [
               {
-                question: "Why might adding @EnableJpaAuditing on your main @SpringBootApplication class break @WebMvcTest?",
-                answer: "• `@WebMvcTest` loads your `@SpringBootApplication` class, which tries to start JPA Auditing even though `@DataJpaTest` JPA beans aren't loaded -> throws **`JPA metamodel must not be empty`**!\n• Always isolate `@EnableJpaAuditing` onto a dedicated `@Configuration class JpaConfig`."
+                "question": "Why might adding @EnableJpaAuditing on your main @SpringBootApplication class break @WebMvcTest?",
+                "answer": "• `@WebMvcTest` loads your `@SpringBootApplication` class, which tries to start JPA Auditing even though `@DataJpaTest` JPA beans aren't loaded -> throws **`JPA metamodel must not be empty`**!\n• Always isolate `@EnableJpaAuditing` onto a dedicated `@Configuration class JpaConfig`."
+              },
+              {
+                "question": "Does `@DataJpaTest` roll back each test cleanly by default, and what danger hides inside H2 vs real Postgres tests?",
+                "answer": "Yes, `@DataJpaTest` wraps each test method in `@Transactional` auto-rolling back changes cleanly; however running against H2 skips PostgreSQL `JSONB`, window frames, and dialect lock quirks—use Testcontainers Postgres!"
               }
             ],
             usedInProduction: "• Standard slice-testing strategy in fast Spring Boot CI pipelines.",
@@ -370,8 +402,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Golden rule**: Never use `@MockBean` on simple unit tests — put unit tests on `@ExtendWith(MockitoExtension.class)` + `@Mock`, and share one base class for integration mocks.",
             followUpQuestions: [
               {
-                question: "How do you prevent @MockBean from rebooting Spring ApplicationContext 20 times in CI?",
-                answer: "• Create a shared `AbstractIntegrationTest` class holding the common `@MockBean` / `@MockitoBean` and Testcontainers definitions so Spring builds the context **once** and reuses it across 50 test classes!"
+                "question": "How do you prevent @MockBean from rebooting Spring ApplicationContext 20 times in CI?",
+                "answer": "• Create a shared `AbstractIntegrationTest` class holding the common `@MockBean` / `@MockitoBean` and Testcontainers definitions so Spring builds the context **once** and reuses it across 50 test classes!"
+              },
+              {
+                "question": "Why did Spring Boot 3.4 deprecate `@MockBean` / `@SpyBean` in favor of `@MockitoBean` / `@MockitoSpyBean`?",
+                "answer": "Modern Spring Framework 6.2 moved mock bean overrides cleanly into core `spring-test` (`@MockitoBean`), decoupling mock lifecycle registration cleanly from Boot and optimizing bean override context caching."
               }
             ],
             usedInProduction: "• Teams track `TestContext` boot counts in CI logs (or limit via `@DirtiesContext` bans) to keep Spring Boot test suites under 2 minutes.",
@@ -407,8 +443,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Requirement**: CI runners (GitHub Actions / GitLab) must have Docker available (or Testcontainers Cloud).\n• **Test Isolation Tip**: Since the singleton container stays up across tests, clean test tables between tests using unique random IDs or `@Sql` cleanup scripts.",
             followUpQuestions: [
               {
-                question: "Can you also use Testcontainers when running the app locally during development?",
-                answer: "• **Yes!** Create a `TestApplication` class in `src/test/java` calling `SpringApplication.from(MyApp::main).with(ContainersConfig.class).run(args)` — Boot auto-starts Postgres & Kafka locally with zero `docker-compose.yml` needed!"
+                "question": "Can you also use Testcontainers when running the app locally during development?",
+                "answer": "• **Yes!** Create a `TestApplication` class in `src/test/java` calling `SpringApplication.from(MyApp::main).with(ContainersConfig.class).run(args)` — Boot auto-starts Postgres & Kafka locally with zero `docker-compose.yml` needed!"
+              },
+              {
+                "question": "How do you stop Testcontainers from booting 10 separate slow PostgreSQL containers across 10 test classes?",
+                "answer": "Use **Singleton Container (`static final` + `@ServiceConnection` inside an abstract base class)** or enable `testcontainers.reuse.enable=true` locally so one Postgres container serves the entire test suite cleanly!"
               }
             ],
             usedInProduction: "• Universal enterprise testing standard replacing H2 and embedded Kafka mocks in CI/CD pipelines.",
@@ -434,8 +474,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **No Real Network Socket**: `MockMvc` skips Tomcat/Undertow TCP parsing (`HTTP/2`, real network timeouts).\n• **Boot 3.4+ Note**: Spring Boot 3.4 also added **`MockMvcTester`** with fluent AssertJ assertions (`assertThat(mvc.get().uri(...)).hasStatusOk()`).",
             followUpQuestions: [
               {
-                question: "When should you use WebTestClient / TestRestTemplate instead of MockMvc?",
-                answer: "• When writing a WebFlux app (`MockMvc` doesn't support WebFlux!), or testing full end-to-end HTTP network behavior with `@SpringBootTest(webEnvironment = RANDOM_PORT)`."
+                "question": "When should you use WebTestClient / TestRestTemplate instead of MockMvc?",
+                "answer": "• When writing a WebFlux app (`MockMvc` doesn't support WebFlux!), or testing full end-to-end HTTP network behavior with `@SpringBootTest(webEnvironment = RANDOM_PORT)`."
+              },
+              {
+                "question": "Why might `MockMvc` pass Security tests that fail in real HTTP unless `.apply(springSecurity())` is wired explicitly?",
+                "answer": "`@WebMvcTest` registers `SecurityMockMvcConfigurers.springSecurity()` cleanly when Spring Security is on classpath—always test `401 / 403 / Validation 400` contracts alongside happy `200` routes!"
               }
             ],
             usedInProduction: "• Standard controller test tool in 95% of Spring MVC repositories for fast PR checks.",
@@ -479,8 +523,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **3rd-Party Dependency Blockers**: Any library still compiled against `javax.servlet` (like old Swagger 2 / Fox / unmaintained SDKs) crashes at runtime with `ClassNotFoundException` — swap Swagger 2 for `springdoc-openapi` v2+.",
             followUpQuestions: [
               {
-                question: "Should every javax import in a Java project be changed to jakarta?",
-                answer: "• **No!** Only Jakarta EE packages (`persistence`, `servlet`, `validation`, `annotation`, `mail`, `transaction`).\n• Core JDK packages like **`javax.sql.DataSource`**, **`javax.crypto.*`**, and **`javax.net.ssl.*`** MUST stay `javax.*`!"
+                "question": "Should every javax import in a Java project be changed to jakarta?",
+                "answer": "• **No!** Only Jakarta EE packages (`persistence`, `servlet`, `validation`, `annotation`, `mail`, `transaction`).\n• Core JDK packages like **`javax.sql.DataSource`**, **`javax.crypto.*`**, and **`javax.net.ssl.*`** MUST stay `javax.*`!"
+              },
+              {
+                "question": "Why did Spring Boot 3 drop legacy `javax.*` packages for `jakarta.*` across Entities, Servlets & Validators?",
+                "answer": "Oracle transferred Java EE governance to the Eclipse Foundation as **Jakarta EE 9/10**, freezing old `javax.*` namespaces—forcing OpenRewrite/IDE imports across Entities, `HttpServletRequest`, and `@Valid` annotations cleanly to `jakarta.*`."
               }
             ],
             usedInProduction: "• Completed across enterprise engineering orgs since Spring Boot 2.7 reached End of Support (OSS EOL Nov 2023).",
@@ -547,11 +595,15 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Don't blindly switch everything to Native!**: For long-running 24/7 Kubernetes APIs under heavy sustained load, a regular **OpenJDK 21 JVM (with AppCDS)** compiles faster (10s vs 7m), debugs easier, supports all libraries, and often beats Native Image in peak throughput & GC!",
             followUpQuestions: [
               {
-                question: "What is RuntimeHintsRegistrar in Spring AOT?",
-                answer: "• A small config class implementing `RuntimeHintsRegistrar` to tell GraalVM which dynamic reflection classes, resource files (`*.sql`), or JNI proxies must be kept in the native binary."
+                "question": "What is RuntimeHintsRegistrar in Spring AOT?",
+                "answer": "• A small config class implementing `RuntimeHintsRegistrar` to tell GraalVM which dynamic reflection classes, resource files (`*.sql`), or JNI proxies must be kept in the native binary."
+              },
+              {
+                "question": "When does standard **JVM + AppCDS + Virtual Threads** still beat GraalVM Native Image cleanly?",
+                "answer": "Native images optimize cold serverless AWS Lambda startup (`50ms`), yet lack runtime **C2 JIT speculative warm optimizations** (often giving ~`15–25%` lower peak sustained throughput and tricky reflection configs on persistent K8s pods!)."
               }
             ],
-            usedInProduction: "• Used on AWS Lambda / Cloud Run scale-to-zero APIs and Spring CLI tools; 24/7 services mostly stay on OpenJDK 21 + AppCDS.",
+            usedInProduction: "• Used on AWS Lambda / Cloud Run scale-to-zero APIs and Spring CLI tools\n• 24/7 services mostly stay on OpenJDK 21 + AppCDS.",
             relatedTopics: ["sb-startup-optimization-cds", "sb-docker-buildpacks", "sb-spring-boot-3-migration"]
           }
         },
@@ -584,8 +636,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Custom Linux binaries**: If you need custom OS packages (`ffmpeg`, Chromium, custom fonts), add custom Paketo buildpack bindings or use a multi-stage extracted-layer `Dockerfile`.",
             followUpQuestions: [
               {
-                question: "Why does Paketo Buildpack memory calculator matter in Kubernetes?",
-                answer: "• Unlike simple `-Xmx`, Paketo counts total pod memory, subtracts thread stack count + Metaspace + Direct memory, and sets safe `-Xmx` automatically so Kubernetes doesn't `OOMKill (137)` your pod!"
+                "question": "Why does Paketo Buildpack memory calculator matter in Kubernetes?",
+                "answer": "• Unlike simple `-Xmx`, Paketo counts total pod memory, subtracts thread stack count + Metaspace + Direct memory, and sets safe `-Xmx` automatically so Kubernetes doesn't `OOMKill (137)` your pod!"
+              },
+              {
+                "question": "How do Spring Boot **Layered JARs (`spring-boot:build-image`)** speed CI/CD pushes dramatically?",
+                "answer": "Ordering unchanging `dependencies` layers (`50MB`) cleanly at bottom and putting tiny changing `application` class bytes (`200KB`) cleanly on top means 99% of container pushes upload tiny kilobyte deltas!"
               }
             ],
             usedInProduction: "• Standard CI container build strategy across enterprise teams using Paketo / Spring Boot Maven & Gradle plugins.",
@@ -601,7 +657,7 @@ export const springBootActuatorTestingCategory: Category = {
           answer: {
             quickAnswer: "Spring Boot Actuator separates pod health into **`/actuator/health/liveness`** (Is my JVM alive & un-broken? Failure -> **Restart Pod**) and **`/actuator/health/readiness`** (Am I ready for live user requests? Failure -> **Remove from Load Balancer**). Critical rule: NEVER check external Postgres/Kafka in the Liveness probe!",
             mentalModel: "Think of a hospital surgeon:\n• **Liveness (`/health/liveness`)**: Checking if the surgeon has a heartbeat! If broken -> call rescue (`Restart Pod`).\n• **Readiness (`/health/readiness`)**: Checking if the operating room is prepped and sterilized! If still prepping -> hold new patients in the lobby (`No Traffic`) without killing the surgeon!",
-            whatItIs: "**Exact Difference Between the 3 Kubernetes Probes:**\n1. **Startup Probe (Slow apps)**: Runs ONLY during initial boot; disables Liveness until app finishes starting (prevents premature boot kills).\n2. **Liveness Probe (`/actuator/health/liveness`)**: Checks internal `LivenessState` (`CORRECT` vs `BROKEN`). Keep **100% local** — NO database/Redis/API checks inside Liveness!\n3. **Readiness Probe (`/actuator/health/readiness`)**: Checks `ReadinessState` (`ACCEPTING_TRAFFIC` vs `REFUSING_TRAFFIC`) + database/Redis health checks.",
+            whatItIs: "**Exact Difference Between the 3 Kubernetes Probes:**\n1. **Startup Probe (Slow apps)**:\n  - Runs ONLY during initial boot\n  - Disables Liveness until app finishes starting (prevents premature boot kills).\n2. **Liveness Probe (`/actuator/health/liveness`)**: Checks internal `LivenessState` (`CORRECT` vs `BROKEN`). Keep **100% local** — NO database/Redis/API checks inside Liveness!\n3. **Readiness Probe (`/actuator/health/readiness`)**: Checks `ReadinessState` (`ACCEPTING_TRAFFIC` vs `REFUSING_TRAFFIC`) + database/Redis health checks.",
             whyItExists: "• Putting a DB check in Liveness causes a **catastrophic restart storm**: if Postgres blips for 8 seconds, Kubernetes kills & restarts ALL 50 microservice pods simultaneously, making recovery 10x harder!",
             comparisonTable: {
               title: "Kubernetes Liveness vs Readiness vs Startup Probes",
@@ -650,8 +706,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Golden rule**: Never add `db` or `redis` to `management.endpoint.health.group.liveness.include`!",
             followUpQuestions: [
               {
-                question: "How can Java code temporarily stop receiving Kubernetes traffic without shutting down?",
-                answer: "• Publish `AvailabilityChangeEvent.publish(publisher, this, ReadinessState.REFUSING_TRAFFIC)` — `/actuator/health/readiness` returns `503` while Liveness stays `200 UP`!"
+                "question": "How can Java code temporarily stop receiving Kubernetes traffic without shutting down?",
+                "answer": "• Publish `AvailabilityChangeEvent.publish(publisher, this, ReadinessState.REFUSING_TRAFFIC)` — `/actuator/health/readiness` returns `503` while Liveness stays `200 UP`!"
+              },
+              {
+                "question": "Why did Spring Boot 2.3+ introduce separate **`startupProbe`** vs `livenessProbe`?",
+                "answer": "Slow Hibernate/Flyway boots used to get killed mid-startup by impatient `livenessProbe` timers! Setting `startupProbe` allows up to e.g. 2 minutes cleanly for boot while locking strict `10s` `livenessProbe` detection afterward!"
               }
             ],
             usedInProduction: "• Mandatory Helm/Kubernetes deployment standard across all cloud Spring Boot clusters.",
@@ -687,8 +747,12 @@ export const springBootActuatorTestingCategory: Category = {
             tradeoffs: "• **Architecture Match Rule**: The `.jsa` archive MUST be built on the exact same OS, CPU (`amd64` vs `arm64`), and exact JDK version as production — always generate it inside the `Dockerfile`!",
             followUpQuestions: [
               {
-                question: "What is Project CRaC (Coordinated Restore at Checkpoint)?",
-                answer: "• **CRaC** pauses a warmed-up JVM in memory and saves its entire snapshot to disk — restoring on boot in **< 50ms** with both fast startup AND already-warmed JIT code!"
+                "question": "What is Project CRaC (Coordinated Restore at Checkpoint)?",
+                "answer": "• **CRaC** pauses a warmed-up JVM in memory and saves its entire snapshot to disk — restoring on boot in **< 50ms** with both fast startup AND already-warmed JIT code!"
+              },
+              {
+                "question": "How does Project Leyden / Java 21+ **AppCDS** work seamlessly with Spring Boot 3.3+ (`-Dspring.context.exit=onRefresh`)?",
+                "answer": "Running one dry build-step extracts pre-verified shared class metadata (`application.jsa` archive) mapped via fast OS `mmap` at runtime cleanly slashing cold startup by **`~30–50%`** without AOT reflection limits!"
               }
             ],
             usedInProduction: "• Adopted across Spring Boot 3.3+ Kubernetes workloads wanting fast HPA pod autoscaling without GraalVM Native Image trade-offs.",

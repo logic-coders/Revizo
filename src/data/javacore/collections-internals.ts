@@ -18,7 +18,7 @@ export const collectionsInternalsCategory: Category = {
           answer: {
             quickAnswer: "`HashMap` stores key-value pairs inside an array of buckets (`Node<K,V>[]`, default capacity `16`). When you call `put(key, value)`, Java spreads the key's `hashCode()`, calculates a bucket index (`index`), and saves a new node there. If two keys hit the same bucket (a collision), Java links them in a list — switching to a fast Red-Black Tree once 8 items stack up in one bucket (provided the array has at least 64 slots) — and doubles the array size when 75% full.",
             mentalModel: "Think of a post office with 16 numbered sorting bins (`0–15`).\n• Every package's zip code (`hashCode`) tells the clerk which bin number it goes into — jumping straight to that bin in `O(1)` time.\n• If multiple packages land in the same bin, the clerk clips them together in a chain (Linked List).\n• If one bin gets overloaded (`8+` packages), the clerk puts a sorted mini-index drawer inside that bin (Red-Black Tree) so searching it stays fast.",
-            whatItIs: "1. **Step 1 — Internal Bucket Array**: `HashMap` uses an array `Node<K,V>[] table` allocated lazily on the first `put()`, starting at **16 buckets** (always a power of 2).\n2. **Step 2 — Spread Hash & Find Bucket Index**:\n  - Calls `key.hashCode()` and mixes the upper 16 bits into the lower bits (`hash ^ (hash >>> 16)`) so small arrays still get good randomness.\n  - Picks the bucket using fast bitwise AND (`(arrayLength - 1) & hash`), identical to `hash % arrayLength`.\n3. **Step 3 — Insert (`put`) or Update**:\n  - If the bucket is empty -> creates a new `Node(hash, key, value)` at that slot.\n  - If occupied -> checks `equals()` on each existing key; if the key matches, replaces its old value; otherwise appends at the **tail** of the list (fixing Java 7's infinite loop bug).\n4. **Step 4 — Treeification at Threshold 8 (Java 8+)**:\n  - If one bucket reaches **`8` nodes** and total capacity is **`>= 64`**, that bucket converts into a balanced **Red-Black Tree** (`O(log n)` lookup instead of `O(n)`).\n  - If capacity is still `< 64`, it doubles the table instead of building a tree.\n5. **Step 5 — Auto-Resize at 75% Full**:\n  - Default load factor is **`0.75`** (`16 * 0.75 = 12` entries). Exceeding `12` doubles capacity to `32` (`newCap = oldCap * 2`).\n  - Each item simply stays at `oldIndex` or jumps to `oldIndex + oldCap` cleanly without recomputing `hashCode()`.",
+            whatItIs: "1. **Step 1 — Internal Bucket Array**: `HashMap` uses an array `Node<K,V>[] table` allocated lazily on the first `put()`, starting at **16 buckets** (always a power of 2).\n2. **Step 2 — Spread Hash & Find Bucket Index**:\n  - Calls `key.hashCode()` and mixes the upper 16 bits into the lower bits (`hash ^ (hash >>> 16)`) so small arrays still get good randomness.\n  - Picks the bucket using fast bitwise AND (`(arrayLength - 1) & hash`), identical to `hash % arrayLength`.\n3. **Step 3 — Insert (`put`) or Update**:\n  - If the bucket is empty -> creates a new `Node(hash, key, value)` at that slot.\n• If occupied -> checks `equals()` on each existing key\n• If the key matches, replaces its old value\n• Otherwise appends at the **tail** of the list (fixing Java 7's infinite loop bug).\n4. **Step 4 — Treeification at Threshold 8 (Java 8+)**:\n  - If one bucket reaches **`8` nodes** and total capacity is **`>= 64`**, that bucket converts into a balanced **Red-Black Tree** (`O(log n)` lookup instead of `O(n)`).\n  - If capacity is still `< 64`, it doubles the table instead of building a tree.\n5. **Step 5 — Auto-Resize at 75% Full**:\n  - Default load factor is **`0.75`** (`16 * 0.75 = 12` entries). Exceeding `12` doubles capacity to `32` (`newCap = oldCap * 2`).\n  - Each item simply stays at `oldIndex` or jumps to `oldIndex + oldCap` cleanly without recomputing `hashCode()`.",
             whyItExists: "Gives instant `O(1)` average `get()` and `put()` performance for everyday lookups while Java 8 treeification stops bad hash codes or HashDoS attacks from slowing lookups to `O(n)`.",
             flowDiagram: {
               title: "How HashMap Executes map.put(key, value)",
@@ -106,7 +106,7 @@ export const collectionsInternalsCategory: Category = {
               code: "import java.util.HashMap;\nimport java.util.Map;\n\npublic class HashMapBasics {\n    public static void main(String[] args) {\n        // Java 19+: avoids resize for 100 items -> allocates 256 buckets immediately\n        Map<String, Integer> scores = HashMap.newHashMap(100);\n\n        scores.put(\"Alice\", 95);\n        scores.put(null, 0);          // 1 null key allowed (always placed at bucket 0)\n        scores.put(\"Alice\", 99);      // Same key: overwrites 95 with 99\n\n        System.out.println(scores.get(\"Alice\")); // 99 in O(1) average time\n    }\n}",
               explanation: "Pre-sizing a `HashMap` when you know the entry count (or using `HashMap.newHashMap(n)` in Java 19+) avoids expensive array doubling and rehashing."
             },
-            tradeoffs: "• **Load Factor `0.75`**: Balances speed vs memory — smaller (`0.5`) wastes RAM, larger (`0.9`) causes more bucket collisions.\n• **Memory Note**: Default initial capacity `16` doubles quickly; pre-size large maps (`(int) (n / 0.75) + 1` or `HashMap.newHashMap(n)`).\n• **Thread Safety Warning**: `HashMap` is **NOT thread-safe** — concurrent puts can drop entries or corrupt trees.",
+            tradeoffs: "• **Load Factor `0.75`**: Balances speed vs memory — smaller (`0.5`) wastes RAM, larger (`0.9`) causes more bucket collisions.\n**Memory Note:**\n• Default initial capacity `16` doubles quickly\n• Pre-size large maps (`(int) (n / 0.75) + 1` or `HashMap.newHashMap(n)`).\n• **Thread Safety Warning**: `HashMap` is **NOT thread-safe** — concurrent puts can drop entries or corrupt trees.",
             followUpQuestions: [
               {
                 question: "Why does HashMap always require capacity to be a power of 2?",
@@ -187,8 +187,12 @@ export const collectionsInternalsCategory: Category = {
             tradeoffs: "• `TreeNode` occupies roughly **2x memory** of regular `Node` (storing parent, left, right, red/black flags) — which is why Java waits until 8 nodes (less than 1-in-10-million odds with random hashes) before treeifying.",
             followUpQuestions: [
               {
-                question: "Why is TREEIFY_THRESHOLD 8 and UNTREEIFY_THRESHOLD 6 instead of 7?",
-                answer: "The 2-node buffer stops constant conversions if callers repeatedly insert an 8th entry and remove it back to 7 in a tight loop."
+                "question": "Why is TREEIFY_THRESHOLD 8 and UNTREEIFY_THRESHOLD 6 instead of 7?",
+                "answer": "The 2-node buffer stops constant conversions if callers repeatedly insert an 8th entry and remove it back to 7 in a tight loop."
+              },
+              {
+                "question": "Why must a bucket pass BOTH `size >= 8` AND `table.length >= 64` before Java converts a LinkedList to a Red-Black Tree?",
+                "answer": "When a HashMap is still tiny (`capacity < 64`), collisions happen mostly because the bucket array is small—simply resizing (`2x` capacity) spreads keys cleanly with way less memory overhead than allocating 56-byte `TreeNode` objects!"
               }
             ],
             usedInProduction: "Hardens Tomcat, Netty, and Spring request parameter maps against denial-of-service hash-collision floods.",
@@ -271,8 +275,12 @@ export const collectionsInternalsCategory: Category = {
             tradeoffs: "• **Watch `computeIfAbsent` Deadlocks**: Never modify a *different* key inside the mapping lambda of `computeIfAbsent()` on the same map — it can cause recursive lock errors (`IllegalStateException` in Java 9+)!\n• **`size()` / `mappingCount()`**: Uses stripped `CounterCell`s (`LongAdder` pattern) to avoid contention, so results are near-exact estimates under live writes.",
             followUpQuestions: [
               {
-                question: "Why did Java 8 replace Segment locking (Java 7) in ConcurrentHashMap?",
-                answer: "Java 7 fixed concurrency to 16 `Segment` locks regardless of table size. Java 8 locks individual bucket heads (`N` buckets -> `N` possible parallel locks) and uses lock-free CAS on empty buckets, cutting memory overhead and scaling with table growth."
+                "question": "Why did Java 8 replace Segment locking (Java 7) in ConcurrentHashMap?",
+                "answer": "Java 7 fixed concurrency to 16 `Segment` locks regardless of table size. Java 8 locks individual bucket heads (`N` buckets -> `N` possible parallel locks) and uses lock-free CAS on empty buckets, cutting memory overhead and scaling with table growth."
+              },
+              {
+                "question": "Why does `ConcurrentHashMap` forbid `null` keys and `null` values whereas `HashMap` allows them?",
+                "answer": "In concurrent maps, returning `null` from `map.get(k)` would be fatally ambiguous (`key absent` vs `key mapped explicitly to null`), breaking check-then-act semantics across threads (`containsKey` + `get` cannot run atomically!)."
               }
             ],
             usedInProduction: "In-memory token caches, rate limiter buckets, Spring Bean singleton registries, and real-time API metrics aggregators.",
@@ -315,8 +323,12 @@ export const collectionsInternalsCategory: Category = {
             tradeoffs: "• **`TreeSet` contract trap**: `TreeSet` uses `compareTo() == 0` (NOT `equals()`) to decide duplicates — an inconsistent comparator drops or duplicates objects silently!",
             followUpQuestions: [
               {
-                question: "Why does `HashSet` allocate a single static `PRESENT` object instead of using `null` as the HashMap value?",
-                answer: "Because `map.put(key, val)` returns `null` when inserting a new key vs returning the previous value when updating an existing key! If values were `null`, `add()` couldn't tell from `put()`'s `null` return whether the key already existed or was brand new."
+                "question": "Why does `HashSet` allocate a single static `PRESENT` object instead of using `null` as the HashMap value?",
+                "answer": "Because `map.put(key, val)` returns `null` when inserting a new key vs returning the previous value when updating an existing key! If values were `null`, `add()` couldn't tell from `put()`'s `null` return whether the key already existed or was brand new."
+              },
+              {
+                "question": "What breaks when adding a mutable domain object into a `HashSet` and mutating a `hashCode()` field afterward?",
+                "answer": "The element stays trapped in its old hash bucket while `.contains(obj)` and `.remove(obj)` compute the new hash bucket and miss completely—causing a stealth memory leak (`always use immutable key fields in hashCode/equals!`)."
               }
             ],
             usedInProduction: "Tag deduplication (`HashSet`), preserving unique ordered API permissions (`LinkedHashSet`), and sorted leaderboard/time-window ranges (`TreeSet.subSet()`).",
@@ -396,8 +408,12 @@ export const collectionsInternalsCategory: Category = {
             tradeoffs: "• `LinkedHashMap` is **NOT thread-safe** — even `get()` mutates links when `accessOrder = true`! In production multi-threaded services, use **Caffeine** (W-TinyLFU + striped lockless rings) instead of `Collections.synchronizedMap(new LruCache())`.",
             followUpQuestions: [
               {
-                question: "Why is `Collections.synchronizedMap(new LruCache())` slow for read-heavy LRU caches?",
-                answer: "Because in `accessOrder = true` mode, every read (`get()`) mutates the internal doubly-linked list, requiring an exclusive write lock across the entire map!"
+                "question": "Why is `Collections.synchronizedMap(new LruCache())` slow for read-heavy LRU caches?",
+                "answer": "Because in `accessOrder = true` mode, every read (`get()`) mutates the internal doubly-linked list, requiring an exclusive write lock across the entire map!"
+              },
+              {
+                "question": "How do you override `removeEldestEntry()` cleanly to implement a bounded LRU Cache in LinkedHashMap?",
+                "answer": "Construct `new LinkedHashMap<>(cap, 0.75f, true)` (`accessOrder = true`) and return `size() > MAX_ENTRIES` inside `protected boolean removeEldestEntry(Map.Entry eldest)`—wrapped externally or replaced with `Caffeine` for concurrency!"
               }
             ],
             usedInProduction: "Single-thread parser caches, template caches, and the textbook design pattern for in-memory LRU eviction.",
@@ -484,11 +500,15 @@ export const collectionsInternalsCategory: Category = {
               code: "List<String> list = new ArrayList<>(List.of(\"keep\", \"drop\", \"ok\"));\n\n// BROKEN (Fail-Fast CME even on 1 thread!):\n// for (String s : list) { if (s.equals(\"drop\")) list.remove(s); }\n\n// CLEANEST JAVA 8+ FIX:\nlist.removeIf(s -> s.equals(\"drop\"));\n\n// OR EXPLICIT ITERATOR:\nIterator<String> it = list.iterator();\nwhile (it.hasNext()) {\n    if (it.next().equals(\"ok\")) it.remove(); // Updates expectedModCount!\n}",
               explanation: "`list.removeIf()` removes matching elements in a single linear pass on `ArrayList` (`O(n)` instead of `O(n^2)` repeated element shifts!)."
             },
-            tradeoffs: "• **`CopyOnWriteArrayList` Danger**: Only use when reads >> writes (e.g., event listeners list); calling `.add()` in a loop copies the whole backing array every time!",
+            tradeoffs: "**`CopyOnWriteArrayList` Danger:**\n• Only use when reads >> writes (e.g., event listeners list)\n• Calling `.add()` in a loop copies the whole backing array every time!",
             followUpQuestions: [
               {
-                question: "Does modifying a value (`list.set(i, newVal)`) in an ArrayList throw ConcurrentModificationException during iteration?",
-                answer: "No! Replacing a value via `set()` or updating a `HashMap` key's existing value does NOT change structure/size, so `modCount` isn't incremented."
+                "question": "Does modifying a value (`list.set(i, newVal)`) in an ArrayList throw ConcurrentModificationException during iteration?",
+                "answer": "No! Replacing a value via `set()` or updating a `HashMap` key's existing value does NOT change structure/size, so `modCount` isn't incremented."
+              },
+              {
+                "question": "Why does `Collections.synchronizedList(list)` still fail with `ConcurrentModificationException` during iteration without manual external locking?",
+                "answer": "Individual `.get()` / `.add()` methods lock separately, yet `Iterator` steps across multiple `hasNext()/next()` calls without holding the list lock—requiring an explicit `synchronized (syncList)` around the entire loop."
               }
             ],
             usedInProduction: "Spring `ApplicationListener` registries use `CopyOnWriteArraySet`, while stream cleanup pipelines favor `Collection.removeIf()`.",
@@ -531,8 +551,12 @@ export const collectionsInternalsCategory: Category = {
             },
             followUpQuestions: [
               {
-                question: "How much does ArrayList grow when full, and what is its initial allocation?",
-                answer: "Creating `new ArrayList<>()` creates a zero-length shared empty array lazily; adding the first element allocates `10` slots, and subsequent expansions grow by **1.5x** (`oldCapacity + (oldCapacity >> 1)`)."
+                "question": "How much does ArrayList grow when full, and what is its initial allocation?",
+                "answer": "Creating `new ArrayList<>()` creates a zero-length shared empty array lazily; adding the first element allocates `10` slots, and subsequent expansions grow by **1.5x** (`oldCapacity + (oldCapacity >> 1)`)."
+              },
+              {
+                "question": "Why is `ArrayList` faster than `LinkedList` even for many middle inserts/deletes on modern CPUs?",
+                "answer": "`ArrayList` stores elements contiguously inside one L1/L2 cache-friendly `Object[]` (`System.arraycopy` uses fast SIMD CPU copy instructions), while `LinkedList` allocates 24-byte `Node` objects scattered across RAM causing constant CPU cache misses on traversal."
               }
             ],
             usedInProduction: "Latency-critical Java microservices and streaming systems avoid `LinkedList` completely and standardize on `ArrayList` and `ArrayDeque`.",
@@ -574,8 +598,12 @@ export const collectionsInternalsCategory: Category = {
             },
             followUpQuestions: [
               {
-                question: "What happens if compareTo() returns 0 even when equals() returns false inside a TreeSet?",
-                answer: "`TreeSet` and `TreeMap` use `compareTo()` (or `compare()`) — NOT `equals()` — to detect duplicates, so adding the second object silently gets ignored as a duplicate!"
+                "question": "What happens if compareTo() returns 0 even when equals() returns false inside a TreeSet?",
+                "answer": "`TreeSet` and `TreeMap` use `compareTo()` (or `compare()`) — NOT `equals()` — to detect duplicates, so adding the second object silently gets ignored as a duplicate!"
+              },
+              {
+                "question": "What subtle bug strikes `Comparator.comparingInt` if someone writes `(a, b) -> a.score - b.score`?",
+                "answer": "Integer subtraction **overflows** cleanly past `Integer.MAX_VALUE - Integer.MIN_VALUE`, inverting sort signs! Always use `Integer.compare(a, b)` or `Comparator.comparingInt(...)`."
               }
             ],
             usedInProduction: "Dynamic Spring Data `Pageable` sorting, e-commerce product filters (price low-to-high, rating), and reporting tables.",

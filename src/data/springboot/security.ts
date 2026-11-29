@@ -61,8 +61,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Filter Exception Gap**: `@RestControllerAdvice` does NOT catch `401`/`403` errors thrown in security filters unless explicitly forwarded with `HandlerExceptionResolver`.\n• **Multiple chains tip**: When defining multiple `SecurityFilterChain` beans, always set `.securityMatcher(...)` + `@Order(1)` or the first chain matches every URL!",
             followUpQuestions: [
               {
-                question: "Can an application have multiple SecurityFilterChain beans?",
-                answer: "• **Yes!** Use `@Order(1)` with `.securityMatcher(\"/api/**\")` for stateless JWT APIs, and `@Order(2)` for Actuator or web admin login routes."
+                "question": "Can an application have multiple SecurityFilterChain beans?",
+                "answer": "• **Yes!** Use `@Order(1)` with `.securityMatcher(\"/api/**\")` for stateless JWT APIs, and `@Order(2)` for Actuator or web admin login routes."
+              },
+              {
+                "question": "Why must a custom `JwtAuthFilter` extend `OncePerRequestFilter` instead of implementing plain `jakarta.servlet.Filter`?",
+                "answer": "Servlet containers (`FORWARD` / `ERROR` internal dispatches like redirecting to `/error`) invoke standard `Filter`s **multiple times per single HTTP request**, wasting CPU validating signatures twice or clearing SecurityContext accidentally—`OncePerRequestFilter` runs cleanly once!"
               }
             ],
             usedInProduction: "• Essential knowledge when debugging why a custom JWT filter ran twice (registered both as `@Component` and `.addFilterBefore(...)`!) or why CORS failed before a controller.",
@@ -98,8 +102,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Migration note**: Deprecated chaining methods like `.and()` won't compile cleanly (and are removed completely in Security 7) — convert all rules to Lambda DSL during Spring Boot 3 upgrades.",
             followUpQuestions: [
               {
-                question: "Why might your custom JwtAuthFilter execute TWICE in Spring Boot?",
-                answer: "• If `JwtAuthFilter` is marked `@Component` **AND** also added inside `SecurityFilterChain` via `.addFilterBefore(...)`, Spring Boot auto-registers `@Component` filters in Tomcat *and* Security registers it again! Extend `OncePerRequestFilter` OR instantiate without `@Component` / disable via `FilterRegistrationBean`."
+                "question": "Why might your custom JwtAuthFilter execute TWICE in Spring Boot?",
+                "answer": "• If `JwtAuthFilter` is marked `@Component` **AND** also added inside `SecurityFilterChain` via `.addFilterBefore(...)`, Spring Boot auto-registers `@Component` filters in Tomcat *and* Security registers it again! Extend `OncePerRequestFilter` OR instantiate without `@Component` / disable via `FilterRegistrationBean`."
+              },
+              {
+                "question": "How do you expose TWO completely separate Security rules in Spring Security 6 (`Basic Auth` for `/actuator/**` vs `JWT` for `/api/**`)?",
+                "answer": "Define two distinct `@Bean SecurityFilterChain` beans annotated with **`@Order(1)`** + `.securityMatcher(\"/actuator/**\")` and **`@Order(2)`** + `.securityMatcher(\"/api/**\")` cleanly!"
               }
             ],
             usedInProduction: "• Mandatory baseline in 100% of Spring Boot 3.x microservices.",
@@ -135,8 +143,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **`@Async` ThreadLocal Trap**: Because `SecurityContextHolder` uses `ThreadLocal`, child threads (`@Async` or `CompletableFuture.supplyAsync()`) start with an **empty** `SecurityContext`!\n• **Fix**: Wrap executors with **`DelegatingSecurityContextAsyncTaskExecutor`** (or Spring's Virtual Thread context propagation).",
             followUpQuestions: [
               {
-                question: "What happens if you pass \"ROLE_ADMIN\" into hasRole(\"ROLE_ADMIN\")?",
-                answer: "• Spring throws an `IllegalArgumentException`! Because `hasRole()` already prepends `ROLE_`, pass `.hasRole(\"ADMIN\")` OR use `.hasAuthority(\"ROLE_ADMIN\")`."
+                "question": "What happens if you pass \"ROLE_ADMIN\" into hasRole(\"ROLE_ADMIN\")?",
+                "answer": "• Spring throws an `IllegalArgumentException`! Because `hasRole()` already prepends `ROLE_`, pass `.hasRole(\"ADMIN\")` OR use `.hasAuthority(\"ROLE_ADMIN\")`."
+              },
+              {
+                "question": "Why is `SecurityContextHolder` empty when threads spawn via **`@Async` or `CompletableFuture.supplyAsync()`**?",
+                "answer": "`SecurityContextHolder` defaults to `ThreadLocal` (`MODE_THREADLOCAL`). Pass security context cleanly across executors using **`DelegatingSecurityContextAsyncTaskExecutor`** (`avoid MODE_GLOBAL in servers`)!"
               }
             ],
             usedInProduction: "• Used across multi-tenant services to read the current user's `tenantId` & roles safely before executing DB queries.",
@@ -195,8 +207,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **BCrypt Cost Factor Warning**: Don't set BCrypt strength too high (e.g. `16`) — each login could burn >1 second of CPU, making your login API an easy **CPU Denial-of-Service target**! Use `10–12`.",
             followUpQuestions: [
               {
-                question: "Why does DaoAuthenticationProvider hide UsernameNotFoundException by default?",
-                answer: "• To prevent **User Enumeration attacks**: returning identical `401 Bad credentials` stops attackers from probing which email addresses exist in your database."
+                "question": "Why does DaoAuthenticationProvider hide UsernameNotFoundException by default?",
+                "answer": "• To prevent **User Enumeration attacks**: returning identical `401 Bad credentials` stops attackers from probing which email addresses exist in your database."
+              },
+              {
+                "question": "What subtle Timing-Attack vulnerability does Spring Security's `DaoAuthenticationProvider` defend against on wrong usernames?",
+                "answer": "Early-returning in 1ms when username isn't found lets attackers enumerate valid emails via latency! Spring runs a **dummy `BCrypt.matches()` check** (`timingProtection`) normalizing bad-username vs bad-password response times!"
               }
             ],
             usedInProduction: "• Standard database-backed authentication flow for email/password REST logins before issuing JWTs.",
@@ -253,8 +269,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **`@PostAuthorize` Danger on Writes**: Never put `@PostAuthorize` on `UPDATE`/`DELETE` methods! The database update **already ran** before `@PostAuthorize` checks `returnObject` (only use `@PostAuthorize` on read methods).\n• **Tip**: Ensure compiled bytecode preserves parameter names (`-parameters` javac flag, enabled automatically by Spring Boot Maven/Gradle plugin).",
             followUpQuestions: [
               {
-                question: "What replaced @EnableGlobalMethodSecurity in Spring Boot 3?",
-                answer: "• **`@EnableMethodSecurity`**! Notice `@PreAuthorize` / `@PostAuthorize` are enabled by default in it without needing `(prePostEnabled = true)`."
+                "question": "What replaced @EnableGlobalMethodSecurity in Spring Boot 3?",
+                "answer": "• **`@EnableMethodSecurity`**! Notice `@PreAuthorize` / `@PostAuthorize` are enabled by default in it without needing `(prePostEnabled = true)`."
+              },
+              {
+                "question": "Compare **`@PreAuthorize(\"#id == authentication.principal.id\")`** vs **`@PostAuthorize(\"returnObject.owner == authentication.name\")`**!",
+                "answer": "`@PreAuthorize` checks inputs cleanly **before** hitting Postgres (`zero wasted DB I/O`); `@PostAuthorize` executes the DB read first so RBAC can inspect loaded entity attributes (`returnObject.dept`) before throwing `403`!"
               }
             ],
             usedInProduction: "• Standard defense against IDOR (Insecure Direct Object Reference) vulnerabilities across multi-tenant SaaS & FinTech APIs.",
@@ -310,8 +330,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **#1 Production Mistake**: Developers store JWTs inside an **`HttpOnly` Cookie** (for XSS safety) AND copy-paste `csrf.disable()`, leaving the app vulnerable to CSRF!\n• **Rule**: `HttpOnly Cookie` = keep CSRF enabled + `SameSite=Strict/Lax`. `Authorization: Bearer` header = disable CSRF safely.",
             followUpQuestions: [
               {
-                question: "Which HTTP methods does Spring's CsrfFilter protect by default?",
-                answer: "• State-changing methods: **`POST`**, **`PUT`**, **`PATCH`**, **`DELETE`**.\n• Safe read methods (`GET`, `HEAD`, `OPTIONS`, `TRACE`) are skipped."
+                "question": "Which HTTP methods does Spring's CsrfFilter protect by default?",
+                "answer": "• State-changing methods: **`POST`**, **`PUT`**, **`PATCH`**, **`DELETE`**.\n• Safe read methods (`GET`, `HEAD`, `OPTIONS`, `TRACE`) are skipped."
+              },
+              {
+                "question": "When MUST you **KEEP CSRF protection ENABLED** in Spring Security even if serving a React/Next.js SPA?",
+                "answer": "The instant authentication tokens ride inside **Browser Cookies** (`HttpOnly Session` or Cookie JWT!), browsers attach cookies automatically on cross-site form/fetch requests—so stateful Cookie SPAs strictly require CSRF protection (`CookieCsrfTokenRepository`)!"
               }
             ],
             usedInProduction: "• Mobile backends and API clients use `Bearer` headers (`csrf.disable()`), while BFF (Backend-for-Frontend) web architectures use `HttpOnly` cookies with `CookieCsrfTokenRepository`.",
@@ -374,8 +398,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Revocation Problem**: A valid JWT stays valid until it expires (`exp`) even if the user clicks Logout!\n• **Production solution**: Use **short-lived Access Tokens (5–15 min)** + **Refresh Tokens** in DB/Redis, or blacklist logged-out `jti` token IDs in Redis until expiry.\n• **Never store sensitive secrets in JWT Payload**: The Header and Payload are only Base64-encoded (anyone can decode them at `jwt.io`), NOT encrypted!",
             followUpQuestions: [
               {
-                question: "What is the difference between Access Tokens and Refresh Tokens?",
-                answer: "• **Access Token**: Short-lived (10–15 min), sent on every API call.\n• **Refresh Token**: Long-lived (7–30 days), stored securely (`HttpOnly` cookie / DB), sent only to `/auth/refresh` to mint a fresh Access Token without re-logging in."
+                "question": "What is the difference between Access Tokens and Refresh Tokens?",
+                "answer": "• **Access Token**: Short-lived (10–15 min), sent on every API call.\n• **Refresh Token**: Long-lived (7–30 days), stored securely (`HttpOnly` cookie / DB), sent only to `/auth/refresh` to mint a fresh Access Token without re-logging in."
+              },
+              {
+                "question": "Why never trust the `'alg'` header inside an incoming unverified JWT (`'alg: none'` & RS256->HS256 confusion attack)?",
+                "answer": "Classic JWT libraries accepted `'alg': 'none'` or let attackers re-sign HMAC tokens using the public RSA key! Always configure Spring Security `JwtDecoder` explicitly pinning exact trusted signature algorithm (`RS256/ES256`) + `iss`/`aud` claims."
               }
             ],
             usedInProduction: "• Powers custom auth microservices, mobile app APIs, and internal tokens (note: large orgs also pair with OAuth2/Keycloak).",
@@ -391,7 +419,7 @@ export const springBootSecurityCategory: Category = {
           answer: {
             quickAnswer: "Add `spring-boot-starter-oauth2-resource-server`, point `spring.security.oauth2.resourceserver.jwt.issuer-uri` to your identity provider (Keycloak, Auth0, Okta, Cognito), and enable `.oauth2ResourceServer(o -> o.jwt(...))`. Spring Boot downloads the provider's **public RSA keys (`/.well-known/jwks.json`)** automatically and validates incoming JWTs without writing custom JJWT filter code!",
             mentalModel: "Think of an airport lounge checking Amex cards:\n• The lounge (`Resource Server`) never issues credit cards or stores user passwords.\n• It simply checks the cryptographic signature using Amex's published public keys (`JWKS URL`) to verify the card is genuine and hasn't expired.",
-            whatItIs: "**Why Resource Server Beats Hand-Rolled JWT Filters in Enterprise Microservices:**\n• **Zero Shared Secrets**: Auth server signs with its **private RSA key**; microservices verify with public keys cached from `jwks.json`.\n• **Zero Password Tables in Business Services**: Identity stays centralized in Keycloak / Auth0 / AWS Cognito.\n• **Built-in Key Rotation**: When the Auth server rotates keys, Spring's `JwtDecoder` refreshes `jwks.json` automatically.\n• **Role Mapping**: Configure a custom `JwtAuthenticationConverter` to map custom claims (like Keycloak's `realm_access.roles`) into Spring's `ROLE_*` authorities.",
+            whatItIs: "**Why Resource Server Beats Hand-Rolled JWT Filters in Enterprise Microservices:**\n**Zero Shared Secrets:**\n• Auth server signs with its **private RSA key**\n• Microservices verify with public keys cached from `jwks.json`.\n• **Zero Password Tables in Business Services**: Identity stays centralized in Keycloak / Auth0 / AWS Cognito.\n• **Built-in Key Rotation**: When the Auth server rotates keys, Spring's `JwtDecoder` refreshes `jwks.json` automatically.\n• **Role Mapping**: Configure a custom `JwtAuthenticationConverter` to map custom claims (like Keycloak's `realm_access.roles`) into Spring's `ROLE_*` authorities.",
             whyItExists: "• Keeps authentication, MFA, SSO, and user management out of your 20 domain microservices.",
             flowDiagram: {
               title: "Spring Boot OAuth2 Resource Server + JWKS Verification",
@@ -411,8 +439,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Custom Role Mapping Needed**: Spring expects claims in `scope` (`SCOPE_...`) by default. For Keycloak/Auth0 custom role arrays, write a tiny `JwtAuthenticationConverter` bean.\n• **Startup Dependency**: If the Auth server is down at app boot, `issuer-uri` lookup fails startup — set **`jwk-set-uri`** directly if your service must boot independently.",
             followUpQuestions: [
               {
-                question: "What is a JWKS endpoint?",
-                answer: "• **JSON Web Key Set (`/.well-known/jwks.json`)**: A public endpoint hosted by the Authorization Server exposing current **public** cryptographic keys so microservices verify signatures without ever sharing a private secret."
+                "question": "What is a JWKS endpoint?",
+                "answer": "• **JSON Web Key Set (`/.well-known/jwks.json`)**: A public endpoint hosted by the Authorization Server exposing current **public** cryptographic keys so microservices verify signatures without ever sharing a private secret."
+              },
+              {
+                "question": "How does Spring's **`NimbusJwtDecoder.withIssuerLocation(...)`** fetch public keys without making network HTTP calls to Okta/Keycloak on every single API request?",
+                "answer": "Spring caches the fetched JWKS JSON keys locally in RAM cleanly (`rotating/refetching automatically in background when encountering a newly rotated unknown key ID kid!`)."
               }
             ],
             usedInProduction: "• Standard architecture in enterprise Kubernetes microservice fleets paired with Keycloak, Auth0, Okta, or AWS Cognito.",
@@ -448,8 +480,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **BFF Architecture Pattern**: In modern React/Next.js apps, keep tokens safely inside a Spring Cloud Gateway / Spring Boot **BFF (`oauth2Login`)** using encrypted `HttpOnly` session cookies (stored in Redis via Spring Session) instead of storing tokens in browser `localStorage`.",
             followUpQuestions: [
               {
-                question: "What is the difference between OAuth2 and OpenID Connect (OIDC)?",
-                answer: "• **OAuth2**: For **Authorization** (gives an Access Token letting an app call APIs on your behalf).\n• **OIDC**: Identity layer **on top of OAuth2** for **Authentication** (adds a signed `ID Token` telling the app *who* logged in)."
+                "question": "What is the difference between OAuth2 and OpenID Connect (OIDC)?",
+                "answer": "• **OAuth2**: For **Authorization** (gives an Access Token letting an app call APIs on your behalf).\n• **OIDC**: Identity layer **on top of OAuth2** for **Authentication** (adds a signed `ID Token` telling the app *who* logged in)."
+              },
+              {
+                "question": "Why did OAuth 2.1 make **PKCE (`code_verifier` + SHA-256 `code_challenge`)** mandatory even for Confidential Web Backend Clients?",
+                "answer": "PKCE prevents Authorization Code Interception AND Code Injection attacks cleanly across mobile apps, SPAs, and backend redirects with near-zero complexity."
               }
             ],
             usedInProduction: "• Powers Sign in with Google / GitHub / Microsoft Entra ID in B2C portals and enterprise SSO BFF gateways.",
@@ -485,11 +521,15 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Watch out**: Forgetting `.sessionCreationPolicy(STATELESS)` on a JWT login endpoint can cause Spring to cache your logged-in `Authentication` inside `JSESSIONID` — masking broken JWT verification during testing!",
             followUpQuestions: [
               {
-                question: "If a stateful app MUST scale across multiple Kubernetes pods, how do you scale HttpSession?",
-                answer: "• Add **`spring-session-data-redis`** (`@EnableRedisHttpSession`) so Tomcat stores sessions centrally inside Redis instead of single-pod JVM memory."
+                "question": "If a stateful app MUST scale across multiple Kubernetes pods, how do you scale HttpSession?",
+                "answer": "• Add **`spring-session-data-redis`** (`@EnableRedisHttpSession`) so Tomcat stores sessions centrally inside Redis instead of single-pod JVM memory."
+              },
+              {
+                "question": "If a Spring Security filter accidentally omits `sessionCreationPolicy(SessionCreationPolicy.STATELESS)`, what silently breaks horizontal scaling?",
+                "answer": "Spring silently allocates stateful **`JSESSIONID`** HTTP sessions in local Tomcat JVM heap on errors/redirects, consuming RAM and causing random `401` drops whenever load balancers route the next packet to Pod B!"
               }
             ],
-            usedInProduction: "• `STATELESS` is standard on 100% of Bearer/JWT microservice APIs; BFF gateways use `IF_REQUIRED` + Spring Session Redis.",
+            usedInProduction: "• `STATELESS` is standard on 100% of Bearer/JWT microservice APIs\n• BFF gateways use `IF_REQUIRED` + Spring Session Redis.",
             relatedTopics: ["sb-jwt-authentication-flow", "sb-cors-csrf-protection"]
           }
         },
@@ -552,8 +592,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Tip if writing to `response.getWriter()` manually**: Always set `response.setStatus(...)` AND `response.setContentType(MediaType.APPLICATION_JSON_VALUE)` before writing JSON bytes.",
             followUpQuestions: [
               {
-                question: "Why would @PreAuthorize AccessDeniedException actually hit @RestControllerAdvice while URL requestMatchers hits AccessDeniedHandler?",
-                answer: "• **Catch**: If you have a broad `@ExceptionHandler(Exception.class)` inside `@RestControllerAdvice`, it catches `@PreAuthorize` `AccessDeniedException` inside MVC and turns it into `500 Internal Server Error` unless you add a specific `@ExceptionHandler(AccessDeniedException.class)` returning `403`!"
+                "question": "Why would @PreAuthorize AccessDeniedException actually hit @RestControllerAdvice while URL requestMatchers hits AccessDeniedHandler?",
+                "answer": "• **Catch**: If you have a broad `@ExceptionHandler(Exception.class)` inside `@RestControllerAdvice`, it catches `@PreAuthorize` `AccessDeniedException` inside MVC and turns it into `500 Internal Server Error` unless you add a specific `@ExceptionHandler(AccessDeniedException.class)` returning `403`!"
+              },
+              {
+                "question": "Why doesn't `@RestControllerAdvice` catch `401 Unauthorized` / `403 Access Denied` thrown inside Spring Security filters?",
+                "answer": "Security Filters run strictly **upstream before `DispatcherServlet`** ever invokes controllers or `@RestControllerAdvice`! Customize error JSON cleanly via `.authenticationEntryPoint(...)` (`401`) and `.accessDeniedHandler(...)` (`403`), OR call `HandlerExceptionResolver.resolveException()` inside them!"
               }
             ],
             usedInProduction: "• Standard setup in all REST APIs using unified RFC 7807 `ProblemDetail` responses across both MVC and Security layers.",
@@ -575,7 +619,7 @@ export const springBootSecurityCategory: Category = {
           answer: {
             quickAnswer: "Spring Data JPA and `JdbcTemplate` bind parameters safely via **`PreparedStatement`** (`:param` / `?`), stopping SQL Injection by default (unless you manually concatenate strings in native queries). For XSS, Spring Security sets protective HTTP headers (`Content-Security-Policy`, `X-Content-Type-Options`) and Thymeleaf auto-escapes HTML output.",
             mentalModel: "Think of a coin-slot vending machine:\n• **Parameterized Queries (`PreparedStatement`)**: Inputs are strictly treated as plain data values inside dedicated parameter slots — never executed as SQL commands.\n• **String Concatenation (`\"...\" + userInput`)**: Lets attackers drop SQL commands (`' OR 1=1 --`) straight into the engine!",
-            whatItIs: "**How to Keep Queries & Views 100% Safe:**\n• **SQL Injection Rules**:\n  - Derived JPA methods (`findByName`), JPQL `:param`, and `JdbcTemplate` `?` placeholders are **automatically safe**.\n  - **Danger Spots**: String concatenation inside `nativeQuery = true`, `entityManager.createNativeQuery(...)`, OR unvalidated **`Sort.by(userInput)`** / `ORDER BY` dynamic column names! (Always whitelist allowed sort columns!).\n• **XSS (Cross-Site Scripting) Rules**:\n  - Rest JSON APIs shouldn't render raw HTML; set `Content-Security-Policy` headers in Spring Security.\n  - If saving/rendering user HTML (rich text comments), sanitize first with **OWASP Java HTML Sanitizer**.",
+            whatItIs: "**How to Keep Queries & Views 100% Safe:**\n• **SQL Injection Rules**:\n  - Derived JPA methods (`findByName`), JPQL `:param`, and `JdbcTemplate` `?` placeholders are **automatically safe**.\n  - **Danger Spots**: String concatenation inside `nativeQuery = true`, `entityManager.createNativeQuery(...)`, OR unvalidated **`Sort.by(userInput)`** / `ORDER BY` dynamic column names! (Always whitelist allowed sort columns!).\n• **XSS (Cross-Site Scripting) Rules**:\n• Rest JSON APIs shouldn't render raw HTML\n• Set `Content-Security-Policy` headers in Spring Security.\n  - If saving/rendering user HTML (rich text comments), sanitize first with **OWASP Java HTML Sanitizer**.",
             whyItExists: "• SQL Injection & XSS are consistently in the OWASP Top 10 and remain top causes of enterprise customer data breaches.",
             codeDemo: {
               language: "java",
@@ -585,8 +629,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **False sense of safety**: Spring Security's default `X-XSS-Protection` header is obsolete in modern browsers — **`Content-Security-Policy` (`CSP`)** + proper input validation & output escaping are what actually prevent XSS.",
             followUpQuestions: [
               {
-                question: "Can SQL Injection still happen in Spring Data JPA?",
-                answer: "• **Yes** — if a developer builds dynamic queries via string concatenation (`\"ORDER BY \" + userSortCol` or `\"WHERE name = '\" + input`), or misuses SpEL inside unsafe native queries."
+                "question": "Can SQL Injection still happen in Spring Data JPA?",
+                "answer": "• **Yes** — if a developer builds dynamic queries via string concatenation (`\"ORDER BY \" + userSortCol` or `\"WHERE name = '\" + input`), or misuses SpEL inside unsafe native queries."
+              },
+              {
+                "question": "Where can **SQL Injection** STILL sneak inside a Spring Data JPA / JDBC app using parameterized queries?",
+                "answer": "Dynamic **`ORDER BY` sort columns** (`\"ORDER BY \" + userInput.getSortCol()`) or native SQL `IN` clauses concatenated manually! Always validate sort keys strictly against an immutable **Allowlist Set** (`Set.of(\"createdAt\", \"price\")`)!"
               }
             ],
             usedInProduction: "• Verified automatically in CI/CD pipelines using SAST scanners (SonarQube, Snyk, Checkmarx) blocking any unparameterized SQL string concatenation.",
@@ -612,8 +660,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Kubernetes Probe Reminder**: When changing `management.server.port=8081`, update your Kubernetes `livenessProbe` and `readinessProbe` YAML to hit port **`8081`** (not `8080`), otherwise Kubernetes kills the pod thinking it is dead!",
             followUpQuestions: [
               {
-                question: "How does Spring Boot protect sensitive values in /actuator/env?",
-                answer: "• Spring Boot masks values in `/env` and `/configprops` by default in Boot 3 (`show-values: never` — even more strict than Boot 2!)."
+                "question": "How does Spring Boot protect sensitive values in /actuator/env?",
+                "answer": "• Spring Boot masks values in `/env` and `/configprops` by default in Boot 3 (`show-values: never` — even more strict than Boot 2!)."
+              },
+              {
+                "question": "How do Spring Boot Readiness probes verify health safely without exposing internal database error details to unauthenticated scanners?",
+                "answer": "Set **`management.endpoint.health.show-details=when-authorized`** cleanly so anonymous probes receive lightweight `{\"status\":\"UP\"}` while internal ops engineers see component diagnostics!"
               }
             ],
             usedInProduction: "• Mandatory checklist item across cloud security audits (CIS benchmarks & SOC2) for every Kubernetes Spring Boot deployment.",
@@ -639,8 +691,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Startup Dependency**: When pulling directly from Vault or AWS Secrets Manager over HTTP at startup, add `optional:vault://` or retry/backoff so brief network blips don't crash-loop pods.\n• **Secret rotation**: With `@RefreshScope` or Spring Cloud Vault lease renewal, DB connections can refresh cleanly without pod restarts.",
             followUpQuestions: [
               {
-                question: "How do you prevent developers from accidentally committing secrets to Git?",
-                answer: "• Install pre-commit secret scanners (**Gitleaks** / **TruffleHog**) locally and enable GitHub Secret Scanning push protection in CI."
+                "question": "How do you prevent developers from accidentally committing secrets to Git?",
+                "answer": "• Install pre-commit secret scanners (**Gitleaks** / **TruffleHog**) locally and enable GitHub Secret Scanning push protection in CI."
+              },
+              {
+                "question": "How does Kubernetes External Secrets Operator / Vault handle dynamic zero-downtime database credential rotation?",
+                "answer": "Vault mints short-lived PostgreSQL lease credentials synced to Pods via CSI driver / Vault Agent; Spring Cloud Vault listens cleanly for lease expiry renewing DB credentials proactively before old passwords expire!"
               }
             ],
             usedInProduction: "• Cloud teams pair IAM roles (AWS IRSA / GCP Workload Identity) + External Secrets Operator (ESO) or HashiCorp Vault across all microservices.",
@@ -697,8 +753,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Fail-Open vs Fail-Closed**: If Redis briefly goes offline, catch Redis connection errors and decide whether to fail-open (let requests through so customers aren't blocked) or fail-closed on critical endpoints.\n• **NAT / Shared IP Warning**: Rate limiting purely by IP can block an entire office or university sharing one IP — prefer User ID / API Key on authenticated routes.",
             followUpQuestions: [
               {
-                question: "What is the difference between Token Bucket and Sliding Window?",
-                answer: "• **Token Bucket**: Great for allowing brief bursts while limiting average rate.\n• **Sliding Window**: Counts exact requests in the last 60 rolling seconds — prevents 2x bursts right across minute boundaries (e.g., 100 requests at `12:00:59` + 100 at `12:01:01`)."
+                "question": "What is the difference between Token Bucket and Sliding Window?",
+                "answer": "• **Token Bucket**: Great for allowing brief bursts while limiting average rate.\n• **Sliding Window**: Counts exact requests in the last 60 rolling seconds — prevents 2x bursts right across minute boundaries (e.g., 100 requests at `12:00:59` + 100 at `12:01:01`)."
+              },
+              {
+                "question": "Why prefer Bucket4j backed by Redis **Atomic Lua (`Jedis/Lettuce ProxyManager`)** over local JVM ConcurrentHashMap token buckets?",
+                "answer": "Local JVM buckets reset cleanly on container deploys and diverge `N`-fold across replicas; Bucket4j's `LettuceBasedProxyManager` executes single-round-trip Lua refills atomically across the entire Kubernetes cluster!"
               }
             ],
             usedInProduction: "• Protects login/OTP endpoints (anti-brute force) and enforces Free/Pro API quota tiers in public APIs like Stripe & GitHub.",
@@ -734,8 +794,12 @@ export const springBootSecurityCategory: Category = {
             tradeoffs: "• **Operational headache**: Manually rotating `.p12` files across 50 Spring Boot services is error-prone.\n• **Modern best practice**: Use **Istio / Linkerd service mesh** (sidecar proxies handle & auto-rotate mTLS every 24h invisibly) or **Spring Boot 3.1+ SSL Bundles (`reload-on-update: true`)**.",
             followUpQuestions: [
               {
-                question: "What is the difference between client-auth: want vs need?",
-                answer: "• **`want`**: Asks for a client cert — verifies it if provided, **but allows** connections with no certificate.\n• **`need`**: Strictly **requires** a valid trusted client certificate — drops the TLS connection immediately if missing."
+                "question": "What is the difference between client-auth: want vs need?",
+                "answer": "• **`want`**: Asks for a client cert — verifies it if provided, **but allows** connections with no certificate.\n• **`need`**: Strictly **requires** a valid trusted client certificate — drops the TLS connection immediately if missing."
+              },
+              {
+                "question": "When should Java pods terminate mTLS natively inside Tomcat vs delegating mTLS transparently to **Istio / Linkerd Sidecars**?",
+                "answer": "Manual Java `truststore.jks` certificate reloads create painful ops restarts cleanly solved by **Istio / Envoy sidecars** rotating SPIFFE short-lived certificates transparently outside Java code!"
               }
             ],
             usedInProduction: "• Mandatory compliance for PSD2 Open Banking, core payment networks, and zero-trust microservice platforms (commonly offloaded to Istio/Envoy or Spring Boot SSL Bundles).",

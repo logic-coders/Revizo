@@ -78,11 +78,15 @@ export const interviewFrameworkCategory: Category = {
   * Single Points of Failure (SPOFs), DR, Chaos Engineering, Metrics & Alerts`,
               explanation: "Sticking to this timeline prevents running out of time before addressing core distributed system challenges."
             },
-            tradeoffs: "• **Never Spend > 8 Mins on Math**: Quick order-of-magnitude math unlocks architecture choices; spending 15 minutes calculating exact bytes starves the real deep dive.",
+            tradeoffs: "**Never Spend > 8 Mins on Math:**\n• Quick order-of-magnitude math unlocks architecture choices\n• Spending 15 minutes calculating exact bytes starves the real deep dive.",
             followUpQuestions: [
               {
-                question: "What should you do if the interviewer stays silent?",
-                answer: "Interviewers often stay silent to test if you can drive the design. Explicitly state assumptions, propose options with trade-offs, and check in: I'll proceed with an asynchronous write-behind cache for sub-10ms latency; does this sound aligned with your expectations?"
+                "question": "What should you do if the interviewer stays silent?",
+                "answer": "Interviewers often stay silent to test if you can drive the design. Explicitly state assumptions, propose options with trade-offs, and check in: I'll proceed with an asynchronous write-behind cache for sub-10ms latency; does this sound aligned with your expectations?"
+              },
+              {
+                "question": "How do you recover if you realize mid-interview your initial DB choice won't scale?",
+                "answer": "Acknowledge it openly right away—interviewers love adaptability: Looking at our 100k writes/sec calculation, a single Postgres primary will bottleneck on WAL locks, so let's pivot trips to Cassandra/sharded storage while keeping billing in SQL."
               }
             ],
             usedInProduction: "Standard evaluation rubric at Google (L5/L6), Meta (E5/E6), Amazon (SDE III / Principal), and Uber.",
@@ -132,8 +136,12 @@ Non-Functional Requirements (The ILITIEs):
             tradeoffs: "• **Feature Creep Kills Depth**: Designing comments, promo codes, and OAuth leaves zero time to solve real sharding and concurrency bottlenecks.",
             followUpQuestions: [
               {
-                question: "How do you handle an interviewer who asks for too many features?",
-                answer: "Prioritize: To ensure we design a resilient, deeply scalable architecture today, let's prioritize ride matching and location tracking first. If time permits, we'll design surge pricing and payment settlement."
+                "question": "How do you handle an interviewer who asks for too many features?",
+                "answer": "Prioritize: To ensure we design a resilient, deeply scalable architecture today, let's prioritize ride matching and location tracking first. If time permits, we'll design surge pricing and payment settlement."
+              },
+              {
+                "question": "How do you estimate Consistency requirements per feature?",
+                "answer": "Split features explicitly: Payments, ticket locks, and auth demand Strong Consistency; likes, follower counts, view metrics, and feed delivery perform much faster with Eventual Consistency."
               }
             ],
             usedInProduction: "Used in PRDs (Product Requirement Documents) and RFCs across tech companies to scope milestones.",
@@ -219,8 +227,12 @@ Cross-ocean Network RTT (US->EU): 150 ms`,
             tradeoffs: "• **Storage Hierarchy Cost**: DRAM costs `$3–5/GB`, NVMe SSD costs `~$0.08/GB`, and Object Storage (S3) costs `~$0.02/GB` — tier hot vs cold data accordingly.",
             followUpQuestions: [
               {
-                question: "How does this affect database design?",
-                answer: "It dictates B-Trees (optimized to match 4KB/8KB SSD page boundaries) vs LSM-Trees (turning random writes into sequential memory append logs followed by sequential disk flushes)."
+                "question": "How does this affect database design?",
+                "answer": "It dictates B-Trees (optimized to match 4KB/8KB SSD page boundaries) vs LSM-Trees (turning random writes into sequential memory append logs followed by sequential disk flushes)."
+              },
+              {
+                "question": "Why does sequential disk/SSD I/O rival random memory access speed?",
+                "answer": "Sequential streams avoid mechanical seek / SSD flash translation lookups and maximize hardware OS prefetch buffers—this exact property makes Kafka's disk-backed log handle 1M+ messages/sec."
               }
             ],
             usedInProduction: "Calculated by Google Site Reliability Engineering (SRE) and performance engineering teams when drafting capacity plans.",
@@ -238,6 +250,36 @@ Cross-ocean Network RTT (US->EU): 150 ms`,
             mentalModel: "You never size a highway bridge for calm 3 AM traffic — you size lanes for rush hour spikes (`2x–5x` Peak Factor).",
             whatItIs: "**3-Step Back-of-the-Envelope QPS Estimation:**\n\n1. **Compute Daily Requests**: Multiply Monthly/Daily Active Users by average actions per user (`10M DAU * 10 reqs = 100M/day`).\n2. **Divide by `10^5` Seconds/Day**: `100M / 100,000 = 1,000 Avg QPS` (staying within 15% of exact `86,400`).\n3. **Apply Read/Write Ratio & Peak Multiplier**: Split reads vs writes (`10:1` or `100:1`) and multiply by `2x–5x` peak burst (or `10x–50x` for ticket drops).",
             whyItExists: "Proves concretely whether a single Postgres primary (`~5k–10k QPS`) handles the load or if caching, read replicas, and sharding are required.",
+            comparisonTable: {
+              "title": "Quick Interview Math Conversion Shortcuts",
+              "headers": [
+                "Shortcut",
+                "Exact Value",
+                "Mental Approximation"
+              ],
+              "rows": [
+                [
+                  "Seconds per Day",
+                  "86,400",
+                  "`10^5` (`100,000`) — divide daily reqs by `10^5` for Avg QPS"
+                ],
+                [
+                  "Bytes to Network Bits",
+                  "1 Byte = 8 bits",
+                  "Multiply `MB/s` x `10` for quick `Mbps` bandwidth sizing"
+                ],
+                [
+                  "5 Years in Days",
+                  "1,825 days",
+                  "Multiply daily storage x `2,000` (leaves clean headroom)"
+                ],
+                [
+                  "Peak Burst Factor",
+                  "Varies by app",
+                  "`2x–3x` typical consumer; `10x–50x` flash drops"
+                ]
+              ]
+            },
             codeDemo: {
               language: "text",
               code: `Standard Mental Math Shortcuts:
@@ -259,11 +301,15 @@ Calculations:
 - Peak Write QPS (2x factor) = 12,000 QPS`,
               explanation: "Using 100,000 seconds makes mental division trivial in high-pressure interviews while staying within 15% accuracy."
             },
-            tradeoffs: "• **Avoid Static Peak Over-Provisioning**: Provisioning 5x hardware 24/7 burns budget; use auto-scaling + load shedding to bridge burst gaps.",
+            tradeoffs: "**Avoid Static Peak Over-Provisioning:**\n• Provisioning 5x hardware 24/7 burns budget\n• Use auto-scaling + load shedding to bridge burst gaps.",
             followUpQuestions: [
               {
-                question: "What peak factor should you assume for flash sale or ticket drop systems?",
-                answer: "For events like Black Friday or Taylor Swift ticket drops, peak factors can reach 10x to 50x normal baseline traffic."
+                "question": "What peak factor should you assume for flash sale or ticket drop systems?",
+                "answer": "For events like Black Friday or Taylor Swift ticket drops, peak factors can reach 10x to 50x normal baseline traffic."
+              },
+              {
+                "question": "How do you sanity-check whether one PostgreSQL instance can handle your QPS?",
+                "answer": "As a rule of thumb, one tuned Postgres node serves ~5,000–10,000 simple indexed read QPS and ~1,000–3,000 transactional write QPS—anything beyond needs caching, read replicas, or sharding."
               }
             ],
             usedInProduction: "All auto-scaling policies on AWS EC2/ECS and GCP compute groups are derived from peak QPS projections.",
@@ -307,8 +353,12 @@ Decision: CDN caching is mandatory to offload 95%+ of egress from origin servers
             tradeoffs: "• **Replication & Compaction Margin**: Don't size raw disk blindly — account for 3x database replicas and keeping ~30% free disk headroom.",
             followUpQuestions: [
               {
-                question: "How do you account for replication factor in storage sizing?",
-                answer: "Always multiply raw storage by the replication factor (typically 3x in distributed databases like Cassandra/HDFS or Kafka)."
+                "question": "How do you account for replication factor in storage sizing?",
+                "answer": "Always multiply raw storage by the replication factor (typically 3x in distributed databases like Cassandra/HDFS or Kafka)."
+              },
+              {
+                "question": "How do you estimate storage sizes for different media types quickly?",
+                "answer": "Text/JSON row ~= `500 B–1 KB`; compressed WebP photo ~= `200 KB–500 KB`; 1 minute of 1080p compressed H.264 video ~= `30–60 MB`."
               }
             ],
             usedInProduction: "FinOps and Cloud infrastructure budgeting across AWS/Azure.",
@@ -353,8 +403,12 @@ Cluster Hardware Sizing:
             tradeoffs: "• **Diminishing Hit Returns**: Pushing cache hit rates from `80% -> 95%` often requires `3x–4x` more RAM due to long-tail distribution.",
             followUpQuestions: [
               {
-                question: "What happens when cache memory gets full?",
-                answer: "The eviction policy takes over: volatile-lru, allkeys-lru, or LFU depending on whether all keys or only TTL keys are eligible."
+                "question": "What happens when cache memory gets full?",
+                "answer": "The eviction policy takes over: volatile-lru, allkeys-lru, or LFU depending on whether all keys or only TTL keys are eligible."
+              },
+              {
+                "question": "Why should cache sizing always leave 25–30% RAM headroom?",
+                "answer": "Redis needs memory beyond raw payload bytes for hash dict pointers, jemalloc fragmentation, copy-on-write fork snapshots (`bgsave`), and replication output buffers."
               }
             ],
             usedInProduction: "Redis Enterprise and AWS ElastiCache sizing calculators.",
@@ -405,8 +459,12 @@ Response: 200 OK
             tradeoffs: "• **Cursor Limitation**: Keyset pagination delivers fast `O(log N)` seeks and stops duplicate scroll items on live feeds, but cannot jump straight to arbitrary Page 42.",
             followUpQuestions: [
               {
-                question: "Why is cursor pagination superior to offset pagination?",
-                answer: "Offset pagination (OFFSET 1000000 LIMIT 20) forces the database to scan and discard 1,000,000 rows. Cursor pagination (WHERE id < cursor LIMIT 20) uses index B-Tree direct seek in O(log N) time."
+                "question": "Why is cursor pagination superior to offset pagination?",
+                "answer": "Offset pagination (OFFSET 1000000 LIMIT 20) forces the database to scan and discard 1,000,000 rows. Cursor pagination (WHERE id < cursor LIMIT 20) uses index B-Tree direct seek in O(log N) time."
+              },
+              {
+                "question": "How do you version REST APIs cleanly in production?",
+                "answer": "Use explicit URI major versioning (`/v1/orders`, `/v2/orders`) for clean gateway routing and CDN/log visibility, keeping minor fields strictly additive inside a major version."
               }
             ],
             usedInProduction: "Standard Stripe, GitHub, and Twitter v2 public developer APIs.",
@@ -422,7 +480,7 @@ Response: 200 OK
           answer: {
             quickAnswer: "Choose SQL (PostgreSQL/MySQL) for relational joins, strict schemas, and multi-row ACID correctness. Choose NoSQL engines—Cassandra for high-volume append writes, DynamoDB/Redis for O(1) key lookups, MongoDB for evolving JSON documents, or Neo4j for deep graph paths.",
             mentalModel: "• **SQL**: Precision accounting ledger enforcing strict balance laws.\n• **NoSQL**: Elastic specialized containers engineered for extreme write scale, low-ms key lookup, or graph hops.",
-            whatItIs: "**4-Step Database Decision Sequence:**\n\n1. **Does Data Need Multi-Row ACID Guarantees?** Financial balances, seat reservations, or strict relational integrity default to **PostgreSQL / MySQL**.\n2. **Is Write Throughput Exceeding Single-Primary Limits?** Append-heavy time-series, IoT metrics, or chat history scale horizontally on **Cassandra / ScyllaDB**.\n3. **Are Lookups Strictly Key-Value or Nested Document?** Sessions/carts -> **Redis / DynamoDB**; flexible CMS catalogs -> **MongoDB**.\n4. **Adopt Pragmatic Polyglot Combinations**: Pair SQL as primary ledger alongside Redis for sub-ms reads and Elasticsearch for full-text search.",
+            whatItIs: "**4-Step Database Decision Sequence:**\n\n1. **Does Data Need Multi-Row ACID Guarantees?** Financial balances, seat reservations, or strict relational integrity default to **PostgreSQL / MySQL**.\n2. **Is Write Throughput Exceeding Single-Primary Limits?** Append-heavy time-series, IoT metrics, or chat history scale horizontally on **Cassandra / ScyllaDB**.\n3. **Are Lookups Strictly Key-Value or Nested Document?**\n  - Sessions/carts -> **Redis / DynamoDB**\n  - Flexible CMS catalogs -> **MongoDB**.\n4. **Adopt Pragmatic Polyglot Combinations**: Pair SQL as primary ledger alongside Redis for sub-ms reads and Elasticsearch for full-text search.",
             whyItExists: "Picking the wrong storage paradigm creates painful bottlenecks later—like running unindexed text search in Postgres or joins in Cassandra.",
             comparisonTable: {
               "title": "Database Selection Decision Matrix",
@@ -473,8 +531,12 @@ Response: 200 OK
             tradeoffs: "• **Giving Up Joins in NoSQL**: Horizontal scale and AP uptime force application-side denormalization and eventual consistency reconciliation.",
             followUpQuestions: [
               {
-                question: "Can NewSQL databases (like CockroachDB, Spanner) replace both?",
-                answer: "NewSQL provides horizontal scaling + ACID transactions, but at higher compute costs, higher write latency due to distributed consensus (Raft/Paxos), and operational complexity."
+                "question": "Can NewSQL databases (like CockroachDB, Spanner) replace both?",
+                "answer": "NewSQL provides horizontal scaling + ACID transactions, but at higher compute costs, higher write latency due to distributed consensus (Raft/Paxos), and operational complexity."
+              },
+              {
+                "question": "What is Postgres JSONB and when does it remove the need for MongoDB?",
+                "answer": "PostgreSQL `JSONB` stores binary indexed JSON inside relational rows with GIN indexes—ideal when 80% of schema is relational (orders/users) and 20% has variable product attributes."
               }
             ],
             usedInProduction: "Uber uses MySQL + Schemaless (built on MySQL) for trips, and Cassandra for location telemetry.",
@@ -520,8 +582,12 @@ Response: 200 OK
             tradeoffs: "• **2x–3x Cost & Replication Complexity**: Redundancy doubles or triples baseline infrastructure spend and requires chaos drills to verify failover actually works.",
             followUpQuestions: [
               {
-                question: "What is Split-Brain syndrome during automated database failover?",
-                answer: "When network partition isolates the primary, the replica promotes itself to primary. If the old primary continues accepting writes, data divergence occurs. Solved using quorum leases (etcd/Consul) or STONITH."
+                "question": "What is Split-Brain syndrome during automated database failover?",
+                "answer": "When network partition isolates the primary, the replica promotes itself to primary. If the old primary continues accepting writes, data divergence occurs. Solved using quorum leases (etcd/Consul) or STONITH."
+              },
+              {
+                "question": "What is the difference between High Availability (Multi-AZ) and Disaster Recovery (Multi-Region)?",
+                "answer": "Multi-AZ survives individual rack/power/datacenter outages in one metro with `< 30s` automatic failover. Multi-Region survives total regional cloud outages or fiber blackouts across continents."
               }
             ],
             usedInProduction: "Netflix Chaos Monkey randomly terminates AWS instances in production to prove no SPOFs exist.",
@@ -537,8 +603,37 @@ Response: 200 OK
           answer: {
             quickAnswer: "A Hot Partition (Celebrity Problem) happens when skewed Zipfian traffic floods a single database shard, Kafka partition, or Redis key. Mitigate it using key salting, in-memory local L1 caches, dedicated read replicas, and hybrid Push/Pull fan-out.",
             mentalModel: "Sending 100,000 concertgoers through Gate 1 breaks the turnstile — spreading them across Gates `1A–1T` (Key Salting) keeps crowds flowing smoothly.",
-            whatItIs: "**4 Proven Techniques to Break Hot Partition Bottlenecks Step-by-Step:**\n\n1. **Salted Write Sharding**: Append a random integer suffix (`celebrity_101#0` .. `celebrity_101#19`) to fan intense writes across `20` shards, summing partial counts on read.\n2. **Local App-Node L1 Cache**: Cache celebrity objects (`10–30s` TTL) inside each API pod's RAM (Caffeine) so millions of reads never even hit Redis Cluster.\n3. **Hybrid Fan-Out (Twitter Pattern)**: Push posts for normal users (`Fan-out on Write`); pull celebrity posts at read time (`Fan-out on Read`).\n4. **Split Kafka Hot Keys Safely**: Avoid keying metrics solely by `user_id` if VIP accounts hold 80% of traffic.",
+            whatItIs: "**4 Proven Techniques to Break Hot Partition Bottlenecks Step-by-Step:**\n\n1. **Salted Write Sharding**: Append a random integer suffix (`celebrity_101#0` .. `celebrity_101#19`) to fan intense writes across `20` shards, summing partial counts on read.\n2. **Local App-Node L1 Cache**: Cache celebrity objects (`10–30s` TTL) inside each API pod's RAM (Caffeine) so millions of reads never even hit Redis Cluster.\n3. **Hybrid Fan-Out (Twitter Pattern)**:\n  - Push posts for normal users (`Fan-out on Write`)\n  - Pull celebrity posts at read time (`Fan-out on Read`).\n4. **Split Kafka Hot Keys Safely**: Avoid keying metrics solely by `user_id` if VIP accounts hold 80% of traffic.",
             whyItExists: "Consistent hashing spreads distinct keys evenly, yet real human networks follow power laws where 0.01% of accounts trigger 50% of traffic.",
+            comparisonTable: {
+              "title": "Hot Partition (Celebrity Key) Mitigation Matrix",
+              "headers": [
+                "Technique",
+                "Fixes Read Heat?",
+                "Fixes Write Heat?",
+                "Complexity / Cost"
+              ],
+              "rows": [
+                [
+                  "Salted Partition Keys (`key#0..19`)",
+                  "Moderate (needs scatter read)",
+                  "Yes (spreads writes 20x)",
+                  "Medium (client scatter-gather reads)"
+                ],
+                [
+                  "Local In-Memory L1 Cache (Caffeine)",
+                  "Yes (shields Redis completely)",
+                  "No",
+                  "Low (short 5–15s TTL staleness)"
+                ],
+                [
+                  "Hybrid Push/Pull Fan-out",
+                  "Yes",
+                  "Yes (skips 50M write spikes)",
+                  "Medium (author tier lookup + feed merge)"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `// Salting Hot Keys for High-Throughput Distributed Counters
@@ -570,8 +665,12 @@ public class HotKeySalter {
             tradeoffs: "• **Faster Writes, Slower Aggregated Reads**: Salting eliminates hot write stalls cleanly, requiring scatter-gather reads over the `N` salted buckets.",
             followUpQuestions: [
               {
-                question: "How does Twitter handle celebrity fan-out specifically?",
-                answer: "Twitter uses a hybrid model: ordinary users push tweets into follower timelines (Fan-out on Write). Celebrities do NOT push; followers merge celebrity tweets on-demand when loading their feed (Fan-out on Read)."
+                "question": "How does Twitter handle celebrity fan-out specifically?",
+                "answer": "Twitter uses a hybrid model: ordinary users push tweets into follower timelines (Fan-out on Write). Celebrities do NOT push; followers merge celebrity tweets on-demand when loading their feed (Fan-out on Read)."
+              },
+              {
+                "question": "How do you handle Hot Partitions inside Apache Kafka specifically?",
+                "answer": "Avoid partitioning solely by `user_id` if VIP accounts hold huge volume spikes; add a composite bounded key or random round-robin partitioning when strict ordering isn't required."
               }
             ],
             usedInProduction: "Twitter timeline generation, Instagram live video comments, and Amazon Prime Day flash deals.",
@@ -619,11 +718,15 @@ We will handle poison-pill messages at the consumer level by publishing unproces
 to a separate retry-and-DLQ Kafka topic with an exponential backoff consumer."`,
               explanation: "This structured rationale shows deep operational empathy and architectural maturity."
             },
-            tradeoffs: "• **Focus Trade-Off Depth on Core Forks**: Don't waste 5 minutes debating JSON vs YAML; focus deep trade-off comparisons on DB, Partitioning, Caching, and Consistency.",
+            tradeoffs: "**Focus Trade-Off Depth on Core Forks:**\n• Don't waste 5 minutes debating JSON vs YAML\n• Focus deep trade-off comparisons on DB, Partitioning, Caching, and Consistency.",
             followUpQuestions: [
               {
-                question: "What if the interviewer challenges your decision?",
-                answer: "Do not get defensive. Welcome the challenge: That is a valid point. If our write volume drops below 2,000 QPS and complex topic routing becomes the dominant requirement, RabbitMQ would significantly simplify operations."
+                "question": "What if the interviewer challenges your decision?",
+                "answer": "Do not get defensive. Welcome the challenge: That is a valid point. If our write volume drops below 2,000 QPS and complex topic routing becomes the dominant requirement, RabbitMQ would significantly simplify operations."
+              },
+              {
+                "question": "What is an Architecture Decision Record (ADR)?",
+                "answer": "A short markdown doc capturing Context, Decision made, Alternatives rejected, and Accepted Trade-Offs—the exact structured thinking expected in senior design interviews."
               }
             ],
             usedInProduction: "Standard format for Architecture Decision Records (ADRs) at Spotify, Netflix, and Amazon.",
@@ -639,7 +742,7 @@ to a separate retry-and-DLQ Kafka topic with an exponential backoff consumer."`,
           answer: {
             quickAnswer: "Push (Fan-out on Write) pre-writes posts into every follower's timeline for O(1) fast reads, at steep write cost for huge follower counts. Pull (Fan-out on Read) queries followed authors dynamically at load time, keeping writes O(1) while making read aggregation slower.",
             mentalModel: "• **Push**: Newspaper boy leaving editions on every subscriber porch before dawn (fast breakfast pickup, huge work per issue).\n• **Pull**: Readers walking to the central kiosk when hungry (zero morning delivery, busy kiosk line).",
-            whatItIs: "**Industry-Standard Hybrid Fan-Out Architecture Step-by-Step:**\n\n1. **Classify Authors Dynamically**: Track follower count; treat `< 25k` followers as normal users and `>= 25k` (celebrities/brands) as VIPs.\n2. **Push Path (Normal Authors)**: Post service writes to DB, emits Kafka event, and async workers `LPUSH` post ID into active followers' Redis timeline lists.\n3. **No Push for Celebrities**: When a star with 50M followers posts, skip writing 50M Redis entries — save once in celebrity timeline.\n4. **Merge on Client Timeline Read**: Read precomputed Redis feed (`~5ms`) + pull latest celebrity posts followed by that user -> merge/sort top items by score/timestamp in memory.",
+            whatItIs: "**Industry-Standard Hybrid Fan-Out Architecture Step-by-Step:**\n\n1. **Classify Authors Dynamically**:\n  - Track follower count\n  - Treat `< 25k` followers as normal users and `>= 25k` (celebrities/brands) as VIPs.\n2. **Push Path (Normal Authors)**: Post service writes to DB, emits Kafka event, and async workers `LPUSH` post ID into active followers' Redis timeline lists.\n3. **No Push for Celebrities**: When a star with 50M followers posts, skip writing 50M Redis entries — save once in celebrity timeline.\n4. **Merge on Client Timeline Read**: Read precomputed Redis feed (`~5ms`) + pull latest celebrity posts followed by that user -> merge/sort top items by score/timestamp in memory.",
             whyItExists: "Pure Push explodes write IOPS and queues when celebrities tweet; pure Pull stalls feed renders if someone follows 3,000 creators.",
             comparisonTable: {
               title: "Push (Fan-out on Write) vs Pull (Fan-out on Read) Comparison",
@@ -661,8 +764,12 @@ to a separate retry-and-DLQ Kafka topic with an exponential backoff consumer."`,
             tradeoffs: "• **Added Feed Merger Logic + Inactive Eviction**: Skip pushing into Redis feeds of users offline `> 14 days` to conserve RAM, hydrating lazily upon return.",
             followUpQuestions: [
               {
-                question: "How do you handle inactive users in a Push model to save Redis RAM?",
-                answer: "Do not fan out to users who haven't logged in for 14+ days. When an inactive user logs back in, trigger a cold-start feed rebuild."
+                "question": "How do you handle inactive users in a Push model to save Redis RAM?",
+                "answer": "Do not fan out to users who haven't logged in for 14+ days. When an inactive user logs back in, trigger a cold-start feed rebuild."
+              },
+              {
+                "question": "How do you migrate an ordinary user who suddenly goes viral past 25k followers cleanly?",
+                "answer": "Detect follower threshold crossings via social-graph counters, update the author tier flag in metadata cache, stop pushing new posts into Redis follower lists, and serve future reads via VIP Pull."
               }
             ],
             usedInProduction: "Twitter Home Timeline, Instagram Feed, LinkedIn Activity Stream.",
@@ -678,7 +785,7 @@ to a separate retry-and-DLQ Kafka topic with an exponential backoff consumer."`,
           answer: {
             quickAnswer: "Distributed idempotency guarantees repeated retries produce the exact same state change and response as the first call. Clients attach a unique `Idempotency-Key` UUID per action, which servers record atomically with status and replay the cached result on duplicates.",
             mentalModel: "Pressing an elevator button 10 times registers only one dispatch — nine frustrated retries return the same lit indicator without sending 10 empty elevator cars.",
-            whatItIs: "**4-Step Distributed Workflow Idempotency Pattern:**\n\n1. **Client Creates Unique Key**: Generate a UUID per checkout/transfer session before first HTTP attempt; preserve across mobile timeouts.\n2. **Atomic Lock / DB Insert Claim**: Execute atomic SQL `INSERT ... ON CONFLICT DO NOTHING` or Redis `SET NX` marking key `IN_PROGRESS`.\n3. **Guard Against Payload Mutation**: Store request hash alongside key so reusing a key with different dollar amount throws `422 Unprocessable Entity`.\n4. **Cache Result Atomically**: Commit ledger mutation + update key state to `COMPLETED` + cached HTTP JSON so future retries reply immediately.",
+            whatItIs: "**4-Step Distributed Workflow Idempotency Pattern:**\n\n1. **Client Creates Unique Key**:\n  - Generate a UUID per checkout/transfer session before first HTTP attempt\n  - Preserve across mobile timeouts.\n2. **Atomic Lock / DB Insert Claim**: Execute atomic SQL `INSERT ... ON CONFLICT DO NOTHING` or Redis `SET NX` marking key `IN_PROGRESS`.\n3. **Guard Against Payload Mutation**: Store request hash alongside key so reusing a key with different dollar amount throws `422 Unprocessable Entity`.\n4. **Cache Result Atomically**: Commit ledger mutation + update key state to `COMPLETED` + cached HTTP JSON so future retries reply immediately.",
             whyItExists: "Mobile drops and gateway timeouts frequently hide `HTTP 200 OK` responses — without idempotency, retries double-bill wallets and duplicate shipments.",
             flowDiagram: {
               "title": "Distributed API Idempotency Guard",
@@ -766,8 +873,12 @@ public class IdempotencyHandler {
             tradeoffs: "• **Storage Retention vs Recovery**: Back Redis idempotency caches with SQL unique constraints (`UNIQUE(user_id, idempotency_key)`) and expire keys cleanly after `24h–7d`.",
             followUpQuestions: [
               {
-                question: "What if Redis crashes while storing idempotency keys?",
-                answer: "Back up idempotency with a unique constraint in the SQL database: `UNIQUE KEY uk_idempotency_key (idempotency_key)`."
+                "question": "What if Redis crashes while storing idempotency keys?",
+                "answer": "Back up idempotency with a unique constraint in the SQL database: `UNIQUE KEY uk_idempotency_key (idempotency_key)`."
+              },
+              {
+                "question": "How should clients generate safe Idempotency Keys?",
+                "answer": "Generate a fresh UUID v4/v7 strictly when the user clicks Pay/Submit (stored in client UI state until confirmed), NOT on automatic network retry loops—retries must reuse the original key!"
               }
             ],
             usedInProduction: "Stripe Charges API, PayPal Payment Gateway, Amazon Order Placement Service.",
@@ -783,7 +894,7 @@ public class IdempotencyHandler {
           answer: {
             quickAnswer: "RPO (Recovery Point Objective) caps maximum acceptable data loss measured in time (such as 5 minutes of writes). RTO (Recovery Time Objective) caps maximum downtime before restoration—driving choices from cold S3 backups to warm standby or active-active multi-region.",
             mentalModel: "• **RPO**: How many hours of photos vanish since last midnight phone backup if your phone drops into water.\n• **RTO**: How many minutes or hours it takes to buy a replacement phone and finish restoring.",
-            whatItIs: "**How to Match RPO / RTO Targets to DR Architecture Step-by-Step:**\n\n1. **Classify Service Tier**: Non-critical reporting (`RTO 24h`) uses cheap nightly backups; Tier-1 banking (`RTO < 1m`, `RPO ~0`) requires multi-region replication.\n2. **Eliminate Single-Region Failure Risk**: Use **Warm Standby** (live scaled-down DB replica + ECS cluster) or **Multi-Region Active-Active**.\n3. **Automate DNS Failover**: Configure Route53 / Cloudflare GSLB health checks to drain traffic cleanly out of unhealthy regions.\n4. **Practice Regular GameDays**: Regularly sever network traffic to Region A in drills because untested DR scripts break on stale IAM/DNS rules.",
+            whatItIs: "**How to Match RPO / RTO Targets to DR Architecture Step-by-Step:**\n\n1. **Classify Service Tier**:\n  - Non-critical reporting (`RTO 24h`) uses cheap nightly backups\n  - Tier-1 banking (`RTO < 1m`, `RPO ~0`) requires multi-region replication.\n2. **Eliminate Single-Region Failure Risk**: Use **Warm Standby** (live scaled-down DB replica + ECS cluster) or **Multi-Region Active-Active**.\n3. **Automate DNS Failover**: Configure Route53 / Cloudflare GSLB health checks to drain traffic cleanly out of unhealthy regions.\n4. **Practice Regular GameDays**: Regularly sever network traffic to Region A in drills because untested DR scripts break on stale IAM/DNS rules.",
             whyItExists: "Major cloud regions (including `us-east-1`) experience multi-hour outages; financial and SaaS SLAs require pre-engineered continuity.",
             comparisonTable: {
               "title": "Disaster Recovery (DR) Tiers: RPO, RTO & Cost",
@@ -833,8 +944,12 @@ public class IdempotencyHandler {
             tradeoffs: "• **Exponential Cost & WAN Latency Curve**: Dropping RPO/RTO near zero multiplies cloud spend by `2x–4x` and incurs speed-of-light replication delays (`~70ms` cross-continent).",
             followUpQuestions: [
               {
-                question: "How do you test a Disaster Recovery plan safely?",
-                answer: "Run regular GameDay simulations: intentionally sever network traffic to Region A and verify that Region B seamlessly absorbs all load without data corruption."
+                "question": "How do you test a Disaster Recovery plan safely?",
+                "answer": "Run regular GameDay simulations: intentionally sever network traffic to Region A and verify that Region B seamlessly absorbs all load without data corruption."
+              },
+              {
+                "question": "How do you avoid DNS caching delays during Multi-Region Disaster Recovery failover?",
+                "answer": "Set low DNS TTL (`30–60s`) on Route53 health-checked endpoints and prefer BGP Anycast Edge IPs (Cloudflare/Global Accelerator) which evacuate regions in under 5–10 seconds."
               }
             ],
             usedInProduction: "Netflix active-active multi-region failover, AWS S3 cross-region replication, Google Spanner multi-continent instances.",
@@ -873,8 +988,12 @@ Cache-Control: private, no-cache, no-store, must-revalidate`,
             tradeoffs: "• **Global Purge Lag**: Triggering emergency purge APIs takes `5–60 seconds` worldwide — content-hashed URLs give instant zero-purge rollouts.",
             followUpQuestions: [
               {
-                question: "What is CDN Dynamic Site Acceleration (DSA)?",
-                answer: "DSA keeps persistent pre-warmed TCP/TLS connections open between CDN edge nodes and origin servers, using optimized BGP routing to bypass public internet congestion."
+                "question": "What is CDN Dynamic Site Acceleration (DSA)?",
+                "answer": "DSA keeps persistent pre-warmed TCP/TLS connections open between CDN edge nodes and origin servers, using optimized BGP routing to bypass public internet congestion."
+              },
+              {
+                "question": "What is Origin Shield in CDN architectures?",
+                "answer": "An extra intermediate caching tier sitting between 200+ edge PoPs and your origin server—collapsing 200 simultaneous regional edge cache misses into a single origin request."
               }
             ],
             usedInProduction: "Cloudflare Workers, Fastly Varnish, AWS CloudFront, Akamai Edge.",
@@ -892,6 +1011,35 @@ Cache-Control: private, no-cache, no-store, must-revalidate`,
             mentalModel: "Instead of 10,000 people queueing single-file to drop coins into one piggy bank, set out 20 piggy banks (`shards 0..19`) and sum all 20 jars periodically.",
             whatItIs: "**How Sharded & Buffered Counters Scale Write Throughput Step-by-Step:**\n\n1. **Split Hot Counter into `K` Shards**: Create keys `video:88:views#0` through `video:88:views#19` instead of one contended row.\n2. **Distribute Random Increments**: Writers increment `shard = rand(0, 19)` in Redis (`INCR`), dividing lock contention by 20x.\n3. **Coalesce Writes via Kafka / Batch Timer**: Flush aggregated increments (`INCRBY delta`) to Cassandra / Postgres every `5–30` seconds rather than per-click.\n4. **Cache Read Sums**: Pre-aggregate shard totals periodically (`SUM`) into a cached read view (`< 1ms` fetch).",
             whyItExists: "Viral livestreams and breaking tweets hit 100,000+ likes/views per second—exceeding any single primary row lock limit.",
+            comparisonTable: {
+              "title": "Distributed Counter Scaling Approaches",
+              "headers": [
+                "Approach",
+                "Max Throughput",
+                "Accuracy",
+                "When to Use"
+              ],
+              "rows": [
+                [
+                  "Single SQL Row Increment",
+                  "~500–1,000 QPS",
+                  "Strict ACID",
+                  "Low-traffic counters or strict wallet balances"
+                ],
+                [
+                  "Redis Buffered Async Flush",
+                  "50,000–100,000 QPS per key",
+                  "Eventual (1–5s flush risk)",
+                  "Standard likes / reactions / page counters"
+                ],
+                [
+                  "Sharded Counters (`N` buckets)",
+                  "Millions QPS (`N x 50k`)",
+                  "Strong or Eventual",
+                  "Viral YouTube views, live streams, Prime Day clicks"
+                ]
+              ]
+            },
             codeDemo: {
               language: "java",
               code: `// Micro-Batching Distributed Counter with Redis & Scheduled DB Flush
@@ -927,8 +1075,12 @@ public class DistributedViewCounter {
             tradeoffs: "• **Brief Eventual Lag & RAM Window**: Coalescing buffers risk losing `1–5s` of buffered views if Redis dies without AOF, acceptable for likes/views (use ACID ledger instead for bank balances).",
             followUpQuestions: [
               {
-                question: "How does YouTube prevent view count fraud?",
-                answer: "Initial view counts are incremented quickly; past ~300 views, counts enter a verification pipeline where IP anomalies, watch duration, and bot signatures are audited before updating public counters."
+                "question": "How does YouTube prevent view count fraud?",
+                "answer": "Initial view counts are incremented quickly; past ~300 views, counts enter a verification pipeline where IP anomalies, watch duration, and bot signatures are audited before updating public counters."
+              },
+              {
+                "question": "How do you prevent read queries from slowing down when aggregating 100 counter shards?",
+                "answer": "Store `10–20` shards per hot entity rather than `1,000`, and cache the periodic `SUM()` total in Redis for `1–5` seconds (`~100%` of viewers hit cached aggregate)."
               }
             ],
             usedInProduction: "YouTube video view counter, Twitter like counter, Reddit upvote system.",
@@ -946,6 +1098,35 @@ public class DistributedViewCounter {
             mentalModel: "Think of airport security badges:\n• A **Pilot** badge (Role) bundles cockpit + tarmac Permissions.\n• A **Passenger** badge bundles only terminal + gate access.",
             whatItIs: "**How Distributed Authorization Scales Beyond Monolith DB Joins Step-by-Step:**\n\n1. **Normalize Core Model**: Decouple `Users -> User_Roles -> Roles -> Role_Permissions -> Permissions` so permission edits update thousands of users instantly.\n2. **Avoid Cross-Service DB Auth Calls**: Include role/scope claims inside short-lived (`5–15m`) stateless JWTs verified via public JWKS keys at the API Gateway.\n3. **Handle Fine-Grained Document Ownership (ReBAC / Zanzibar)**: When rules depend on per-file sharing (`Alice is Editor of Doc_99`), store relationship tuples `(doc:99#editor@alice)` in a fast graph engine (SpiceDB / Zanzibar).\n4. **Cache & Invalidate on Role Revocation**: Push Redis permission revocation events on admin demotions so compromised tokens invalidate immediately.",
             whyItExists: "Scattered `if (user.isAdmin())` checks cause IDOR bugs, broken multi-tenant isolation, and impossible SOC2/compliance audits.",
+            comparisonTable: {
+              "title": "Authorization Paradigms: RBAC vs ABAC vs ReBAC",
+              "headers": [
+                "Model",
+                "Policy Basis",
+                "Strengths",
+                "Industry Example"
+              ],
+              "rows": [
+                [
+                  "RBAC (Role-Based)",
+                  "Static user roles -> permissions",
+                  "Simple auditing & JWT claims",
+                  "SaaS Admin / Viewer / Editor teams"
+                ],
+                [
+                  "ABAC (Attribute-Based)",
+                  "Runtime rules (`env`, IP, time, tag)",
+                  "Rich contextual security (`OPA`)",
+                  "Healthcare / Banking geo/time access rules"
+                ],
+                [
+                  "ReBAC (Graph / Zanzibar)",
+                  "Object-user graph relationships",
+                  "Fast nested folder/doc sharing at scale",
+                  "Google Drive, GitHub, Figma permissions"
+                ]
+              ]
+            },
             codeDemo: {
               language: "sql",
               code: `-- Relational Schema for Enterprise RBAC
@@ -977,11 +1158,15 @@ CREATE TABLE user_roles (
 );`,
               explanation: "De-coupling users from permissions through roles allows adding or removing capabilities across thousands of users instantly."
             },
-            tradeoffs: "• **RBAC Role Explosion**: Modeling every document/tenant quirk creates thousands of micro-roles; switch to **ABAC / ReBAC** when permissions depend dynamically on resource attributes or hierarchy.",
+            tradeoffs: "**RBAC Role Explosion:**\n• Modeling every document/tenant quirk creates thousands of micro-roles\n• Switch to **ABAC / ReBAC** when permissions depend dynamically on resource attributes or hierarchy.",
             followUpQuestions: [
               {
-                question: "What is Google Zanzibar?",
-                answer: "Google's global authorization system powering Drive, YouTube, and Cloud. It models relationships as a directed graph of tuples `(object#relation@user)` and resolves permissions via graph traversal."
+                "question": "What is Google Zanzibar?",
+                "answer": "Google's global authorization system powering Drive, YouTube, and Cloud. It models relationships as a directed graph of tuples `(object#relation@user)` and resolves permissions via graph traversal."
+              },
+              {
+                "question": "When should you upgrade from RBAC to ABAC or Google Zanzibar ReBAC?",
+                "answer": "Upgrade when rules depend on resource relationships (`Alice is Editor of Doc_42` inherited via `Folder_7`) or dynamic runtime attributes (`time < 5PM && country == US`) where static roles explode."
               }
             ],
             usedInProduction: "AWS IAM, GitHub organization permissions, Auth0, Okta, and Google Cloud IAM.",
@@ -996,8 +1181,8 @@ CREATE TABLE user_roles (
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A distributed task scheduler persists job schedules in durable storage, partitions or polls upcoming due tasks using Redis Sorted Sets (`score = runAtTimestamp`) or Timing Wheels, claims execution uniquely via leases/locks, and dispatches work reliably to stateless worker pools.",
-            mentalModel: "Like airport air traffic dispatch:\n• Every scheduled departure sits ordered by departure minute on the control board; as time strikes, the tower locks one gate/runway exclusively and dispatches ground crew.",
-            whatItIs: "**5-Step Architecture of a Fault-Tolerant Distributed Scheduler:**\n\n1. **Durable Job Definition Store**: Persist cron rules, retry policy, and `next_run_at` index in PostgreSQL / DynamoDB.\n2. **Shard Time-Ordered Poll Queues**: Partition upcoming `next 60s` jobs into Redis Sorted Sets (`ZADD`, `ZRANGEBYSCORE now`) or O(1) **Hierarchical Timing Wheels**.\n3. **Atomic Lease Claim**: Coordinator pops due job atomically (`ZREM` / DB optimistic version `UPDATE ... WHERE version = v`) so duplicate pollers never double-fire.\n4. **Publish & Execute on Worker Pool**: Push task onto Kafka/SQS; horizontally scaled workers execute with idempotency tokens.\n5. **Heartbeat & Zombie Recovery**: If a worker crashes mid-job past its lease TTL, a reaper resets state and reschedules with backoff.",
+            mentalModel: "Like airport air traffic dispatch:\n• Every scheduled departure sits ordered by departure minute on the control board\n• As time strikes, the tower locks one gate/runway exclusively and dispatches ground crew.",
+            whatItIs: "**5-Step Architecture of a Fault-Tolerant Distributed Scheduler:**\n\n1. **Durable Job Definition Store**: Persist cron rules, retry policy, and `next_run_at` index in PostgreSQL / DynamoDB.\n2. **Shard Time-Ordered Poll Queues**: Partition upcoming `next 60s` jobs into Redis Sorted Sets (`ZADD`, `ZRANGEBYSCORE now`) or O(1) **Hierarchical Timing Wheels**.\n3. **Atomic Lease Claim**: Coordinator pops due job atomically (`ZREM` / DB optimistic version `UPDATE ... WHERE version = v`) so duplicate pollers never double-fire.\n4. **Publish & Execute on Worker Pool**:\n  - Push task onto Kafka/SQS\n  - Horizontally scaled workers execute with idempotency tokens.\n5. **Heartbeat & Zombie Recovery**: If a worker crashes mid-job past its lease TTL, a reaper resets state and reschedules with backoff.",
             whyItExists: "Single-host `crontab` dies completely when an instance reboots and provides no retries, concurrency guards, or cluster scaling.",
             codeDemo: {
               language: "java",
@@ -1032,8 +1217,12 @@ public class RedisTaskScheduler {
             tradeoffs: "• **DB Polling Bottleneck**: Naive `SELECT * WHERE run_at <= NOW()` every 100ms crushes SQL under 1M+ jobs — shard poll buckets by time/hash or adopt Temporal / Timing Wheels.",
             followUpQuestions: [
               {
-                question: "What is a Hierarchical Timing Wheel?",
-                answer: "A circular buffer of timer buckets representing seconds, minutes, and hours (like a clock). Inserting and canceling tasks takes O(1) time without scanning sorted lists."
+                "question": "What is a Hierarchical Timing Wheel?",
+                "answer": "A circular buffer of timer buckets representing seconds, minutes, and hours (like a clock). Inserting and canceling tasks takes O(1) time without scanning sorted lists."
+              },
+              {
+                "question": "How do Workflow Orchestrators (Temporal / Uber Cadence) improve plain task schedulers?",
+                "answer": "Instead of chaining brittle cron triggers manually across failures, Temporal persists durable execution state and automatically resumes multi-step sagas with timers, retries, and signals."
               }
             ],
             usedInProduction: "Uber Cherami / Cadence (now Temporal), Airbnb Chronos, Celery Beat, Quartz Scheduler.",
@@ -1048,8 +1237,8 @@ public class RedisTaskScheduler {
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer: "A reliable webhook delivery engine decouples event generation via Kafka/queues, signs HTTP POST bodies with HMAC-SHA256 secrets, enforces strict timeouts against slow customer servers, and retries failed deliveries across Exponential Backoff + Full Jitter topics ending in a Dead Letter Queue.",
-            mentalModel: "Think of certified parcel couriers:\n• Dispatch attempts drop-off; if nobody answers, courier leaves a note, waits 1h -> 4h -> 12h with randomized arrival times, and pauses delivery if the building stays closed all week.",
-            whatItIs: "**5-Step Webhook Delivery Pipeline:**\n\n1. **Durable Ingest Queue**: Core checkout writes transaction -> emits webhook event to Kafka so customer downtime never blocks core APIs.\n2. **Sign Payload (`HMAC-SHA256` + Timestamp)**: Compute `HMAC(secret, timestamp + '.' + rawBody)` in headers (`X-Signature`) so receivers prevent spoofing and replay attacks.\n3. **Isolated Dispatcher with Tight Timeouts**: Enforce strict `2s` connect + `5s` read timeouts and block internal SSRF private IPs (`169.254.169.254`, `10.0.0.0/8`).\n4. **Exponential Backoff + Full Jitter**: Retry `5xx`/timeouts on escalating delayed topics (`1m -> 5m -> 30m -> 2h -> 12h + jitter`) per tenant.\n5. **Tenant Circuit Breaker & Auto-Disable**: Isolate slow customers per partition/queue so one broken tenant never starves healthy customers; pause & email admins after 3 days of 100% failure.",
+            mentalModel: "Think of certified parcel couriers:\n• Dispatch attempts drop-off\n• If nobody answers, courier leaves a note, waits 1h -> 4h -> 12h with randomized arrival times, and pauses delivery if the building stays closed all week.",
+            whatItIs: "**5-Step Webhook Delivery Pipeline:**\n\n1. **Durable Ingest Queue**: Core checkout writes transaction -> emits webhook event to Kafka so customer downtime never blocks core APIs.\n2. **Sign Payload (`HMAC-SHA256` + Timestamp)**: Compute `HMAC(secret, timestamp + '.' + rawBody)` in headers (`X-Signature`) so receivers prevent spoofing and replay attacks.\n3. **Isolated Dispatcher with Tight Timeouts**: Enforce strict `2s` connect + `5s` read timeouts and block internal SSRF private IPs (`169.254.169.254`, `10.0.0.0/8`).\n4. **Exponential Backoff + Full Jitter**: Retry `5xx`/timeouts on escalating delayed topics (`1m -> 5m -> 30m -> 2h -> 12h + jitter`) per tenant.\n5. **Tenant Circuit Breaker & Auto-Disable**:\n  - Isolate slow customers per partition/queue so one broken tenant never starves healthy customers\n  - Pause & email admins after 3 days of 100% failure.",
             whyItExists: "Customer webhook servers regularly go offline, stall for 30s, or misroute traffic — synchronous webhooks inside checkout APIs would take down your entire platform.",
             flowDiagram: {
               "title": "Resilient Webhook Delivery & Security Pipeline",
@@ -1136,8 +1325,12 @@ public class WebhookSigner {
             tradeoffs: "• **Strict Ordering vs Head-of-Line Blocking**: Pausing customer B's retry queue guarantees FIFO delivery but delays newer webhooks during temporary outages.",
             followUpQuestions: [
               {
-                question: "What is Exponential Backoff with Full Jitter?",
-                answer: "Instead of retrying at exact intervals (2s, 4s, 8s) which causes thundering herd synchronization, multiply by random jitter: `sleep = random(0, min(max_backoff, base * 2^attempt))`."
+                "question": "What is Exponential Backoff with Full Jitter?",
+                "answer": "Instead of retrying at exact intervals (2s, 4s, 8s) which causes thundering herd synchronization, multiply by random jitter: `sleep = random(0, min(max_backoff, base * 2^attempt))`."
+              },
+              {
+                "question": "What is SSRF vulnerability in custom user Webhooks and how do you block it?",
+                "answer": "Attackers register `http://169.254.169.254/latest/meta-data/` hoping your worker fetches internal AWS secrets. Resolve DNS cleanly right before connect, block private/link-local CIDRs, and route through an isolated egress proxy."
               }
             ],
             usedInProduction: "Stripe Webhooks, GitHub Webhook Delivery, Shopify Notifications, Twilio Event Streams.",
@@ -1210,8 +1403,12 @@ Phase 4: Contract (Deploy v1.3 & Cleanup)
             tradeoffs: "• **Multi-Deploy Discipline**: Requires 2–3 incremental releases across days and rollback-compatible readers (N and N-1 containers coexist cleanly during K8s rolling deploys).",
             followUpQuestions: [
               {
-                question: "How do tools like GitHub's gh-ost or pt-online-schema-change work?",
-                answer: "They create an empty shadow copy of the table, apply the schema alter, continuously copy binlog delta events from the original table to the shadow table, and perform an atomic cut-over swap."
+                "question": "How do tools like GitHub's gh-ost or pt-online-schema-change work?",
+                "answer": "They create an empty shadow copy of the table, apply the schema alter, continuously copy binlog delta events from the original table to the shadow table, and perform an atomic cut-over swap."
+              },
+              {
+                "question": "What is a Lock Timeout guard during production DDL execution?",
+                "answer": "Even non-blocking `ALTER` statements queue behind long active queries and block everyone behind them (`lock_timeout` cascade). Always wrap migrations in `SET lock_timeout = '2s'` and retry safely if contended."
               }
             ],
             usedInProduction: "GitHub gh-ost, Shopify database platform team, Stripe migrations.",
@@ -1227,7 +1424,7 @@ Phase 4: Contract (Deploy v1.3 & Cleanup)
           answer: {
             quickAnswer: "Real-time collaborative editors prevent concurrent keystrokes from scrambling documents using Operational Transformation (OT), where a central server transforms overlapping index offsets, or CRDTs, which attach globally ordered character IDs so peers merge offline or concurrently with zero central server coordination.",
             mentalModel: "• **OT**: Court stenographer adjusting everyone's insertion offsets sequentially so everyone matches.\n• **CRDT**: Numbered puzzle tiles that interlock identically no matter who snaps pieces together offline first.",
-            whatItIs: "**How Real-Time Collaborative Sync Executes Step-by-Step:**\n\n1. **Optimistic Local Edit (`0ms` UI lag)**: Keystrokes apply immediately to the user's local document tree while shipping tiny delta operations over WebSockets.\n2. **OT Sequence Path (Google Docs)**: Central doc coordinator receives conflicting `Insert(pos 5, 'X')` and `Delete(pos 4)` -> rewrites positions against acknowledged server revision numbers and broadcasts transformed deltas.\n3. **CRDT Sequence Path (Figma / Yjs)**: Each character gets an immutable fractional ID (`pos_a < new_id < pos_b`, e.g. YATA/Logoot); replicas merge operations in any order via commutative rules.\n4. **Snapshot & Compaction**: Periodically flush delta ops into compact document snapshots so opening 5-year-old docs avoids replaying 1 million keystrokes.",
+            whatItIs: "**How Real-Time Collaborative Sync Executes Step-by-Step:**\n\n1. **Optimistic Local Edit (`0ms` UI lag)**: Keystrokes apply immediately to the user's local document tree while shipping tiny delta operations over WebSockets.\n2. **OT Sequence Path (Google Docs)**: Central doc coordinator receives conflicting `Insert(pos 5, 'X')` and `Delete(pos 4)` -> rewrites positions against acknowledged server revision numbers and broadcasts transformed deltas.\n3. **CRDT Sequence Path (Figma / Yjs)**:\n  - Each character gets an immutable fractional ID (`pos_a < new_id < pos_b`, e.g. YATA/Logoot)\n  - Replicas merge operations in any order via commutative rules.\n4. **Snapshot & Compaction**: Periodically flush delta ops into compact document snapshots so opening 5-year-old docs avoids replaying 1 million keystrokes.",
             whyItExists: "Without deterministic causal position convergence, two users editing different lines simultaneously corrupt cursor indices and lose edits.",
             comparisonTable: {
               "title": "Operational Transformation (OT) vs CRDTs in Collaboration",
@@ -1285,11 +1482,15 @@ Phase 4: Contract (Deploy v1.3 & Cleanup)
    - Merging requires no central server lock; commutativity ensures identical state.`,
               explanation: "CRDTs support offline editing and peer-to-peer WebRTC synchronization without requiring an active server connection."
             },
-            tradeoffs: "• **OT vs CRDT Memory**: OT saves RAM (`minimal per-character metadata`) but demands central revision sequencing; CRDT handles seamless offline P2P sync cleanly at the cost of tombstone memory overhead.",
+            tradeoffs: "• **OT:** OT saves RAM (`minimal per-character metadata`) but demands central revision sequencing\n• **CRDT Memory:** CRDT handles seamless offline P2P sync cleanly at the cost of tombstone memory overhead.",
             followUpQuestions: [
               {
-                question: "What is a Tombstone in CRDT text editing?",
-                answer: "When a user deletes a character, the system doesn't erase it from memory; it marks it as a tombstone (invisible) to maintain valid positional coordinates for other concurrent edits."
+                "question": "What is a Tombstone in CRDT text editing?",
+                "answer": "When a user deletes a character, the system doesn't erase it from memory; it marks it as a tombstone (invisible) to maintain valid positional coordinates for other concurrent edits."
+              },
+              {
+                "question": "How do collaborative editors track 50 live user cursors without blowing up DB writes?",
+                "answer": "Cursor coordinates and User is typing presence never hit PostgreSQL or CRDT history logs—they broadcast purely as ephemeral WebSocket frames via Redis Pub/Sub."
               }
             ],
             usedInProduction: "Google Docs (OT), Figma (Custom CRDT), Apple Notes (CRDT), Notion.",
@@ -1363,8 +1564,12 @@ Phase 4: Contract (Deploy v1.3 & Cleanup)
             tradeoffs: "• **Security Flags Matter**: Always deliver browser tokens in `HttpOnly`, `Secure`, `SameSite=Lax/Strict` cookies to neutralize XSS JavaScript token theft.",
             followUpQuestions: [
               {
-                question: "Why should session tokens always use HttpOnly and SameSite cookie flags?",
-                answer: "`HttpOnly` prevents JavaScript access, completely neutralizing Cross-Site Scripting (XSS) session theft. `SameSite=Strict/Lax` prevents Cross-Site Request Forgery (CSRF)."
+                "question": "Why should session tokens always use HttpOnly and SameSite cookie flags?",
+                "answer": "`HttpOnly` prevents JavaScript access, completely neutralizing Cross-Site Scripting (XSS) session theft. `SameSite=Strict/Lax` prevents Cross-Site Request Forgery (CSRF)."
+              },
+              {
+                "question": "What is Refresh Token Rotation Reuse Detection?",
+                "answer": "If an attacker steals and uses a one-time Refresh Token after (or before) the real client refreshes it, seeing the old already-rotated token alerts auth servers to revoke the entire token family immediately."
               }
             ],
             usedInProduction: "OAuth2 / OIDC protocols, Auth0, AWS Cognito, Netflix account authentication.",
@@ -1415,8 +1620,12 @@ Phase 4: Contract (Deploy v1.3 & Cleanup)
             tradeoffs: "• **Deep Pagination Penalty & Refresh Lag**: Document updates rewrite soft-deleted immutable segments (~1s refresh lag), and `from=100000` queries force scatter-gather heaps — use `search_after` cursor tokens instead.",
             followUpQuestions: [
               {
-                question: "What is BM25 ranking algorithm?",
-                answer: "BM25 is the industry-standard probabilistic relevance scoring algorithm based on Term Frequency (TF) and Inverse Document Frequency (IDF) with document length normalization."
+                "question": "What is BM25 ranking algorithm?",
+                "answer": "BM25 is the industry-standard probabilistic relevance scoring algorithm based on Term Frequency (TF) and Inverse Document Frequency (IDF) with document length normalization."
+              },
+              {
+                "question": "How do you handle Fuzzy Typo Search and Autocomplete in Elasticsearch?",
+                "answer": "Index edge N-grams (`ap, app, appl, apple`) or Prefix FST completion suggesters for `< 20ms` autocomplete, and Levenshtein Edit-Distance 1–2 (`fuzziness: AUTO`) for typos."
               }
             ],
             usedInProduction: "Elasticsearch, Apache Solr, Amazon OpenSearch, Lucene.",
@@ -1499,8 +1708,12 @@ Phase 4: Contract (Deploy v1.3 & Cleanup)
             tradeoffs: "• **Storage Explosion vs Compute-On-Demand**: Pre-encoding 10 bitrates x 3 codecs multiplies storage footprint 15x — only pre-render top resolutions or encode niche 4K profiles lazily on demand.",
             followUpQuestions: [
               {
-                question: "What is Adaptive Bitrate Streaming (ABR)?",
-                answer: "ABR client players continuously measure local Wi-Fi/cellular bandwidth and switch dynamically between 1080p, 720p, or 480p chunks every 5-10 seconds without buffering."
+                "question": "What is Adaptive Bitrate Streaming (ABR)?",
+                "answer": "ABR client players continuously measure local Wi-Fi/cellular bandwidth and switch dynamically between 1080p, 720p, or 480p chunks every 5-10 seconds without buffering."
+              },
+              {
+                "question": "Why use MPEG-DASH / HLS chunking instead of progressive MP4 streaming?",
+                "answer": "Progressive MP4 locks bitrate upfront; chunked `4–10s` HLS/DASH segments allow instant seeking without downloading half the movie and seamless mid-playback quality upgrades/downgrades."
               }
             ],
             usedInProduction: "YouTube video ingestion, Netflix Archer transcoding platform, TikTok media pipeline.",
@@ -1535,11 +1748,15 @@ Phase 4: Contract (Deploy v1.3 & Cleanup)
 ✅ Senior Signal: "That's a great catch. I hadn't factored in the cross-region replication lag. We can address that with quorum reads or sticky regional routing."`,
               explanation: "Senior candidates treat the interviewer as a collaborative peer tackling a complex architecture problem together."
             },
-            tradeoffs: "• **Concise Clarity Over Verbose Trivia**: Explaining your thought process clearly wins; burning 10 minutes lecturing TCP handshake headers wastes vital architecture time.",
+            tradeoffs: "**Concise Clarity Over Verbose Trivia:**\n• Explaining your thought process clearly wins\n• Burning 10 minutes lecturing TCP handshake headers wastes vital architecture time.",
             followUpQuestions: [
               {
-                question: "How should you conclude the final 3 minutes of a system design interview?",
-                answer: "Summarize: To recap, our architecture satisfies the 100M DAU requirement with sub-50ms latency using X caching. If we had more time, the two areas I would strengthen next are automated multi-region DR failover and telemetry metrics."
+                "question": "How should you conclude the final 3 minutes of a system design interview?",
+                "answer": "Summarize: To recap, our architecture satisfies the 100M DAU requirement with sub-50ms latency using X caching. If we had more time, the two areas I would strengthen next are automated multi-region DR failover and telemetry metrics."
+              },
+              {
+                "question": "What questions are strongest to ask in the opening 4 minutes?",
+                "answer": "Focus strictly on scale & correctness drivers: Daily Active Users, Read vs Write ratio, latency SLA, strict vs eventual consistency per flow, and peak burst traffic expectations."
               }
             ],
             usedInProduction: "Google, Meta, and Amazon Staff Bar Raiser evaluation standards.",

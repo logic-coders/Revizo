@@ -104,9 +104,12 @@ export const communicationTracingCategory: Category = {
               "• **Availability Chain Math**: Calling 5 synchronous REST/gRPC services in a row means if each is `99.9%` available, total availability drops to `0.999^5 = 99.5%` (over 3.6 hours downtime per month). Break long chains with async Kafka events!",
             followUpQuestions: [
               {
-                question: "Why can't browsers call gRPC services directly without a proxy?",
-                answer:
-                  "Standard browsers don't expose raw HTTP/2 framing control needed by native gRPC trailers. You either put REST/BFF in front at the API Gateway or translate via `gRPC-Web` (Envoy)."
+                "question": "Why can't browsers call gRPC services directly without a proxy?",
+                "answer": "Standard browsers don't expose raw HTTP/2 framing control needed by native gRPC trailers. You either put REST/BFF in front at the API Gateway or translate via `gRPC-Web` (Envoy)."
+              },
+              {
+                "question": "How does HTTP/2 multiplexing make **gRPC** vastly faster than JSON/REST for tight internal microservice meshes?",
+                "answer": "gRPC transmits binary Protobuf payloads (`~5x` smaller/faster to parse than text JSON) multiplexed concurrently over single persistent HTTP/2 TCP streams (`zero handshake overhead + native streaming + strict deadlines`)."
               }
             ],
             usedInProduction:
@@ -175,9 +178,12 @@ export const communicationTracingCategory: Category = {
               "• Keeping both old and new fields temporarily adds a bit of mapping code during transitions — mark old fields `@Deprecated`, emit `Sunset` headers, and track consumer metrics so you clean them up promptly.",
             followUpQuestions: [
               {
-                question: "When adding a new optional field to a Kafka topic (`BACKWARD` compatibility), why upgrade Consumers BEFORE Producers?",
-                answer:
-                  "Under **BACKWARD** mode, new consumers know how to read both old and new events safely (using a default if the new field is missing). If you upgrade producers first, old consumers reading the brand-new field might reject or ignore crucial new behavior!"
+                "question": "When adding a new optional field to a Kafka topic (`BACKWARD` compatibility), why upgrade Consumers BEFORE Producers?",
+                "answer": "Under **BACKWARD** mode, new consumers know how to read both old and new events safely (using a default if the new field is missing). If you upgrade producers first, old consumers reading the brand-new field might reject or ignore crucial new behavior!"
+              },
+              {
+                "question": "During Expand-and-Contract DB column renames (`full_name -> first_name, last_name`), how many separate zero-downtime deploys are cleanly needed?",
+                "answer": "Three decoupled steps: (1) **Expand** (`add new nullable cols + trigger/dual-write in v1.1`), (2) **Backfill + Switch Reads** cleanly in v1.2, (3) **Contract** (`drop old column only after 100% old pods shut down`)."
               }
             ],
             usedInProduction:
@@ -197,7 +203,7 @@ export const communicationTracingCategory: Category = {
             mentalModel:
               "• Think of a grocery checkout belt:\n  - If one item has a damaged barcode (**Poison Pill**), you don't freeze the entire store line for 30 minutes retrying the scanner.\n  - You move that one cart aside to Customer Service (**Retry Topic / DLQ**) so the next 500 shoppers check out smoothly!",
             whatItIs:
-              "**Step-by-Step Non-Blocking Event Error Handling:**\n1. **Fast Initial Processing**: Consumer reads an event from the main topic (`orders`) and validates/processes it.\n2. **Immediate Brief Retry (Milliseconds)**: For tiny transient blips, retry 1–2 times briefly in memory.\n3. **Route to Non-Blocking Retry Topics (`1m -> 5m -> 30m`)**: If the downstream DB or API is still failing, forward the failed event onto a separate retry topic with a delay and **commit the main offset** so healthy traffic keeps flowing!\n4. **Send Exhausted Events to the Dead Letter Topic (`orders.DLT`)**: If retries still fail (e.g., corrupted JSON or business violation), move the message to `.DLT` along with the original error stack trace headers.\n5. **Alert, Fix Bug & Replay Safely**: PagerDuty/Slack alerts SREs on `.DLT` spikes; after deploying a fix, replay `.DLT` events back through an **idempotent** consumer.",
+              "**Step-by-Step Non-Blocking Event Error Handling:**\n1. **Fast Initial Processing**: Consumer reads an event from the main topic (`orders`) and validates/processes it.\n2. **Immediate Brief Retry (Milliseconds)**: For tiny transient blips, retry 1–2 times briefly in memory.\n3. **Route to Non-Blocking Retry Topics (`1m -> 5m -> 30m`)**: If the downstream DB or API is still failing, forward the failed event onto a separate retry topic with a delay and **commit the main offset** so healthy traffic keeps flowing!\n4. **Send Exhausted Events to the Dead Letter Topic (`orders.DLT`)**: If retries still fail (e.g., corrupted JSON or business violation), move the message to `.DLT` along with the original error stack trace headers.\n5. **Alert, Fix Bug & Replay Safely**:\n  - PagerDuty/Slack alerts SREs on `.DLT` spikes\n  - After deploying a fix, replay `.DLT` events back through an **idempotent** consumer.",
             whyItExists:
               "A single malformed JSON event or bad customer ID without a DLQ crashes and restarts consumer pods forever, backing up millions of healthy events behind it.",
             flowDiagram: {
@@ -265,9 +271,12 @@ export const communicationTracingCategory: Category = {
               "• **Ordering Nuance**: Moving failed event #5 to a side retry topic lets healthy event #6 process first! If strict per-key sequence matters (`OrderCancelled` after `OrderCreated` for `order-99`), check entity timestamps/version numbers inside your consumer.",
             followUpQuestions: [
               {
-                question: "Why can blocking `Thread.sleep(60_000)` retries inside `@KafkaListener` cause Kafka Consumer Group Rebalancing storms?",
-                answer:
-                  "Because if processing/sleeping takes longer than `max.poll.interval.ms` (default 5 minutes), the Kafka broker assumes your consumer crashed, kicks it out, and rebalances the entire consumer group repeatedly!"
+                "question": "Why can blocking `Thread.sleep(60_000)` retries inside `@KafkaListener` cause Kafka Consumer Group Rebalancing storms?",
+                "answer": "Because if processing/sleeping takes longer than `max.poll.interval.ms` (default 5 minutes), the Kafka broker assumes your consumer crashed, kicks it out, and rebalances the entire consumer group repeatedly!"
+              },
+              {
+                "question": "Why should retry consumers wait via Delayed Retry Topics (`retry-5s`, `retry-1m`, `retry-15m`) instead of `Thread.sleep()` inside Kafka pollers?",
+                "answer": "`Thread.sleep(60000)` blocks the entire partition consumer thread holding heartbeat stalls -> triggers `max.poll.interval.ms` crash-loop rebalancing! Publishing to tiered delayed retry topics frees healthy partition traffic immediately!"
               }
             ],
             usedInProduction:
@@ -333,12 +342,15 @@ export const communicationTracingCategory: Category = {
               explanation: "When `user-service` tries renaming `tier` to `level`, its own CI fails automatically against this Pact contract before reaching staging!"
             },
             tradeoffs:
-              "• **Wait Time for Provider Sync**: Consumers publish contracts first; Providers must have a Pact Broker webhook or scheduled pipeline verifying new contracts smoothly. Also **never encode concrete field values (`tier == GOLD`)** — check **types/structure** cleanly (`stringType`).",
+              "**Wait Time for Provider Sync:**\n• Consumers publish contracts first\n• Providers must have a Pact Broker webhook or scheduled pipeline verifying new contracts smoothly. Also **never encode concrete field values (`tier == GOLD`)** — check **types/structure** cleanly (`stringType`).",
             followUpQuestions: [
               {
-                question: "Can Pact / Spring Cloud Contract also verify asynchronous Kafka message schemas, not just REST APIs?",
-                answer:
-                  "Yes! Both **Pact Message** and **Spring Cloud Contract Messaging** generate and verify JSON/Avro event contracts cleanly — ensuring `order-service` publishes every event attribute `notification-service` reads without running a real Kafka broker!"
+                "question": "Can Pact / Spring Cloud Contract also verify asynchronous Kafka message schemas, not just REST APIs?",
+                "answer": "Yes! Both **Pact Message** and **Spring Cloud Contract Messaging** generate and verify JSON/Avro event contracts cleanly — ensuring `order-service` publishes every event attribute `notification-service` reads without running a real Kafka broker!"
+              },
+              {
+                "question": "What does a **Pact Broker `can-i-deploy`** gate verify before releasing a Producer microservice update?",
+                "answer": "Verifies mathematically that the Producer's new branch satisfies *every* active Consumer Pact contract currently deployed in `Production` before Kubernetes CI approves rollout!"
               }
             ],
             usedInProduction:
@@ -432,9 +444,12 @@ export const communicationTracingCategory: Category = {
               "• **Event Size & Data Ownership**: Avoid putting huge binary arrays or unneeded sensitive PII inside ECST Kafka events, and enforce strict schema evolution rules since more services depend on those snapshot fields.",
             followUpQuestions: [
               {
-                question: "When consumers maintain local snapshots via ECST, what happens if an event arrives out of order (`Updated` before `Created`)?",
-                answer:
-                  "Include a monotonic `version` number or `updatedAt` timestamp in every ECST event! Consumers run conditional updates (`WHERE entity_version < incoming.version`) so an older delayed retry never overwrites fresher data."
+                "question": "When consumers maintain local snapshots via ECST, what happens if an event arrives out of order (`Updated` before `Created`)?",
+                "answer": "Include a monotonic `version` number or `updatedAt` timestamp in every ECST event! Consumers run conditional updates (`WHERE entity_version < incoming.version`) so an older delayed retry never overwrites fresher data."
+              },
+              {
+                "question": "What fatal flaw occurs if you publish slim **Event Notification** pings (`OrderCreated(id=42)`) under sudden massive consumer spikes?",
+                "answer": "If 1M notifications hit, all downstream consumers simultaneously callback `GET /orders/42` hammering the Orders DB—whereas **Event-Carried State Transfer** embeds full snapshot fields cleanly (`total, currency, items`) eliminating callback storms!"
               }
             ],
             usedInProduction:
@@ -521,9 +536,12 @@ export const communicationTracingCategory: Category = {
               "• **Hot Partition Key Skew**: If 1 VIP merchant generates 40% of all site orders and you key strictly by `merchantId`, that single partition bottlenecks 1 pod! Key instead by finer-grained `orderId` or add sub-sharding keys where needed.",
             followUpQuestions: [
               {
-                question: "If you have a Kafka topic with 6 partitions and scale Kubernetes deployment from 6 pods to 12 pods, what happens?",
-                answer:
-                  "In one consumer group, a single partition can ONLY be read by **one consumer thread** at a time! Pods 7 through 12 will sit **100% idle** unless you either increase partition count or push slow DB work into keyed worker pools carefully."
+                "question": "If you have a Kafka topic with 6 partitions and scale Kubernetes deployment from 6 pods to 12 pods, what happens?",
+                "answer": "In one consumer group, a single partition can ONLY be read by **one consumer thread** at a time! Pods 7 through 12 will sit **100% idle** unless you either increase partition count or push slow DB work into keyed worker pools carefully."
+              },
+              {
+                "question": "How does `CooperativeStickyAssignor` in modern Kafka prevent global consumer fleet pauses during rolling deploys?",
+                "answer": "Eager rebalancing revokes ALL partitions from ALL consumers globally (`stop-the-world pause!`), whereas Cooperative rebalancing revokes ONLY the minimal partitions shifting to new pods cleanly!"
               }
             ],
             usedInProduction:
@@ -543,7 +561,7 @@ export const communicationTracingCategory: Category = {
             mentalModel:
               "• Imagine a fast cookie conveyor belt feeding a slower box-packer:\n  - **Without Backpressure**: The belt keeps dumping 500 cookies/min until cookies crash onto the floor (**JVM Heap OOM / Dropped Requests**).\n  - **With Backpressure**: The packer taps a button saying Send me **8 cookies cleanly** (**`request(8)`**), or pauses the belt briefly while catching up (**Kafka `pause()` / HTTP `429`**)!",
             whatItIs:
-              "**3 Layers of Microservice Backpressure & Flow Control:**\n1. **Layer 1 — Bounded Queues + Explicit Rejection (`HTTP 503` / `CallerRuns`)**: Never use unbounded in-memory queues (`new LinkedBlockingQueue()` without capacity!). Cap queue size and shed/reject excess cleanly early.\n2. **Layer 2 — Reactive Pull Protocol (`Flux` / RSocket / gRPC Flow Control)**: Reactive consumers pull dynamically (`subscription.request(16)`), so downstream sockets apply TCP window backpressure all the way upstream automatically.\n3. **Layer 3 — Kafka Consumer Pacing (`max.poll.records` + `.pause()`)**: Reduce batch fetch size when per-message processing is heavy; if downstream Postgres stalls, call `listenerContainer.pause()` to stop fetching records while keeping heartbeats alive (avoiding consumer group rebalance!).",
+              "**3 Layers of Microservice Backpressure & Flow Control:**\n1. **Layer 1 — Bounded Queues + Explicit Rejection (`HTTP 503` / `CallerRuns`)**: Never use unbounded in-memory queues (`new LinkedBlockingQueue()` without capacity!). Cap queue size and shed/reject excess cleanly early.\n2. **Layer 2 — Reactive Pull Protocol (`Flux` / RSocket / gRPC Flow Control)**: Reactive consumers pull dynamically (`subscription.request(16)`), so downstream sockets apply TCP window backpressure all the way upstream automatically.\n3. **Layer 3 — Kafka Consumer Pacing (`max.poll.records` + `.pause()`)**:\n  - Reduce batch fetch size when per-message processing is heavy\n  - If downstream Postgres stalls, call `listenerContainer.pause()` to stop fetching records while keeping heartbeats alive (avoiding consumer group rebalance!).",
             whyItExists:
               "When downstream databases slow down cleanly under load, unbounded fast producers quickly blow JVM memory (`OOMKilled`) if there is no backpressure signal.",
             flowDiagram: {
@@ -611,9 +629,12 @@ export const communicationTracingCategory: Category = {
               "• **Reactive vs Virtual Threads**: Don't adopt complex full-stack WebFlux Reactive streams *just* for concurrency if your team runs Java 21 Virtual Threads — use simple bounded `Semaphore` + Kafka/HTTP `429`/`503` backpressure unless doing massive streaming (`SSE`/`RSocket`).",
             followUpQuestions: [
               {
-                question: "In Kafka, what happens if slow DB processing stops a consumer from calling `poll()` for 6 minutes (longer than `max.poll.interval.ms`)?",
-                answer:
-                  "Kafka kicks the slow consumer out of the consumer group and triggers a **Rebalance**, handing the exact same uncommitted messages to another pod which also slows down! Fix this cleanly by reducing `max.poll.records` (`e.g. 50`) OR calling `consumer.pause()` while processing slows."
+                "question": "In Kafka, what happens if slow DB processing stops a consumer from calling `poll()` for 6 minutes (longer than `max.poll.interval.ms`)?",
+                "answer": "Kafka kicks the slow consumer out of the consumer group and triggers a **Rebalance**, handing the exact same uncommitted messages to another pod which also slows down! Fix this cleanly by reducing `max.poll.records` (`e.g. 50`) OR calling `consumer.pause()` while processing slows."
+              },
+              {
+                "question": "In Kafka consumers (`max.poll.records`), how do you prevent memory OOM or rebalance drops when processing slow batches?",
+                "answer": "Keep `max.poll.records` tuned modestly (`e.g. 50–100`) OR use `.pause(partitions)`/`resume()` flow control whenever downstream async executor queues back up (`keeping poll() alive without losing partition ownership!`)."
               }
             ],
             usedInProduction:
@@ -709,9 +730,12 @@ export const communicationTracingCategory: Category = {
               "• **Stateful Socket Scaling**: Long-lived SSE and WebSocket streams tie open sockets to specific pods — scale them across pods via a shared **Redis Pub/Sub / Kafka fan-out** layer and configure generous API Gateway idle timeouts.",
             followUpQuestions: [
               {
-                question: "Why do most LLM AI apps and live progress tickers choose Server-Sent Events (SSE) over WebSockets?",
-                answer:
-                  "Because AI streaming and job progress updates only push data **one way (server -> browser)**! SSE works over standard HTTP/2, traverses corporate firewalls easily, auto-reconnects out of the box in `EventSource`, and needs far less plumbing than WebSockets."
+                "question": "Why do most LLM AI apps and live progress tickers choose Server-Sent Events (SSE) over WebSockets?",
+                "answer": "Because AI streaming and job progress updates only push data **one way (server -> browser)**! SSE works over standard HTTP/2, traverses corporate firewalls easily, auto-reconnects out of the box in `EventSource`, and needs far less plumbing than WebSockets."
+              },
+              {
+                "question": "Why must Webhook receivers verify cryptographic HMAC signatures (`X-Signature-256`) + timestamps cleanly?",
+                "answer": "Without verifying HMAC-SHA256 payloads + tight timestamp replay checks (`< 5m`), any internet scanner discovering your callback URL can forge fake `'PAYMENT_SUCCEEDED'` webhooks crediting accounts cleanly for free!"
               }
             ],
             usedInProduction:

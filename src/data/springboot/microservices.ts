@@ -38,11 +38,15 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Do you still need Eureka in Kubernetes?** Usually **NO**! Kubernetes built-in `Service` DNS (`http://payment-service:8080`) + kube-proxy/Ingress handles service discovery and load balancing natively without managing Eureka servers.",
             followUpQuestions: [
               {
-                question: "What is Eureka's Self-Preservation Mode?",
-                answer: "• If >15% of instances suddenly miss heartbeats (usually a brief network glitch rather than all servers dying), Eureka stops deleting instances from the registry so traffic doesn't collapse completely."
+                "question": "What is Eureka's Self-Preservation Mode?",
+                "answer": "• If >15% of instances suddenly miss heartbeats (usually a brief network glitch rather than all servers dying), Eureka stops deleting instances from the registry so traffic doesn't collapse completely."
+              },
+              {
+                "question": "When deploying Spring Boot cleanly inside Kubernetes (`EKS/GKE`), should you drop Netflix Eureka entirely?",
+                "answer": "YES—Kubernetes already provides native DNS (`svc.cluster.local`), `kube-proxy`/Cilium/Envoy L7 load balancing, and Readiness Endpoint pruning natively; maintaining separate Eureka clusters inside K8s duplicates infrastructure needlessly!"
               }
             ],
-            usedInProduction: "• Widely used in VMs/AWS ECS/hybrid Spring Cloud setups; pure Kubernetes clusters prefer native K8s `Service` DNS.",
+            usedInProduction: "• Widely used in VMs/AWS ECS/hybrid Spring Cloud setups\n• Pure Kubernetes clusters prefer native K8s `Service` DNS.",
             relatedTopics: ["sb-spring-cloud-gateway", "sb-openfeign-http-exchange", "sb-circuit-breaker-resilience4j"]
           }
         },
@@ -55,7 +59,7 @@ export const springBootMicroservicesCategory: Category = {
           answer: {
             quickAnswer: "**Spring Cloud Gateway** is a non-blocking API Gateway built on **WebFlux & Netty**. Every incoming request is matched using **Route Predicates** (checks URL path, HTTP method, headers -> *which service should handle this?*), modified by **Gateway Filters** (JWT validation, rate limiting, header injection, path rewrite), and routed downstream.",
             mentalModel: "Think of airport immigration:\n• **Route Predicates** are the directional signs: Flights A–M -> Gate 1 (`Path=/api/orders/**`, `Method=GET`).\n• **Gateway Filters** are the officers along that lane inspecting passports (JWT Auth), counting passengers (Rate Limit), and stamping headers before passing you through.",
-            whatItIs: "**The 3 Building Blocks of a Route:**\n1. **Route**: Destination service URI (`lb://ORDER-SERVICE` or `http://orders:8080`).\n2. **Predicate**: Condition (`true`/`false`) testing Path, Method, Header, Query param, or Time to select the route.\n3. **Filter**: Modifies request *before* forwarding or response *after* returning (`AddRequestHeader`, `RewritePath`, `RequestRateLimiter`, `CircuitBreaker`).\n• **Replaced Netflix Zuul 1**: Zuul 1 was thread-blocking; Spring Cloud Gateway is fully async non-blocking (Netty).",
+            whatItIs: "**The 3 Building Blocks of a Route:**\n1. **Route**: Destination service URI (`lb://ORDER-SERVICE` or `http://orders:8080`).\n2. **Predicate**: Condition (`true`/`false`) testing Path, Method, Header, Query param, or Time to select the route.\n3. **Filter**: Modifies request *before* forwarding or response *after* returning (`AddRequestHeader`, `RewritePath`, `RequestRateLimiter`, `CircuitBreaker`).\n**Replaced Netflix Zuul 1:**\n• Zuul 1 was thread-blocking\n• Spring Cloud Gateway is fully async non-blocking (Netty).",
             whyItExists: "• Clients shouldn't know 25 internal microservice URLs, handle 25 CORS configs, or deal with cross-cutting auth/rate-limiting on every service.",
             comparisonTable: {
               title: "Route Predicate vs GatewayFilter vs GlobalFilter",
@@ -84,8 +88,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Golden Non-Blocking Rule**: NEVER run blocking code (`JDBC`, `.block()`, `Thread.sleep()`) inside a custom Gateway Filter — blocking Netty's tiny event loop stalls **all traffic across your entire app**!\n• **Dependency clash**: Keep `spring-boot-starter-web` out of the Gateway module.",
             followUpQuestions: [
               {
-                question: "Why won't Spring Cloud Gateway start if spring-boot-starter-web is on the classpath?",
-                answer: "• Spring Cloud Gateway requires WebFlux (`Netty`), while `starter-web` brings Servlet Tomcat (`spring-cloud-starter-gateway` fails fast with a clear conflict message — note Boot 3.2+ also introduced separate `spring-cloud-starter-gateway-mvc` for servlet/Virtual Thread setups)."
+                "question": "Why won't Spring Cloud Gateway start if spring-boot-starter-web is on the classpath?",
+                "answer": "• Spring Cloud Gateway requires WebFlux (`Netty`), while `starter-web` brings Servlet Tomcat (`spring-cloud-starter-gateway` fails fast with a clear conflict message — note Boot 3.2+ also introduced separate `spring-cloud-starter-gateway-mvc` for servlet/Virtual Thread setups)."
+              },
+              {
+                "question": "Why does putting a blocking `Thread.sleep()` or JDBC `JpaRepository` lookup inside a Spring Cloud Gateway Filter freeze throughput?",
+                "answer": "Spring Cloud Gateway builds cleanly atop **Netty Reactive WebFlux (`event loop threads = CPU cores`)**—blocking event loop threads freezes thousands of concurrent routed HTTP proxies instantaneously (`always use non-blocking WebClient/ReactiveRedis in Gateway Filters!`)."
               }
             ],
             usedInProduction: "• Serves as the single BFF / edge API gateway in Spring Cloud platforms handling SSL, rate limiting, OAuth2 token relay, and canary routing.",
@@ -121,8 +129,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Manual `new RestClient` Trap**: Calling `RestClient.create()` or `new Thread(...)` manually **breaks** `traceId` propagation! Always use injected `RestClient.Builder` and Spring's `TaskDecorator` / Micrometer `ContextSnapshot`.",
             followUpQuestions: [
               {
-                question: "What is Baggage in Micrometer Tracing?",
-                answer: "• Custom business keys (like `tenantId` or `region`) attached to the trace context so they travel automatically across HTTP and Kafka hops without editing API signatures."
+                "question": "What is Baggage in Micrometer Tracing?",
+                "answer": "• Custom business keys (like `tenantId` or `region`) attached to the trace context so they travel automatically across HTTP and Kafka hops without editing API signatures."
+              },
+              {
+                "question": "How do logs in Logback automatically include `[traceId, spanId]` in Spring Boot 3 without manually passing MDC everywhere?",
+                "answer": "`micrometer-tracing-bridge-otel` automatically populates SLF4J MDC fields `traceId` & `spanId` cleanly on request threads (plus `Hooks.enableAutomaticContextPropagation()` for Reactor/Async threads!)."
               }
             ],
             usedInProduction: "• Backbone of production debugging in Grafana Tempo, Datadog APM, AWS X-Ray, and Jaeger across microservice clouds.",
@@ -158,8 +170,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Kubernetes Alternative**: Many K8s teams use **Kubernetes ConfigMaps** + `spring.config.import=kubernetes:` (or Stakater Reloader) so pods stay self-contained without needing a separate Config Server.",
             followUpQuestions: [
               {
-                question: "Why isn't /actuator/refresh enough on a 20-pod Kubernetes deployment?",
-                answer: "• Hitting `/actuator/refresh` only reaches the **1 random pod** routed by the load balancer!\n• Use **Spring Cloud Bus** (`/actuator/busrefresh` over Kafka/RabbitMQ) to broadcast the reload to all 20 pods at once."
+                "question": "Why isn't /actuator/refresh enough on a 20-pod Kubernetes deployment?",
+                "answer": "• Hitting `/actuator/refresh` only reaches the **1 random pod** routed by the load balancer!\n• Use **Spring Cloud Bus** (`/actuator/busrefresh` over Kafka/RabbitMQ) to broadcast the reload to all 20 pods at once."
+              },
+              {
+                "question": "Why does **`@RefreshScope`** break or require care on `@Scheduled` cron jobs or stateful DB `HikariDataSource` beans?",
+                "answer": "`@RefreshScope` destroys and lazily recreates proxies on `/actuator/refresh` (`interrupting active pools if placed blindly on DataSources`). Reserve it strictly for stateless config/feature holders (`or use K8s rolling restarts for immutable 12-factor configs!`)."
               }
             ],
             usedInProduction: "• Used for live feature toggles, partner timeouts, and dynamic rate thresholds across Spring Cloud enterprise estates.",
@@ -195,8 +211,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Deprecation Rule**: Always support old versions for an announced sunset window (e.g., 6 months) and include HTTP `Deprecation` and `Sunset` headers on v1 responses.",
             followUpQuestions: [
               {
-                question: "When should you create /v2/ vs updating /v1/ in place?",
-                answer: "• **Safe in `/v1/`**: Adding optional new fields to JSON response or optional query filters.\n• **Needs `/v2/`**: Renaming/deleting fields, changing field types (`int` -> `object`), or changing auth/validation contracts."
+                "question": "When should you create /v2/ vs updating /v1/ in place?",
+                "answer": "• **Safe in `/v1/`**: Adding optional new fields to JSON response or optional query filters.\n• **Needs `/v2/`**: Renaming/deleting fields, changing field types (`int` -> `object`), or changing auth/validation contracts."
+              },
+              {
+                "question": "How should OpenAPI / Swagger docs manage simultaneous support for `/v1` and `/v2` endpoints cleanly?",
+                "answer": "Use SpringDoc `GroupedOpenApi` slices grouping `@RequestMapping(\"/api/v1/**\")` vs `\"/api/v2/**\"`, marking `/v1` operations `@Deprecated` alongside clear `Sunset` HTTP response headers!"
               }
             ],
             usedInProduction: "• Public developer platforms (Stripe, Twilio) almost universally use URI Path versioning (`/v1/`) for simplicity and gateway routing.",
@@ -242,8 +262,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Exception Mapping**: Remember to configure `.defaultStatusHandler(HttpStatusCode::is4xxClientError, ...)` on `RestClient.Builder` if you want to translate downstream 404/409 responses into clean domain exceptions.\n• **Timeouts always required**: Always configure connect/read timeouts on downstream HTTP clients!",
             followUpQuestions: [
               {
-                question: "Why did the Spring team introduce @HttpExchange instead of keeping OpenFeign?",
-                answer: "• OpenFeign was blocking-only (couldn't return `Mono`/`Flux`), depended on Spring Cloud release trains, and struggled with AOT/GraalVM Native Images — Spring 6 `@HttpExchange` unifies sync (`RestClient`) and reactive (`WebClient`) natively."
+                "question": "Why did the Spring team introduce @HttpExchange instead of keeping OpenFeign?",
+                "answer": "• OpenFeign was blocking-only (couldn't return `Mono`/`Flux`), depended on Spring Cloud release trains, and struggled with AOT/GraalVM Native Images — Spring 6 `@HttpExchange` unifies sync (`RestClient`) and reactive (`WebClient`) natively."
+              },
+              {
+                "question": "What advantage do Spring Boot 3.x **`@HttpExchange` HTTP Interfaces** have over third-party Netflix OpenFeign?",
+                "answer": "Native `@HttpExchange` runs built directly inside core Spring Framework 6—supporting sync `RestClient`, reactive `WebClient`, virtual threads, and **GraalVM AOT Native Images** seamlessly cleanly without external Feign starter maintenance!"
               }
             ],
             usedInProduction: "• Modern Spring Boot 3.2+ microservices use `@HttpExchange` + `RestClient` + `@CircuitBreaker` cleanly on interface methods.",
@@ -265,7 +289,7 @@ export const springBootMicroservicesCategory: Category = {
           answer: {
             quickAnswer: "Resilience4j **Circuit Breaker** stops one dead downstream service from hanging all threads across your app. It switches between 3 states: **1. `CLOSED`** (normal traffic flows), **2. `OPEN`** (failure rate exceeded e.g. 50% -> calls fail-fast into fallback without waiting!), and **3. `HALF-OPEN`** (after wait timer, sends a few trial calls to see if recovery succeeded).",
             mentalModel: "Think of your home electrical breaker box:\n• Normally the switch stays **`CLOSED`** and electricity flows.\n• If a wire shorts (**50%+ failures**), the breaker trips **`OPEN`** instantly so the house doesn't burn down (**saves your Tomcat thread pool**).\n• After 10 seconds, you test **`HALF-OPEN`** — if the first 5 calls succeed, it snaps back to **`CLOSED`**!",
-            whatItIs: "**Exact State Machine Transitions:**\n1. **`CLOSED` (Healthy)**: Tracks last `slidingWindowSize` (e.g. 20) calls. If failures > `failureRateThreshold` (e.g. 50%) -> trips to `OPEN`.\n2. **`OPEN` (Failing Fast)**: Rejects all requests in **< 1ms** with `CallNotPermittedException` -> invokes your `fallbackMethod` immediately without hitting the dead service!\n3. **`HALF-OPEN` (Recovery Check)**: After `waitDurationInOpenState` (e.g. 10s), permits `5` trial requests. If they succeed -> `CLOSED`; if they fail -> back to `OPEN`!",
+            whatItIs: "**Exact State Machine Transitions:**\n1. **`CLOSED` (Healthy)**: Tracks last `slidingWindowSize` (e.g. 20) calls. If failures > `failureRateThreshold` (e.g. 50%) -> trips to `OPEN`.\n2. **`OPEN` (Failing Fast)**: Rejects all requests in **< 1ms** with `CallNotPermittedException` -> invokes your `fallbackMethod` immediately without hitting the dead service!\n3. **`HALF-OPEN` (Recovery Check)**:\n  - After `waitDurationInOpenState` (e.g. 10s), permits `5` trial requests. If they succeed -> `CLOSED`\n  - If they fail -> back to `OPEN`!",
             whyItExists: "• Without a Circuit Breaker, a dead downstream service makes every calling thread wait 30s for a TCP timeout — freezing all Tomcat threads and causing a total platform outage.",
             flowDiagram: {
               title: "Resilience4j Circuit Breaker 3-State Machine",
@@ -307,8 +331,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **4xx Trap**: If a downstream returns `400 Bad Request` or `404 Not Found` because users sent invalid data, configure `ignoreExceptions` — only `5xx` and timeouts should trip a Circuit Breaker!\n• **Hystrix note**: Netflix Hystrix was retired years ago — **Resilience4j** is the official Spring Cloud standard.",
             followUpQuestions: [
               {
-                question: "Why should business exceptions (like 400 Bad Request) be in ignoreExceptions?",
-                answer: "• A `400` means the *caller* passed bad data, not that the downstream server is broken — tripping the Circuit Breaker to `OPEN` would take down valid requests for everyone!"
+                "question": "Why should business exceptions (like 400 Bad Request) be in ignoreExceptions?",
+                "answer": "• A `400` means the *caller* passed bad data, not that the downstream server is broken — tripping the Circuit Breaker to `OPEN` would take down valid requests for everyone!"
+              },
+              {
+                "question": "Why must a Circuit Breaker ALWAYS pair with a tight downstream **Timeout** (`connectTimeout` + `readTimeout`)?",
+                "answer": "If downstream TCP sockets hang infinitely (`readTimeout = 0`), threads stay stuck forever never returning exceptions or completing calls—so the Circuit Breaker's error/duration ring buffer **never records failures** cleanly to trip OPEN!"
               }
             ],
             usedInProduction: "• Protects every payment bank integration, SMS/email provider, and recommendation call in modern Spring Boot platforms.",
@@ -344,8 +372,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Stacking Trap**: If you put both `@CircuitBreaker` and `@Retry` on one method, make sure `@CircuitBreaker` runs **outer** or **inner** intentionally! By default in Resilience4j, `Retry` wraps `CircuitBreaker` — meaning if Retry succeeds on attempt 2, CircuitBreaker stays clean unless all attempts fail (configurable via `retryAspectOrder`).",
             followUpQuestions: [
               {
-                question: "Why should you NEVER retry non-idempotent POST requests without an Idempotency-Key?",
-                answer: "• If the server charged the customer's card and the response timed out right on the way back, retrying `POST /charge` blindly would **double-charge the customer**!"
+                "question": "Why should you NEVER retry non-idempotent POST requests without an Idempotency-Key?",
+                "answer": "• If the server charged the customer's card and the response timed out right on the way back, retrying `POST /charge` blindly would **double-charge the customer**!"
+              },
+              {
+                "question": "Why MUST `Retry` sit *outside* `CircuitBreaker` (or strictly retry idempotent GET / keyed POST calls)?",
+                "answer": "If `Retry` keeps hammering an already `OPEN` failing service 3x synchronously, it multiplies traffic storms cleanly (`always check predicate: retry IOException/503 ONLY, never retry 400/401/409, and order annotations via resilience4j.aspect-order!`)."
               }
             ],
             usedInProduction: "• Standard protection on S3 uploads, webhook dispatchers, optimistic locking conflicts, and internal gRPC/REST clients.",
@@ -361,7 +393,7 @@ export const springBootMicroservicesCategory: Category = {
           answer: {
             quickAnswer: "**RateLimiter** caps how many calls happen **over a time period** (e.g., max 50 calls/second to respect a partner API quota). **Bulkhead** caps how many calls run **at the exact same moment in parallel** (e.g., max 5 concurrent threads), stopping one slow PDF/report endpoint from stealing every Tomcat thread and crashing the rest of the app.",
             mentalModel: "Think of a ship vs a stadium turnstile:\n• **RateLimiter**: A stadium turnstile allowing max **50 people per minute** through.\n• **Bulkhead**: Watertight compartments inside a ship's hull — if one slow feature floods with blocked threads, watertight doors isolate it so the rest of the app stays afloat!",
-            whatItIs: "**The Two Resilience4j Bulkhead Modes:**\n• **`SEMAPHORE` Bulkhead (Lightweight Default)**: Limits simultaneous calls (`maxConcurrentCalls: 10`) on current threads using a semaphore.\n• **`THREADPOOL` Bulkhead**: Gives slow tasks a separate dedicated bounded thread pool + queue (works nicely with `CompletableFuture`, totally isolates Tomcat threads!).",
+            whatItIs: "**The Two Resilience4j Bulkhead Modes:**\n• **`SEMAPHORE` Bulkhead (Lightweight Default)**: Limits simultaneous calls (`maxConcurrentCalls: 10`) on current threads using a semaphore.\n• **`THREADPOOL` Bulkhead**: Gives slow tasks a separate dedicated bounded thread pool + queue (works nicely with `CompletableFuture`, totally isolates Tomcat threads!).\n\n**Concrete Contrast Example (`Checkout -> PaymentGateway`):**\n• **RateLimiter:** Caps calls at `100 requests/sec` protecting downstream SLA quotas cleanly regardless of speed\n• **Bulkhead:** Caps strictly `20 concurrent active in-flight calls` so if `PaymentGateway` hangs for 10s, Tomcat's remaining 180 threads stay 100% free for product browsing!",
             whyItExists: "• If a third-party PDF service takes 20s to respond, just 200 concurrent users waiting on it would exhaust all 200 Tomcat threads and bring down your `/health` and `/login` endpoints too!",
             comparisonTable: {
               title: "Resilience4j RateLimiter vs Bulkhead",
@@ -381,8 +413,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **`THREADPOOL` Bulkhead Gotcha**: Runs in a separate thread pool — so `MDC` logging traceId and `SecurityContext` won't carry over automatically unless decorated.\n• **Annotation Execution Order**: When stacking Resilience4j annotations on one method, default order is: `Retry (outer) -> CircuitBreaker -> RateLimiter -> TimeLimiter -> Bulkhead (inner)`.",
             followUpQuestions: [
               {
-                question: "When would you use ThreadPoolBulkhead over SemaphoreBulkhead?",
-                answer: "• When calling a completely untrusted slow external API with async `CompletableFuture` where you want a strict hard timeout (`TimeLimiter`) + isolated queue separate from Tomcat's request pool."
+                "question": "When would you use ThreadPoolBulkhead over SemaphoreBulkhead?",
+                "answer": "• When calling a completely untrusted slow external API with async `CompletableFuture` where you want a strict hard timeout (`TimeLimiter`) + isolated queue separate from Tomcat's request pool."
+              },
+              {
+                "question": "Why isn't Resilience4j's in-memory `RateLimiter` sufficient for global API quota throttling across 12 Kubernetes Pods?",
+                "answer": "Resilience4j counts permits solely *per local JVM heap* (`12 pods * 100/s = 1,200/s total leaked!`). Enforce distributed global API quotas at the Edge Gateway backed cleanly by atomic Redis Lua / Bucket4j counters!"
               }
             ],
             usedInProduction: "• E-commerce apps wrap heavy PDF invoice exports and slow shipping-rate partner integrations inside Bulkheads so core checkout always stays fast.",
@@ -438,8 +474,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Critical Financial Rule**: NEVER write a silent stub fallback for money debits, stock reservations, or auth checks — fail loudly (`503`) or queue safely into an async **Transactional Outbox**!",
             followUpQuestions: [
               {
-                question: "Why must a fallback method check Throwable parameter carefully?",
-                answer: "• With Resilience4j `@CircuitBreaker`, you can declare multiple overloaded fallback methods (e.g., one for `CallNotPermittedException` and one for general `Throwable`) so distinct failure causes get tailored handling."
+                "question": "Why must a fallback method check Throwable parameter carefully?",
+                "answer": "• With Resilience4j `@CircuitBreaker`, you can declare multiple overloaded fallback methods (e.g., one for `CallNotPermittedException` and one for general `Throwable`) so distinct failure causes get tailored handling."
+              },
+              {
+                "question": "Why must you NEVER return a stale cached `500 -> fallback empty list []` silently on critical Write/Payment mutations?",
+                "answer": "Fallbacks (`cached stale reads`, `default recommendations`) work safely cleanly for Read UX—on Writes (`placeOrder`, `chargeCard`), silently returning success fallbacks misleads customers (`fail fast or queue reliably to Outbox/DLQ!`)."
               }
             ],
             usedInProduction: "• Used across Amazon product pages, Netflix home screens, and Uber surge/ETA displays so minor subsystem outages stay invisible to users.",
@@ -484,8 +524,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Not for simple CRUD!**: Don't add CQRS + two databases if a single Postgres table with Read Replicas and DTO Projections works fine — CQRS adds **eventual consistency** and operational complexity.\n• **UI staleness tip**: After a user submits a POST write, return the created ID/DTO immediately from the command or show optimistic UI updates instead of refreshing the read index 5ms later.",
             followUpQuestions: [
               {
-                question: "How is Event Sourcing different from CQRS?",
-                answer: "• **CQRS**: Just splits Read model vs Write model (your write DB can still be normal current-state tables).\n• **Event Sourcing**: Stores **every change as an immutable event log** (`MoneyDeposited`, `MoneyWithdrawn`) instead of overwriting a balance column — current balance is derived by replaying events."
+                "question": "How is Event Sourcing different from CQRS?",
+                "answer": "• **CQRS**: Just splits Read model vs Write model (your write DB can still be normal current-state tables).\n• **Event Sourcing**: Stores **every change as an immutable event log** (`MoneyDeposited`, `MoneyWithdrawn`) instead of overwriting a balance column — current balance is derived by replaying events."
+              },
+              {
+                "question": "How do Spring Boot UI apps solve the awkward 500ms **Eventual Consistency Lag** after saving a Command in CQRS?",
+                "answer": "1. Return saved entity DTO/ID immediately in Command `201 Created` (`optimistic UI`). 2. Track read-model offset (`Wait until read-projection catches up to seq #42`). 3. Route short read-your-own-writes straight to primary!"
               }
             ],
             usedInProduction: "• Powers e-commerce product search catalogs (Postgres master -> Debezium/Kafka -> Elasticsearch) and bank transaction feeds.",
@@ -521,8 +565,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Table Bloat Warning**: Delete or partition old published `outbox` rows regularly (Debezium even reads deletes from the WAL if configured with `Outbox Event Router`, so rows can be deleted immediately after insert!).\n• **Consumers must be idempotent**: Outbox delivers at-least-once (duplicates possible during restarts).",
             followUpQuestions: [
               {
-                question: "Why is Debezium CDC preferred over a @Scheduled SQL poller on the outbox table?",
-                answer: "• **Zero polling DB load**: Debezium reads the database transaction log (WAL / Binlog) directly instead of hitting `SELECT * FROM outbox` every 500ms.\n• **Sub-10ms latency** and preserves exact database commit ordering."
+                "question": "Why is Debezium CDC preferred over a @Scheduled SQL poller on the outbox table?",
+                "answer": "• **Zero polling DB load**: Debezium reads the database transaction log (WAL / Binlog) directly instead of hitting `SELECT * FROM outbox` every 500ms.\n• **Sub-10ms latency** and preserves exact database commit ordering."
+              },
+              {
+                "question": "Compare **Outbox Scheduled Poller** (`@Scheduled`) vs **Debezium Log-Mining CDC** inside Spring Boot.",
+                "answer": "A simple 500ms `@Scheduled SELECT ... FOR UPDATE SKIP LOCKED` poller takes 15 minutes with zero extra Kafka Connect infra cleanly up to ~1k events/sec; **Debezium WAL CDC** eliminates DB polling locks completely at extreme high throughput (`20k+ events/s`)."
               }
             ],
             usedInProduction: "• Standard architecture pattern at Uber, Airbnb, and Shopify for reliable order & payment microservice event publishing.",
@@ -564,8 +612,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Concurrency Cap**: If a topic has 6 partitions, running 10 consumer threads leaves 4 threads sitting idle — always match partition counts to max desired consumer concurrency.",
             followUpQuestions: [
               {
-                question: "What causes Kafka Consumer Group Rebalancing, and how do you avoid long pauses?",
-                answer: "• Rebalancing happens when a pod scales up, restarts, or takes longer than `max.poll.interval.ms` (5m) to process a batch.\n• Keep batches small (`max-poll-records: 50`), offload slow work, and enable **CooperativeStickyAssignor** to avoid stop-the-world pauses across all partitions!"
+                "question": "What causes Kafka Consumer Group Rebalancing, and how do you avoid long pauses?",
+                "answer": "• Rebalancing happens when a pod scales up, restarts, or takes longer than `max.poll.interval.ms` (5m) to process a batch.\n• Keep batches small (`max-poll-records: 50`), offload slow work, and enable **CooperativeStickyAssignor** to avoid stop-the-world pauses across all partitions!"
+              },
+              {
+                "question": "Why set **`spring.kafka.listener.ack-mode=MANUAL_IMMEDIATE`** vs automatic batch offsets cleanly in high-integrity listeners?",
+                "answer": "Paired cleanly with `enable.auto.commit=false`, manual acking commits consumer offsets strictly *after* your DB business logic succeeds cleanly—avoiding losing unpersisted messages during sudden pod crashes (`still enforce idempotency on duplicates!`)."
               }
             ],
             usedInProduction: "• Powers high-throughput event pipelines (clicks, payments, orders, CDC events) across Spring Boot enterprise microservices.",
@@ -622,11 +674,15 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Ordering Trade-off**: Moving a failing message to a DLT or non-blocking `@RetryableTopic` allows **newer messages for the same customer** to skip ahead — never use DLT/non-blocking retry if strict per-key FIFO ordering cannot tolerate out-of-order updates.",
             followUpQuestions: [
               {
-                question: "How do you prevent broken JSON from crashing a Kafka consumer BEFORE @KafkaListener even runs?",
-                answer: "• Configure **`ErrorHandlingDeserializer`** wrapping `JsonDeserializer` (`spring.kafka.consumer.value-deserializer=org.springframework.kafka.support.serializer.ErrorHandlingDeserializer`) so bad JSON is forwarded cleanly into `DefaultErrorHandler` -> DLT."
+                "question": "How do you prevent broken JSON from crashing a Kafka consumer BEFORE @KafkaListener even runs?",
+                "answer": "• Configure **`ErrorHandlingDeserializer`** wrapping `JsonDeserializer` (`spring.kafka.consumer.value-deserializer=org.springframework.kafka.support.serializer.ErrorHandlingDeserializer`) so bad JSON is forwarded cleanly into `DefaultErrorHandler` -> DLT."
+              },
+              {
+                "question": "What happens immediately if a non-deserializable corrupt JSON string (`SerializationException`) hits `@KafkaListener` without `ErrorHandlingDeserializer`?",
+                "answer": "Without wrapping JSON deserializers inside Spring Kafka's **`ErrorHandlingDeserializer`**, the poison pill fails BEFORE entering your listener or `DefaultErrorHandler`—crashing the consumer polling thread in an endless crash loop forever!"
               }
             ],
-            usedInProduction: "• Standard resilience pattern in every Kafka microservice; SRE teams set alerts on `.DLT` consumer lag and replay fixed messages from DLT back to the main topic.",
+            usedInProduction: "• Standard resilience pattern in every Kafka microservice\n• SRE teams set alerts on `.DLT` consumer lag and replay fixed messages from DLT back to the main topic.",
             relatedTopics: ["sb-kafka-spring-boot", "sb-kafka-idempotent-consumer", "sb-retry-backoff-pattern"]
           }
         },
@@ -680,8 +736,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Table Growth Management**: Remember to run a nightly cleanup job (`DELETE WHERE created_at < NOW() - INTERVAL '7 days'`) or partition `processed_events` by date so the deduplication table doesn't grow forever.\n• **Always attach `eventId`**: Producers (and Outbox tables) must generate a stable `UUID eventId` once before publishing, never during retry!",
             followUpQuestions: [
               {
-                question: "Does setting enable.idempotence=true on KafkaProducer solve consumer duplicates?",
-                answer: "• **No!** `enable.idempotence=true` (default in modern Kafka) only stops duplicates between **Producer -> Broker**.\n• Duplicates between **Broker -> Consumer** (during rebalances or restarts) STILL require consumer-side idempotency."
+                "question": "Does setting enable.idempotence=true on KafkaProducer solve consumer duplicates?",
+                "answer": "• **No!** `enable.idempotence=true` (default in modern Kafka) only stops duplicates between **Producer -> Broker**.\n• Duplicates between **Broker -> Consumer** (during rebalances or restarts) STILL require consumer-side idempotency."
+              },
+              {
+                "question": "How do you prevent race conditions cleanly when two consumer threads receive duplicate redeliveries at the exact same millisecond?",
+                "answer": "Don't check `existsById()` in Java memory first (`check-then-act race!`)! Simply execute Postgres **`INSERT INTO processed_events(event_id) VALUES (?) ON CONFLICT DO NOTHING`** inside the SAME `@Transactional` boundary (`checks uniqueness atomically inside DB!`)."
               }
             ],
             usedInProduction: "• Mandatory in every fintech wallet, billing, and order fulfillment Kafka consumer.",
@@ -737,8 +797,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **DB Write Trap inside `AFTER_COMMIT`**: The outer transaction is already committed and closed — any JPA `save()` directly inside `AFTER_COMMIT` won't commit unless you add `@Transactional(propagation = Propagation.REQUIRES_NEW)`!\n• **In-process only**: Remember Spring Application Events stay inside **this single JVM** (unlike Kafka, they are lost if the pod crashes right after DB commit — use Outbox Pattern for mission-critical guarantees).",
             followUpQuestions: [
               {
-                question: "Why would a DB write inside @TransactionalEventListener(AFTER_COMMIT) fail to save?",
-                answer: "• Because the triggering transaction is already finished/committed, Spring doesn't bind a fresh writable transaction by default — add **`@Transactional(propagation = Propagation.REQUIRES_NEW)`** (or use `@Async @Transactional`)."
+                "question": "Why would a DB write inside @TransactionalEventListener(AFTER_COMMIT) fail to save?",
+                "answer": "• Because the triggering transaction is already finished/committed, Spring doesn't bind a fresh writable transaction by default — add **`@Transactional(propagation = Propagation.REQUIRES_NEW)`** (or use `@Async @Transactional`)."
+              },
+              {
+                "question": "What sneaky bug happens if a listener annotated with **`@TransactionalEventListener(phase = AFTER_COMMIT)`** saves a NEW JPA entity inside that listener?",
+                "answer": "Because `AFTER_COMMIT` executes *after* the original physical transaction ALREADY committed, running new `repo.save()` inside it uses an inactive/already-committed session silently unless annotated with **`@Transactional(propagation = REQUIRES_NEW)`** (or `@Async`)!"
               }
             ],
             usedInProduction: "• Cleanly decouples email notifications, cache evictions, and secondary updates inside modular monoliths / DDD Spring Boot apps.",
@@ -776,8 +840,12 @@ export const springBootMicroservicesCategory: Category = {
             tradeoffs: "• **Scaling difference**: Scaling RabbitMQ means adding workers racing on one shared queue. Scaling Kafka requires having **enough Topic Partitions** (cannot have more active consumer instances in one group than partition count).",
             followUpQuestions: [
               {
-                question: "Can multiple Spring Boot services read the same message independently in Kafka vs RabbitMQ?",
-                answer: "• **Kafka**: Trivial — give each microservice its own `groupId` and all of them read the full topic independently.\n• **RabbitMQ**: Publish to a **Fanout/Topic Exchange** bound to a separate dedicated queue per microservice."
+                "question": "Can multiple Spring Boot services read the same message independently in Kafka vs RabbitMQ?",
+                "answer": "• **Kafka**: Trivial — give each microservice its own `groupId` and all of them read the full topic independently.\n• **RabbitMQ**: Publish to a **Fanout/Topic Exchange** bound to a separate dedicated queue per microservice."
+              },
+              {
+                "question": "Why does RabbitMQ outperform Kafka cleanly on complex routing patterns (`Topic exchanges, Dead-Letter TTL priority queues`) at < 30k msg/s?",
+                "answer": "RabbitMQ pushes messages smartly via per-message routing exchanges (`wildcard binding, per-message priority & native delayed TTL`), whereas Kafka acts as an ultra-fast dumb segmented log sacrificing fancy routing for `1M+ msg/s` multi-day replay durability."
               }
             ],
             usedInProduction: "• Many architectures run **both** or pick **Kafka** when event replay, analytics, and multi-consumer decoupling matter most.",

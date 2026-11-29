@@ -102,7 +102,7 @@ export const coreFundamentalsCategory: Category = {
               code: "// 1. Abstraction: hide delivery mechanics behind an interface\ninterface Notifier {\n    void send(String message);\n}\n\nclass EmailNotifier implements Notifier {\n    @Override public void send(String msg) { System.out.println(\"Email: \" + msg); }\n}\n\nclass SmsNotifier implements Notifier {\n    @Override public void send(String msg) { System.out.println(\"SMS: \" + msg); }\n}\n\n// 2. Composition (HAS-A) + Encapsulation + Runtime Polymorphism\npublic class AlertService {\n    private final Notifier notifier; // private final encapsulated dependency\n\n    public AlertService(Notifier notifier) {\n        this.notifier = notifier;    // Inject any Notifier implementation!\n    }\n\n    public void triggerAlert(String text) {\n        notifier.send(text);         // Polymorphic call resolved at runtime\n    }\n}",
               explanation: "AlertService delegates sending to a Notifier interface instead of extending EmailNotifier, so new channels can be plugged in without modifying AlertService."
             },
-            tradeoffs: "• **Inheritance Pros**: Fast code reuse when a genuine strict IS-A hierarchy exists (e.g., `ArrayList extends AbstractList`).\n• **Inheritance Cons**: Breaks encapsulation when subclasses depend on parent internals; single-parent limit.\n• **Composition Pros**: Loosely coupled, easily mockable in tests, supports switching implementations at runtime.",
+            tradeoffs: "• **Inheritance Pros**: Fast code reuse when a genuine strict IS-A hierarchy exists (e.g., `ArrayList extends AbstractList`).\n**Inheritance Cons:**\n• Breaks encapsulation when subclasses depend on parent internals\n• Single-parent limit.\n• **Composition Pros**: Loosely coupled, easily mockable in tests, supports switching implementations at runtime.",
             followUpQuestions: [
               {
                 question: "Can static or private methods be overridden in Java for polymorphism?",
@@ -148,8 +148,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• **Prefer Interfaces first**: Easier to retrofit onto existing classes and compatible with Functional Interfaces / Lambdas.\n• **Use Abstract Classes**: When you need constructors, `protected` mutable state, or non-public contract methods.",
             followUpQuestions: [
               {
-                question: "If interfaces now support default and private methods, do we still need abstract classes?",
-                answer: "Yes! Interfaces still cannot hold instance state (`non-static` mutable fields), cannot define constructors to validate state at creation, and cannot enforce `protected` package/subclass-only helper methods that callers outside cannot see."
+                "question": "If interfaces now support default and private methods, do we still need abstract classes?",
+                "answer": "Yes! Interfaces still cannot hold instance state (`non-static` mutable fields), cannot define constructors to validate state at creation, and cannot enforce `protected` package/subclass-only helper methods that callers outside cannot see."
+              },
+              {
+                "question": "Why did Java 8 introduce `default` and `static` methods inside Interfaces without breaking existing concrete implementations?",
+                "answer": "Adding `Collection.stream()` cleanly required extending legacy interfaces (`List`, `Set`) without breaking millions of existing custom classes—`default` methods provide inherited implementation defaults while keeping state cleanly outside interfaces."
               }
             ],
             usedInProduction: "Java Collections uses both together: `List` (interface) defines the contract while `AbstractList` (abstract class) provides shared `iterator()`, `equals()`, and `hashCode()` scaffolding.",
@@ -241,8 +245,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• **JPA `@Entity` pitfall**: Using Lombok `@EqualsAndHashCode` with mutable DB fields or uninitialized `@Id` causes Set/HashMap lookups to vanish after `save()`.\n• **Best fix**: Use Java `record` for value keys or compare stable natural business IDs.",
             followUpQuestions: [
               {
-                question: "Why does `Integer a = 127; Integer b = 127; a == b` return true while `200 == 200` returns false?",
-                answer: "`Integer.valueOf()` caches values from `-128` to `127` in `IntegerCache`, returning the exact same object instance. Values outside that range allocate distinct `Integer` objects on the heap, so `==` compares different addresses and returns `false`."
+                "question": "Why does `Integer a = 127; Integer b = 127; a == b` return true while `200 == 200` returns false?",
+                "answer": "`Integer.valueOf()` caches values from `-128` to `127` in `IntegerCache`, returning the exact same object instance. Values outside that range allocate distinct `Integer` objects on the heap, so `==` compares different addresses and returns `false`."
+              },
+              {
+                "question": "What happens in Spring Data JPA Entities if `equals()/hashCode()` relies solely on auto-generated database `@Id`?",
+                "answer": "Before `save()`, two brand-new transient entities both have `id == null` (causing `HashSet` deduplication collisions!), and after `save()`, `id` mutates from `null -> 42` changing `hashCode()` mid-transaction! Always base entity `hashCode()` cleanly on an immutable business UUID or stable class constant (`getClass().hashCode()` for JPA)."
               }
             ],
             usedInProduction: "Caching keys (`Redis`/`Caffeine`), deduplicating JPA entity `Set<Order>` collections, and composite key lookups in microservice routers.",
@@ -258,7 +266,7 @@ export const coreFundamentalsCategory: Category = {
           answer: {
             quickAnswer: "Java is STRICTLY pass-by-value — always. For primitives, Java copies the raw value; for objects, Java copies the memory address (reference value) onto the method stack. That's why mutating an object's internal fields inside a method updates the caller's object, while reassigning `param = new Object()` never affects the caller's variable.",
             mentalModel: "Imagine handing a friend a sticky note with your house address copied onto it (pass-by-value of the reference). Your friend can walk to your house and paint your living room wall (mutate the object), and you'll see the paint. But if your friend erases the sticky note and writes a different address on it (reassign the parameter), your actual house doesn't move.",
-            whatItIs: "• **Pass-by-Value (Primitives)**: Method receives an independent copy of `int x`; changing `x = 99` leaves caller untouched.\n\n• **Pass-by-Value (Object References)**:\n  - Method receives a **copy of the pointer** to the heap object.\n  - Calling `list.add(\"X\")` modifies the shared heap object (visible to caller).\n  - Reassigning `list = new ArrayList<>()` only overwrites the local stack copy (NOT visible to caller).\n\n• **Method Overloading (Compile-Time Polymorphism)**: Same method name in one class (or subclass) with **different parameter list** (type/count/order). Return type alone cannot overload.\n\n• **Method Overriding (Runtime Polymorphism)**: Subclass redefines an inherited method with the **exact same signature**, covariant (same or subtype) return type, same or wider access modifier, and no broader checked exceptions.",
+            whatItIs: "**Pass-by-Value (Primitives):**\n• Method receives an independent copy of `int x`\n• Changing `x = 99` leaves caller untouched.\n\n• **Pass-by-Value (Object References)**:\n  - Method receives a **copy of the pointer** to the heap object.\n  - Calling `list.add(\"X\")` modifies the shared heap object (visible to caller).\n  - Reassigning `list = new ArrayList<>()` only overwrites the local stack copy (NOT visible to caller).\n\n• **Method Overloading (Compile-Time Polymorphism)**: Same method name in one class (or subclass) with **different parameter list** (type/count/order). Return type alone cannot overload.\n\n• **Method Overriding (Runtime Polymorphism)**: Subclass redefines an inherited method with the **exact same signature**, covariant (same or subtype) return type, same or wider access modifier, and no broader checked exceptions.",
             whyItExists: "Misunderstanding pass-by-reference vs passing a reference copy leads to subtle bugs when engineers try to write `swap(Object a, Object b)` helpers or mutate passed parameters unexpectedly.",
             flowDiagram: {
               title: "How Java Passes Object References by Value",
@@ -322,8 +330,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• **Pass-by-value benefit**: Prevents accidental pointer-aliasing swaps from corrupting caller local variables.\n• **Mutating arguments trap**: Mutating input lists inside utility methods creates hidden side effects — prefer returning new objects or defensive copies.",
             followUpQuestions: [
               {
-                question: "Can an overriding method throw a broader checked exception than the parent method?",
-                answer: "No. An overriding method may throw the same checked exceptions, narrower (subclass) exceptions, fewer exceptions, or no checked exceptions — plus any unchecked `RuntimeException`. Throwing a broader checked exception violates Liskov Substitution and fails compilation."
+                "question": "Can an overriding method throw a broader checked exception than the parent method?",
+                "answer": "No. An overriding method may throw the same checked exceptions, narrower (subclass) exceptions, fewer exceptions, or no checked exceptions — plus any unchecked `RuntimeException`. Throwing a broader checked exception violates Liskov Substitution and fails compilation."
+              },
+              {
+                "question": "Explain Covariant Return Types in Method Overriding with a clean Java example.",
+                "answer": "When overriding a parent method returning `Number getValue()`, a subclass may cleanly narrow its return type to `Integer getValue()` (`covariant subtype`), whereas parameter types MUST match identically (otherwise it becomes **Overloading**, not Overriding!)."
               }
             ],
             usedInProduction: "Explains why defensive copying (in constructors and DTO getters) is essential in multi-layer Spring services so callers cannot mutate shared domain state.",
@@ -409,8 +421,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• **Cost of Immutability**: Concatenating Strings in a loop (`s += item`) creates $O(N^2)$ garbage objects — always use `StringBuilder` inside loops.\n• **`intern()` Warning**: Overusing `.intern()` on millions of unique user strings slows down the JVM global StringTable hash table (`-XX:+UseStringDeduplication` in G1GC is often better).",
             followUpQuestions: [
               {
-                question: "How many objects are created by `String s = new String(\"abc\")`?",
-                answer: "If `\"abc\"` is not already in the String Pool, **2 objects**: one literal in the String Pool and one distinct `String` object on the regular Heap. If `\"abc\"` is already pooled, only **1 object** on the regular Heap is created."
+                "question": "How many objects are created by `String s = new String(\"abc\")`?",
+                "answer": "If `\"abc\"` is not already in the String Pool, **2 objects**: one literal in the String Pool and one distinct `String` object on the regular Heap. If `\"abc\"` is already pooled, only **1 object** on the regular Heap is created."
+              },
+              {
+                "question": "Explain Java 9's Compact Strings optimization (`byte[]` + coder byte instead of `char[]`) — how much heap did it save?",
+                "answer": "Before Java 9, every ASCII English character wasted `2` UTF-16 bytes (`char[]`); Java 9 detects pure Latin-1 strings storing `1` byte per char with a `LATIN1` flag—shrinking String heap overhead in microservices cleanly by ~`35–45%`!"
               }
             ],
             usedInProduction: "G1 GC's `-XX:+UseStringDeduplication` scans duplicate `byte[]` backing arrays in Strings from JSON deserializers without touching application code.",
@@ -447,8 +463,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• Pre-size `new StringBuilder(capacity)` when generating large CSV/JSON exports to prevent internal array resizing copies.",
             followUpQuestions: [
               {
-                question: "Does `String s = \"a\" + \"b\" + \"c\"` create 3 objects?",
-                answer: "No! Compile-time constant folding combines string literals directly into `\"abc\"` in the `.class` bytecode, creating zero runtime concatenations."
+                "question": "Does `String s = \"a\" + \"b\" + \"c\"` create 3 objects?",
+                "answer": "No! Compile-time constant folding combines string literals directly into `\"abc\"` in the `.class` bytecode, creating zero runtime concatenations."
+              },
+              {
+                "question": "Why didn't Java compile `for (...) { s += item; }` cleanly until Java 9+, and how does `invokedynamic StringConcatFactory` optimize `+` cleanly today?",
+                "answer": "Inside loops, old `javac` instantiated a brand-new `StringBuilder` *every iteration* copying growing char arrays (`O(N^2)`—still always declare explicit `StringBuilder` outside loops!). For single-line concatenations (`a + b + c`), Java 9+ uses `makeConcatWithConstants` sizing exact final `byte[]` once with zero wasted intermediate buffers!"
               }
             ],
             usedInProduction: "High-throughput CSV exporters, SQL query builders, and log formatters (`Logback`/`SLF4J` uses thread-local `StringBuilder`s to format log lines with zero GC).",
@@ -480,11 +500,15 @@ export const coreFundamentalsCategory: Category = {
               code: "import java.util.*;\n\nrecord Address(String city) {} // Immutable already!\n\npublic final class Customer {\n    private final String name;\n    private final List<String> tags;\n\n    // Main constructor with defensive copy\n    public Customer(String name, List<String> tags) {\n        this.name = name;\n        this.tags = new ArrayList<>(tags); // Deep/defensive copy\n    }\n\n    // Copy Constructor (clean replacement for Cloneable!)\n    public Customer(Customer other) {\n        this(other.name, other.tags);\n    }\n\n    public List<String> getTags() {\n        return Collections.unmodifiableList(tags); // Safe unmodifiable view\n    }\n}",
               explanation: "Copy constructors avoid all of `Cloneable`'s checked-exception and `final`-field problems while keeping nested lists isolated."
             },
-            tradeoffs: "• **Deep Copy cost**: Extra allocations on large graphs; avoid unnecessary cloning of already-immutable objects (`String`, `Instant`, Java `record`s).",
+            tradeoffs: "**Deep Copy cost:**\n• Extra allocations on large graphs\n• Avoid unnecessary cloning of already-immutable objects (`String`, `Instant`, Java `record`s).",
             followUpQuestions: [
               {
-                question: "When does `List.copyOf(list)` throw an exception?",
-                answer: "`List.copyOf()` throws `NullPointerException` if either the list itself OR any element inside the list is `null`!"
+                "question": "When does `List.copyOf(list)` throw an exception?",
+                "answer": "`List.copyOf()` throws `NullPointerException` if either the list itself OR any element inside the list is `null`!"
+              },
+              {
+                "question": "Why is `Object.clone()` widely avoided in modern Java (`Effective Java Item 13`)?",
+                "answer": "`Cloneable` is a broken marker interface lacking `.clone()` cleanly, bypasses constructors (`violating final fields!`), and defaults to shallow field copying—prefer explicit **Copy Constructors** (`new Order(existing)`) or immutable `Java Records`!"
               }
             ],
             usedInProduction: "Domain-Driven Design (DDD) value objects, Redux/event-sourced state snapshots, and concurrent config reloads.",
@@ -500,7 +524,7 @@ export const coreFundamentalsCategory: Category = {
           answer: {
             quickAnswer: "`double` uses binary floating-point (IEEE 754) which cannot represent base-10 decimals cleanly (`0.1 + 0.2 == 0.30000000000000004`). `BigDecimal` is immutable and stores exact arbitrary-precision decimals with explicit `RoundingMode` — mandatory for money, taxes, and DB `DECIMAL` columns.",
             mentalModel: "Measuring gold dust with a carpenter's inch tape (`double` rounds silently on base-2 conversion) vs a digital microgram scale (`BigDecimal` stores exact decimal digits).",
-            whatItIs: "• **Why `double` Corrupts Money**: Base-10 fractions like `0.1` become repeating infinite fractions in binary -> penny drift compounds across millions of ledger rows.\n\n• **Construct Safely (`String` or `valueOf`)**:\n  - **Never** run `new BigDecimal(0.1)` (imports double noise!).\n  - Always run **`new BigDecimal(\"0.1\")`** or `BigDecimal.valueOf(0.1)`.\n\n• **Compare Using `.compareTo()`, NOT `.equals()`**: `new BigDecimal(\"1.0\").equals(new BigDecimal(\"1.00\"))` returns **`false`** because `.equals()` compares scale (`1` vs `2` decimal places); `compareTo() == 0` checks numeric equality!\n\n• **Specify Rounding on Division**: Always pass `RoundingMode.HALF_UP` (or `HALF_EVEN` Banker's Rounding) to `.divide()` cleanly to prevent `ArithmeticException`.",
+            whatItIs: "• **Why `double` Corrupts Money**: Base-10 fractions like `0.1` become repeating infinite fractions in binary -> penny drift compounds across millions of ledger rows.\n\n• **Construct Safely (`String` or `valueOf`)**:\n  - **Never** run `new BigDecimal(0.1)` (imports double noise!).\n  - Always run **`new BigDecimal(\"0.1\")`** or `BigDecimal.valueOf(0.1)`.\n\n**Compare Using `.compareTo()`, NOT `.equals()`:**\n• `new BigDecimal(\"1.0\").equals(new BigDecimal(\"1.00\"))` returns **`false`** because `.equals()` compares scale (`1` vs `2` decimal places)\n• `compareTo() == 0` checks numeric equality!\n\n• **Specify Rounding on Division**: Always pass `RoundingMode.HALF_UP` (or `HALF_EVEN` Banker's Rounding) to `.divide()` cleanly to prevent `ArithmeticException`.",
             whyItExists: "Financial regulations and ledger auditing require exact cent reconciliation between SQL `DECIMAL` columns and Java entities.",
             codeDemo: {
               language: "java",
@@ -510,8 +534,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• `BigDecimal` is slower and allocates objects compared to primitive `long` cents (e.g., storing minor units in cents) or `double` — never use `double` for currency even so.",
             followUpQuestions: [
               {
-                question: "Why does JPA / PostgreSQL DECIMAL still lose precision if mapped to Java Double?",
-                answer: "Because once the JDBC driver parses the exact database `DECIMAL` into an IEEE-754 Java `Double`, binary rounding already occurs inside JVM memory before calculations run!"
+                "question": "Why does JPA / PostgreSQL DECIMAL still lose precision if mapped to Java Double?",
+                "answer": "Because once the JDBC driver parses the exact database `DECIMAL` into an IEEE-754 Java `Double`, binary rounding already occurs inside JVM memory before calculations run!"
+              },
+              {
+                "question": "Why does `new BigDecimal(0.1)` STILL introduce hidden precision bugs compared to `BigDecimal.valueOf(0.1)`?",
+                "answer": "`0.1` literal already converts to IEEE 754 binary approximation `0.10000000000000000555...` *before* entering the `double` constructor! Always construct via **`new BigDecimal(\"0.1\")`** or **`BigDecimal.valueOf(0.1)`** (or store integer minor **cents `long`**!)."
               }
             ],
             usedInProduction: "Stripe, Adyen, PayPal, and Spring Data JPA billing entities (`BigDecimal`).",
@@ -614,8 +642,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• Checked exceptions force explicit error awareness, but bloat Stream lambdas (`Function.apply` forbids checked throws) and lead to ugly `catch (Exception e) {}` swallowing.",
             followUpQuestions: [
               {
-                question: "In `try { return 1; } finally { return 2; }`, what does Java return?",
-                answer: "It returns **`2`** (not `1`), and worse, if an exception was thrown inside `try`, a `return` inside `finally` silently **swallows** the exception! Never put `return` inside `finally`."
+                "question": "In `try { return 1; } finally { return 2; }`, what does Java return?",
+                "answer": "It returns **`2`** (not `1`), and worse, if an exception was thrown inside `try`, a `return` inside `finally` silently **swallows** the exception! Never put `return` inside `finally`."
+              },
+              {
+                "question": "Why do Spring transactions (`@Transactional`) roll back automatically on `RuntimeException` yet COMMIT on Checked Exceptions by default?",
+                "answer": "Spring treats Checked exceptions as recoverable business/domain flow unless configured explicitly with **`@Transactional(rollbackFor = Exception.class)`**—a famous production financial bug when file/IO checked exceptions fail mid-transfer!"
               }
             ],
             usedInProduction: "Spring Boot converts checked `SQLException` into unchecked `DataAccessException`, and REST APIs map domain `RuntimeException`s in `@RestControllerAdvice`.",
@@ -694,8 +726,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• Always keep `close()` idempotent so closing twice never crashes (`AutoCloseable` allows idempotent or checked cleanup).",
             followUpQuestions: [
               {
-                question: "In what order are resources closed if `ResourceA` throws during initialization before `ResourceB` is created?",
-                answer: "Only resources that were successfully initialized are closed! `ResourceB` isn't initialized yet, and if `ResourceA` throws inside its constructor, `r1.close()` is not called."
+                "question": "In what order are resources closed if `ResourceA` throws during initialization before `ResourceB` is created?",
+                "answer": "Only resources that were successfully initialized are closed! `ResourceB` isn't initialized yet, and if `ResourceA` throws inside its constructor, `r1.close()` is not called."
+              },
+              {
+                "question": "What happens inside `try-with-resources` if BOTH the `try` body AND `AutoCloseable.close()` throw exceptions?",
+                "answer": "Classic `try-finally` silently **swallowed** the original `try` root exception cleanly replacing it with `close()`'s exception! `try-with-resources` preserves the primary `try` exception and attaches `close()` failures cleanly onto `.getSuppressed()`."
               }
             ],
             usedInProduction: "Mandatory rule in SonarQube (`java:S2095`) across JDBC `Connection`s, HTTP response streams, Zip/File streams, and Kafka consumers.",
@@ -781,8 +817,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• Unlike C# reified generics, Java cannot optimize primitive `List<int>` without boxing (`Integer`) yet (Project Valhalla addresses this).",
             followUpQuestions: [
               {
-                question: "How does Jackson `new TypeReference<List<User>>() {}` bypass Type Erasure?",
-                answer: "Creating an anonymous subclass (`{}`) preserves the concrete superclass generic metadata (`ParameterizedType`) inside the `.class` constant pool, which Jackson reads via `getClass().getGenericSuperclass()`."
+                "question": "How does Jackson `new TypeReference<List<User>>() {}` bypass Type Erasure?",
+                "answer": "Creating an anonymous subclass (`{}`) preserves the concrete superclass generic metadata (`ParameterizedType`) inside the `.class` constant pool, which Jackson reads via `getClass().getGenericSuperclass()`."
+              },
+              {
+                "question": "Why can you NOT create `new T[]` or `instanceof List<String>` inside Java Generics, and what are Super Type Tokens (`ParameterizedTypeReference`)?",
+                "answer": "Type Erasure strips `<String>` down into raw `List` inside bytecode so runtime JVM arrays lack concrete component type checks. Libraries like Jackson/Spring capture generic parameters cleanly via anonymous subclasses (`new TypeReference<List<Order>>() {}`) reading reflection metadata baked on superclass!"
               }
             ],
             usedInProduction: "Spring `ParameterizedTypeReference<ResponseDto<User>>` for `RestTemplate`/`WebClient`, and Jackson `TypeReference` for generic JSON lists.",
@@ -818,8 +858,12 @@ export const coreFundamentalsCategory: Category = {
             tradeoffs: "• Overusing wildcards inside method *return types* (`List<? extends Foo>`) annoys callers — only use PECS on **input parameters**.",
             followUpQuestions: [
               {
-                question: "Why does `Predicate<? super T>` in `Stream.filter` use `super` instead of `extends`?",
-                answer: "Because the Predicate **consumes** your stream element `T`! That lets you pass a broader `Predicate<Object>` (`Objects::nonNull`) into a `Stream<String>` without type errors."
+                "question": "Why does `Predicate<? super T>` in `Stream.filter` use `super` instead of `extends`?",
+                "answer": "Because the Predicate **consumes** your stream element `T`! That lets you pass a broader `Predicate<Object>` (`Objects::nonNull`) into a `Stream<String>` without type errors."
+              },
+              {
+                "question": "Why does `Collections.copy(List<? super T> dest, List<? extends T> src)` use BOTH `super` AND `extends` in one signature?",
+                "answer": "`src` only **produces** items (`extends T`: safely read as `T`, could be `List<Integer>` for `Number`), while `dest` only **consumes** items (`super T`: safely accepts any `T` written into `List<Object>`) — the textbook PECS (`Producer Extends, Consumer Super`) proof!"
               }
             ],
             usedInProduction: "Used throughout Java's `Collections`, `Stream`, `Comparator.comparing`, and Spring Data utility signatures.",

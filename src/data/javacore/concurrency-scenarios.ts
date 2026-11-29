@@ -18,7 +18,7 @@ export const concurrencyScenariosCategory: Category = {
           answer: {
             quickAnswer: "Sharing a plain `HashMap` across threads causes silent lost writes, corrupt bucket chains/trees, wrong `size()` counts, `ConcurrentModificationException` during reads, and even 100% CPU infinite loops in legacy Java 7 resizing. Fix it immediately by switching to `ConcurrentHashMap` (with atomic `compute()` / `computeIfAbsent()`), or using an immutable `Map.copyOf()` snapshot.",
             mentalModel: "Two cashiers writing into the exact same paper notebook at the same millisecond tear the page and overwrite each other's numbers (`HashMap` race). Switching to `ConcurrentHashMap` gives every aisle its own atomic register (`CAS` + per-bucket lock).",
-            whatItIs: "• **What Goes Wrong Under Concurrent Writes**:\n  - **Lost Updates**: Two threads see an empty bucket simultaneously; Thread B overwrites Thread A's node.\n  - **Corrupt `size()` & `ConcurrentModificationException`**: Non-atomic `size++` drifts, and iterators crash mid-loop.\n  - **Java 7 Infinite Loop vs Java 8 Tree Corruption**: Java 7 head-insertion caused circular linked lists (100% CPU hang); Java 8 fixed resizing loops, but concurrent structural edits still corrupt buckets.\n\n**Ranked Fixes:**\n1. **`ConcurrentHashMap` (Default 95% Choice)**: Lock-free reads + fine-grained per-bucket locks; use atomic `computeIfAbsent` / `merge`.\n2. **`Map.copyOf()` (Immutable Snapshot)**: Zero locking overhead for mostly-read lookup configs.\n3. **`ThreadLocal<Map>`**: Keep one private map per thread if state doesn't need sharing.\n4. **`Collections.synchronizedMap`**: Legacy single global lock (serializes reads & writes!).",
+            whatItIs: "• **What Goes Wrong Under Concurrent Writes**:\n**Lost Updates:**\n• Two threads see an empty bucket simultaneously\n• Thread B overwrites Thread A's node.\n  - **Corrupt `size()` & `ConcurrentModificationException`**: Non-atomic `size++` drifts, and iterators crash mid-loop.\n• **Java 7 Infinite Loop:** Java 7 head-insertion caused circular linked lists (100% CPU hang)\n• **Java 8 Tree Corruption:** Java 8 fixed resizing loops, but concurrent structural edits still corrupt buckets.\n\n**Ranked Fixes:**\n1. **`ConcurrentHashMap` (Default 95% Choice)**:\n  - Lock-free reads + fine-grained per-bucket locks\n  - Use atomic `computeIfAbsent` / `merge`.\n2. **`Map.copyOf()` (Immutable Snapshot)**: Zero locking overhead for mostly-read lookup configs.\n3. **`ThreadLocal<Map>`**: Keep one private map per thread if state doesn't need sharing.\n4. **`Collections.synchronizedMap`**: Legacy single global lock (serializes reads & writes!).",
             whyItExists: "`HashMap` skips synchronization deliberately for single-thread speed — exposing it in a Spring Singleton Bean (`@Service`) immediately hits concurrent HTTP threads.",
             codeDemo: {
               language: "java",
@@ -28,8 +28,12 @@ export const concurrencyScenariosCategory: Category = {
             tradeoffs: "• **`ConcurrentHashMap` note**: Rejects `null` keys/values and uses estimated `size()`. Never write `if (!map.containsKey(k)) map.put(k, v)` — that check-then-act is STILL a race condition!",
             followUpQuestions: [
               {
-                question: "Why does `Collections.synchronizedMap` still throw ConcurrentModificationException inside a for-each loop?",
-                answer: "Each individual method call (`hasNext()`, `next()`) isn't locked together as one iteration unit — you must wrap the entire `for` loop inside `synchronized (syncMap) { ... }`."
+                "question": "Why does `Collections.synchronizedMap` still throw ConcurrentModificationException inside a for-each loop?",
+                "answer": "Each individual method call (`hasNext()`, `next()`) isn't locked together as one iteration unit — you must wrap the entire `for` loop inside `synchronized (syncMap) { ... }`."
+              },
+              {
+                "question": "Compare Java 7's `HashMap` infinite resize loop bug vs Java 8's corruption behavior under concurrent writes.",
+                "answer": "Java 7 inserted collided nodes at bucket head reversing linked order (`creating circular linked list -> 100% CPU forever on .get()`!). Java 8 preserves tail order fixing infinite loops, yet concurrent threads STILL overwrite lost entries and corrupt tree counts (`always use ConcurrentHashMap`)."
               }
             ],
             usedInProduction: "Fixing stateful Spring `@Service` caches, rate limiters, and session registries during load-test failures.",
@@ -109,8 +113,12 @@ export const concurrencyScenariosCategory: Category = {
             tradeoffs: "• Holding a DB transaction open across slow external HTTP calls ties up HikariCP connections — for extreme scale, save `PENDING` -> commit -> charge Stripe -> update `SUCCESS` (using status leases + scheduled reconciliation).",
             followUpQuestions: [
               {
-                question: "What if Stripe succeeds, and your app crashes BEFORE updating `PENDING` to `SUCCESS`?",
-                answer: "Store the `idempotencyKey` locally first! A reconciliation background job queries Stripe by `idempotencyKey` (or Stripe webhook delivers `payment_intent.succeeded`) to recover cleanly without ever charging twice."
+                "question": "What if Stripe succeeds, and your app crashes BEFORE updating `PENDING` to `SUCCESS`?",
+                "answer": "Store the `idempotencyKey` locally first! A reconciliation background job queries Stripe by `idempotencyKey` (or Stripe webhook delivers `payment_intent.succeeded`) to recover cleanly without ever charging twice."
+              },
+              {
+                "question": "Why isn't `synchronized` on a single JVM method enough to stop duplicate payments in Kubernetes?",
+                "answer": "With 4 Kubernetes microservice pods behind a load balancer, Pod A's `synchronized` mutex never blocks Pod B! Distributed APIs require **Idempotency Keys** (`SQL UNIQUE constraint` or Redis `SET NX`) plus database optimistic locking (`@Version`)."
               }
             ],
             usedInProduction: "Stripe, Uber Checkout, Shopify Payments, and financial ledger ingestion APIs.",
@@ -126,7 +134,7 @@ export const concurrencyScenariosCategory: Category = {
           answer: {
             quickAnswer: "Prevent Lost Updates using **Optimistic Locking (`@Version`)** when conflicts are rare (fails second writer with an exception so it can retry cleanly), **Pessimistic Locking (`SELECT ... FOR UPDATE` / `PESSIMISTIC_WRITE`)** when contention on one row is heavy (e.g., inventory decrements, ledger debits), or **Single Atomic SQL Updates** (`SET stock = stock - 1 WHERE stock > 0`).",
             mentalModel: "**Optimistic** is two authors editing Google Docs — whoever saves second gets File changed, refresh and retry. **Pessimistic** is locking one toilet door (`SELECT FOR UPDATE`) — nobody enters until you finish and commit.",
-            whatItIs: "1. **Optimistic Locking (`@Version`)**:\n  - Adds a `version` column; Hibernate generates `UPDATE ... SET version = version + 1 WHERE id = ? AND version = ?`.\n  - If 0 rows matched (concurrent update happened) -> throws `ObjectOptimisticLockingFailureException` -> retry via `@Retryable`.\n  - Zero DB locks held during reads!\n2. **Pessimistic Locking (`PESSIMISTIC_WRITE`)**:\n  - Runs `SELECT ... FOR UPDATE`, grabbing a DB exclusive row lock until transaction commits.\n  - Prevents retries under intense hot-row contention (e.g., 500 flash-sale buyers on 1 SKU).\n3. **Single Atomic SQL Statement (Fastest!)**: `UPDATE product SET stock = stock - ? WHERE id = ? AND stock >= ?` executes atomically at DB level in 1 roundtrip with zero read-modify-write window.\n4. **Distributed Lock (Redis/Redisson)**: Coordinates across non-DB external resources or multiple clusters.",
+            whatItIs: "1. **Optimistic Locking (`@Version`)**:\n• Adds a `version` column\n• Hibernate generates `UPDATE ... SET version = version + 1 WHERE id = ? AND version = ?`.\n  - If 0 rows matched (concurrent update happened) -> throws `ObjectOptimisticLockingFailureException` -> retry via `@Retryable`.\n  - Zero DB locks held during reads!\n2. **Pessimistic Locking (`PESSIMISTIC_WRITE`)**:\n  - Runs `SELECT ... FOR UPDATE`, grabbing a DB exclusive row lock until transaction commits.\n  - Prevents retries under intense hot-row contention (e.g., 500 flash-sale buyers on 1 SKU).\n3. **Single Atomic SQL Statement (Fastest!)**: `UPDATE product SET stock = stock - ? WHERE id = ? AND stock >= ?` executes atomically at DB level in 1 roundtrip with zero read-modify-write window.\n4. **Distributed Lock (Redis/Redisson)**: Coordinates across non-DB external resources or multiple clusters.",
             whyItExists: "Stops **Lost Updates** where Thread A reads `$100`, Thread B reads `$100`, both add `$20` and save `$120` instead of `$140`.",
             codeDemo: {
               language: "java",
@@ -136,8 +144,12 @@ export const concurrencyScenariosCategory: Category = {
             tradeoffs: "• **Optimistic**: High throughput, zero lock waits, but needs clean retry logic under contention.\n• **Pessimistic**: Zero wasted retries under contention, but blocks threads and risks DB deadlocks (always lock multiple IDs in ascending ID order!).",
             followUpQuestions: [
               {
-                question: "How do you prevent database deadlocks when locking two accounts during a money transfer?",
-                answer: "Always sort account IDs (`Math.min(fromId, toId)` first!) before running `SELECT ... FOR UPDATE`, and configure lock wait timeouts (`jakarta.persistence.lock.timeout`)."
+                "question": "How do you prevent database deadlocks when locking two accounts during a money transfer?",
+                "answer": "Always sort account IDs (`Math.min(fromId, toId)` first!) before running `SELECT ... FOR UPDATE`, and configure lock wait timeouts (`jakarta.persistence.lock.timeout`)."
+              },
+              {
+                "question": "How do you prevent starvation when using `ReentrantLock(fair = true)` vs non-fair locks?",
+                "answer": "Fair locks grant longest-waiting FIFO threads entry (`preventing starvation`), yet reduce throughput ~`5–10x` due to forced thread park/unpark context switches instead of fast barging (`use unfair default unless strict FIFO SLA required`)."
               }
             ],
             usedInProduction: "TicketMaster/airline seat holds (pessimistic/atomic SQL) and banking ledgers vs Amazon product metadata edits (`@Version`).",
@@ -159,7 +171,7 @@ export const concurrencyScenariosCategory: Category = {
           answer: {
             quickAnswer: "Run `jstack <pid>` (or `top -H -p <pid>`) to identify who is spawning threads and burning CPU. Replace unbounded `new Thread()` or `Executors.newCachedThreadPool()` with a bounded **`ThreadPoolExecutor`** (bounded queue + `CallerRunsPolicy` backpressure), OR on **Java 21+** switch I/O workloads to **Virtual Threads (`Executors.newVirtualThreadPerTaskExecutor()`)**.",
             mentalModel: "Hiring 3,000 waiters for 8 kitchen tables causes waiters to bump endlessly in the hallway (OS context-switching consumes 100% CPU while zero dishes come out). Keep a fixed crew (`core`–`max` threads) with an orderly ticket rail (bounded queue).",
-            whatItIs: "1. **Step 1 — Pinpoint Offending Code Fast**:\n  - Capture dump: `jcmd <pid> Thread.print` or `jstack <pid>` -> count threads & locate repeating factory names.\n  - Find CPU-hogging thread: run `top -H -p <pid>`, convert busy thread `tid` to hex (`printf \"%x\\n\"`), and search `nid=0x...` inside the `jstack` dump.\n2. **Step 2 — Understand the Damage**:\n  - Each OS platform thread grabs **~1MB native stack** (`5,000` threads = **5GB off-heap RAM** -> `unable to create new native thread`).\n  - Excess context switching wipes CPU L1/L2 caches.\n3. **Step 3 — Bounded `ThreadPoolExecutor` Fix**:\n  - Size CPU pools to `cores + 1`; cap I/O pools safely.\n  - Always provide a **bounded `ArrayBlockingQueue`** + named `ThreadFactory` + explicit `RejectedExecutionHandler` (`CallerRunsPolicy` or `AbortPolicy`).\n4. **Step 4 — Java 21+ Virtual Threads**: For blocking network/DB I/O, swap to `Executors.newVirtualThreadPerTaskExecutor()` (tiny KB stacks unmounted cleanly on OS carrier threads).",
+            whatItIs: "1. **Step 1 — Pinpoint Offending Code Fast**:\n  - Capture dump: `jcmd <pid> Thread.print` or `jstack <pid>` -> count threads & locate repeating factory names.\n  - Find CPU-hogging thread: run `top -H -p <pid>`, convert busy thread `tid` to hex (`printf \"%x\\n\"`), and search `nid=0x...` inside the `jstack` dump.\n2. **Step 2 — Understand the Damage**:\n  - Each OS platform thread grabs **~1MB native stack** (`5,000` threads = **5GB off-heap RAM** -> `unable to create new native thread`).\n  - Excess context switching wipes CPU L1/L2 caches.\n3. **Step 3 — Bounded `ThreadPoolExecutor` Fix**:\n• Size CPU pools to `cores + 1`\n• Cap I/O pools safely.\n  - Always provide a **bounded `ArrayBlockingQueue`** + named `ThreadFactory` + explicit `RejectedExecutionHandler` (`CallerRunsPolicy` or `AbortPolicy`).\n4. **Step 4 — Java 21+ Virtual Threads**: For blocking network/DB I/O, swap to `Executors.newVirtualThreadPerTaskExecutor()` (tiny KB stacks unmounted cleanly on OS carrier threads).",
             whyItExists: "OS kernel threads map 1:1 with platform threads; `newCachedThreadPool()` (`max = Integer.MAX_VALUE`) and unmanaged `new Thread()` quickly crash overloaded containers.",
             flowDiagram: {
               title: "Fixing Runaway Thread Spikes & CPU Thrashing",
@@ -216,8 +228,12 @@ export const concurrencyScenariosCategory: Category = {
             tradeoffs: "• **`CallerRunsPolicy` note**: Great backpressure on background jobs, but slows down the HTTP Tomcat request thread under overload — use `AbortPolicy` -> HTTP 429/503 on strict public gateways!",
             followUpQuestions: [
               {
-                question: "Why does `newFixedThreadPool()` STILL trigger OutOfMemoryError even when thread count is bounded?",
-                answer: "Because `newFixedThreadPool()` creates an **unbounded `LinkedBlockingQueue`** (`Integer.MAX_VALUE` capacity) — millions of queued tasks will exhaust Java Heap!"
+                "question": "Why does `newFixedThreadPool()` STILL trigger OutOfMemoryError even when thread count is bounded?",
+                "answer": "Because `newFixedThreadPool()` creates an **unbounded `LinkedBlockingQueue`** (`Integer.MAX_VALUE` capacity) — millions of queued tasks will exhaust Java Heap!"
+              },
+              {
+                "question": "How do Java 21 **Virtual Threads (`Executors.newVirtualThreadPerTaskExecutor()`)** fix massive I/O concurrency cleanly without switching to Reactive WebFlux?",
+                "answer": "Virtual Threads park lightweight ~1KB stack frames cleanly inside Heap when hitting blocking JDBC/HTTP sockets, letting 100k blocking threads run effortlessly over just `8` OS carrier threads—while avoiding thread-pool starvation (`note: avoid pinning carrier threads inside synchronized I/O on JDK 21, fixed in JDK 24!`)."
               }
             ],
             usedInProduction: "Tomcat HTTP workers, Kafka consumer workers, and Spring `ThreadPoolTaskExecutor` tuning.",
@@ -290,8 +306,12 @@ export const concurrencyScenariosCategory: Category = {
             tradeoffs: "• Running calls in parallel multiplies burst load on downstream databases/services — protect them with Resilience4j Bulkheads, TimeLimiters, and Circuit Breakers.",
             followUpQuestions: [
               {
-                question: "Why should you NEVER omit the Executor argument in `CompletableFuture.supplyAsync()` for HTTP calls?",
-                answer: "Without a custom Executor, `supplyAsync()` blocks `ForkJoinPool.commonPool()` (sized to `CPU cores - 1`!), starving every Parallel Stream and async task across your entire JVM!"
+                "question": "Why should you NEVER omit the Executor argument in `CompletableFuture.supplyAsync()` for HTTP calls?",
+                "answer": "Without a custom Executor, `supplyAsync()` blocks `ForkJoinPool.commonPool()` (sized to `CPU cores - 1`!), starving every Parallel Stream and async task across your entire JVM!"
+              },
+              {
+                "question": "In `CompletableFuture.allOf(f1, f2, f3)`, how should you handle one failing downstream call (`fail-fast vs partial degrade`)?",
+                "answer": "Always attach `.orTimeout(800, TimeUnit.MILLISECONDS)` + per-future `.exceptionally(ex -> fallbackValue)` before `.allOf()` so one slow optional recommendation service returns empty gracefully instead of failing the entire checkout page!"
               }
             ],
             usedInProduction: "Amazon product pages, Netflix BFFs, and banking dashboard aggregators.",

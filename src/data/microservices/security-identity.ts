@@ -97,9 +97,12 @@ export const securityIdentityCategory: Category = {
               "• **JWT Revocation Latency**: Stateless JWTs stay valid until `exp` finishes — keep Access Tokens short (`5–15 min`) and store revocable Refresh Tokens safely in Redis or your Identity Provider (with Gateway BFF **Token Exchange** to hide sensitive user tokens externally).",
             followUpQuestions: [
               {
-                question: "Why is Gateway Token Exchange safer than passing raw public user JWTs through 10 internal services?",
-                answer:
-                  "External tokens may contain broad permissions or user PII. Exchanging them at the API Gateway for a narrow, short-lived internal JWT limits damage if one internal log accidentally leaks headers!"
+                "question": "Why is Gateway Token Exchange safer than passing raw public user JWTs through 10 internal services?",
+                "answer": "External tokens may contain broad permissions or user PII. Exchanging them at the API Gateway for a narrow, short-lived internal JWT limits damage if one internal log accidentally leaks headers!"
+              },
+              {
+                "question": "How do short-lived JWT Access Tokens (`15m`) + OAuth Refresh Tokens (`HttpOnly`) defeat stolen-token persistence without forcing constant DB lookups?",
+                "answer": "API gateways validate `15m` signed JWTs statelessly (`< 0.1ms`), while Refresh rotation writes stateful audit entries (`revoking compromised families immediately`) ensuring stolen tokens expire quickly."
               }
             ],
             usedInProduction:
@@ -168,9 +171,12 @@ export const securityIdentityCategory: Category = {
               "• **Why Immutable Pod Restarts Beat `@RefreshScope`**: Hot-reloading `@RefreshScope` only updates explicit beans while static fields and existing Hikari pools can keep old values — rolling new Kubernetes pods cleanly avoids stale hybrid state.",
             followUpQuestions: [
               {
-                question: "Why are plain Kubernetes `Secret` objects still safer when paired with External Secrets Operator + Vault?",
-                answer:
-                  "Native K8s `Secret` values are base64-encoded (NOT encrypted at rest unless etcd encryption is enabled!) and sit permanently in cluster YAML. **External Secrets Operator** or Vault Agent pulls real encrypted, rotating secrets dynamically without saving passwords inside Git!"
+                "question": "Why are plain Kubernetes `Secret` objects still safer when paired with External Secrets Operator + Vault?",
+                "answer": "Native K8s `Secret` values are base64-encoded (NOT encrypted at rest unless etcd encryption is enabled!) and sit permanently in cluster YAML. **External Secrets Operator** or Vault Agent pulls real encrypted, rotating secrets dynamically without saving passwords inside Git!"
+              },
+              {
+                "question": "How does Zero-Downtime **Dual-Secret Key Rotation** prevent outage when rotating DB passwords or JWT signing keys?",
+                "answer": "Never swap keys in 1 cut! Publish **BOTH Old + New keys simultaneously** (`JWKS kids: [key_v1, key_v2]`), update producers cleanly to sign with `key_v2`, wait past `1x` max token TTL (`15m`), and retire `key_v1` seamlessly!"
               }
             ],
             usedInProduction:
@@ -238,9 +244,12 @@ export const securityIdentityCategory: Category = {
               "• **Redis Hop & Cookie CSRF**: The BFF performs one tiny sub-millisecond Redis session lookup per external request and requires CSRF tokens (or custom headers + `SameSite=Strict/Lax`) for cookie-based mutations.",
             followUpQuestions: [
               {
-                question: "If external browsers use Cookies with BFF, don't internal microservices become stateful again?",
-                answer:
-                  "Only the thin **BFF edge** tracks the browser session in Redis! Every microservice behind it (`Order`, `Payment`, `Inventory`) remains **100% stateless** receiving standard `Authorization: Bearer <jwt>` tokens."
+                "question": "If external browsers use Cookies with BFF, don't internal microservices become stateful again?",
+                "answer": "Only the thin **BFF edge** tracks the browser session in Redis! Every microservice behind it (`Order`, `Payment`, `Inventory`) remains **100% stateless** receiving standard `Authorization: Bearer <jwt>` tokens."
+              },
+              {
+                "question": "Why can attackers read tokens inside `localStorage`, and how does **`SameSite=Lax + HttpOnly + Secure`** Cookie BFF lock down browser SPAs?",
+                "answer": "Any malicious third-party npm analytics script (`XSS`) reads `localStorage.getItem('token')` effortlessly! `HttpOnly` blocks JS visibility 100%, `Secure` enforces TLS, and `SameSite=Lax/Strict` blocks cross-origin CSRF forgery automatically."
               }
             ],
             usedInProduction:
@@ -329,9 +338,12 @@ export const securityIdentityCategory: Category = {
               "• **OAuth2 Auth Server Single Point of Failure**: Cache OAuth2 `client_credentials` tokens properly (`expires_in - 60s`) inside Spring `OAuth2AuthorizedClientManager` so services don't hit Keycloak on every single API call.",
             followUpQuestions: [
               {
-                question: "Why use `MessageDigest.isEqual()` instead of `.equals()` when comparing HMAC webhook signatures?",
-                answer:
-                  "`String.equals()` returns `false` on the very first mismatched byte, leaking timing side-channel clues an attacker can probe to forge signatures byte by byte. `MessageDigest.isEqual()` always scans all bytes in constant time!"
+                "question": "Why use `MessageDigest.isEqual()` instead of `.equals()` when comparing HMAC webhook signatures?",
+                "answer": "`String.equals()` returns `false` on the very first mismatched byte, leaking timing side-channel clues an attacker can probe to forge signatures byte by byte. `MessageDigest.isEqual()` always scans all bytes in constant time!"
+              },
+              {
+                "question": "How does **SPIFFE / SPIRE Workload Identity** eliminate hardcoded static AWS/API secrets in Kubernetes Pods cleanly?",
+                "answer": "SPIRE attests Pod UID/ServiceAccount cryptographically via kubelet and rotates short-lived X.509 SVID certificates automatically every few minutes cleanly into Envoy sidecars (`zero static secret keys ever exist!`)."
               }
             ],
             usedInProduction:
@@ -400,9 +412,12 @@ export const securityIdentityCategory: Category = {
               "• **Clock Skew Between Client & Server**: Mobile device clocks can drift by minutes — allow generous `60–300s` windows or sign using server-provided challenge nonces rather than trusting client wall clocks strictly.",
             followUpQuestions: [
               {
-                question: "Why are Presigned S3 URLs far safer and faster than routing 50MB file uploads through your API Gateway & microservices?",
-                answer:
-                  "Streaming huge binary uploads through API Gateway + microservices wastes precious JVM heap buffers and ties up worker threads for seconds. Issuing a tiny `1KB` signed S3 upload URL lets browsers upload directly to AWS S3 securely and notify your backend cleanly via webhook/callback!"
+                "question": "Why are Presigned S3 URLs far safer and faster than routing 50MB file uploads through your API Gateway & microservices?",
+                "answer": "Streaming huge binary uploads through API Gateway + microservices wastes precious JVM heap buffers and ties up worker threads for seconds. Issuing a tiny `1KB` signed S3 upload URL lets browsers upload directly to AWS S3 securely and notify your backend cleanly via webhook/callback!"
+              },
+              {
+                "question": "Why must Webhook / Public File Upload Endpoints enforce **Payload Size Caps + Streaming Malware/SSRF Allowlists** cleanly at edge?",
+                "answer": "Unbounded JSON/multipart uploads cause JVM OOM crashes, while user-supplied webhook/avatar URLs (`http://169.254.169.254/latest/meta-data/`) hijack backend pods via SSRF unless DNS-resolved IPs block private RFC1918 ranges!"
               }
             ],
             usedInProduction:

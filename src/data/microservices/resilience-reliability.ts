@@ -89,9 +89,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **Fallback Design Warning**: Ensure your fallback method is fast and local (cached value or enqueue) — never make another synchronous call to a fragile service inside your fallback!",
             followUpQuestions: [
               {
-                question: "What does `CallNotPermittedException` in application logs mean?",
-                answer:
-                  "It means your Circuit Breaker is currently **`OPEN`** and intentionally blocked an outbound network call in microseconds! If you see it unhandled, add or check the signature of your `fallbackMethod`."
+                "question": "What does `CallNotPermittedException` in application logs mean?",
+                "answer": "It means your Circuit Breaker is currently **`OPEN`** and intentionally blocked an outbound network call in microseconds! If you see it unhandled, add or check the signature of your `fallbackMethod`."
+              },
+              {
+                "question": "Contrast **Count-Based** vs **Time-Based Sliding Window** configurations cleanly in Resilience4j Circuit Breakers.",
+                "answer": "Count-based (`last 100 calls`) stays quiet cleanly during dead 3 AM low traffic; Time-based (`last 60 seconds` paired with `minimumNumberOfCalls: 20`) reacts sharply during bursts while never falsely tripping on 2 sporadic night blips!"
               }
             ],
             usedInProduction:
@@ -111,7 +114,7 @@ export const resilienceReliabilityCategory: Category = {
             mentalModel:
               "• Imagine 2,000 concert fans lose mobile signal at once and everyone hits Redial at the exact same `2.00s` interval — they keep knocking the cell tower down again and again (**Retry Storm / Thundering Herd**).\n• Adding **Exponential Backoff + Jitter** spreads calls out randomly (`1.1s`, `2.7s`, `4.3s`) so the server recovers cleanly!",
             whatItIs:
-              "**Why Naive Retries Cause Outages:**\n• If a half-dead database already takes 5 seconds per query and every caller retries 3 times, load triples (**3x Retry Amplification**), turning a minor blip into a total crash!\n\n**4 Essential Rules for Safe Production Retries:**\n1. **Rule 1 — Set Short Explicit Timeouts First**: Always cap connect (`300ms`) and read (`1.5s`) timeouts so threads unlock fast before any retry begins.\n2. **Rule 2 — Retry ONLY Transient Failures**: Retry `IOException`, HTTP `503 Service Unavailable`, and `429 Too Many Requests` (`Retry-After`). **Never retry** `400 Bad Request`, `401 Unauthorized`, or `404 Not Found`.\n3. **Rule 3 — Verify Safety (Idempotency)**: Retry `GET`, `PUT`, and `DELETE` safely; only retry `POST` if the backend checks an **`Idempotency-Key`** (never accidentally double-charge cards!).\n4. **Rule 4 — Apply Exponential Backoff + Random Jitter**: Double wait duration each failure (`0.5s -> 1s -> 2s`) with ±30% randomness, and wrap **Circuit Breaker around Retry**.",
+              "**Why Naive Retries Cause Outages:**\n• If a half-dead database already takes 5 seconds per query and every caller retries 3 times, load triples (**3x Retry Amplification**), turning a minor blip into a total crash!\n\n**4 Essential Rules for Safe Production Retries:**\n1. **Rule 1 — Set Short Explicit Timeouts First**: Always cap connect (`300ms`) and read (`1.5s`) timeouts so threads unlock fast before any retry begins.\n2. **Rule 2 — Retry ONLY Transient Failures**: Retry `IOException`, HTTP `503 Service Unavailable`, and `429 Too Many Requests` (`Retry-After`). **Never retry** `400 Bad Request`, `401 Unauthorized`, or `404 Not Found`.\n3. **Rule 3 — Verify Safety (Idempotency)**:\n  - Retry `GET`, `PUT`, and `DELETE` safely\n  - Only retry `POST` if the backend checks an **`Idempotency-Key`** (never accidentally double-charge cards!).\n4. **Rule 4 — Apply Exponential Backoff + Random Jitter**: Double wait duration each failure (`0.5s -> 1s -> 2s`) with ±30% randomness, and wrap **Circuit Breaker around Retry**.",
             whyItExists:
               "Brief micro-glitches (GC pause or pod rollout) happen daily in cloud networks; disciplined retries fix transient noise while preventing self-DDoS attacks.",
             flowDiagram: {
@@ -179,9 +182,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **Deadline Propagation**: If the incoming user HTTP request already has a total `2s` budget and 1.8s elapsed upstream, don't let downstream Service C waste CPU starting three `1s` retries for a user who already timed out!",
             followUpQuestions: [
               {
-                question: "Why should Circuit Breaker wrap Retry in Spring Cloud Resilience4j instead of Retry wrapping Circuit Breaker?",
-                answer:
-                  "Wait — carefully check your goal! In Spring Resilience4j's default aspect order, **Retry wraps CircuitBreaker** (`Retry` executes outside), or **CircuitBreaker wraps Retry** (depending on aspect order). Putting Retry *inside* Circuit Breaker prevents 3 retries from hiding an outage — each failed attempt counts toward the breaker, OR put CircuitBreaker outside so when OPEN all retries fail immediately without hammering!"
+                "question": "Why should Circuit Breaker wrap Retry in Spring Cloud Resilience4j instead of Retry wrapping Circuit Breaker?",
+                "answer": "Wait — carefully check your goal! In Spring Resilience4j's default aspect order, **Retry wraps CircuitBreaker** (`Retry` executes outside), or **CircuitBreaker wraps Retry** (depending on aspect order). Putting Retry *inside* Circuit Breaker prevents 3 retries from hiding an outage — each failed attempt counts toward the breaker, OR put CircuitBreaker outside so when OPEN all retries fail immediately without hammering!"
+              },
+              {
+                "question": "Why does **Full Jitter** (`random_between(0, min(cap, base * 2^attempt))`) outperform plain Equal/Fixed Exponential Backoff?",
+                "answer": "Even Exponential Backoff still causes 10,000 clients dying at `t = 0` to synchronize spikes together cleanly at `t = 2s, 4s, 8s` (`Retry Storms!`). **Full Jitter** smears all 10k retries smoothly across time saving recovering DBs!"
               }
             ],
             usedInProduction:
@@ -276,9 +282,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **Redis Dependency**: Every Gateway request hits Redis (`+0.5–1ms`). Decide carefully whether each route **fails open** (allows reads through if Redis is down) or **fails closed / falls back to local `Bucket4j`** (protects strict checkout/login limits).",
             followUpQuestions: [
               {
-                question: "How is Rate Limiting different from Load Shedding?",
-                answer:
-                  "**Rate Limiting** restricts requests **per individual client/API key** (`HTTP 429` fairness & quotas). **Load Shedding** protects the entire server by dropping excess global requests (`HTTP 503`) once server CPU or thread queues saturate regardless of which user sent them."
+                "question": "How is Rate Limiting different from Load Shedding?",
+                "answer": "**Rate Limiting** restricts requests **per individual client/API key** (`HTTP 429` fairness & quotas). **Load Shedding** protects the entire server by dropping excess global requests (`HTTP 503`) once server CPU or thread queues saturate regardless of which user sent them."
+              },
+              {
+                "question": "How do Redis Rate Limiters survive cleanly if the Redis cache cluster momentarily drops (`Fail-Open vs Fail-Closed`)?",
+                "answer": "Fail **Open** (`allow traffic through`) on core revenue browsing routes so cache blips never shut down checkout; Fail **Closed** (`falling back onto conservative local in-memory Pod limiters`) on high-risk OTP/login brute-force endpoints!"
               }
             ],
             usedInProduction:
@@ -373,9 +382,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **Never Trust Client Clock Wall Timestamps Directly**: Passing absolute timestamps (`expiresAt=1700000100`) fails if Pod A and Pod B's clocks drift by 500ms! Pass **relative remaining duration** (`grpc-timeout: 1400ms`, deducting measured time at each hop) instead.",
             followUpQuestions: [
               {
-                question: "Why should retries count INSIDE the caller's overall timeout budget rather than outside it?",
-                answer:
-                  "If a caller waits `2s` total, setting `3` retries each taking `2s` stretches total latency past `6s` — causing the outer Gateway to time out at `3s` cleanly anyway! Set inner attempt timeouts to e.g. `400ms` so `2–3` fast retries finish inside the overall `2s` deadline."
+                "question": "Why should retries count INSIDE the caller's overall timeout budget rather than outside it?",
+                "answer": "If a caller waits `2s` total, setting `3` retries each taking `2s` stretches total latency past `6s` — causing the outer Gateway to time out at `3s` cleanly anyway! Set inner attempt timeouts to e.g. `400ms` so `2–3` fast retries finish inside the overall `2s` deadline."
+              },
+              {
+                "question": "Why should internal downstream servers inspect remaining propagated **Deadline Budget (`X-Request-Deadline`)** before starting expensive SQL work?",
+                "answer": "If upstream Gateway already timed out waiting at `t = 2000ms`, a downstream Billing DB spending another 4 seconds finalizing queries wastes valuable DB locks & CPU on a dead request (`cancel early cleanly when budget <= 0`!)."
               }
             ],
             usedInProduction:
@@ -465,12 +477,15 @@ export const resilienceReliabilityCategory: Category = {
               explanation: "Bulkhead limits Service C to a tiny concurrent slice while graceful degradation keeps primary customer revenue flows running."
             },
             tradeoffs:
-              "• **Over-partitioning Complexity**: Don't create tiny 3-thread pools for every internal method; apply Bulkheads selectively around risky external APIs, slow third parties, and non-critical widgets.",
+              "**Over-partitioning Complexity:**\n• Don't create tiny 3-thread pools for every internal method\n• Apply Bulkheads selectively around risky external APIs, slow third parties, and non-critical widgets.",
             followUpQuestions: [
               {
-                question: "With Java 21+ Virtual Threads, should you use `ThreadPool` Bulkhead or `Semaphore` Bulkhead?",
-                answer:
-                  "Always use a **`Semaphore` Bulkhead** (`maxConcurrentCalls`)! Never pool Virtual Threads inside `ThreadPool` executors — limiting concurrency via Semaphore lets virtual threads park cheaply without wasting OS carrier memory."
+                "question": "With Java 21+ Virtual Threads, should you use `ThreadPool` Bulkhead or `Semaphore` Bulkhead?",
+                "answer": "Always use a **`Semaphore` Bulkhead** (`maxConcurrentCalls`)! Never pool Virtual Threads inside `ThreadPool` executors — limiting concurrency via Semaphore lets virtual threads park cheaply without wasting OS carrier memory."
+              },
+              {
+                "question": "What is **Thread-Pool / Semaphore Bulkhead Isolation** in Resilience4j cleanly solving for Service B?",
+                "answer": "Allocating separate bounded thread/connection pools per downstream dependency ensures that if Service C hangs, ONLY `10` Checkout->C threads stall cleanly while Service B's main health & Service-D endpoints keep serving 100% healthy traffic!"
               }
             ],
             usedInProduction:
@@ -559,9 +574,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **Storage Growth**: Storing full JSON responses grows database tables fast — keep responses trimmed and drop expired keys (`> 24–48h`) via hourly partitions.",
             followUpQuestions: [
               {
-                question: "Why forward the `Idempotency-Key` to Stripe if we already inserted it into our own Postgres DB?",
-                answer:
-                  "Suppose your service charges Stripe successfully, and the pod gets OOM-killed 5 milliseconds **before** marking your own Postgres row `COMPLETED`. When your retry runs, forwarding the exact same key to Stripe ensures Stripe returns its cached charge receipt instead of billing the card twice!"
+                "question": "Why forward the `Idempotency-Key` to Stripe if we already inserted it into our own Postgres DB?",
+                "answer": "Suppose your service charges Stripe successfully, and the pod gets OOM-killed 5 milliseconds **before** marking your own Postgres row `COMPLETED`. When your retry runs, forwarding the exact same key to Stripe ensures Stripe returns its cached charge receipt instead of billing the card twice!"
+              },
+              {
+                "question": "How long should Idempotency Keys live in DB/Redis storage and what breaks if keys expire too early?",
+                "answer": "Keep strict financial idempotency keys (`checkout / payouts`) stored cleanly for at least `24h–7d` (`Stripe stores 24h`), backed cleanly by DB `UNIQUE(merchant_id, idem_key)`—expiring at 60s risks duplicate charges when mobile clients reconnect cleanly 5 minutes later!"
               }
             ],
             usedInProduction:
@@ -650,9 +668,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **Hedged Requests Risk**: Launching backup read #2 doubles traffic if the *entire* database cluster is overloaded — guard hedging strictly with a token budget (`max 5–10%` extra read load).",
             followUpQuestions: [
               {
-                question: "How does Backpressure prevent Kafka or WebFlux consumers from crashing when their own database slows down?",
-                answer:
-                  "Reactive streams pull only `request(n)` items the consumer has spare capacity to handle, and Spring Kafka can invoke `MessageListenerContainer.pause()` automatically when slowdowns happen — pausing polling without dropping messages or blowing up heap memory!"
+                "question": "How does Backpressure prevent Kafka or WebFlux consumers from crashing when their own database slows down?",
+                "answer": "Reactive streams pull only `request(n)` items the consumer has spare capacity to handle, and Spring Kafka can invoke `MessageListenerContainer.pause()` automatically when slowdowns happen — pausing polling without dropping messages or blowing up heap memory!"
+              },
+              {
+                "question": "How do **Slow-Call Rate Thresholds** inside Circuit Breakers detect Gray Failures (`200 OK in 9 seconds`) better than HTTP 5xx checks alone?",
+                "answer": "A failing database connection hanging for `10s` still occasionally drips HTTP `200`, starving upstream pools quietly! Setting `slowCallDurationThreshold: 2s` + `slowCallRateThreshold: 50%` trips the breaker cleanly on silent latency degradation!"
               }
             ],
             usedInProduction:
@@ -740,9 +761,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **Retry Amplifier Danger**: Returning `HTTP 503` without `Retry-After` makes well-meaning mobile clients retry *immediately*, turning shed traffic into a worse retry loop! Always include `Retry-After` or shed low-priority bots silently.",
             followUpQuestions: [
               {
-                question: "Why does queuing requests in a FIFO backlog for 10 seconds often trigger a Metastable Failure?",
-                answer:
-                  "Because every client times out around 3s anyway! By the time a FIFO server finishes working through 10-second-old requests, the callers have long hung up and retried — wasting 100% of server CPU on dead requests cleanly forever until you shed the queue!"
+                "question": "Why does queuing requests in a FIFO backlog for 10 seconds often trigger a Metastable Failure?",
+                "answer": "Because every client times out around 3s anyway! By the time a FIFO server finishes working through 10-second-old requests, the callers have long hung up and retried — wasting 100% of server CPU on dead requests cleanly forever until you shed the queue!"
+              },
+              {
+                "question": "Compare **Client-Side Load Shedding** vs **Server LIFO Priority Queueing** during massive brownouts (`CoDel` style).",
+                "answer": "Under overload, classic FIFO queues make **100% of users wait 15 seconds and timeout cleanly** (`zero successful checkouts!`). Switching overloaded queues to **LIFO** (`serving fresh newest arrivals immediately while shedding stale timed-out requests`) + shedding `P2` non-critical traffic recovers high completion rate smoothly!"
               }
             ],
             usedInProduction:
@@ -816,9 +840,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **Chaos Without Observability Is Just Damage**: Never run chaos tests unless you already have clean Metrics, Alerts, and a clear Abort Kill Switch configured.",
             followUpQuestions: [
               {
-                question: "How can you run chaos fault tests automatically on every Git pull request in CI?",
-                answer:
-                  "Pair **JUnit 5 + Testcontainers + Toxiproxy**! Your JUnit test spins up Postgres/Redis behind a Toxiproxy TCP tunnel, injects a `3,000ms` latency toxic programmatically, calls your `@CircuitBreaker` service, and verifies it fast-falls back within `500ms` cleanly!"
+                "question": "How can you run chaos fault tests automatically on every Git pull request in CI?",
+                "answer": "Pair **JUnit 5 + Testcontainers + Toxiproxy**! Your JUnit test spins up Postgres/Redis behind a Toxiproxy TCP tunnel, injects a `3,000ms` latency toxic programmatically, calls your `@CircuitBreaker` service, and verifies it fast-falls back within `500ms` cleanly!"
+              },
+              {
+                "question": "What is the **Blast Radius Rule** and automated Abort Condition mandatory in production Chaos Game Days?",
+                "answer": "Start experiments cleanly scoped to 1 Canary Pod / 1% non-critical AZ cohort with explicit steady-state hypothesis & automated monitoring kill-switch (`abort instantly if checkout error rate crosses +0.5%`)."
               }
             ],
             usedInProduction:
@@ -914,9 +941,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **Capture Forensics Before Deleting Stuck Pods**: Don't rush to `kubectl delete pod` if JVM memory leaked — grab a thread dump (`jcmd Thread.print`) or heap snapshot first, or mark unready cleanly.",
             followUpQuestions: [
               {
-                question: "Why does placing a `restClient.post()` call *inside* a Spring `@Transactional` service method quickly cause cluster-wide `504` outages?",
-                answer:
-                  "Because Hibernate holds a precious **Hikari database connection open cleanly from entry to exit** of `@Transactional`! Calling a sluggish external HTTP API inside that method pins Postgres connections idle for 5–10 seconds each — exhausting `maximumPoolSize` across the entire app!"
+                "question": "Why does placing a `restClient.post()` call *inside* a Spring `@Transactional` service method quickly cause cluster-wide `504` outages?",
+                "answer": "Because Hibernate holds a precious **Hikari database connection open cleanly from entry to exit** of `@Transactional`! Calling a sluggish external HTTP API inside that method pins Postgres connections idle for 5–10 seconds each — exhausting `maximumPoolSize` across the entire app!"
+              },
+              {
+                "question": "Why can HikariCP database pool exhaustion masquerade identically as network timeouts across downstream logs?",
+                "answer": "Threads waiting `connectionTimeout (30s)` blocked trying to lease 1 DB connection sit idle holding Tomcat worker threads—causing upstream gateways to throw `504 Gateway Timeout` even though Postgres CPU sits at 5%! Inspect **Pool Pending Threads** first!"
               }
             ],
             usedInProduction:
@@ -1005,9 +1035,12 @@ export const resilienceReliabilityCategory: Category = {
               "• **DB Outage vs Poison Pill Trap**: If the *entire Postgres DB goes down for 2 minutes*, sending 500,000 normal events cleanly into `.DLT` creates huge manual replay work! Detect global infra downtime (**Circuit Breaker OPEN -> call `listener.pause()`**) instead of dumping everything into `.DLT`!",
             followUpQuestions: [
               {
-                question: "How do you prevent dumping 500,000 valid messages into the Dead Letter Queue if your database has a brief 2-minute outage?",
-                answer:
-                  "Pair a **Circuit Breaker** with your Kafka consumer! When failures cross 50% (`DB offline`), open the circuit and invoke Spring Kafka's **`MessageListenerContainer.pause()`** cleanly — leaving messages safely inside Kafka's main partitions until DB health resumes!"
+                "question": "How do you prevent dumping 500,000 valid messages into the Dead Letter Queue if your database has a brief 2-minute outage?",
+                "answer": "Pair a **Circuit Breaker** with your Kafka consumer! When failures cross 50% (`DB offline`), open the circuit and invoke Spring Kafka's **`MessageListenerContainer.pause()`** cleanly — leaving messages safely inside Kafka's main partitions until DB health resumes!"
+              },
+              {
+                "question": "Why does Spring Kafka **`DeadLetterPublishingRecoverer`** require configuring explicit backoff (`FixedBackOff` / `ExponentialBackOff`) before forwarding to `.DLT`?",
+                "answer": "Short transient glitches (`brief network hiccup`) resolve cleanly on retry 2—running `3` fast retries before publishing poisoned schema-corrupt payloads onto `.DLT` avoids unnecessary manual DLQ replays cleanly!"
               }
             ],
             usedInProduction:

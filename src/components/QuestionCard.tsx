@@ -32,11 +32,52 @@ export default function QuestionCard({
   const [lldViewTab, setLldViewTab] = useState<"both" | "class" | "flow">("both");
   const [hldViewTab, setHldViewTab] = useState<"both" | "network" | "flow">("both");
   const [codeViewTab, setCodeViewTab] = useState<"both" | "blueprint" | "code">("both");
+  const [tocOpen, setTocOpen] = useState(false);
 
+  const tocSections = [
+    { id: "sec-overview", label: "1. Overview & Concept" },
+    { id: "sec-why", label: "2. Why It Matters" },
+    ...(question.answer.comparisonTable ? [{ id: "sec-comparison", label: "Comparison Matrix" }] : []),
+    { id: "sec-explanation", label: "3. Deep Dive & Diagrams" },
+    { id: "sec-code", label: "4. Code & Blueprint" },
+    { id: "sec-tradeoffs", label: "5. Trade-offs" },
+    { id: "sec-production", label: "6. In Production" },
+    ...(((question.answer.followUpQuestions || question.answer.theyMightAskNext) ?? []).length > 0
+      ? [{ id: "sec-followups", label: "7. Follow-up Questions" }]
+      : []),
+  ];
+
+  const scrollToSection = (id: string) => {
+    setTocOpen(false);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const isLldProject = question.id.startsWith("sd-lld-case");
   const isProject =
     question.id.startsWith("sd-hld-case") ||
-    question.id.startsWith("sd-lld-case") ||
+    isLldProject ||
     question.question.startsWith("Design ");
+
+  const roadmapSteps = isLldProject
+    ? [
+        { num: "Step 1", time: "5 min", name: "Assumptions, Actors, FR & NFR" },
+        { num: "Step 2", time: "8 min", name: "UML Entities & Relationships" },
+        { num: "Step 3", time: "7 min", name: "API Contracts & DB Schema" },
+        { num: "Step 4", time: "10 min", name: "Brute-Force vs Optimized Flow" },
+        { num: "Step 5", time: "10 min", name: "Bottlenecks & Concurrency" },
+        { num: "Step 6", time: "5 min", name: "Clean Runnable Java Code" },
+      ]
+    : [
+        { num: "Step 1", time: "5 min", name: "Assumptions, Actors, FR & NFR" },
+        { num: "Step 2", time: "5 min", name: "Load Math & API Contracts" },
+        { num: "Step 3", time: "10 min", name: "Database Schema & Storage" },
+        { num: "Step 4", time: "10 min", name: "Write & Read Architecture Flow" },
+        { num: "Step 5", time: "10 min", name: "Brute-Force vs Optimization" },
+        { num: "Step 6", time: "5 min", name: "Bottlenecks, DR & Trade-Offs" },
+      ];
 
   return (
     <div className="question-card" id={question.id}>
@@ -69,12 +110,42 @@ export default function QuestionCard({
                 Interview Guide
               </span>
             )}
+            {question.frequency >= 5 && (
+              <span className="most-asked-badge" title="Frequently asked in senior technical interviews">
+                🔥 Most Asked
+              </span>
+            )}
             <span className="verified-date">
               ✓ Verified {question.lastVerified}
             </span>
           </div>
         </div>
         <div className="question-actions">
+          <div className="editorial-toc-wrap">
+            <button
+              type="button"
+              className="editorial-toc-btn"
+              onClick={() => setTocOpen((o) => !o)}
+              aria-expanded={tocOpen}
+              title="Table of contents"
+            >
+              TOC ▾
+            </button>
+            {tocOpen && (
+              <div className="editorial-toc-menu">
+                {tocSections.map((sec) => (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    className="editorial-toc-item"
+                    onClick={() => scrollToSection(sec.id)}
+                  >
+                    {sec.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button
             type="button"
             className={`revise-btn ${questionRevised ? "revised" : ""}`}
@@ -112,59 +183,26 @@ export default function QuestionCard({
           <div className="project-roadmap-banner">
             <div className="project-roadmap-header">
               <div className="project-roadmap-title">
-                <span>⏱️ 45-Minute Interview Strategy Roadmap</span>
+                <span>⏱️ {isLldProject ? "45-Minute Principal LLD Thinking Roadmap" : "45-Minute Principal HLD Thinking Roadmap"}</span>
               </div>
               <span className="project-roadmap-badge">6 Steps · 45 min total</span>
             </div>
             <div className="project-steps-grid">
-              <div className="project-step-card">
-                <div className="step-card-header">
-                  <span className="step-card-num">Step 1</span>
-                  <span className="step-card-time">5 min</span>
+              {roadmapSteps.map((st) => (
+                <div key={st.num} className="project-step-card">
+                  <div className="step-card-header">
+                    <span className="step-card-num">{st.num}</span>
+                    <span className="step-card-time">{st.time}</span>
+                  </div>
+                  <span className="step-card-name">{st.name}</span>
                 </div>
-                <span className="step-card-name">Clarify requirements</span>
-              </div>
-              <div className="project-step-card">
-                <div className="step-card-header">
-                  <span className="step-card-num">Step 2</span>
-                  <span className="step-card-time">5 min</span>
-                </div>
-                <span className="step-card-name">Estimate scale</span>
-              </div>
-              <div className="project-step-card">
-                <div className="step-card-header">
-                  <span className="step-card-num">Step 3</span>
-                  <span className="step-card-time">5 min</span>
-                </div>
-                <span className="step-card-name">API + data model</span>
-              </div>
-              <div className="project-step-card">
-                <div className="step-card-header">
-                  <span className="step-card-num">Step 4</span>
-                  <span className="step-card-time">10 min</span>
-                </div>
-                <span className="step-card-name">High-level design</span>
-              </div>
-              <div className="project-step-card">
-                <div className="step-card-header">
-                  <span className="step-card-num">Step 5</span>
-                  <span className="step-card-time">15 min</span>
-                </div>
-                <span className="step-card-name">Deep dive on key components</span>
-              </div>
-              <div className="project-step-card">
-                <div className="step-card-header">
-                  <span className="step-card-num">Step 6</span>
-                  <span className="step-card-time">5 min</span>
-                </div>
-                <span className="step-card-name">Bottlenecks, trade-offs, wrap-up</span>
-              </div>
+              ))}
             </div>
           </div>
         )}
 
         {/* 1. Define it simply (1-2 sentences, no jargon) */}
-        <div className="answer-section answer-section-quick">
+        <div id="sec-overview" className="answer-section answer-section-quick">
           <div className="answer-section-label">
             <span className="answer-section-icon">🎯</span>
             {isProject ? "Overview & Core Concept" : "1. Define It Simply (1-2 Sentences, No Jargon)"}
@@ -175,7 +213,7 @@ export default function QuestionCard({
         </div>
 
         {/* 2. Explain the problem it solves (shows you understand why it matters) */}
-        <div className="answer-section">
+        <div id="sec-why" className="answer-section">
           <div className="answer-section-label">
             <span className="answer-section-icon">⚙️</span>
             {isProject ? "Problem It Solves & Why It Matters" : "2. Problem It Solves (Why It Matters)"}
@@ -185,7 +223,7 @@ export default function QuestionCard({
 
         {/* Head-to-Head Comparison Table for Difference Questions */}
         {question.answer.comparisonTable && (
-          <div className="answer-section answer-section-comparison">
+          <div id="sec-comparison" className="answer-section answer-section-comparison">
             <div className="answer-section-label">
               <span className="answer-section-icon">⚖️</span>
               Head-to-Head Comparison Matrix (Key Differences)
@@ -201,7 +239,7 @@ export default function QuestionCard({
         )}
 
         {/* 3. Explain how it works with architecture diagrams & UML models */}
-        <div className="answer-section answer-section-mental">
+        <div id="sec-explanation" className="answer-section answer-section-mental">
           <div className="answer-section-label">
             <span className="answer-section-icon">🧠</span>
             {isProject ? "Architecture Models, Working Flows & UML Diagrams" : "3. How It Works (Example & Diagram)"}
@@ -294,7 +332,7 @@ export default function QuestionCard({
         </div>
 
         {/* 4. Code / 45-Minute Blueprint / Pen & Paper Code */}
-        <div className="answer-section">
+        <div id="sec-code" className="answer-section">
           <div className="answer-section-label">
             <span className="answer-section-icon">💻</span>
             {isProject
@@ -405,7 +443,7 @@ export default function QuestionCard({
         </div>
 
         {/* 5. Give trade-offs (when to use it and when not to) */}
-        <div className="answer-section answer-section-tradeoffs">
+        <div id="sec-tradeoffs" className="answer-section answer-section-tradeoffs">
           <div className="answer-section-label">
             <span className="answer-section-icon">⚖️</span>
             5. Trade-offs (When to Use & When NOT to Use)
@@ -416,7 +454,7 @@ export default function QuestionCard({
         </div>
 
         {/* 6. Connect it to a real system, ideally one you've used or built */}
-        <div className="answer-section answer-section-production">
+        <div id="sec-production" className="answer-section answer-section-production">
           <div className="answer-section-label">
             <span className="answer-section-icon">🏭</span>
             6. Connected to a Real System (In Production)
@@ -428,7 +466,7 @@ export default function QuestionCard({
 
         {/* 7. They Might Ask Next */}
         {((question.answer.followUpQuestions || question.answer.theyMightAskNext) ?? []).length > 0 && (
-          <div className="answer-section">
+          <div id="sec-followups" className="answer-section">
             <div className="answer-section-label">
               <span className="answer-section-icon">❓</span>
               7. Interviewer Follow-up Questions & Curveballs

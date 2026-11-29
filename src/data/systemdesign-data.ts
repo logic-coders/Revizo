@@ -26,15 +26,17 @@ hldCaseStudiesCategory.subTopics.forEach((sub) => {
   });
 });
 
-// Attach runtime flow architecture & UML class diagrams to all 10 LLD case studies
-lldCaseStudiesCategory.subTopics.forEach((sub) => {
-  sub.questions.forEach((q) => {
-    if (lldFlowDiagrams[q.id]) {
-      q.answer.flowDiagram = lldFlowDiagrams[q.id];
-    }
-    if (lldClassDiagrams[q.id]) {
-      q.answer.classDiagram = lldClassDiagrams[q.id];
-    }
+// Attach runtime flow architecture & UML class diagrams to all 10 LLD case studies + 25 SOLID/Design Pattern questions
+[lldCaseStudiesCategory, lldDesignPatternsCategory].forEach((category) => {
+  category.subTopics.forEach((sub) => {
+    sub.questions.forEach((q) => {
+      if (lldFlowDiagrams[q.id]) {
+        q.answer.flowDiagram = lldFlowDiagrams[q.id];
+      }
+      if (lldClassDiagrams[q.id]) {
+        q.answer.classDiagram = lldClassDiagrams[q.id];
+      }
+    });
   });
 });
 

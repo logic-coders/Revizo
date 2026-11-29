@@ -28,8 +28,12 @@ export const designPatternsCategory: Category = {
             tradeoffs: "• Over-splitting SRP into dozens of 5-line micro-classes (classitis) hurts readability — group closely cohesive rules together until change drivers actually diverge.",
             followUpQuestions: [
               {
-                question: "Does SRP mean a class can only have ONE method?",
-                answer: "No! It means one cohesive actor / business reason to change. A `UserRepository` having `findById`, `save`, and `delete` still follows SRP because all belong strictly to user persistence."
+                "question": "Does SRP mean a class can only have ONE method?",
+                "answer": "No! It means one cohesive actor / business reason to change. A `UserRepository` having `findById`, `save`, and `delete` still follows SRP because all belong strictly to user persistence."
+              },
+              {
+                "question": "How does Spring's `Map<String, PaymentStrategy>` constructor injection implement Open/Closed Principle cleanly with zero `switch` blocks?",
+                "answer": "Spring auto-wires every `@Service(\"CREDIT_CARD\")` bean implementing `PaymentStrategy` right into the map (`strategies.get(type).pay(...)`)—adding `'UPI'` requires strictly creating one new bean class without touching coordinator code!"
               }
             ],
             usedInProduction: "Plug-in payment/shipping calculators in e-commerce platforms and Spring validator chains.",
@@ -55,8 +59,12 @@ export const designPatternsCategory: Category = {
             tradeoffs: "• Even JDK's own `Collections.unmodifiableList()` compromises strict LSP slightly (`add()` throws `UnsupportedOperationException` at runtime) — which is why modern libraries separate read-only vs mutable contracts where clarity matters.",
             followUpQuestions: [
               {
-                question: "How is Dependency Inversion (DIP) different from Dependency Injection (DI)?",
-                answer: "**DIP** is the architectural design principle (*depend on interfaces, not concrete classes*). **DI** is the wiring technique (passing those dependencies in via constructors rather than calling `new`), which makes obeying DIP easy."
+                "question": "How is Dependency Inversion (DIP) different from Dependency Injection (DI)?",
+                "answer": "**DIP** is the architectural design principle (*depend on interfaces, not concrete classes*). **DI** is the wiring technique (passing those dependencies in via constructors rather than calling `new`), which makes obeying DIP easy."
+              },
+              {
+                "question": "Give a classic Liskov Substitution Principle (`LSP`) violation found inside Java's own JDK `Collection` hierarchy!",
+                "answer": "`Collections.unmodifiableList(list)` returns a `List` whose `.add()` compiles cleanly yet throws `UnsupportedOperationException` at runtime—surprising callers trusting `List` mutability contracts (`which drove immutable Value types`)."
               }
             ],
             usedInProduction: "Spring Boot ports-and-adapters (Hexagonal Architecture) and clean microservice unit testing.",
@@ -78,7 +86,7 @@ export const designPatternsCategory: Category = {
           answer: {
             quickAnswer: "Singleton ensures only **one instance** exists with a global access point. The cleanest bullet-proof Java implementation is **Enum Singleton (`enum Singleton { INSTANCE; }`)** because the JVM guarantees thread safety, serialization safety, and blocks reflection attacks natively (or **Bill Pugh Static Inner Holder** for lazy class initialization; **Spring Singleton Scope** handles one-per-`ApplicationContext` cleanly in Spring apps).",
             mentalModel: "Imagine a country's single central reserve vault — everyone references the exact same vault, and using an **Enum Singleton** puts JVM physics behind the vault door so neither deserialization nor Java Reflection can forge a duplicate copy!",
-            whatItIs: "1. **Eager (`private static final`)**: Created at class loading; thread-safe, simple, wastes RAM if unused.\n2. **Synchronized Method**: Lazy and safe, but every `getInstance()` call acquires a slow lock bottleneck.\n3. **Double-Checked Locking (`volatile` REQUIRED)**:\n  - Checks `null` outside lock -> synchronizes once -> checks `null` again.\n  - **`volatile` is critical** to stop JVM instruction reordering from exposing a half-constructed object!\n4. **Bill Pugh (Static Inner Holder Class)**: Thread-safe lazy initialization guaranteed by JVM class-loading without explicit locks (class `Holder` loads only on first `getInstance()`!).\n5. **Enum Singleton (*Effective Java* Best Choice)**: Inherently thread-safe, serialization-safe, and **reflection-proof** (`Constructor.newInstance()` throws `IllegalArgumentException` on enums!).\n6. **Spring Singleton Scope**: Default one-bean-per-`ApplicationContext` (NOT per-JVM!), stored inside Spring's `ConcurrentHashMap` cache.",
+            whatItIs: "1. **Eager (`private static final`)**:\n  - Created at class loading\n  - Thread-safe, simple, wastes RAM if unused.\n2. **Synchronized Method**: Lazy and safe, but every `getInstance()` call acquires a slow lock bottleneck.\n3. **Double-Checked Locking (`volatile` REQUIRED)**:\n  - Checks `null` outside lock -> synchronizes once -> checks `null` again.\n  - **`volatile` is critical** to stop JVM instruction reordering from exposing a half-constructed object!\n4. **Bill Pugh (Static Inner Holder Class)**: Thread-safe lazy initialization guaranteed by JVM class-loading without explicit locks (class `Holder` loads only on first `getInstance()`!).\n5. **Enum Singleton (*Effective Java* Best Choice)**: Inherently thread-safe, serialization-safe, and **reflection-proof** (`Constructor.newInstance()` throws `IllegalArgumentException` on enums!).\n6. **Spring Singleton Scope**: Default one-bean-per-`ApplicationContext` (NOT per-JVM!), stored inside Spring's `ConcurrentHashMap` cache.",
             whyItExists: "Coordinates shared global managers (`Runtime.getRuntime()`, metrics collectors, connection pools) — though in Spring Boot, constructor-injected singleton beans avoid global static coupling.",
             flowDiagram: {
               title: "Double-Checked Locking vs Enum / Bill Pugh Singleton Safety",
@@ -145,8 +153,12 @@ export const designPatternsCategory: Category = {
             },
             followUpQuestions: [
               {
-                question: "Why does `new Object()` NOT run atomically without `volatile` in Double-Checked Locking?",
-                answer: "`instance = new Singleton()` executes 3 instructions: (1) allocate memory, (2) run constructor, (3) assign pointer to `instance`. Without `volatile`, the JVM/CPU can reorder steps 2 and 3 — letting Thread B read a non-null pointer whose fields are still `0`/`null`!"
+                "question": "Why does `new Object()` NOT run atomically without `volatile` in Double-Checked Locking?",
+                "answer": "`instance = new Singleton()` executes 3 instructions: (1) allocate memory, (2) run constructor, (3) assign pointer to `instance`. Without `volatile`, the JVM/CPU can reorder steps 2 and 3 — letting Thread B read a non-null pointer whose fields are still `0`/`null`!"
+              },
+              {
+                "question": "Why isn't Bill Pugh Static Inner Class Singleton broken even under concurrent classloading across 16 threads?",
+                "answer": "The JVM specification strictly guarantees **class initialization (`<clinit>`) is thread-safe and executed atomically once** via an internal classloader lock—delivering lazy zero-`synchronized`-overhead instantiation until `getInstance()` accesses `Holder.INSTANCE`!"
               }
             ],
             usedInProduction: "`Runtime.getRuntime()`, SLF4J `LoggerFactory`, Spring `DefaultSingletonBeanRegistry`, HikariCP registries.",
@@ -162,7 +174,7 @@ export const designPatternsCategory: Category = {
           answer: {
             quickAnswer: "The Builder pattern constructs complex immutable objects step-by-step via readable chained methods (`.timeout(5s).header(...).build()`), replacing error-prone constructors with 6+ optional parameters (**telescoping constructor anti-pattern**). Real Java examples: `HttpRequest.newBuilder()`, `StringBuilder`, `WebClient.builder()`, and Lombok `@Builder`.",
             mentalModel: "Ordering a custom burrito in line: instead of barking 10 positional booleans (`new Burrito(true, false, true, null, ...)`), you call readable named steps `.rice(\"brown\").beans(\"black\").build()`, where `.build()` checks validity and hands back a sealed immutable burrito!",
-            whatItIs: "• **Problem Solved (Telescoping Constructors)**: `new User(name, null, 30, null, \"NY\", true)` is unreadable and swaps same-type Strings silently (`city` vs `state`).\n\n• **3 Core Parts (Effective Java Inner Builder)**:\n  - **Immutable Product**: Private constructor + `private final` fields + defensive copies (`List.copyOf`).\n  - **Static Inner `Builder`**: Takes mandatory params in its constructor; exposes fluent setters returning `this` for optional fields.\n  - **`.build()` Validation**: Enforces cross-field invariants cleanly *before* creating the Product.",
+            whatItIs: "• **Problem Solved (Telescoping Constructors)**: `new User(name, null, 30, null, \"NY\", true)` is unreadable and swaps same-type Strings silently (`city` vs `state`).\n\n• **3 Core Parts (Effective Java Inner Builder)**:\n  - **Immutable Product**: Private constructor + `private final` fields + defensive copies (`List.copyOf`).\n**Static Inner `Builder`:**\n• Takes mandatory params in its constructor\n• Exposes fluent setters returning `this` for optional fields.\n  - **`.build()` Validation**: Enforces cross-field invariants cleanly *before* creating the Product.",
             whyItExists: "Java lacks named optional method arguments (unlike Kotlin/Python); Builder delivers named readable parameters alongside thread-safe immutability.",
             codeDemo: {
               language: "java",
@@ -172,8 +184,12 @@ export const designPatternsCategory: Category = {
             tradeoffs: "• Adds boilerplate field duplication in plain Java — use **Lombok `@Builder`** (plus `@Builder.Default` / `@Singular`) or a Java `record` when few optional fields exist.",
             followUpQuestions: [
               {
-                question: "How is Builder different from a Java `record`?",
-                answer: "`record` reduces data boilerplate when all fields are fixed and simple; combining a `record` with a `static Builder` (or Lombok `@Builder` on a record constructor) handles optional fields cleanly."
+                "question": "How is Builder different from a Java `record`?",
+                "answer": "`record` reduces data boilerplate when all fields are fixed and simple; combining a `record` with a `static Builder` (or Lombok `@Builder` on a record constructor) handles optional fields cleanly."
+              },
+              {
+                "question": "Where should mandatory field invariants be validated cleanly inside a Builder Pattern (`Constructor` vs `.build()`)?",
+                "answer": "Require mandatory non-null IDs directly in `Order.builder(orderId, userId)` (enforced cleanly at **compile time**!) and validate cross-field invariants (`startDate < endDate`) inside `.build()` before returning the immutable target."
               }
             ],
             usedInProduction: "`HttpRequest.newBuilder()`, Spring `WebClient.builder()`, Protobuf messages, Lombok DTOs.",
@@ -256,8 +272,12 @@ export const designPatternsCategory: Category = {
             tradeoffs: "• Don't add a heavy Abstract Factory when a simple Spring `@Bean` or static helper (`User.of(...)`) suffices.",
             followUpQuestions: [
               {
-                question: "Where do Factory patterns show up inside the Java Standard Library?",
-                answer: "`Optional.of()`, `List.of()`, `EnumSet.allOf()`, `Executors.newVirtualThreadPerTaskExecutor()`, and `DocumentBuilderFactory.newInstance()`."
+                "question": "Where do Factory patterns show up inside the Java Standard Library?",
+                "answer": "`Optional.of()`, `List.of()`, `EnumSet.allOf()`, `Executors.newVirtualThreadPerTaskExecutor()`, and `DocumentBuilderFactory.newInstance()`."
+              },
+              {
+                "question": "Compare Spring's `BeanFactory` vs Factory Method pattern cleanly.",
+                "answer": "Simple/Factory Method centralizes single-product instantiation (`NotificationFactory.create(EMAIL)`), whereas Abstract Factory (`WinUiFactory` vs `MacUiFactory`) guarantees consistent matching families (`Button + Checkbox`); Spring IoC generalizes configuration registries declaratively."
               }
             ],
             usedInProduction: "Multi-cloud SDK abstractions, JDBC `DriverManager` / `DataSource`, and Spring `BeanFactory`.",
@@ -343,11 +363,15 @@ export const designPatternsCategory: Category = {
               code: "// Decorator: stack encryption & compression around any DataWriter cleanly!\ninterface DataWriter { void write(String data); }\n\nclass PlainWriter implements DataWriter {\n    public void write(String d) { System.out.println(\"Disk write: \" + d); }\n}\nclass LoggingWriter implements DataWriter {\n    private final DataWriter wrapped; // Same interface wrapped!\n    LoggingWriter(DataWriter w) { this.wrapped = w; }\n    public void write(String d) { System.out.println(\"[LOG]\"); wrapped.write(d); }\n}\n\nDataWriter pipeline = new LoggingWriter(new PlainWriter());",
               explanation: "`LoggingWriter` wraps any `DataWriter` cleanly and can stack with `EncryptedWriter`, `RetryWriter`, etc., in any combination."
             },
-            tradeoffs: "• Heavy Decorator stacks make debugging stack frames deeper; Strategy needs a registry/factory lookup if many algorithms exist.",
+            tradeoffs: "• Heavy Decorator stacks make debugging stack frames deeper\n• Strategy needs a registry/factory lookup if many algorithms exist.",
             followUpQuestions: [
               {
-                question: "How is Spring AOP / Proxy different from a manual Decorator?",
-                answer: "Manual Decorators wrap objects explicitly at instantiation time; Spring AOP automatically generates dynamic JDK/CGLIB wrapper proxies at startup based on annotations (`@Transactional`, `@Cacheable`, `@Async`)."
+                "question": "How is Spring AOP / Proxy different from a manual Decorator?",
+                "answer": "Manual Decorators wrap objects explicitly at instantiation time; Spring AOP automatically generates dynamic JDK/CGLIB wrapper proxies at startup based on annotations (`@Transactional`, `@Cacheable`, `@Async`)."
+              },
+              {
+                "question": "How does `java.io` combine Decorator extensively (`new BufferedReader(new InputStreamReader(new FileInputStream(...)))`) vs Strategy in `Comparator`?",
+                "answer": "`java.io` wraps streams dynamically adding buffering or GZIP layers implementing identical `InputStream` contracts (`Decorator`), whereas `Collections.sort(list, comparator)` delegates an orthogonal comparison algorithm cleanly (`Strategy`)."
               }
             ],
             usedInProduction: "Java I/O streams, Spring `BeanFactory`, Resilience4j functional decorators (`Decorators.ofSupplier(...)`), and `Comparator` strategies.",
@@ -373,8 +397,12 @@ export const designPatternsCategory: Category = {
             tradeoffs: "• In-process events vanish if the JVM crashes mid-async execution — for cross-service durability, save to a **Transactional Outbox** table and publish to Kafka!",
             followUpQuestions: [
               {
-                question: "Does Spring `@EventListener` run synchronously or asynchronously by default?",
-                answer: "**Synchronously** inside the publisher's thread and transaction! Add `@Async` + `@EnableAsync` (or `AFTER_COMMIT`) when slow work shouldn't delay the HTTP response."
+                "question": "Does Spring `@EventListener` run synchronously or asynchronously by default?",
+                "answer": "**Synchronously** inside the publisher's thread and transaction! Add `@Async` + `@EnableAsync` (or `AFTER_COMMIT`) when slow work shouldn't delay the HTTP response."
+              },
+              {
+                "question": "Why can naive in-memory Observer listeners cause memory leaks or slow API responses in Java?",
+                "answer": "1. Subjects hold strong references retaining dead UI/session listeners forever unless unregistered cleanly (`WeakReference` / `.unsubscribe()`). 2. Synchronous listeners slow core writes unless pushed onto async executors or Spring `@TransactionalEventListener(AFTER_COMMIT)`!"
               }
             ],
             usedInProduction: "Spring `ApplicationEventPublisher`, GUI listeners, Reactive streams (`Flux`/`Subscriber`), and Kafka/EventBridge fan-out.",
@@ -406,8 +434,12 @@ export const designPatternsCategory: Category = {
             tradeoffs: "• Requires allocating a new copy on changes (e.g. `withAge(...)`), though modern Eden GC handles small immutable objects almost for free.",
             followUpQuestions: [
               {
-                question: "Why is `Collections.unmodifiableList(list)` dangerous inside an immutable constructor without copying?",
-                answer: "Because `unmodifiableList` wraps the original list as a **live view** — if the caller still holds `list` and runs `list.add(\"hack\")`, your immutable object mutates secretly! Always use `List.copyOf(list)` or `new ArrayList<>(list)`."
+                "question": "Why is `Collections.unmodifiableList(list)` dangerous inside an immutable constructor without copying?",
+                "answer": "Because `unmodifiableList` wraps the original list as a **live view** — if the caller still holds `list` and runs `list.add(\"hack\")`, your immutable object mutates secretly! Always use `List.copyOf(list)` or `new ArrayList<>(list)`."
+              },
+              {
+                "question": "Why must you store `new Date(inputDate.getTime())` defensively instead of `this.birthDate = birthDate` inside an Immutable class?",
+                "answer": "`java.util.Date` is mutable (`date.setYear(...)` exists!)—if callers retain a reference to the passed-in constructor argument OR mutate getter returns, your immutable invariants shatter! Defensive copies + Java 8 `LocalDate` fix this cleanly."
               }
             ],
             usedInProduction: "`String`, `java.time.LocalDate`, Guava `ImmutableMap`, Spring `@ConfigurationProperties` constructor binding, Java `record`s.",
@@ -423,7 +455,7 @@ export const designPatternsCategory: Category = {
           answer: {
             quickAnswer: "`Serializable` is a zero-method **marker interface** where the JVM serializes all non-`transient` fields automatically via reflection (`serialVersionUID` checks version match). `Externalizable` extends `Serializable` and gives you complete manual binary control through **`writeExternal()`** and **`readExternal()`** (faster, skips reflection, requires a **`public` no-arg constructor**). Modern APIs prefer **JSON (Jackson)** or **Protobuf** to avoid Java deserialization security exploits.",
             mentalModel: "`Serializable` is movers boxing your entire house automatically (slow, might accidentally pack secret notes unless marked `transient`). `Externalizable` is you writing a tight binary manifest of exactly 3 fields (`faster`, manual). JSON/Protobuf is shipping clean language-neutral cards safely.",
-            whatItIs: "• **`Serializable`**:\n  - Marker interface (`0` methods); JVM saves every non-`static`, non-`transient` field via reflection.\n  - Declare `private static final long serialVersionUID = 1L;` explicitly so adding minor fields doesn't trigger `InvalidClassException`.\n  - Skip sensitive fields using **`transient`** (or override `readObject`/`writeObject`).\n\n• **`Externalizable`**:\n  - Requires **`writeExternal(ObjectOutput)`**, **`readExternal(ObjectInput)`**, AND a **`public` no-arg constructor**.\n  - You read/write exact fields manually in identical order -> zero reflection overhead, ignores `transient`.\n\n• **Security Warning**: Never deserialize untrusted byte streams with Java `ObjectInputStream` (gadget-chain RCE vulnerabilities!) — use **Jackson JSON**, **Protobuf**, or **Java 9+ `ObjectInputFilter`**.",
+            whatItIs: "• **`Serializable`**:\n• Marker interface (`0` methods)\n• JVM saves every non-`static`, non-`transient` field via reflection.\n  - Declare `private static final long serialVersionUID = 1L;` explicitly so adding minor fields doesn't trigger `InvalidClassException`.\n  - Skip sensitive fields using **`transient`** (or override `readObject`/`writeObject`).\n\n• **`Externalizable`**:\n  - Requires **`writeExternal(ObjectOutput)`**, **`readExternal(ObjectInput)`**, AND a **`public` no-arg constructor**.\n  - You read/write exact fields manually in identical order -> zero reflection overhead, ignores `transient`.\n\n• **Security Warning**: Never deserialize untrusted byte streams with Java `ObjectInputStream` (gadget-chain RCE vulnerabilities!) — use **Jackson JSON**, **Protobuf**, or **Java 9+ `ObjectInputFilter`**.",
             whyItExists: "Built in Java 1.1 for RMI and servlet sessions; Externalizable tuned high-volume legacy pipelines before Protobuf/Kryo took over.",
             comparisonTable: {
               title: "Serializable vs Externalizable",
@@ -443,8 +475,12 @@ export const designPatternsCategory: Category = {
             tradeoffs: "• **Java Serialization Security**: Vulnerable to remote code execution if deserializing untrusted network payloads — Java architects even plan long-term deprecation in favor of structured Record serialization.",
             followUpQuestions: [
               {
-                question: "What happens if `serialVersionUID` is omitted on a Serializable class?",
-                answer: "The JVM hashes class fields/signatures automatically — even adding one helper field or method alters the UID, failing deserialization of stored bytes with `InvalidClassException`."
+                "question": "What happens if `serialVersionUID` is omitted on a Serializable class?",
+                "answer": "The JVM hashes class fields/signatures automatically — even adding one helper field or method alters the UID, failing deserialization of stored bytes with `InvalidClassException`."
+              },
+              {
+                "question": "What security catastrophic vulnerability exists with Java native `ObjectInputStream.readObject()`, and why did systems migrate to JSON / Protobuf?",
+                "answer": "Untrusted Java Deserialization executes arbitrary magic **Gadget Chains** (`readObject()` invokes classpath classes before type casting!) leading directly to Remote Code Execution (RCE)—modern backends ban binary `Serializable` for JSON/Protobuf + `ObjectInputFilter` allowlists!"
               }
             ],
             usedInProduction: "Modern backends use Jackson (REST JSON) or Protobuf (gRPC) / Avro (Kafka) rather than native `ObjectInputStream`.",
@@ -476,8 +512,12 @@ export const designPatternsCategory: Category = {
             tradeoffs: "• Overusing `verify()` on every internal call creates brittle tests that fail on harmless refactors — assert **state/output** first and `verify()` only external side effects (emails, charges, events).",
             followUpQuestions: [
               {
-                question: "Why use `doReturn().when(spy)` instead of `when(spy.method())` on `@Spy` objects?",
-                answer: "Because `when(spy.method())` actually executes the real Java method once before recording the stub — which can trigger unwanted side effects or throw NPEs! `doReturn(...).when(spy).method()` skips executing the real method."
+                "question": "Why use `doReturn().when(spy)` instead of `when(spy.method())` on `@Spy` objects?",
+                "answer": "Because `when(spy.method())` actually executes the real Java method once before recording the stub — which can trigger unwanted side effects or throw NPEs! `doReturn(...).when(spy).method()` skips executing the real method."
+              },
+              {
+                "question": "Contrast `@Mock` vs `@Spy` vs `@InjectMocks` cleanly inside JUnit 5 Mockito tests.",
+                "answer": "`@Mock` creates a 100% empty dummy returning defaults (`null`/`0`); `@Spy` wraps a **real** object calling genuine methods unless explicitly `doReturn(...).when(spy)...` stubbed; `@InjectMocks` injects those mocks automatically into the tested class constructor."
               }
             ],
             usedInProduction: "Core Spring Boot test pyramid: `@ExtendWith(MockitoExtension.class)` for ultra-fast business logic tests, paired with `@WebMvcTest` and Testcontainers.",

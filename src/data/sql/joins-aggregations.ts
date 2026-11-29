@@ -18,7 +18,7 @@ export const sqlJoinsAggregationsCategory: Category = {
           answer: {
             quickAnswer: "INNER JOIN returns matching rows from both tables; LEFT JOIN returns all left rows plus matching right rows; RIGHT JOIN returns all right rows plus matching left rows; FULL OUTER JOIN returns all rows from both tables (filling unmatched sides with NULL); CROSS JOIN returns the Cartesian product (N × M rows).",
             mentalModel: "Think of two contact lists (Students and Registered Courses). INNER JOIN lists students enrolled in courses. LEFT JOIN lists all students (even if enrolled in 0 courses). RIGHT JOIN lists all courses (even if 0 students enrolled). FULL OUTER JOIN lists all students and all courses. CROSS JOIN pairs every single student with every single course offered.",
-            whatItIs: "SQL joins combine records from two or more tables based on a related column between them, implementing relational algebra operations like theta-join, natural join, outer join, and Cartesian product.",
+            whatItIs: "SQL joins combine records from two or more tables based on a related column between them, implementing relational algebra operations like theta-join, natural join, outer join, and Cartesian product.\n\n**Concrete Worked Join Output (`Users [1,2]` x `Orders [user 1 twice]`):**\n• **INNER JOIN:** Returns 2 rows for User 1 (drops User 2 who placed 0 orders)\n• **LEFT JOIN:** Returns 2 rows for User 1 PLUS 1 row for User 2 (`order columns = NULL`)—essential when finding inactive users!",
             whyItExists: "Relational database normalization breaks data into separate tables to eliminate redundancy (3NF). Joins exist to reconstruct holistic business views at query time without data duplication.",
             comparisonTable: {
               title: "Comprehensive SQL Joins Comparison Matrix",
@@ -59,7 +59,7 @@ export const sqlJoinsAggregationsCategory: Category = {
           answer: {
             quickAnswer: "A Self-Join joins a table to itself using distinct aliases (e.g., FROM employees emp LEFT JOIN employees mgr ON emp.manager_id = mgr.id) to resolve recursive parent-child relationships within a single table.",
             mentalModel: "Imagine a room full of employees. A self-join is asking each employee to stand next to their own boss who is standing in the exact same room, requiring two name tags (emp and mgr) for the same group of people.",
-            whatItIs: "A self-join is not a distinct SQL keyword; it is an INNER, LEFT, or RIGHT join where both operands refer to the same physical base table, using table aliases to differentiate between roles.",
+            whatItIs: "A self-join is not a distinct SQL keyword; it is an INNER, LEFT, or RIGHT join where both operands refer to the same physical base table, using table aliases to differentiate between roles.\n\n**Concrete Hierarchy Trace (`Alice -> Bob -> Carol`):**\nA 1-level Self-Join `e JOIN m ON e.manager_id = m.emp_id` fetches immediate bosses (`Bob -> Alice`); multi-level org charts use `WITH RECURSIVE` walking Anchor (`CEO, depth=0`) + Recursive (`employees JOIN tree`) safely down N levels.",
             whyItExists: "Entities often model natural self-referential hierarchies: employees and their managers, product categories and parent categories, bill-of-materials components and sub-assemblies.",
             comparisonTable: {
               title: "Hierarchical Query Techniques: Self-Join vs Recursive CTE vs Nested Sets",
@@ -78,8 +78,12 @@ export const sqlJoinsAggregationsCategory: Category = {
             tradeoffs: "Self-joins on large unindexed tables perform quadratic scans. Always place a B-Tree index on the parent foreign key column (`manager_id`).",
             followUpQuestions: [
               {
-                question: "Why must you use a LEFT JOIN instead of an INNER JOIN for Employee-Manager hierarchies?",
-                answer: "Because the CEO or top executive has manager_id = NULL. An INNER JOIN would filter out the CEO completely from the result set."
+                "question": "Why must you use a LEFT JOIN instead of an INNER JOIN for Employee-Manager hierarchies?",
+                "answer": "Because the CEO or top executive has manager_id = NULL. An INNER JOIN would filter out the CEO completely from the result set."
+              },
+              {
+                "question": "How do you prevent infinite loops in `WITH RECURSIVE` if a data bug creates `Alice -> Bob -> Alice`?",
+                "answer": "PostgreSQL 14+ provides native `CYCLE emp_id SET is_cycle USING path` clauses (or track an explicit `visited_path` array filtering `NOT (e.emp_id = ANY(path))` alongside `WHERE depth < 20`)."
               }
             ],
             usedInProduction: "E-commerce platforms use self-joins on `categories` tables to display breadcrumb navigation paths (e.g., Electronics > Computers > Laptops) on product pages.",
@@ -95,7 +99,7 @@ export const sqlJoinsAggregationsCategory: Category = {
           answer: {
             quickAnswer: "Nested Loop Join iterates over the outer table and probes the inner table via index (best for small inputs); Hash Join builds an in-memory hash table of the smaller input and streams the larger input (best for large unsorted sets); Merge Join scans both pre-sorted inputs simultaneously like a zipper (best for sorted streams).",
             mentalModel: "Nested Loop is looking up each name on an indexed phonebook. Hash Join is putting all ingredients into a labeled spice rack first, then grabbing matching spices as recipes arrive. Merge Join is zipping two jackets together where both sets of teeth are already lined up in order.",
-            whatItIs: "These are the three fundamental physical algorithms cost-based query optimizers (CBO) choose among to physically execute logical JOIN operations.",
+            whatItIs: "These are the three fundamental physical algorithms cost-based query optimizers (CBO) choose among to physically execute logical JOIN operations.\n\n**Concrete Optimizer Cost Example (`10k Customers JOIN 10M Orders`):**\n• For small `Customers WHERE id = 42` -> `10M Orders`: **Nested Loop Join** probes `idx_orders_cust_id` once (`< 1ms`!)\n• Joining ALL 10k Customers x 10M Orders unfiltered: Optimizer builds a RAM **Hash Table** on smaller `Customers`, streaming `Orders` in 1 linear pass (**Hash Join**)",
             whyItExists: "No single join algorithm is fastest in all circumstances. Query planners estimate cardinality and cost to pick the algorithm that minimizes memory, CPU, and disk I/O.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Physical Join Algorithms",
@@ -113,8 +117,12 @@ export const sqlJoinsAggregationsCategory: Category = {
             tradeoffs: "Hash Join only supports equality conditions (`ON a.id = b.id`). Non-equality joins (`ON a.val > b.val`) cannot use Hash Join and must fall back to Nested Loop or Merge Join.",
             followUpQuestions: [
               {
-                question: "What is a Grace Hash Join?",
-                answer: "When the build table is too large to fit in RAM (work_mem), the engine partitions both tables into hashed buckets written to temp disk, joining each bucket in memory sequentially."
+                "question": "What is a Grace Hash Join?",
+                "answer": "When the build table is too large to fit in RAM (work_mem), the engine partitions both tables into hashed buckets written to temp disk, joining each bucket in memory sequentially."
+              },
+              {
+                "question": "What happens when a Hash Join's smaller build table exceeds `work_mem` RAM?",
+                "answer": "The engine switches into Grace Hash Join—partitioning both tables into temporary hash buckets spilled to local SSD files (`slowing queries 5x–20x`), resolved cleanly by bumping `work_mem` or tightening `WHERE` filters first."
               }
             ],
             usedInProduction: "DBAs tune PostgreSQL's `work_mem` parameter specifically to ensure high-volume analytical Hash Joins fit entirely in RAM, preventing temp disk spills.",
@@ -130,7 +138,7 @@ export const sqlJoinsAggregationsCategory: Category = {
           answer: {
             quickAnswer: "A Semi-Join returns rows from the first table that have at least one match in the second table without duplicating rows; an Anti-Join returns rows from the first table that have zero matches in the second table.",
             mentalModel: "Semi-Join is a security guard checking if your name appears on a VIP guest list: as soon as they find your name once, they let you in (they don't care if your name is written 5 times). Anti-Join is checking if your name is on a ban list: they let you in only if your name appears zero times.",
-            whatItIs: "Relational operators that filter records from the left relation based on presence (semi) or absence (anti) in the right relation, preserving exactly the left table's original cardinality without multiplication.",
+            whatItIs: "Relational operators that filter records from the left relation based on presence (semi) or absence (anti) in the right relation, preserving exactly the left table's original cardinality without multiplication.\n\n**Concrete Duplicate Row Trap Solved (`Users JOIN Orders` vs `EXISTS`):**\nIf Alice placed 5 orders, `SELECT u.name FROM users u JOIN orders o ON u.id = o.user_id` emits **5 duplicate Alice rows** requiring costly `DISTINCT`! Writing `WHERE EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id)` stops after Order #1 cleanly (`Hash Semi-Join`).",
             whyItExists: "A standard INNER JOIN duplicates rows from the left table if multiple matching rows exist in the right table (requiring an expensive DISTINCT). A Semi-Join terminates search on the first match, preventing row multiplication.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Semi-Join vs Anti-Join vs Standard Joins",
@@ -149,8 +157,12 @@ export const sqlJoinsAggregationsCategory: Category = {
             tradeoffs: "Do NOT write `SELECT DISTINCT c.id, c.name FROM customers c JOIN orders o ...` to find customers with orders. That forces the engine to build a massive joined table and then sort/hash millions of rows to deduplicate. Semi-Join is 10x-50x faster.",
             followUpQuestions: [
               {
-                question: "Can query planners convert an IN subquery into a Semi-Join?",
-                answer: "Yes. Modern PostgreSQL and MySQL 8.0+ optimizers automatically unnest subqueries like WHERE id IN (SELECT user_id FROM orders) into a physical Semi-Join."
+                "question": "Can query planners convert an IN subquery into a Semi-Join?",
+                "answer": "Yes. Modern PostgreSQL and MySQL 8.0+ optimizers automatically unnest subqueries like WHERE id IN (SELECT user_id FROM orders) into a physical Semi-Join."
+              },
+              {
+                "question": "Does Postgres evaluate expressions inside `SELECT 1 / 0` inside `EXISTS (SELECT 1 / 0 FROM orders)`?",
+                "answer": "Because `EXISTS` checks solely row existence cleanly, PostgreSQL skips evaluating unused target list columns inside `EXISTS` (never triggering division errors, though writing `SELECT 1` remains clean standard convention)."
               }
             ],
             usedInProduction: "Access control systems evaluate permissions using Semi-Joins: checking if a user has at least one role granting admin privileges across multiple permission assignment tables.",
@@ -166,7 +178,7 @@ export const sqlJoinsAggregationsCategory: Category = {
           answer: {
             quickAnswer: "GROUP BY computes aggregates for specific column combinations; ROLLUP creates hierarchical subtotals and a grand total; CUBE generates all 2^N possible multidimensional combinations.",
             mentalModel: "GROUP BY is seeing sales by Year and Region. ROLLUP gives you (Year + Region) + (Year Subtotal) + (Grand Total). CUBE gives you (Year + Region) + (Year Subtotal) + (Region Subtotal) + (Grand Total) — every possible cross-tabulation.",
-            whatItIs: "ROLLUP and CUBE are extensions of the GROUP BY clause that allow a single query to compute multiple levels of aggregation without needing multiple UNION ALL statements.",
+            whatItIs: "ROLLUP and CUBE are extensions of the GROUP BY clause that allow a single query to compute multiple levels of aggregation without needing multiple UNION ALL statements.\n\n**Concrete Dashboard Aggregation Example (`(Region, Category)`):**\n• `ROLLUP(region, category)` generates hierarchical tiers cleanly in 1 table scan: `(Region, Category)` + `(Region Subtotal)` + `(Grand Total)`\n• `CUBE(region, category)` computes ALL combinations adding `(Category Subtotal across regions)` too",
             whyItExists: "Financial and business intelligence reports require hierarchical rollups (e.g., Country → State → City) and grand totals. Computing this with separate queries and UNION ALL causes multiple table scans and excessive I/O.",
             comparisonTable: {
               title: "Head-to-Head Comparison: GROUP BY vs ROLLUP vs CUBE",
@@ -186,8 +198,12 @@ export const sqlJoinsAggregationsCategory: Category = {
             tradeoffs: "CUBE with 6 columns creates 2^6 = 64 grouping sets in a single query, causing exponential CPU and memory usage. Restrict CUBE to 2-3 dimensions or use explicit GROUPING SETS for targeted combinations.",
             followUpQuestions: [
               {
-                question: "How do you distinguish between a real NULL in the database and a NULL generated by ROLLUP for a subtotal?",
-                answer: "Use the GROUPING() function. GROUPING(col) returns 1 if the NULL represents a super-aggregate subtotal row, and 0 if it represents a regular row."
+                "question": "How do you distinguish between a real NULL in the database and a NULL generated by ROLLUP for a subtotal?",
+                "answer": "Use the GROUPING() function. GROUPING(col) returns 1 if the NULL represents a super-aggregate subtotal row, and 0 if it represents a regular row."
+              },
+              {
+                "question": "How do you distinguish a real `NULL` category from a synthetic subtotal `NULL` generated by `ROLLUP`?",
+                "answer": "Use the built-in `GROUPING(category)` bitmask function (`returns 1` strictly on synthetic subtotal rows vs `0` for genuine underlying NULL data)."
               }
             ],
             usedInProduction: "ERP systems run nightly financial reconciliations using ROLLUP to produce corporate balance sheets with regional and global accounting totals in a single high-efficiency pass.",
@@ -203,7 +219,7 @@ export const sqlJoinsAggregationsCategory: Category = {
           answer: {
             quickAnswer: "A standard CROSS JOIN cannot reference columns from preceding tables; CROSS APPLY (SQL Server) and LATERAL JOIN (Postgres) act like a for-each loop, allowing the right-side subquery or table-valued function to reference left-table columns.",
             mentalModel: "Standard JOIN is two people reading their own separate books. LATERAL / CROSS APPLY is the second person reading a book that was chosen specifically based on what the first person just whispered to them.",
-            whatItIs: "LATERAL joins (SQL:1999 standard) evaluate the right-hand subquery once for every single row emitted by the left-hand table, passing values from the left row into the subquery like function arguments.",
+            whatItIs: "LATERAL joins (SQL:1999 standard) evaluate the right-hand subquery once for every single row emitted by the left-hand table, passing values from the left row into the subquery like function arguments.\n\n**Concrete Worked Correlated Top-N Problem (`Latest 3 Orders Per Customer`):**\nStandard subqueries inside `FROM` cannot reference `customers.id` cleanly. Adding `JOIN LATERAL (SELECT * FROM orders o WHERE o.cust_id = c.id ORDER BY o.ts DESC LIMIT 3) latest ON true` runs an indexed top-3 seek per active customer in one clean pass!",
             whyItExists: "Before LATERAL / CROSS APPLY, querying Top 3 orders for every single customer in a single query required complex window functions over the entire order table. LATERAL executes a parameterized top-N query directly per customer.",
             comparisonTable: {
               title: "Head-to-Head Comparison: CROSS JOIN vs LATERAL / CROSS APPLY",
@@ -223,8 +239,12 @@ export const sqlJoinsAggregationsCategory: Category = {
             tradeoffs: "If the inner subquery lacks an efficient index on the correlated key, LATERAL behaves as an unindexed Nested Loop, causing catastrophic O(N × M) execution times.",
             followUpQuestions: [
               {
-                question: "What is the difference between CROSS APPLY and OUTER APPLY in SQL Server?",
-                answer: "CROSS APPLY behaves like an INNER JOIN (if the subquery returns 0 rows, the outer row is discarded). OUTER APPLY behaves like a LEFT JOIN (if the subquery returns 0 rows, the outer row is preserved with NULLs)."
+                "question": "What is the difference between CROSS APPLY and OUTER APPLY in SQL Server?",
+                "answer": "CROSS APPLY behaves like an INNER JOIN (if the subquery returns 0 rows, the outer row is discarded). OUTER APPLY behaves like a LEFT JOIN (if the subquery returns 0 rows, the outer row is preserved with NULLs)."
+              },
+              {
+                "question": "When should you pick `ROW_NUMBER()` Window CTE vs `LEFT JOIN LATERAL (... LIMIT 3)`?",
+                "answer": "If retrieving top-3 rows across *all* 10M users simultaneously, `ROW_NUMBER()` scans once (`O(N)`); if filtering strictly down to 50 VIP customers first, `LATERAL` executes 50 lightning-fast B-Tree index seeks (`O(50 * log N)`)."
               }
             ],
             usedInProduction: "Unpacking JSON arrays or CSV string columns in PostgreSQL using `jsonb_array_elements()` or `unnest()` relies on LATERAL joins to flatten nested payloads into relational rows.",
@@ -240,7 +260,7 @@ export const sqlJoinsAggregationsCategory: Category = {
           answer: {
             quickAnswer: "Conditional Aggregation combines aggregate functions (SUM, COUNT, AVG) with CASE WHEN expressions to transpose (pivot) rows into columns in a single, portable SQL query.",
             mentalModel: "Imagine sorting mail into three buckets (Letters, Bills, Ads). Instead of running through the mail 3 separate times, you hold all 3 buckets open simultaneously and drop each item into the appropriate bucket based on its label.",
-            whatItIs: "A set-based query pattern that filters individual rows inside an aggregate calculation without excluding those rows from other simultaneous aggregations.",
+            whatItIs: "A set-based query pattern that filters individual rows inside an aggregate calculation without excluding those rows from other simultaneous aggregations.\n\n**Concrete Worked Pivot Example (`Daily Status Funnel` in 1 Pass):**\nInstead of running 3 separate slow `WHERE` table scans for `PAID`, `PENDING`, and `FAILED` counts, execute ONE pass: `SUM(CASE WHEN status = 'PAID' THEN 1 ELSE 0 END)` (`or COUNT(*) FILTER (WHERE status = 'PAID')` in PostgreSQL!) computing all metrics simultaneously.",
             whyItExists: "Native PIVOT operators vary widely by vendor (SQL Server/Oracle support PIVOT, PostgreSQL uses tablefunc/crosstab, MySQL has no native PIVOT). Conditional Aggregation with CASE is 100% portable across every SQL database in existence.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Conditional Aggregation vs Native PIVOT vs FILTER clause",
@@ -258,8 +278,12 @@ export const sqlJoinsAggregationsCategory: Category = {
             tradeoffs: "Both Conditional Aggregation and PIVOT require knowing the output column names at query authoring time. SQL requires fixed schema columns; generating dynamic columns based on table values requires dynamic SQL in application code.",
             followUpQuestions: [
               {
-                question: "Why should you use ELSE 0 in SUM(CASE...) but omit ELSE in COUNT(CASE...)?",
-                answer: "SUM needs 0 so it doesn't add NULL. But COUNT counts non-null values! If you write COUNT(CASE WHEN cond THEN 1 ELSE 0 END), it will count the 0 and return total rows. Omit ELSE so unmatched rows evaluate to NULL and are ignored by COUNT."
+                "question": "Why should you use ELSE 0 in SUM(CASE...) but omit ELSE in COUNT(CASE...)?",
+                "answer": "SUM needs 0 so it doesn't add NULL. But COUNT counts non-null values! If you write COUNT(CASE WHEN cond THEN 1 ELSE 0 END), it will count the 0 and return total rows. Omit ELSE so unmatched rows evaluate to NULL and are ignored by COUNT."
+              },
+              {
+                "question": "What subtle bug happens if you write `COUNT(CASE WHEN status='PAID' THEN 1 ELSE 0 END)` instead of `SUM(...)`?",
+                "answer": "`COUNT` counts BOTH `1` and `0` (`any non-NULL!`) returning 100% of rows! With `COUNT`, either omit `ELSE 0` (`so failed cases evaluate to NULL`), or safely use `SUM(CASE ... THEN 1 ELSE 0 END)`."
               }
             ],
             usedInProduction: "SaaS KPI executive summaries run nightly conditional aggregation queries to compute churn rate, active accounts, and MRR breakdowns by subscription tier in a single database pass.",

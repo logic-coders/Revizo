@@ -18,7 +18,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           answer: {
             quickAnswer: "ACID stands for Atomicity (all-or-nothing), Consistency (rules/constraints enforced), Isolation (concurrency control), and Durability (committed data survives crashes). Durability is guaranteed by appending changes sequentially to a Write-Ahead Log (WAL) on disk before modifying dirty pages in memory.",
             mentalModel: "Think of an accountant who writes every transaction in an ink-bound journal (WAL) before updating numbers on a chalkboard (RAM). If the building loses power, the chalkboard gets erased, but when power returns, the accountant simply reads the ink journal from the last checkpoint and repaints the chalkboard.",
-            whatItIs: "The foundational guarantees of relational transaction processing. Write-Ahead Logging (WAL, or Redo Log in Oracle/MySQL) is the physical mechanism that enables high-throughput random I/O writes with crash recovery.",
+            whatItIs: "The foundational guarantees of relational transaction processing. Write-Ahead Logging (WAL, or Redo Log in Oracle/MySQL) is the physical mechanism that enables high-throughput random I/O writes with crash recovery.\n\n**Concrete Power-Outage Crash Recovery Trace (`Bank Transfer`):**\n1. Commit appends `Debit $100 + Credit $100` sequentially onto **Write-Ahead Log (WAL)** (`fsync` disk flush completes in `< 1ms`) and returns `200 OK` immediately without waiting for slow random heap B-Tree page writes\n2. On sudden power loss before background checkpointing, startup **Redo** replays committed WAL records safely and **Undo** rolls back uncommitted halves!",
             whyItExists: "Modifying random 8KB disk pages on every UPDATE or INSERT would saturate disk write heads and destroy database throughput. WAL allows modifications to be written as sequential, append-only disk writes (100x faster).",
             comparisonTable: {
               title: "Head-to-Head Comparison: ACID Properties & Engine Implementation",
@@ -37,8 +37,12 @@ export const sqlTransactionsSchemaCategory: Category = {
             tradeoffs: "Guaranteeing Durability requires calling `fsync()` to flush the WAL buffer to non-volatile disk on every COMMIT. If `fsync` is disabled (`synchronous_commit = off` in Postgres), transactions run 10x faster but risk losing the last few milliseconds of transactions upon a sudden power outage.",
             followUpQuestions: [
               {
-                question: "What is a Checkpoint in relational databases?",
-                answer: "A checkpoint flushes all dirty (modified) pages from in-memory buffer cache to physical table data files on disk and records a checkpoint LSN (Log Sequence Number) in the WAL, truncating older WAL files so crash recovery doesn't have to replay from the beginning of time."
+                "question": "What is a Checkpoint in relational databases?",
+                "answer": "A checkpoint flushes all dirty (modified) pages from in-memory buffer cache to physical table data files on disk and records a checkpoint LSN (Log Sequence Number) in the WAL, truncating older WAL files so crash recovery doesn't have to replay from the beginning of time."
+              },
+              {
+                "question": "What is `fsync` tear risk (`torn pages`) and how does PostgreSQL protect against half-written 8KB pages on crash?",
+                "answer": "PostgreSQL enables `full_page_writes = on`, writing an entire clean 8KB page image into WAL the very first time a page gets dirtied after any checkpoint—restoring cleanly past partial OS 4KB block tears."
               }
             ],
             usedInProduction: "Banking ledgers and Stripe core transaction engines operate with `fsync=on` on mirrored NVMe SSDs with battery-backed write caches to guarantee 100% Durability with microsecond latency.",
@@ -54,7 +58,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           answer: {
             quickAnswer: "A CTE (`WITH`) provides clean, readable, single-query scoping with recursive capabilities; a Subquery is an inline expression; a Temporary Table stores materialized physical pages on disk/tempdb for the session; a View is a saved, reusable query definition in the catalog.",
             mentalModel: "A Subquery is an inline calculation in parentheses. A CTE is creating a named local variable for a formula so you can read it easily. A Temporary Table is writing intermediate numbers on a scratchpad that you erase when you leave the desk. A View is saving the formula as a shortcut on your calculator.",
-            whatItIs: "Relational engines offer several mechanisms to structure, modularize, and materialize intermediate query logic across different lifecycles and scopes.",
+            whatItIs: "Relational engines offer several mechanisms to structure, modularize, and materialize intermediate query logic across different lifecycles and scopes.\n\n**Concrete Readability & Multi-Step Reuse Rule:**\nCTEs inline directly like subqueries in PostgreSQL 12+ (`optimization fence removed`), while **Indexed Temporary Tables** crush giant 50M-row multi-join ETL scripts because intermediate rows get real `ANALYZE` statistics & fresh B-Tree indexes!",
             whyItExists: "Complex analytical queries with multiple joins, aggregations, and window rankings become unmaintainable spaghetti code if forced into nested subqueries. CTEs and temporary tables provide clean modularization and performance tuning levers.",
             comparisonTable: {
               title: "Head-to-Head Comparison: CTE vs Subquery vs Temporary Table vs View",
@@ -74,8 +78,12 @@ export const sqlTransactionsSchemaCategory: Category = {
             tradeoffs: "In older database versions (PostgreSQL < 12), CTEs acted as optimization barriers, forcing materialization and preventing predicate pushdown. In modern versions, CTEs are inlined by default unless explicitly specified with `WITH ... AS MATERIALIZED`.",
             followUpQuestions: [
               {
-                question: "When should you prefer a Temporary Table over a CTE?",
-                answer: "When intermediate query results are referenced multiple times across multiple queries in a complex stored procedure, or when the intermediate dataset is large (> 100k rows) and requires dedicated secondary indexes to join efficiently."
+                "question": "When should you prefer a Temporary Table over a CTE?",
+                "answer": "When intermediate query results are referenced multiple times across multiple queries in a complex stored procedure, or when the intermediate dataset is large (> 100k rows) and requires dedicated secondary indexes to join efficiently."
+              },
+              {
+                "question": "When would you explicitly write `WITH cte AS MATERIALIZED (...)` in PostgreSQL?",
+                "answer": "When forcing a heavy deduplicated aggregation or non-volatile external/sequence function (`nextval`) to evaluate literally **once** and cache safely in memory rather than re-inlining across multiple references."
               }
             ],
             usedInProduction: "Organizational charts, category taxonomies, and bill-of-materials systems in production ERPs use `WITH RECURSIVE` CTEs to query parent-child hierarchies of arbitrary depth in a single round-trip.",
@@ -91,7 +99,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           answer: {
             quickAnswer: "Pessimistic Locking uses database row-level exclusive locks (e.g., SELECT ... FOR UPDATE) to block concurrent access upfront; Optimistic Locking allows concurrent reads and writes without locks, detecting conflicts at commit time via a version/timestamp column.",
             mentalModel: "Pessimistic locking is checking out a library book: you physically take the book off the shelf, so no one else can read or borrow it until you return it. Optimistic locking is downloading a PDF of the book to read at home: anyone can read it simultaneously, but when submitting an edit, you must check if someone else submitted a newer version while you were editing.",
-            whatItIs: "Two foundational concurrency control patterns used to maintain data integrity and prevent the Lost Update problem when multiple concurrent users attempt to update the same database record.",
+            whatItIs: "Two foundational concurrency control patterns used to maintain data integrity and prevent the Lost Update problem when multiple concurrent users attempt to update the same database record.\n\n**Concrete Contention Trade-off (`Shopping Cart Profile` vs `Flash-Sale Inventory`):**\n• **Profile Edits (low collision):** Optimistic `UPDATE ... SET bio=?, version=version+1 WHERE id=? AND version=5` locks ZERO DB connections cleanly\n• **Last Concert Seat (500 concurrent buyers):** Optimistic retries storm 499 failures repeatedly—Pessimistic `SELECT ... FOR UPDATE` serializes cleanly!",
             whyItExists: "High-contention systems (e.g., concert ticket booking where 10,000 users attempt to reserve the last seat) risk severe double-booking bugs if updates are not serialized.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Pessimistic vs Optimistic Locking",
@@ -111,8 +119,12 @@ export const sqlTransactionsSchemaCategory: Category = {
             tradeoffs: "Never hold a Pessimistic Lock across an external network call, third-party payment gateway HTTP request, or user interaction. Doing so exhausts database connection pools and causes cascade connection starvation.",
             followUpQuestions: [
               {
-                question: "What is `SELECT ... FOR UPDATE SKIP LOCKED`?",
-                answer: "It allows a transaction to lock available rows while skipping any rows currently locked by other transactions. It is the gold standard for building high-throughput, conflict-free database message queues in PostgreSQL and MySQL 8+."
+                "question": "What is `SELECT ... FOR UPDATE SKIP LOCKED`?",
+                "answer": "It allows a transaction to lock available rows while skipping any rows currently locked by other transactions. It is the gold standard for building high-throughput, conflict-free database message queues in PostgreSQL and MySQL 8+."
+              },
+              {
+                "question": "What critical rule prevents Pessimistic DB Locks from crashing your connection pool (`HikariCP`)?",
+                "answer": "NEVER hold `@Transactional` / `SELECT ... FOR UPDATE` open across external HTTP calls (`Stripe`, `Twilio`)—hold locks strictly around tight sub-5ms SQL checks/updates cleanly!"
               }
             ],
             usedInProduction: "Ticketmaster and airline reservation systems use Pessimistic Locking with short `NOWAIT` timeouts for seat selection, while GitHub and Jira use Optimistic Locking with version numbers for pull request and issue edits.",
@@ -128,7 +140,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           answer: {
             quickAnswer: "A deadlock occurs when two or more transactions hold locks the other needs in a circular dependency (T1 locks Row A and waits for Row B; T2 locks Row B and waits for Row A). The engine detects deadlocks by maintaining a Wait-For Graph and aborts (rolls back) the victim transaction with least work done.",
             mentalModel: "Think of two cars meeting head-to-head on a narrow one-lane bridge: neither car can move forward until the other moves backward, and neither driver is willing to reverse. A police officer (database deadlock detector) arrives and forces the smaller car (victim) to reverse off the bridge so traffic can flow.",
-            whatItIs: "A fatal concurrency condition inherent to multi-transaction systems that use locks. Relational engines (Postgres, MySQL InnoDB, SQL Server) run a background deadlock detection daemon every N milliseconds.",
+            whatItIs: "A fatal concurrency condition inherent to multi-transaction systems that use locks. Relational engines (Postgres, MySQL InnoDB, SQL Server) run a background deadlock detection daemon every N milliseconds.\n\n**Concrete Circular Deadlock (`Bank Transfers T1 vs T2`):**\nThread 1 executes `transfer(Account_1 -> Account_2)` locking row `#1` first; Thread 2 runs `transfer(Account_2 -> Account_1)` locking row `#2` first—both block forever waiting on each other (`Wait-For Graph cycle`)! **100% Fix:** ALWAYS sort locked IDs ascending (`lock min(A, B)` before `max(A, B)`)!",
             whyItExists: "Exclusive row locks (`X-locks`) cannot be shared. Without deadlock detection, both transactions would sleep and hold connections forever, eventually exhausting database connection pools.",
             comparisonTable: {
               title: "Deadlock Resolution: Detection vs Prevention vs Application Handling",
@@ -147,8 +159,12 @@ export const sqlTransactionsSchemaCategory: Category = {
             tradeoffs: "Disabling deadlock detection (`innodb_deadlock_detect = OFF` in MySQL) can boost single-row throughput in hyper-high contention environments, but requires setting short `innodb_lock_wait_timeout` to kill blocked queries via timeout instead.",
             followUpQuestions: [
               {
-                question: "How does the database choose which transaction to kill as the victim?",
-                answer: "Most engines pick the transaction with the least amount of modified undo log volume (least cost to roll back) to minimize recovery overhead."
+                "question": "How does the database choose which transaction to kill as the victim?",
+                "answer": "Most engines pick the transaction with the least amount of modified undo log volume (least cost to roll back) to minimize recovery overhead."
+              },
+              {
+                "question": "How should backend application code react when PostgreSQL/MySQL aborts a transaction with a Deadlock error (`40P01` / `1213`)?",
+                "answer": "Catch transient deadlock/serialization SQLState errors right at the service boundary (`outside DB transaction`) and execute deterministic **Bounded Retry with Exponential Jitter (`2–3 retries`)** seamlessly."
               }
             ],
             usedInProduction: "Financial transfer microservices sort transfer accounts by UUID/ID before issuing SQL locks to mathematically eliminate deadlocks across billions of daily wire transactions.",
@@ -164,7 +180,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           answer: {
             quickAnswer: "`SELECT ... FOR UPDATE SKIP LOCKED` allows worker threads to query and lock available job rows while automatically skipping rows locked by concurrent workers, creating a lock-free, zero-contention job queue directly inside PostgreSQL or MySQL 8+.",
             mentalModel: "Think of an airport baggage carousel. Instead of 10 passengers all wrestling over the exact same suitcase (lock contention), each passenger grabs the first unclaimed suitcase that nobody else's hands are currently touching (SKIP LOCKED) and immediately carries it away.",
-            whatItIs: "A locking modifier added to SQL in PostgreSQL 9.5 and MySQL 8.0 designed specifically for job processing and queue semantics.",
+            whatItIs: "A locking modifier added to SQL in PostgreSQL 9.5 and MySQL 8.0 designed specifically for job processing and queue semantics.\n\n**Concrete Job Worker Concurrency Trace (`10 Parallel Pods`):**\nTraditional `SELECT ... FOR UPDATE LIMIT 1` stalls Pods 2–10 completely blocked waiting behind Row #1's lock! Adding **`SKIP LOCKED`** makes Pod 1 grab Job `#1`, Pod 2 immediately skip locked `#1` claiming `#2`, achieving non-blocking high throughput right inside PostgreSQL.",
             whyItExists: "Without `SKIP LOCKED`, concurrent worker threads executing `SELECT ... FOR UPDATE LIMIT 1` all try to lock the exact same top row. Worker 1 succeeds, and workers 2 through 10 block and wait in line, destroying multi-worker concurrency.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Database Queue (SKIP LOCKED) vs RabbitMQ vs Apache Kafka",
@@ -184,8 +200,12 @@ export const sqlTransactionsSchemaCategory: Category = {
             tradeoffs: "High queue throughput causes table bloat in PostgreSQL due to constant MVCC tuple updates. You must configure aggressive autovacuum settings or use an UNLOGGED table if persistence through crash isn't critical.",
             followUpQuestions: [
               {
-                question: "What is the Transactional Outbox Pattern?",
-                answer: "A pattern where events are saved into an outbox database table within the same local ACID transaction as the business entity, then read via SKIP LOCKED or Debezium CDC and published to Kafka/RabbitMQ, guaranteeing at-least-once delivery without dual-write bugs."
+                "question": "What is the Transactional Outbox Pattern?",
+                "answer": "A pattern where events are saved into an outbox database table within the same local ACID transaction as the business entity, then read via SKIP LOCKED or Debezium CDC and published to Kafka/RabbitMQ, guaranteeing at-least-once delivery without dual-write bugs."
+              },
+              {
+                "question": "When do you switch out of Postgres `SKIP LOCKED` queues into Kafka / RabbitMQ?",
+                "answer": "Once sustained throughput crosses ~`2k–5k` queue ops/sec (`causing heavy VACUUM dead-tuple MVCC churn`), or when multiple consumer fan-out groups and days of event replay are needed."
               }
             ],
             usedInProduction: "GitHub's background job runner and popular libraries like Graphile Worker (Postgres) and Celery use `FOR UPDATE SKIP LOCKED` to process millions of webhook tasks daily without external broker dependencies.",
@@ -201,7 +221,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           answer: {
             quickAnswer: "MVCC allows readers to never block writers, and writers to never block readers. PostgreSQL implements MVCC by creating a brand-new row tuple in the main table heap tagged with `xmin` (creation txn) and `xmax` (deletion txn), requiring VACUUM to reclaim space. MySQL InnoDB stores the latest row in the clustered index and writes older versions into Undo Log rollback segments.",
             mentalModel: "PostgreSQL is like printing a new updated version of a document every time an edit is made (leaving old versions in the drawer until a janitor/VACUUM shreds them). MySQL InnoDB writes the edit directly on the paper in pen, but writes instructions for how to erase and restore the previous version on a scratchpad (Undo Log).",
-            whatItIs: "The core concurrency engine architecture in modern relational databases that allows transactions to read a consistent snapshot of data without holding shared read locks.",
+            whatItIs: "The core concurrency engine architecture in modern relational databases that allows transactions to read a consistent snapshot of data without holding shared read locks.\n\n**Concrete Non-Blocking Reader/Writer Trace:**\nTransaction 1 starts `SELECT balance` (reading snapshot `xmin <= 100`). Meanwhile Transaction 2 updates `balance = 900` (`creating tuple v2 at xmax=105`) without holding ANY lock blocking Transaction 1—readers never block writers, and writers never block readers!",
             whyItExists: "In traditional 2-Phase Locking (2PL), reading a row placed a Shared Lock (`S-lock`) that blocked any concurrent UPDATE. Under high traffic, long-running SELECT reporting queries completely halted write transactions.",
             comparisonTable: {
               title: "Head-to-Head Comparison: PostgreSQL MVCC vs MySQL InnoDB MVCC",
@@ -221,8 +241,12 @@ export const sqlTransactionsSchemaCategory: Category = {
             tradeoffs: "In PostgreSQL, a long-running transaction prevents autovacuum from cleaning up any dead tuples created after that transaction started. This causes runaway table bloat across the entire database.",
             followUpQuestions: [
               {
-                question: "What is HOT (Heap-Only Tuples) in PostgreSQL?",
-                answer: "An optimization where an updated row version is placed on the exact same 8KB disk page as the old version, and no indexed column was changed. This allows secondary indexes to skip being updated, cutting index write I/O by 90%."
+                "question": "What is HOT (Heap-Only Tuples) in PostgreSQL?",
+                "answer": "An optimization where an updated row version is placed on the exact same 8KB disk page as the old version, and no indexed column was changed. This allows secondary indexes to skip being updated, cutting index write I/O by 90%."
+              },
+              {
+                "question": "Compare PostgreSQL MVCC (Append-only tuple versions in Heap) vs MySQL InnoDB MVCC (`Undo Log`) — why does Postgres need `VACUUM` while InnoDB doesn't?",
+                "answer": "InnoDB mutates rows in-place and writes old deltas cleanly to separate **Rollback Undo Segments** (`automatically overwritten`), whereas PostgreSQL leaves old dead row versions inside main table & index pages until `AUTOVACUUM` marks slots reusable (`Update Write Amplification`)."
               }
             ],
             usedInProduction: "DBAs monitor PostgreSQL `n_dead_tup` metrics in `pg_stat_user_tables` to fine-tune `autovacuum_vacuum_scale_factor` so high-churn tables (like token sessions) don't inflate disk usage.",
@@ -238,7 +262,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           answer: {
             quickAnswer: "A standard View is a saved, virtual query that executes dynamically every time it is referenced (stores zero data on disk); a Materialized View physically caches and persists the query results on disk and can be indexed, but requires explicit refresh.",
             mentalModel: "A standard View is a web browser bookmark: clicking it loads the webpage fresh from the server every time. A Materialized View is taking a screenshot or downloading an offline PDF of that webpage: opening it is instantaneous, but it doesn't reflect new changes until you re-download it.",
-            whatItIs: "Database abstractions used to simplify complex schemas, enforce security access boundaries, and accelerate expensive multi-table joins and aggregations.",
+            whatItIs: "Database abstractions used to simplify complex schemas, enforce security access boundaries, and accelerate expensive multi-table joins and aggregations.\n\n**Concrete Analytics Latency Example (`Executive Monthly Revenue`):**\nA standard **View** re-runs the underlying `100M`-row 5-table JOIN on every dashboard refresh (`12s load!`); a **Materialized View** precomputes physical rows once at 2 AM (`REFRESH MATERIALIZED VIEW CONCURRENTLY`) serving instant **`< 5ms`** reads cleanly!",
             whyItExists: "Aggregating 50 million sales rows across 5 tables takes 15 seconds. Running that live every time a user refreshes an executive dashboard crashes the database. A Materialized View computes the aggregate once and serves queries in 0.5 milliseconds.",
             comparisonTable: {
               title: "Head-to-Head Comparison: View vs Materialized View",
@@ -259,8 +283,12 @@ export const sqlTransactionsSchemaCategory: Category = {
             tradeoffs: "In PostgreSQL, running `REFRESH MATERIALIZED VIEW` without `CONCURRENTLY` acquires an exclusive lock on the materialized view, blocking all reads. Using `CONCURRENTLY` requires a unique index on the view but allows reads during refresh.",
             followUpQuestions: [
               {
-                question: "Can you update or insert rows directly into a Materialized View?",
-                answer: "No. Materialized Views are read-only. Data originates solely from the underlying base tables and is updated only when the view is refreshed."
+                "question": "Can you update or insert rows directly into a Materialized View?",
+                "answer": "No. Materialized Views are read-only. Data originates solely from the underlying base tables and is updated only when the view is refreshed."
+              },
+              {
+                "question": "What requirement is mandatory in PostgreSQL before running `REFRESH MATERIALIZED VIEW CONCURRENTLY`?",
+                "answer": "The Materialized View MUST have at least one **`UNIQUE` index** (with zero WHERE filter covering all rows) so Postgres can diff old vs new snapshots smoothly without blocking concurrent readers with AccessExclusive locks!"
               }
             ],
             usedInProduction: "E-commerce search homepages serve category product counts from materialized views refreshed every hour via cron, reducing database load by 95%.",
@@ -276,7 +304,7 @@ export const sqlTransactionsSchemaCategory: Category = {
           answer: {
             quickAnswer: "A Function must return a value, cannot commit or roll back transactions, and can be called directly inside SELECT/WHERE clauses; a Stored Procedure does not require a return value, can control transactions (COMMIT/ROLLBACK), and is executed independently via CALL / EXEC.",
             mentalModel: "A Function is like a math formula on a calculator: you pass in 2 numbers and it outputs a result without changing anything in the room. A Stored Procedure is like an automated robot script: you tell it Execute Nightly Reconcile and it opens cabinets, writes logs, commits changes, and sends out alerts.",
-            whatItIs: "Compiled database server-side procedural programming constructs (PL/pgSQL, T-SQL, PL/SQL) used to encapsulate business logic directly on the database engine.",
+            whatItIs: "Compiled database server-side procedural programming constructs (PL/pgSQL, T-SQL, PL/SQL) used to encapsulate business logic directly on the database engine.\n\n**Concrete Architectural Boundary Example:**\nKeep reusable stateless calculations (`normalize_phone()`) cleanly inside pure **Functions** callable inside `SELECT`/`WHERE`; avoid hiding giant application business logic inside vendor-locked **Stored Procedures** that bypass Git code review, unit testing, and horizontal app tier scaling.",
             whyItExists: "Executing 50 sequential SQL statements from a remote application server incurs 50 network round-trips. Running a Stored Procedure executes all 50 operations locally in memory on the database engine in microsecond time.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Stored Procedure vs User-Defined Function (UDF)",
@@ -297,8 +325,12 @@ export const sqlTransactionsSchemaCategory: Category = {
             tradeoffs: "Embedding core business logic in stored procedures makes version control, CI/CD automated unit testing, and horizontal scaling difficult. Modern architecture prefers keeping business logic in backend application code and using SQL for pure data retrieval.",
             followUpQuestions: [
               {
-                question: "What does IMMUTABLE mean on a PostgreSQL function?",
-                answer: "IMMUTABLE means the function cannot modify the database and always returns the exact same result given the same arguments. This allows the query optimizer to pre-evaluate the function into a constant."
+                "question": "What does IMMUTABLE mean on a PostgreSQL function?",
+                "answer": "IMMUTABLE means the function cannot modify the database and always returns the exact same result given the same arguments. This allows the query optimizer to pre-evaluate the function into a constant."
+              },
+              {
+                "question": "Why can PostgreSQL Functions NOT execute `COMMIT` or `ROLLBACK` transactions inside a `SELECT` query, whereas `PROCEDURE` (`CALL`) can?",
+                "answer": "Functions execute strictly nested inside the caller's outer query snapshot/transaction atomicity—whereas `PROCEDURE` invoked standalone via `CALL` controls multi-step batch commits cleanly across huge migrations."
               }
             ],
             usedInProduction: "Banking core systems run end-of-month interest calculation and account status rollover inside Stored Procedures during maintenance windows to eliminate network latency.",

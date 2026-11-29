@@ -1,7 +1,7 @@
 import { PenPaperCode } from "@/types";
 
 export const hldPenPaperCode: Record<string, PenPaperCode> = {
-  // Case 1: TinyURL
+  // Case 1: URL Shortener
   "sd-hld-case-1": {
     title: "TinyURL (URL Shortener) Pen & Paper Implementation",
     designPatterns: ["Base62 Encoding", "Snowflake ID Generator", "Repository Pattern"],
@@ -128,7 +128,7 @@ public class UrlShortenerService {
     ]
   },
 
-  // Case 2: Distributed Rate Limiter
+  // Case 2: Rate Limiter
   "sd-hld-case-2": {
     title: "Distributed Rate Limiter Pen & Paper Implementation",
     designPatterns: ["Strategy Pattern", "Token Bucket Algorithm", "Lazy Refill Optimization"],
@@ -228,7 +228,7 @@ public class TokenBucketRateLimiter {
     ]
   },
 
-  // Case 3: Real-Time Chat (WhatsApp / Slack)
+  // Case 3: Real-Time Messaging
   "sd-hld-case-3": {
     title: "Real-Time Chat & Session Gateway Pen & Paper Implementation",
     designPatterns: ["Observer Pattern", "Registry Pattern", "Full-Duplex Session Store"],
@@ -303,8 +303,84 @@ public class ChatSessionManager {
     ]
   },
 
-  // Case 6: Distributed Cache (LRU)
+  // Case 4: Video Streaming
+  "sd-hld-case-4": {
+    "title": "Video Streaming (YouTube / Netflix) Pen & Paper Implementation",
+    "designPatterns": [
+      "Pre-Signed Direct Upload",
+      "Parallel Chunk Transcode DAG",
+      "HLS Adaptive Bitrate"
+    ],
+    "classDiagramAscii": "┌──────────────────────────────────────────────┐\n│            VideoTranscodePipeline            │\n├──────────────────────────────────────────────┤\n│ - s3Storage: ObjectStorage                   │\n│ - kafkaQueue: MessageQueue                   │\n│ - workers: List<FFmpegWorker>                │\n├──────────────────────────────────────────────┤\n│ + getUploadUrl(userId, meta): String         │\n│ + splitByKeyframes(s3Key): List<VideoChunk>  │\n│ + generateHlsManifest(chunks): String (.m3u8)│\n└──────────────────────────────────────────────┘",
+    "language": "java",
+    "code": "public class VideoStreamingPipeline {\n    public String requestPreSignedUploadUrl(String videoId, long bytes) {\n        // Bypasses API servers completely so 4K binaries stream directly to S3\n        return s3Signer.generatePutUrl(\"raw-videos/\" + videoId + \".mp4\", Duration.ofMinutes(15));\n    }\n\n    public String buildAdaptiveManifest(String videoId, List<String> resolutions) {\n        StringBuilder m3u8 = new StringBuilder(\"#EXTM3U\\n\");\n        for (String res : resolutions) {\n            int bw = switch (res) {\n                case \"1080p\" -> 5_000_000;\n                case \"720p\" -> 2_800_000;\n                default -> 1_200_000;\n            };\n            m3u8.append(\"#EXT-X-STREAM-INF:BANDWIDTH=\").append(bw).append(\"\\n\");\n            m3u8.append(\"https://cdn.stream.app/\").append(videoId).append(\"/\").append(res).append(\"/index.m3u8\\n\");\n        }\n        return m3u8.toString();\n    }\n}",
+    "explanation": "Direct S3 pre-signed URLs protect origin API servers, while HLS multi-bitrate .m3u8 playlists let CDN players switch quality cleanly mid-stream.",
+    "interviewTalkingPoints": [
+      "Always split raw video along I-frame keyframe boundaries so 4-10 second chunks align without audio/video drift.",
+      "Pre-transcode top resolutions immediately and encode rare 4K/AV1 streams lazily once popularity crosses threshold.",
+      "Pair CDN Edge PoPs (or Netflix OCA appliances inside ISPs) to serve 95%+ traffic locally at under 15ms."
+    ]
+  },
+
+  // Case 5: Flash Sale
+  "sd-hld-case-5": {
+    "title": "Flash Sale Inventory Lock Pen & Paper Implementation",
+    "designPatterns": [
+      "Atomic Redis Lua Pre-Decrement",
+      "Waiting Room Token Gate",
+      "Async Order Outbox"
+    ],
+    "classDiagramAscii": "┌──────────────────────────────────────────────┐\n│           FlashSaleInventoryGuard            │\n├──────────────────────────────────────────────┤\n│ - redis: RedisTemplate                       │\n│ - kafka: KafkaTemplate                       │\n├──────────────────────────────────────────────┤\n│ + tryReserveStock(sku, userId): ReserveStatus│\n│ + releaseExpiredHold(sku, orderId): void     │\n└──────────────────────────────────────────────┘",
+    "language": "java",
+    "code": "public class FlashSaleInventoryGuard {\n    // Runs atomically inside Redis single-threaded event loop -> 0 oversell!\n    private static final String RESERVE_LUA =\n        \"if redis.call('SISMEMBER', KEYS[2], ARGV[1]) == 1 then return -1 end \" +\n        \"local stock = tonumber(redis.call('GET', KEYS[1]) or '0') \" +\n        \"if stock <= 0 then return 0 end \" +\n        \"redis.call('DECR', KEYS[1]) \" +\n        \"redis.call('SADD', KEYS[2], ARGV[1]) \" +\n        \"return 1\";\n\n    public boolean tryReserve(String skuId, String userId) {\n        Long code = redis.execute(RESERVE_LUA, List.of(\"stock:\" + skuId, \"buyers:\" + skuId), userId);\n        if (code != null && code == 1L) {\n            kafka.send(\"flash-winning-orders\", skuId + \":\" + userId);\n            return true;\n        }\n        return false; // Either Sold Out (0) or Duplicate Buyer (-1)\n    }\n}",
+    "explanation": "Combining duplicate-buyer dedup and stock check inside one atomic Redis Lua script handles 100k+ requests/sec cleanly while SQL commits only exact winners.",
+    "interviewTalkingPoints": [
+      "Explain why UPDATE stock = stock - 1 collapses PostgreSQL under row-lock contention during 100x spikes.",
+      "Run a 15-minute expiration reaper that returns stock back to Redis if a reservation winner abandons checkout.",
+      "Protect the Buy endpoint with CDN Turnstile CAPTCHA and dynamic HMAC sale tokens revealed at launch time."
+    ]
+  },
+
+  // Case 6: Uber Ride-Hailing
   "sd-hld-case-6": {
+    "title": "Ride-Hailing Dispatch (Uber H3) Pen & Paper Implementation",
+    "designPatterns": [
+      "H3 Hexagonal Grid Index",
+      "In-Memory Location TTL",
+      "Optimistic Driver Lock"
+    ],
+    "classDiagramAscii": "┌──────────────────────────────────────────────┐\n│             RideMatchingEngine               │\n├──────────────────────────────────────────────┤\n│ - geoStore: RedisH3Index                     │\n│ - driverLock: DistributedLock                │\n├──────────────────────────────────────────────┤\n│ + updateDriverLocation(id, lat, lng): void   │\n│ + matchNearestDriver(pickupLat, lng): Driver │\n└──────────────────────────────────────────────┘",
+    "language": "java",
+    "code": "public class RideMatchingEngine {\n    public void updateDriverLocation(String driverId, double lat, double lng) {\n        String h3Cell = H3Encoder.toHexIndex(lat, lng, 8); // Resolution 8 (~0.7 km hex)\n        redis.sadd(\"h3:drivers:\" + h3Cell, driverId);\n        redis.setex(\"driver:pos:\" + driverId, 15, lat + \",\" + lng); // Auto-expire offline drivers\n    }\n\n    public String dispatchClosestDriver(String tripId, double lat, double lng) {\n        String centerCell = H3Encoder.toHexIndex(lat, lng, 8);\n        List<String> searchRing = H3Encoder.kRing(centerCell, 1); // Center + 6 equidistant hex neighbors\n\n        for (String cell : searchRing) {\n            for (String candidateDriver : redis.smembers(\"h3:drivers:\" + cell)) {\n                // Atomic lock prevents two nearby riders matching the exact same driver simultaneously\n                if (Boolean.TRUE.equals(redis.setIfAbsent(\"lock:driver:\" + candidateDriver, tripId, Duration.ofSeconds(15)))) {\n                    return candidateDriver;\n                }\n            }\n        }\n        return null; // Retry or expand k-Ring radius cleanly\n    }\n}",
+    "explanation": "Stores 4-second GPS beacons strictly in Redis H3 buckets (never slamming disk DB) and locks candidates atomically during sequential dispatch offers.",
+    "interviewTalkingPoints": [
+      "Explain why Uber H3 hexagons beat square Geohash grids (all 6 adjacent cells sit at equal distance).",
+      "Transient 4-second pings stay strictly in Redis RAM with 15s TTL; only completed trip paths archive to cold storage.",
+      "Surge pricing runs via Apache Flink windows computing supply vs demand counts per H3 hexagon every 30s."
+    ]
+  },
+
+  // Case 7: Social Network Feed
+  "sd-hld-case-7": {
+    "title": "Social Network Hybrid Feed (Twitter / Instagram) Implementation",
+    "designPatterns": [
+      "Hybrid Push/Pull Fan-Out",
+      "Redis Sorted Feed Cache",
+      "K-Way Timeline Merge"
+    ],
+    "classDiagramAscii": "┌──────────────────────────────────────────────┐\n│             HybridFeedAggregator             │\n├──────────────────────────────────────────────┤\n│ - CELEBRITY_THRESHOLD = 25000                │\n│ - redis: RedisCluster                        │\n├──────────────────────────────────────────────┤\n│ + publishPost(author, postId): void          │\n│ + loadHomeFeed(userId, limit): List<Post>    │\n└──────────────────────────────────────────────┘",
+    "language": "java",
+    "code": "public class HybridFeedService {\n    private static final int VIP_THRESHOLD = 25_000;\n\n    public void onPostCreated(String authorId, long postId, long ts) {\n        if (followGraph.followerCount(authorId) >= VIP_THRESHOLD) {\n            // Pull model for celebrities: write ONCE to author feed only!\n            redis.zadd(\"author:vip:\" + authorId, ts, String.valueOf(postId));\n            return;\n        }\n        // Push model for regular users: worker fans out asynchronously to active followers\n        for (String followerId : followGraph.getActiveFollowers(authorId)) {\n            redis.zadd(\"timeline:\" + followerId, ts, String.valueOf(postId));\n        }\n    }\n\n    public List<String> getHomeTimeline(String userId, int limit) {\n        Set<String> precomputed = redis.zrevrange(\"timeline:\" + userId, 0, limit - 1);\n        Set<String> vipTweets = new HashSet<>();\n        for (String vipId : followGraph.getFollowedCelebrities(userId)) {\n            vipTweets.addAll(redis.zrevrange(\"author:vip:\" + vipId, 0, 10));\n        }\n        return mergeSortTopK(precomputed, vipTweets, limit);\n    }\n}",
+    "explanation": "Combines Push O(1) timeline reads for everyday accounts with Pull read-time merging for viral celebrities.",
+    "interviewTalkingPoints": [
+      "Pure Fan-out on Write collapses queues when a celebrity with 50M followers posts.",
+      "Save Redis RAM by skipping offline users (inactive > 14 days) during async timeline pushes.",
+      "For For You algorithmic feeds, follow candidate retrieval with an ML engagement ranker."
+    ]
+  },
+
+  // Case 8: Distributed Cache (LRU)
+  "sd-hld-case-8": {
     title: "Distributed Cache (LRU Eviction) Pen & Paper Implementation",
     designPatterns: ["Doubly Linked List + HashMap", "O(1) Eviction", "Read-Through Cache"],
     classDiagramAscii: `┌──────────────────────────────────────────────┐
@@ -390,6 +466,44 @@ public class LRUCache {
       "Explain why HashMap alone is insufficient (cannot track order) and LinkedList alone is insufficient (O(N) search). Together they achieve O(1) everything.",
       "Sentinel dummy head and tail nodes eliminate null-check edge cases when inserting and removing.",
       "In a distributed cluster, Consistent Hashing distributes keys across Redis nodes with virtual nodes to prevent hot-spotting."
+    ]
+  },
+
+  // Case 9: Web Crawler
+  "sd-hld-case-9": {
+    "title": "Distributed Web Crawler (URL Frontier + SimHash) Implementation",
+    "designPatterns": [
+      "Two-Tier Politeness Frontier",
+      "Bloom Filter Seen Check",
+      "SimHash Content Dedup"
+    ],
+    "classDiagramAscii": "┌──────────────────────────────────────────────┐\n│              PoliteUrlFrontier               │\n├──────────────────────────────────────────────┤\n│ - priorityQueues: Queue<UrlTask>[]           │\n│ - hostBackQueues: Map<Host, DelayQueue>      │\n│ - seenUrls: BloomFilter                      │\n├──────────────────────────────────────────────┤\n│ + enqueueIfNew(url, rank): void              │\n│ + nextPoliteUrl(workerId): UrlTask           │\n└──────────────────────────────────────────────┘",
+    "language": "java",
+    "code": "public class WebCrawlerEngine {\n    public boolean shouldCrawlPage(String url, String rawHtml) {\n        // 1. Fast O(1) seen URL check before opening TCP connection\n        if (bloomSeenUrls.mightContain(url) && rocksDbStore.exists(url)) {\n            return false;\n        }\n        // 2. Near-duplicate page filter (SimHash Hamming distance <= 3)\n        long contentHash = SimHash64.compute(rawHtml);\n        for (long existingHash : nearbyBuckets(contentHash)) {\n            if (Long.bitCount(contentHash ^ existingHash) <= 3) {\n                return false; // Skip identical mirror site!\n            }\n        }\n        rocksDbStore.markSeen(url, contentHash);\n        bloomSeenUrls.put(url);\n        return true;\n    }\n}",
+    "explanation": "Decouples crawl importance priority from per-host politeness timers while avoiding duplicate scrapes via Bloom Filter + SimHash.",
+    "interviewTalkingPoints": [
+      "Split URL Frontier into Front Queues (priority by PageRank) and Back Queues (1 isolated FIFO queue per host domain with 1-2s delay).",
+      "Cache robots.txt per host and cap max URL depth/length to escape infinite calendar spider traps.",
+      "Run local caching DNS resolvers because standard blocking OS DNS lookups bottleneck crawler workers."
+    ]
+  },
+
+  // Case 10: Notification Service
+  "sd-hld-case-10": {
+    "title": "Multi-Channel Notification Engine Pen & Paper Implementation",
+    "designPatterns": [
+      "Priority Lane Isolation",
+      "Idempotent Deduplication",
+      "Vendor Circuit Breaker"
+    ],
+    "classDiagramAscii": "┌──────────────────────────────────────────────┐\n│            NotificationDispatcher            │\n├──────────────────────────────────────────────┤\n│ - redis: RedisTemplate (Dedup + QuietHours)  │\n│ - providers: Map<Channel, VendorAdapter>     │\n├──────────────────────────────────────────────┤\n│ + routeAndEnqueue(event): void               │\n│ + deliverOnce(notificationId, payload): void │\n└──────────────────────────────────────────────┘",
+    "language": "java",
+    "code": "public class NotificationDispatcher {\n    public void deliverIdempotently(NotificationEvent event) {\n        String stateKey = \"notif:state:\" + event.getUuid();\n        // Verify state != 'SENT' atomically before calling Twilio / APNS / SendGrid\n        Boolean claimed = redis.opsForValue().setIfAbsent(stateKey, \"PROCESSING\", Duration.ofHours(24));\n        if (!Boolean.TRUE.equals(claimed)) {\n            return; // Already sent or in-flight; prevents double push alerts on retries\n        }\n\n        if (event.getPriority() != Priority.CRITICAL && userPrefs.isQuietHours(event.getUserId())) {\n            delayedQueue.scheduleAtUserMorning(event); // Hold marketing until 8:00 AM user time\n            redis.delete(stateKey);\n            return;\n        }\n\n        providers.get(event.getChannel()).sendWithFailover(event);\n        redis.opsForValue().set(stateKey, \"SENT\", Duration.ofDays(7));\n    }\n}",
+    "explanation": "Protects critical OTP alerts on dedicated priority queues while preventing duplicate deliveries during worker crashes.",
+    "interviewTalkingPoints": [
+      "Never mix P0 OTP SMS alerts with bulk P2 newsletter topics—traffic isolation protects login latency.",
+      "Wrap third-party vendors (Twilio, APNS, SendGrid) in Circuit Breakers with automatic secondary vendor failover.",
+      "Enforce Do Not Disturb timezone quiet hours cleanly on non-critical notifications."
     ]
   }
 };

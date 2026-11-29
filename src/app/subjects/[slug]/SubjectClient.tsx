@@ -9,6 +9,7 @@ import Sidebar from "@/components/Sidebar";
 import QuestionCard from "@/components/QuestionCard";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import { stripMarkdownInline } from "@/components/FormattedText";
+import { FiSidebar } from "react-icons/fi";
 
 interface SubjectWorkspaceContentProps {
   slug: string;
@@ -25,6 +26,7 @@ export default function SubjectWorkspaceContent({
   const subject = useMemo(() => getSubjectBySlug(slug), [slug]);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const { markRevised, isRevised, isQuestionRevised, toggleQuestionRevised, setQuestionsRevised } = useBookmarks();
 
   // Compute a flat list of all questions in order
@@ -232,6 +234,8 @@ export default function SubjectWorkspaceContent({
         onSelectQuestion={(catId, topicId, qId) => navigateToQuestion(topicId, qId)}
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
       />
 
       {sidebarOpen && (
@@ -262,9 +266,20 @@ export default function SubjectWorkspaceContent({
         )}
       </button>
 
-      <div className="content-area">
+      <div className={`content-area ${sidebarCollapsed ? "sidebar-collapsed-mode" : ""}`}>
         {/* Breadcrumb */}
         <div className="breadcrumb">
+          {sidebarCollapsed && (
+            <button
+              type="button"
+              className="desktop-expand-sidebar-btn"
+              onClick={() => setSidebarCollapsed(false)}
+              title="Open sidebar navigation"
+            >
+              <FiSidebar size={15} />
+              <span>Topics</span>
+            </button>
+          )}
           <Link href="/">Home</Link>
           <span className="breadcrumb-separator">›</span>
           <Link href="/">{subject.title}</Link>

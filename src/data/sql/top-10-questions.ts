@@ -18,7 +18,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "The gold-standard modern approach is using a CTE with DENSE_RANK() OVER (ORDER BY salary DESC) because it correctly handles duplicate salaries without skipping ranks and works seamlessly per-department using PARTITION BY.",
             mentalModel: "Think of an Olympic podium where two athletes tie for 1st place. DENSE_RANK puts both athletes at Rank 1, and the next athlete gets Rank 2 (so the 2nd highest salary exists). Standard RANK would skip to Rank 3, causing you to miss the 2nd highest salary entirely!",
-            whatItIs: "Finding the Nth highest salary tests candidate mastery over duplicate handling, NULL return values when fewer than N records exist, window functions, and correlated subquery execution cost.",
+            whatItIs: "Finding the Nth highest salary tests candidate mastery over duplicate handling, NULL return values when fewer than N records exist, window functions, and correlated subquery execution cost.\n\n**Concrete Salary Dataset Example (`[100k, 100k, 80k, 70k]`, Find `N = 2`):**\n• `ROW_NUMBER()` gives `[1, 2, 3, 4]` -> picking `= 2` returns `100k` cleanly wrong!\n• `RANK()` skips rank 2 (`[1, 1, 3, 4]`) -> picking `= 2` returns **nothing**!\n• **`DENSE_RANK()`** emits `[1, 1, 2, 3]` -> picking `= 2` returns **`80k` reliably even with duplicates!**",
             whyItExists: "In real-world databases, multiple employees frequently earn identical salaries. Naive approaches like ORDER BY salary DESC LIMIT 1 OFFSET 1 fail immediately if two people tie for the highest salary, returning the identical highest salary instead of the true second-highest.",
             comparisonTable: {
               title: "5 Approaches to Find Nth Highest Salary Compared",
@@ -65,7 +65,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "WHERE filters individual rows before grouping or aggregation; HAVING filters aggregated groups after the GROUP BY phase.",
             mentalModel: "WHERE is a bouncer at the club door checking IDs of individual people before they enter. HAVING is an inspector who looks at tables inside the club and removes any table that has fewer than 4 people sitting at it.",
-            whatItIs: "WHERE operates on raw table rows and evaluates boolean predicates individually before groups are formed. HAVING operates on grouped summary rows and evaluates predicates against aggregate calculations like COUNT(), SUM(), AVG(), MIN(), or MAX().",
+            whatItIs: "WHERE operates on raw table rows and evaluates boolean predicates individually before groups are formed. HAVING operates on grouped summary rows and evaluates predicates against aggregate calculations like COUNT(), SUM(), AVG(), MIN(), or MAX().\n\n**Concrete Performance Example (`10M` Orders -> High-Value Active Cities):**\nFiltering `WHERE country = 'US' AND status = 'PAID'` *before* grouping prunes 90% of rows cleanly using indexes, letting `GROUP BY city` aggregate just 1M rows before `HAVING SUM(total) > 100000` filters buckets!",
             whyItExists: "Relational algebra separates row-level filtering (selection σ) from group-level filtering. Without HAVING, you could never filter datasets based on summary metrics like departments spending more than $1,000,000 in total payroll.",
             comparisonTable: {
               title: "Head-to-Head Comparison: WHERE vs HAVING",
@@ -114,7 +114,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "INNER JOIN returns matching rows from both tables; LEFT JOIN returns all left rows plus matching right rows; RIGHT JOIN returns all right rows plus matching left rows; FULL OUTER JOIN returns all rows from both tables (filling unmatched sides with NULL); CROSS JOIN returns the Cartesian product (N × M rows).",
             mentalModel: "Think of two contact lists (Students and Registered Courses). INNER JOIN lists students enrolled in courses. LEFT JOIN lists all students (even if enrolled in 0 courses). RIGHT JOIN lists all courses (even if 0 students enrolled). FULL OUTER JOIN lists all students and all courses. CROSS JOIN pairs every single student with every single course offered.",
-            whatItIs: "SQL joins combine records from two or more tables based on a related column between them, implementing relational algebra operations like theta-join, natural join, outer join, and Cartesian product.",
+            whatItIs: "SQL joins combine records from two or more tables based on a related column between them, implementing relational algebra operations like theta-join, natural join, outer join, and Cartesian product.\n\n**Concrete Worked Join Output (`Users [1,2]` x `Orders [user 1 twice]`):**\n• **INNER JOIN:** Returns 2 rows for User 1 (drops User 2 who placed 0 orders)\n• **LEFT JOIN:** Returns 2 rows for User 1 PLUS 1 row for User 2 (`order columns = NULL`)—essential when finding inactive users!",
             whyItExists: "Relational database normalization breaks data into separate tables to eliminate redundancy (3NF). Joins exist to reconstruct holistic business views at query time without data duplication.",
             comparisonTable: {
               title: "Comprehensive SQL Joins Comparison Matrix",
@@ -161,7 +161,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "DELETE is a DML statement that removes rows one-by-one with full logging and rollback; TRUNCATE is a DDL statement that deallocates entire data pages instantly; DROP removes the entire table data and schema definition permanently.",
             mentalModel: "DELETE is like erasing pencil marks with an eraser word by word (slow, generates dust/logs, undoable). TRUNCATE is like ripping all written pages out of a notebook while keeping the empty binder. DROP is throwing the entire notebook into a paper shredder.",
-            whatItIs: "DELETE, TRUNCATE, and DROP are data removal operations differing in command category (DML vs DDL), transactional logging granularity, locking mechanisms, trigger firing, and schema persistence.",
+            whatItIs: "DELETE, TRUNCATE, and DROP are data removal operations differing in command category (DML vs DDL), transactional logging granularity, locking mechanisms, trigger firing, and schema persistence.\n\n**Concrete Transaction & Recovery Example (`10M Rows Cleanup`):**\n`DELETE FROM temp_events` logs 10M individual row-undo WAL frames taking minutes & leaving dead tuple bloat; **`TRUNCATE TABLE temp_events`** deallocates whole data pages instantaneously (`ms`, resets identity sequences, yet cannot take a `WHERE` filter!).",
             whyItExists: "Large-scale systems need different primitives for row-level modifications versus high-speed mass purges. Deleting 50 million records with DELETE generates gigabytes of undo/redo transaction logs, exhausting disk space, whereas TRUNCATE deallocates extents in milliseconds.",
             comparisonTable: {
               title: "Head-to-Head Comparison: DELETE vs TRUNCATE vs DROP",
@@ -211,7 +211,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "ROW_NUMBER() assigns consecutive unique integers with no ties; RANK() assigns the same rank to ties and leaves gaps in subsequent ranks; DENSE_RANK() assigns the same rank to ties with NO gaps.",
             mentalModel: "Imagine a race with runners: 1st place (10s), two runners tied at 12s, and 4th runner at 15s. ROW_NUMBER gives [1, 2, 3, 4] arbitrarily breaking the tie. RANK gives [1, 2, 2, 4] leaving a gap for #3. DENSE_RANK gives [1, 2, 2, 3] keeping ranks contiguous.",
-            whatItIs: "All three are SQL window ranking functions that operate over a defined window frame specified by `OVER (PARTITION BY ... ORDER BY ...)`. They differ strictly in how they evaluate equal / tie values in the ORDER BY expression.",
+            whatItIs: "All three are SQL window ranking functions that operate over a defined window frame specified by `OVER (PARTITION BY ... ORDER BY ...)`. They differ strictly in how they evaluate equal / tie values in the ORDER BY expression.\n\n**Concrete Tie Example (`Scores [95, 95, 90, 85]`):**\n• `ROW_NUMBER()`: `1, 2, 3, 4` (arbitrary tie-break)\n• `RANK()`: `1, 1, 3, 4` (Olympic podium skipping #2)\n• `DENSE_RANK()`: `1, 1, 2, 3` (zero gap steps — ideal for Top-N salary/price tiers!)",
             whyItExists: "Different analytical use cases demand different tie-breaker semantics: pagination requires strictly unique numbers (ROW_NUMBER), competitive sports require standard competition ranking (RANK), and salary/tier brackets require contiguous groups (DENSE_RANK).",
             comparisonTable: {
               title: "Visual Tie-Breaker Comparison: ROW_NUMBER vs RANK vs DENSE_RANK",
@@ -258,7 +258,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "The most robust, production-standard technique uses a CTE with ROW_NUMBER() OVER (PARTITION BY duplicate_columns ORDER BY id) and deletes where row_num > 1. In PostgreSQL, you can also use self-join with the internal tuple ID (ctid).",
             mentalModel: "Imagine you have a stack of business cards with several exact duplicates. You sort them into piles by email address (PARTITION BY). In each pile, you write 1, 2, 3... on the cards (ROW_NUMBER). Then you throw away every card with a number greater than 1, keeping only card #1 from every pile.",
-            whatItIs: "A classic database hygiene problem where records contain identical business keys (e.g., duplicate email registrations) due to a lack of unique constraints, requiring precision deletion without dropping all occurrences.",
+            whatItIs: "A classic database hygiene problem where records contain identical business keys (e.g., duplicate email registrations) due to a lack of unique constraints, requiring precision deletion without dropping all occurrences.\n\n**Concrete Cleanup Example (`Duplicate Signup Emails Keeping Earliest ID`):**\nUsing CTE `WITH ranked AS (SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id ASC) AS rn FROM users)`, delete cleanly `WHERE id IN (SELECT id FROM ranked WHERE rn > 1)` (preserving lowest `id`, deleting exact duplicates!).",
             whyItExists: "Real-world data ingestion pipelines, bugged API webhooks, and legacy table migrations often inject duplicate rows. Deleting duplicates while preserving exactly one record is an essential DBA and backend task.",
             comparisonTable: {
               title: "3 Duplicate Deletion Techniques Compared",
@@ -276,8 +276,12 @@ export const sqlTop10Category: Category = {
             tradeoffs: "Executing a mass DELETE on a table with millions of duplicates locks rows, fills the transaction undo log, and triggers table locks. For millions of rows, create a clean new table (`CREATE TABLE clean AS SELECT DISTINCT ON (email) ...`), index it, and swap table names.",
             followUpQuestions: [
               {
-                question: "How do you prevent duplicate records from ever being inserted again?",
-                answer: "Add a UNIQUE constraint or unique index on the column(s): ALTER TABLE users ADD CONSTRAINT uq_users_email UNIQUE (email); Unique indexes prevent race conditions during concurrent INSERTs."
+                "question": "How do you prevent duplicate records from ever being inserted again?",
+                "answer": "Add a UNIQUE constraint or unique index on the column(s): ALTER TABLE users ADD CONSTRAINT uq_users_email UNIQUE (email); Unique indexes prevent race conditions during concurrent INSERTs."
+              },
+              {
+                "question": "How do you handle concurrent duplicate inserts at runtime after cleaning existing bad rows?",
+                "answer": "Immediately add a database-enforced `CREATE UNIQUE INDEX CONCURRENTLY idx_users_email ON users(email)` (`with INSERT ... ON CONFLICT DO NOTHING`), guaranteeing zero race-condition duplicates forever."
               }
             ],
             usedInProduction: "CRM data cleaning jobs run nightly deduplication scripts using ROW_NUMBER() over customer email and phone before syncing leads into marketing automation platforms.",
@@ -299,7 +303,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "A Clustered Index dictates the actual physical sorting order of table data on disk (leaf nodes ARE the data pages; limit 1 per table); a Non-Clustered Index is a separate B-Tree structure whose leaf nodes contain index keys and row pointers (RID/PK) back to the base table (multiple allowed).",
             mentalModel: "A Clustered Index is like an actual telephone directory: people are physically arranged alphabetically by Last Name; the book IS the data. A Non-Clustered Index is the index at the back of a cookbook: it lists recipe names alphabetically with a page number pointing to where the actual recipe lives in the book.",
-            whatItIs: "Indexes in relational databases (PostgreSQL, MySQL InnoDB, SQL Server) are predominantly balanced search trees (B+ Trees) created to avoid full sequential table scans and accelerate search queries from O(N) to O(log N).",
+            whatItIs: "Indexes in relational databases (PostgreSQL, MySQL InnoDB, SQL Server) are predominantly balanced search trees (B+ Trees) created to avoid full sequential table scans and accelerate search queries from O(N) to O(log N).\n\n**Concrete Dictionary Analogy & Lookup Cost (`MySQL InnoDB`):**\nInnoDB physically orders table B+Tree rows directly by **Clustered Primary Key**. Searching by secondary **Non-Clustered Index (`email`)** reads the secondary B+Tree finding `user_id = 42`, then executes a **Bookmark Key Lookup** probing the Clustered PK tree unless covered (`INCLUDE`)!",
             whyItExists: "Without indexes, finding a single row among 100 million records requires reading every single 8KB disk page into buffer pool memory. Clustered and non-clustered indexes provide logarithmic lookups and range scans.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Clustered vs Non-Clustered Index",
@@ -348,7 +352,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "UNION combines result sets and removes duplicate rows by sorting; UNION ALL combines result sets directly without deduplication, making it significantly faster.",
             mentalModel: "UNION ALL is like dumping two buckets of tennis balls into one large box (fast, duplicates remain). UNION is dumping the balls and then meticulously picking up every ball to inspect and discard any identical duplicates (slow, requires sorting).",
-            whatItIs: "UNION and UNION ALL are set operators used to concatenate the rows from two or more SELECT queries into a single unified result set. Both require matching column counts and compatible data types.",
+            whatItIs: "UNION and UNION ALL are set operators used to concatenate the rows from two or more SELECT queries into a single unified result set. Both require matching column counts and compatible data types.\n\n**Concrete Speed Example (`Combining Disjoint Archive + Live Orders`):**\nIf `orders_2025` and `orders_2026` have zero overlapping `order_id`s, `UNION` wastes massive RAM sorting/hashing millions of rows strictly to remove 0 duplicates—switching to **`UNION ALL`** skips sorting cleanly (`10x+ faster!`).",
             whyItExists: "Deduplication is a CPU- and memory-intensive operation requiring either an in-memory hash set or an external disk sort. UNION ALL exists to provide raw concatenation speed whenever duplicates are impossible or acceptable.",
             comparisonTable: {
               title: "Head-to-Head Comparison: UNION vs UNION ALL",
@@ -368,8 +372,12 @@ export const sqlTop10Category: Category = {
             tradeoffs: "Using UNION instead of UNION ALL on million-row tables can exhaust database tempdb / work_mem and trigger temp disk writes, degrading throughput by an order of magnitude.",
             followUpQuestions: [
               {
-                question: "What are the prerequisite rules for using UNION and UNION ALL?",
-                answer: "All SELECT statements must have the exact same number of projected columns, and corresponding columns must have compatible data types in positional order. Column names in the final result set are determined by the first SELECT query."
+                "question": "What are the prerequisite rules for using UNION and UNION ALL?",
+                "answer": "All SELECT statements must have the exact same number of projected columns, and corresponding columns must have compatible data types in positional order. Column names in the final result set are determined by the first SELECT query."
+              },
+              {
+                "question": "What happens with NULLs during `UNION` deduplication?",
+                "answer": "Unlike `NULL = NULL` inside `WHERE`, set operations (`UNION`, `INTERSECT`, `EXCEPT`) treat multiple `NULL` tuples as identical and collapse duplicate NULL rows down to ONE."
               }
             ],
             usedInProduction: "E-commerce order history queries combine active orders from hot transactional tables with archived orders from historical tables using UNION ALL because order IDs are mutually exclusive GUIDs.",
@@ -391,7 +399,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "LAG() accesses data from a previous row in the partition at a specified offset without a self-join; LEAD() accesses data from a subsequent (following) row. MoM growth is calculated using: (revenue - LAG(revenue)) / LAG(revenue) * 100.",
             mentalModel: "LAG() is looking in your car's rearview mirror at the car behind you (past). LEAD() is looking through your windshield at the car in front of you (future).",
-            whatItIs: "LAG and LEAD are window value functions introduced in SQL:2011 that allow reading adjacent rows without performing costly O(N^2) Cartesian self-joins.",
+            whatItIs: "LAG and LEAD are window value functions introduced in SQL:2011 that allow reading adjacent rows without performing costly O(N^2) Cartesian self-joins.\n\n**Concrete Month-over-Month Growth Formula (`Jan=$100 -> Feb=$120`):**\n`LAG(revenue) OVER (ORDER BY month)` brings `Jan=$100` cleanly onto February's row without ugly slow self-joins, computing `(120 - 100) * 100.0 / NULLIF(100, 0) = +20.0%` cleanly in one pass!",
             whyItExists: "Time-series analytics, financial trend forecasting, and session streak tracking require comparing current metric values against past or future events (e.g., yesterday's stock closing price vs today's price).",
             comparisonTable: {
               title: "Head-to-Head Comparison: LAG() vs LEAD()",
@@ -438,7 +446,7 @@ export const sqlTop10Category: Category = {
           answer: {
             quickAnswer: "The ANSI SQL standard defines 4 isolation levels: Read Uncommitted (allows dirty reads), Read Committed (prevents dirty reads), Repeatable Read (prevents non-repeatable reads), and Serializable (prevents phantom reads and all concurrency anomalies).",
             mentalModel: "Think of working on a shared Google Doc: Read Uncommitted is seeing what someone is typing while they're still in the middle of typing a word. Read Committed is seeing text only after they press Enter and save. Repeatable Read locks the paragraph you're reading so no one can edit it. Serializable locks the entire document so only one person can touch it at a time.",
-            whatItIs: "Transaction isolation levels govern the degree to which modifications made by one transaction are visible to concurrent transactions, trading off strict data consistency against database throughput and parallelism.",
+            whatItIs: "Transaction isolation levels govern the degree to which modifications made by one transaction are visible to concurrent transactions, trading off strict data consistency against database throughput and parallelism.\n\n**Concrete Write-Skew Anomaly Example (`On-Call Doctors >= 1`):**\nBoth Alice and Bob click `'Leave On-Call'` simultaneously. Under PostgreSQL **`REPEATABLE READ` (Snapshot Isolation)**, each reads 2 doctors online and updates disjoint rows (`alice`, `bob`) succeeding simultaneously -> leaving **ZERO doctors**! Only **`SERIALIZABLE` (SSI)** or `SELECT ... FOR UPDATE` catches this anomaly cleanly.",
             whyItExists: "In multi-user concurrent systems, allowing transactions to execute without isolation causes data corruption, inventory overselling, and lost financial updates. Higher isolation levels prevent anomalies at the cost of lock contention or serialization aborts.",
             comparisonTable: {
               title: "The Classic ANSI SQL Isolation Level vs Concurrency Anomaly Matrix",

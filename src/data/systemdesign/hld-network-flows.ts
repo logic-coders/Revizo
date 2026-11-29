@@ -686,6 +686,272 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
   },
 
   "sd-hld-case-5": {
+    "title": "Flash Sale Inventory Reservation Infrastructure Flow",
+    "subtitle": "Complete Request Journey: Buyer App ➔ CDN Static Edge ➔ Virtual Waiting Room ➔ API Gateway ➔ Checkout Pod ➔ Redis Atomic Lua Pre-Decrement ➔ Kafka Queue ➔ PostgreSQL Order Ledger",
+    "scenario": "1,000,000 concurrent buyers click Buy Now for 10,000 limited smartphones with 0 overselling",
+    "nodes": [
+      {
+        "id": "client",
+        "name": "Buyer Mobile / Web App",
+        "category": "client",
+        "icon": "🛒",
+        "role": "Loads sale countdown and submits HMAC-signed Buy Now checkout request",
+        "tech": "iOS / Android / Next.js"
+      },
+      {
+        "id": "cdn",
+        "name": "Edge CDN & Turnstile Guard",
+        "category": "edge",
+        "icon": "⚡",
+        "role": "Serves cached product pages statically and filters scripted bot surges",
+        "tech": "Cloudflare Edge / WAF"
+      },
+      {
+        "id": "wait_room",
+        "name": "Virtual Waiting Room Gate",
+        "category": "gateway",
+        "icon": "🚦",
+        "role": "Admits bounded request batches per second to shield downstream pods",
+        "tech": "Edge Token Bucket / CF Workers"
+      },
+      {
+        "id": "api_gw",
+        "name": "API Gateway (Idempotency)",
+        "category": "gateway",
+        "icon": "🚪",
+        "role": "Verifies JWT session, HMAC token freshness, and Idempotency-Key",
+        "tech": "Kong / Envoy Gateway"
+      },
+      {
+        "id": "app_server",
+        "name": "Flash Sale Checkout Service",
+        "category": "compute",
+        "icon": "🖥️",
+        "role": "Executes stock check without touching SQL locks under peak spike",
+        "tech": "Go / Spring WebFlux Pods"
+      },
+      {
+        "id": "redis",
+        "name": "Redis Cluster (Atomic Lua)",
+        "category": "cache",
+        "icon": "💎",
+        "role": "Executes atomic stock decrement in RAM (<1ms, 100k+ ops/sec)",
+        "tech": "Redis Cluster + Lua Script"
+      },
+      {
+        "id": "kafka",
+        "name": "Kafka Winning Order Stream",
+        "category": "queue",
+        "icon": "📨",
+        "role": "Buffers only the 10,000 winning reservations asynchronously",
+        "tech": "Apache Kafka"
+      },
+      {
+        "id": "db_master",
+        "name": "Order & Payment PostgreSQL",
+        "category": "database",
+        "icon": "🗄️",
+        "role": "Commits durable orders and releases unpaid carts after 15m TTL",
+        "tech": "PostgreSQL Master + Worker"
+      }
+    ],
+    "connections": [
+      {
+        "id": "c1",
+        "from": "client",
+        "to": "cdn",
+        "label": "GET sale countdown HTML/JS",
+        "protocol": "HTTPS / CDN Hit",
+        "step": 1
+      },
+      {
+        "id": "c2",
+        "from": "cdn",
+        "to": "wait_room",
+        "label": "Admit verified human buyers",
+        "protocol": "HTTP/2 + HMAC Token",
+        "step": 2
+      },
+      {
+        "id": "c3",
+        "from": "wait_room",
+        "to": "api_gw",
+        "label": "POST /v1/flash-buy (Idempotency-Key)",
+        "protocol": "HTTPS / TLS 1.3",
+        "step": 3
+      },
+      {
+        "id": "c4",
+        "from": "api_gw",
+        "to": "app_server",
+        "label": "Forward validated checkout call",
+        "protocol": "gRPC",
+        "step": 4
+      },
+      {
+        "id": "c5",
+        "from": "app_server",
+        "to": "redis",
+        "label": "EVALSHA atomic stock DECR > 0 check",
+        "protocol": "Redis Lua (0.4ms)",
+        "step": 5
+      },
+      {
+        "id": "c6",
+        "from": "app_server",
+        "to": "kafka",
+        "label": "Publish ORDER_RESERVED event",
+        "protocol": "Kafka Wire",
+        "step": 6
+      },
+      {
+        "id": "c7",
+        "from": "kafka",
+        "to": "db_master",
+        "label": "Persist 10,000 winning orders steadily",
+        "protocol": "PostgreSQL Wire",
+        "step": 7
+      }
+    ],
+    "flowSteps": [
+      {
+        "step": 1,
+        "title": "Serve Static Sale Page at Edge",
+        "action": "1M shoppers refresh countdown page cached completely on Cloudflare CDN (0 backend hits).",
+        "connectionId": "c1",
+        "fromNodeId": "client",
+        "toNodeId": "cdn"
+      },
+      {
+        "step": 2,
+        "title": "Bot Filter & Waiting Room Gate",
+        "action": "Edge blocks scripted bots and releases throttled traffic waves toward gateway.",
+        "connectionId": "c2",
+        "fromNodeId": "cdn",
+        "toNodeId": "wait_room"
+      },
+      {
+        "step": 3,
+        "title": "Verify HMAC Token & Idempotency",
+        "action": "API Gateway checks revealed sale token and deduplicates double-taps.",
+        "connectionId": "c3",
+        "fromNodeId": "wait_room",
+        "toNodeId": "api_gw"
+      },
+      {
+        "step": 4,
+        "title": "Route to Stateless Checkout Pod",
+        "action": "Gateway routes valid checkout calls to stateless Flash Sale pods.",
+        "connectionId": "c4",
+        "fromNodeId": "api_gw",
+        "toNodeId": "app_server"
+      },
+      {
+        "step": 5,
+        "title": "Atomic Redis Lua Stock Check",
+        "action": "Single-threaded Lua script checks key > 0, decrements stock, and rejects extras cleanly.",
+        "connectionId": "c5",
+        "fromNodeId": "app_server",
+        "toNodeId": "redis"
+      },
+      {
+        "step": 6,
+        "title": "Queue Only Winning Reservations",
+        "action": "Only exact winning checkouts emit ORDER_RESERVED events to Kafka.",
+        "connectionId": "c6",
+        "fromNodeId": "app_server",
+        "toNodeId": "kafka"
+      },
+      {
+        "step": 7,
+        "title": "Steady DB Write & Expiry Reaper",
+        "action": "Workers drain Kafka into PostgreSQL smoothly; unpaid reservations return stock to Redis after 15m.",
+        "connectionId": "c7",
+        "fromNodeId": "kafka",
+        "toNodeId": "db_master"
+      }
+    ],
+    "pipelineStages": [
+      {
+        "step": 1,
+        "nodeId": "client",
+        "name": "Buyer App",
+        "category": "client",
+        "icon": "🛒",
+        "tech": "Mobile / Web",
+        "role": "Flash Buyer",
+        "action": "Buyer taps Buy Now at exact flash sale second with HMAC token & UUID key.",
+        "protocolToNext": "HTTPS",
+        "arrowLabel": "Edge CDN Request",
+        "latency": "5ms"
+      },
+      {
+        "step": 2,
+        "nodeId": "cdn",
+        "name": "Edge CDN + Bot Guard",
+        "category": "edge",
+        "icon": "⚡",
+        "tech": "Cloudflare WAF",
+        "role": "Edge Shield",
+        "action": "Absorbs 100% static asset refreshes and filters scraper botnets before origin.",
+        "protocolToNext": "HTTP/2",
+        "arrowLabel": "Clean Traffic",
+        "latency": "8ms"
+      },
+      {
+        "step": 3,
+        "nodeId": "wait_room",
+        "name": "Virtual Waiting Room",
+        "category": "gateway",
+        "icon": "🚦",
+        "tech": "Token Bucket Gate",
+        "role": "Surge Shaper",
+        "action": "Caps admission rate smoothly so origin compute pods never saturate.",
+        "protocolToNext": "gRPC",
+        "arrowLabel": "Throttled Wave",
+        "latency": "2ms"
+      },
+      {
+        "step": 4,
+        "nodeId": "app_server",
+        "name": "Flash Checkout Pod",
+        "category": "compute",
+        "icon": "🖥️",
+        "tech": "Go / WebFlux",
+        "role": "Stock Coordinator",
+        "action": "Avoids SQL table row locks completely and invokes Redis Lua script.",
+        "protocolToNext": "Redis RESP",
+        "arrowLabel": "Atomic Decrement",
+        "latency": "1ms"
+      },
+      {
+        "step": 5,
+        "nodeId": "redis",
+        "name": "Redis Cluster Lua",
+        "category": "cache",
+        "icon": "💎",
+        "tech": "Single-Threaded Atomic RAM",
+        "role": "Inventory Gate",
+        "action": "Atomically verifies stock > 0, decrements count, and marks user reservation in <1ms.",
+        "protocolToNext": "Kafka",
+        "arrowLabel": "Winner Event",
+        "latency": "<1ms"
+      },
+      {
+        "step": 6,
+        "nodeId": "db_master",
+        "name": "Kafka -> PostgreSQL",
+        "category": "database",
+        "icon": "🗄️",
+        "tech": "Kafka + Postgres",
+        "role": "Durable Order Ledger",
+        "action": "Drains only the 10,000 winning reservations into SQL without lock collapse.",
+        "latency": "12ms"
+      }
+    ]
+  },
+
+  "sd-hld-case-6": {
     title: "Uber Ride-Hailing Infrastructure Flow",
     subtitle: "Complete Working Request Journey: Rider App ➔ Anycast DNS ➔ Gateway ➔ ALB ➔ Trip Matcher ➔ Redis H3 Geospatial ➔ Kafka ➔ Push Gateway ➔ Driver Phone ➔ Master DB",
     scenario: "Rider requests ride; system finds nearest 10 drivers within 5km in under 1 second",
@@ -855,7 +1121,7 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
     ]
   },
 
-  "sd-hld-case-6": {
+  "sd-hld-case-7": {
     title: "Twitter / X Newsfeed Infrastructure Flow",
     subtitle: "Complete Working Request Journey: Tweet Post ➔ Edge CDN ➔ Nginx ➔ Gateway ➔ ALB ➔ Ingestion Pod ➔ Master DB ➔ Kafka ➔ Fanout Workers ➔ Follower Redis Timeline",
     scenario: "User posts tweet (Fanout-on-Write) vs Celebrity tweet (Fanout-on-Read)",
@@ -1021,174 +1287,6 @@ export const hldNetworkFlows: Record<string, HLDArchitectureNetwork> = {
         role: "Pre-Computed Timelines",
         action: "Executes LPUSH into each follower's timeline list. When follower opens app, read is instant O(1)!",
         latency: "0.8ms"
-      }
-    ]
-  },
-
-  "sd-hld-case-7": {
-    title: "Instagram Photo Sharing Infrastructure Flow",
-    subtitle: "Complete Working Request Journey: Mobile ➔ Gateway ➔ S3 Presigned Upload ➔ Kafka Queue ➔ Transcode Workers ➔ ALB ➔ Post Microservice ➔ PostgreSQL ➔ Redis Feed ➔ Fastly CDN",
-    scenario: "User uploads 10MB photo; asynchronous image optimization & feed delivery",
-    nodes: [
-      { id: "client", name: "Instagram Mobile App", category: "client", icon: "📸", role: "Captures photo, applies filters, and requests upload ticket", tech: "iOS / Android Client" },
-      { id: "api_gw", name: "API Gateway", category: "gateway", icon: "🚪", role: "Generates S3 presigned upload URLs with 15-min expiry", tech: "Envoy Gateway" },
-      { id: "s3_storage", name: "AWS S3 Raw Photo Bucket", category: "storage", icon: "📦", role: "Stores raw original high-resolution user photos", tech: "Amazon S3" },
-      { id: "kafka", name: "Image Processing Queue", category: "queue", icon: "📨", role: "Queues image transcode tasks (thumbnail, 1080p, WebP)", tech: "Apache Kafka" },
-      { id: "transcode", name: "Transcode Worker Cluster", category: "compute", icon: "⚙️", role: "Generates responsive resolutions and WebP variants in parallel", tech: "Go / FFMpeg / Libvips" },
-      { id: "alb", name: "Application Load Balancer", category: "gateway", icon: "⚖️", role: "Distributes media metadata requests", tech: "AWS ALB" },
-      { id: "app_server", name: "Post Microservice", category: "compute", icon: "🖥️", role: "Manages captions, tags, user mentions, and post state", tech: "Django / Python / Go" },
-      { id: "db_master", name: "PostgreSQL Master Database", category: "database", icon: "🗄️", role: "Stores post metadata, comments, likes, and follower graph", tech: "PostgreSQL Master-Replica" },
-      { id: "redis", name: "User Feed Cache (Redis)", category: "cache", icon: "⚡", role: "Caches pre-rendered photo feeds and story active states", tech: "Redis Cluster" },
-      { id: "cdn", name: "Media CDN (Fastly / CloudFront)", category: "edge", icon: "⚡", role: "Serves resized and WebP optimized images globally", tech: "Fastly / CloudFront" }
-    ],
-    connections: [
-      { id: "c1", from: "client", to: "api_gw", label: "Request presigned S3 URL", protocol: "HTTPS / TLS", step: 1 },
-      { id: "c2", from: "api_gw", to: "client", label: "Returns secure S3 PUT upload URL", protocol: "JSON", step: 2 },
-      { id: "c3", from: "client", to: "s3_storage", label: "Direct S3 multipart binary upload", protocol: "HTTPS PUT (10MB)", step: 3 },
-      { id: "c4", from: "s3_storage", to: "kafka", label: "S3 ObjectCreated event notification", protocol: "SNS / Kafka", step: 4 },
-      { id: "c5", from: "client", to: "alb", label: "POST /v1/posts (caption, location, s3_key)", protocol: "HTTPS", step: 5 },
-      { id: "c6", from: "alb", to: "app_server", label: "Routed to Post Microservice", protocol: "HTTP/2", step: 6 },
-      { id: "c7", from: "app_server", to: "db_master", label: "Write post record into PostgreSQL", protocol: "Postgres Wire", step: 7 },
-      { id: "c8", from: "app_server", to: "redis", label: "Fanout post ID to active followers' feeds", protocol: "Redis ZADD", step: 8 },
-      { id: "c9", from: "s3_storage", to: "cdn", label: "CDN caches generated WebP thumbnails", protocol: "HTTPS", step: 9 }
-    ],
-    flowSteps: [
-      { step: 1, title: "Request S3 Upload Ticket", action: "Client requests permission to upload photo. Gateway issues secure presigned URL.", connectionId: "c1", fromNodeId: "client", toNodeId: "api_gw" },
-      { step: 2, title: "Direct Upload to S3", action: "Client uploads 10MB photo directly to S3 bucket, bypassing backend application servers.", connectionId: "c3", fromNodeId: "client", toNodeId: "s3_storage" },
-      { step: 3, title: "S3 Event Triggers Processing", action: "S3 fires ObjectCreated event to Kafka queue to generate multiple image resolutions.", connectionId: "c4", fromNodeId: "s3_storage", toNodeId: "kafka" },
-      { step: 4, title: "Submit Post Metadata", action: "Client calls POST /v1/posts with caption, tags, and confirmed s3_key.", connectionId: "c5", fromNodeId: "client", toNodeId: "alb" },
-      { step: 5, title: "Persist Post in PostgreSQL", action: "Post Service records new post in PostgreSQL database with unique snowflake ID.", connectionId: "c7", fromNodeId: "app_server", toNodeId: "db_master" },
-      { step: 6, title: "Inject into Redis Follower Feeds", action: "Service inserts new post into followers' timeline ZSET sorted by timestamp.", connectionId: "c8", fromNodeId: "app_server", toNodeId: "redis" },
-      { step: 7, title: "CDN Edge Delivery", action: "Followers download optimized WebP image variants from local Fastly/CloudFront CDN edge.", connectionId: "c9", fromNodeId: "s3_storage", toNodeId: "cdn" }
-    ],
-    pipelineStages: [
-      {
-        step: 1,
-        nodeId: "client",
-        name: "Instagram Mobile App",
-        category: "client",
-        icon: "📸",
-        tech: "iOS / Android Client",
-        role: "Media Client",
-        action: "User selects 10MB photo, applies filters, and requests upload ticket (POST /v1/upload-ticket).",
-        protocolToNext: "HTTPS / TLS",
-        arrowLabel: "Request Presigned Upload Ticket",
-        latency: "< 1ms"
-      },
-      {
-        step: 2,
-        nodeId: "api_gw",
-        name: "API Gateway",
-        category: "gateway",
-        icon: "🚪",
-        tech: "Envoy Gateway",
-        role: "Security & Ticket Issuer",
-        action: "Validates user authentication and generates presigned AWS S3 upload URL with 15-minute expiration.",
-        protocolToNext: "HTTPS PUT (10MB)",
-        arrowLabel: "Direct Binary S3 Upload",
-        latency: "1ms"
-      },
-      {
-        step: 3,
-        nodeId: "s3_storage",
-        name: "AWS S3 Raw Photo Bucket",
-        category: "storage",
-        icon: "📦",
-        tech: "Amazon S3",
-        role: "Direct Binary Store",
-        action: "Receives 10MB multipart upload directly from mobile client, completely bypassing app servers.",
-        protocolToNext: "S3 Event / SNS",
-        arrowLabel: "ObjectCreated Event Notification",
-        latency: "200-500ms"
-      },
-      {
-        step: 4,
-        nodeId: "kafka",
-        name: "Image Processing Queue (Kafka)",
-        category: "queue",
-        icon: "📨",
-        tech: "Apache Kafka 3.6",
-        role: "Transcode Work Queue",
-        action: "Queues image transcode tasks (generate thumbnail, 1080p feed, 320p story, WebP compression).",
-        protocolToNext: "Kafka Consumer",
-        arrowLabel: "Worker Task Dispatch",
-        latency: "1.5ms"
-      },
-      {
-        step: 5,
-        nodeId: "transcode",
-        name: "Transcode Worker Cluster",
-        category: "compute",
-        icon: "⚙️",
-        tech: "Go / FFMpeg / Libvips",
-        role: "Image Renditions",
-        action: "Processes image in parallel; writes WebP variants back to CDN origin bucket in under 400ms.",
-        protocolToNext: "HTTP/2",
-        arrowLabel: "Metadata Submission (POST /posts)",
-        latency: "350ms"
-      },
-      {
-        step: 6,
-        nodeId: "alb",
-        name: "Application Load Balancer",
-        category: "gateway",
-        icon: "⚖️",
-        tech: "AWS ALB",
-        role: "Load Balancing",
-        action: "Distributes post metadata creation (caption, location, s3_key) to Post Microservices.",
-        protocolToNext: "HTTP/2",
-        arrowLabel: "Dispatched to Post Pod",
-        latency: "< 1ms"
-      },
-      {
-        step: 7,
-        nodeId: "app_server",
-        name: "Post Microservice",
-        category: "compute",
-        icon: "🖥️",
-        tech: "Django / Python / Go",
-        role: "Post Logic & Tags",
-        action: "Validates caption, tags, user mentions, and links confirmed s3_key to user account.",
-        protocolToNext: "PostgreSQL Wire",
-        arrowLabel: "ACID Record Commit",
-        latency: "3ms"
-      },
-      {
-        step: 8,
-        nodeId: "db_master",
-        name: "PostgreSQL Master Database",
-        category: "database",
-        icon: "🗄️",
-        tech: "PostgreSQL Master-Replica",
-        role: "Authoritative Metadata",
-        action: "Inserts permanent post record with unique Snowflake ID and links media URLs.",
-        protocolToNext: "Redis ZADD",
-        arrowLabel: "Fanout Post ID to Feeds",
-        latency: "5-10ms"
-      },
-      {
-        step: 9,
-        nodeId: "redis",
-        name: "User Feed Cache (Redis)",
-        category: "cache",
-        icon: "⚡",
-        tech: "Redis Cluster",
-        role: "Pre-Computed Feeds",
-        action: "Injects post ID into active followers' timeline ZSET sorted by timestamp for instant home feed query.",
-        protocolToNext: "HTTPS Edge Delivery",
-        arrowLabel: "Edge Image Cache & Delivery",
-        latency: "1ms"
-      },
-      {
-        step: 10,
-        nodeId: "cdn",
-        name: "Media CDN (Fastly / CloudFront)",
-        category: "edge",
-        icon: "⚡",
-        tech: "Fastly / CloudFront CDN",
-        role: "Global Asset Delivery",
-        action: "Serves WebP thumbnails and feed images globally to followers' devices with sub-20ms latency.",
-        latency: "10-25ms"
       }
     ]
   },

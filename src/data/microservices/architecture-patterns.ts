@@ -91,13 +91,16 @@ export const architecturePatternsCategory: Category = {
               "• **Golden rule**: Never build a **Distributed Monolith** (services that live in separate containers but share one database and must deploy together in lockstep).",
             followUpQuestions: [
               {
-                question: "What is Conway's Law and why does it matter for microservices?",
-                answer:
-                  "Conway's Law states that software architecture mirrors how your engineering teams communicate. If two features are owned by the same 5-person team and always change together, splitting them into two microservices only creates extra network hops and coordination pain."
+                "question": "What is Conway's Law and why does it matter for microservices?",
+                "answer": "Conway's Law states that software architecture mirrors how your engineering teams communicate. If two features are owned by the same 5-person team and always change together, splitting them into two microservices only creates extra network hops and coordination pain."
+              },
+              {
+                "question": "What is Conway's Law and how does it drive Modular Monolith -> Microservices timing?",
+                "answer": "Conway's Law observes teams build architectures mirroring their communication org chart. Below ~20–30 engineers, splitting into 15 microservices slows velocity via distributed tax; modularize boundaries in code first (`Spring Modulith` / packages) and split out ONLY when independent team scaling demands it."
               }
             ],
             usedInProduction:
-              "Shopify scales massively with a well-structured Modular Monolith; Amazon, Uber, and Netflix run hundreds of microservices for independent team speed.",
+              "• Shopify scales massively with a well-structured Modular Monolith\n• Amazon, Uber, and Netflix run hundreds of microservices for independent team speed.",
             relatedTopics: ["Bounded Contexts (DDD)", "Strangler Fig Pattern", "Database-per-Service"]
           }
         },
@@ -182,9 +185,12 @@ export const architecturePatternsCategory: Category = {
               "• **Cost of Duplication vs Coupling**: Storing `customerName` in both `Customer` and `Order` introduces slight data duplication — that small duplication is intentionally healthier than calling `CustomerService` on every single order page render!",
             followUpQuestions: [
               {
-                question: "How big should a microservice be? Is there a lines-of-code rule?",
-                answer:
-                  "Forget lines of code — size by **team ownership**. A good rule is that one small 2-pizza team (5–8 developers) should comfortably understand, deploy, and run 1 to 3 cohesive services on call."
+                "question": "How big should a microservice be? Is there a lines-of-code rule?",
+                "answer": "Forget lines of code — size by **team ownership**. A good rule is that one small 2-pizza team (5–8 developers) should comfortably understand, deploy, and run 1 to 3 cohesive services on call."
+              },
+              {
+                "question": "Why can the exact same entity name (`Customer` or `Order`) represent two distinct models across Bounded Contexts?",
+                "answer": "Inside **Sales** (`Order` = cart items & discounts), inside **Fulfillment** (`Order` = box weight & carrier tracking), and inside **Billing** (`Order` = tax invoice ledger)—splitting shared entities into lean context-specific models prevents cross-team schema coupling!"
               }
             ],
             usedInProduction:
@@ -273,9 +279,12 @@ export const architecturePatternsCategory: Category = {
               "• **Temporary data sync complexity**: While both systems coexist briefly, syncing legacy data to the new DB (preferably via Debezium CDC instead of risky dual writes) adds temporary operational work.",
             followUpQuestions: [
               {
-                question: "What is an Anti-Corruption Layer (ACL) during Strangler Fig migration?",
-                answer:
-                  "An ACL is a small adapter layer sitting at the border of your new microservice. It translates cryptic legacy codes (like status 02 or XML payloads) into clean domain objects so old technical debt never leaks inside the new service."
+                "question": "What is an Anti-Corruption Layer (ACL) during Strangler Fig migration?",
+                "answer": "An ACL is a small adapter layer sitting at the border of your new microservice. It translates cryptic legacy codes (like status 02 or XML payloads) into clean domain objects so old technical debt never leaks inside the new service."
+              },
+              {
+                "question": "How do you sync database writes smoothly while both Legacy Monolith and new Strangler Service stay active?",
+                "answer": "Use **Dual-Writing carefully avoided via CDC (Debezium)** or route writes strictly through ONE owner (`ACL Proxy`) while streaming asynchronous **Shadow Traffic Replay** validating new-service response parity cleanly before flipping production reads/writes 100%!"
               }
             ],
             usedInProduction:
@@ -364,9 +373,12 @@ export const architecturePatternsCategory: Category = {
               "• **When Merge Back?** Merging two tiny services that always change together back into one Bounded Context isn't failure — it simplifies deployments and deletes fragile network error paths.",
             followUpQuestions: [
               {
-                question: "How can an Entity Service anti-pattern (`OrderService` with pure CRUD getters/setters only) hurt design?",
-                answer:
-                  "Anemic CRUD entity services force business orchestration logic up into callers, making every feature touch 5 separate services! Keep domain logic and validations encapsulated cleanly inside the service owning that Bounded Context."
+                "question": "How can an Entity Service anti-pattern (`OrderService` with pure CRUD getters/setters only) hurt design?",
+                "answer": "Anemic CRUD entity services force business orchestration logic up into callers, making every feature touch 5 separate services! Keep domain logic and validations encapsulated cleanly inside the service owning that Bounded Context."
+              },
+              {
+                "question": "How do you identify if your microservices accidentally collapsed into a Distributed Monolith?",
+                "answer": "Red flags: deploying Service A always forces simultaneous coordinated deploys of Services B & C, services share identical Postgres schemas, or UI clicks cascade synchronous blocking RPC chains across 8 hops."
               }
             ],
             usedInProduction:
@@ -392,7 +404,7 @@ export const architecturePatternsCategory: Category = {
             mentalModel:
               "• Imagine microservice pods as rental cars in a fleet rather than prized custom bikes (**Pets vs Cattle**):\n  - Any container can disappear in 1 second during autoscaling and a brand-new clone must boot cleanly using only environment config, saving zero files on its local hard drive!",
             whatItIs:
-              "**Top 6 High-Impact 12-Factor Rules in Everyday Microservices:**\n1. **Rule 1 — Codebase & Explicit Dependencies (`I` & `II`)**: One Git repo/module produces **one** versioned immutable artifact declaring explicit `pom.xml`/`Dockerfile` dependencies (never assume system jars exist on the host VM!).\n2. **Rule 2 — Externalized Config (`III`)**: Keep URLs, timeouts, and secrets strictly outside the JAR in env vars / ConfigMaps / Vault (`Dev` == `Prod` code).\n3. **Rule 3 — Attached Backing Services (`IV`)**: Connect cleanly to Postgres, Redis, and Kafka over configurable network URLs so local Testcontainers vs AWS RDS swap seamlessly.\n4. **Rule 4 — Strict Build / Release / Run Separation (`V`)**: Never SSH into a production pod to edit config files or hot-patch classes!\n5. **Rule 5 — Stateless Processes (`VI` & `IX` Disposability)**: Never store HTTP sessions or uploaded images on container disk; start fast and shut down cleanly on `SIGTERM`.\n6. **Rule 6 — Logs as Event Streams (`XI`)**: Simply write structured JSON logs to `stdout` — let Kubernetes / Fluent Bit collect and ship them centrally.",
+              "**Top 6 High-Impact 12-Factor Rules in Everyday Microservices:**\n1. **Rule 1 — Codebase & Explicit Dependencies (`I` & `II`)**: One Git repo/module produces **one** versioned immutable artifact declaring explicit `pom.xml`/`Dockerfile` dependencies (never assume system jars exist on the host VM!).\n2. **Rule 2 — Externalized Config (`III`)**: Keep URLs, timeouts, and secrets strictly outside the JAR in env vars / ConfigMaps / Vault (`Dev` == `Prod` code).\n3. **Rule 3 — Attached Backing Services (`IV`)**: Connect cleanly to Postgres, Redis, and Kafka over configurable network URLs so local Testcontainers vs AWS RDS swap seamlessly.\n4. **Rule 4 — Strict Build / Release / Run Separation (`V`)**: Never SSH into a production pod to edit config files or hot-patch classes!\n5. **Rule 5 — Stateless Processes (`VI` & `IX` Disposability)**:\n  - Never store HTTP sessions or uploaded images on container disk\n  - Start fast and shut down cleanly on `SIGTERM`.\n6. **Rule 6 — Logs as Event Streams (`XI`)**: Simply write structured JSON logs to `stdout` — let Kubernetes / Fluent Bit collect and ship them centrally.",
             whyItExists:
               "Apps storing files or user sessions on local container disk lose data immediately whenever Kubernetes reschedules or autoscales pods.",
             flowDiagram: {
@@ -441,9 +453,12 @@ export const architecturePatternsCategory: Category = {
               "• Beyond the original 12 factors, modern cloud standards (**15-Factor Apps**) emphasize explicit **API-First contracts**, **Telemetry/Tracing observability**, and **Zero-Trust Auth** as essential extras.",
             followUpQuestions: [
               {
-                question: "Why does Factor XI tell apps to log to `stdout` instead of rotating log files on disk inside Kubernetes?",
-                answer:
-                  "Managing rotating files consumes container disk space (`ephemeral-storage` evictions!). Writing JSON lines directly to `stdout` lets Kubernetes node agents (`Fluent Bit` / `Promtail`) stream logs centrally even right before a crashed container vanishes!"
+                "question": "Why does Factor XI tell apps to log to `stdout` instead of rotating log files on disk inside Kubernetes?",
+                "answer": "Managing rotating files consumes container disk space (`ephemeral-storage` evictions!). Writing JSON lines directly to `stdout` lets Kubernetes node agents (`Fluent Bit` / `Promtail`) stream logs centrally even right before a crashed container vanishes!"
+              },
+              {
+                "question": "Which 12-Factor principle breaks fastest when migrating legacy JVM apps straight into Kubernetes?",
+                "answer": "Factor 6 (**Stateless Processes**): keeping local HTTP sessions (`HttpSession` in RAM) or temp files on pod disks breaks horizontal autoscaling & pod restarts until offloaded cleanly into Redis and S3!"
               }
             ],
             usedInProduction:
@@ -532,9 +547,12 @@ export const architecturePatternsCategory: Category = {
               "• **Saga Orchestrator Exception**: Running a dedicated **Saga Orchestrator** (`Temporal` or `OrderSagaOrchestrator`) for an Orders checkout flow is NOT a global ESB — because that orchestrator belongs solely to one team and domain (**Checkout**), NOT shared by all 20 company teams!",
             followUpQuestions: [
               {
-                question: "How is a BFF (Backend-for-Frontend) or GraphQL Gateway allowed if pipes should be dumb?",
-                answer:
-                  "A BFF does lightweight **presentation formatting and aggregation** for a specific mobile/web UI team — it must NEVER own authoritative pricing, fraud checks, inventory locks, or core business state transitions!"
+                "question": "How is a BFF (Backend-for-Frontend) or GraphQL Gateway allowed if pipes should be dumb?",
+                "answer": "A BFF does lightweight **presentation formatting and aggregation** for a specific mobile/web UI team — it must NEVER own authoritative pricing, fraud checks, inventory locks, or core business state transitions!"
+              },
+              {
+                "question": "What operational failure made old SOAP ESB enterprise deployments notorious compared to modern Kafka + gRPC?",
+                "answer": "ESBs centralized complex business transformations inside a monolithic proprietary middleware broker—creating a single point of contention where changing 1 routing XSLT risked breaking 40 unrelated enterprise consumers."
               }
             ],
             usedInProduction:
@@ -603,9 +621,12 @@ export const architecturePatternsCategory: Category = {
               "• Writing explicit mapper DTOs adds a small mapping step per published topic — that small boilerplate pays huge dividends every time a team reorganizes internal tables.",
             followUpQuestions: [
               {
-                question: "What happens if you use `@EventListener` instead of `@TransactionalEventListener(phase = AFTER_COMMIT)` when sending emails on DB updates?",
-                answer:
-                  "Regular `@EventListener` runs *before* the DB transaction commits! If Postgres throws a unique-constraint failure 1ms later and rolls back, you already sent a false confirmation email. Always use **`AFTER_COMMIT`** or write to a **Transactional Outbox** table!"
+                "question": "What happens if you use `@EventListener` instead of `@TransactionalEventListener(phase = AFTER_COMMIT)` when sending emails on DB updates?",
+                "answer": "Regular `@EventListener` runs *before* the DB transaction commits! If Postgres throws a unique-constraint failure 1ms later and rolls back, you already sent a false confirmation email. Always use **`AFTER_COMMIT`** or write to a **Transactional Outbox** table!"
+              },
+              {
+                "question": "Why wrap Integration Events cleanly with schema versions (`OrderPlacedV2`) and an Anti-Corruption Layer?",
+                "answer": "Publishing internal Hibernate entity table dumps straight onto Kafka exposes internal schema refactors globally; lean stable Integration Events insulate downstream analytics & fulfillment consumers forever."
               }
             ],
             usedInProduction:
@@ -694,9 +715,12 @@ export const architecturePatternsCategory: Category = {
               "• **Polyglot Limitation**: Even a shared Java JAR only helps Spring Boot services — any Go, Python, or Node microservice can't import Maven JARs anyway, which is why **Envoy sidecars** and **OpenAPI/.proto specs** scale better!",
             followUpQuestions: [
               {
-                question: "How do companies keep HTTP timeouts, logging fields, and JWT rules consistent across 50 services without sharing bloated JARs?",
-                answer:
-                  "Keep shared platform starters **small and decoupled**, publish template GitHub starter repos (`service template`), enforce standards automatically with **ArchUnit / CI linters**, and push networking rules (timeouts, retries, mTLS) cleanly down into a **Service Mesh**!"
+                "question": "How do companies keep HTTP timeouts, logging fields, and JWT rules consistent across 50 services without sharing bloated JARs?",
+                "answer": "Keep shared platform starters **small and decoupled**, publish template GitHub starter repos (`service template`), enforce standards automatically with **ArchUnit / CI linters**, and push networking rules (timeouts, retries, mTLS) cleanly down into a **Service Mesh**!"
+              },
+              {
+                "question": "How do you avoid Shared Common DTO Jar Hell cleanly across 20 teams?",
+                "answer": "Keep shared code strictly limited to stateless pure utilities (`tracing SDKs, OpenTelemetry, standard logging`); share cross-service API payloads purely via schema contracts (**OpenAPI / Protobuf / AsyncAPI**), generating DTOs independently per repo!"
               }
             ],
             usedInProduction:

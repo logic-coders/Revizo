@@ -18,7 +18,7 @@ export const sqlWindowFunctionsCategory: Category = {
           answer: {
             quickAnswer: "A running total uses `SUM(amount) OVER (ORDER BY date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`. A 7-day moving average uses `AVG(amount) OVER (ORDER BY date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`.",
             mentalModel: "Think of an accountant with an adding machine: for every transaction on the tape, they add it to the running sum of all previous numbers printed above it. For a moving average, they only sum the last 7 lines and divide by 7.",
-            whatItIs: "Window frame clauses (`ROWS` or `RANGE BETWEEN ... AND ...`) specify the dynamic subset of rows within the partition that are passed to the aggregate function for each evaluated row.",
+            whatItIs: "Window frame clauses (`ROWS` or `RANGE BETWEEN ... AND ...`) specify the dynamic subset of rows within the partition that are passed to the aggregate function for each evaluated row.\n\n**Concrete Window Frame Trap (`RANGE` Default vs `ROWS`):**\nOn daily sales with duplicate timestamps (`May 1: $50`, `May 1: $30`), default `ORDER BY date` uses **`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`**—grouping BOTH `May 1` rows as `$80` instead of running `50 -> 80`! Always specify **`ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`** for exact 7-row moving averages.",
             whyItExists: "Before window frames, computing running totals required quadratic self-joins (`JOIN ON b.date <= a.date`) which ground database systems to a halt on datasets over 10,000 rows.",
             comparisonTable: {
               title: "Head-to-Head Comparison: ROWS vs RANGE vs GROUPS Window Framing",
@@ -36,8 +36,12 @@ export const sqlWindowFunctionsCategory: Category = {
             tradeoffs: "The default window frame when `ORDER BY` is present without an explicit frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. If there are duplicate dates, RANGE sums all matching duplicates together on every peer row rather than accumulating row-by-row. Always write `ROWS BETWEEN` for running totals.",
             followUpQuestions: [
               {
-                question: "What is the difference between UNBOUNDED PRECEDING and CURRENT ROW?",
-                answer: "UNBOUNDED PRECEDING starts the frame at the very first row of the partition. CURRENT ROW ends the frame at the current row being processed, preventing future rows from being included."
+                "question": "What is the difference between UNBOUNDED PRECEDING and CURRENT ROW?",
+                "answer": "UNBOUNDED PRECEDING starts the frame at the very first row of the partition. CURRENT ROW ends the frame at the current row being processed, preventing future rows from being included."
+              },
+              {
+                "question": "How do you compute a true 7-Calendar-Day rolling average when some days have zero transactions (`gaps`)?",
+                "answer": "Either join against a `generate_series` calendar date spine filling missing days with `0`, or use **`RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW`** supported natively in PostgreSQL 11+!"
               }
             ],
             usedInProduction: "Fintech core banking systems and Robinhood stock portfolio charts compute cumulative user net worth and 50-day / 200-day Simple Moving Averages (SMA) using window frames.",
@@ -53,7 +57,7 @@ export const sqlWindowFunctionsCategory: Category = {
           answer: {
             quickAnswer: "Partition by category and order by metric descending inside a CTE with `DENSE_RANK()` or `ROW_NUMBER()`, then filter the outer query `WHERE rank <= N`.",
             mentalModel: "Think of an Olympic gymnastics competition: each country has its own team (PARTITION BY). The judges score each athlete from highest to lowest (ORDER BY DESC). You award medals to the top 3 gymnasts from each country (WHERE rank <= 3).",
-            whatItIs: "One of the top 3 most frequently tested SQL interview patterns at Meta, Amazon, and Google. It tests ability to group data without collapsing rows, handle ties, and filter on window output.",
+            whatItIs: "One of the top 3 most frequently tested SQL interview patterns at Meta, Amazon, and Google. It tests ability to group data without collapsing rows, handle ties, and filter on window output.\n\n**Concrete Worked Partition Example (`Top 3 Paid Employees Per Department`):**\n`PARTITION BY dept_id ORDER BY salary DESC` restarts ranking counters independently for Engineering, Sales, and Ops inside ONE table pass -> outer filter `WHERE rnk <= 3` keeps strictly Top-3 per team cleanly!",
             whyItExists: "A standard `GROUP BY` with `MAX()` only returns the single highest value. It cannot retrieve the top 3, nor can it preserve associated columns like the employee's name, hire date, or title.",
             comparisonTable: {
               title: "Top N Per Category: Ranking Function Selection Matrix",
@@ -71,8 +75,12 @@ export const sqlWindowFunctionsCategory: Category = {
             tradeoffs: "Window functions cannot be placed directly in the WHERE clause (`WHERE DENSE_RANK() <= 3` is a syntax error) because WHERE executes before SELECT. You must wrap the query in a CTE or derived table subquery.",
             followUpQuestions: [
               {
-                question: "How can you optimize a Top N Per Category query on massive tables?",
-                answer: "Create a composite index on `(category_column, metric_column DESC)`. In PostgreSQL and MySQL 8+, this allows the engine to perform an Index Skip Scan or loose index scan, stopping after finding N rows per group."
+                "question": "How can you optimize a Top N Per Category query on massive tables?",
+                "answer": "Create a composite index on `(category_column, metric_column DESC)`. In PostgreSQL and MySQL 8+, this allows the engine to perform an Index Skip Scan or loose index scan, stopping after finding N rows per group."
+              },
+              {
+                "question": "Why can't you write `WHERE DENSE_RANK() OVER (...) <= 3` directly without wrapping in a CTE?",
+                "answer": "Window functions evaluate during Phase 5 (**SELECT**), strictly AFTER Phase 2 (**WHERE**)! Wrapping in a CTE pushes window ranking cleanly before outer `WHERE` filtering (some engines like DuckDB/Snowflake/BigQuery offer **`QUALIFY`** sugar cleanly for this)."
               }
             ],
             usedInProduction: "E-commerce search engines use Top N per category to display the 4 best-selling products under each category shelf on the home page.",
@@ -88,7 +96,7 @@ export const sqlWindowFunctionsCategory: Category = {
           answer: {
             quickAnswer: "The most elegant solution is the Difference of Two Sequences technique: subtract `ROW_NUMBER()` days from each consecutive event date. Consecutive dates increment at the exact same pace as row numbers, resulting in a constant anchor date for the island.",
             mentalModel: "Imagine you count days [Day 10, Day 11, Day 12]. If you subtract row numbers [1, 2, 3] respectively, you get [Day 9, Day 9, Day 9]. Every consecutive streak produces an identical anchor date! If there is a 3-day gap to Day 16, subtracting row #4 gives Day 12 (a new island anchor).",
-            whatItIs: "A classic SQL algorithmic challenge: Islands are contiguous sequences of consecutive records (e.g., consecutive days a user logged in); Gaps are the missing intervals between islands.",
+            whatItIs: "A classic SQL algorithmic challenge: Islands are contiguous sequences of consecutive records (e.g., consecutive days a user logged in); Gaps are the missing intervals between islands.\n\n**Concrete Streak Grouping Trick (`Dates: May 1, 2, 3, 6, 7`):**\nSubtract sequential `ROW_NUMBER()` days from each date: `May 1 - 1d = Apr 30`, `May 2 - 2d = Apr 30`, `May 3 - 3d = Apr 30` (**Island 1 constant key!**), then `May 6 - 4d = May 2`, `May 7 - 5d = May 2` (**Island 2 constant key!**) -> `GROUP BY anchor_date` immediately yields exact streak lengths `3` and `2`!",
             whyItExists: "Gamification features (Duolingo streak, Snapchat streaks, GitHub contribution streaks) require identifying unbroken streaks across millions of daily user log events.",
             comparisonTable: {
               title: "Islands & Gaps Solving Techniques Compared",
@@ -106,8 +114,12 @@ export const sqlWindowFunctionsCategory: Category = {
             tradeoffs: "Always deduplicate multiple events occurring on the same day before computing `ROW_NUMBER()`. If a user logs in 3 times in one day, identical dates with different row numbers will destroy the arithmetic difference anchor.",
             followUpQuestions: [
               {
-                question: "How do you find only the CURRENT active streak (streak including today)?",
-                answer: "Filter the grouped streaks WHERE streak_end >= CURRENT_DATE - INTERVAL '1 day'. If the user's latest streak did not end today or yesterday, their active streak has broken."
+                "question": "How do you find only the CURRENT active streak (streak including today)?",
+                "answer": "Filter the grouped streaks WHERE streak_end >= CURRENT_DATE - INTERVAL '1 day'. If the user's latest streak did not end today or yesterday, their active streak has broken."
+              },
+              {
+                "question": "What edge case breaks raw `login_date - ROW_NUMBER()` if a user logs in TWICE on `May 2`?",
+                "answer": "Duplicate dates increment `ROW_NUMBER()` twice shifting subsequent anchors! Always **`SELECT DISTINCT user_id, login_date`** (or use `DENSE_RANK()`) inside the first CTE before subtracting row ranks!"
               }
             ],
             usedInProduction: "Duolingo and fitness tracking apps compute daily user streak badges and notify users before midnight if their current streak is about to expire.",
@@ -123,7 +135,7 @@ export const sqlWindowFunctionsCategory: Category = {
           answer: {
             quickAnswer: "NTILE(N) divides rows into N equal-sized numbered buckets (1 to N); CUME_DIST() calculates the cumulative distribution fraction (number of rows <= current / total rows); PERCENT_RANK() calculates relative rank percentile ((rank - 1) / (total - 1)).",
             mentalModel: "NTILE(4) divides students into 4 letter-grade buckets (Quartiles: 1, 2, 3, 4). CUME_DIST tells you: You scored higher than or equal to 85% of test takers. PERCENT_RANK tells you your percentile score on a standardized exam (0.0 to 1.0).",
-            whatItIs: "Statistical and distribution window functions in standard SQL used to segment datasets into quantiles, percentiles, and cumulative distributions.",
+            whatItIs: "Statistical and distribution window functions in standard SQL used to segment datasets into quantiles, percentiles, and cumulative distributions.\n\n**Concrete Bucket Size Quirk (`NTILE(4)` on 5 Rows):**\n`NTILE(4)` distributes remainder rows cleanly from bucket 1 onward (`2, 1, 1, 1`)—note that **equal tie scores can get split across neighboring buckets** (`use PERCENT_RANK()` when percentile tie fairness matters strictly!).",
             whyItExists: "Financial portfolios, credit scoring systems, and sales incentives require categorizing records into deciles (top 10%) or computing exact statistical percentiles.",
             comparisonTable: {
               title: "Head-to-Head Comparison: NTILE vs CUME_DIST vs PERCENT_RANK",
@@ -141,8 +153,12 @@ export const sqlWindowFunctionsCategory: Category = {
             tradeoffs: "Be cautious with NTILE when ties exist: because NTILE strictly enforces equal bucket sizes, two customers with the exact same purchase amount can be split across bucket 1 and bucket 2. Use CUME_DIST or DENSE_RANK if ties must share tier assignment.",
             followUpQuestions: [
               {
-                question: "What does NTILE(4) do if there are 10 rows?",
-                answer: "It distributes rows into bucket sizes: [3, 3, 2, 2]. The extra 2 rows are allocated to the first two buckets (1 and 2)."
+                "question": "What does NTILE(4) do if there are 10 rows?",
+                "answer": "It distributes rows into bucket sizes: [3, 3, 2, 2]. The extra 2 rows are allocated to the first two buckets (1 and 2)."
+              },
+              {
+                "question": "Contrast exact formula difference between `PERCENT_RANK()` and `CUME_DIST()` clearly.",
+                "answer": "`PERCENT_RANK = (rank - 1) / (N - 1)` starts at **`0.0`**, measuring rows strictly lower; `CUME_DIST = (count <= val) / N` ends at **`1.0`**, representing cumulative fraction at-or-below current score."
               }
             ],
             usedInProduction: "Credit card underwriting algorithms use NTILE(10) to segment loan applicants into 10 risk deciles to assign interest rates.",
@@ -158,7 +174,7 @@ export const sqlWindowFunctionsCategory: Category = {
           answer: {
             quickAnswer: "FIRST_VALUE() returns the first value in the window frame; LAST_VALUE() returns the last value in the window frame; NTH_VALUE(col, N) returns the Nth value. LAST_VALUE() frequently returns the CURRENT row's value because the default window frame stops at CURRENT ROW!",
             mentalModel: "If you walk down a hallway looking at doors, FIRST_VALUE is remembering the first door you passed at the entrance. LAST_VALUE is supposed to be the door at the end of the hall, but because your field of view (window frame) stops at your feet (CURRENT ROW), you keep reporting the door you are currently standing next to!",
-            whatItIs: "Window value functions that retrieve values from specific relative ordinal positions within a defined window partition frame.",
+            whatItIs: "Window value functions that retrieve values from specific relative ordinal positions within a defined window partition frame.\n\n**Concrete `LAST_VALUE` Bug & Exact Frame Fix:**\nWriting `LAST_VALUE(price) OVER (PARTITION BY cat ORDER BY ts)` ALWAYS shocks candidates by returning the **current row's own price** because SQL's default frame stops cleanly at `CURRENT ROW`! Always append **`ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`**.",
             whyItExists: "Comparing each row against the baseline first event (e.g., initial signup attribution channel) or the eventual final event (e.g., last touch before purchase conversion).",
             comparisonTable: {
               title: "Head-to-Head Comparison: Window Value Functions",
@@ -176,8 +192,12 @@ export const sqlWindowFunctionsCategory: Category = {
             tradeoffs: "Expanding the window frame with `UNBOUNDED FOLLOWING` requires the engine to buffer all partition rows in memory before emitting the first row, increasing memory footprint.",
             followUpQuestions: [
               {
-                question: "How can you get the lowest paid employee without using LAST_VALUE?",
-                answer: "Invert the sort order in FIRST_VALUE: FIRST_VALUE(emp_name) OVER (PARTITION BY department ORDER BY salary ASC). This avoids the LAST_VALUE frame pitfall entirely."
+                "question": "How can you get the lowest paid employee without using LAST_VALUE?",
+                "answer": "Invert the sort order in FIRST_VALUE: FIRST_VALUE(emp_name) OVER (PARTITION BY department ORDER BY salary ASC). This avoids the LAST_VALUE frame pitfall entirely."
+              },
+              {
+                "question": "How do you ignore NULL gaps cleanly inside `LAST_VALUE` when fetching the most recent non-null sensor reading?",
+                "answer": "Modern engines support `LAST_VALUE(reading IGNORE NULLS) OVER (...)` (in standard PostgreSQL without `IGNORE NULLS`, carry forward via `MAX` over tuple timestamp pairs or lateral index seek)."
               }
             ],
             usedInProduction: "Marketing attribution engines track multi-touch journeys: `FIRST_VALUE(campaign)` identifies first-touch acquisition channel, while `LAST_VALUE(campaign)` identifies conversion closing channel.",
@@ -193,7 +213,7 @@ export const sqlWindowFunctionsCategory: Category = {
           answer: {
             quickAnswer: "Use `LAG()` to compute the time elapsed since the previous event. If elapsed time > 30 minutes (or first event), flag it as 1 else 0. Then compute a running sum `SUM(is_new_session) OVER (PARTITION BY user_id ORDER BY event_time)` to create a unique session ID.",
             mentalModel: "Imagine a turnstile counter. Every time a customer walks through within 30 minutes of the previous person, the counter stays the same. If 30 minutes pass without anyone walking through, the turnstile clicks (+1), establishing a brand new session cohort.",
-            whatItIs: "Sessionization transforms raw, stateless clickstream event logs into stateful user browsing sessions based on inactivity threshold boundaries (typically 30 minutes, the Google Analytics standard).",
+            whatItIs: "Sessionization transforms raw, stateless clickstream event logs into stateful user browsing sessions based on inactivity threshold boundaries (typically 30 minutes, the Google Analytics standard).\n\n**Concrete Clickstream Trace (`10:00, 10:12, 10:55, 11:05`):**\n`LAG(ts)` measures gaps: `NULL`, `12m` (`<= 30`, flag `0`), **`43m` (`> 30`, flag `1`)**, `10m` (`<= 30`, flag `0`). Computing running `SUM(flag)` creates crisp incrementing session IDs `[1, 1, 2, 2]` in ONE scan!",
             whyItExists: "Raw logs record individual button clicks and pageviews. Product analytics and attribution require grouping those clicks into discrete visit sessions to compute session duration and bounce rates.",
             comparisonTable: {
               title: "Sessionization Approaches Compared",
@@ -211,8 +231,12 @@ export const sqlWindowFunctionsCategory: Category = {
             tradeoffs: "If a user has 10 million events in a single partition, computing `SUM() OVER ()` can run into memory limits on a single worker node in distributed engines like Presto or Trino. Partitioning by `(user_id, event_date)` helps bound window memory.",
             followUpQuestions: [
               {
-                question: "How do you calculate average session duration once session IDs are established?",
-                answer: "Group by session_id: SELECT session_id, EXTRACT(EPOCH FROM (MAX(event_time) - MIN(event_time))) AS duration_seconds FROM sessionized_events GROUP BY session_id."
+                "question": "How do you calculate average session duration once session IDs are established?",
+                "answer": "Group by session_id: SELECT session_id, EXTRACT(EPOCH FROM (MAX(event_time) - MIN(event_time))) AS duration_seconds FROM sessionized_events GROUP BY session_id."
+              },
+              {
+                "question": "How do you handle midnight-crossing or unordered mobile telemetry logs in sessionization?",
+                "answer": "Order strictly by `event_timestamp` (not `server_ingest_timestamp`!) inside `PARTITION BY user_id`, and allow late-arrival watermark buffering if batching hourly Parquet clickstreams."
               }
             ],
             usedInProduction: "Google Analytics, Mixpanel, and Segment ingest millions of raw websocket click events per second and run scheduled dbt models using this exact LAG + cumulative sum pattern to rebuild sessions.",
@@ -228,7 +252,7 @@ export const sqlWindowFunctionsCategory: Category = {
           answer: {
             quickAnswer: "GROUP BY collapses multiple rows into a single summary row per group, discarding individual row details; Window Aggregates calculate summary metrics over a partition while preserving every individual row in the result set.",
             mentalModel: "GROUP BY is a blender: you toss in 5 fruits and get 1 glass of smoothie (individual fruits disappear). A Window Aggregate is a sticker machine: you hand it 5 fruits and it slaps a label on each fruit telling you how much the entire basket weighs, while handing all 5 whole fruits back to you.",
-            whatItIs: "Two distinct aggregation paradigms in SQL: grouped reduction (relational group-by) vs non-destructive analytical partitioning (windowing).",
+            whatItIs: "Two distinct aggregation paradigms in SQL: grouped reduction (relational group-by) vs non-destructive analytical partitioning (windowing).\n\n**Concrete Row Preservation Example (`Each Employee's % of Dept Payroll`):**\n`GROUP BY dept` collapses 100 employees down into 5 department rows (`losing individual names!`). Running `salary * 100.0 / SUM(salary) OVER (PARTITION BY dept)` keeps ALL 100 individual employee rows visible right next to their exact department share!",
             whyItExists: "Queries often require comparing an individual employee's salary against their department's average or total salary. With GROUP BY, this required an aggregate query joined back to the base table. Window aggregates do this in a single clean pass.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Window Aggregates vs GROUP BY",
@@ -249,8 +273,12 @@ export const sqlWindowFunctionsCategory: Category = {
             tradeoffs: "Window functions execute late in the pipeline (SELECT phase), so they cannot be indexed directly. Computing window functions across massive unpartitioned datasets requires an in-memory sort of the entire dataset.",
             followUpQuestions: [
               {
-                question: "Can you combine GROUP BY and Window Functions in the same query?",
-                answer: "Yes! The GROUP BY collapses rows first, and the window function operates over the aggregated summary rows. For example: SELECT dept, SUM(sales), RANK() OVER (ORDER BY SUM(sales) DESC) FROM sales GROUP BY dept; is completely valid."
+                "question": "Can you combine GROUP BY and Window Functions in the same query?",
+                "answer": "Yes! The GROUP BY collapses rows first, and the window function operates over the aggregated summary rows. For example: SELECT dept, SUM(sales), RANK() OVER (ORDER BY SUM(sales) DESC) FROM sales GROUP BY dept; is completely valid."
+              },
+              {
+                "question": "Can you combine `GROUP BY` AND Window Functions cleanly in the exact same `SELECT` query?",
+                "answer": "Yes! `GROUP BY` runs during Phase 3 collapsing rows first into buckets (`e.g. Monthly Dept Revenue`), and Window Functions evaluate during Phase 5 *over those aggregated buckets* (`computing MoM Dept Rank cleanly without an extra CTE!`)."
               }
             ],
             usedInProduction: "E-commerce order confirmation emails display line-item breakdowns alongside total order discounts and running subtotal balances computed via window aggregates.",
