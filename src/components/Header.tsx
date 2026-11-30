@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useTheme } from "./ThemeProvider";
 import SearchModal from "./SearchModal";
 import { useState, useEffect } from "react";
@@ -9,6 +10,8 @@ import { useState, useEffect } from "react";
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
+  const pathname = usePathname();
+  const isCoreCS = pathname?.startsWith("/core-cs");
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -34,10 +37,28 @@ export default function Header() {
     <>
       <header className="header header-glass">
         <div className="header-content">
-          <Link href="/" className="logo">
-            <Image src="/logo.jpg" alt="Revizo Logo" width={36} height={36} className="logo-icon" />
-            <span>Revizo</span>
-          </Link>
+          <div className="header-left-group">
+            <Link href="/" className="logo">
+              <Image src="/logo.jpg" alt="Revizo Logo" width={36} height={36} className="logo-icon" />
+              <span>Revizo</span>
+            </Link>
+
+            <nav className="header-nav" aria-label="Primary Sections">
+              <Link
+                href="/"
+                className={`header-nav-link ${!isCoreCS ? "active" : ""}`}
+              >
+                Interview Prep
+              </Link>
+              <Link
+                href="/core-cs/"
+                className={`header-nav-link ${isCoreCS ? "active" : ""}`}
+              >
+                Core CS
+                <span className="header-nav-pill">7 Subjects</span>
+              </Link>
+            </nav>
+          </div>
 
           <div className="header-actions">
             <button

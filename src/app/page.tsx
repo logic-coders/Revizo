@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { subjects } from "@/data/subjects";
+import { getCoreCSStats } from "@/data/core-cs";
+import HomeSubjectsClient from "@/components/HomeSubjectsClient";
 
 export default function HomePage() {
+  const coreStats = getCoreCSStats();
   const totalQuestions = subjects.reduce((acc, s) => 
     acc + s.categories.reduce((catAcc, cat) => 
       catAcc + cat.subTopics.reduce((subAcc, topic) => subAcc + (topic.questions?.length || 0), 0)
@@ -42,66 +45,37 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Core CS Learning Section Callout */}
+      <section className="subjects-section" style={{ paddingBottom: 0 }}>
+        <Link href="/core-cs/" className="corecs-home-banner">
+          <div className="corecs-home-banner-left">
+            <span className="corecs-home-badge">
+              NEW SECTION · COMPETITIVE EXAM &amp; CORE FOUNDATIONS
+            </span>
+            <h2 className="corecs-home-title">
+              Core Computer Science (Core CS) Learning Hub
+            </h2>
+            <p className="corecs-home-desc">
+              Master {coreStats.totalSubjects} fundamental CS subjects — DSA, Operating Systems, COA,
+              Computer Networks, DBMS &amp; SQL, Cyber Security, and Algorithms — with concept-by-concept
+              vertical deep dives, C/C++/Java/SQL examples, diagrams, exam syllabus weightage mapping,
+              and instant Quick Revision checks after every concept.
+            </p>
+          </div>
+          <div className="corecs-home-banner-right">
+            <div className="corecs-home-metrics">
+              <span>{coreStats.totalSubjects} Subjects</span>
+              <span>{coreStats.totalConcepts} Concepts</span>
+              <span>{coreStats.totalRevisionQuestions} Quick Checks</span>
+            </div>
+            <span className="corecs-home-cta">Open Core CS Hub →</span>
+          </div>
+        </Link>
+      </section>
+
       {/* Subjects Grid */}
       <section className="subjects-section">
-        <div className="section-header">
-          <h2 className="section-title">Choose Your Subject</h2>
-        </div>
-        <div className="subjects-grid">
-          {subjects.map((subject) => {
-            const hasContent = subject.categories.length > 0;
-            const CardWrapper = hasContent ? Link : "div";
-            
-            const totalQuestions = subject.categories.reduce((acc, cat) => 
-              acc + cat.subTopics.reduce((subAcc, topic) => subAcc + (topic.questions?.length || 0), 0)
-            , 0);
-
-            return (
-              <CardWrapper
-                key={subject.id}
-                href={hasContent ? `/subjects/${subject.slug}/` : "#"}
-                className="subject-card"
-                style={
-                  {
-                    "--card-gradient": subject.gradient,
-                  } as React.CSSProperties
-                }
-              >
-                <div
-                  className="subject-card-icon"
-                  style={{
-                    background: `${subject.color}15`,
-                    borderColor: `${subject.color}30`,
-                  }}
-                >
-                  {subject.icon}
-                </div>
-                <div>
-                  <h3 className="subject-card-title">{subject.title}</h3>
-                  <p className="subject-card-tagline">{subject.tagline}</p>
-                </div>
-                <div className="subject-card-meta">
-                  <span className="subject-card-badge">{subject.difficulty}</span>
-                  {totalQuestions > 0 && (
-                    <span className="subject-card-questions">
-                      {totalQuestions} questions
-                    </span>
-                  )}
-                </div>
-                {hasContent ? (
-                  <div className="subject-card-cta">
-                    <span>Explore now</span>
-                    <span>→</span>
-                  </div>
-                ) : (
-                  <div className="coming-soon-overlay">
-                    <span className="coming-soon-tag">Coming Soon</span>
-                  </div>
-                )}
-              </CardWrapper>
-            );
-          })}
-        </div>
+        <HomeSubjectsClient subjects={subjects} />
       </section>
 
       {/* Footer */}

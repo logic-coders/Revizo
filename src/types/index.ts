@@ -208,7 +208,7 @@ export interface Subject {
 }
 
 export interface SearchableItem {
-  type: "question" | "subtopic" | "category";
+  type: "question" | "subtopic" | "category" | "core-cs-concept" | "core-cs-topic";
   subjectSlug: string;
   subjectTitle: string;
   categoryId: string;
@@ -218,5 +218,6 @@ export interface SearchableItem {
   questionId?: string;
   questionText?: string;
   difficulty?: string;
+  href?: string;
   text: string; // combined searchable text
 }

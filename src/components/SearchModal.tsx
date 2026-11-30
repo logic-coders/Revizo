@@ -15,11 +15,25 @@ export default function SearchModal({ onClose }: SearchModalProps) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchableItem[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [coreItems, setCoreItems] = useState<SearchableItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
+  useEffect(() => {
+    let active = true;
+    fetch("/core-cs-search.json")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: SearchableItem[]) => {
+        if (active && Array.isArray(data)) setCoreItems(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const fuse = useMemo(() => {
-    const items = getSearchableItems();
+    const items = [...getSearchableItems(), ...coreItems];
     return new Fuse(items, {
       keys: [
         { name: "questionText", weight: 3 },
@@ -31,7 +45,7 @@ export default function SearchModal({ onClose }: SearchModalProps) {
       includeScore: true,
       minMatchCharLength: 2,
     });
-  }, []);
+  }, [coreItems]);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -48,7 +62,9 @@ export default function SearchModal({ onClose }: SearchModalProps) {
   }, [query, fuse]);
 
   const navigateToResult = (item: SearchableItem) => {
-    if (item.questionId) {
+    if (item.href) {
+      router.push(item.href);
+    } else if (item.questionId) {
       router.push(`/subjects/${item.subjectSlug}/${item.subTopicId}/${item.questionId}`);
     } else {
       router.push(`/subjects/${item.subjectSlug}`);
@@ -131,7 +147,14 @@ export default function SearchModal({ onClose }: SearchModalProps) {
               onMouseEnter={() => setSelectedIndex(idx)}
             >
               <span className="search-result-title">
-                {item.type === "question" ? (
+                {item.type === "core-cs-concept" ? (
+                  <>
+                    <span style={{ color: "#10b981", marginRight: "6px", fontWeight: 700 }}>
+                      CS
+                    </span>
+                    {stripMarkdownInline(item.questionText || "")}
+                  </>
+                ) : item.type === "question" ? (
                   <>
                     <span style={{ color: "var(--accent-primary)", marginRight: "6px" }}>
                       Q

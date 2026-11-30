@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Prism from "prismjs";
 import "prismjs/components/prism-java";
+import "prismjs/components/prism-c";
+import "prismjs/components/prism-cpp";
 import "prismjs/components/prism-python";
 import "prismjs/components/prism-javascript";
 import "prismjs/components/prism-typescript";
@@ -54,6 +56,9 @@ export default function CodeBlock({ code, language, explanation }: CodeBlockProp
   const getPrismLanguage = (lang: string): string => {
     const map: Record<string, string> = {
       java: "java",
+      c: "c",
+      cpp: "cpp",
+      "c++": "cpp",
       python: "python",
       javascript: "javascript",
       typescript: "typescript",
