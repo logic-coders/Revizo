@@ -53,6 +53,7 @@ const COA_CPU_MEM_PIPELINE_TOPICS: CoreCSTopic[] = []; // PLACEHOLDER — replac
 // 1. DATA STRUCTURES & ALGORITHMS
 // =============================================================================
 export const catalogDSASubject: CoreCSSubject = {
+  id: "core-cs-dsa",
   slug: "dsa",
   title: "Data Structures & Algorithms (DSA)",
   shortTitle: "Data Structures",
@@ -79,6 +80,7 @@ export const catalogDSASubject: CoreCSSubject = {
 // 2. ALGORITHMS & PROBLEM SOLVING
 // =============================================================================
 export const catalogAlgorithmsSubject: CoreCSSubject = {
+  id: "core-cs-algorithms",
   slug: "algorithms",
   title: "Algorithms & Problem Solving",
   shortTitle: "Algorithms",
@@ -100,6 +102,7 @@ export const catalogAlgorithmsSubject: CoreCSSubject = {
 // 3. OPERATING SYSTEMS
 // =============================================================================
 export const catalogOSSubject: CoreCSSubject = {
+  id: "core-cs-os",
   slug: "operating-systems",
   title: "Operating Systems (OS)",
   shortTitle: "Operating Systems",
@@ -121,6 +124,7 @@ export const catalogOSSubject: CoreCSSubject = {
 // 4. COMPUTER ORGANIZATION & ARCHITECTURE
 // =============================================================================
 export const catalogCOASubject: CoreCSSubject = {
+  id: "core-cs-coa",
   slug: "coa",
   title: "Computer Organization & Architecture (COA)",
   shortTitle: "COA",
@@ -142,6 +146,7 @@ export const catalogCOASubject: CoreCSSubject = {
 // 5. COMPUTER NETWORKS
 // =============================================================================
 export const catalogCNSubject: CoreCSSubject = {
+  id: "core-cs-cn",
   slug: "computer-networks",
   title: "Computer Networks (CN)",
   shortTitle: "Computer Networks",
@@ -163,6 +168,7 @@ export const catalogCNSubject: CoreCSSubject = {
 // 6. DATABASE MANAGEMENT SYSTEM
 // =============================================================================
 export const catalogDBMSSubject: CoreCSSubject = {
+  id: "core-cs-dbms",
   slug: "dbms",
   title: "Database Management System (DBMS), SQL & Data Warehousing",
   shortTitle: "DBMS & SQL",
@@ -189,6 +195,7 @@ export const catalogDBMSSubject: CoreCSSubject = {
 // 7. INFORMATION TECHNOLOGY & CYBER SECURITY
 // =============================================================================
 export const catalogSecuritySubject: CoreCSSubject = {
+  id: "core-cs-cyber-security",
   slug: "cyber-security",
   title: "Information Technology & Cyber Security",
   shortTitle: "Cyber Security",
