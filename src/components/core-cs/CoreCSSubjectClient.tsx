@@ -92,13 +92,6 @@ export default function CoreCSSubjectClient({
           </div>
           <div style={{ flex: 1, minWidth: "240px" }}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "6px" }}>
-              {subject.examWeightage ? (
-                <span className="corecs-weight-badge">{subject.examWeightage}</span>
-              ) : (
-                <span className="corecs-foundation-badge">
-                  Core CS Foundation Subject (No separate exam weight specified)
-                </span>
-              )}
               <span className="corecs-topic-progress-chip">
                 {modules.length} Modules · {modules.reduce((a, m) => a + m.topics.length, 0)} Topics ·{" "}
                 {flatConcepts.length} Individual Concepts

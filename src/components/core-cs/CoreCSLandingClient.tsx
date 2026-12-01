@@ -72,7 +72,7 @@ export default function CoreCSLandingClient({
       <section className="hero" style={{ paddingTop: "24px", paddingBottom: "32px" }}>
         <div className="hero-badge">
           <span className="hero-badge-dot" />
-          <span>Granular Concept-by-Concept Curriculum · Exam Weightage Aligned</span>
+          <span>Granular Concept-by-Concept Curriculum</span>
         </div>
         <h1 className="hero-title">
           Core Computer Science
@@ -229,9 +229,7 @@ export default function CoreCSLandingClient({
                   >
                     {subject.icon}
                   </div>
-                  <span className="subject-card-badge">
-                    {subject.examWeightage ? "Exam Priority" : `Foundation ${idx + 1}`}
-                  </span>
+                  <span className="subject-card-badge">Subject {idx + 1}</span>
                 </div>
 
                 <div>

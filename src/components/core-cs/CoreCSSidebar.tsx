@@ -127,12 +127,6 @@ export default function CoreCSSidebar({
               </button>
             )}
           </div>
-
-          {subject.examWeightage && (
-            <div className="corecs-sidebar-weight">
-              Exam Focus: {subject.examWeightage}
-            </div>
-          )}
         </div>
 
         {/* Scrollable 4-Level Navigation: Module -> Topic -> Subtopic -> Concept */}

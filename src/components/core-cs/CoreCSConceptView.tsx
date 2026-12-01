@@ -18,14 +18,11 @@ import {
   FiCheck,
   FiChevronDown,
   FiChevronUp,
-  FiClock,
 } from "react-icons/fi";
 
 interface CoreCSConceptViewProps {
   concept: CoreCSConcept;
   conceptNumber: number;
-  moduleTitle: string;
-  topicTitle: string;
   relatedConcepts?: CoreCSConceptLink[];
 }
 
@@ -98,8 +95,6 @@ function QuickRevisionCard({
 export default function CoreCSConceptView({
   concept,
   conceptNumber,
-  moduleTitle,
-  topicTitle,
   relatedConcepts = [],
 }: CoreCSConceptViewProps) {
   const { isConceptCompleted, toggleConceptCompleted } = useBookmarks();
@@ -147,27 +142,6 @@ export default function CoreCSConceptView({
         <div className="question-number">{conceptNumber}</div>
         <div className="question-title-area">
           <h1 className="question-title">{concept.title}</h1>
-          <div className="question-meta">
-            <span className={`corecs-diff-pill diff-${concept.difficulty.toLowerCase()}`}>
-              {concept.difficulty}
-            </span>
-            <span className="ai-badge">
-              <span className="ai-badge-icon">🗂️</span>
-              {moduleTitle} › {topicTitle}
-              {concept.subtopic ? ` › ${concept.subtopic}` : ""}
-            </span>
-            <span
-              className="verified-date"
-              style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
-            >
-              <FiClock size={12} /> {concept.estimatedReadMins} min read
-            </span>
-            {concept.syllabusTags?.map((tag) => (
-              <span key={tag} className="corecs-exam-tag">
-                {tag}
-              </span>
-            ))}
-          </div>
         </div>
 
         <div className="question-actions">

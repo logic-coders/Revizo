@@ -58,8 +58,8 @@ export default function HomePage() {
             <p className="corecs-home-desc">
               Master {coreStats.totalSubjects} fundamental CS subjects — DSA, Operating Systems, COA,
               Computer Networks, DBMS &amp; SQL, Cyber Security, and Algorithms — with concept-by-concept
-              vertical deep dives, C/C++/Java/SQL examples, diagrams, exam syllabus weightage mapping,
-              and instant Quick Revision checks after every concept.
+              vertical deep dives, C/C++/Java/SQL examples, diagrams, and instant Quick Revision checks
+              after every concept.
             </p>
           </div>
           <div className="corecs-home-banner-right">

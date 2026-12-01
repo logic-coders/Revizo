@@ -135,8 +135,6 @@ export default function CoreCSWorkspaceClient({
         <CoreCSConceptView
           concept={concept}
           conceptNumber={flatIndex + 1}
-          moduleTitle={activeModuleTitle}
-          topicTitle={activeTopicTitle}
           relatedConcepts={relatedConcepts}
         />
 
