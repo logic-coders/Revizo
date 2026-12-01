@@ -2796,7 +2796,7 @@ rb[30] = "right"; // O(log N) balanced insert`,
           "Java 8+ `HashMap` converts linked collision buckets into **Red-Black Trees** once a bucket exceeds 8 nodes (`TREEIFY_THRESHOLD = 8`).",
           "Maximum height of a Red-Black tree with $N$ internal nodes is $2\\log_2(N + 1)$."
         ],
-        relatedConceptIds: ["dsa-tree-avl", "dsa-tree-avl-rotations", "dsa-prog-stl-collections"],
+        relatedConceptIds: ["dsa-tree-avl", "dsa-tree-avl-rotations", "dsa-prog-collections-stl"],
         quickRevision: [
           {
             id: "qr-tree-rb-1",

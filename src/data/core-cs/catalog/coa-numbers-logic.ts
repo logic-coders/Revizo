@@ -119,7 +119,7 @@ Core B (5-Stage Pipelined Org): 5 fast clock stages (4 ns each), Carry-Lookahead
           "Architecture changes (like adding new instructions or changing register count) break binary compatibility; Organization changes (like doubling L2 cache or adding a pipeline stage) do not.",
           "Von Neumann Bottleneck specifically refers to sharing one bus between instruction fetch and data transfer."
         ],
-        relatedConceptIds: ["coa-functional-units", "coa-cpu-architecture", "coa-risc"],
+        relatedConceptIds: ["coa-functional-units", "coa-cpu-registers", "coa-cpu-isa-risc-cisc"],
         quickRevision: [
           {
             id: "qr-coa-fund-1",
@@ -225,7 +225,7 @@ Step 5 [Memory -> Output]: Output Unit prints 42`,
           "The CPU consists strictly of the **ALU** and **Control Unit** (plus internal registers); Main Memory and I/O devices lie outside the CPU.",
           "The Control Unit generates timing and control signals for ALL five units, not just the ALU."
         ],
-        relatedConceptIds: ["coa-fundamentals", "coa-cpu-architecture", "coa-alu", "coa-control-unit"],
+        relatedConceptIds: ["coa-fundamentals", "coa-cpu-registers", "coa-cpu-alu", "coa-cpu-control-unit"],
         quickRevision: [
           {
             id: "qr-coa-fu-1",
@@ -918,7 +918,7 @@ int main(void) {
           "Always test `V = Cin(MSB) ^ Cout(MSB)` for signed overflow—a bare `Cout = 1` alone does NOT mean signed overflow!",
           "In subtraction $A - B$ implemented as $A + \overline{B} + 1$, signed overflow occurs if $A$ and $B$ have opposite signs and the result sign matches $B$."
         ],
-        relatedConceptIds: ["coa-twos-complement", "coa-full-adder", "coa-alu"],
+        relatedConceptIds: ["coa-twos-complement", "coa-full-adder", "coa-cpu-alu"],
         quickRevision: [
           {
             id: "qr-coa-bas-1",
@@ -1874,7 +1874,7 @@ Result = 1000_2 (8)`,
           "Minimum NAND gates for a Full Adder is **9** (two 4-NAND Half Adders share carry terms cleanly).",
           "In a Full Adder, $C_1$ and $C_2$ can NEVER both be `1` simultaneously, so the final `OR` gate could even be replaced by `XOR`!"
         ],
-        relatedConceptIds: ["coa-half-adder", "coa-binary-add-sub", "coa-alu"],
+        relatedConceptIds: ["coa-half-adder", "coa-binary-add-sub", "coa-cpu-alu"],
         quickRevision: [
           {
             id: "qr-coa-fa-1",
@@ -2181,7 +2181,7 @@ Priority 4:2 Encoder: Y1 = I2+I3 = 1, Y0 = I3 + (~I2)*I1 = 0 -> outputs 10_2 (I2
           "An `8:3` Priority Encoder has **8** data inputs and **4** outputs (`Y₂, Y₁, Y₀` plus `Valid V`).",
           "Watch out for the `I₀ = 1` vs `all zeros` case: only the `Valid` output `V` distinguishes them."
         ],
-        relatedConceptIds: ["coa-decoder", "coa-interrupts"],
+        relatedConceptIds: ["coa-decoder", "coa-cpu-interrupts-dma"],
         quickRevision: [
           {
             id: "qr-coa-enc-1",
@@ -2282,7 +2282,7 @@ Cout (Cout) = OR(Y3, Y5, Y6, Y7)   // Σm(3, 5, 6, 7)`,
           "How many `3:8` decoders (with Enable) are needed to build a `6:64` decoder? $64/8 + 1 = 8 + 1 = 9$ decoders!",
           "General tree formula for building an $M$-output decoder from $K$-output decoders (with Enable): $\lceil (M - 1)/(K - 1) \rceil$ if $K$ divides cleanly across levels—check level by level: `8` leaves + `1` root = `9` for `6:64`."
         ],
-        relatedConceptIds: ["coa-encoder", "coa-demultiplexer", "coa-main-memory"],
+        relatedConceptIds: ["coa-encoder", "coa-demultiplexer", "coa-mem-hierarchy"],
         quickRevision: [
           {
             id: "qr-coa-dec-1",
@@ -2510,7 +2510,7 @@ NAND S'R' Latch (Active-Low):
           "In a `NOR` SR Latch, `S=1, R=1` is forbidden (`Q = Q' = 0`); in a `NAND` SR Latch, `S'=0, R'=0` is forbidden (`Q = Q' = 1`).",
           "Latches are **level-triggered**; flip-flops are **edge-triggered**."
         ],
-        relatedConceptIds: ["coa-flip-flops", "coa-sequential-circuits", "coa-sram"],
+        relatedConceptIds: ["coa-flip-flops", "coa-sequential-circuits", "coa-mem-sram-dram-rom"],
         quickRevision: [
           {
             id: "qr-coa-lat-1",

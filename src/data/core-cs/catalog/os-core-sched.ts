@@ -626,7 +626,7 @@ Segmentation fault (core dumped)`
           "Changing the **mode bit from User (`1`) to Kernel (`0`)** can ONLY be done by hardware upon trap/interrupt—never by a user instruction.",
           "Examples of **privileged instructions**: `HLT`, modifying base/limit or page-table (`CR3`) registers, disabling interrupts (`CLI`), and direct I/O port writes."
         ],
-        relatedConceptIds: ["os-kernel", "os-system-calls", "os-paging"],
+        relatedConceptIds: ["os-kernel", "os-system-calls", "os-mem-paging"],
         quickRevision: [
           {
             id: "qr-os-mode-1",
@@ -762,7 +762,7 @@ done`,
           "The defining difference is **where device drivers and file systems execute**: Ring 0 (Monolithic) vs Ring 3 user servers (Microkernel).",
           "Adding **Loadable Kernel Modules (LKMs)** to Linux does NOT make it a microkernel—loaded `.ko` modules still run inside Ring 0 kernel space."
         ],
-        relatedConceptIds: ["os-architecture", "os-kernel", "os-ipc"],
+        relatedConceptIds: ["os-architecture", "os-kernel", "os-ipc-shared-mem"],
         quickRevision: [
           {
             id: "qr-os-mono-1",
@@ -2564,7 +2564,7 @@ nice -n 10 echo "Low-priority batch job"`,
           "**Always read the exam convention!** In some textbooks/Linux `nice`, smaller number = higher priority (`-20` > `+19`), while others use larger number = higher priority.",
           "**Priority Inversion** is fixed by **Priority Inheritance Protocol (PIP)**, whereas **Starvation** is fixed by **Aging**."
         ],
-        relatedConceptIds: ["os-sched-sjf", "os-sched-mlfq", "os-mutex"],
+        relatedConceptIds: ["os-sched-sjf", "os-sched-mlfq", "os-sync-mutex"],
         quickRevision: [
           {
             id: "qr-os-pri-1",

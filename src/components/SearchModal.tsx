@@ -13,7 +13,6 @@ interface SearchModalProps {
 
 export default function SearchModal({ onClose }: SearchModalProps) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchableItem[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [coreItems, setCoreItems] = useState<SearchableItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -47,19 +46,16 @@ export default function SearchModal({ onClose }: SearchModalProps) {
     });
   }, [coreItems]);
 
+  const results = useMemo(() => {
+    if (query.length >= 2) {
+      return fuse.search(query, { limit: 15 }).map((r) => r.item);
+    }
+    return [];
+  }, [query, fuse]);
+
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
-
-  useEffect(() => {
-    if (query.length >= 2) {
-      const fuseResults = fuse.search(query, { limit: 15 });
-      setResults(fuseResults.map((r) => r.item));
-      setSelectedIndex(0);
-    } else {
-      setResults([]);
-    }
-  }, [query, fuse]);
 
   const navigateToResult = (item: SearchableItem) => {
     if (item.href) {
@@ -109,7 +105,10 @@ export default function SearchModal({ onClose }: SearchModalProps) {
             className="search-input"
             placeholder="Search questions, topics, and subjects..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
             onKeyDown={handleKeyDown}
           />
           <kbd
@@ -175,9 +174,9 @@ export default function SearchModal({ onClose }: SearchModalProps) {
                     style={{
                       marginLeft: "8px",
                       color:
-                        item.difficulty === "Easy"
+                        item.difficulty === "Easy" || item.difficulty === "Beginner"
                           ? "var(--success)"
-                          : item.difficulty === "Medium"
+                          : item.difficulty === "Medium" || item.difficulty === "Intermediate"
                           ? "var(--warning)"
                           : "var(--error)",
                     }}

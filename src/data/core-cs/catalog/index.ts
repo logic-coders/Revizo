@@ -5,7 +5,7 @@
  * CoreCSSubject objects ready for use in src/data/core-cs/index.ts.
  */
 
-import { CoreCSSubject, CoreCSTopic } from "@/types/core-cs";
+import { CoreCSSubject } from "@/types/core-cs";
 
 // ── DSA ──────────────────────────────────────────────────────────────────────
 import { DSA_ARRAYS_TOPICS } from "./dsa-arrays";
@@ -14,6 +14,7 @@ import { DSA_STACK_TOPICS } from "./dsa-stack";
 import { DSA_QUEUE_TOPICS } from "./dsa-queue";
 import { DSA_TREES_TOPICS } from "./dsa-trees";
 import { DSA_GRAPHS_TOPICS } from "./dsa-graphs";
+import { DSA_HASHING_PROG_TOPICS } from "./dsa-hashing-prog";
 
 // ── Algorithms ────────────────────────────────────────────────────────────────
 import { ALGO_FOUNDATIONS_PARADIGMS_TOPICS } from "./algo-foundations-paradigms";
@@ -21,9 +22,11 @@ import { ALGO_STRINGS_MATH_NP_ANALYTICS_TOPICS } from "./algo-strings-math-np-an
 
 // ── OS ────────────────────────────────────────────────────────────────────────
 import { OS_CORE_SCHED_TOPICS } from "./os-core-sched";
+import { OS_SYNC_MEM_DISK_SHELL_TOPICS } from "./os-sync-mem-disk-shell";
 
 // ── COA ───────────────────────────────────────────────────────────────────────
 import { COA_NUMBERS_LOGIC_TOPICS } from "./coa-numbers-logic";
+import { COA_CPU_MEM_PIPELINE_TOPICS } from "./coa-cpu-mem-pipeline";
 
 // ── Computer Networks ─────────────────────────────────────────────────────────
 import { CN_MODELS_LINK_NET_TOPICS } from "./cn-models-link-net";
@@ -41,13 +44,6 @@ import { DBMS_SQL_VIEWS_PROC_TRIG_OPT_TOPICS } from "./dbms-sql-views-proc-trig-
 // ── Security ──────────────────────────────────────────────────────────────────
 import { SEC_ACCESS_CRYPTO_TOPICS } from "./sec-access-crypto";
 import { SEC_DEFENSE_ATTACKS_OPS_TOPICS } from "./sec-defense-attacks-ops";
-
-// ── Placeholder arrays for catalog files being written by subagents ───────────
-// Replace with real imports once the subagents complete the files.
-// Search for "PLACEHOLDER" to find where to swap in real imports.
-const DSA_HASHING_PROG_TOPICS: CoreCSTopic[] = []; // PLACEHOLDER — replace with: import { DSA_HASHING_PROG_TOPICS } from "./dsa-hashing-prog";
-const OS_SYNC_MEM_DISK_SHELL_TOPICS: CoreCSTopic[] = []; // PLACEHOLDER — replace with: import { OS_SYNC_MEM_DISK_SHELL_TOPICS } from "./os-sync-mem-disk-shell";
-const COA_CPU_MEM_PIPELINE_TOPICS: CoreCSTopic[] = []; // PLACEHOLDER — replace with: import { COA_CPU_MEM_PIPELINE_TOPICS } from "./coa-cpu-mem-pipeline";
 
 // =============================================================================
 // 1. DATA STRUCTURES & ALGORITHMS

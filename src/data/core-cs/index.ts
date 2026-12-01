@@ -2,9 +2,6 @@ import {
   CoreCSSubject,
   CoreCSTopic,
   CoreCSConcept,
-  CoreCSRevisionQuestion,
-  CoreCSVisualDiagram,
-  CoreCSInteractiveType,
   CoreCSNavModule,
   CoreCSSubjectMeta,
   CoreCSConceptLink,
@@ -12,83 +9,11 @@ import {
   CoreCSSubjectCardSummary,
 } from "@/types/core-cs";
 import { EXAM_SYLLABUS_WEIGHTAGE } from "./syllabus";
-import { dsaSubject } from "./dsa";
-import { algorithmsSubject } from "./algorithms";
-import { osSubject } from "./os";
-import { coaSubject } from "./coa";
-import { cnSubject } from "./cn";
-import { dbmsSubject } from "./dbms";
-import { cyberSecuritySubject } from "./cyber-security";
-import { SYSTEMS_EXTRA_REVISION_QS, SYSTEMS_EXTRA_TOPICS_CONCEPTS } from "./enrich-systems";
-import { DATA_SEC_EXTRA_REVISION_QS, DATA_SEC_EXTRA_TOPICS_CONCEPTS } from "./enrich-data-sec";
-import { DSA_VISUALS } from "./visuals-dsa";
-import { ALGO_VISUALS } from "./visuals-algo";
-import { OS_COA_VISUALS } from "./visuals-os-coa";
-import { CN_DBMS_SEC_VISUALS } from "./visuals-cn-dbms-sec";
-import { ALL_WORKED_EXAMPLES } from "./worked-examples-all";
+import { catalogCoreCSSubjects } from "./catalog";
 
 export { EXAM_SYLLABUS_WEIGHTAGE };
 
-const ALL_EXTRA_QS: Record<string, CoreCSRevisionQuestion[]> = {
-  ...SYSTEMS_EXTRA_REVISION_QS,
-  ...DATA_SEC_EXTRA_REVISION_QS,
-};
-
-const ALL_EXTRA_TOPICS: Record<string, { newTopics?: CoreCSTopic[] }> = {
-  ...SYSTEMS_EXTRA_TOPICS_CONCEPTS,
-  ...DATA_SEC_EXTRA_TOPICS_CONCEPTS,
-};
-
-const ALL_VISUALS: Record<
-  string,
-  { visual: CoreCSVisualDiagram; extraVisuals?: CoreCSVisualDiagram[]; interactiveType?: CoreCSInteractiveType }
-> = {
-  ...DSA_VISUALS,
-  ...ALGO_VISUALS,
-  ...OS_COA_VISUALS,
-  ...CN_DBMS_SEC_VISUALS,
-};
-
-function enrichSubject(subject: CoreCSSubject): CoreCSSubject {
-  const extraTopics = ALL_EXTRA_TOPICS[subject.slug]?.newTopics ?? [];
-  const mergedTopics: CoreCSTopic[] = [...subject.topics, ...extraTopics].map((topic) => ({
-    ...topic,
-    concepts: topic.concepts.map((concept) => {
-      const extraQs = ALL_EXTRA_QS[concept.id];
-      const vis = ALL_VISUALS[concept.id];
-      const workedExample = ALL_WORKED_EXAMPLES[concept.id];
-      return {
-        ...concept,
-        ...(workedExample ? { workedExample } : {}),
-        ...(vis
-          ? {
-              visual: vis.visual,
-              ...(vis.extraVisuals ? { extraVisuals: vis.extraVisuals } : {}),
-              interactiveType: vis.interactiveType ?? concept.interactiveType,
-            }
-          : {}),
-        ...(extraQs && extraQs.length > 0
-          ? { quickRevision: [...concept.quickRevision, ...extraQs] }
-          : {}),
-      };
-    }),
-  }));
-
-  return {
-    ...subject,
-    topics: mergedTopics,
-  };
-}
-
-export const coreCSSubjects: CoreCSSubject[] = [
-  enrichSubject(dsaSubject),
-  enrichSubject(algorithmsSubject),
-  enrichSubject(osSubject),
-  enrichSubject(coaSubject),
-  enrichSubject(cnSubject),
-  enrichSubject(dbmsSubject),
-  enrichSubject(cyberSecuritySubject),
-];
+export const coreCSSubjects: CoreCSSubject[] = catalogCoreCSSubjects;
 
 export function getCoreCSSubjectBySlug(slug: string): CoreCSSubject | undefined {
   return coreCSSubjects.find((s) => s.slug === slug);
