@@ -1,0 +1,2084 @@
+[
+  {
+    "seq": 137,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 1,
+    "topicTitle": "Parentheses",
+    "topicSlug": "parentheses",
+    "id": 892,
+    "slug": "remove-outermost-parentheses",
+    "title": "Remove Outermost Parentheses",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/remove-outermost-parentheses/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/remove-outermost-parentheses",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/remove-outermost-parentheses",
+    "topicTags": [
+      "Strings",
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Parentheses Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Remove Outermost Parentheses",
+      "descriptionText": "$89",
+      "constraintsText": "- 1 <= s.length <= 10\u2075\n- s[i] is either '(' or ')'\n- s is a valid parentheses string",
+      "examplesText": [
+        "Input: s = \"((()))\"\nOutput: \"(())\"\nExplanation:\nThe input string is a single primitive: \"((()))\".\nRemoving the outermost layer yields: \"(())\".",
+        "Input: s = \"()(()())(())\"\nOutput: \"()()()\"\nExplanation:\nPrimitive decomposition: \"()\" + \"(()())\" + \"(())\"\nAfter removing outermost parentheses: \"\" + \"()()\" + \"()\"\nFinal result: \"()()()\".",
+        "Input: s = \"()(())((()))\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "((()))",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "()(()())(())",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "(()(()))(()())",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string removeOuterParentheses(string s) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public String removeOuterParentheses(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--parentheses",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 138,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 1,
+    "topicTitle": "Parentheses",
+    "topicSlug": "parentheses",
+    "id": 674,
+    "slug": "maximum-nesting-depth-of-the-parentheses",
+    "title": "Maximum Nesting Depth of the Parentheses",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-nesting-depth-of-the-parentheses/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/maximum-nesting-depth-of-parentheses-stack-and-counter",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/maximum-nesting-depth-of-the-parentheses",
+    "topicTags": [
+      "Strings",
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Parentheses Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Maximum Nesting Depth of the Parentheses",
+      "descriptionText": "A string s is a valid parentheses string (VPS) if it meets the following conditions:\n- It only contains digits 0-9, arithmetic operators +, -, *, /, and parentheses (, ).\n- The parentheses are balanced and correctly nested.\n\nYour task is to compute the maximum nesting depth of parentheses in s. The nesting depth is the highest number of parentheses that are open at the same time at any point in the string.",
+      "constraintsText": "- 1 <= s.length <= 100\n- s consists of digits 0-9, arithmetic operators (+, -, *, /), and parentheses ( and ).\n- It is guaranteed that s is a valid parentheses string (VPS).",
+      "examplesText": [
+        "Input: s = \"(1+(2*3)+((8)/4))+1\"\nOutput: 3\nExplanation: The deepest nested sub-expression is ((8)/4), which has 3 layers of parentheses.",
+        "Input: s = \"(1)+((2))+(((3)))\"\nOutput: 3\nExplanation: The digit '3' is enclosed in 3 pairs of parentheses.",
+        "Input: s = \"()(())((()()))\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "(1+(2*3)+((8)/4))+1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "(1)+((2))+(((3)))",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "1+2-3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int maxDepth(string s) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int maxDepth(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--parentheses",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 139,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 2,
+    "topicTitle": "String Conversions",
+    "topicSlug": "string-conversions",
+    "id": 903,
+    "slug": "roman-to-integer",
+    "title": "Roman to Integer",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/roman-to-integer/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/roman-to-integer",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/roman-to-integer",
+    "topicTags": [
+      "Strings",
+      "Hashing",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Roman to Integer",
+      "descriptionText": "Roman numerals are represented by seven different symbols:\n- I = 1\n- V = 5\n- X = 10\n- L = 50\n- C = 100\n- D = 500\n- M = 1000\n\nRoman numerals are typically written from largest to smallest, left to right. However, in specific cases, a smaller numeral placed before a larger one indicates subtraction.\n\nThe following subtractive combinations are valid:\n- I before V (5) and X (10) \u2192 4 and 9\n- X before L (50) and C (100) \u2192 40 and 90\n- C before D (500) and M (1000) \u2192 400 and 900\n\nGiven a Roman numeral, convert it to an integer.",
+      "constraintsText": "- 1 <= s.length <= 15\n- s contains only the characters ('I', 'V', 'X', 'L', 'C', 'D', 'M')\n- It is guaranteed that s is a valid Roman numeral in the range [1, 3999]",
+      "examplesText": [
+        "Input: s = \"III\"\nOutput: 3\nExplanation: III = 1 + 1 + 1 = 3",
+        "Input: s = \"XLII\"\nOutput: 42\nExplanation: XL = 40, II = 2 \u2192 40 + 2 = 42",
+        "Input: s = \"DCCCXC\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "III",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "XLII",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "MCMXCIV",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int romanToInt(string s) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int romanToInt(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--string-conversions",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 140,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 2,
+    "topicTitle": "String Conversions",
+    "topicSlug": "string-conversions",
+    "id": 974,
+    "slug": "string-to-integer-atoi",
+    "title": "String to Integer (atoi)",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/string-to-integer-atoi/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/string-to-integer-atoi",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/string-to-integer-atoi",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "String to Integer (atoi)",
+      "descriptionText": "$8a",
+      "constraintsText": "- 0 \u2264 s.length \u2264 200\n- s consists of English letters (both lowercase and uppercase), Digits '0' to '9', Characters: ' ', '+', '-', and '.'",
+      "examplesText": [
+        "Input: s = \" -12345\"\nOutput: -12345\nExplanation:\n- Ignore leading whitespaces.\n- The sign '-' is encountered, indicating the number is negative.\n- Digits 12345 are read and converted to -12345.",
+        "Input: s = \"4193 with words\"\nOutput: 4193\nExplanation:\n- Read the digits 4193 and stop when encountering the first non-digit character (w).",
+        "Input: s = \" +004500abc\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "-12345",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "4193 with words",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "words and 987",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int myAtoi(string input) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int myAtoi(String input) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--string-conversions",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 141,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 3,
+    "topicTitle": "Substring Problems",
+    "topicSlug": "substring-problems",
+    "id": 19364,
+    "slug": "count-number-of-substring",
+    "title": "Count Number of Substrings",
+    "difficulty": "unspecified",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-number-of-substring",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count Number of Substrings",
+      "descriptionText": "You are given a string s consisting of lowercase English letters from 'a' to 'j'.\nA substring is considered valid if at most one character occurs an odd number of times in that substring.\nReturn the total number of valid substrings in s.\nA substring is a contiguous, non-empty sequence of characters within a string.",
+      "constraintsText": "- 1 <= s.length <= 10^5\n- s consists only of lowercase English letters from 'a' to 'j'.",
+      "examplesText": [
+        "Input: s = \"aba\"\nOutput: 4\nExplanation: The valid substrings are \"a\", \"b\", \"a\", and \"aba\". Each contains at most one character with an odd frequency.",
+        "Input: s = \"aabb\"\nOutput: 9\nExplanation: There are 10 substrings in total. The only invalid substring is \"ab\", where both 'a' and 'b' occur an odd number of times. Hence, the answer is 9.",
+        "Input: s = \"abca\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aba",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aabb",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    long long countSubstrings(string s) {\n        // Your code goes here\n        return 0;\n    }\n};",
+      "starterJava": "class Solution {\n    public long countSubstrings(String s) {\n        // Your code goes here\n        return 0L;\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--substring-problems",
+    "difficultyLabel": "Unspecified"
+  },
+  {
+    "seq": 142,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 3,
+    "topicTitle": "Substring Problems",
+    "topicSlug": "substring-problems",
+    "id": 638,
+    "slug": "longest-palindromic-substring",
+    "title": "Longest Palindromic Substring",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-palindromic-substring/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/longest-palindromic-substring",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-palindromic-substring",
+    "topicTags": [
+      "Strings",
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Palindromic Substring",
+      "descriptionText": "Given a string s, return the longest palindromic substring in s.\n\nA palindromic substring is a contiguous sequence of characters within the string that reads the same forward and backward.",
+      "constraintsText": "- 1 <= s.length <= 1000\n- s consists of only English letters (both lowercase and uppercase) and digits.",
+      "examplesText": [
+        "Input: s = \"babad\"\nOutput: \"bab\"\nExplanation: \nBoth \"bab\" and \"aba\" are valid palindromic substrings of length 3. Return either.",
+        "Input: s = \"cbbd\"\nOutput: \"bb\"\nExplanation: \nThe longest palindrome is \"bb\" of length 2.",
+        "Input: s = \"a12321b\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "babad",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "cbbd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "zabcdedcbaq",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string longestPalindrome(string s) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public String longestPalindrome(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--substring-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 143,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 3,
+    "topicTitle": "Substring Problems",
+    "topicSlug": "substring-problems",
+    "id": 993,
+    "slug": "sum-of-beauty-of-all-substrings",
+    "title": "Sum of Beauty of All Substrings",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sum-of-beauty-of-all-substrings/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sum-of-beauty-of-all-substrings",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sum of Beauty of All Substrings",
+      "descriptionText": "The beauty of a string is defined as the difference between the frequency of the most frequent character and the least frequent character (excluding characters that do not appear) in that string.\n\nGiven a string s, return the sum of beauty values of all possible substrings of s.",
+      "constraintsText": "- 1 <= s.length <= 500\n- s consists of only lowercase English letters ('a' to 'z')",
+      "examplesText": [
+        "Input: s = \"xyx\"\nOutput: 1\nExplanation: The substrings with non-zero beauty are:\n- \"xyx\" \u2192 frequencies: x:2, y:1 \u2192 beauty = 2 - 1 = 1\n- \"xy\" \u2192 x:1, y:1 \u2192 beauty = 0\n- \"yx\" \u2192 y:1, x:1 \u2192 beauty = 0\n- \"x\" or \"y\" \u2192 beauty = 0\nTotal sum = 1 (from \"xyx\") = 1",
+        "Input: s = \"aabcbaa\"\nOutput: 17\nExplanation: Various substrings such as \"aabc\", \"bcba\", etc., have non-zero beauty values. Summing all gives 17.",
+        "Input: s = \"zzzz\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "xyx",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aabcbaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abcde",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int beautySum(string s) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int beautySum(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--substring-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 144,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 1,
+    "topicTitle": "Implementation Problems",
+    "topicSlug": "implementation-problems",
+    "id": 877,
+    "slug": "pow(x,n)",
+    "title": "Pow(x,n)",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/powx-n/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pow(x,n)",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Divide and Conquer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pow(x,n)",
+      "descriptionText": "Implement the power function pow(x, n) , which calculates the x raised to n i.e. x^n.\n\nNote : In output print 6 digits places after decimal point.",
+      "constraintsText": "- -100.0 <= x <= 100.0\n- -2^31 <= n <= 2^31 - 1\n- -10^4 <= x^n <= 10^4\n- Either x is not zero or n>0.\n- n is an integer.",
+      "examplesText": [
+        "Input : x = 2.0000 , n = 10\nOutput : 1024.0000\nExplanation : Answer = 2^10 => 1024.",
+        "Input : x = 2.0000 , n = -2\nOutput : 0.2500\nExplanation : Answer = 2^(-2) = 1/4 => 0.25.",
+        "Input : x = 2.5000 , n = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "-2",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    double myPow(double x, int n) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public double myPow(double x, int n) {\n          //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--implementation-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 145,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 1,
+    "topicTitle": "Implementation Problems",
+    "topicSlug": "implementation-problems",
+    "id": 876,
+    "slug": "generate-parentheses",
+    "title": "Generate Parentheses",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/generate-parentheses/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/generate-parentheses",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "Permutations & Combinations"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Generate Parentheses",
+      "descriptionText": "Given an integer n.Generate all possible combinations of well-formed parentheses of length 2 x N.",
+      "constraintsText": "- 1 <= n <= 8",
+      "examplesText": [
+        "Input : n = 3\nOutput : [ \"((()))\" , \"(()())\" , \"(())()\" , \"()(())\" , \"()()()\" ]",
+        "Input : 2\nOutput : [ \"(())\" , \"()()\" ]",
+        "Input : 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<string> generateParenthesis(int n) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<String> generateParenthesis(int n) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--implementation-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 146,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 1,
+    "topicTitle": "Implementation Problems",
+    "topicSlug": "implementation-problems",
+    "id": 878,
+    "slug": "power-set",
+    "title": "Power Set",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/subsets/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/power-set",
+    "topicTags": [
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "Subsets"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Power Set",
+      "descriptionText": "Given an array of integers nums of unique elements. Return all possible subsets (power set) of the array.\n\nDo not include the duplicates in the answer.",
+      "constraintsText": "- 1 <= nums.length <= 10\n- -10 <= nums[i] <= 10",
+      "examplesText": [
+        "Input : nums = [1, 2, 3]\nOutput : [ [ ] , [1] , [2] , [1, 2] , [3] , [1, 3] , [2, 3] , [1, 2 ,3] ]",
+        "Input : nums = [1, 2]\nOutput : [ [ ] , [1] , [2] , [1,2] ]",
+        "Input : nums = [0]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\t\n    vector<vector<int> > powerSet(vector<int>& nums) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> powerSet(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--implementation-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 147,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 1,
+    "topicTitle": "Implementation Problems",
+    "topicSlug": "implementation-problems",
+    "id": 222,
+    "slug": "count-good-numbers",
+    "title": "Count Good Numbers",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/count-good-numbers/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/recursion-and-backtracking/count-good-numbers",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-good-numbers",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Divide and Conquer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count Good Numbers",
+      "descriptionText": "A digit string is considered good if the digits at even indices (0-based) are even digits (0, 2, 4, 6, 8) and the digits at odd indices are prime digits (2, 3, 5, 7).\n\nGiven an integer n, return the total number of good digit strings of length n. As the result may be large, return it modulo 10^9 + 7.\n\nA digit string is a string consisting only of the digits '0' through '9'. It may contain leading zeros.",
+      "constraintsText": "- 1 <= n <= 10^15",
+      "examplesText": [
+        "Input: n = 1\nOutput: 5\nExplanation:\nOnly one index (0) \u2192 must be even.\nValid strings: \"0\", \"2\", \"4\", \"6\", \"8\"",
+        "Input: n = 2\nOutput: 20\nExplanation:\nIndex 0: 5 options (even digits)\nIndex 1: 4 options (prime digits)\nTotal: 5 * 4 = 20",
+        "Input: n = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1000000000000000",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int countGoodNumbers(long long n) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int countGoodNumbers(long n) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--implementation-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 148,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 1,
+    "topicTitle": "Implementation Problems",
+    "topicSlug": "implementation-problems",
+    "id": 901,
+    "slug": "reverse-a-stack",
+    "title": "Reverse a Stack",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-a-stack",
+    "topicTags": [
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse a Stack",
+      "descriptionText": "You are given a stack of integers. Your task is to reverse the stack using recursion. You may only use standard stack operations (push, pop, top/peek, isEmpty). You are not allowed to use any loop constructs or additional data structures like arrays or queues.\n\nYour solution must modify the input stack in-place to reverse the order of its elements.",
+      "constraintsText": "- 1 <= N <= 100 (where N is the number of elements in the stack)\n- Must use only recursion (no loops or built-in reverse methods)\n- Auxiliary space allowed: O(N) (due to recursion stack)",
+      "examplesText": [
+        "Input: stack = [4, 1, 3, 2]\nOutput: [2, 3, 1, 4]",
+        "Input: stack = [10, 20, -5, 7, 15]\nOutput: [15, 7, -5, 20, 10]",
+        "Input: stack = [100, 90, 80, 70, 60]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "stack-0",
+              "key": "stack",
+              "label": "Stack",
+              "value": "[4, 1, 3, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "stack-0",
+              "key": "stack",
+              "label": "Stack",
+              "value": "[10, 20, -5, 7, 15]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "stack-0",
+              "key": "stack",
+              "label": "Stack",
+              "value": "[100, 90, 80, 70, 60]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void reverseStack(stack<int> &st) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public void reverseStack(Stack<Integer> st) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--implementation-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 149,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 2,
+    "topicTitle": "Subsequence Pattern Problems",
+    "topicSlug": "subsequence-pattern-problems",
+    "id": 879,
+    "slug": "check-if-there-exists-a-subsequence-with-sum-k",
+    "title": "Check if there exists a subsequence with sum K",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-there-exists-a-subsequence-with-sum-k",
+    "topicTags": [
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "Subsets"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if there exists a subsequence with sum K",
+      "descriptionText": "Given an array nums and an integer k. R\ufeffeturn true if there exist subsequences such that the sum of all elements in subsequences is equal to k else false.",
+      "constraintsText": "- 1 <= nums.length <= 20\n- 1 <= nums[i] <= 100\n- 1 <= k <= 2000",
+      "examplesText": [
+        "Input : nums = [1, 2, 3, 4, 5] , k = 8\nOutput : Yes\nExplanation : The subsequences like [1, 2, 5] , [1, 3, 4] , [3, 5] sum up to 8.",
+        "Input : nums = [4, 3, 9, 2] , k = 10\nOutput : No\nExplanation : No subsequence can sum up to 10.",
+        "Input : nums = [1, 10, 4, 5] , k = 16"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "8",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 3, 9, 2] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "16",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 10, 4, 5] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n    bool checkSubsequenceSum(vector<int>& nums, int k) {\n         //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean checkSubsequenceSum(int[] nums, int k) {\n         //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--subsequence-pattern-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 150,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 2,
+    "topicTitle": "Subsequence Pattern Problems",
+    "topicSlug": "subsequence-pattern-problems",
+    "id": 880,
+    "slug": "count-all-subsequences-with-sum-k",
+    "title": "Count all subsequences with sum K",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-all-subsequences-with-sum-k",
+    "topicTags": [
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "Subsets"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count all subsequences with sum K",
+      "descriptionText": "Given an array nums and an integer k.Return the number of non-empty subsequences of nums such that the sum of all elements in the subsequence is equal to k.",
+      "constraintsText": "- 1 <= nums.length <= 20\n- 1 <= nums[i] <= 100\n- 1 <= k <= 2000",
+      "examplesText": [
+        "Input : nums = [4, 9, 2, 5, 1] , k = 10\nOutput : 2\nExplanation : The possible subsets with sum k are [9, 1] , [4, 5, 1].",
+        "Input : nums = [4, 2, 10, 5, 1, 3] , k = 5\nOutput : 3\nExplanation : The possible subsets with sum k are [4, 1] , [2, 3] , [5].",
+        "Input : nums = [1, 10, 4, 5] , k = 16"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 9, 2, 5, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 2, 10, 5, 1, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5, 6, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:    \t\n    int countSubsequenceWithTargetSum(vector<int>& nums, int k){\n    \t//your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int countSubsequenceWithTargetSum(int[] nums, int k) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--subsequence-pattern-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 151,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 2,
+    "topicTitle": "Subsequence Pattern Problems",
+    "topicSlug": "subsequence-pattern-problems",
+    "id": 493,
+    "slug": "generate-binary-strings-without-consecutive-1s",
+    "title": "Generate Binary Strings Without Consecutive 1s",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/generate-binary-strings-without-consecutive-1s",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Strings"
+    ],
+    "patternTags": [
+      "Subsets"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Generate Binary Strings Without Consecutive 1s",
+      "descriptionText": "Given an integer n, return all binary strings of length n that do not contain consecutive 1s. Return the result in lexicographically increasing order.\n\nA binary string is a string consisting only of characters '0' and '1'.",
+      "constraintsText": "- 1 <= n <= 20",
+      "examplesText": [
+        "Input: n = 3\nOutput: [\"000\", \"001\", \"010\", \"100\", \"101\"]\nExplanation: All strings are of length 3 and do not contain consecutive 1s.",
+        "Input: n = 2\nOutput: [\"00\", \"01\", \"10\"]",
+        "Input: n = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<string> generateBinaryStrings(int n) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public List<String> generateBinaryStrings(int n) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--subsequence-pattern-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 152,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 3,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 864,
+    "slug": "combination-sum",
+    "title": "Combination Sum",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/combination-sum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/recursion-and-backtracking/combination-sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/combination-sum",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Permutations & Combinations"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Combination Sum",
+      "descriptionText": "Provided with a goal integer target and an array of unique integers nums, provide a list of all possible combinations of nums in which the selected numbers add up to the target. The combinations can be returned in any order.\n\nA number may be selected from nums an infinite number of times. There are two distinct combinations if the frequency of at least one of the selected numbers differs.\n\nThe test cases are created so that, for the given input, there are fewer than 150 possible combinations that add up to the target.\n\nIf there is no possible combination, then return an empty vector.",
+      "constraintsText": "- 1 <= candidates.length <= 30\n- 2 <= candidates[i] <= 40\n- All elements of candidates are distinct.\n- 1 <= target <= 40",
+      "examplesText": [
+        "Input : nums = [2, 3, 5, 4] , target = 7\nOutput : [ [2, 2, 3], [2, 5] , [3, 4] ]\nExplanation :\n2 and 3 are candidates, and 2 + 2 + 3 = 7. Note that 2 can be used multiple times.\n2 and 5 are candidates, and 2 + 5 = 7.\n3 and 4 are candidates, and 3 + 4 = 7.\nThere are total three combinations.",
+        "Input : nums = [2], target = 1\nOutput : []\nExplanation : There is no way we can choose the candidates to sum up to target.",
+        "Input : nums = [3, 4, 5, 6], target = 10"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 3, 5, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[20, 23, 17, 35, 9, 12, 14, 11, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "25",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> combinationSum(int[] candidates, int target) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 153,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 3,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 865,
+    "slug": "combination-sum-ii",
+    "title": "Combination Sum II",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/combination-sum-ii/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/combination-sum-ii",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Permutations & Combinations"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Combination Sum II",
+      "descriptionText": "Given collection of candidate numbers (candidates) and a integer target.Find all unique combinations in candidates where the sum is equal to the target.There can only be one usage of each number in the candidates combination and return the answer in sorted order.\n\ne.g : The combination [1, 1, 2] and [1, 2, 1] are not unique.",
+      "constraintsText": "- 1 <= candidates.length <= 100\n- 1 <= candidates[i] <= 50\n- 1 <= target <= 30",
+      "examplesText": [
+        "Input : candidates = [2, 1, 2, 7, 6, 1, 5] , target = 8\nOutput :\u00a0[ [1, 1, 6] , [1, 2, 5] , [1, 7] , [2, 6] ]\nExplanation : The combinations sum up to target are\n1 + 1 + 6 => 8.\n1 + 2 + 5 => 8.\n1 + 7 => 8.\n2 + 6 => 8.",
+        "Input : candidates = [2, 5, 2, 1, 2] , target = 5\nOutput :\u00a0[ [1, 2, 2] , [5] ]\nExplanation : The combinations sum up to target are\n1 + 2 + 2 => 5.\n5 => 5.",
+        "Input : candidates = [2, 1, 2] , target = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "candidates-0",
+              "key": "candidates",
+              "label": "Candidates",
+              "value": "[2, 1, 2, 7, 6, 1, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "candidates-0",
+              "key": "candidates",
+              "label": "Candidates",
+              "value": "[2, 5, 2, 1, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "candidates-0",
+              "key": "candidates",
+              "label": "Candidates",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int> > combinationSum2(vector<int>& candidates, int target) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> combinationSum2(int[] candidates, int target) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 154,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 3,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 867,
+    "slug": "subsets-i",
+    "title": "Subsets I",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/subsets/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/subsets-i",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Subsets"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Subsets I",
+      "descriptionText": "Given an array nums of n integers. Return array of sum of all subsets of the array nums.\n\nOutput can be returned in any order.",
+      "constraintsText": "- 1 <= n <= 15\n- 0 <= nums[i] <= 10^4",
+      "examplesText": [
+        "Input : nums = [2, 3]\nOutput : [0, 2, 3, 5]\nExplanation : \nWhen no elements is taken then Sum = 0.\nWhen only 2 is taken then Sum = 2.\nWhen only 3 is taken then Sum = 3.\nWhen element 2 and 3 are taken then\u00a0sum = 2+3 = 5.",
+        "Input : nums = [5, 2, 1]\nOutput : [0, 1, 2, 3, 5, 6, 7, 8]\nExplanation :\nWhen no elements is taken then Sum = 0.\nWhen only 5 is taken then Sum = 5.\nWhen only 2 is taken then Sum = 2.\nWhen only 1 is taken then Sum = 1.\nWhen element 2 and 1 are taken then\u00a0sum = 2+1 = 3.",
+        "Input : nums = [1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[9, 23, 76, 19, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    vector<int> subsetSums(vector<int>& nums) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<Integer> subsetSums(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 155,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 3,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 868,
+    "slug": "subsets-ii",
+    "title": "Subsets II",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/subsets-ii/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/subsets-ii",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays",
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Subsets"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Subsets II",
+      "descriptionText": "Given an integer array nums, which can have duplicate entries, provide the power set. \n\nDuplicate subsets cannot exist in the solution set. Return the answer in any sequence.",
+      "constraintsText": "- 1 <= nums.length <= 10\n- -10 <= nums[i] <= 10",
+      "examplesText": [
+        "Input : nums = [1, 2, 2]\nOutput : [ [ ] , [1] , [1, 2] , [1, 2, 2] , [2] , [2, 2] ]",
+        "Input : nums = [1, 2]\nOutput : [ [ ], [1] , [2] , [1, 2] ]",
+        "Input : nums = [1, 3, 3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 3, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int> > subsetsWithDup(vector<int>& nums) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> subsetsWithDup(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 156,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 3,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 866,
+    "slug": "combination-sum-iii",
+    "title": "Combination Sum III",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/combination-sum-iii/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/combination-sum-iii",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Permutations & Combinations"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Combination Sum III",
+      "descriptionText": "Determine all possible set of k numbers that can be added together to equal n while meeting the following requirements:\n\n- There is only use of numerals 1 through 9.\n- A single use is made of each number.\n\nReturn list of every feasible combination that is allowed. The combinations can be returned in any order, but the list cannot have the same combination twice.",
+      "constraintsText": "- 2 <= k <= 9\n- 1 <= n <= 60",
+      "examplesText": [
+        "Input : k = 3 , n = 7\nOutput : [ [1, 2, 4] ]\nExplanation :\n1 + 2 + 4 = 7\nThere are no other valid combinations.",
+        "Input : k = 3, n = 9\nOutput : [[1, 2, 6],[1, 3, 5],[2, 3, 4]]\nExplanation :\n1 + 2 + 6 = 9\n1 + 3 + 5 = 9\n2 + 3 + 4 = 9\nThere are no other valid combinations.",
+        "Input : k = 3, n = 8"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int> > combinationSum3(int k, int n) {\n    \t//your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> combinationSum3(int k, int n) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-medium",
+    "difficultyLabel": "Pro"
+  }
+]

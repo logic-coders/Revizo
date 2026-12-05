@@ -1,0 +1,2065 @@
+[
+  {
+    "seq": 41,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 10,
+    "topicTitle": "Basic Hashing",
+    "topicSlug": "basic-hashing",
+    "id": 345,
+    "slug": "second-highest-occurring-element",
+    "title": "Second Highest Occurring Element",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/hashing/second-highest-occurring-element",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/second-highest-occurring-element",
+    "topicTags": [
+      "Hashing",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Second Highest Occurring Element",
+      "descriptionText": "Given an array of n integers, find the second most frequent element in it. \n\nIf there are multiple elements that appear second most frequent times, find the smallest of them. \n\nIf second most frequent element does not exist return -1.",
+      "constraintsText": "- 1 <= n <= 10^5\n- 1 <= arr[i] <= 10^4",
+      "examplesText": [
+        "Input: arr = [1, 2, 2, 3, 3, 3]\nOutput: 2\nExplanation: \nThe number 2 appears the second most (2 times) and number 3 appears the most(3 times).",
+        "Input: arr = [4, 4, 5, 5, 6, 7]\nOutput: 6\nExplanation: \nBoth 6 and 7 appear second most times, but 6 is smaller.",
+        "Input: arr = [10, 9 ,7, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 2, 3, 3, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 4, 5, 5, 6, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 9 ,7, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int secondMostFrequentElement(vector<int>& nums) {\n    \n    }\n};",
+      "starterJava": "class Solution {\n    public int secondMostFrequentElement(int[] nums) {\n     \n    }\n}\n\n"
+    },
+    "topicId": "beginner-problem--basic-hashing",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 42,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 10,
+    "topicTitle": "Basic Hashing",
+    "topicSlug": "basic-hashing",
+    "id": 346,
+    "slug": "sum-of-highest-and-lowest-frequency",
+    "title": "Sum of Highest and Lowest Frequency",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sum-of-highest-and-lowest-frequency",
+    "topicTags": [
+      "Hashing"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sum of Highest and Lowest Frequency",
+      "descriptionText": "Given an array of n integers, find the sum of the frequencies of the highest occurring number and lowest occurring number.",
+      "constraintsText": "- 1 <= n <= 10^5\n- 1 <= arr[i] <= 10^4",
+      "examplesText": [
+        "Input: arr = [1, 2, 2, 3, 3, 3]\nOutput: 4\nExplanation: The highest frequency is 3 (element 3), and the lowest frequency is 1 (element 1). Their sum is 3 + 1 = 4.",
+        "Input: arr = [4, 4, 5, 5, 6]\nOutput: 3\nExplanation: The highest frequency is 2 (elements 4 and 5), and the lowest frequency is 1 (element 6). Their sum is 2 + 1 = 3.",
+        "Input: arr = [10, 9, 7, 7, 8, 8, 8]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 2, 3, 3, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 4, 5, 5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 9, 7, 7, 8, 8, 8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int sumHighestAndLowestFrequency(vector<int>& nums) {\n  \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int sumHighestAndLowestFrequency(int[] nums) {\n      \n    }\n}\n"
+    },
+    "topicId": "beginner-problem--basic-hashing",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 43,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 11,
+    "topicTitle": "Basic Strings",
+    "topicSlug": "basic-strings",
+    "id": 397,
+    "slug": "reverse-a-string-ii",
+    "title": "Reverse a String II",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-string/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-a-string-ii",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse a String II",
+      "descriptionText": "Given a string, the task is to reverse it. The string is represented by an array of characters s. \n\nPerform the reversal in place with O(1) extra memory.\n\nNote: no need to return anything, modify the given list.",
+      "constraintsText": "- 1 <= s.length <= 10^5\n- s consist of only lowercase and uppercase English characters.",
+      "examplesText": [
+        "Input : s = [\"h\", \"e\" ,\"l\" ,\"l\" ,\"o\"]\nOutput : [\"o\", \"l\", \"l\", \"e\", \"h\"]\nExplanation : \nThe given string is s = \"hello\" and after reversing it becomes s = \"olleh\".",
+        "Input : s = [\"b\", \"y\" ,\"e\" ]\nOutput : [\"e\", \"y\", \"b\"]\nExplanation : \nThe given string is s = \"bye\" and after reversing it becomes s = \"eyb\".",
+        "Input : s = [\"h\", \"a\" ,\"n\" ,\"n\" ,\"a\", \"h\"]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "hello",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "bye",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "raccar",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\t\t\n\t\tvoid reverseString(vector<char>& s){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public void reverseString(List<Character> s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-strings",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 44,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 11,
+    "topicTitle": "Basic Strings",
+    "topicSlug": "basic-strings",
+    "id": 396,
+    "slug": "palindrome-check",
+    "title": "Palindrome Check",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/valid-palindrome/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/valid-palindrome",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/palindrome-check",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Palindrome Check",
+      "descriptionText": "You are given a string s. Return true if the string is palindrome, otherwise false. \n\nA string is called palindrome if it reads the same forward and backward.",
+      "constraintsText": "- 1 <= s.length <= 10^5\n- s consist of only uppercase and lowercase English characters.",
+      "examplesText": [
+        "Input : s = \"hannah\"\nOutput : true\nExplanation : \nThe given string when read backward is -> \"hannah\", which is same as when read forward.\nHence answer is true.",
+        "Input : s = \"aabbaaa\"\nOutput : false\nExplanation : \nThe given string when read backward is -> \"aaabbaa\", which is not same as when read forward.\nHence answer is false.",
+        "Input : s = \"aabbccbbaa\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "hannah",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "hannah",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "aabbaaa",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "aabbaaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "abccbd",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abccbd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\t\t\n\t\tbool palindromeCheck(string& s){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {   \n    public boolean palindromeCheck(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 45,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 11,
+    "topicTitle": "Basic Strings",
+    "topicSlug": "basic-strings",
+    "id": 394,
+    "slug": "largest-odd-number-in-a-string",
+    "title": "Largest Odd Number in a String",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/largest-odd-number-in-string/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/largest-odd-number-in-a-string",
+    "topicTags": [
+      "Strings",
+      "Greedy Algorithms",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Largest Odd Number in a String",
+      "descriptionText": "Given a string s, representing a large integer, the task is to return the largest-valued odd integer (as a string) that is a substring of the given string s.\n\nThe number returned should not have leading zero's. But the given input string may have leading zero. (If no odd number is found, then return empty string.)",
+      "constraintsText": "- 1 <= s.length <= 10^3\n- '0' <= s[i] <= '9'",
+      "examplesText": [
+        "Input : s = \"5347\"\nOutput : \"5347\"\nExplanation : \nThe odd numbers formed by given strings are --> 5, 3, 53, 347, 5347.\nSo the largest among all the possible odd numbers for given string is 5347.",
+        "Input : s = \"0214638\"\nOutput : \"21463\"\nExplanation : \nThe different odd numbers that can be formed by the given string are --> 1, 3, 21, 63, 463, 1463, 21463.\nWe cannot include 021463 as the number contains leading zero.\nSo largest odd number in given string is 21463.",
+        "Input : s = \"0032579\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "5347",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "0214638",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "0012345",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\npublic:\t\t\n    string largeOddNum(string& s){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {    \n    public String largeOddNum(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 46,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 11,
+    "topicTitle": "Basic Strings",
+    "topicSlug": "basic-strings",
+    "id": 395,
+    "slug": "longest-common-prefix",
+    "title": "Longest Common Prefix",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-common-prefix/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/longest-common-prefix-in-an-array-of-strings",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-common-prefix",
+    "topicTags": [
+      "Strings",
+      "Tries",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Prefix Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Common Prefix",
+      "descriptionText": "Write a function to find the longest common prefix string amongst an array of strings.\n\nIf there is no common prefix, return an empty string \"\".",
+      "constraintsText": "- 1 <= str.length <= 200\n- 1 <= str[i].length <= 200\n- str[i] contains only lowercase English letters.",
+      "examplesText": [
+        "Input : str = [\"flowers\" , \"flow\" , \"fly\", \"flight\" ]\nOutput : \"fl\"\nExplanation : \nAll strings given in array contains common prefix \"fl\".",
+        "Input : str = [\"dog\" , \"cat\" , \"animal\", \"monkey\" ]\nOutput : \"\"\nExplanation : \nThere is no common prefix among the given strings in array.",
+        "Input : str = [\"lady\" , \"lazy\"]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ \"flowers\", \"flow\", \"fly\", \"flight\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ \"dog\", \"cat\", \"animal\", \"monkey\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ \"car\" , \"cars\", \"case\", \"capsicum\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tstring longestCommonPrefix(vector<string>& str){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {    \n    public String longestCommonPrefix(String[] str) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 47,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 11,
+    "topicTitle": "Basic Strings",
+    "topicSlug": "basic-strings",
+    "id": 393,
+    "slug": "isomorphic-string",
+    "title": "Isomorphic Strings",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/isomorphic-strings/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/isomorphic-strings",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/isomorphic-string",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Isomorphic Strings",
+      "descriptionText": "Given two strings s and t, determine if they are isomorphic. Two strings s and t are isomorphic if the characters in s can be replaced to get t.\n\nAll occurrences of a character must be replaced with another character while preserving the order of characters. No two characters may map to the same character, but a character may map to itself.",
+      "constraintsText": "- 1 <= s.length <= 10^3\n- s.length == t.length\n- s and t consist of only lowercase English letters.",
+      "examplesText": [
+        "Input : s = \"egg\" , t = \"add\"\nOutput : true\nExplanation :\nThe 'e' in string s can be replaced with 'a' of string t.\nThe 'g' in string s can be replaced with 'd' of t.\nHence all characters in s can be replaced to get t.",
+        "Input : s = \"apple\" , t = \"bbnbm\"\nOutput : false\nExplanation : \nStrings are matched index by index.\nAt index 0, 'a' maps to 'b'.\n At index 1, 'p' also maps to 'b'.\nThis is invalid because two different characters (a and p) cannot map to the same character (b) in a one-to-one mapping.\nTherefore, no valid mapping exists and the output is false.",
+        "Input : s = \"paper\" , t = \"title\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "egg",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "add",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "apple",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "bbnbm",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "raccar",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "abcdef",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isomorphicString(string s, string t) {\n    \t//your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isomorphicString(String s, String t) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-strings",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 48,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 11,
+    "topicTitle": "Basic Strings",
+    "topicSlug": "basic-strings",
+    "id": 398,
+    "slug": "rotate-string",
+    "title": "Rotate String",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/rotate-string/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/rotate-string-check-for-a-valid-rotation",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/rotate-string",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "String Matching / Rolling Hash"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Rotate String",
+      "descriptionText": "Given two strings s and goal, return true if and only if s can become goal after some number of shifts on s.\n\nA shift on s consists of moving the leftmost character of s to the rightmost position.\n\nFor example, if s = \"abcde\", then it will be \"bcdea\" after one shift.",
+      "constraintsText": "- 1 <= s.length <= 100\n- 1 <= goal.length <= 100\n- s and goal consist of only lowercase English letters.",
+      "examplesText": [
+        "Input : s = \"abcde\" , goal = \"cdeab\"\nOutput : true\nExplanation : \nAfter performing 2 shifts we can achieve the goal string from string s.\nAfter first shift the string s is => bcdea\nAfter second shift the string s is => cdeab.",
+        "Input : s = \"abcde\" , goal = \"adeac\"\nOutput : false\nExplanation : \nAny number of shift operations cannot convert string s to string goal.",
+        "Input : s = \"abcde\" , goal = \"abcde\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "cdeab",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abcde",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "adeac",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abcde",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "abcde",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abcde",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tbool rotateString(string& s,string& goal){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {   \n    public boolean rotateString(String s, String goal) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 49,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 11,
+    "topicTitle": "Basic Strings",
+    "topicSlug": "basic-strings",
+    "id": 400,
+    "slug": "valid-anagram",
+    "title": "Valid Anagram",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/valid-anagram/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/hashing/check-if-two-strings-are-anagrams",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/valid-anagram",
+    "topicTags": [
+      "Hashing",
+      "Strings"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Valid Anagram",
+      "descriptionText": "Given two strings s and t, return true if t is an anagram of s, and false otherwise.\n\nAn Anagram is a word or phrase formed by rearranging the letters of a different word or phrase, typically using all the original letters exactly once.",
+      "constraintsText": "- 1 <= s.length , t.length <= 5*10^4\n- s and t consist of only lowercase English letters",
+      "examplesText": [
+        "Input : s = \"anagram\" , t = \"nagaram\"\nOutput : true\nExplanation : \nWe can rearrange the characters of string s to get string t as frequency of all characters from both strings is same.",
+        "Input : s = \"dog\" , t = \"cat\"\nOutput : false\nExplanation : \nWe cannot rearrange the characters of string s to get string t as frequency of all characters from both strings is not same.",
+        "Input : s = \"eat\" , t = \"tea\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "anagram",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "nagaram",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "dog",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "cat",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "efghi",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "efghi",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tbool anagramStrings(string &s,string &t){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {  \n    public boolean anagramStrings(String s, String t) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-strings",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 50,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 11,
+    "topicTitle": "Basic Strings",
+    "topicSlug": "basic-strings",
+    "id": 399,
+    "slug": "sort-characters-by-frequency",
+    "title": "Sort Characters by Frequency",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sort-characters-by-frequency/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/hashing/sort-characters-by-frequency",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sort-characters-by-frequency",
+    "topicTags": [
+      "Strings",
+      "Hashing",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sort Characters by Frequency",
+      "descriptionText": "You are given a string s. Return the array of unique characters, sorted by highest to lowest occurring characters.\n\nIf two or more characters have same frequency then arrange them in alphabetic order.",
+      "constraintsText": "- 1 <= s.length <= 10^5\n- s consist of only lowercase English characters.",
+      "examplesText": [
+        "Input : s = \"tree\"\nOutput : ['e', 'r', 't' ]\nExplanation : \nThe occurrences of each character are as shown below :\ne --> 2\nr --> 1\nt --> 1.\nThe r and t have same occurrences , so we arrange them by alphabetic order.",
+        "Input : s = \"raaaajj\"\nOutput : ['a' , 'j', 'r' ]\nExplanation : \nThe occurrences of each character are as shown below :\na --> 4\nj --> 2\nr --> 1",
+        "Input : s = \"bbccddaaa\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "tree",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "raaaajj",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abbcccdddd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tvector<char> frequencySort(string& s){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {    \n    public List<Character> frequencySort(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 51,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 386,
+    "slug": "sum-of-first-n-numbers",
+    "title": "Sum of First N Numbers",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sum-of-first-n-numbers",
+    "topicTags": [
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sum of First N Numbers",
+      "descriptionText": "Given an integer N, return the sum of first N natural numbers. Try to solve this using recursion.",
+      "constraintsText": "- 1 <= N <= 10^3",
+      "examplesText": [
+        "Input : N = 4\nOutput : 10\nExplanation : first four natural numbers are 1, 2, 3, 4.\nSum is 1 + 2 + 3 + 4 => 10.",
+        "Input : N = 2\nOutput : 3\nExplanation : first two natural numbers are 1, 2.\nSum is 1 + 2 => 3.",
+        "Input : N = 10"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tint NnumbersSum(int N){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public int NnumbersSum(int N) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 52,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 380,
+    "slug": "factorial-of-a-given-number-ii",
+    "title": "Factorial of a Given Number",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/recursion-and-backtracking/factorial-of-a-number-using-recursion",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/factorial-of-a-given-number-ii",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Factorial of a Given Number",
+      "descriptionText": "Given an integer n, return the factorial of n.\n\nFactorial of a non-negative integer, is the multiplication of all integers smaller than or equal to n (use 64-bits to return answer).",
+      "constraintsText": "- 0 <= n <= 15",
+      "examplesText": [
+        "Input : n = 3\nOutput : 6\nExplanation : Factorial = 1 * 2 * 3 => 6",
+        "Input : n = 5\nOutput : 120\nExplanation : Factorial = 1 * 2 * 3 * 4 * 5 => 120",
+        "Input : n = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tlong long int factorial(int n){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public long factorial(int n) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 53,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 384,
+    "slug": "sum-of-array-elements-ii",
+    "title": "Sum of Array Elements II",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sum-of-array-elements-ii",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sum of Array Elements II",
+      "descriptionText": "Given an array nums, find the sum of elements of array using recursion.",
+      "constraintsText": "- 1 <= n <= 100\n- 0 <= nums[i] <= 100",
+      "examplesText": [
+        "Input : nums = [1, 2, 3]\nOutput : 6\nExplanation : The sum of elements of array is 1 + 2 + 3 => 6.",
+        "Input : nums = [5, 8, 1]\nOutput : 14\nExplanation : The sum of elements of array is 5 + 8 + 1 => 14.",
+        "Input : nums = [12, 9, 17]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 8, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 5, 10, 15]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tint arraySum(vector<int>& nums){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public int arraySum(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 54,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 383,
+    "slug": "reverse-a-string-i",
+    "title": "Reverse a String I",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-string/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-a-string-i",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Strings"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse a String I",
+      "descriptionText": "Given an input string as an array of characters, write a function that reverses the string.",
+      "constraintsText": "- 1 <= s.length <= 10^3\n- s consist of only lowercase and uppercase English characters.",
+      "examplesText": [
+        "Input : s = [\"h\", \"e\", \"l\", \"l\", \"o\"]\nOutput : [\"o\", \"l\", \"l\", \"e\", \"h\"]\nExplanation : The given string is s = \"hello\" and after reversing it becomes s = \"olleh\".",
+        "Input : s = [\"b\", \"y\", \"e\" ]\nOutput : [\"e\", \"y\", \"b\"]\nExplanation : The given string is s = \"bye\" and after reversing it becomes s = \"eyb\".",
+        "Input : s = [\"h\", \"a\", \"n\", \"n\", \"a\", \"h\"]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "hello",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "bye",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "raccar",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\npublic:\t\t\n\tvector<char> reverseString(vector<char>& s){\n\t\t//your code goes here\n\t}\n};",
+      "starterJava": "class Solution {\n    public ArrayList<Character> reverseString(ArrayList<Character> s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 55,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 378,
+    "slug": "check-if-string-is-palindrome-or-not-",
+    "title": "Check if String is Palindrome or Not",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/valid-palindrome/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/check-whether-a-string-is-a-palindrome",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-string-is-palindrome-or-not-",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Strings"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if String is Palindrome or Not ",
+      "descriptionText": "Given a string s, return true if the string is palindrome, otherwise false.\n\nA string is called palindrome if it reads the same forward and backward.",
+      "constraintsText": "- 1 <= s.length <= 10^3\n- s consist of only uppercase and lowercase English characters.",
+      "examplesText": [
+        "Input : s = \"hannah\"\nOutput : true\nExplanation : The string when reversed is --> \"hannah\", which is same as original string , so we return true.",
+        "Input : s = \"aabbaA\"\nOutput : false\nExplanation : The string when reversed is --> \"Aabbaa\", which is not same as original string, So we return false.",
+        "Input : s = \"aabbcccdbbaa\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "hannah",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aabbaaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "carrac",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\t\t\n\t\tbool palindromeCheck(string& s){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {   \n    public boolean palindromeCheck(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 56,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 377,
+    "slug": "check-if-a-number-is-prime-or-not",
+    "title": "Check if a Number is Prime or Not",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-a-number-is-prime-or-not",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if a Number is Prime or Not",
+      "descriptionText": "Given an integer num, return true if it is prime otherwise false.\n\nA prime number is a number that is divisible only by 1 and itself.",
+      "constraintsText": "- 1 <= num <= 10^4",
+      "examplesText": [
+        "Input : num = 5\nOutput : true\nExplanation : The factors of 5 are 1 and 5 only.\nSo it satisfies the prime number condition.",
+        "Input : num = 15\nOutput : false\nExplanation : The factors of 15 are 1, 3, 5, 15 only.\nAs the number has factors other than 1 and itself, So it is not a prime number.",
+        "Input : num = 41"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "15",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "19",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tbool checkPrime(int num){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public boolean checkPrime(int num) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 57,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 382,
+    "slug": "reverse-an-array-ii",
+    "title": "Reverse an array 2",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/recursion-and-backtracking/reversing-an-array-using-recursion",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-an-array-ii",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse an array 2",
+      "descriptionText": "Given an array nums of n integers, return reverse of the array.",
+      "constraintsText": "- 1 <= n <= 100\n- 1 <= nums[i] <= 100",
+      "examplesText": [
+        "Input : nums = [1, 2, 3, 4, 5]\nOutput : [5, 4, 3, 2, 1]",
+        "Input : nums = [1, 3, 3, 3, 5]\nOutput : [5, 3, 3, 3, 1]",
+        "Input : nums = [1, 2, 1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 3, 3, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 5, 5, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tvector<int> reverseArray(vector<int>& nums){\t\t\t\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public int[] reverseArray(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 58,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 379,
+    "slug": "check-if-the-array-is-sorted-ii",
+    "title": "Check if the Array is Sorted II",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/#:~:text=Input%3A%20nums%20%3D%20%5B2%2C,no%20rotation)%20to%20make%20nums.",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/check-if-an-array-is-sorted-in-ascending-order",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-the-array-is-sorted-ii",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if the Array is Sorted II",
+      "descriptionText": "Given an array nums of n integers, return true if the array nums is sorted in non-decreasing order or else false.",
+      "constraintsText": "- 1 <= n <= 100\n- 1 <= nums[i] <= 100",
+      "examplesText": [
+        "Input : nums = [1, 2, 3, 4, 5]\nOutput : true\nExplanation : For all i (1 <= i <= 4) it holds nums[i] <= nums[i+1], hence it is sorted and we return true.",
+        "Input : nums = [1, 2, 1, 4, 5]\nOutput : false\nExplanation : For i == 2 it does not hold nums[i] <= nums[i+1], hence it is not sorted and we return false.",
+        "Input : nums = [1,9,6,8,5,4,0]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 1, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5, 7, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tbool isSorted(vector<int>& nums){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public boolean isSorted(ArrayList<Integer> nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 59,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 385,
+    "slug": "sum-of-digits-in-a-given-number",
+    "title": "Sum of Digits in a Given Number",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/recursion-and-backtracking/sum-of-digits-of-a-number-using-recursion",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sum-of-digits-in-a-given-number",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sum of Digits in a Given Number",
+      "descriptionText": "Given an integer num, repeatedly add all its digits until the result has only one digit, and return it.",
+      "constraintsText": "- 0 <= num <= 2^31 - 1",
+      "examplesText": [
+        "Input : num = 529\nOutput : 7\nExplanation : In first iteration the digits sum will be = 5 + 2 + 9 => 16\nIn second iteration the digits sum will be 1 + 6 => 7.\nNow single digit is remaining , so we return it.",
+        "Input : num = 101\nOutput : 2\nExplanation : In first iteration the digits sum will be = 1 + 0 + 1 => 2\nNow single digit is remaining , so we return it.",
+        "Input : num = 38"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "num-0",
+              "key": "num",
+              "label": "Num",
+              "value": "529",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "num-0",
+              "key": "num",
+              "label": "Num",
+              "value": "101",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "num-0",
+              "key": "num",
+              "label": "Num",
+              "value": "8291",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n\tint addDigits(int num){\n\t\t//your code goes here\n\t}\n};",
+      "starterJava": "class Solution {\n    public int addDigits(int num) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 60,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 12,
+    "topicTitle": "Basic Recursion",
+    "topicSlug": "basic-recursion",
+    "id": 381,
+    "slug": "fibonacci-number",
+    "title": "Fibonacci Number",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/fibonacci-number/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/fibonacci-number",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Dynamic Programming",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Linear DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Fibonacci Number",
+      "descriptionText": "The Fibonacci numbers, commonly denoted F(n) form a sequence, called the Fibonacci sequence, such that each number is the sum of the two preceding ones, starting from 0 and 1. That is,\n\n- F(0) = 0, F(1) = 1\n- F(n) = F(n - 1) + F(n - 2), for n > 1.\n\nGiven n, calculate F(n).",
+      "constraintsText": "- 0 <= n <= 20",
+      "examplesText": [
+        "Input : n = 2\nOutput : 1\nExplanation : F(2) = F(1) + F(0) => 1 + 0 => 1.",
+        "Input : n = 3\nOutput : 2\nExplanation : F(3) = F(2) + F(1) => 1 + 1 => 2.",
+        "Input : n = 6"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int fib(int n) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int fib(int n) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-recursion",
+    "difficultyLabel": "Core"
+  }
+]

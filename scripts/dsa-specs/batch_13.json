@@ -1,0 +1,2286 @@
+[
+  {
+    "seq": 235,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 2,
+    "topicTitle": "Constant Window",
+    "topicSlug": "constant-window",
+    "id": 922,
+    "slug": "maximum-points-you-can-obtain-from-cards-",
+    "title": "Maximum Points You Can Obtain from Cards",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/maximum-points-you-can-obtain-from-cards",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/maximum-points-you-can-obtain-from-cards-",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Maximum Points You Can Obtain from Cards ",
+      "descriptionText": "Given N cards arranged in a row, each card has an associated score denoted by the cardScore array. \nChoose exactly k cards. In each step, a card can be chosen either from the beginning or the end of the row. \nThe score is the sum of the scores of the chosen cards.\n\nReturn the maximum score that can be obtained.",
+      "constraintsText": "- 1 <= cardScore.length <= 10^5\n- 1 <= cardScore[i] <=10^4\n- 1 <= k <= cardScore.length",
+      "examplesText": [
+        "Input : cardScore = [1, 2, 3, 4, 5, 6] , k = 3\nOutput : 15\nExplanation : Choosing the rightmost cards will maximize your total score. So optimal cards chosen are the rightmost three cards 4 , 5 , 6.\nTh score is 4 + 5 + 6 => 15.",
+        "Input : cardScore = [5, 4, 1, 8, 7, 1, 3 ] , k = 3\nOutput : 12\nExplanation : In first step we will choose card from beginning with score of 5.\nIn second step we will choose the card from beginning again with score of 4.\nIn third step we will choose the card from end with score of 3.\nThe total score is 5 + 4 + 3 => 12",
+        "Input : cardScore = [9, 10, 1, 2, 3, 5] , k = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 4, 1, 8, 7, 1, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 9, 10, 3, 24, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n  public:\n    int maxScore(vector<int>& cardScore , int k){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int maxScore(int[] cardScore, int k) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--constant-window",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 236,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 3,
+    "topicTitle": "Longest and Smallest Window Problems",
+    "topicSlug": "longest-and-smallest-window-problems",
+    "id": 929,
+    "slug": "longest-substring-without-repeating-characters",
+    "title": "Longest Substring Without Repeating Characters",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/longest-substring-without-repeating-characters",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-substring-without-repeating-characters",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Substring Without Repeating Characters",
+      "descriptionText": "Given a string, S. Find the length of the longest substring without repeating characters.",
+      "constraintsText": "- 1 <= S.length <= 5*10^4\n- S contains only English lowercase letters.",
+      "examplesText": [
+        "Input : S = \"abcddabac\"\nOutput : 4\nExplanation : The answer is \"abcd\" , with a length of 4.",
+        "Input : S = \"aaabbbccc\"\nOutput : 2\nExplanation : The answers are \"ab\" , \"bc\". Both have maximum length 2.",
+        "Input : S = \"aaaa\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "S-0",
+              "key": "S",
+              "label": "S",
+              "value": "abcddabac",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "S-0",
+              "key": "S",
+              "label": "S",
+              "value": "aaabbbccc",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "S-0",
+              "key": "S",
+              "label": "S",
+              "value": "abcdefghi",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n  public:\n    int longestNonRepeatingSubstring(string& s){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int longestNonRepeatingSubstring(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--longest-and-smallest-window-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 237,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 3,
+    "topicTitle": "Longest and Smallest Window Problems",
+    "topicSlug": "longest-and-smallest-window-problems",
+    "id": 930,
+    "slug": "max-consecutive-ones-iii",
+    "title": "Max Consecutive Ones III",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/max-consecutive-ones-iii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/max-consecutive-ones-iii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/max-consecutive-ones-iii",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": " Max Consecutive Ones III",
+      "descriptionText": "Given a binary array nums and an integer k, flip at most k 0's.\nReturn the maximum number of consecutive 1's after performing the flipping operation.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- 0 <= nums[i] <= 1\n- 0 <= k <= nums.length",
+      "examplesText": [
+        "Input : nums = [1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0] , k = 3\nOutput : 10\nExplanation : The maximum number of consecutive 1's are obtained only if we flip the 0's present at position 3, 4, 5 (0 base indexing).\nThe array after flipping becomes [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0].\nThe number of consecutive 1's is 10.",
+        "Input : nums = [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1] , k = 3\nOutput : 9\nExplanation : The underlines 1's are obtained by flipping 0's in the new array.\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1].\nThe number of consecutive 1's is 9.",
+        "Input : nums = [1, 1, 0, 0, 1] , k = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 0, 0, 1, 1, 1, 0, 0, 0, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int longestOnes(vector<int>& nums, int k) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int longestOnes(int[] nums, int k) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--longest-and-smallest-window-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 238,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 3,
+    "topicTitle": "Longest and Smallest Window Problems",
+    "topicSlug": "longest-and-smallest-window-problems",
+    "id": 926,
+    "slug": "fruit-into-baskets",
+    "title": "Fruit Into Baskets",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/fruit-into-baskets/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/fruit-into-baskets",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/fruit-into-baskets",
+    "topicTags": [
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": " Fruit Into Baskets",
+      "descriptionText": "There is only one row of fruit trees on the farm, oriented left to right. An integer array called fruits represents the trees, where fruits[i] denotes the kind of fruit produced by the ith tree.\n\nThe goal is to gather as much fruit as possible, adhering to the owner's stringent rules:\n\n1) There are two baskets available, and each basket can only contain one kind of fruit. The quantity of fruit each basket can contain is unlimited.\n2) Start at any tree, but as you proceed to the right, select exactly one fruit from each tree, including the starting tree. One of the baskets must hold the harvested fruits.\n3) Once reaching a tree with fruit that cannot fit into any basket, stop.\n\nReturn the maximum number of fruits that can be picked.",
+      "constraintsText": "- 1 <= fruits.length <= 10^5\n- 0 <= fruits[i] < fruits.length",
+      "examplesText": [
+        "Input : fruits = [1, 2, 1]\nOutput : 3\nExplanation : We will start from first tree.\nThe first tree produces the fruit of kind '1' and we will put that in the first basket.\nThe second tree produces the fruit of kind '2' and we will put that in the second basket.\nThe third tree produces the fruit of kind '1' and we have first basket that is already holding fruit of kind '1'. So we will put it in first basket.\nHence we were able to collect total of 3 fruits.",
+        "Input : fruits = [1, 2, 3, 2, 2]\nOutput : 4\nExplanation : we will start from second tree.\nThe first basket contains fruits from second , fourth and fifth.\nThe second basket will contain fruit from third tree.\nHence we collected total of 4 fruits.",
+        "Input : fruits = [1, 2, 3, 4, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "fruits-0",
+              "key": "fruits",
+              "label": "Fruits",
+              "value": "[1, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "fruits-0",
+              "key": "fruits",
+              "label": "Fruits",
+              "value": "[1, 2, 3, 2, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "fruits-0",
+              "key": "fruits",
+              "label": "Fruits",
+              "value": "[1, 2, 3, 3, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n  public:\n    int totalFruits(vector<int>& fruits){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int totalFruits(int[] fruits) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--longest-and-smallest-window-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 239,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 3,
+    "topicTitle": "Longest and Smallest Window Problems",
+    "topicSlug": "longest-and-smallest-window-problems",
+    "id": 928,
+    "slug": "longest-substring-with-at-most-k-distinct-characters",
+    "title": "Longest Substring With At Most K Distinct Characters",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/longest-substring-with-at-most-k-distinct-characters",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-substring-with-at-most-k-distinct-characters",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Substring With At Most K Distinct Characters",
+      "descriptionText": "Given a string s and an integer k.Find the length of the longest substring with at most k distinct characters.",
+      "constraintsText": "- 1 <= s.length <= 10^5\n- 1 <= k <= 26",
+      "examplesText": [
+        "Input : s = \"aababbcaacc\" , k = 2\nOutput : 6\nExplanation : The longest substring with at most two distinct characters is \"aababb\".\nThe length of the string 6.",
+        "Input : s = \"abcddefg\" , k = 3\nOutput : 4\nExplanation : The longest substring with at most three distinct characters is \"bcdd\".\nThe length of the string 4.",
+        "Input : s = \"abccab\" , k = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "aababbcaacc",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abcddefg",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abcdeacade",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int kDistinctChar(string& s, int k) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int kDistinctChar(String s, int k) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--longest-and-smallest-window-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 240,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 3,
+    "topicTitle": "Longest and Smallest Window Problems",
+    "topicSlug": "longest-and-smallest-window-problems",
+    "id": 927,
+    "slug": "longest-repeating-character-replacement",
+    "title": "Longest Repeating Character Replacement",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-repeating-character-replacement/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/longest-repeating-character-replacement",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-repeating-character-replacement",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Repeating Character Replacement",
+      "descriptionText": "Given an integer k and a string s, any character in the string can be selected and changed to any other uppercase English character. This operation can be performed up to k times. After completing these steps, return the length of the longest substring that contains the same letter.",
+      "constraintsText": "- 1 <= s.length <= 10^5\n- 0 <= k <= s.length\n- s contains only English uppercase letters.",
+      "examplesText": [
+        "Input : s = \"BAABAABBBAAA\" , k = 2\nOutput : 6\nExplanation : we can change the B present at index 0 , 3 (0 base indexing) to A.\nThe new string is \"AAAAAABBBAAA\".\nThe substring \"AAAAAA\" is the longest substring having same letter with length 6.",
+        "Input : s = \"AABABBA\" , k = 1\nOutput : 4\nExplanation : The underlined characters are changed in the new string obtained.\nThe new string is \"AABBBBA\". The substring \"BBBB\" is the answer.\nThere are other ways to achieve this answer.",
+        "Input : s = \"ABCDEF\" k = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "BAABAABBBAAA",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "AABABBA",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "ABAFEABBRADA",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int characterReplacement(string s, int k) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int characterReplacement(String s, int k) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--longest-and-smallest-window-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 241,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 3,
+    "topicTitle": "Longest and Smallest Window Problems",
+    "topicSlug": "longest-and-smallest-window-problems",
+    "id": 931,
+    "slug": "minimum-window-substring-",
+    "title": "Minimum Window Substring",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-window-substring/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/minimum-window-substring",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-window-substring-",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum Window Substring ",
+      "descriptionText": "Given two strings s and t. Find the smallest window substring of s that includes all characters in t (including duplicates) , in the window. Return the empty string \"\" if no such substring exists.",
+      "constraintsText": "- 1 <= n , m <= 10^5\n- n = s.length\n- m = t.length\n- string s and t consist of uppercase and lowercase letters.",
+      "examplesText": [
+        "Input : s = \"ADOBECODEBANC\" , t = \"ABC\"\nOutput : \"BANC\"\nExplanation : The minimum window substring of string s that contains the string t is \"BANC\".",
+        "Input : s = \"a\" , t = \"a\"\nOutput : \"a\"\nExplanation : The complete string is the minimum window",
+        "Input : s = \"aAbBDdcC\" , t = \"Bc\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "ADOBECODEBANC",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "ABC",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "a",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "a",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "ABsd",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "ABsdEh",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string minWindow(string s, string t) {\n         //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public String minWindow(String s, String t) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--longest-and-smallest-window-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 242,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 3,
+    "topicTitle": "Longest and Smallest Window Problems",
+    "topicSlug": "longest-and-smallest-window-problems",
+    "id": 754,
+    "slug": "minimum-window-subsequence",
+    "title": "Minimum Window Subsequence",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-window-subsequence/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-window-subsequence",
+    "topicTags": [
+      "Strings",
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum Window Subsequence",
+      "descriptionText": "\ufeffGiven strings\u00a0s1\u00a0and\u00a0s2, return\u00a0the minimum contiguous\u00a0substring part of\u00a0s1, so that\u00a0s2\u00a0is a subsequence of the part.\nIf there is no such window in\u00a0s1\u00a0that covers all characters in\u00a0s2, return the empty string\u00a0\"\". If there are multiple such minimum-length windows, return the one with the\u00a0left-most starting index.",
+      "constraintsText": "- 1 <= s1.length <= 2 * 10^4\n- 1 <= s2.length <= 100\n- s1\u00a0and\u00a0s2\u00a0consist of lowercase English letters.",
+      "examplesText": [
+        "Input: s1 = \"abcdebdde\", s2 = \"bde\"\nOutput: \"bcde\"\nExplanation: \n\"bcde\" is the answer because it occurs before \"bdde\" which has the same length.\n\"deb\" is not a smaller window because the elements of s2 in the window must occur in order.",
+        "Input: s1 = \"jmeqsiwvaovvnbstl\", s2 = \"u\"\nOutput: \"\"",
+        "Input: s1=\"fhhjkeejkdjjs\", s2=\u201djkj\u201d"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s1-0",
+              "key": "s1",
+              "label": "S1",
+              "value": "abcdebdde",
+              "isReadonly": false
+            },
+            {
+              "id": "s2-1",
+              "key": "s2",
+              "label": "S2",
+              "value": "bde",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s1-0",
+              "key": "s1",
+              "label": "S1",
+              "value": "jmeqsiwvaovvnbstl",
+              "isReadonly": false
+            },
+            {
+              "id": "s2-1",
+              "key": "s2",
+              "label": "S2",
+              "value": "u",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string minWindow(string s1, string s2) {\n        // User code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public String minWindow(String s1, String s2) {\n        // User code goes here\n        return \"\";\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--longest-and-smallest-window-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 243,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 4,
+    "topicTitle": "Counting Subarrays / Substrings Problems",
+    "topicSlug": "counting-subarrays-and-substrings-problems",
+    "id": 925,
+    "slug": "number-of-substrings-containing-all-three-characters",
+    "title": "Number of Substrings Containing All Three Characters",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-substrings-containing-all-three-characters/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/count-substrings-containing-all-three-characters-a-b-and-c",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-substrings-containing-all-three-characters",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of Substrings Containing All Three Characters",
+      "descriptionText": "Given a string s , consisting only of characters 'a' , 'b' , 'c'.Find the number of substrings that contain at least one occurrence of all these characters 'a' , 'b' , 'c'.",
+      "constraintsText": "- 1 <= s.length <= 5*10^4\n- s consist only of characters 'a' , 'b' , 'c'.",
+      "examplesText": [
+        "Input : s = \"abcba\"\nOutput : 5\nExplanation : The substrings containing at least one occurrence of the characters 'a' , 'b' , 'c' are \"abc\" , \"abcb\" , \"abcba\" , \"bcba\" , \"cba\".",
+        "Input : s = \"ccabcc\"\nOutput : 8\nExplanation : The substrings containing at least one occurrence of the characters 'a' , 'b' , 'c' are \"ccab\" , \"ccabc\" , \"ccabcc\" , \"cab\" , \"cabc\" , \"cabcc\" , \"abc\" , \"abcc\".",
+        "Input : s = \"abccba\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abcba",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "ccabcc",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abcccbab",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int numberOfSubstrings(string s) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {    \n    public int numberOfSubstrings(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--counting-subarrays-and-substrings-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 244,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 4,
+    "topicTitle": "Counting Subarrays / Substrings Problems",
+    "topicSlug": "counting-subarrays-and-substrings-problems",
+    "id": 923,
+    "slug": "binary-subarrays-with-sum",
+    "title": "Binary Subarrays With Sum",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/binary-subarrays-with-sum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/binary-subarrays-with-sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/binary-subarrays-with-sum",
+    "topicTags": [
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Binary Subarrays With Sum",
+      "descriptionText": "Given a binary array nums and an integer goal. Return the number of non-empty subarrays with a sum goal.\n\nA subarray is a continuous part of the array.",
+      "constraintsText": "- 1 <= nums.length <= 3*10^4\n- 0 <= goal <= nums.length\n- nums consist of only 0 and 1.",
+      "examplesText": [
+        "Input : nums = [1, 1, 0, 1, 0, 0, 1] , goal = 3\nOutput : 4\nExplanation : The subarray with sum 3 are\n[1, 1, 0, 1]\n[1, 1, 0, 1, 0]\n[1, 1, 0, 1, 0, 0]\n[1, 0, 1, 0, 0, 1].",
+        "Input : nums = [0, 0, 0, 0, 1] , goal = 0\nOutput : 10\nExplanation : Some of the subarray with sum 0 are\n[0]\n[0, 0]\n[0, 0, 0]\n[0, 0, 0, 0]",
+        "Input : nums = [1, 0, 1, 0, 1], goal = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 0, 1, 0, 0, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[0, 0, 0, 0, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 0, 1, 1, 0, 0, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int numSubarraysWithSum(vector<int>& nums, int goal) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int numSubarraysWithSum(int[] nums, int goal) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--counting-subarrays-and-substrings-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 245,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 4,
+    "topicTitle": "Counting Subarrays / Substrings Problems",
+    "topicSlug": "counting-subarrays-and-substrings-problems",
+    "id": 924,
+    "slug": "count-number-of-nice-subarrays",
+    "title": "Count number of Nice subarrays",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/count-number-of-nice-subarrays/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/count-nice-subarrays",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-number-of-nice-subarrays",
+    "topicTags": [
+      "Arrays",
+      "Hashing",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count number of Nice subarrays",
+      "descriptionText": "Given an array nums and an integer k. An array is called nice if and only if it contains k odd numbers. Find the number of nice subarrays in the given array nums.\n\nA subarray is continuous part of the array.",
+      "constraintsText": "- 1 <= nums.length <= 5*10^4\n- 1 <= nums[i] <= 10^5\n- 1 <= k <= nums.length",
+      "examplesText": [
+        "Input : nums = [1, 1, 2, 1, 1] , k = 3\nOutput : 2\nExplanation : The subarrays with three odd numbers are\n[1, 1, 2, 1]\n[1, 2, 1, 1]",
+        "Input : nums = [4, 8, 2] , k = 1\nOutput : 0\nExplanation : The array does not contain any odd number.",
+        "Input : nums = [41, 3, 5] , k = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 2, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 8, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 5, 7, 9, 3, 19, 25, 23, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int numberOfOddSubarrays(vector<int>& nums, int k) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int numberOfOddSubarrays(int[] nums, int k) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--counting-subarrays-and-substrings-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 246,
+    "moduleOrder": 11,
+    "moduleTitle": "Sliding Window / 2 Pointer",
+    "moduleSlug": "sliding-window-and-2-pointer",
+    "topicOrder": 4,
+    "topicTitle": "Counting Subarrays / Substrings Problems",
+    "topicSlug": "counting-subarrays-and-substrings-problems",
+    "id": 988,
+    "slug": "subarrays-with-k-different-integers",
+    "title": "Subarrays with K Different Integers",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/subarrays-with-k-different-integers/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/subarrays-with-k-different-integers",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/subarrays-with-k-different-integers",
+    "topicTags": [
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Sliding Window"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Subarrays with K Different Integers",
+      "descriptionText": "You are given an integer array nums and an integer k.\nReturn the number of good subarrays of nums.\n\nA good subarray is defined as a contiguous subarray of nums that contains exactly k distinct integers.\nA subarray is a contiguous part of the array.",
+      "constraintsText": "1 <= nums.length <= 2 * 10^4\n1 <= nums[i], k <= nums.length",
+      "examplesText": [
+        "Input: nums = [1, 2, 1, 2, 3], k = 2\u00a0\u00a0\nOutput: 7\u00a0\u00a0\nExplanation: The 7 subarrays with exactly 2 different integers are:\u00a0\u00a0\n[1,2], [2,1], [1,2], [2,3], [1,2,1], [2,1,2], [1,2,1,2]",
+        "Input: nums = [1, 2, 1, 3, 4], k = 3\u00a0\u00a0\nOutput: 3\u00a0\u00a0\nExplanation: The 3 subarrays with exactly 3 different integers are:\u00a0\u00a0\n[1,2,1,3], [2,1,3], [1,3,4]",
+        "Input: nums = [1, 1, 1, 1], k = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 1, 3, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int subarraysWithKDistinct(vector<int>& nums, int k) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int subarraysWithKDistinct(int[] nums, int k) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "sliding-window-and-2-pointer--counting-subarrays-and-substrings-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 247,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 1,
+    "topicTitle": "Implementation",
+    "topicSlug": "implementation",
+    "id": 390,
+    "slug": "implement-stack-using-arrays",
+    "title": "Implement Stack using Arrays",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/implement-a-stack-using-an-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/implement-stack-using-arrays",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Implement Stack using Arrays",
+      "descriptionText": "$89",
+      "constraintsText": "- 1 <= numbers of calls made <= 100\n- 1 <= x <= 100",
+      "examplesText": [
+        "Input: operations = [\"ArrayStack\", \"push\", \"push\", \"top\", \"pop\", \"isEmpty\"]\nnums = [[], [5], [10], [], [], []]\nOutput: [null, null, null, 10, 10, false]\nExplanation:\nArrayStack stack = new ArrayStack();\nstack.push(5);\nstack.push(10);\nstack.top(); // returns 10\nstack.pop(); // returns 10\nstack.isEmpty(); // returns false",
+        "Input: operations = [\"ArrayStack\",\"isEmpty\", \"push\", \"pop\", \"isEmpty\"]\nnums = [[], [], [1], [], []]\nOutput: [null, true, null, 1, true]\nExplanation:\u00a0\nArrayStack stack = new ArrayStack();\nstack.push(1);\nstack.pop(); // returns 1\nstack.isEmpty(); // returns true",
+        "Input: operations = [\"ArrayStack\", \"isEmpty\"]\nnums = [[], []]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[5], [10]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"ArrayStack\", \"push\", \"push\", \"top\", \"pop\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"ArrayStack\",\"isEmpty\", \"push\", \"pop\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"ArrayStack\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class ArrayStack {\npublic:\n    ArrayStack() {\n    }\n    \n    void push(int x) {\n   \n    }\n    \n    int pop() {\n  \n    }\n    \n    int top() {\n    \n    }\n    \n    bool isEmpty() {\n  \n    }\n};",
+      "starterJava": "class ArrayStack {\n    public ArrayStack() {\n        \n    }\n\n    public void push(int x) {\n       \n    }\n\n    public int pop() {\n      \n    }\n\n    public int top() {\n        \n    }\n\n    public boolean isEmpty() {\n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 248,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 1,
+    "topicTitle": "Implementation",
+    "topicSlug": "implementation",
+    "id": 387,
+    "slug": "implement-queue-using-arrays",
+    "title": "Implement Queue using Arrays",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/implement-a-queue-using-an-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/implement-queue-using-arrays",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Implement Queue using Arrays",
+      "descriptionText": "Implement a First-In-First-Out (FIFO) queue using an array. The implemented queue should support the following operations: push, peek, pop, and isEmpty.\n\nImplement the ArrayQueue class:\n\nvoid push(int x): Adds element x to the end of the queue.\nint pop(): Removes and returns the front element of the queue.\nint peek(): Returns the front element of the queue without removing it.\nboolean isEmpty(): Returns true if the queue is empty, false otherwise.",
+      "constraintsText": "- 1 <= numbers of calls made <= 100\n- 1 <= x <= 100",
+      "examplesText": [
+        "Input:\n[\"ArrayQueue\", \"push\", \"push\", \"peek\", \"pop\", \"isEmpty\"]\n[[], [5], [10], [], [], []]\nOutput: [null, null, null, 5, 5, false]\nExplanation:\nArrayQueue queue = new ArrayQueue();\nqueue.push(5);\nqueue.push(10);\nqueue.peek(); // returns 5\nqueue.pop(); // returns 5\nqueue.isEmpty(); // returns false",
+        "Input:\n[\"ArrayQueue\", \"isEmpty\"]\n[[]]\nOutput:[null, true]\nExplanation:\nArrayQueue queue = new ArrayQueue();\nqueue.isEmpty(); // returns true",
+        "Input:\n[\"ArrayQueue\", \"push\", \"pop\", \"isEmpty\"]\n[[], [1], [], []]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[5], [10]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"ArrayQueue\", \"push\", \"push\", \"peek\", \"pop\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"ArrayQueue\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"ArrayQueue\", \"push\", \"pop\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class ArrayQueue {\npublic:\n    ArrayQueue() {\n    }\n    \n    void push(int x) {\n   \n    }\n    \n    int pop() {\n  \n    }\n    \n    int peek() {\n    \n    }\n    \n    bool isEmpty() {\n  \n    }\n};",
+      "starterJava": "class ArrayQueue {\n    public ArrayQueue() {\n        \n    }\n\n    public void push(int x) {\n       \n    }\n\n    public int pop() {\n      \n    }\n\n    public int peek() {\n        \n    }\n\n    public boolean isEmpty() {\n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 249,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 1,
+    "topicTitle": "Implementation",
+    "topicSlug": "implementation",
+    "id": 392,
+    "slug": "implement-stack-using-queue",
+    "title": "Implement Stack using Queue",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/implement-stack-using-queues/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/implement-stack-using-queue",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Implement Stack using Queue",
+      "descriptionText": "Implement a Last-In-First-Out (LIFO) stack using a single queue. The implemented stack should support the following operations: push, pop, top, and isEmpty.\n\nImplement the QueueStack class:\n\nvoid push(int x): Pushes element x onto the stack.\nint pop(): Removes and returns the top element of the stack.\nint top(): Returns the top element of the stack without removing it.\nboolean isEmpty(): Returns true if the stack is empty, false otherwise.",
+      "constraintsText": "- 1 <= numbers of calls made <= 100\n- 1 <= x <= 100",
+      "examplesText": [
+        "Input:\n[\"QueueStack\", \"push\", \"push\", \"pop\", \"top\", \"isEmpty\"]\n[[], [4], [8], [], [], []]\nOutput: [null, null, null, 8, 4, false]\nExplanation:\nQueueStack stack = new QueueStack();\nstack.push(4);\nstack.push(8);\nstack.pop(); // returns 8\nstack.top(); // returns 4\nstack.isEmpty(); // returns false",
+        "Input:\n[\"QueueStack\", \"isEmpty\"]\n[[]]\nOutput:[null, true]\nExplanation:\n\u00a0QueueStack stack = new QueueStack();\nstack.isEmpty(); // returns true",
+        "Input:\n[\"QueueStack\", \"push\", \"pop\", \"isEmpty\"]\n[[], [6], [], []]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[4], [8]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"QueueStack\", \"push\", \"push\", \"pop\", \"top\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"QueueStack\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[6]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"QueueStack\", \"push\", \"pop\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class QueueStack {\npublic:\n    QueueStack() {\n    }\n    \n    void push(int x) {\n   \n    }\n    \n    int pop() {\n  \n    }\n    \n    int top() {\n    \n    }\n    \n    bool isEmpty() {\n  \n    }\n};",
+      "starterJava": "class QueueStack {\n    public QueueStack() {\n        \n    }\n\n    public void push(int x) {\n       \n    }\n\n    public int pop() {\n      \n    }\n\n    public int top() {\n        \n    }\n\n    public boolean isEmpty() {\n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 250,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 1,
+    "topicTitle": "Implementation",
+    "topicSlug": "implementation",
+    "id": 389,
+    "slug": "implement-queue-using-stack",
+    "title": "Implement Queue using Stack",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/implement-queue-using-stacks/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/implement-a-queue-using-stacks",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/implement-queue-using-stack",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Implement Queue using Stack",
+      "descriptionText": "Implement a First-In-First-Out (FIFO) queue using two stacks. The implemented queue should support the following operations: push, pop, peek, and isEmpty.\n\nImplement the StackQueue class:\n\nvoid push(int x): Adds element x to the end of the queue.\nint pop(): Removes and returns the front element of the queue.\nint peek(): Returns the front element of the queue without removing it.\nboolean isEmpty(): Returns true if the queue is empty, false otherwise.",
+      "constraintsText": "- 1 <= numbers of calls made <= 100\n- 1 <= x <= 100",
+      "examplesText": [
+        "Input:\n[\"StackQueue\", \"push\", \"push\", \"pop\", \"peek\", \"isEmpty\"]\n[[], [4], [8], [], [], []]\nOutput:[null, null, null, 4, 8, false]\nExplanation:\nStackQueue queue = new StackQueue();\nqueue.push(4);\nqueue.push(8);\nqueue.pop(); // returns 4\nqueue.peek(); // returns 8\nqueue.isEmpty(); // returns false",
+        "Input:\n[\"StackQueue\", \"isEmpty\"]\n[[]]\nOutput: [null, true]\nExplanation:\nStackQueue queue = new StackQueue();\nqueue.isEmpty(); // returns true",
+        "Input:\n[\"StackQueue\", \"push\", \"pop\", \"isEmpty\"]\n[[], [6], [], []]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ [4], [8]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"StackQueue\", \"push\", \"push\", \"pop\", \"peek\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"StackQueue\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[6]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"StackQueue\", \"push\", \"pop\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class StackQueue {\npublic:\n    StackQueue() {\n    }\n    \n    void push(int x) {\n   \n    }\n    \n    int pop() {\n  \n    }\n    \n    int peek() {\n    \n    }\n    \n    bool isEmpty() {\n  \n    }\n};",
+      "starterJava": "class StackQueue {\n    public StackQueue() {\n        \n    }\n\n    public void push(int x) {\n       \n    }\n\n    public int pop() {\n      \n    }\n\n    public int peek() {\n        \n    }\n\n    public boolean isEmpty() {\n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 251,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 1,
+    "topicTitle": "Implementation",
+    "topicSlug": "implementation",
+    "id": 391,
+    "slug": "implement-stack-using-linkedlist",
+    "title": "Implement stack using Linkedlist",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/implement-a-stack-using-a-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/implement-stack-using-linkedlist",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Implement stack using Linkedlist",
+      "descriptionText": "Implement a Last-In-First-Out (LIFO) stack using a singly linked list. The implemented stack should support the following operations: push, pop, top, and isEmpty.\n\nImplement the LinkedListStack class:\n\nvoid push(int x): Pushes element x onto the stack.\nint pop(): Removes and returns the top element of the stack.\nint top(): Returns the top element of the stack without removing it.\nboolean isEmpty(): Returns true if the stack is empty, false otherwise.",
+      "constraintsText": "- 1 <= numbers of calls made <= 100\n- 1 <= x <= 100",
+      "examplesText": [
+        "Input:\n[\"LinkedListStack\", \"push\", \"push\", \"pop\", \"top\", \"isEmpty\"]\n[[], [3], [7], [], [], []]\n\nOutput: [null, null, null, 7, 3, false]\nExplanation:\nLinkedListStack stack = new LinkedListStack();\nstack.push(3);\nstack.push(7);\nstack.pop(); // returns 7\nstack.top(); // returns 3\nstack.isEmpty(); // returns false",
+        "Input:\n[\"LinkedListStack\", \"isEmpty\"]\n[[]]\n\nOutput: [null, true]\nExplanation:\nLinkedListStack stack = new LinkedListStack();\nstack.isEmpty(); // returns true",
+        "Input:\n[\"LinkedListStack\", \"push\", \"pop\", \"isEmpty\"]\n[[], [2], [], []]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[3], [7]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"LinkedListStack\", \"push\", \"push\", \"pop\", \"top\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"LinkedListStack\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[2]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"LinkedListStack\", \"push\", \"pop\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class LinkedListStack {\npublic:\n    LinkedListStack() {\n\n    }\n    \n    void push(int x) {\n   \n    }\n    \n    int pop() {\n  \n    }\n    \n    int top() {\n    \n    }\n    \n    bool isEmpty() {\n  \n    }\n};",
+      "starterJava": "class LinkedListStack {\n    public LinkedListStack() {\n        \n    }\n\n    public void push(int x) {\n       \n    }\n\n    public int pop() {\n      \n    }\n\n    public int top() {\n        \n    }\n\n    public boolean isEmpty() {\n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 252,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 1,
+    "topicTitle": "Implementation",
+    "topicSlug": "implementation",
+    "id": 388,
+    "slug": "implement-queue-using-linkedlist",
+    "title": "Implement queue using Linkedlist",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/implement-queue-using-linkedlist",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Implement queue using Linkedlist",
+      "descriptionText": "Implement a First-In-First-Out (FIFO) queue using a singly linked list. The implemented queue should support the following operations: push, pop, peek, and isEmpty.\n\nImplement the LinkedListQueue class:\n\nvoid push(int x): Adds element x to the end of the queue.\nint pop(): Removes and returns the front element of the queue.\nint peek(): Returns the front element of the queue without removing it.\nboolean isEmpty(): Returns true if the queue is empty, false otherwise.",
+      "constraintsText": "- 1 <= numbers of calls made <= 100\n- 1 <= x <= 100",
+      "examplesText": [
+        "Input:\n[\"LinkedListQueue\", \"push\", \"push\", \"peek\", \"pop\", \"isEmpty\"]\n[[], [3], [7], [], [], []]\nOutput:[null, null, null, 3, 3, false]\nExplanation:\nLinkedListQueue queue = new LinkedListQueue();\nqueue.push(3);\nqueue.push(7);\nqueue.peek(); // returns 3\nqueue.pop(); // returns 3\nqueue.isEmpty(); // returns false",
+        "Input:\n[\"LinkedListQueue\", \"push\", \"pop\", \"isEmpty\"]\n[[], [2], [], []]\nOutput: [null, null, 2, true]\nExplanation:\nLinkedListQueue queue = new LinkedListQueue();\nqueue.push(2);\nqueue.pop(); // returns 2\nqueue.isEmpty(); // returns true",
+        "Input:[\"LinkedListQueue\", \"isEmpty\"]\n[[]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[3], [7]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"LinkedListQueue\", \"push\", \"push\", \"peek\", \"pop\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[2]]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"LinkedListQueue\", \"push\", \"pop\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"LinkedListQueue\", \"isEmpty\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class LinkedListQueue {\npublic:\n    LinkedListQueue() {\n    }\n    \n    void push(int x) {\n   \n    }\n    \n    int pop() {\n  \n    }\n    \n    int peek() {\n    \n    }\n    \n    bool isEmpty() {\n  \n    }\n};",
+      "starterJava": "class LinkedListQueue {\n    public LinkedListQueue() {\n        \n    }\n\n    public void push(int x) {\n       \n    }\n\n    public int pop() {\n      \n    }\n\n    public int peek() {\n        \n    }\n\n    public boolean isEmpty() {\n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 253,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 1,
+    "topicTitle": "Implementation",
+    "topicSlug": "implementation",
+    "id": 966,
+    "slug": "balanced-paranthesis",
+    "title": "Balanced Paranthesis",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/valid-parentheses/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/check-balanced-parentheses-using-a-stack",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/balanced-paranthesis",
+    "topicTags": [
+      "Stack & Queues",
+      "Strings"
+    ],
+    "patternTags": [
+      "Parentheses Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Balanced Paranthesis",
+      "descriptionText": "Given string str containing just the characters '(', ')', '{', '}', '[' and ']', check if the input string is valid and return true if the string is balanced otherwise return false.",
+      "constraintsText": "1 <= str.length <= 10^4\nstr consists of parentheses only '()[]{}'.",
+      "examplesText": [
+        "Input: str = \u201c()[{}()]\u201d\nOutput: True\nExplanation: As every open bracket has its corresponding\u00a0close bracket. Match parentheses are in correct order\u00a0hence they are balanced.",
+        "Input: str = \u201c[()\u201d\nOutput: False\nExplanation: As \u2018[\u2018 does not have \u2018]\u2019 hence it is\u00a0not valid and will return false.",
+        "Input: str = \"{[()]}\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "8",
+              "isReadonly": false
+            },
+            {
+              "id": "str-1",
+              "key": "str",
+              "label": "Str",
+              "value": "()[{}()]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "str-1",
+              "key": "str",
+              "label": "Str",
+              "value": "[()",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "str-1",
+              "key": "str",
+              "label": "Str",
+              "value": "{[()]}",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isValid(string str) {\n       \n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isValid(String str) {\n        \n    }\n}"
+    },
+    "topicId": "stack-and-queues--implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 254,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 2,
+    "topicTitle": "Prefix, Infix and Postfix Conversions",
+    "topicSlug": "expression-conversions",
+    "id": 586,
+    "slug": "infix-to-postfix-conversion",
+    "title": "Infix to Postfix Conversion",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/infix-to-postfix-conversion",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Expression Evaluation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Infix to Postfix Conversion",
+      "descriptionText": "$89",
+      "constraintsText": "- 1 <= expression.length <= 10^4\n- The expression is syntactically valid and properly parenthesized\n- Operands are always single characters\n- No whitespace appears in the input or output\n- All operators are binary",
+      "examplesText": [
+        "Input: expression = \"a+b*c\"\nOutput: \"abc*+\"\nExplanation: \nMultiplication has higher precedence than addition, so b * c is evaluated first, then added to a.",
+        "Input: expression = \"(a+b)*c\"\nOutput: \"ab+c*\"\nExplanation: \nThe parentheses ensure that a + b is evaluated before multiplying with c.",
+        "Input: expression = \"a+b*c^d-e^f*g+h\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "a+b*c",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "(a+b)*c",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "a",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string infixToPostfix(string s) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public String infixToPostfix(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "stack-and-queues--expression-conversions",
+    "difficultyLabel": "Core"
+  }
+]

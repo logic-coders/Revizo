@@ -1,0 +1,2121 @@
+[
+  {
+    "seq": 415,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 7,
+    "topicTitle": "LIS",
+    "topicSlug": "lis-dp",
+    "id": 851,
+    "slug": "print-longest-increasing-subsequence",
+    "title": "Print Longest Increasing Subsequence",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/print-longest-increasing-subsequence",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/print-longest-increasing-subsequence",
+    "topicTags": [
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "LIS / Sequence DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Print Longest Increasing Subsequence",
+      "descriptionText": "Given an array of n integers arr, return the Longest Increasing Subsequence (LIS) that is Index-wise Lexicographically Smallest.\n\nThe Longest Increasing Subsequence (LIS) is the longest subsequence where all elements are in strictly increasing order.\nA subsequence A1 is Index-wise Lexicographically Smaller than another subsequence A2 if, at the first position where A1 and A2 differ, the element in A1 appears earlier in the array arr than corresponding element in S2.\n\nYour task is to return the LIS that is Index-wise Lexicographically Smallest from the given array.",
+      "constraintsText": "- 1 <= arr.length <= 10^3\n- -10^6 <= arr[i] <= 10^6",
+      "examplesText": [
+        "Input: arr = [10, 22, 9, 33, 21, 50, 41, 60, 80]\nOutput: [10, 22, 33, 50, 60, 80]\nExplanation: The LIS is [10, 22, 33, 41, 60, 80] and it is the index-wise lexicographically smallest.",
+        "Input: arr = [1, 3, 2, 4, 6, 5]\nOutput: [1, 3, 4, 6]\nExplanation: Possible LIS sequences are [1, 3, 4, 6] and [1, 2, 4, 6]. Since [1, 3, 4, 6] is Index-wise Lexicographically Smaller, it is the result.",
+        "Input: arr = [5, 6, 1, 2, 3, 4, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[10, 22, 9, 33, 21, 50, 41, 60, 80]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 3, 2, 4, 6, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    vector<int> longestIncreasingSubsequence(vector<int>& arr) {\n   \n    }\n};",
+      "starterJava": "class Solution {\n    public List<Integer> longestIncreasingSubsequence(int[] arr) {\n   \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--lis-dp",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 416,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 7,
+    "topicTitle": "LIS",
+    "topicSlug": "lis-dp",
+    "id": 603,
+    "slug": "largest-divisible-subset",
+    "title": "Largest Divisible Subset",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/largest-divisible-subset/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/largest-divisible-subset",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/largest-divisible-subset",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "LIS / Sequence DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Largest Divisible Subset",
+      "descriptionText": "Given an array nums of positive integers, the task is to find the largest subset such that every pair (a, b) of elements in the subset satisfies a % b == 0 or b % a == 0. \n\nReturn the subset in any order. If there are multiple solutions, return any one of them.\n\nNote: As there can be multiple correct answers, the compiler returns 1 if the answer is valid, else 0.",
+      "constraintsText": "- 1 <= nums.length <= 10^3\n- 1 <= nums[i] <= 10^6",
+      "examplesText": [
+        "Input: nums = [3, 5, 10, 20]\nOutput: [5, 10, 20]\nExplanation: \nThe subset [5, 10, 20] satisfies the divisibility condition: 10 % 5 == 0 and 20 % 10 == 0.",
+        "Input: nums = [16, 8, 2, 4, 32]\nOutput: [2, 4, 8, 16, 32]\nExplanation: \nThe entire array forms a divisible subset since 32 % 16 == 0, 16 % 8 == 0, and so on.",
+        "Input: nums\u00a0= [7, 14, 28, 3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 5, 10, 20]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[16, 8, 2, 4, 32]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> largestDivisibleSubset(vector<int> nums) {\n      \n    }\n};\n",
+      "starterJava": "class Solution {\n    public List<Integer> largestDivisibleSubset(int[] nums) {\n        \n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--lis-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 417,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 7,
+    "topicTitle": "LIS",
+    "topicSlug": "lis-dp",
+    "id": 640,
+    "slug": "longest-string-chain",
+    "title": "Longest String Chain",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-string-chain/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-string-chain",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "LIS / Sequence DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest String Chain",
+      "descriptionText": "You are given an array of words where each word consists of lowercase English letters.\n\nword_A is a predecessor of word_B if and only if we can insert exactly one letter anywhere in word_A without changing the order of the other characters to make it equal to word_B.\n\nFor example, \"abc\" is a predecessor of \"abac\", while \"cba\" is not a predecessor of \"bcad\".\n\nA word chain is a sequence of words [word_1, word_2, ..., word_k] with k >= 1, where word_1 is a predecessor of word_2, word_2 is a predecessor of word_3, and so on. A single word is trivially a word chain with k == 1.\n\nReturn the length of the longest possible word chain with words chosen from the given list of words.",
+      "constraintsText": "- 1 <= words.length <= 1000\n- 1 <= words[i].length <= 25\n- words[i] only consists of lowercase English letters.",
+      "examplesText": [
+        "Input: words = [\"a\", \"ab\", \"abc\", \"abcd\", \"abcde\"]\nOutput: 5\nExplanation: The longest chain is [\"a\", \"ab\", \"abc\", \"abcd\", \"abcde\"].\nEach word in the chain is formed by adding exactly one character to the previous word.",
+        "Input: words = [\"dog\", \"dogs\", \"dots\", \"dot\", \"d\", \"do\"]\nOutput: 4\nExplanation: The longest chain is [\"d\", \"do\", \"dot\", \"dots\"].\nEach word is formed by inserting one character into the previous word.",
+        "Input: words = [\"a\", \"aa\", \"aaa\", \"aaaa\", \"b\", \"bb\", \"bbb\"]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "words-0",
+              "key": "words",
+              "label": "Words",
+              "value": "[\"a\", \"ab\", \"abc\", \"abcd\", \"abcde\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "words-0",
+              "key": "words",
+              "label": "Words",
+              "value": " [\"dog\", \"dogs\", \"dots\", \"dot\", \"d\", \"do\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int longestStringChain(vector<string>& words) {\n           \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int longestStringChain(String[] words) {\n       \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--lis-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 418,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 7,
+    "topicTitle": "LIS",
+    "topicSlug": "lis-dp",
+    "id": 633,
+    "slug": "longest-bitonic-subsequence",
+    "title": "Longest Bitonic Subsequence",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-bitonic-subsequence",
+    "topicTags": [
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "LIS / Sequence DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Bitonic Subsequence",
+      "descriptionText": "Given an array arr of n integers, the task is to find the length of the longest bitonic sequence. A sequence is considered bitonic if it is strictly increasing, strictly decreasing, or strictly increases and then strictly decreases.. The sequence does not have to be contiguous.",
+      "constraintsText": "- 1 <= arr.length <= 10^3\n-  -106<= arr[i] <= 10^6",
+      "examplesText": [
+        "Input: arr = [5, 1, 4, 2, 3, 6, 8, 7]\nOutput: 6\nExplanation: The longest bitonic sequence is [1, 2, 3, 6, 8, 7] with length 6.",
+        "Input: arr = [10, 20, 30, 40, 50, 40, 30, 20]\nOutput: 8\nExplanation: The entire array is bitonic, increasing up to 50 and then decreasing.",
+        "Input: arr = [12, 11, 10, 15, 18, 17, 16, 14]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[5, 1, 4, 2, 3, 6, 8, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[10, 20, 30, 40, 50, 40, 30, 20]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    int LongestBitonicSequence(vector<int> arr) {\n   \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int LongestBitonicSequence(int[] arr) {\n      \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--lis-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 419,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 7,
+    "topicTitle": "LIS",
+    "topicSlug": "lis-dp",
+    "id": 780,
+    "slug": "number-of-longest-increasing-subsequences",
+    "title": "Number of Longest Increasing Subsequences",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-longest-increasing-subsequence/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-longest-increasing-subsequences",
+    "topicTags": [
+      "Dynamic Programming",
+      "Advanced Range Data Structures",
+      "Arrays"
+    ],
+    "patternTags": [
+      "LIS / Sequence DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of Longest Increasing Subsequences",
+      "descriptionText": "Given an integer array nums, find the number of Longest Increasing Subsequences (LIS) in the array.",
+      "constraintsText": "- 1 <= nums.length <= 10^3\n- -10^6 <= nums[i] <= 10^6",
+      "examplesText": [
+        "Input: nums = [1, 3, 5, 4, 7]\nOutput: 2\nExplanation: There are two LIS of length 4:\n[1, 3, 4, 7]\n[1, 3, 5, 7].",
+        "Input: nums = [2, 2, 2, 2, 2]\nOutput: 5\nExplanation: All elements are the same, so every single element can form an LIS of length 1. There are 5 such subsequences.",
+        "Input: nums = [10, 9, 2, 5, 3, 7, 101, 18]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 5, 4, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 2, 2, 2, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int numberOfLIS(vector<int> nums) {\n     \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int numberOfLIS(int[] nums) {\n     \n    }\n}\n\n\n\n\n"
+    },
+    "topicId": "dynamic-programming--lis-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 420,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 308,
+    "slug": "longest-common-subsequence",
+    "title": "Longest common subsequence",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-common-subsequence/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/longest-common-subsequence",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-common-subsequence",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest common subsequence",
+      "descriptionText": "Given two strings str1 and str2, find the length of their longest common subsequence.\n\nA subsequence is a sequence that appears in the same relative order but not necessarily contiguous and a common subsequence of two strings is a subsequence that is common to both strings.",
+      "constraintsText": "- n=str1.length\n- m=str2.length\n- 1<= n, m <=10^3\n- str1 and str2 are in lowercase alphabet",
+      "examplesText": [
+        "Input: str1 = \"bdefg\", str2 = \"bfg\"\nOutput: 3\nExplanation: The longest common subsequence is \"bfg\", which has a length of 3.",
+        "Input: str1 = \"mnop\", str2 = \"mnq\"\nOutput: 2\nExplanation: The longest common subsequence is \"mn\", which has a length of 2.",
+        "Input: str1 = \"abc\", str2 = \"dafb\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "m-0",
+              "key": "m",
+              "label": "M",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "str1-2",
+              "key": "str1",
+              "label": "Str1",
+              "value": "bdefg",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-3",
+              "key": "str2",
+              "label": "Str2",
+              "value": "bfg",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "m-0",
+              "key": "m",
+              "label": "M",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "str1-2",
+              "key": "str1",
+              "label": "Str1",
+              "value": "mnop",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-3",
+              "key": "str2",
+              "label": "Str2",
+              "value": "mnq",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "m-0",
+              "key": "m",
+              "label": "M",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "str1-2",
+              "key": "str1",
+              "label": "Str1",
+              "value": "abc",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-3",
+              "key": "str2",
+              "label": "Str2",
+              "value": "dafb",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    int lcs(string str1, string str2) {\n\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int lcs( String str1, String str2) {\n     \n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 421,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 309,
+    "slug": "longest-common-substring",
+    "title": "Longest common substring",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-common-substring",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest common substring",
+      "descriptionText": "Given two strings str1 and str2, find the length of their longest common substring.\n\nA substring is a contiguous sequence of characters within a string.",
+      "constraintsText": "- n=str1.length\n- m=str2.length\n- 1<= n, m <=10^3\n- str1 and str2 are in lowercase alphabet",
+      "examplesText": [
+        "Input: str1 = \"abcde\", str2 = \"abfce\"\nOutput: 2\nExplanation: The longest common substring is \"ab\", which has a length of 2.",
+        "Input: str1 = \"abcdxyz\", str2 = \"xyzabcd\"\nOutput: 4\nExplanation: The longest common substring is \"abcd\", which has a length of 4.",
+        "Input: str1 = \"abcdef\", str2 = \"ghijkl\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "str1-0",
+              "key": "str1",
+              "label": "Str1",
+              "value": "abcde",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-1",
+              "key": "str2",
+              "label": "Str2",
+              "value": "abfce",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "str1-0",
+              "key": "str1",
+              "label": "Str1",
+              "value": "abcdxyz",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-1",
+              "key": "str2",
+              "label": "Str2",
+              "value": "xyzabcd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "str1-0",
+              "key": "str1",
+              "label": "Str1",
+              "value": "abcdef",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-1",
+              "key": "str2",
+              "label": "Str2",
+              "value": "ghijkl",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public: int longestCommonSubstr (string str1, string str2){\n      \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int longestCommonSubstr(String str1, String str2) {\n     \n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 422,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 310,
+    "slug": "longest-palindromic-subsequence",
+    "title": "Longest palindromic subsequence",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-palindromic-subsequence/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/longest-palindromic-subsequence",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-palindromic-subsequence",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest palindromic subsequence",
+      "descriptionText": "Given a string, Find the longest palindromic subsequence length in given string. \n\nA palindrome is a sequence that reads the same backwards as forward.\nA subsequence is a sequence that can be derived from another sequence by deleting some or no elements without changing the order of the remaining elements.",
+      "constraintsText": "- 1 \u2264 s.length \u2264 1000",
+      "examplesText": [
+        "Input: s = \"eeeme\"\nOutput: 4\nExplanation: The longest palindromic subsequence is \"eeee\", which has a length of 4.",
+        "Input: s = \"annb\"\nOutput: 2\nExplanation: The longest palindromic subsequence is \"nn\", which has a length of 2.",
+        "Input: s = \"s\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "eeeme",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "annb",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "s",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public: \n        int longestPalinSubseq(string s) {\n            //your code goes here\n        }\n};\n",
+      "starterJava": "class Solution {\n    public int longestPalinSubseq(String s) {\n      \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 423,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 312,
+    "slug": "minimum-insertions-to-make-string-palindrome",
+    "title": "Minimum insertions to make string palindrome",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-insertions-to-make-string-palindrome",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum insertions to make string palindrome",
+      "descriptionText": "Given a string s, find the minimum number of insertions needed to make it a palindrome. A palindrome is a sequence that reads the same backward as forward. You can insert characters at any position in the string.",
+      "constraintsText": "- 1 <= s.length <= 1000,\n- s consists of only lowercase English letters",
+      "examplesText": [
+        "Input: s = \"abcaa\"\n\nOutput: 2\n\nExplanation: Insert 2 characters \"c\", and \"b\" to make \"abcacba\", which is a palindrome.",
+        "Input: s = \"ba\"\n\nOutput: 1\n\nExplanation: Insert \"a\" at the beginning to make \"aba\", which is a palindrome.",
+        "Input: s = \"madam\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abcaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "ba",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "madam",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{   \npublic: int minInsertion(string s) {\n   \n  }\n};\n",
+      "starterJava": "class Solution {\n    public int minInsertion(String s) {\n        \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 424,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 311,
+    "slug": "minimum-insertions-or-deletions-to-convert-string-a-to-b",
+    "title": "Minimum insertions or deletions to convert string A to B",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/delete-operation-for-two-strings/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-insertions-or-deletions-to-convert-string-a-to-b",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum insertions or deletions to convert string A to B",
+      "descriptionText": "Given two strings str1 and str2, find the minimum number of insertions and deletions in string str1 required to transform str1 into str2.\n\nInsertion and deletion of characters can take place at any position in the string.",
+      "constraintsText": "- 1 \u2264 str1.length, str2.length \u2264 1000",
+      "examplesText": [
+        "Input: str1 = \"kitten\", str2 = \"sitting\"\nOutput: 5\nExplanation:  To transform \"kitten\" to \"sitting\", delete \"k\" to get \"itten\", insert \"s\" at the beginning to get \"sitten\", delete \"e\" to get \"sittn\", then insert \"i\" to get \"sittin\", and insert \"g\" at the end to get \"sitting\".To transform \"kitten\" to \"sitting\", delete \"k\" and insert \"s\" to get \"sitten\", then insert \"i\" to get \"sittin\", and insert \"g\" at the end to get \"sitting\".",
+        "Input: str1 = \"flaw\", str2 = \"lawn\"\nOutput: 2\nExplanation: To transform \"flaw\" to \"lawn\", delete \"f\" and insert \"n\" at the end. Hence minimum number of operations required is 2\".",
+        "Input: str1 = \"abcdef\", str2 = \"ghijkl\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "str1-0",
+              "key": "str1",
+              "label": "Str1",
+              "value": "kitten",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-1",
+              "key": "str2",
+              "label": "Str2",
+              "value": "sitting",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "str1-0",
+              "key": "str1",
+              "label": "Str1",
+              "value": "flaw",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-1",
+              "key": "str2",
+              "label": "Str2",
+              "value": "lawn",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "str1-0",
+              "key": "str1",
+              "label": "Str1",
+              "value": "abcdef",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-1",
+              "key": "str2",
+              "label": "Str2",
+              "value": "ghijkl",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n\tpublic: int minOperations(string str1, string str2) { \n\t    \n\t} \n};",
+      "starterJava": "class Solution {\n    public int minOperations(String str1, String str2) {\n\n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 425,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 313,
+    "slug": "shortest-common-supersequence",
+    "title": "Shortest common supersequence",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/shortest-common-supersequence/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/shortest-common-supersequence",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Shortest common supersequence",
+      "descriptionText": "Given two strings str1 and str2, find the shortest common supersequence.\n\nThe shortest common supersequence is the shortest string that contains both str1 and str2 as subsequences.\n\nNote: The problem may have multiple valid answers. Since the return type is a string, the judge will output 1 if your returned string is a valid shortest common supersequence and 0 otherwise.",
+      "constraintsText": "- 1 <= str1.length, str2.length <= 1000\n- str1 and str2 consist of lowercase English letters.",
+      "examplesText": [
+        "Input: str1 = \"mno\", str2 = \"nop\"\nOutput: \"mnop\"\nExplanation: The shortest common supersequence is \"mnop\". It contains \"mno\" as the first three characters and \"nop\" as the last three characters, thus including both strings as subsequences.",
+        "Input: str1 = \"dynamic\", str2 = \"program\"\nOutput: \"dynprogramic\"\nExplanation: The shortest common supersequence is \"dynprogramic\". It includes all characters from both \"dynamic\" and \"program\", with minimal overlap. For example, \"dynamic\" appears as \"dyn...amic\" and \"program\" appears as \"...program...\" within \"dynprogramic\".",
+        "Input: str1 = \"apple\", str2 = \"orange\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "str1-0",
+              "key": "str1",
+              "label": "Str1",
+              "value": "mno",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-1",
+              "key": "str2",
+              "label": "Str2",
+              "value": "nop",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "str1-0",
+              "key": "str1",
+              "label": "Str1",
+              "value": "dynamic",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-1",
+              "key": "str2",
+              "label": "Str2",
+              "value": "program",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "str1-0",
+              "key": "str1",
+              "label": "Str1",
+              "value": "apple",
+              "isReadonly": false
+            },
+            {
+              "id": "str2-1",
+              "key": "str2",
+              "label": "Str2",
+              "value": "orange",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public: string shortestCommonSupersequence(string str1, string str2){\n     \n    }\n};",
+      "starterJava": "class Solution {\n    public String shortestCommonSupersequence(String str1, String str2) {\n   \n    }\n}\n\n\n"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 426,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 306,
+    "slug": "distinct-subsequences",
+    "title": "Distinct subsequences",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/distinct-subsequences/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/distinct-subsequences",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Distinct subsequences",
+      "descriptionText": "Given two strings s and t, return the number of distinct subsequences of s that equal t.\n\nA subsequence of a string is a new string generated from the original string with some characters (can be none) deleted without changing the relative order of the remaining characters. For example, \"ace\" is a subsequence of \"abcde\" while \"aec\" is not.\n\nThe task is to count how many different ways we can form t from s by deleting some (or no) characters from s. Return the result modulo 10^9+7.",
+      "constraintsText": "- 1 <= s.length, t.length <= 1000",
+      "examplesText": [
+        "Input: s = \"axbxax\", t = \"axa\"\n\nOutput: 2\n\nExplanation: In the string \"axbxax\", there are two distinct subsequences \"axa\":\n\n(a)(x)bx(a)x\n(a)xb(x)(a)x",
+        "Input: s = \"babgbag\", t = \"bag\"\n\nOutput: 5\n\nExplanation: In the string \"babgbag\", there are five distinct subsequences \"bag\":\n\n(ba)(b)(ga)(g)\n(ba)(bg)(ag)\n(bab)(ga)(g)\n(bab)(g)(ag)\n(babg)(a)(g)",
+        "Input: s = \"abcde\", t = \"ace\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "axbxax",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "axa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "babgbag",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "bag",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abcde",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "ace",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n  public: int distinctSubsequences(string s, string t){\n\t   \n\t}\n};",
+      "starterJava": "class Solution {\n    public int distinctSubsequences(String s, String t) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 427,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 307,
+    "slug": "edit-distance",
+    "title": "Edit distance",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/edit-distance/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/edit-distance",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Edit distance",
+      "descriptionText": "Given two strings start and target, you need to determine the minimum number of operations required to convert the string start into the string target. The operations you can use are:\n\nInsert a character: Add any single character at any position in the string.\nDelete a character: Remove any single character from the string.\nReplace a character: Change any single character in the string to another character.\n\nThe goal is to transform start into target using the fewest number of these operations.",
+      "constraintsText": "- 1 \u2264 start.length, target.length \u2264 1000",
+      "examplesText": [
+        "Input: start = \"planet\", target = \"plan\"\nOutput: 2\nExplanation:\u00a0\nTo transform \"planet\" into \"plan\", the following operations are required:\n1. Delete the character 'e': \"planet\" -> \"plan\"\n2. Delete the character 't': \"plan\" -> \"plan\"\nThus, a total of 2 operations are needed.",
+        "Input: start = \"abcdefg\", target = \"azced\"\nOutput: 4\nExplanation:\u00a0\nTo transform \"abcdefg\" into \"azced\", the following operations are required:\n1. Replace 'b' with 'z': \"abcdefg\" -> \"azcdefg\"\n2. Delete 'd': \"azcdefg\" -> \"azcefg\"\n3. Delete 'f': \"azcefg\" -> \"azceg\"\n4. Replace 'g' with 'd': \"azceg\" -> \"azced\"\nThus, a total of 4 operations are needed.",
+        "Input: start = \"saturday\", target = \"sunday\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "start-0",
+              "key": "start",
+              "label": "Start",
+              "value": "planet",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "plan",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "start-0",
+              "key": "start",
+              "label": "Start",
+              "value": "abcdefg",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "azced",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "start-0",
+              "key": "start",
+              "label": "Start",
+              "value": "saturday",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "sunday",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    int editDistance(string start, string target) {\n\n    }\n};\n\n",
+      "starterJava": "class Solution {\n    public int editDistance(String start, String target) {\n    \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 428,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 314,
+    "slug": "wildcard-matching",
+    "title": "Wildcard matching",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/wildcard-matching/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/wildcard-matching",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings",
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Wildcard matching",
+      "descriptionText": "Given a string str and a pattern pat, implement a pattern matching function that supports the following special characters:\n\n'?' Matches any single character.\n'*' Matches any sequence of characters (including the empty sequence).\n\nThe pattern must match the entire string.",
+      "constraintsText": "- 0 <= length of(str, pattern) <= 200",
+      "examplesText": [
+        "Input: str = \"xaylmz\", pat = \"x?y*z\"\nOutput: true\nExplanation:\u00a0\nThe pattern \"x?y*z\" matches the string \"xaylmz\":\n- '?' matches 'a'\n- '*' matches \"lm\"\n- 'z' matches 'z'",
+        "Input: str = \"xyza\", pat = \"x*z\"\nOutput: false\nExplanation:\u00a0\nThe pattern \"x*z\" does not match the string \"xyza\" because there is an extra 'a' at the end of the string that is not matched by the pattern.",
+        "Input: str = \"abc\", par = \"a?c\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pat-0",
+              "key": "pat",
+              "label": "Pat",
+              "value": "x?y*z",
+              "isReadonly": false
+            },
+            {
+              "id": "str-1",
+              "key": "str",
+              "label": "Str",
+              "value": "xaylmz",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pat-0",
+              "key": "pat",
+              "label": "Pat",
+              "value": "x*z",
+              "isReadonly": false
+            },
+            {
+              "id": "str-1",
+              "key": "str",
+              "label": "Str",
+              "value": "xyza",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pat-0",
+              "key": "pat",
+              "label": "Pat",
+              "value": "a?c",
+              "isReadonly": false
+            },
+            {
+              "id": "str-1",
+              "key": "str",
+              "label": "Str",
+              "value": "abc",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool wildCard(string str, string pat) {\n\n    }\n};\n",
+      "starterJava": "class Solution {\n    public boolean wildCard(String str, String pat) {\n       \n    }\n\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 429,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 4,
+    "slug": "word-break",
+    "title": "Word Break",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/word-break/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/word-break",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Word Break",
+      "descriptionText": "Given a string s and a dictionary of strings wordDict, return true if s can be segmented into a space-separated sequence of one or more dictionary words otherwise return false.\n\nNote : The same word in dictionary can be used multiple times in segmentation.",
+      "constraintsText": "- 1 <= s.length <= 300\n- 1 <= wordDict.length <= 1000\n- 1 <= wordDict[i].length <= 20\n- s and wordDict[i] consist only of English lowercase letters.\n- All strings in wordDict are unique.",
+      "examplesText": [
+        "Input : s = \"takeuforward\" , wordDict = [\"take\" , \"forward\" , \"you\", \"u\"]\nOutput : true\nExplanation : Return true because \"takeuforward\" can be segmented as \"take\" , \"u\" , \"forward\".",
+        "Input : s = \"applepineapple\" , wordDict = [\"apple\"]\nOutput : false\nExplanation : Return false because \"applepineapple\" can be segmented as \"apple\" , \"pine\" , \"apple\" but here we do not have \"pine\" word in dictionary.",
+        "Input : s = \"catsanddogs\" , wordDict = [\"and\" , \"dogs\" ,\"cats\", \"animals\"]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "takeuforward",
+              "isReadonly": false
+            },
+            {
+              "id": "wordDict-1",
+              "key": "wordDict",
+              "label": "Word Dict",
+              "value": "[\"take\" , \"forward\" , \"you\", \"u\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "applepineapple",
+              "isReadonly": false
+            },
+            {
+              "id": "wordDict-1",
+              "key": "wordDict",
+              "label": "Word Dict",
+              "value": "[\"apple\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "dailycoding",
+              "isReadonly": false
+            },
+            {
+              "id": "wordDict-1",
+              "key": "wordDict",
+              "label": "Word Dict",
+              "value": "[\"code\", \"daily\", \"coding\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool wordBreak(string s, vector<string>& wordDict) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean wordBreak(String s, List<String> wordDict) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 430,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": 231,
+    "slug": "count-palindromic-subsequences",
+    "title": "Count Palindromic Subsequences",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/count-palindromic-subsequences/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-palindromic-subsequences",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count Palindromic Subsequences",
+      "descriptionText": "You are given a string s consisting of lowercase English letters.\nReturn the total number of palindromic subsequences present in the string.\nA subsequence is a sequence that can be derived from another string by deleting some or no characters without changing the order of the remaining characters.\n\nA palindromic subsequence is one that reads the same forward and backward.",
+      "constraintsText": "- 1 <= s.length <= 30\n- All characters in s are lowercase English letters.\n- The answer can be large, but you do not need to take modulo.\n- Subsequences need not be distinct \u2014 count all valid palindromic subsequences.",
+      "examplesText": [
+        "Input: s = \"abcd\"\nOutput: 4\nExplanation: Only the single characters are palindromic: \"a\", \"b\", \"c\", \"d\"",
+        "Input: s = \"aab\"\nOutput: 4\nExplanation: The palindromic subsequences are: \"a\", \"a\", \"b\", and \"aa\"",
+        "Input: s = \"aaa\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abcd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aab",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "bccb",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int countPalSubseq(const string& s) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int countPalSubseq(String s) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 431,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 9,
+    "topicTitle": "MCM DP",
+    "topicSlug": "mcm-dp",
+    "id": 327,
+    "slug": "matrix-chain-multiplication",
+    "title": "Matrix chain multiplication",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/matrix-chain-multiplication",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Interval / Partition DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Matrix chain multiplication",
+      "descriptionText": "Given a chain of matrices A_1, A_2, A_3,.....A_n, you have to figure out the most efficient way to multiply these matrices. In other words, determine where to place parentheses to minimize the number of multiplications.\n\nGiven an array nums of size n. Dimension of matrix A_i ( 0 < i < n ) is nums[i - 1] x nums[i].Find a minimum number of multiplications needed to multiply the chain.",
+      "constraintsText": "- 2 <= n <= 100\n- 1 <= nums[i] <= 100",
+      "examplesText": [
+        "Input : nums = [10, 15, 20, 25]\nOutput : 8000\nExplanation : There are two ways to multiply the chain - A1*(A2*A3) or (A1*A2)*A3.\nIf we multiply in order- A1*(A2*A3), then number of multiplications required are 11250.\nIf we multiply in order- (A1*A2)*A3, then number of multiplications required are 8000.\nThus minimum number of multiplications required is 8000.",
+        "Input : nums = [4, 2, 3]\nOutput : 24\nExplanation : There is only one way to multiply the chain - A1*A2.\nThus minimum number of multiplications required is 24.",
+        "Input : nums = [1, 2, 3, 4, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 15, 20, 25]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n\tpublic:\n\t\tint matrixMultiplication(vector<int>& nums){\n            //your code goes here\n    \t}\n};",
+      "starterJava": "class Solution {\n    public int matrixMultiplication(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "dynamic-programming--mcm-dp",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 432,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 9,
+    "topicTitle": "MCM DP",
+    "topicSlug": "mcm-dp",
+    "id": 326,
+    "slug": "burst-balloons",
+    "title": "Burst balloons",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/burst-balloons/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/burst-balloons",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Interval / Partition DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Burst balloons",
+      "descriptionText": "Given n balloons, indexed from 0 to n - 1, each balloon is painted with a number on it represented by an array nums. Burst all the balloons.\n\nIf the ith balloon is burst, the coins obtained are nums[i - 1] * nums[i] * nums[i + 1]. If i - 1 or i + 1 goes out of bounds of the array, treat it as if there is a balloon with a 1 painted on it.\n\nReturn the maximum coins that can be collected by bursting the balloons wisely.",
+      "constraintsText": "- 1 <= n <= 300\n- 1 <= nums[i] <= 100",
+      "examplesText": [
+        "Input : nums = [3, 1, 5, 8]\nOutput : 167\nExplanation :\nnums = [3, 1, 5, 8] --> [3, 5, 8] --> [3, 8] --> [8] --> []\ncoins =\u00a03*1*5\u00a0\u00a0+\u00a0\u00a03*5*8\u00a0\u00a0+\u00a01*3*8\u00a0+ 1*8*1 = 167.",
+        "Input : nums = [1, 2, 3, 4]\nOutput : 40\nExplanation :\nnums = [1, 2, 3, 4] --> [1, 2, 4] --> [1, 4] --> [4] --> []\ncoins = 2*3*4 + 1*2*4 + 1*1*4 + 1*4*1 = 40.",
+        "Input : nums = [1, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 1, 5, 8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[8, 3, 1, 9, 10]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n    public:\n        int maxCoins(vector<int>& nums){\n    \t    //your code goes here\n        }\n};",
+      "starterJava": "class Solution {\n    public int maxCoins(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "dynamic-programming--mcm-dp",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 433,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 9,
+    "topicTitle": "MCM DP",
+    "topicSlug": "mcm-dp",
+    "id": 329,
+    "slug": "palindrome-partitioning-ii-",
+    "title": "Palindrome partitioning II",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/palindrome-partitioning-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/palindrome-partitioning-ii-minimum-cuts",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/palindrome-partitioning-ii-",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "Interval / Partition DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Palindrome partitioning II ",
+      "descriptionText": "Given a string s, partition s such that every\u00a0substring of the partition is a\u00a0palindrome.Return the minimum cuts needed for a palindrome partitioning of s.",
+      "constraintsText": "- 1 <= s.length <= 2000\n- s consist of only lowercase English letters",
+      "examplesText": [
+        "Input : s = \"aab\"\nOutput : 1\nExplanation : The palindrome partitioning [\"aa\", \"b\"] could be produced using 1 cut.",
+        "Input : s = \"abaaba\"\nOutput : 0\nExplanation : The complete string can be considered as a partition as the string itself is palindrome.\nThere are other ways to partition the string but it requires more number of cuts.",
+        "Input : s = \"abcd\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aab",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abaaba",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aabccbdee",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n\tpublic:\n    \tint minCut(string s){\n    \t\t//your code goes here\n\t    }\n};",
+      "starterJava": "class Solution {\n    int minCut(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "dynamic-programming--mcm-dp",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 434,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 9,
+    "topicTitle": "MCM DP",
+    "topicSlug": "mcm-dp",
+    "id": 810,
+    "slug": "partition-array-for-maximum-sum",
+    "title": "Partition Array for Maximum Sum",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/partition-array-for-maximum-sum/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/partition-array-for-maximum-sum",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Interval / Partition DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Partition Array for Maximum Sum",
+      "descriptionText": "You are given an integer array arr with length n, and an integer k.\n\nYou may partition arr into one or more contiguous sub-arrays, where each sub-array has length in the range 1 \u2026 k (inclusive).\nAfter you pick a partition, replace every element in each sub-array with the maximum value found in that sub-array. The array is modified in-place for the purpose of computing the total.\n\nReturn the largest possible sum of the entire array after performing exactly one such partition-and-replace operation.\n\nThe test cases are guaranteed to have an answer that fits in a 32-bit signed integer.",
+      "constraintsText": "- 1 \u2264 arr.length \u2264 500\n- 0 \u2264 arr[i] \u2264 10\u2079\n- 1 \u2264 k \u2264 arr.length",
+      "examplesText": [
+        "Input:\u00a0arr = [1,15,7,9,2,5,10], k = 3\nOutput: 84\nExplanation:\nChoose blocks \n- [1,15,7] \u2192 max = 15,\n- [9]\u00a0\u2192 max = 9,\n- [2,5,10] \u2192 max = 10.\n- The array becomes [15,15,15,9,10,10,10]; sum = 84.",
+        "Input:\u00a0arr = [2,2,2,2], k = 2\nOutput: 8\nExplanation:\n- Partition as [2,2] and [2,2]; each sub-array\u2019s max is 2.\u00a0\u00a0\n- The array stays [2,2,2,2] and the sum is 8.",
+        "Input:\u00a0arr = [1,4,1,5,7,3,6,1,9,9,3], k = 4\nOutput: 83"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1,15,7,9,2,5,10]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[2,2,2,2]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int maxSumAfterPartitioning(vector<int>& arr, int k) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int maxSumAfterPartitioning(int[] arr, int k) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "dynamic-programming--mcm-dp",
+    "difficultyLabel": "Pro"
+  }
+]

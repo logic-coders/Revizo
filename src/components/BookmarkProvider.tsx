@@ -18,6 +18,10 @@ interface BookmarkContextType {
   toggleConceptCompleted: (conceptId: string) => void;
   isConceptCompleted: (conceptId: string) => boolean;
   setConceptsCompleted: (conceptIds: string[], mark: boolean) => void;
+  completedDSAProblems: Set<string>;
+  toggleDSAProblemCompleted: (problemId: string) => void;
+  isDSAProblemCompleted: (problemId: string) => boolean;
+  setDSAProblemsCompleted: (problemIds: string[], mark: boolean) => void;
 }
 
 const BookmarkContext = createContext<BookmarkContextType>({
@@ -36,6 +40,10 @@ const BookmarkContext = createContext<BookmarkContextType>({
   toggleConceptCompleted: () => {},
   isConceptCompleted: () => false,
   setConceptsCompleted: () => {},
+  completedDSAProblems: new Set(),
+  toggleDSAProblemCompleted: () => {},
+  isDSAProblemCompleted: () => false,
+  setDSAProblemsCompleted: () => {},
 });
 
 export function BookmarkProvider({ children }: { children: ReactNode }) {
@@ -43,6 +51,7 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
   const [revisedTopics, setRevisedTopics] = useState<Set<string>>(new Set());
   const [revisedQuestions, setRevisedQuestions] = useState<Set<string>>(new Set());
   const [completedConcepts, setCompletedConcepts] = useState<Set<string>>(new Set());
+  const [completedDSAProblems, setCompletedDSAProblems] = useState<Set<string>>(new Set());
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -62,6 +71,10 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
       const storedCompletedConcepts = localStorage.getItem("revizo-corecs-completed");
       if (storedCompletedConcepts) {
         setCompletedConcepts(new Set(JSON.parse(storedCompletedConcepts)));
+      }
+      const storedCompletedDSA = localStorage.getItem("revizo-dsa-completed");
+      if (storedCompletedDSA) {
+        setCompletedDSAProblems(new Set(JSON.parse(storedCompletedDSA)));
       }
     } catch {
       // ignore parse errors
@@ -92,6 +105,12 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("revizo-corecs-completed", JSON.stringify([...completedConcepts]));
     }
   }, [completedConcepts, mounted]);
+
+  useEffect(() => {
+    if (mounted) {
+      localStorage.setItem("revizo-dsa-completed", JSON.stringify([...completedDSAProblems]));
+    }
+  }, [completedDSAProblems, mounted]);
 
   const toggleBookmark = useCallback((questionId: string) => {
     setBookmarks((prev) => {
@@ -191,6 +210,31 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const toggleDSAProblemCompleted = useCallback((problemId: string) => {
+    setCompletedDSAProblems((prev) => {
+      const next = new Set(prev);
+      if (next.has(problemId)) next.delete(problemId);
+      else next.add(problemId);
+      return next;
+    });
+  }, []);
+
+  const isDSAProblemCompleted = useCallback(
+    (problemId: string) => completedDSAProblems.has(problemId),
+    [completedDSAProblems]
+  );
+
+  const setDSAProblemsCompleted = useCallback((problemIds: string[], mark: boolean) => {
+    setCompletedDSAProblems((prev) => {
+      const next = new Set(prev);
+      for (const id of problemIds) {
+        if (mark) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+
   return (
     <BookmarkContext.Provider
       value={{
@@ -209,6 +253,10 @@ export function BookmarkProvider({ children }: { children: ReactNode }) {
         toggleConceptCompleted,
         isConceptCompleted,
         setConceptsCompleted,
+        completedDSAProblems,
+        toggleDSAProblemCompleted,
+        isDSAProblemCompleted,
+        setDSAProblemsCompleted,
       }}
     >
       {children}

@@ -1,0 +1,1996 @@
+[
+  {
+    "seq": 157,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 4,
+    "topicTitle": "Hard",
+    "topicSlug": "hard",
+    "id": 875,
+    "slug": "letter-combinations-of-a-phone-number",
+    "title": "Letter Combinations of a Phone Number",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/letter-combinations-of-a-phone-number/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/letter-combinations-of-a-phone-number",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Permutations & Combinations"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Letter Combinations of a Phone Number",
+      "descriptionText": "Given a string consisting of digits from 2 to 9 (inclusive). Return all possible letter combinations that the number can represent.\n\nMapping of digits to letters is given in first example.",
+      "constraintsText": "- 1 <= digits.length <= 4\n- digts[i] contains digitd from [2,9].",
+      "examplesText": [
+        "Input : digits = \"34\"\nOutput : [ \"dg\", \"dh\", \"di\", \"eg\", \"eh\", \"ei\", \"fg\", \"fh\", \"fi\" ]\nExplanation : The 3 is mapped with \"def\" and 4 is mapped with \"ghi\".\nSo all possible combination by replacing the digits with characters are shown in output.",
+        "Input : digits = \"3\"\nOutput : [ \"d\", \"e\", \"f\" ]\nExplanation : The 3 is mapped with \"def\".",
+        "Input : digits = \"8\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "digits-0",
+              "key": "digits",
+              "label": "Digits",
+              "value": "34",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "digits-0",
+              "key": "digits",
+              "label": "Digits",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "digits-0",
+              "key": "digits",
+              "label": "Digits",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<string> letterCombinations(string digits) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<String> letterCombinations(String digits) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 158,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 871,
+    "slug": "palindrome-partitioning",
+    "title": "Palindrome partitioning",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/palindrome-partitioning/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/recursion-and-backtracking/palindromic-partitioning",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/palindrome-partitioning",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "Permutations & Combinations"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Palindrome partitioning",
+      "descriptionText": "Given a string s partition string s such that every substring of partition is palindrome. Return all possible palindrome partition of string s.",
+      "constraintsText": "- 1<= s.length <= 16\n- s contains only lowercase English letters.",
+      "examplesText": [
+        "Input : s = \"aabaa\"\nOutput : [ [ \"a\", \"a\", \"b\", \"a\", \"a\"] , [ \"a\", \"a\", \"b\", \"aa\"] , [ \"a\", \"aba\", \"a\"] , [ \"aa\", \"b\", \"a\", \"a\"] , [ \"aa\", \"b\", \"aa\" ] , [ \"aabaa\" ] ]\nExplanation : Above all are the possible ways in which the string can be partitioned so that each substring is a palindrome.",
+        "Input : s = \"baa\"\nOutput : [ [ \"b\", \"a\", \"a\"] , [ \"b\", \"aa\" ] ]\nExplanation : Above all are the possible ways in which the string can be partitioned so that each substring is a palindrome.",
+        "Input : s = \"ab\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aabaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "baa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<string> > partition(string s) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<String>> partition(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 159,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 874,
+    "slug": "word-search",
+    "title": "Word Search",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/word-search/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/word-search",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Strings",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Constraint Satisfaction"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Word Search",
+      "descriptionText": "Given a grid of n x m dimension grid of characters board and a string word.The word can be created by assembling the letters of successively surrounding cells, whether they are next to each other vertically or horizontally. It is forbidden to use the same letter cell more than once.\nReturn true if the word exists in the grid otherwise false.",
+      "constraintsText": "- n = board.length\n- m = board[i].length\n- 1 <= n, m <=6\n- 1 <= word.length <= 15\n- board and word consist of only lowercase and uppercase English letters.",
+      "examplesText": [
+        "Input : board = [ [\"A\", \"B\", \"C\", \"E\"] , [\"S\" ,\"F\" ,\"C\" ,\"S\"] , [\"A\", \"D\", \"E\", \"E\"] ] , word = \"ABCCED\"\nOutput : true\nExplanation : The word is coloured in yellow.",
+        "Input : board = [[\"A\", \"B\", \"C\", \"E\"] , [\"S\", \"F\", \"C\", \"S\"] , [\"A\", \"D\", \"E\", \"E\"]] , word = \"SEE\"\nOutput : true\nExplanation : The word is coloured in yellow.",
+        "Input : board = [[\"A\", \"B\", \"C\", \"E\"] , [\"S\", \"F\", \"C\", \"S\"] , [\"A\", \"D\", \"E\", \"E\"]] , word = \"ABCB\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "board-0",
+              "key": "board",
+              "label": "Board",
+              "value": "[ [\"A\", \"B\", \"C\", \"E\"], [\"S\", \"F\", \"C\", \"S\"], [\"A\", \"D\", \"E\", \"E\"] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "word-1",
+              "key": "word",
+              "label": "Word",
+              "value": "ABCCED",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "board-0",
+              "key": "board",
+              "label": "Board",
+              "value": "[ [\"A\", \"B\", \"C\", \"E\"], [\"S\", \"F\", \"C\", \"S\"], [\"A\", \"D\", \"E\", \"E\"] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "word-1",
+              "key": "word",
+              "label": "Word",
+              "value": "SEE",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "board-0",
+              "key": "board",
+              "label": "Board",
+              "value": "[ [\"A\", \"B\", \"C\", \"E\"], [\"S\", \"F\", \"C\", \"S\"], [\"A\", \"D\", \"E\", \"E\"] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "word-1",
+              "key": "word",
+              "label": "Word",
+              "value": "AFCS",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool exist(vector<vector<char> >& board, string word) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean exist(char[][] board, String word) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 160,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 870,
+    "slug": "n-queen",
+    "title": "N Queen",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/n-queens/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/n-queen",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Constraint Satisfaction"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "N Queen",
+      "descriptionText": "The challenge of arranging n queens on a n \u00d7 n chessboard so that no two queens attack one another is known as the \"n-queens puzzle.\"\n\nReturn every unique solution to the n-queens puzzle given an integer n. The answer can be returned in any sequence.\n\nEvery solution has a unique board arrangement for the placement of the n-queens, where 'Q' and '.' stand for a queen and an empty space, respectively.\n\nHere are the attack rules for N-Queens:\n- Same Row - No two queens can be in the same row.\n- Same Column - No two queens can be in the same column.\n- Same Diagonal (top-left to bottom-right) - No two queens can share the same diagonal where (row - col) is equal.\n- Same Anti-Diagonal (top-right to bottom-left) - No two queens can share the same anti-diagonal where (row + col) is equal.",
+      "constraintsText": "- 1 <= n <= 9",
+      "examplesText": [
+        "Input : n = 4\nOutput : [[\".Q..\" , \"...Q\" , \"Q...\" , \"..Q.\"] , [\"..Q.\" , \"Q...\" , \"...Q\" , \".Q..\"]]\nExplanation : There are two possible combinations as shown below.",
+        "Input : n = 2\nOutput : [ [] ]\nExplanation : There is no possible combination for placing two queens on a board of size 2*2.",
+        "Input : n = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<string> > solveNQueens(int n) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<String>> solveNQueens(int n) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 161,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 872,
+    "slug": "rat-in-a-maze",
+    "title": "Rat in a Maze",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/recursion-and-backtracking/rat-in-a-maze",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/rat-in-a-maze",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Constraint Satisfaction"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Rat in a Maze",
+      "descriptionText": "Given a grid of dimensions n x n. A rat is placed at coordinates (0, 0) and wants to reach at coordinates (n-1, n-1).\n\nFind all possible paths that rat can take to travel from (0, 0) to (n-1, n-1). The directions in which rat can move are 'U' (up) , 'D' (down) , 'L' (left) , 'R' (right).\n\nThe value 0 in grid denotes that the cell is blocked and rat cannot use that cell for travelling, whereas value 1 represents that rat can travel through the cell. If the cell (0, 0) has 0 value, then mouse cannot move to any other cell.\n\nNote :\n- In a path no cell can be visited more than once.\n- If there is no possible path then return empty vector.",
+      "constraintsText": "- 2 <= n <= 5\n- 0 <= grid[i][j] <= 1",
+      "examplesText": [
+        "Input : n = 4 , grid = [ [1, 0, 0, 0] , [1, 1, 0, 1], [1, 1, 0, 0], [0, 1, 1, 1] ]\nOutput : [ \"DDRDRR\" , \"DRDDRR\" ]\nExplanation : The rat has two different path to reach (3, 3).\nThe first path is (0, 0) => (1, 0) => (2, 0) => (2, 1) => (3, 1) => (3, 2) => (3, 3).\nThe second path is (0,0) => (1,0) => (1,1) => (2,1) => (3,1) => (3,2) => (3,3).",
+        "Input : n = 2 , grid = [ [1, 0] , [1, 0] ]\nOutput : [ ]\nExplanation : There is no path that rat can choose to travel from (0,0) to (1,1).",
+        "Input : n = 3 , grid = [ [1, 0, 0] , [1, 1, 0], [0, 1, 1] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ [1, 0, 0, 0] , [1, 1, 0, 1], [1, 1, 0, 0], [0, 1, 1, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ [1, 0] , [1, 0] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ [1, 1, 0], [0, 1, 0], [0, 1, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n    vector<string> findPath(vector<vector<int> > &grid) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<String> findPath(int[][] grid) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 162,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 869,
+    "slug": "m-coloring-problem",
+    "title": "M Coloring Problem",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/m-coloring-problem",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Constraint Satisfaction"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "M Coloring Problem",
+      "descriptionText": "Given an integer M and an undirected graph with N vertices (zero indexed) and Edges. The goal is to determine whether the graph can be colored with a maximum of M colors so that no two of its adjacent vertices have the same color applied to them.\n\nIn this context, coloring a graph refers to giving each vertex a different color. If the coloring of vertices is possible then return true, otherwise return false.",
+      "constraintsText": "- 1 <= N <= 20\n- 1 <= E <= (N*(N-1)/2)\n- 1 <= M <= N",
+      "examplesText": [
+        "Input : N = 4 , M = 3 , Edges = [ (0, 1) , (1, 2) , (2, 3) , (3, 0) , (0, 2) ]\nOutput : true\nExplanation : Consider the three colors to be red, green, blue.\nWe can color the vertex 0 with red, vertex 1 with blue, vertex 2 with green, vertex 3 with blue.\nIn this way we can color graph using 3 colors at most.",
+        "Input : N = 3 , M = 2 , Edges = [ (0, 1) , (1, 2) , (0, 2) ]\nOutput : false\nExplanation : Consider the two colors to be red, green.\nWe can color the vertex 0 with red, vertex 1 with green.\nAs the vertex 2 is adjacent to both vertex 1 and 0 , so we cannot color with red and green.\nHence as we could not color all vertex of graph we return false.",
+        "Input : N = 5 , M = 3 , Edges = [ (0, 1) , (1, 2) , (0, 2) , (2,3) , (2,4) , (3,4) ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Edges-0",
+              "key": "Edges",
+              "label": "Edges",
+              "value": "[ [0, 1], [1, 2], [2, 3], [3, 0], [0, 2] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "M-1",
+              "key": "M",
+              "label": "M",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "N-2",
+              "key": "N",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Edges-0",
+              "key": "Edges",
+              "label": "Edges",
+              "value": "[ [0,1], [1, 2], [0, 2] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "M-1",
+              "key": "M",
+              "label": "M",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "N-2",
+              "key": "N",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Edges-0",
+              "key": "Edges",
+              "label": "Edges",
+              "value": "[ [0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "M-1",
+              "key": "M",
+              "label": "M",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "N-2",
+              "key": "N",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    bool graphColoring(vector<vector<int> >& edges, int m, int n) {\n    \t//your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    boolean graphColoring(int[][] edges, int m, int n) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 163,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 873,
+    "slug": "sudoko-solver",
+    "title": "Sudoku Solver",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sudoku-solver/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sudoko-solver",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Constraint Satisfaction"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sudoku Solver",
+      "descriptionText": "Create a program that fills in the blank cells in a Sudoku puzzle to solve it.\n\nEvery sudoku solution needs to follow to these guidelines:\n\n1) In every row, the numbers 1 through 9 must appear exactly once.\n2) In every column, the numbers 1 through 9 must appear exactly once.\n3) In each of the grid's nine 3x3 sub-boxes, the numbers 1 through 9 must appear exactly once.\n\nEmpty cells are indicated by the '.' character.",
+      "constraintsText": "- board.length = 9\n- board[i].length = 9\n- board[i][j] is a digit or '.'\n- It is guaranteed that input board has only one solution.",
+      "examplesText": [
+        "$88",
+        "$89"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "board-0",
+              "key": "board",
+              "label": "Board",
+              "value": "[[\"53..7....\"], [\"6..195...\"], [\".98....6.\"], [\"8...6...3\"], [\"4..8.3..1\"], [\"7...2...6\"], [\".6....28.\"], [\"...419..5\"], [\"....8..79\"]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "board-0",
+              "key": "board",
+              "label": "Board",
+              "value": "[[\"......7..\"], [\"7.5...9..\"], [\"...975431\"], [\"9...41..7\"], [\".5.8.764.\"], [\".7..2....\"], [\".4.....69\"], [\"16.43....\"], [\"....623.4\"]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "board-0",
+              "key": "board",
+              "label": "Board",
+              "value": "[[\"1.....7..\"],  [\"7.5...9..\"],  [\"...975431\"],  [\"9...41..7\"],  [\".5.8.764.\"],  [\".7..2....\"],  [\".4.....69\"],  [\"16.43....\"],  [\"....623.4\"]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void solveSudoku(vector<vector<char> >& board) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public void solveSudoku(char[][] board) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 164,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 3,
+    "slug": "expression-add-operators",
+    "title": "Expression Add Operators",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/expression-add-operators/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/expression-add-operators",
+    "topicTags": [
+      "Recursion & Backtracking",
+      "Strings",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Permutations & Combinations",
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Expression Add Operators",
+      "descriptionText": "Given a string num consisting of only digits and an integer target.Return all possibilities to insert the binary operators '+' , '*' , '-' between the digits of string nums, such that resultant expression evaluates to target value.\n\nNote that operands in returned expression should not contain leading zeros.\nNote that the given number can consist of multiple digits.",
+      "constraintsText": "- 1<= num.length <= 10\n- num consist of only digits\n- -2^31 <= target <= 2^31 - 1",
+      "examplesText": [
+        "Input : num = \"123\", target = 6\nOutput : [\"1*2*3\" , \"1+2+3\"]\nExplanation : \nBoth \"1*2*3\" and \"1+2+3\" evaluate to 6.",
+        "Input : num = \"0232\", target = 8\nOutput : [\"0+2*3+2\" , \"0+2+3*2\"]\nExplanation :\nBoth \"0+2*3+2\" and \"0+2+3*2\" evaluate to 8.",
+        "Input : num = \"02\", target = 0"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "num-0",
+              "key": "num",
+              "label": "Num",
+              "value": "105",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "num-0",
+              "key": "num",
+              "label": "Num",
+              "value": "1234",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<string> addOperators(string s, int target) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<String> addOperators(String s, int target) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "recursion--faqs-hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 165,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 624,
+    "slug": "traversal-in-linked-list",
+    "title": "Traversal in Linked List",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/traversal-in-linked-list",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Traversal in Linked List",
+      "descriptionText": "Given the head of a singly Linked List. Traverse the entire Linked List and return its elements in an array in the order of their appearance.",
+      "constraintsText": "- 0 <= number of nodes in the Linked List <= 10^5\n- 0 <= ListNode.val <= 10^4",
+      "examplesText": [
+        "Input: linkedList = [5, 4, 3, 1, 0]\nOutput: [5, 4, 3, 1, 0]\nExplanation: \nThe nodes in the Linked List are 5 -> 4 -> 3 -> 1 -> 0, with the head pointing to node with value 5.",
+        "Input: linkedList = [1]\nOutput: [1]\nExplanation: \nOnly one node (head) present in the list.",
+        "Input: linkedList = [0, 2, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[5, 4, 3, 1, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    vector<int> LLTraversal(ListNode *head) {\n\n    }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public List<Integer> LLTraversal(ListNode head) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 166,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 352,
+    "slug": "deletion-of-the-head-of-ll",
+    "title": "Deletion of the head of LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/delete-node-in-a-linked-list/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/deletion-of-the-head-of-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Deletion of the head of LL",
+      "descriptionText": "Given the head of a singly linked list, delete the head of the linked list and return the head of the modified list. The head is the first node of the linked list.\n\nNote : Please note that this section might seem a bit difficult without prior knowledge on what linkedList is, we will soon try to add basics concepts for your ease! If you know the concepts already please go ahead to give a shot to the problem. Cheers!",
+      "constraintsText": "- 1 <= number of nodes in the Linked List <= 1000\n- 0 <= ListNode.data<= 100",
+      "examplesText": [
+        "Input: linkedList = [1, 2, 3]\nOutput: [2, 3]\nExplanation:\nThe first node was removed.",
+        "Input: linkedList = [1]\nOutput: []\nExplanation:\nNote that the head of the linked list gets changed.",
+        "Input: linkedList = [7, 8]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  \n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* deleteHead(ListNode* &head) {\n        //your code goes here\n    }\n};",
+      "starterJava": "/*\nDefination of linked list\nclass ListNode {\n    int data;\n    ListNode next;\n\n    ListNode() {\n        this.data = 0;\n        this.next = null;\n    }\n\n    ListNode(int x) {\n        this.data = x;\n        this.next = null;\n    }\n\n    ListNode(int x, ListNode next) {\n        this.data = x;\n        this.next = next;\n    }\n}\n*/\nclass Solution {\n    public ListNode deleteHead(ListNode head) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 167,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 354,
+    "slug": "deletion-of-the-tail-of-ll",
+    "title": "Deletion of the tail of Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/deletion-of-the-tail-of-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Deletion of the tail of Linked List",
+      "descriptionText": "Given the head of a singly linked list, delete the tail of the linked list and return the head of the modified list.\n\nThe tail is the last node of the linked list.",
+      "constraintsText": "- 1 <= number of nodes in the Linked List <= 1000\n- 0 <= ListNode.val <= 100",
+      "examplesText": [
+        "Input: linkedList = [1, 2, 3]\nOutput: [1, 2]\nExplanation:\nThe last node was removed.",
+        "Input: linkedList = [1]\nOutput: []\nExplanation:\nNote that the value of head is null here.",
+        "Input: linkedList  = [7, 8]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* deleteTail(ListNode* &head) {\n            //your code goes here\n        }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode deleteTail(ListNode head) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 168,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 353,
+    "slug": "deletion-of-the-kth-element-of-ll",
+    "title": "Deletion of the Kth element of Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/deletion-of-the-kth-element-of-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Deletion of the Kth element of Linked List",
+      "descriptionText": "Given the head of a singly linked list and an integer k, delete the k^th node of the linked list and return the head of the modified list.",
+      "constraintsText": "- n == number of nodes in the Linked list\n- 1 <= n <= 1000\n- 0 <= ListNode.val <= 100\n- 1 <= k <= n",
+      "examplesText": [
+        "Input: linkedList = [3, 4, 5], k = 2\nOutput: linkedList = [3, 5]\nExplanation:\nThe 2^nd node with value 4 was removed.",
+        "Input: linkedList = [1, 2, 3], k = 1\nOutput: [2, 3]\nExplanation:\nThe 1^st Node was removed, note that the value of the head has changed.",
+        "Input: linkedList = [7, 7, 7], k = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* deleteKthNode(ListNode* &head, int k) {\n            // Your code goes here\n        }\n};\n",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode deleteKthNode(ListNode head, int k) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 169,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 351,
+    "slug": "delete-the-element-with-value-x",
+    "title": "Delete the element with value X",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/delete-the-element-with-value-x",
+    "topicTags": [
+      "Linked List",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Delete the element with value X",
+      "descriptionText": "Given the head of a singly linked list and an integer X, delete the node with value X and return the head of the modified list.",
+      "constraintsText": "- n == number of nodes in the Linked list\n- 1 <= n <= 1000\n- 0 <= ListNode.val <= 100\n- 0 <= X <= 100\n- Number of nodes with value X is either 0 or 1",
+      "examplesText": [
+        "Input: linkedList = [3, 4, 5], X = 5\nOutput: [3, 4]\nExplanation:\nThe node with value 5 was removed.",
+        "Input: linkedList  = [3, 4, 5], X = 7\nOutput: [3, 4, 5]\nExplanation:\nNo nodes were removed.",
+        "Input: linkedList = [3, 4, 5], X = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* deleteNodeWithValueX(ListNode* &head, int X) {\n            //your code goes here\n        }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode deleteNodeWithValueX(ListNode head, int X) {\n        //YOUR CODE GOES HERE\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 170,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 356,
+    "slug": "insertion-at-the-head-of-ll",
+    "title": "Insertion at the head of Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/insert-a-node-at-the-beginning-of-a-singly-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insertion-at-the-head-of-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insertion at the head of Linked List",
+      "descriptionText": "Given the head of a singly linked list and an integer X, insert a node with value X at the head of the linked list and return the head of the modified list.",
+      "constraintsText": "- 0 <= number of nodes in the Linked List <= 1000\n- 0 <= ListNode.val <= 100\n- 0 <= X <= 100",
+      "examplesText": [
+        "Input: linkedList = [1, 2, 3], X = 7\nOutput: [7, 1, 2, 3]\nExplanation:\n7 was added as the 1st node.",
+        "Input: linkedList = [], X = 7\nOutput: [7]\nExplanation:\n7 was added as the 1st node.",
+        "Input: [1, 3], X = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* insertAtHead(ListNode* &head, int X) {\n            //your code goes here\n        }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode insertAtHead(ListNode head, int X) {\n        //YOUR CODE GOES HERE\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 171,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 358,
+    "slug": "insertion-at-the-tail-of-ll",
+    "title": "Insertion at the tail of Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insertion-at-the-tail-of-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insertion at the tail of Linked List",
+      "descriptionText": "Given the head of a singly linked list and an integer X, insert a node with value X at the tail of the linked list and return the head of the modified list.",
+      "constraintsText": "- 0 <= number of nodes in the Linked List <= 1000\n- 0 <= ListNode.val <= 100\n- 0 <= X <= 100",
+      "examplesText": [
+        "Input: linkedList = [1, 2, 3], X = 7\nOutput: [1, 2, 3, 7]\nExplanation:\n7 was added as the last node.",
+        "Input: linkedList = [], X = 0\nOutput: [0]\nExplanation:\n0 was added as the last/only node.",
+        "Input: linkedList = [5, 6], X = 8"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* insertAtTail(ListNode* &head, int X) {\n            //your code goes here\n        }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode insertAtTail(ListNode head, int X) {\n        //YOUR CODE GOES HERE\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 172,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 357,
+    "slug": "insertion-at-the-kth-position-of-ll",
+    "title": "Insertion at the Kth position of Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/insert-node-at-kth-position-in-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insertion-at-the-kth-position-of-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insertion at the Kth position of Linked List",
+      "descriptionText": "Given the head of a singly linked list and two integers X and K, insert a node with value X as the k^th node of the linked list and return the head of the modified list.",
+      "constraintsText": "- n == number of nodes in the Linked List\n- 0 <= n <= 1000\n- 0 <= ListNode.val <= 100\n- 0 <= X <= 100\n- 1 <= K <= n+1",
+      "examplesText": [
+        "Input: linkedList = [1, 2, 3], X = 5, K = 2\nOutput: [1, 5, 2, 3]",
+        "Input: linkedList = [], X = 7, K = 1\nOutput: [7]\nExplanation:\nNote that the value of the head was changed.",
+        "Input: linkedList = [1, 2], X = 15, K = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "X-1",
+              "key": "X",
+              "label": "X",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-2",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "X-1",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-2",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* insertAtKthPosition(ListNode* &head, int X, int K) {\n            //your code goes here\n        }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode insertAtKthPosition(ListNode head, int X, int K) {\n        //YOUR CODE GOES HERE\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 173,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 359,
+    "slug": "insertion-before-the-value-x-in-ll",
+    "title": "Insertion before the value X in Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/insert-node-before-value-x-in-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insertion-before-the-value-x-in-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insertion before the value X in Linked List",
+      "descriptionText": "Given the head of a singly linked list and two integers X and val. \n\nInsert a node with value val before the node with value X in the linked list and return the head of the modified list.",
+      "constraintsText": "- n == number of nodes in the Linked List\n- 1 <= n <= 1000\n- 0 <= ListNode.val <= 100\n- 0 <= X <= 100\n- 0 <= val <= 100\n- Number of nodes with value X is 0 or 1",
+      "examplesText": [
+        "Input: linkedList = [1, 2, 3], X = 2, val = 5\nOutput: [1, 5, 2, 3]\nExplanation:\nThe node with value 5 was added before the node with value 2",
+        "Input: linkedList = [1, 2, 3], X = 7, val = 5\nOutput: [1, 2, 3]\nExplanation:\nNo node was added as X was not found in the list.",
+        "Input: linkedList = [1], X = 1, val = 10"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "val-2",
+              "key": "val",
+              "label": "Val",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList-1",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "val-2",
+              "key": "val",
+              "label": "Val",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* insertBeforeX(ListNode* &head, int X, int val) {\n            //your code goes here\n        }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode insertBeforeX(ListNode head, int X, int val) {\n        //YOUR CODE GOES HERE\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 174,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 470,
+    "slug": "find-the-length-of-the-linked-list",
+    "title": "Find the length of the Linked List",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-the-length-of-the-linked-list",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find the length of the Linked List",
+      "descriptionText": "You are given the head of a singly linked list. Your task is to return the number of nodes in the linked list.",
+      "constraintsText": "- 0 <= number of nodes in the Linked List <= 10^5\n- 0 <= ListNode.val <= 10^4",
+      "examplesText": [
+        "Input: head = [1, 2, 3, 4, 5]\nOutput: 5",
+        "Input: head = [8, 6]\nOutput: 2",
+        "Input: head = [1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[6, 8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int getLength(ListNode* head) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int getLength(ListNode head) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 175,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals (Single LL)",
+    "topicSlug": "fundamentals-single-ll",
+    "id": 905,
+    "slug": "search-in-linked-list",
+    "title": "Search in Linked List",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/search-in-linked-list",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Search in Linked List",
+      "descriptionText": "You are given the head of a singly linked list and an integer key. \nReturn true if the key exists in the linked list, otherwise return false.",
+      "constraintsText": "- The number of nodes in the linked list is in the range 1 <= n <= 10\u2075.\n- The value of each node is in the range 1 <= Node.val <= 10\u2075.\n- 1 <= key <= 10\u2075",
+      "examplesText": [
+        "Input: head = [1, 2, 3, 4], key = 3\nOutput: true\nExplanation: The linked list is 1 \u2192 2 \u2192 3 \u2192 4. The key 3 is present in the list.",
+        "Input: head = [7, 8, 9, 10, 11], key = 5\nOutput: false\nExplanation: The key 5 is not present in the list.",
+        "Input: head = [42], key = 42"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "key-1",
+              "key": "key",
+              "label": "Key",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[7, 8, 9, 10, 11]",
+              "isReadonly": false
+            },
+            {
+              "id": "key-1",
+              "key": "key",
+              "label": "Key",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[100000, 99999, 12345, 678]",
+              "isReadonly": false
+            },
+            {
+              "id": "key-1",
+              "key": "key",
+              "label": "Key",
+              "value": "12345",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*Defination of ListNode\nclass ListNode {\npublic:\n    int val;\n    ListNode* next;\n\n    ListNode(int value) : val(value), next(nullptr) {}\n\n    ~ListNode() {\n        delete next;\n    }\n};\n*/\n\n\nclass Solution {\npublic:\n    bool searchKey(ListNode* head, int key) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/* Defination of ListNoode\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode(int value) {\n        this.val = value;\n        this.next = null;\n    }\n}\n*/\n\n\nclass Solution {\n    public boolean searchKey(ListNode head, int key) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-single-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 176,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 347,
+    "slug": "convert-array-to-dll",
+    "title": "Convert Array to Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/convert-array-to-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Convert Array to Doubly Linked List",
+      "descriptionText": "Given an array arr, convert it into a doubly linked list and return the head of the list.",
+      "constraintsText": "- n == nums.length\n- 0 <= n <= 100\n- 0 <= nums[i] <= 100",
+      "examplesText": [
+        "Input: arr = [1, 2, 3, 4]\nOutput: [1, 2, 3, 4]",
+        "Input: arr = [7, 7]\nOutput: [7, 7]",
+        "Input: nums = [3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\nclass ListNode\n{\n * Definition for doubly-linked list.\n *  public:\n *      int data;\n *      ListNode *prev;\n *      ListNode *next;\n *      ListNode() : data(0), prev(nullptr), next(nullptr) {}\n *      ListNode(int x) : data(x), prev(nullptr), next(nullptr) {}\n *      ListNode(int x, ListNode *prev, ListNode *next) : data(x), prev(prev), next(next) {}\n};\n*/\n\nclass Solution\n{\npublic:\n    ListNode *arrayToDoublyLinkedList(vector<int> &arr) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/*\n// Definition for a Node.\nclass ListNode {\n    public int data;\n    public ListNode prev;\n    public ListNode next;\n    public ListNode();\n    public ListNode(int data);\n    public ListNode(int data, ListNode prev, ListNode next);\n};\n*/\n\nclass Solution {\n    public ListNode arrayToDoublyLinkedList(List<Integer> arr) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  }
+]

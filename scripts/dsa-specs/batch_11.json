@@ -1,0 +1,2153 @@
+[
+  {
+    "seq": 197,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 4,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs--medium",
+    "id": 622,
+    "slug": "find-the-starting-point-in-ll",
+    "title": "Find the starting point in LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/linked-list-cycle-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/find-start-of-cycle-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-the-starting-point-in-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Fast & Slow Pointers"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find the starting point in LL",
+      "descriptionText": "Given the head of a singly linked list, the task is to find the starting point of a loop in the linked list if it exists. Return the starting node if a loop exists; otherwise, return null.\n\nA loop exists in a linked list if some node in the list can be reached again by continuously following the next pointer. Internally, pos denotes the index (0-based) of the node from where the loop starts.\n\nNote that pos is not passed as a parameter.",
+      "constraintsText": "- 0 <= number of nodes in the cycle <= 10^5\n- 0 <= ListNode.val <= 10^4\n- pos is -1 or a valid index in the linked list",
+      "examplesText": [
+        "Input: head -> 1 -> 2 -> 3 -> 4 -> 5, pos = 1\nOutput(value of the returned node is displayed): 2\nExpla\ufeffnation: The tail of the linked list connects to the node at 1st index.",
+        "Input: head -> 1 -> 3 -> 7 -> 4, pos = -1\nOutput(value of the returned node is displayed): null\nExplanation: No loop is present in the linked list.",
+        "Input: head -> 6 -> 3 -> 7, pos = 0"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "index-0",
+              "key": "index",
+              "label": "Index",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "index-0",
+              "key": "index",
+              "label": "Index",
+              "value": "-1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 7, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "index-0",
+              "key": "index",
+              "label": "Index",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 3, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode *findStartingPoint(ListNode *head) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode findStartingPoint(ListNode head) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 198,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 4,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs--medium",
+    "id": 623,
+    "slug": "length-of-loop-in-ll",
+    "title": "Length of loop in LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/length-of-cycle-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/length-of-loop-in-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Fast & Slow Pointers"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Length of loop in LL",
+      "descriptionText": "Given the head of a singly linked list, find the length of the loop in the linked list if it exists. Return the length of the loop if it exists; otherwise, return 0.\n\nA loop exists in a linked list if some node in the list can be reached again by continuously following the next pointer. Internally, pos is used to denote the index (0-based) of the node from where the loop starts.\n\nNote that pos is not passed as a parameter.",
+      "constraintsText": "- 0 <= number of nodes in the cycle <= 10^5\n- 0 <= ListNode.val <= 10^4\n- pos is -1 or a valid index in the linked list",
+      "examplesText": [
+        "Input: head -> 1 -> 2 -> 3 -> 4 -> 5, pos = 1\nOutput: 4\nExplanation: 2 -> 3 -> 4 -> 5 - >2, length of loop = 4.",
+        "Input: head -> 1 -> 3 -> 7 -> 4, pos = -1\nOutput: 0\nExplanation: No loop is present in the linked list.",
+        "Input: head -> 6 -> 3 -> 7, pos = 0"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "index-0",
+              "key": "index",
+              "label": "Index",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "index-0",
+              "key": "index",
+              "label": "Index",
+              "value": "-1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 7, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "index-0",
+              "key": "index",
+              "label": "Index",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 3, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    int findLengthOfLoop(ListNode *head) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\n class Solution {\n     public int findLengthOfLoop(ListNode head) {\n\n     }\n }"
+    },
+    "topicId": "linked-list--faqs--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 199,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs--hard",
+    "id": 614,
+    "slug": "reverse-ll-in-group-of-given-size-k",
+    "title": "Reverse LL in group of given size K",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-nodes-in-k-group/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/reverse-linked-list-k-groups",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-ll-in-group-of-given-size-k",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "In-place Reversal"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse LL in group of given size K",
+      "descriptionText": "Given the head of a singly linked list containing integers, reverse the nodes of the list in groups of k and return the head of the modified list. If the number of nodes is not a multiple of k, then the remaining nodes at the end should be kept as is and not reversed.\n\nDo not change the values of the nodes, only change the links between nodes.",
+      "constraintsText": "- 1 <= k <= number of nodes in the linked list <= 10^5\n- -10^4 <= ListNode.val <= 10^4",
+      "examplesText": [
+        "Input: head -> 1 -> 2 -> 3 -> 4 -> 5, k = 2\nOutput: head -> 2 -> 1 -> 4 -> 3 -> 5\nExplanation: The groups 1 -> 2 and 3 -> 4 were reversed as 2 -> 1 and 4 -> 3.",
+        "Input: head -> 1 -> 2 -> 3 -> 4 -> 5, k = 3\nOutput: head -> 3 -> 2 -> 1 -> 4 -> 5\nExplanation: The groups 1 -> 2 -> 3 were reversed as 3 -> 2 -> 1.\nNote that 4 -> 5 was not reversed.",
+        "Input: head -> 6 -> 1 -> 2 -> 3 -> 4 -> 7, k = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 1, 2, 3, 4, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* reverseKGroup(ListNode* head, int k) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode reverseKGroup(ListNode head, int k) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 200,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs--hard",
+    "id": 615,
+    "slug": "rotate-a-ll",
+    "title": "Rotate a LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/rotate-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/rotate-linked-list-right-k-places",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/rotate-a-ll",
+    "topicTags": [
+      "Linked List",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Rotate a LL",
+      "descriptionText": "Given the head of a singly linked list containing integers, shift the elements of the linked list to the right by k places and return the head of the modified list. Do not change the values of the nodes, only change the links between nodes.",
+      "constraintsText": "- 0 <= number of nodes in the linked list <= 10^5\n- -10^4 <= ListNode.val <= 10^4\n- 0 <= k <= 5 * 10^5\n- k may have values greater than number of nodes in the linked list.",
+      "examplesText": [
+        "Input: head -> 1 -> 2 -> 3 -> 4 -> 5, k = 2\nOutput: head -> 4 -> 5 -> 1 -> 2 -> 3\nExplanation:\nList after 1 shift to right: head -> 5 -> 1 -> 2 -> 3 -> 4.\nList after 2 shift to right: head -> 4 -> 5 -> 1 -> 2 -> 3.",
+        "Input: head -> 1 -> 2 -> 3 -> 4 -> 5, k = 4\nOutput: head -> 2 -> 3 -> 4 -> 5 -> 1\nExplanation:\nList after 1 shift to right: head -> 5 -> 1 -> 2 -> 3 -> 4.\nList after 2 shift to right: head -> 4 -> 5 -> 1 -> 2 -> 3.\nList after 3 shift to right: head -> 3 -> 4 -> 5 -> 1 -> 2.\nList after 4 shift to right: head -> 2 -> 3 -> 4 -> 5 -> 1.",
+        "Input: head -> 1 -> 2 -> 3 -> 4 -> 5, k = 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* rotateRight(ListNode* head, int k) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode rotateRight(ListNode head, int k) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--hard",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 201,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs--hard",
+    "id": 613,
+    "slug": "merge-sorted-lists-",
+    "title": "Merge two Sorted Lists",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/merge-two-sorted-lists/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/merge-two-sorted-linked-lists",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/merge-sorted-lists-",
+    "topicTags": [
+      "Linked List",
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Merge two Sorted Lists ",
+      "descriptionText": "Given the heads of two linked lists, list1 and list2, where each linked list has its elements sorted in non-decreasing order, merge them into a single sorted linked list and return the head of the merged linked list.",
+      "constraintsText": "- 0 <= number of nodes in list1, list2 <= 5 * 10^4\n- -10^4 <= ListNode.val <= 10^4\n- list1 and list2 are sorted in non-decreasing order.",
+      "examplesText": [
+        "Input: list1 = head -> 2 -> 4 -> 7 -> 9, list2 = head -> 1 -> 2 -> 5 -> 6\nOutput: head -> 1 -> 2 -> 2 -> 4 -> 5 -> 6 ->7 -> 9\nExplanation: head -> 1 -> 2 -> 2 -> 4 -> 5 -> 6 ->7 -> 9, the underlined nodes come from list2, the others come from list1.",
+        "Input: list1 = head -> 1 -> 2 -> 3 -> 4, list2 = head -> 5 -> 6 -> 10\nOutput: head -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 10\nExplanation: head -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 10, the underlined nodes come from list2, the others come from list1.",
+        "Input: list1 = head -> 0 -> 2, list2 = head -> 1 -> 3 -> 5 -> 6"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums1-0",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[2, 4, 7, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-1",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[1, 2, 5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums1-0",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-1",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[5, 6, 10]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums1-0",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[0, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-1",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[1, 3, 5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "// Definition of singly linked list:\n// struct ListNode\n// {\n//     int val;\n//     ListNode *next;\n//     ListNode(int data1)\n//     {\n//         val = data1;\n//         next = NULL;\n//     }\n//     ListNode(int data1, ListNode *next1)\n//     {\n//         val = data1;\n//         next = next1;\n//     }\n// };\n\nclass Solution {\npublic:\n    ListNode* mergeTwoLists(ListNode* list1, ListNode* list2) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--hard",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 202,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs--hard",
+    "id": 612,
+    "slug": "flattening-of-ll",
+    "title": "Flattening of LL",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/merge-k-sorted-lists/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/flatten-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/flattening-of-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "K-way Merge"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Flattening of LL",
+      "descriptionText": "Given a special linked list containing n head nodes where every node in the linked list contains two pointers:\n- \u2018Next\u2019 points to the next node in the list\n- \u2018Child\u2019 pointer to a linked list where the current node is the head\nEach of these child linked lists is in sorted order and connected by a 'child' pointer.\n\nFlatten this linked list such that all nodes appear in a single sorted layer connected by the 'child' pointer and return the head of the modified list.",
+      "constraintsText": "- n == Number of head nodes\n- 1 <= n <= 100\n- 1 <= Number of nodes in each child linked list <= 100\n- 0 <= ListNode.val <= 1000\n- All child linked lists are sorted in non-decreasing order",
+      "examplesText": [
+        "Input:\n\nOutput: head -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10 -> 11 -> 12\nExplanation: All the linked lists are joined together and sorted in a single level through the child pointer.",
+        "Input:\n\nOutput: head -> 2 -> 4 -> 5 -> 10 -> 12 -> 13 -> 16 -> 17 -> 20\nExplanation: All the linked lists are joined together and sorted in a single level through the child pointer."
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[3], [2, 10], [1, 7, 11, 12], [4, 9], [5, 6, 8]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[4, 10], [2, 5, 20], [12, 13, 16, 17]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[2, 4, 5], [1, 5], [5, 7, 8]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of special linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode *child;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n        child = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n        child = NULL;\n    }\n    ListNode(int data1, ListNode *next1, ListNode* next2)\n    {\n        val = data1;\n        next = next1;\n        child = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* flattenLinkedList(ListNode* &head) {\n\n    }\n};",
+      "starterJava": "/*Definition for singly Linked List\nclass ListNode {\n    int val;\n    ListNode next;\n    ListNode child;\n\n    ListNode() {\n        val = 0;\n        next = null;\n        child = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n        child = null;\n    }\n\n    ListNode(int data1, ListNode next1, ListNode next2) {\n        val = data1;\n        next = next1;\n        child = next2;\n    }\n}\n*/\nclass Solution {\n    public ListNode flattenLinkedList(ListNode head) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 203,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs--hard",
+    "id": 616,
+    "slug": "sort-ll",
+    "title": "Sort LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sort-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/sort-a-linked-list-using-merge-sort",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sort-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Divide and Conquer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sort LL",
+      "descriptionText": "Given the head of a singly linked list. Sort the values of the linked list in non-decreasing order and return the head of the modified linked list.",
+      "constraintsText": "- 0 <= number of nodes in the linked list <= 1000\n- -10^4 <= ListNode.val <= 10^4",
+      "examplesText": [
+        "Input: head -> 5 -> 6 -> 1 -> 2 -> 1\nOutput: head -> 1 -> 1 -> 2 -> 5 -> 6\nExplanation: 1 <= 1 <= 2 <= 5 <= 6",
+        "Input: head -> 6 -> 5 -> -1 -> -2 -> -3\nOutput: head -> -3 -> -2 -> -1 -> 5 -> 6\nExplanation: -3 <= -2 <= -1 <= 5 <= 6",
+        "Input: head -> -1 -> -2 -> -3 -> -1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 6, 1, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 5, -1, -2, -3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-1, -2, -3, -1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* sortList(ListNode* head) {\n\n    }\n};\n\n",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode sortList(ListNode head) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--hard",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 204,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 5,
+    "topicTitle": "FAQs (Hard)",
+    "topicSlug": "faqs--hard",
+    "id": 611,
+    "slug": "clone-a-ll-with-random-and-next-pointer",
+    "title": "Clone a LL with random and next pointer",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/copy-list-with-random-pointer/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/clone-linked-list-random-pointer",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/clone-a-ll-with-random-and-next-pointer",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Clone a LL with random and next pointer",
+      "descriptionText": "Given the head of a special linked list of n nodes where each node contains an additional pointer called 'random' which can point to any node in the list or null.\n\nConstruct a deep copy of the linked list where,\n- n new nodes are created with corresponding values as original linked list.\n- The random pointers point to the corresponding new nodes as per their arrangement in the original list.\n- Return the head of the newly constructed linked list.\n\nNote: For custom input, a n x 2 matrix is taken with each row having 2 values:[ val, random_index] where,\n- val: an integer representing ListNode.val\n- random_index: index of the node (0 - n-1) that the random pointer points to, otherwise -1.",
+      "constraintsText": "- n == number of nodes in the linked list.\n- 1 <= n <= 10^5\n- -10^4 <= ListNode.val <= 10^4\n- 0 <= random_index < n or random_index == -1.",
+      "examplesText": [
+        "Input: [[1, -1], [2, 0], [3, 4], [4, 1], [5, 2]]\nOutput: 1 2 3 4 5, true\nExplanation: All the nodes in the new list have same corresponding values as original nodes.\nAll the random pointers point to their corresponding nodes in the new list.\n'true' represents that the nodes and references were created new.",
+        "Input: [[5, -1], [3, -1], [2, 1], [1, 1]]\nOutput: 5 3 2 1, true\nExplanation: All the nodes in the new list have same corresponding values as original nodes.\nAll the random pointers point to their corresponding nodes in the new list.\n'true' represents that the nodes and references were created new.\n[[5, -1], [3, -1], [2, -1], [1, -1]] will be incorrect, although it has the same values.",
+        "Input: [[-1, -1], [-2, -1], [-3, -1], [10, -1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1, -1], [2, 0], [3, 4], [4, 1], [5, 2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[5, -1], [3, -1], [2, 1], [1, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[-1, -1], [-2, -1], [3, -1], [10, -1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode *random;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n        random = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n        random = NULL;\n    }\n    ListNode(int data1, ListNode *next1, ListNode* r)\n    {\n        val = data1;\n        next = next1;\n        random = r;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* copyRandomList(ListNode* head) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n    ListNode random;\n\n    ListNode() {\n        val = 0;\n        next = null;\n        random = null;\n    }\n\n    ListNode(int val) {\n        this.val = val;\n        next = null;\n        random = null;\n    }\n\n    ListNode(int val, ListNode next, ListNode random) {\n        this.val = val;\n        this.next = next;\n        this.random = random;\n    }\n}\n */\n\nclass Solution {\n    public ListNode copyRandomList(ListNode head) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 205,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 6,
+    "topicTitle": "FAQS (DLL)",
+    "topicSlug": "faqs--dll",
+    "id": 609,
+    "slug": "delete-all-occurrences-of-a-key-in-dll",
+    "title": "Delete all occurrences of a key in DLL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/delete-all-occurrences-of-a-key-in-a-doubly-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/delete-all-occurrences-of-a-key-in-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Delete all occurrences of a key in DLL",
+      "descriptionText": "Given the head of a doubly linked list and an integer target. Delete all nodes in the linked list with the value target and return the head of the modified linked list.",
+      "constraintsText": "- 0 <= number of nodes in the linked list <= 10^5\n- -10^4 <= ListNode.val <= 10^4\n- -10^4 <= target <= 10^4",
+      "examplesText": [
+        "Input: head -> 1 <-> 2 <-> 3 <-> 1 <-> 4, target = 1\nOutput: head -> 2 <-> 3 <-> 4\nExplanation: All nodes with the value 1 were removed.",
+        "Input: head -> 2 <-> 3 <-> -1 <-> 4 <-> 2, target = 2\nOutput: head -> 3 <-> -1 <-> 4\nExplanation: All nodes with the value 2 were removed.\nNote that the value of head is changed.",
+        "Input: head -> 7 <-> 7 <-> 7 <-> 7, target = 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 1, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 3, -1, 4, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 7, 7, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of doubly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode *prev;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n        prev = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n        prev = NULL;\n    }\n    ListNode(int data1, ListNode *next1, ListNode *prev1)\n    {\n        val = data1;\n        next = next1;\n        prev = prev1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode * deleteAllOccurrences(ListNode* head, int target) {\n\n    }\n};",
+      "starterJava": "/*Definition of doubly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n    ListNode prev;\n\n    ListNode() {\n        val = 0;\n        next = null;\n        prev = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n        prev = null;\n    }\n\n    ListNode(int data1, ListNode next1, ListNode prev1) {\n        val = data1;\n        next = next1;\n        prev = prev1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode deleteAllOccurrences(ListNode head, int target) {\n\n    }\n}\n"
+    },
+    "topicId": "linked-list--faqs--dll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 206,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 6,
+    "topicTitle": "FAQS (DLL)",
+    "topicSlug": "faqs--dll",
+    "id": 610,
+    "slug": "remove-duplicated-from-sorted-dll",
+    "title": "Remove duplicates from sorted DLL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/remove-duplicates-from-a-sorted-doubly-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/remove-duplicated-from-sorted-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Remove duplicates from sorted DLL",
+      "descriptionText": "Given the head of a doubly linked list with its values sorted in non-decreasing order. Remove all duplicate occurrences of any value in the list so that only distinct values are present in the list.\n\nReturn the head of the modified linked list.",
+      "constraintsText": "- 1 <= number of nodes in the linked list <= 10^5\n- -10^4 <= ListNode.val <= 10^4\n- Values of nodes are sorted in non-decreasing order.",
+      "examplesText": [
+        "Input: head -> 1 <-> 1 <-> 3 <-> 3 <-> 4 <-> 5\nOutput: head -> 1 <-> 3 <-> 4 <-> 5\nExplanation: head -> 1 <-> 1 <-> 3 <-> 3 <-> 4 <-> 5\nThe underlined nodes were deleted to get the desired result.",
+        "Input: head -> 1 <-> 1 <-> 1 <-> 1 <-> 1 <-> 2\nOutput: head -> 1 <-> 2\nExplanation: head -> 1 <-> 1 <-> 1 <-> 1 <-> 1 <-> 2\nThe underlined nodes were deleted to get the desired result.",
+        "Input: head -> 1 <-> 2 <-> 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 3, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 1, 1, 1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of doubly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode *prev;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n        prev = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n        prev = NULL;\n    }\n    ListNode(int data1, ListNode *next1, ListNode *prev1)\n    {\n        val = data1;\n        next = next1;\n        prev = prev1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode * removeDuplicates(ListNode *head) {\n\n    }\n};",
+      "starterJava": "/*Definition of doubly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n    ListNode prev;\n\n    ListNode() {\n        val = 0;\n        next = null;\n        prev = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n        prev = null;\n    }\n\n    ListNode(int data1, ListNode next1, ListNode prev1) {\n        val = data1;\n        next = next1;\n        prev = prev1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode removeDuplicates(ListNode head) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--dll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 207,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 6,
+    "topicTitle": "FAQS (DLL)",
+    "topicSlug": "faqs--dll",
+    "id": 452,
+    "slug": "find-pairs-with-given-sum-in-doubly-linked-list",
+    "title": "Find Pairs with Given Sum in Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/find-pairs-with-given-sum-in-doubly-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-pairs-with-given-sum-in-doubly-linked-list",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find Pairs with Given Sum in Doubly Linked List",
+      "descriptionText": "Given the head of a sorted doubly linked list of positive distinct integers, and a target integer, return a 2D array containing all unique pairs of nodes (a, b) such that a + b == target.\n\nEach pair should be returned as a 2-element array [a, b] with a < b. The list is sorted in ascending order. If there are no such pairs, return an empty list.",
+      "constraintsText": "- 0 <= number of nodes <= 10^5\n- 1 <= Node.val <= 10^5\n- 1 <= target <= 10^5\n- The linked list is sorted in strictly increasing order\n- The linked list contains distinct values",
+      "examplesText": [
+        "Input: head = [1, 2, 4, 5, 6, 8, 9], target = 7\nOutput: [[1, 6], [2, 5]]\nExplanation:\n1 + 6 = 7 and 2 + 5 = 7 are the valid pairs.",
+        "Input: head = [1, 5, 6], target = 6\nOutput: [[1, 5]]\nExplanation:\n1 + 5 = 6 is the only valid pair.",
+        "Input: head = [2, 3, 5, 9], target = 12"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[1, 2, 4, 5, 6, 8, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[1, 5, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nclass ListNode {\npublic:\n    int val;\n    ListNode* next;\n    ListNode* prev; \n\n    ListNode(int value) : val(value), next(nullptr), prev(nullptr) {}\n\n    ~ListNode() {\n        delete next;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    vector<vector<int>> findPairsWithGivenSum(ListNode* head, int target) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/*\nclass ListNode {\n    int val;\n    ListNode next;\n    ListNode prev;\n    \n    ListNode(int val) {\n        this.val = val;\n        this.next = null;\n        this.prev = null;\n    }\n}\n*/\n\nclass Solution {\n    public List<List<Integer>> findPairsWithGivenSum(ListNode head, int target) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--dll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 208,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 2,
+    "topicTitle": "Bit Fundamentals",
+    "topicSlug": "bit-fundamentals",
+    "id": 177,
+    "slug": "check-if-the-i-th-bit-is-set-or-not",
+    "title": "Check if the i-th bit is Set or Not",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-the-i-th-bit-is-set-or-not",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if the i-th bit is Set or Not",
+      "descriptionText": "Given two integers n and i, return true if the i^th bit in the binary representation of n (counting from the least significant bit, 0-indexed) is set (i.e., equal to 1). Otherwise, return false.",
+      "constraintsText": "- 1 <= n <= 10^9\n- 0 <= i <= 31",
+      "examplesText": [
+        "Input: n = 5, i = 0\nOutput: true\nExplanation: Binary representation of 5 is 101. The 0-th bit from LSB is set (1).",
+        "Input: n = 10, i = 1\nOutput: true\nExplanation: Binary representation of 10 is 1010. The 1-st bit from LSB is set (1).",
+        "Input: n = 16, i = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "i-0",
+              "key": "i",
+              "label": "I",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "i-0",
+              "key": "i",
+              "label": "I",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "i-0",
+              "key": "i",
+              "label": "I",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "255",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool checkIthBit(int n, int i) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean checkIthBit(int n, int i) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--bit-fundamentals",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 209,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 2,
+    "topicTitle": "Bit Fundamentals",
+    "topicSlug": "bit-fundamentals",
+    "id": 171,
+    "slug": "check-if-a-number-is-odd-or-not",
+    "title": "Check if a Number is Odd or Not",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/bit-manipulation/check-even-or-odd",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-a-number-is-odd-or-not",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if a Number is Odd or Not",
+      "descriptionText": "Given a non-negative integer n, determine whether it is odd.\nReturn true if the number is odd, otherwise return false.\n\nA number is odd if it is not divisible by 2 (i.e., n % 2 != 0).",
+      "constraintsText": "- 0 <= n <= 10^4",
+      "examplesText": [
+        "Input: n = 7\nOutput: true\nExplanation: 7 is not divisible by 2. Hence, it is odd.",
+        "Input: n = 0\nOutput: false\nExplanation: 0 is divisible by 2. Hence, it is not odd.",
+        "Input: n = 10000"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "0",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isOdd(int n) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isOdd(int n) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--bit-fundamentals",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 210,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 2,
+    "topicTitle": "Bit Fundamentals",
+    "topicSlug": "bit-fundamentals",
+    "id": 172,
+    "slug": "check-if-a-number-is-power-of-2-or-not",
+    "title": "Check if a Number is Power of 2 or Not",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/power-of-two/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-a-number-is-power-of-2-or-not",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if a Number is Power of 2 or Not",
+      "descriptionText": "Given an integer n, return true if it is a power of two. Otherwise, return false.\n\nAn integer n is a power of two if there exists an integer x such that n == 2^x.\n\nYou must solve it without using loops or recursion.",
+      "constraintsText": "-2^31 <= n <= 2^31 - 1",
+      "examplesText": [
+        "Input: n = 1\nOutput: true\nExplanation: 2^0 = 1",
+        "Input: n = 16\nOutput: true\nExplanation: 2^4 = 16",
+        "Input: n = -8"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "16",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isPowerOfTwo(int n) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isPowerOfTwo(int n) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--bit-fundamentals",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 211,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 2,
+    "topicTitle": "Bit Fundamentals",
+    "topicSlug": "bit-fundamentals",
+    "id": 243,
+    "slug": "count-the-number-of-set-bits",
+    "title": "Count the Number of Set Bits",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-1-bits/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/bit-manipulation/count-set-bits-in-an-integer",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-the-number-of-set-bits",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count the Number of Set Bits",
+      "descriptionText": "Given an integer n, return the number of set bits (1s) in its binary representation.\n\nCan you solve it in O(log n) time complexity?",
+      "constraintsText": "- 0 \u2264 n \u2264 10\u2079",
+      "examplesText": [
+        "Input: n = 5\nOutput: 2\nExplanation: The binary representation of 5 is 101, which has 2 set bits.",
+        "Input: n = 15\nOutput: 4\nExplanation: The binary representation of 15 is 1111, which has 4 set bits.",
+        "Input: n = 32"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "15",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "123456789",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int countSetBits(int n) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int countSetBits(int n) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--bit-fundamentals",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 212,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 2,
+    "topicTitle": "Bit Fundamentals",
+    "topicSlug": "bit-fundamentals",
+    "id": 19363,
+    "slug": "set-the-rightmost-unset-bit",
+    "title": "Set the Rightmost Unset Bit",
+    "difficulty": "unspecified",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/set-the-rightmost-unset-bit",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Set the Rightmost Unset Bit",
+      "descriptionText": "You are given a positive integer n.\nYour task is to set the rightmost unset bit (0 bit) in the binary representation of n.\nSetting a bit means changing it from 0 to 1. Return the resulting integer after performing the operation.",
+      "constraintsText": "- 1 <= n <= 10^9",
+      "examplesText": [
+        "Input: n = 10\nOutput: 11\nExplanation: 10 is 1010 in binary. The rightmost 0 bit is set to 1, producing 1011, which is 11.",
+        "Input: n = 13\nOutput: 15\nExplanation: 13 is 1101. Its rightmost unset bit is changed to 1: 1101 -> 1111. Therefore, the result is 15.",
+        "Input: n = 8"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "13",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int setRightmostUnsetBit(int n) {\n        // Your code goes here\n        return 0;\n    }\n};",
+      "starterJava": "class Solution {\n    public int setRightmostUnsetBit(int n) {\n        // Your code goes here\n        return 0;\n    }\n}"
+    },
+    "topicId": "bit-manipulation--bit-fundamentals",
+    "difficultyLabel": "Unspecified"
+  },
+  {
+    "seq": 213,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 2,
+    "topicTitle": "Bit Fundamentals",
+    "topicSlug": "bit-fundamentals",
+    "id": 1005,
+    "slug": "swap-two-numbers",
+    "title": "Swap Two Numbers",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/swap-two-numbers",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Bitwise XOR"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Swap Two Numbers",
+      "descriptionText": "Given two integers a and b, swap them in-place using only 2 variables (without using a temporary variable).\n\nCan you solve it using:\n- Arithmetic operations?\n- Bitwise XOR?",
+      "constraintsText": "10^9 <= a, b <= 10^9",
+      "examplesText": [
+        "Input: a = 5, b = 10\nOutput: a = 10, b = 5",
+        "Input: a = -100, b = -200\nOutput: a = -200, b = -100",
+        "Input: a = 0, b = 99"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "b-1",
+              "key": "b",
+              "label": "B",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "-100",
+              "isReadonly": false
+            },
+            {
+              "id": "b-1",
+              "key": "b",
+              "label": "B",
+              "value": "-200",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "-7",
+              "isReadonly": false
+            },
+            {
+              "id": "b-1",
+              "key": "b",
+              "label": "B",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void swap(int &a, int &b) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    /**\n     * Swaps two integers and returns them as an array.\n     *\n     * @param a the first integer\n     * @param b the second integer\n     * @return an array with the two integers swapped\n     */\n    public int[] swap(int a, int b) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "bit-manipulation--bit-fundamentals",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 214,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 3,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 141,
+    "slug": "minimum-bit-flips-to-convert-number",
+    "title": "Minimum Bit Flips to Convert Number",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-bit-flips-to-convert-number/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/bit-manipulation/minimum-bit-flips-to-convert-number",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-bit-flips-to-convert-number",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Bitwise XOR"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum Bit Flips to Convert Number",
+      "descriptionText": "Given two integers start and goal. Flip the minimum number of bits of start integer to convert it into goal integer.\n\nA bits flip in the number val is to choose any bit in binary representation of val and flipping it from either 0 to 1 or 1 to 0.",
+      "constraintsText": "- 1 <= start , end <= 10^9",
+      "examplesText": [
+        "Input : start = 10 , goal = 7\nOutput : 3\nExplanation : The binary representation of 10 is \"1010\".\nThe binary representation of 7 is \"111\".\nIf we flip the underlined bits in binary representation of 10 then we will obtain our goal.",
+        "Input : start = 3 , goal = 4\nOutput : 3\nExplanation : The binary representation of 3 is \"011\".\nThe binary representation of 4 is \"100\".\nSo if we flip all the three bits of 3 then we will reach our goal number.",
+        "Input : start = 1 , goal = 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "start-1",
+              "key": "start",
+              "label": "Start",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "start-1",
+              "key": "start",
+              "label": "Start",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "15",
+              "isReadonly": false
+            },
+            {
+              "id": "start-1",
+              "key": "start",
+              "label": "Start",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{   \npublic:    \n    int minBitsFlip(int start, int goal) { \n        //Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int minBitsFlip(int start, int goal) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--problems",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 215,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 3,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 143,
+    "slug": "single-number---i",
+    "title": "Single Number - I",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/single-number/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/bit-manipulation/single-number-i",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/single-number---i",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Bitwise XOR"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Single Number - I",
+      "descriptionText": "Given an array of nums of n integers. Every integer in the array appears twice except one integer. Find the number that appeared once in the array.",
+      "constraintsText": "- 1 <= n <= 10^5\n- -3*10^5 <= nums[i] <= 3*10^5",
+      "examplesText": [
+        "Input : nums = [1, 2, 2, 4, 3, 1, 4]\nOutput : 3\nExplanation : The integer 3 has appeared only once.",
+        "Input : nums = [5]\nOutput : 5\nExplanation : The integer 5 has appeared only once.",
+        "Input : nums = [1, 3, 10, 3, 5, 1, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 2, 4, 3, 1, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 3, 2 , 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{    \npublic:    \n    int singleNumber(vector<int>& nums){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int singleNumber(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--problems",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 216,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 3,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 144,
+    "slug": "single-number---ii",
+    "title": "Single Number - II",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/single-number-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/bit-manipulation/single-number-ii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/single-number---ii",
+    "topicTags": [
+      "Bit Manipulation",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Single Number - II",
+      "descriptionText": "Given an array nums where each integer in nums appears thrice except one. Find out the number that has appeared only once.",
+      "constraintsText": "- 1 <= n <= 3*10^4\n- -2^31 <= nums[i] <= 2^31 - 1",
+      "examplesText": [
+        "Input : nums = [2, 2, 2, 3]\nOutput : 3\nExplanation : The integers 3 has appeared only once.",
+        "Input : nums = [1, 0, 3, 0, 1, 1, 3, 3, 10, 0]\nOutput : 10\nExplanation : The integers 10 has appeared only once.",
+        "Input : nums = [5, 0, 1, 10, 1, 1, 5, 5, 10, 10]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 2, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 0, 3, 0, 1, 1, 3, 3, 10, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 1, 2, 3, 3, 3, 5, 5, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int singleNumber(vector<int>& nums) {        \n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int singleNumber(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--problems",
+    "difficultyLabel": "Core"
+  }
+]

@@ -1,0 +1,2040 @@
+[
+  {
+    "seq": 217,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 3,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 145,
+    "slug": "single-number---iii",
+    "title": "Single Number - III",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/single-number-iii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/bit-manipulation/single-number-iii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/single-number---iii",
+    "topicTags": [
+      "Bit Manipulation",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Bitwise XOR"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Single Number - III",
+      "descriptionText": "Given an array nums of length n, every integer in the array appears twice except for two integers. Identify and return the two integers that appear only once in the array. Return the two numbers in ascending order.\n\nFor example, if nums = [1, 2, 1, 3, 5, 2], the correct answer is [3, 5], not [5, 3].",
+      "constraintsText": "- 2 <= nums.length <= 10^5\n- -3*10^5 <= nums[i] <= 3*10^5\n- Every integer in nums appears twice except two integers.",
+      "examplesText": [
+        "Input : nums = [1, 2, 1, 3, 5, 2]\nOutput : [3, 5]\nExplanation : The integers 3 and 5 have appeared only once.",
+        "Input : nums = [-1, 0]\nOutput : [-1, 0]\nExplanation : The integers -1 and 0 have appeared only once.",
+        "Input : nums = [1, 9, 1, 2, 8, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 1, 3, 5, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-1, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 2, 1, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\t\t\n\t\tvector<int> singleNumber(vector<int>& nums){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {    \n    public int[] singleNumber(int[] nums) {        \n        //your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 218,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 3,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 140,
+    "slug": "divide-two-numbers-without-multiplication-and-division",
+    "title": "Divide two numbers without multiplication and division",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/divide-two-integers/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/bit-manipulation/divide-two-integers-without-multiplication-division-modulo",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/divide-two-numbers-without-multiplication-and-division",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Divide two numbers without multiplication and division",
+      "descriptionText": "Given the two integers, dividend and divisor. Divide without using the mod, division, or multiplication operators and return the quotient.\n\nThe fractional portion of the integer division should be lost as it truncates toward zero.\nAs an illustration, 8.345 and -2.7335 would be reduced to 8 and -2 respectively.\n\nNote: Assume we are dealing with an environment that could only store integers within the 32-bit signed integer range: [\u22122^31, 2^31 \u2212 1]. For this problem, if the quotient is strictly greater than 2^31 - 1, then return 2^31 - 1, and if the quotient is strictly less than -2^31, then return -2^31.",
+      "constraintsText": "- -2^31 <= dividend , divisor <= 2^31 - 1\n- divisor != 0",
+      "examplesText": [
+        "Input : Dividend = 10 , Divisor = 3\nOutput : 3\nExplanation : 10/3 = 3.33 , truncated to 3.",
+        "Input : Dividend = 7 , Divisor = -3\nOutput : -2\nExplanation : 7/-3 = -2.33 , truncated to -2.",
+        "Input : Dividend = 7 , Divisor = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Dividend-0",
+              "key": "Dividend",
+              "label": "Dividend",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "Divisor-1",
+              "key": "Divisor",
+              "label": "Divisor",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Dividend-0",
+              "key": "Dividend",
+              "label": "Dividend",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "Divisor-1",
+              "key": "Divisor",
+              "label": "Divisor",
+              "value": "-3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Dividend-0",
+              "key": "Dividend",
+              "label": "Dividend",
+              "value": "15",
+              "isReadonly": false
+            },
+            {
+              "id": "Divisor-1",
+              "key": "Divisor",
+              "label": "Divisor",
+              "value": "-5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int divide(int dividend, int divisor) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int divide(int dividend, int divisor) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 219,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 3,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 142,
+    "slug": "power-set-bit-manipulation",
+    "title": "Power Set Bit Manipulation",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/subsets/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/power-set-bit-manipulation",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Bitmask Enumeration"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Power Set Bit Manipulation",
+      "descriptionText": "Given an array of integers nums of unique elements. Return all possible subsets (power set) of the array.\n\nDo not include the duplicates in the answer.",
+      "constraintsText": "- 1 <= nums.length <= 10\n- -10 <= nums[i] <= 10",
+      "examplesText": [
+        "Input : nums = [1, 2, 3]\nOutput : [ [ ] , [1] , [2] , [1, 2] , [3] , [1, 3] , [2, 3] , [1, 2 ,3] ]",
+        "Input : nums = [1, 2]\nOutput : [ [ ] , [1] , [2] , [1, 2] ]",
+        "Input : nums = [0]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\t\n    vector<vector<int> > powerSet(vector<int>& nums) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> powerSet(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 220,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 3,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 146,
+    "slug": "xor-of-numbers-in-a-given-range",
+    "title": "XOR of numbers in a given range",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/bit-manipulation/xor-of-numbers-in-a-range-l-to-r",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/xor-of-numbers-in-a-given-range",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Bitwise XOR"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "XOR of numbers in a given range",
+      "descriptionText": "Given two integers L and R. Find the XOR of the elements in the range [L , R].",
+      "constraintsText": "- 1 <= L <= R <= 10^9",
+      "examplesText": [
+        "Input : L = 3 , R = 5\nOutput : 2\nExplanation : answer = (3 ^ 4 ^ 5) = 2.",
+        "Input : L = 1, R = 3\nOutput : 0\nExplanation : answer = (1 ^ 2 ^ 3) = 0.",
+        "Input : L = 4, R = 10"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "L-0",
+              "key": "L",
+              "label": "L",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "R-1",
+              "key": "R",
+              "label": "R",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "L-0",
+              "key": "L",
+              "label": "L",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "R-1",
+              "key": "R",
+              "label": "R",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "L-0",
+              "key": "L",
+              "label": "L",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "R-1",
+              "key": "R",
+              "label": "R",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tint findRangeXOR(int l,int r){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public int findRangeXOR(int l, int r) {\n         //your code goes here\n    }\n}"
+    },
+    "topicId": "bit-manipulation--problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 221,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 1,
+    "topicTitle": "Easy",
+    "topicSlug": "easy",
+    "id": 541,
+    "slug": "assign-cookies",
+    "title": "Assign Cookies",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/assign-cookies/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/greedy/assign-cookies",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/assign-cookies",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Greedy Choice",
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Assign Cookies",
+      "descriptionText": "Consider a scenario where a teacher wants to distribute cookies to students, with each student receiving at most one cookie.\n\nGiven two arrays, student and cookie, the i^th value in the Student array describes the minimum size of cookie that the ith student can be assigned. The j^th value in the Cookie array represents the size of the j^th cookie. If Cookie[j] >= Student[i], the j^th cookie can be assigned to the i^th student. \nMaximize the number of students assigned with cookies and output the maximum number.",
+      "constraintsText": "- 1 <= student.length <= 3*10^4\n- 0 <= cookie.length <= 3*10^4\n- 1 <= student[i] , cookie[j] <= 2^31 - 1",
+      "examplesText": [
+        "Input : student = [1, 2, 3] , cookie = [1, 1]\nOutput :1\nExplanation : You have 3 students and 2 cookies.\nThe minimum size of cookies required for students are 1 , 2 ,3.\nYou have 2 cookies both of size 1, So you can assign the cookie only to student having minimum cookie size 1.\nSo your answer is 1.",
+        "Input : student = [1, 2] , cookie = [1, 2, 3]\nOutput : 2\nExplanation : You have 2 students and 3 cookies.\nThe minimum size of cookies required for students are 1 , 2.\nYou have 3 cookies and their sizes are big enough to assign cookies to all students.\nSo your answer is 2.",
+        "Input : student = [4, 5, 1] , cookie = [6, 4, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Cookie-0",
+              "key": "Cookie",
+              "label": "Cookie",
+              "value": "[1, 1]",
+              "isReadonly": false
+            },
+            {
+              "id": "Student-1",
+              "key": "Student",
+              "label": "Student",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "cookie-2",
+              "key": "cookie",
+              "label": "Cookie",
+              "value": "[1, 1]",
+              "isReadonly": false
+            },
+            {
+              "id": "ookie-3",
+              "key": "ookie",
+              "label": "Ookie",
+              "value": "[1, 1]",
+              "isReadonly": false
+            },
+            {
+              "id": "student-4",
+              "key": "student",
+              "label": "Student",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "tudent-5",
+              "key": "tudent",
+              "label": "Tudent",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Cookie-0",
+              "key": "Cookie",
+              "label": "Cookie",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "Student-1",
+              "key": "Student",
+              "label": "Student",
+              "value": "[1, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "cookie-2",
+              "key": "cookie",
+              "label": "Cookie",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "ookie-3",
+              "key": "ookie",
+              "label": "Ookie",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "student-4",
+              "key": "student",
+              "label": "Student",
+              "value": "[1, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "tudent-5",
+              "key": "tudent",
+              "label": "Tudent",
+              "value": "[1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Cookie-0",
+              "key": "Cookie",
+              "label": "Cookie",
+              "value": "[4, 5, 6, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "Student-1",
+              "key": "Student",
+              "label": "Student",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "cookie-2",
+              "key": "cookie",
+              "label": "Cookie",
+              "value": "[4, 5, 6, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "ookie-3",
+              "key": "ookie",
+              "label": "Ookie",
+              "value": "[4, 5, 6, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "student-4",
+              "key": "student",
+              "label": "Student",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "tudent-5",
+              "key": "tudent",
+              "label": "Tudent",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{    \n    public:\n    int findMaximumCookieStudents(vector<int>& Student, vector<int>& Cookie){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int findMaximumCookieStudents(int[] Student, int[] Cookie) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--easy",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 222,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 1,
+    "topicTitle": "Easy",
+    "topicSlug": "easy",
+    "id": 543,
+    "slug": "lemonade-change",
+    "title": "Lemonade Change",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/lemonade-change/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/greedy/lemonade-change",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/lemonade-change",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Lemonade Change",
+      "descriptionText": "Each lemonade at a booth sells for $5. Consumers are lining up to place individual orders, following the billing order. Every consumer will purchase a single lemonade and may pay with a $5, $10, or $20 bill. Each customer must receive the appropriate change so that the net transaction is $5. Initially, there is no change available.\n\nDetermine if it is possible to provide the correct change to every customer. Return true if the correct change can be given to every customer, and false otherwise.\n\nGiven an integer array bills, where bills[i] is the bill the ith customer pays, return true if the correct change can be given to every customer, and false otherwise.",
+      "constraintsText": "- 1 <= bills.length <= 10^5\n- bills[i] = {5 , 10 , 20}",
+      "examplesText": [
+        "Input : bills = [5, 5, 10, 5, 20]\n\nOutput : true\n\nExplanation : Initially we have $0 available for change.\nFrom first two customers, we will collect two $5 bills in order. After the first two customers we have two $5 bills available with us for change.\nFrom the third customer , we collect bill of $10 and give back $5. After third customer we have one $5 and one $10 bill available with us for change.\nFrom fourth customer , we collect $5 bill. After fourth customer we have two $5 and one $10 bills available with us for change if required.\nFrom fifth customer , we collect bill of $20 and give back $15 (one $10 + one $5 bill).\nSince all the customers did receive the change correctly , so we return true.",
+        "Input : bills = [5, 5, 10, 10, 20]\n\nOutput : false\n\nExplanation : From first two customers, we will collect two $5 bills in order. After the first two customers we have two $5 bills available with us for change.\nFrom third customer , we collect $10 and give back $5. After the third customer we have one $5 and one $10 bill available with us for change.\nFrom fourth customer , we collect $10 and give back $5. After the fourth customer we have two $10 bill available with us for change.\nFrom fifth customer , we collect $20 , we cannot give the $15 change as we have two $10 bills.\nSince all the customers did not receive the change correctly , the we return false.",
+        "Input : bills = [5, 5, 10, 20]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "bills-0",
+              "key": "bills",
+              "label": "Bills",
+              "value": "[5, 5, 5, 10, 20]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "bills-0",
+              "key": "bills",
+              "label": "Bills",
+              "value": "[5, 5, 10, 10, 20]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "bills-0",
+              "key": "bills",
+              "label": "Bills",
+              "value": "[5, 5, 10, 20, 10]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{    \n  public:    \n    bool lemonadeChange(vector<int>& bills){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean lemonadeChange(int[] bills) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--easy",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 223,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 1,
+    "topicTitle": "Easy",
+    "topicSlug": "easy",
+    "id": 489,
+    "slug": "fractional-knapsack",
+    "title": "Fractional Knapsack",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/fractional-knapsack",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Fractional Knapsack",
+      "descriptionText": "You have n items; the i-th item has value val[i] and weight wt[i].\nA knapsack can carry at most capacity units of weight.\n\nYou may take any fraction of an item (i.e. split items).\nReturn the maximum total value that can be placed in the knapsack, rounded to exactly 6 decimal places.",
+      "constraintsText": "- 1 \u2264 n = val.length = wt.length \u2264 10^5\n- 1 \u2264 capacity \u2264 10^9\n- 1 \u2264 val[i], wt[i] \u2264 10 000",
+      "examplesText": [
+        "Input:\u00a0val = [60,100,120],\u00a0wt = [10,20,30],\u00a0capacity = 50\nOutput: 240.000000\nExplanation:\n\u00a0\u2022 Take item 0\u00a0(w=10, v=60)\n\u00a0\u2022 Take item 1\u00a0(w=20, v=100)\n\u00a0\u2022 Take 2\u20443 of item 2 (w=20, v=80)\nTotal value = 60 + 100 + 80 = 240",
+        "Input:\u00a0val = [60,100],\u00a0wt = [10,20],\u00a0capacity = 50\nOutput: 160.000000\nExplanation: Both items fit entirely (total weight 30 \u2264 50).",
+        "Input:\u00a0val = [10,20,30],\u00a0wt = [5,10,15],\u00a0capacity = 100"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "capacity-0",
+              "key": "capacity",
+              "label": "Capacity",
+              "value": "50",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "[60,100,120]",
+              "isReadonly": false
+            },
+            {
+              "id": "wt-2",
+              "key": "wt",
+              "label": "Wt",
+              "value": "[10,20,30]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "capacity-0",
+              "key": "capacity",
+              "label": "Capacity",
+              "value": "50",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "[60,100]",
+              "isReadonly": false
+            },
+            {
+              "id": "wt-2",
+              "key": "wt",
+              "label": "Wt",
+              "value": "[10,20]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "capacity-0",
+              "key": "capacity",
+              "label": "Capacity",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "[5,4,3]",
+              "isReadonly": false
+            },
+            {
+              "id": "wt-2",
+              "key": "wt",
+              "label": "Wt",
+              "value": "[3,4,5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    double fractionalKnapsack(vector<long long>& val, vector<long long>& wt, long long capacity) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public double fractionalKnapsack(int[] val, int[] wt, long cap) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--easy",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 224,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 1,
+    "topicTitle": "Easy",
+    "topicSlug": "easy",
+    "id": 542,
+    "slug": "jump-game---i",
+    "title": "Jump Game - I",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/jump-game/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/greedy/jump-game",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/jump-game---i",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Jump Game - I",
+      "descriptionText": "Given an array of integers nums, each element in the array represents the maximum jump length at that position. Initially starting at the first index of the array, determine if it is possible to reach the last index. Return true if the last index can be reached, otherwise return false.",
+      "constraintsText": "- 1 <= nums.length <= 10^4\n- 0 <= nums[i] <= 10^5",
+      "examplesText": [
+        "Input : [2, 3, 1, 1, 4]\n\nOutput : true\n\nExplanation : We can simply take Jump of 1 step at each index to reach the last index.",
+        "Input : [3, 2, 1, 0, 4]\n\nOutput : false\n\nExplanation : No matter how you make jumps you will always reach the third index (0 base) of the array.\nThe maximum jump of index three is 0, So you can never reach the last index of array.",
+        "Input : [5, 3, 2, 1, 0]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 3, 1, 1, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 2, 1, 0, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool canJump(vector<int>& nums) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean canJump(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--easy",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 225,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 2,
+    "topicTitle": "Scheduling and Interval Problems",
+    "topicSlug": "scheduling-and-interval-problems",
+    "id": 551,
+    "slug": "shortest-job-first",
+    "title": "Shortest Job First",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/shortest-job-first",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Shortest Job First",
+      "descriptionText": "A software engineer is tasked with using the shortest job first (SJF) policy to calculate the average waiting time for each process. The shortest job first also known as shortest job next (SJN) scheduling policy selects the waiting process with the least execution time to run next.\n\nYou are given an array of integers bt of size n representing the burst times (execution times) of n processes.\n\nYour task is to calculate the average waiting time for all processes when scheduled using the SJF policy. The waiting time of a process is the total time a process has to wait before its execution starts, which is the sum of burst times of all previously executed processes.\n\nReturn the floor of the average waiting time, i.e., the largest whole number less than or equal to the actual average.",
+      "constraintsText": "- 1 <= n <= 10^5\n- 1 <= bt[i] <= 10^5",
+      "examplesText": [
+        "Input : bt = [4, 1, 3, 7, 2]\nOutput : 4\nExplanation : The total waiting time is 20.\nSo the average waiting time will be 20/5 => 4.",
+        "Input : bt = [1, 2, 3, 4]\nOutput : 2\nExplanation : The total waiting time is 10.\nSo the average waiting time will be 10/4 => 2.",
+        "Input : bt = [9, 3, 1, 8, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "bt-0",
+              "key": "bt",
+              "label": "Bt",
+              "value": "[4, 1, 3, 7, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "bt-0",
+              "key": "bt",
+              "label": "Bt",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "bt-0",
+              "key": "bt",
+              "label": "Bt",
+              "value": "[4, 8, 1, 9, 3, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    long long solve(vector<int>& bt) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public long solve(int[] bt) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--scheduling-and-interval-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 226,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 2,
+    "topicTitle": "Scheduling and Interval Problems",
+    "topicSlug": "scheduling-and-interval-problems",
+    "id": 547,
+    "slug": "job-sequencing-problem",
+    "title": "Job sequencing Problem",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/greedy/job-sequencing-problem",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/job-sequencing-problem",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Job sequencing Problem",
+      "descriptionText": "Given an 2D array Jobs of size Nx3, where Jobs[i][0] represents JobID , Jobs[i][1] represents Deadline , Jobs[i][2] represents Profit associated with that job. Each Job takes 1 unit of time to complete and only one job can be scheduled at a time.\n\nThe profit associated with a job is earned only if it is completed by its deadline. Find the number of jobs and maximum profit.",
+      "constraintsText": "- 1 <= N <= 10^4\n- 1 <= Deadline <= N\n- 1 <= Profit <= 500",
+      "examplesText": [
+        "Input : Jobs = [ [1, 4, 20] , [2, 1, 10] , [3, 1, 40] , [4, 1, 30] ]\nOutput : 2 60\nExplanation : Job with JobID 3 can be performed at time t=1 giving a profit of 40.\nJob with JobID 1 can be performed at time t=2 giving a profit of 20.\nNo more jobs can be scheduled, So total Profit = 40 + 20 => 60.\nTotal number of jobs completed are two, JobID 1, JobID 3.\nSo answer is 2 60.",
+        "Input : Jobs = [ [1, 2, 100] , [2, 1, 19] , [3, 2, 27] , [4, 1, 25] , [5, 1, 15] ]\nOutput : 2 127\nExplanation : Job with JobID 1 can be performed at time time t=1 giving a profit of 100.\nJob with JobID 3 can be performed at time t=2 giving a profit of 27.\nNo more jobs can be scheduled, So total Profit = 100 + 27 => 127.\nTotal number of jobs completed are two, JobID 1, JobID 3.\nSo answer is 2 127.",
+        "Input : Jobs = [ [1, 1, 100] , [2, 2, 200] , [3, 3, 300] , [4, 4, 400] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Jobs-0",
+              "key": "Jobs",
+              "label": "Jobs",
+              "value": "[ [1,4,20], [2,1,10], [3,1,40], [4,1,30] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Jobs-0",
+              "key": "Jobs",
+              "label": "Jobs",
+              "value": "[ [1, 2, 100], [2, 1, 19], [3, 2, 27], [4, 1, 25], [5, 1, 15] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Jobs-0",
+              "key": "Jobs",
+              "label": "Jobs",
+              "value": "[ [1, 1, 100], [2, 2, 200], [3, 2, 150], [4, 3, 500], [5, 3, 450] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{  \n  public:  \n    vector<int> JobScheduling(vector<vector<int>>& Jobs) { \n        //your code goes here\n    } \n};",
+      "starterJava": "class Solution {\n    public int[] JobScheduling(int[][] Jobs) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--scheduling-and-interval-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 227,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 2,
+    "topicTitle": "Scheduling and Interval Problems",
+    "topicSlug": "scheduling-and-interval-problems",
+    "id": 549,
+    "slug": "n-meetings-in-one-room",
+    "title": "N meetings in one room",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/greedy/n-meetings-in-one-room",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/n-meetings-in-one-room",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Intervals / Scheduling"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "N meetings in one room",
+      "descriptionText": "Given one meeting room and N meetings represented by two arrays, start and end, where start[i] represents the start time of the ith meeting and end[i] represents the end time of the ith meeting, determine the maximum number of meetings that can be accommodated in the meeting room if only one meeting can be held at a time. A meeting starting at the same time another meeting ends is considered overlapping.",
+      "constraintsText": "- 1 <= N <= 10^5\n- 0 <= start[i] < end[i] <= 10^5",
+      "examplesText": [
+        "Input : Start = [1, 3, 0, 5, 8, 5]\u00a0,\u00a0End = [2, 4, 6, 7, 9, 9]\nOutput : 4\nExplanation : The meetings that can be accommodated in meeting room are (1,2) , (3,4) , (5,7) , (8,9).",
+        "Input : Start = [10, 12, 20]\u00a0,\u00a0End = [20, 25, 30]\nOutput : 1\nExplanation : Given the start and end time, only one meeting can be held in meeting room.",
+        "Input : Start = [1, 4, 6, 9] , End = [2, 5, 7, 12]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "end-0",
+              "key": "end",
+              "label": "End",
+              "value": "[2, 4, 6, 7, 9, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "start-1",
+              "key": "start",
+              "label": "Start",
+              "value": "[1, 3, 0, 5, 8, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "end-0",
+              "key": "end",
+              "label": "End",
+              "value": "[20, 25, 30]",
+              "isReadonly": false
+            },
+            {
+              "id": "start-1",
+              "key": "start",
+              "label": "Start",
+              "value": "[10, 12, 20]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "end-0",
+              "key": "end",
+              "label": "End",
+              "value": "[2, 4, 6, 8, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "start-1",
+              "key": "start",
+              "label": "Start",
+              "value": "[1, 3, 5, 7, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n    int maxMeetings(vector<int>& start, vector<int>& end){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int maxMeetings(int[] start, int[] end) {\n       //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--scheduling-and-interval-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 228,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 2,
+    "topicTitle": "Scheduling and Interval Problems",
+    "topicSlug": "scheduling-and-interval-problems",
+    "id": 550,
+    "slug": "non-overlapping-intervals",
+    "title": "Non-overlapping Intervals",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/non-overlapping-intervals/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/non-overlapping-intervals",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/non-overlapping-intervals",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Intervals / Scheduling",
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Non-overlapping Intervals",
+      "descriptionText": "Given an array of N intervals in the form of (start[i], end[i]), where start[i] is the starting point of the interval and end[i] is the ending point of the interval, return the minimum number of intervals that need to be removed to make the remaining intervals non-overlapping.\n\nNote: \nIntervals which only touch at a point are also considered as non-overlapping. For example, [1, 3] and [3, 4] are non-overlapping.",
+      "constraintsText": "- 1 <= Intervals.length <= 10^5\n- 0 <= start[i] < end[i] <= 10^5\n- Intervals[i].length = 2",
+      "examplesText": [
+        "Input : Intervals = [ [1, 2] , [2, 3] , [3, 4] ,[1, 3] ]\n\nOutput : 1\n\nExplanation : You can remove the interval [1, 3] to make the remaining interval non overlapping.",
+        "Input : Intervals = [ [1, 3] , [1, 4] , [3, 5] , [3, 4] , [4, 5] ]\n\nOutput : 2\n\nExplanation : You can remove the intervals [1, 4] and [3, 5] and the remaining intervals becomes non overlapping.",
+        "Input : Intervals = [ [1, 10] , [1, 4] , [3, 8] , [3, 4] , [4, 5] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Intervals-0",
+              "key": "Intervals",
+              "label": "Intervals",
+              "value": "[ [1, 2], [2, 3], [3, 4], [1, 3] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Intervals-0",
+              "key": "Intervals",
+              "label": "Intervals",
+              "value": "[ [1, 3], [1, 4], [3, 5], [3, 4], [4, 5] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Intervals-0",
+              "key": "Intervals",
+              "label": "Intervals",
+              "value": "[ [1, 4], [2, 5], [4, 8], [5, 10] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int MaximumNonOverlappingIntervals(vector<vector<int>>& Intervals) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int MaximumNonOverlappingIntervals(int[][] intervals) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--scheduling-and-interval-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 229,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 2,
+    "topicTitle": "Scheduling and Interval Problems",
+    "topicSlug": "scheduling-and-interval-problems",
+    "id": 546,
+    "slug": "insert-interval",
+    "title": "Insert Interval",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/insert-interval/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/insert-interval",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insert-interval",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Intervals / Scheduling"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insert Interval",
+      "descriptionText": "Given a 2D array Intervals, where Intervals[i] = [start[i], end[i]] represents the start and end of the ith interval, the array represents non-overlapping intervals sorted in ascending order by start[i].\u00a0\n\nGiven another array newInterval, where newInterval = [start, end] represents the start and end of another interval, merge newInterval into Intervals such that Intervals remain non-overlapping and sorted in ascending order by start[i].\n\nReturn Intervals after the insertion of newInterval.",
+      "constraintsText": "- 0 <= Intervals.length <= 10^5\n- 0 <= start[i] < end[i] <= 10^7\n- 0 <= start < end <= 10^7\n- Intervals[i].length = 2\n- newInterval.length = 2",
+      "examplesText": [
+        "Input : Intervals = [ [1, 3] , [6, 9] ] , newInterval = [2, 5]\n\nOutput : [ [1, 5] , [6, 9] ]\n\nExplanation : After inserting the newInterval the Intervals array becomes [ [1, 3] , [2, 5] , [6, 9] ].\nSo to make them non overlapping we can merge the intervals [1, 3] and [2, 5].\nSo the Intervals array is [ [1, 5] , [6, 9] ].",
+        "Input : Intervals = [ [1, 2] , [3, 5] , [6, 7] , [8,10] ] , newInterval = [4, 8]\n\nOutput : [ [1, 2] , [3, 10] ]\n\nExplanation : The Intervals array after inserting newInterval is [ [1, 2] , [3, 5] , [4, 8] , [6, 7] , [8, 10] ].\nWe merge the required intervals to make it non overlapping.\nSo final array is [ [1, 2] , [3, 10] ].",
+        "Input : Intervals = [ [1, 2] , [3, 5] , [6, 7] , [8,10] ] , newInterval = [1, 8]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Intervals-0",
+              "key": "Intervals",
+              "label": "Intervals",
+              "value": "[ [1, 3] , [6, 9] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "newInterval-1",
+              "key": "newInterval",
+              "label": "New Interval",
+              "value": "[2, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Intervals-0",
+              "key": "Intervals",
+              "label": "Intervals",
+              "value": "[ [1, 2] , [3, 5] , [6, 7] , [8, 10] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "newInterval-1",
+              "key": "newInterval",
+              "label": "New Interval",
+              "value": "[4, 8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Intervals-0",
+              "key": "Intervals",
+              "label": "Intervals",
+              "value": "[ [1, 2] , [3, 4] , [7, 8] , [9, 10] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "newInterval-1",
+              "key": "newInterval",
+              "label": "New Interval",
+              "value": "[5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int>> insertNewInterval(vector<vector<int>>& Intervals, vector<int>& newInterval){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int[][] insertNewInterval(int[][] Intervals, int[] newInterval) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--scheduling-and-interval-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 230,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 2,
+    "topicTitle": "Scheduling and Interval Problems",
+    "topicSlug": "scheduling-and-interval-problems",
+    "id": 712,
+    "slug": "merge-intervals",
+    "title": "Merge Intervals",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/merge-intervals/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/merge-overlapping-intervals",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/merge-intervals",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Arrays",
+      "Sorting"
+    ],
+    "patternTags": [
+      "Intervals / Scheduling",
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Merge Intervals",
+      "descriptionText": "You are given an array intervals where intervals[i] = [start\u1d62, end\u1d62] represents the inclusive interval start\u1d62 \u2264 x \u2264 end\u1d62.\n\nYour task is to merge every pair of intervals that overlap and return all the non-overlapping intervals that completely cover the same ranges as the original array.\nTwo intervals overlap if they share at least one common point (i.e. start\u2082 \u2264 end\u2081 and start\u2081 \u2264 end\u2082).\n\nReturn the merged intervals in any order.",
+      "constraintsText": "- 1 \u2264 intervals.length \u2264 10\u2074\n- intervals[i].length == 2\n- 0 \u2264 start\u1d62 \u2264 end\u1d62 \u2264 10\u2074",
+      "examplesText": [
+        "Input:\u00a0intervals = [[1,3],[2,6],[8,10],[15,18]]\nOutput: [[1,6],[8,10],[15,18]]\nExplanation: [1,3] and [2,6] overlap --> merge to [1,6].",
+        "Input:\u00a0intervals = [[1,4],[4,5]]\nOutput: [[1,5]]\nExplanation: Because the end of [1,4] equals the start of [4,5], they are considered overlapping.",
+        "Input:\u00a0intervals = [[1,4],[5,6]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "intervals-0",
+              "key": "intervals",
+              "label": "Intervals",
+              "value": "[[1,3],[2,6],[8,10],[15,18]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "intervals-0",
+              "key": "intervals",
+              "label": "Intervals",
+              "value": "[[1,4],[4,5]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "intervals-0",
+              "key": "intervals",
+              "label": "Intervals",
+              "value": "[[1,10],[2,3],[4,5],[6,7]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int>> mergeIntervals(vector<vector<int>>& intervals) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> merge(List<List<Integer>> intervals) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--scheduling-and-interval-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 231,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 2,
+    "topicTitle": "Scheduling and Interval Problems",
+    "topicSlug": "scheduling-and-interval-problems",
+    "id": 548,
+    "slug": "minimum-number-of-platforms-required-for-a-railway",
+    "title": "Minimum number of platforms required for a railway",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/divide-intervals-into-minimum-number-of-groups/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/greedy/minimum-platforms-required-for-a-railway-station",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-number-of-platforms-required-for-a-railway",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Intervals / Scheduling"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum number of platforms required for a railway",
+      "descriptionText": "Given the arrival and departure times of all trains reaching a particular railway station, determine the minimum number of platforms required so that no train is kept waiting. Consider all trains arrive and depart on the same day.\n\nIn any particular instance, the same platform cannot be used for both the departure of one train and the arrival of another train, necessitating the use of different platforms in such cases.\n\nNote: Time intervals are in the minutes , Leading zeros for minutes less than 1000 are optional (e.g., 0900 is the same as 900).",
+      "constraintsText": "- 1 <= N <= 10^5\n- 0000 <= Arrival[i] <= Departure[i] <= 2359",
+      "examplesText": [
+        "Input : Arrival = [900, 940, 950, 1100, 1500, 1800] , Departure = [910, 1200, 1120, 1130, 1900, 2000]\nOutput : 3\nExplanation : The first , second , fifth number train can use the platform 1.\n- The third and sixth train can use the platform 2.\n- The fourth train will use platform 3.\n- So total we need 3 different platforms for the railway station so that no train is kept waiting.",
+        "Input : Arrival = [900, 1100, 1235] , Departure = [1000, 1200, 1240]\nOutput : 1\nExplanation : All the three trains can use the platform 1.\n- So we required only 1 platform.",
+        "Input : Arrival = [900, 1000, 1200] , Departure = [1000, 1200, 1240]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Arrival-0",
+              "key": "Arrival",
+              "label": "Arrival",
+              "value": "[\"0900\", \"0940\", \"0950\", \"1100\", \"1500\", \"1800\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "Departure-1",
+              "key": "Departure",
+              "label": "Departure",
+              "value": "[\"0910\", \"1200\", \"1120\", \"1130\", \"1900\", \"2000\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Arrival-0",
+              "key": "Arrival",
+              "label": "Arrival",
+              "value": "[\"0900\", \"1100\", \"1235\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "Departure-1",
+              "key": "Departure",
+              "label": "Departure",
+              "value": "[\"1000\", \"1200\", \"1240\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Arrival-0",
+              "key": "Arrival",
+              "label": "Arrival",
+              "value": "[\"0900\", \"1100\", \"1235\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "Departure-1",
+              "key": "Departure",
+              "label": "Departure",
+              "value": "[\"1300\", \"1200\", \"1240\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n    int findPlatform(vector<int>& Arrival, vector<int>& Departure){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int findPlatform(int[] Arrival, int[] Departure) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--scheduling-and-interval-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 232,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 3,
+    "topicTitle": "Hard",
+    "topicSlug": "hard",
+    "id": 545,
+    "slug": "valid-paranthesis-checker",
+    "title": "Valid Parenthesis Checker",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/valid-parenthesis-string/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/valid-paranthesis-checker",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Valid Parenthesis Checker",
+      "descriptionText": "Find the validity of an input string s that only contains the letters '(', ')' and '*'.\n\nA string entered is legitimate if\n- Any left parenthesis '(' must have a corresponding right parenthesis ')'.\n- Any right parenthesis ')' must have a corresponding left parenthesis '('.\n- Left parenthesis '(' must go before the corresponding right parenthesis ')'.\n- '*' could be treated as a single right parenthesis ')' or a single left parenthesis '(' or an empty string \"\".",
+      "constraintsText": "- 1 <= s.length <= 10^4\n- s consist of only '(', ')', '*'.",
+      "examplesText": [
+        "Input : s = (*))\nOutput : true\nExplanation : The * can be replaced by an opening '(' bracket. The string after replacing the * mark is \"(())\" and is a valid string.",
+        "Input : s = *(()\nOutput : false\nExplanation : The * replaced with any bracket does not form a valid string.",
+        "Input : s = (**()))"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "(*))",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "*(()",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "((*()*))",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {  \npublic:\n    bool isValid(string s) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isValid(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 233,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 3,
+    "topicTitle": "Hard",
+    "topicSlug": "hard",
+    "id": 544,
+    "slug": "candy",
+    "title": "Candy",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/candy/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/greedy/candy-distribution-problem",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/candy",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Candy",
+      "descriptionText": "A line of N kids is standing there. The rating values listed in the integer array ratings are assigned to each kid.\n\nThese kids are receiving candy, according to the following criteria:\n\n- There must be at least one candy for every child.\n\n- Kids whose scores are higher than their neighbours receive more candies than their neighbours.\n\nReturn the minimum number of candies needed to distribute among children.",
+      "constraintsText": "- 1 <= n <= 5 \u00d7 10^4\n- 0 <= ratings[i] <= 10^5",
+      "examplesText": [
+        "Input : ratings = [1, 0, 5]\n\nOutput : 5\n\nExplanation : The distribution of candies will be 2 , 1 , 2 to first , second , third child respectively.",
+        "Input : ratings = [1, 2, 2]\n\nOutput : 4\n\nExplanation : The distribution of candies will be 1 , 2 , 1 to first , second , third child respectively.\nThe third gets only 1 candy because it satisfy above two criteria.",
+        "Input : ratings = [1, 2, 1, 4, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 0, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[8, 2, 5, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int candy(vector<int>& ratings) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int candy(int[] ratings) {\n       //your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 234,
+    "moduleOrder": 10,
+    "moduleTitle": "Greedy Algorithms",
+    "moduleSlug": "greedy-algorithms",
+    "topicOrder": 3,
+    "topicTitle": "Hard",
+    "topicSlug": "hard",
+    "id": 595,
+    "slug": "jump-game-ii",
+    "title": "Jump Game II",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/jump-game-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/greedy/jump-game-ii-minimum-jumps",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/jump-game-ii",
+    "topicTags": [
+      "Greedy Algorithms",
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Jump Game II",
+      "descriptionText": "You are given a 0-indexed array nums of length n representing your maximum jump capability from each index.\n\nYou start at index 0. Each element nums[i] represents the maximum number of steps you can jump forward from index i.\n\nYour goal is to reach the last index of the array (nums[n - 1]) using the minimum number of jumps.\n\nReturn the minimum number of jumps required to reach the last index.\n\nYou can assume that it is always possible to reach the last index.",
+      "constraintsText": "- 1 <= nums.length <= 10\u2074\n- 0 <= nums[i] <= 1000\n- It is guaranteed that you can reach the last index.",
+      "examplesText": [
+        "Input: nums = [2,3,1,1,4]\nOutput: 2\nExplanation: \nJump from index 0 \u2192 1 \u2192 4 (2 jumps).",
+        "Input: nums = [2,3,0,1,4]\nOutput: 2\nExplanation: \nJump from index 0 \u2192 1 \u2192 4.",
+        "Input: nums = [5,9,3,2,1,0,2,3,3,1,0,0]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2,3,1,1,4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2,3,0,1,4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,1,1,1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int jump(vector<int>& nums) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    int jump(int[] nums) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "greedy-algorithms--hard",
+    "difficultyLabel": "Pro"
+  }
+]

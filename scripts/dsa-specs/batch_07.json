@@ -1,0 +1,2003 @@
+[
+  {
+    "seq": 120,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 3,
+    "topicTitle": "On answers",
+    "topicSlug": "on-answers",
+    "id": 94,
+    "slug": "koko-eating-bananas",
+    "title": "Koko eating bananas",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/koko-eating-bananas/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/koko-eating-bananas",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/koko-eating-bananas",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Koko eating bananas",
+      "descriptionText": "A monkey is given n piles of bananas, where the 'ith' pile has nums[i] bananas. An integer h represents the total time in hours to eat all the bananas.\n\nEach hour, the monkey chooses a non-empty pile of bananas and eats k bananas. If the pile contains fewer than k bananas, the monkey eats all the bananas in that pile and does not consume any more bananas in that hour.\n\nDetermine the minimum number of bananas the monkey must eat per hour to finish all the bananas within h hours.",
+      "constraintsText": "- \u00a0\u00a01 <= n <= 10^4\n- \u00a0\u00a0n <= h <= 10^9\n- \u00a0\u00a01 <= nums[i] <= 10^9",
+      "examplesText": [
+        "Input: n = 4, nums = [7, 15, 6, 3], h = 8\nOutput: 5\nExplanation: If Koko eats 5 bananas/hr, he will take 2, 3, 2, and 1 hour to eat the piles accordingly. So, he will take 8 hours to complete all the piles.",
+        "Input: n = 5, nums = [25, 12, 8, 14, 19], h = 5\nOutput: 25\nExplanation: If Koko eats 25 bananas/hr, he will take 1, 1, 1, 1, and 1 hour to eat the piles accordingly. So, he will take 5 hours to complete all the piles.",
+        "Input: n = 4, nums = [3, 7, 6, 11], h = 8"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "h-0",
+              "key": "h",
+              "label": "H",
+              "value": "8",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 15, 6, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "h-0",
+              "key": "h",
+              "label": "H",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[25, 12, 8, 14, 19]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "h-0",
+              "key": "h",
+              "label": "H",
+              "value": "8",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 7, 6, 11]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n   int minimumRateToEatBananas(vector<int> nums, int h) {\n \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int minimumRateToEatBananas(int[] nums, int h) {\n   \n    }\n}"
+    },
+    "topicId": "binary-search--on-answers",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 121,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 3,
+    "topicTitle": "On answers",
+    "topicSlug": "on-answers",
+    "id": 95,
+    "slug": "minimum-days-to-make-m-bouquets",
+    "title": "Minimum days to make M bouquets",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/minimum-days-to-make-m-bouquets",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-days-to-make-m-bouquets",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum days to make M bouquets",
+      "descriptionText": "Given n roses and an array nums where nums[i] denotes that the 'ith' rose will bloom on the nums[i]th day, only adjacent bloomed roses can be picked to make a bouquet. Exactly k adjacent bloomed roses are required to make a single bouquet. Find the minimum number of days required to make at least m bouquets, each containing k roses. Return -1 if it is not possible.",
+      "constraintsText": "- \u00a01 <= n <= 10^5\n- \u00a01 <= nums[i] <= 10^9\n- \u00a01 <= m <= 10^6\n- \u00a01 <= k <= n",
+      "examplesText": [
+        "Input: n = 8, nums = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3\nOutput: 12\nExplanation: On the 12th the first 4 flowers and the last 3 flowers would have already bloomed. So, we can easily make 2 bouquets, one with the first 3 and another with the last 3 flowers.",
+        "Input: n = 5, nums = [1, 10, 3, 10, 2], m = 3, k = 2\nOutput: -1\nExplanation: If we want to make 3 bouquets of 2 flowers each, we need at least 6 flowers. But we are given only 5 flowers, so, we cannot make the bouquets.",
+        "Input: n = 5, nums = [1, 10, 3, 10, 2], m = 3, k = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "m-1",
+              "key": "m",
+              "label": "M",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 7, 7, 7, 13, 11, 12, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "m-1",
+              "key": "m",
+              "label": "M",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 10, 3, 10, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "m-1",
+              "key": "m",
+              "label": "M",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 10, 3, 10, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\nint roseGarden(int n,vector<int> nums, int k, int m) {\n   \n  }\n};",
+      "starterJava": "\nclass Solution {\n    public int roseGarden(int n, int[] nums, int k, int m) {\n     \n    }\n}\n\n\n"
+    },
+    "topicId": "binary-search--on-answers",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 122,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 3,
+    "topicTitle": "On answers",
+    "topicSlug": "on-answers",
+    "id": 161,
+    "slug": "capacity-to-ship-packages-within-d-days",
+    "title": "Capacity to Ship Packages Within D Days",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/capacity-to-ship-packages-within-d-days",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/capacity-to-ship-packages-within-d-days",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Capacity to Ship Packages Within D Days",
+      "descriptionText": "You are given an array weights where weights[i] represents the weight of the i-th package on a conveyor belt. All the packages must be shipped in the order given from one port to another within days days.\n\nEach day, the ship can carry a contiguous sequence of packages, as long as the total weight does not exceed its maximum capacity.\n\nYour task is to find the minimum possible capacity of the ship so that all packages can be shipped within the given number of days.",
+      "constraintsText": "- 1 <= days <= weights.length <= 5 * 10\u2074\n- 1 <= weights[i] <= 500",
+      "examplesText": [
+        "Input: weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5\nOutput: 15\nExplanation:\nMinimum ship capacity = 15. One way to ship in 5 days:\n- Day 1: 1 + 2 + 3 + 4 + 5 = 15\n- Day 2: 6 + 7 = 13\n- Day 3: 8\n- Day 4: 9\n- Day 5: 10\n\nNo day exceeds capacity 15 and all packages are shipped in order in 5 days.",
+        "Input: weights = [3, 2, 2, 4, 1, 4], days = 3\nOutput: 6\nExplanation:\nOne possible division with capacity 6:\n- Day 1: 3 + 2 = 5\n- Day 2: 2 + 4 = 6\n- Day 3: 1 + 4 = 5\n\nAll packages shipped in order within 3 days.",
+        "Input: weights = [10, 50, 50, 10], days = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "days-0",
+              "key": "days",
+              "label": "Days",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "weights-1",
+              "key": "weights",
+              "label": "Weights",
+              "value": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "days-0",
+              "key": "days",
+              "label": "Days",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "weights-1",
+              "key": "weights",
+              "label": "Weights",
+              "value": "[3, 2, 2, 4, 1, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "days-0",
+              "key": "days",
+              "label": "Days",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "weights-1",
+              "key": "weights",
+              "label": "Weights",
+              "value": "[1, 2, 3, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int shipWithinDays(vector<int>& weights, int days) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int shipWithinDays(int[] weights, int days) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search--on-answers",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 123,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 3,
+    "topicTitle": "On answers",
+    "topicSlug": "on-answers",
+    "id": 600,
+    "slug": "kth-missing-positive-number",
+    "title": "Kth Missing Positive Number",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/kth-missing-positive-number/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/kth-missing-positive-number",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Kth Missing Positive Number",
+      "descriptionText": "Given a sorted array of unique positive integers arr, your task is to return the k\u1d57\u02b0 missing positive number that is not present in arr.\n\nThe array is guaranteed to be strictly increasing, and the missing numbers are those positive integers that do not appear in arr but would appear in a full sequence starting from 1.",
+      "constraintsText": "- 1 <= arr.length <= 1000\n\n- 1 <= arr[i] <= 2000\n\n- 1 <= k <= 1000\n\n- arr[i] < arr[j] for all 1 <= i < j <= arr.length",
+      "examplesText": [
+        "Input: arr = [3, 5, 7, 10], k = 6\nOutput: 9\nExplanation:\nThe missing numbers are [1, 2, 4, 6, 8, 9, 11, ...]. The 6\u1d57\u02b0 missing number is 9.",
+        "Input: arr = [1, 4, 6, 8, 9], k = 3\nOutput: 5\nExplanation:\nThe missing numbers are [2, 3, 5, 7, 10, ...]. The 3\u02b3\u1d48 missing number is 5.",
+        "Input: arr = [2, 3, 7, 11, 15], k = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 5, 7, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 4, 6, 8, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[5, 10, 15]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int findKthPositive(vector<int>& arr, int k) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public static int findKthPositive(int[] arr, int k) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search--on-answers",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 124,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 3,
+    "topicTitle": "On answers",
+    "topicSlug": "on-answers",
+    "id": 805,
+    "slug": "painters-partition",
+    "title": "Painter's Partition",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/split-array-largest-sum/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/painters-partition",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Painter's Partition",
+      "descriptionText": "You are given A painters and an array C of N integers where C[i] denotes the length of the i^th board. Each painter takes B units of time to paint 1 unit of board. You must assign boards to painters such that:\n- Each painter paints only contiguous segments of boards.\n- No board can be split between painters.\n- The goal is to minimize the time to paint all boards.\n\nReturn the minimum time required to paint all boards modulo 10000003.",
+      "constraintsText": "- 1 <= A <= 1000\n- 1 <= B <= 10^6\n- 1 <= N <= 10^5\n- 1 <= C[i] <= 10^6",
+      "examplesText": [
+        "Input: A = 2, B = 5, C = [1, 10]\nOutput: 50\nExplanation:\n- Painter 1 paints board 0 (length = 1), time = 5\n- Painter 2 paints board 1 (length = 10), time = 50\n- Max time = 50\n- Return 50 % 10000003 = 50",
+        "Input: A = 10, B = 1, C = [1, 8, 11, 3]\nOutput: 11\nExplanation:\n- Assign each board to a different painter\n- Max time = max(1, 8, 11, 3) = 11\n- Return 11 % 10000003 = 11",
+        "Input: A = 3, B = 2, C = [5, 10, 30, 20]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "A-0",
+              "key": "A",
+              "label": "A",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "B-1",
+              "key": "B",
+              "label": "B",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "C-2",
+              "key": "C",
+              "label": "C",
+              "value": "[1, 10]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "A-0",
+              "key": "A",
+              "label": "A",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "B-1",
+              "key": "B",
+              "label": "B",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "C-2",
+              "key": "C",
+              "label": "C",
+              "value": "[1, 8, 11, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "A-0",
+              "key": "A",
+              "label": "A",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "B-1",
+              "key": "B",
+              "label": "B",
+              "value": "1000000",
+              "isReadonly": false
+            },
+            {
+              "id": "C-2",
+              "key": "C",
+              "label": "C",
+              "value": "[1, 1, 1, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int paint(int A, int B, vector<int>& C) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int paint(int A, int B, int[] C) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search--on-answers",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 125,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 73,
+    "slug": "aggressive-cows",
+    "title": "Aggressive Cows",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/aggressive-cows",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/aggressive-cows",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Aggressive Cows",
+      "descriptionText": "Given an array nums of size n, which denotes the positions of stalls, and an integer k, which denotes the number of aggressive cows, assign stalls to k cows such that the minimum distance between any two cows is the maximum possible. Find the maximum possible minimum distance.",
+      "constraintsText": "- \u00a0\u00a02 <= n <= 10^5\n- \u00a0\u00a02 <= k <= n\n- \u00a0\u00a00 <= nums[i] <= 10^9\n- Stall positions may repeat.",
+      "examplesText": [
+        "Input: n = 6, k = 4, nums = [0, 3, 4, 7, 10, 9]\nOutput: 3\nExplanation:\nThe maximum possible minimum distance between any two cows will be 3 when 4 cows are placed at positions [0, 3, 7, 10]. Here the distances between cows are 3, 4, and 3 respectively.\nIn no manner can we increase the minimum distance beyond 3.",
+        "Input : n = 5, k = 2, nums = [4, 2, 1, 3, 6]\nOutput: 5\nExplanation: The maximum possible minimum distance between any two cows will be 5 when 2 cows are placed at positions [1, 6].",
+        "Input : n = 5, k = 3, nums = [10, 1, 2, 7, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[0, 3, 4, 7, 10, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 2, 1, 3, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 1, 2, 7, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int aggressiveCows(vector<int> &nums, int k) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int aggressiveCows(int[] nums, int k) {\n   \n    }\n}\n"
+    },
+    "topicId": "binary-search--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 126,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 74,
+    "slug": "book-allocation-problem",
+    "title": "Book Allocation Problem",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/split-array-largest-sum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/book-allocation-problem",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/book-allocation-problem",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Book Allocation Problem",
+      "descriptionText": "Given an array nums of n integers, where nums[i] represents the number of pages in the i-th book, and an integer m representing the number of students, allocate all the books to the students so that each student gets at least one book, each book is allocated to only one student, and the allocation is contiguous.\n\nAllocate the books to m students in such a way that the maximum number of pages assigned to a student is minimized. If the allocation of books is not possible, return -1.",
+      "constraintsText": "- \u00a0\u00a01 <= n, m <= 10^4\n- \u00a0\u00a01 <= nums[i] <= 10^5",
+      "examplesText": [
+        "Input: nums = [12, 34, 67, 90], m=2\nOutput: 113\nExplanation: The allocation of books will be 12, 34, 67 | 90. One student will get the first 3 books and the other will get the last one.",
+        "Input:\u00a0nums = [25, 46, 28, 49, 24], m=4\nOutput: 71\nExplanation: The allocation of books will be 25, 46 | 28 | 49 | 24.",
+        "Input: nums = [15, 17, 20], m=2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "m-0",
+              "key": "m",
+              "label": "M",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[12, 34, 67, 90]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "m-0",
+              "key": "m",
+              "label": "M",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[25, 46, 28, 49, 24]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "m-0",
+              "key": "m",
+              "label": "M",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[15, 17, 20]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int findPages(vector<int> &nums, int m)  {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int findPages(int[] nums, int m) {\n   \n    }\n}"
+    },
+    "topicId": "binary-search--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 127,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 75,
+    "slug": "find-peak-element",
+    "title": "Find peak element",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/find-peak-element/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/find-a-peak-element-in-an-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-peak-element",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find peak element",
+      "descriptionText": "Given an array arr of integers. A peak element is defined as an element greater than both of its neighbors.\nFormally, if arr[i] is the peak element, arr[i - 1] < arr[i] and arr[i + 1] < arr[i].\n\nFind the index(0-based) of a peak element in the array. If there are multiple peak numbers, return the index of any peak number.\n\nNote:\n- As there can be many peak values, \"true\" is given as output if the returned index is a peak number, otherwise the returned value of index.\n- The first and last elements of the array can also be considered peak elements. For boundary elements, assume the missing neighbor is smaller than any possible element in the array.",
+      "constraintsText": "- \u00a01 <= arr.length <= 1000\n- \u00a0-2^31 <= arr[i] <= 2^31 - 1\n- \u00a0arr[i] != arr[i + 1] for all valid i.\n- For arr[0], its left element can be considered as -\u221e\n- For arr[n-1], its right element can be considered as -\u221e",
+      "examplesText": [
+        "Input : arr = [1, 2, 3, 4, 5, 6, 7, 8, 5, 1]\nOutput: 7\nExplanation: In this example, there is only 1 peak that is at index 7.",
+        "Input : arr = [1, 2, 1, 3, 5, 6, 4]\nOutput: 1\nExplanation: In this example, there are 2 peak numbers at indices 1 and 5. We can consider any of them.",
+        "Input : arr = [-2, -1, 3, 4, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 3, 4, 5, 6, 7, 8, 5, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 1, 3, 5, 6, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int findPeakElement(vector<int> &arr) {\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public int findPeakElement(int[] arr) {\n   \n    }\n}"
+    },
+    "topicId": "binary-search--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 128,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 77,
+    "slug": "median-of-2-sorted-arrays",
+    "title": "Median of 2 sorted arrays",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/median-of-2-sorted-arrays",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/median-of-2-sorted-arrays",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Median of 2 sorted arrays",
+      "descriptionText": "Given two sorted arrays arr1 and arr2 of size m and n respectively, return the median of the two sorted arrays.\n\nThe median is defined as the middle value of a sorted list of numbers. In case the length of the list is even, the median is the average of the two middle elements.",
+      "constraintsText": "- 0 <= m <= 1000\n- 0 <= n <= 1000\n- 1 <= m + n <= 2000\n- -10^6 <= arr1[i], arr2[i] <= 10^6",
+      "examplesText": [
+        "Input: arr1 = [2, 4, 6], arr2 = [1, 3, 5]\nOutput: 3.5\nExplanation: The array after merging arr1 and arr2 will be [ 1, 2, 3, 4, 5, 6 ]. As the length of the merged list is even, the median is the average of the two middle elements. Here two medians are 3 and 4. So the median will be the average of 3 and 4, which is 3.5.",
+        "Input: arr1 = [2, 4, 6], arr2 = [1, 3]\nOutput: 3.0\nExplanation: The array after merging arr1 and arr2 will be [ 1, 2, 3, 4, 6 ]. The median is simply 3.",
+        "Input: arr1 = [2, 4, 5], arr2 = [1, 6]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr1-0",
+              "key": "arr1",
+              "label": "Arr1",
+              "value": "[2, 4, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "arr2-1",
+              "key": "arr2",
+              "label": "Arr2",
+              "value": "[1, 3, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr1-0",
+              "key": "arr1",
+              "label": "Arr1",
+              "value": "[2, 4, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "arr2-1",
+              "key": "arr2",
+              "label": "Arr2",
+              "value": "[1, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr1-0",
+              "key": "arr1",
+              "label": "Arr1",
+              "value": "[2, 4, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "arr2-1",
+              "key": "arr2",
+              "label": "Arr2",
+              "value": "[1, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    double median(vector<int> &arr1, vector<int> &arr2) {\n     \n    }\n};",
+      "starterJava": "class Solution {\n    public double median(int[] arr1, int[] arr2) {\n     \n    }\n}\n"
+    },
+    "topicId": "binary-search--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 129,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 76,
+    "slug": "kth-element-of-2-sorted-arrays",
+    "title": "Kth element of 2 sorted arrays",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/kth-element-of-two-sorted-arrays",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/kth-element-of-2-sorted-arrays",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Kth element of 2 sorted arrays",
+      "descriptionText": "Given two sorted arrays a and b of size m and n respectively. Find the kth element of the final sorted array.",
+      "constraintsText": "- 1 <= m, n <= 10^4\n- 0 <= arr1[i[, arr2[i] < 10^9\n- 1 <= k <= m+n",
+      "examplesText": [
+        "Input: a = [2, 3, 6, 7, 9], b = [1, 4, 8, 10], k = 5\nOutput: 6\nExplanation: The final sorted array would be [1, 2, 3, 4, 6, 7, 8, 9, 10]. The 5th element of this array is 6.",
+        "Input: a = [100, 112, 256, 349, 770], b = [72, 86, 113, 119, 265, 445, 892], k = 7\nOutput: 256\nExplanation: Final sorted array is - [72, 86, 100, 112, 113, 119, 256, 265, 349, 445, 770, 892], 7th element of this array is 256.",
+        "Input: a = [2, 3, 6], b = [7, 9], k = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "[2, 3, 6, 7, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "b-1",
+              "key": "b",
+              "label": "B",
+              "value": "[1, 4, 8, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-2",
+              "key": "k",
+              "label": "K",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": " [100, 112, 256, 349, 770]",
+              "isReadonly": false
+            },
+            {
+              "id": "b-1",
+              "key": "b",
+              "label": "B",
+              "value": "[72, 86, 113, 119, 265, 445, 892]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-2",
+              "key": "k",
+              "label": "K",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "[2, 3, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "b-1",
+              "key": "b",
+              "label": "B",
+              "value": "[7, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-2",
+              "key": "k",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int kthElement(vector<int> &a, vector<int>& b, int k) {\n   \n  }\n};",
+      "starterJava": "class Solution {\n    public int kthElement(int[] a, int[] b, int k) {\n      \n    }\n}\n"
+    },
+    "topicId": "binary-search--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 130,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 78,
+    "slug": "minimise-max-distance-to-gas-stations",
+    "title": "Minimize Max Distance to Gas Station",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/minimize-max-distance-to-gas-station/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/heaps-and-priority-queues/minimize-maximum-distance-between-gas-stations",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimise-max-distance-to-gas-stations",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimize Max Distance to Gas Station",
+      "descriptionText": "Given a sorted array arr of size n, containing integer positions of n gas stations on the X-axis, and an integer k, place k new gas stations on the X-axis.\n\nThe new gas stations can be placed anywhere on the non-negative side of the X-axis, including non-integer positions.\n\nLet dist be the maximum distance between adjacent gas stations after adding the k new gas stations.\n\nFind the minimum value of dist.\n\nYour answer will be accepted if it is within 1e-6 of the true value.",
+      "constraintsText": "- 10 <= n <= 5000\u00a0\n- 0 <= arr[i] <= 10^9\n- arr is sorted in a strictly increasing order^\u00a0\n- 0 <= k <= 10^5",
+      "examplesText": [
+        "Input: n = 10, arr = [1, 2, 3, 4, 5, 6 ,7, 8, 9, 10], k = 10\nOutput: 0.50000\nExplanation:\n- There are initially 10 gas stations from 1 to 10. We need to add 10 new gas stations.\n- Place the new stations at: [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5]\n- The resulting positions are: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5]\n- The maximum distance between adjacent gas stations is 0.5.\n- Hence, the minimum possible value of dist is 0.5.",
+        "Input : n = 10, arr = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], k = 1\nOutput: 1.00000\nExplanation:\n- One of the possible ways to place 1 gas station is [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].\n- New Gas Station is at 11.\n- Thus the maximum difference between adjacent gas stations is still 1.\n- Hence, the value of dist is 1.\n- It can be shown that there is no possible way to add 1 gas station in such a way that the value of dist is lower than this.",
+        "Input: n = 10, arr= [3, 6, 12, 19, 33, 44, 67, 72, 89, 95], k = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 6, 12, 19, 33, 44, 67, 72, 89, 95]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    long double minimiseMaxDistance(vector<int> &arr, int k) {\n       \n    }\n};",
+      "starterJava": "class Solution {\n    public double minimiseMaxDistance(int[] arr, int k) {\n        \n    }\n}\n"
+    },
+    "topicId": "binary-search--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 131,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 79,
+    "slug": "split-array---largest-sum",
+    "title": "Split array - largest sum",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/split-array-largest-sum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/split-array-largest-sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/split-array---largest-sum",
+    "topicTags": [
+      "Binary Search",
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Split array - largest sum",
+      "descriptionText": "Given an integer array a of size n and an integer k. Split the array a into k non-empty subarrays such that the largest sum of any subarray is minimized. Return the minimized largest sum of the split.",
+      "constraintsText": "- \u00a01 \u2264 n \u2264 10^4\n- \u00a01 \u2264 k \u2264 n\n- \u00a01 \u2264 a[i] \u2264 10^4",
+      "examplesText": [
+        "Input: a = [1, 2, 3, 4, 5], k = 3\nOutput:6\nExplanation: There are many ways to split the array a[] into k consecutive subarrays. The best way to do this is to split the array a[] into [1, 2, 3], [4], and [5], where the largest sum among the three subarrays is only 6.",
+        "Input: a = [3,5,1], k = 3\nOutput: 5\nExplanation: There is only one way to split the array a[] into 3 subarrays, i.e., [3], [5], and [1]. The largest sum among these subarrays is 5.",
+        "Input: a = [1, 2, 3, 4, 5], k = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "[3,5,1]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int largestSubarraySumMinimized(vector<int> &a, int k) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int largestSubarraySumMinimized(int[] a, int k) {\n     \n    }\n}\n"
+    },
+    "topicId": "binary-search--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 132,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 5,
+    "topicTitle": "2D Arrays",
+    "topicSlug": "2d-arrays",
+    "id": 66,
+    "slug": "find-row-with-maximum-1's",
+    "title": "Find row with maximum 1's",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/find-the-row-with-maximum-1s-in-a-sorted-binary-matrix",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-row-with-maximum-1's",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find row with maximum 1's",
+      "descriptionText": "Given a non-empty grid mat consisting of only 0s and 1s, where all the rows are sorted in ascending order, find the index of the row with the maximum number of ones.\nIf two rows have the same number of ones, consider the one with a smaller index. If no 1 exists in the matrix, return -1.",
+      "constraintsText": "- \u00a0\u00a0n == mat.length\u00a0\n- \u00a0\u00a0m == mat[i].length\u00a0\n- \u00a0\u00a01 <= n, m <= 100\u00a0\n- \u00a0\u00a0mat[i][j] is either 0 or 1.",
+      "examplesText": [
+        "Input : mat = [ [1, 1, 1], [0, 0, 1], [0, 0, 0] ]\nOutput: 0\nExplanation: The row with the maximum number of ones is 0 (0 - indexed).",
+        "Input: mat =\u00a0[ [0, 0], [0, 0] ]\nOutput: -1\nExplanation: The matrix does not contain any 1. So, -1 is the answer.",
+        "Input : mat = [ [0, 0, 1], [0, 1, 1], [0, 1, 1] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[ [1, 1, 1], [0, 0, 1], [0, 0, 0] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": " [ [0, 0], [0, 0] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[ [0, 0, 1], [0, 1, 1], [0, 1, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    int rowWithMax1s(vector<vector<int>> &mat) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int rowWithMax1s(int[][] mat) {\n       \n    }\n}"
+    },
+    "topicId": "binary-search--2d-arrays",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 133,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 5,
+    "topicTitle": "2D Arrays",
+    "topicSlug": "2d-arrays",
+    "id": 69,
+    "slug": "search-in-a-2d-matrix",
+    "title": "Search in a 2D Matrix",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/search-a-2d-matrix/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/search-in-sorted-2d-matrix",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/search-in-a-2d-matrix",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Search in a 2D Matrix",
+      "descriptionText": "Given a 2-D array mat where the elements of each row are sorted in non-decreasing order, and the first element of a row is greater than the last element of the previous row (if it exists), and an integer target, determine if the target exists in the given mat or not.",
+      "constraintsText": "- \u00a0\u00a0n == mat.length\n- \u00a0\u00a0m == mat[i].length\n- \u00a0\u00a01 <= m, n <= 100\n- \u00a0\u00a0-10^4 <= mat[i][j], target <= 10^4",
+      "examplesText": [
+        "Input: mat = [ [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12] ], target = 8\nOutput: True\nExplanation: The target = 8 exists in the 'mat' at index (1, 3).",
+        "Input: mat = [ [1, 2, 4], [6, 7, 8], [9, 10, 34] ], target = 78\nOutput: False\nExplanation: The target = 78 does not exist in the 'mat'. Therefore in the output, we see 'false'.",
+        "Input: mat = [ [1, 2, 4], [6, 7, 8], [9, 10, 34] ], target = 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[ [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[ [1, 2, 4], [6, 7, 8], [9, 10, 34] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "78",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[ [1, 2, 4], [6, 7, 8], [9, 10, 34] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    bool searchMatrix(vector<vector<int>> &mat, int target){\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public boolean searchMatrix(int[][] mat, int target) {\n\n    }\n}\n"
+    },
+    "topicId": "binary-search--2d-arrays",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 134,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 5,
+    "topicTitle": "2D Arrays",
+    "topicSlug": "2d-arrays",
+    "id": 68,
+    "slug": "search-in-2d-matrix-ii",
+    "title": "Search in 2D matrix - II",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/search-a-2d-matrix-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/search-in-a-row-and-column-wise-sorted-matrix",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/search-in-2d-matrix-ii",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Search in 2D matrix - II",
+      "descriptionText": "Given a 2D array matrix where each row is sorted in ascending order from left to right and each column is sorted in ascending order from top to bottom, write an efficient algorithm to search for a specific integer target in the matrix.",
+      "constraintsText": "- \u00a0\u00a0n == matrix.length\n- \u00a0\u00a0m == matrix[i].length\n- \u00a0\u00a01 <= n, m <= 300\n- \u00a0\u00a0-10^9 <= matrix[i][j] <= 10^9\n- \u00a0\u00a0All the integers in each row are sorted in ascending order.\n- \u00a0\u00a0All the integers in each column are sorted in ascending order.\n- \u00a0\u00a0-10^9 <= target <= 10^9",
+      "examplesText": [
+        "Input: matrix = [ [1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30] ], target = 5\nOutput: True\nExplanation: The target 5 exists in the matrix in the index (1,1)",
+        "Input: matrix= [ [1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30] ], target = 20\nOutput: False\nExplanation: The target 20 does not exist in the matrix.",
+        "Input: matrix= [ [1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30] ], target = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[ [1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[ [1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "20",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[ [1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n bool searchMatrix(vector<vector<int>> &matrix, int target){\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public boolean searchMatrix(int[][] matrix, int target) {\n      \n    }\n}"
+    },
+    "topicId": "binary-search--2d-arrays",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 135,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 5,
+    "topicTitle": "2D Arrays",
+    "topicSlug": "2d-arrays",
+    "id": 65,
+    "slug": "find-peak-element-ii",
+    "title": "Find Peak Element - II",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/find-a-peak-element-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/find-peak-element-2d-matrix",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-peak-element-ii",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find Peak Element - II",
+      "descriptionText": "Given a 0-indexed n x m matrix mat where no two adjacent cells are equal, find any peak element mat[i][j] and return the array [i, j]. A peak element in a 2D grid is an element that is strictly greater than all of its adjacent neighbours to the left, right, top, and bottom.\n\nAssume that the entire matrix is surrounded by an outer perimeter with the value -1 in each cell.\n\nNote: As there can be many peak values, 1 is given as output if the returned index is a peak number, otherwise 0.",
+      "constraintsText": "- \u00a0\u00a0n == mat.length\n- \u00a0\u00a0m == mat[i].length\n- \u00a0\u00a01 <= m, n <= 500\n- \u00a0\u00a01 <= mat[i][j] <= 10^5\n- \u00a0\u00a0No two adjacent cells are equal",
+      "examplesText": [
+        "Input: mat=[[10, 20, 15], [21, 30, 14], [7, 16, 32]]\nOutput: [1, 1]\nExplanation: The value at index [1, 1] is 30, which is a peak element because all its neighbours are smaller or equal to it. Similarly, {2, 2} can also be picked as a peak.",
+        "Input: mat=[[10, 7], [11, 17]]\nOutput : [1, 1]\nExplanation: The value at index [1, 1] is 17, which is the only peak element because all its neighbours are smaller or equal to it.",
+        "Input: mat=[[1, 2, 3], [4, 5, 6], [7, 8, 9]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[[10, 20, 15], [21, 30, 14], [7, 16, 32]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[[10, 7], [11, 17]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> findPeakGrid(vector<vector<int>>& mat) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int[] findPeakGrid(int[][] mat) {\n      \n    }\n}"
+    },
+    "topicId": "binary-search--2d-arrays",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 136,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 5,
+    "topicTitle": "2D Arrays",
+    "topicSlug": "2d-arrays",
+    "id": 67,
+    "slug": "matrix-median",
+    "title": "Matrix Median",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/median-of-a-row-wise-sorted-matrix/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/median-of-a-row-wise-sorted-matrix",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/matrix-median",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Matrix Median",
+      "descriptionText": "Given a 2D array matrix that is row-wise sorted. The task is to find the median of the given matrix.",
+      "constraintsText": "- \u00a0\u00a0N==matrix.size\n- \u00a0\u00a0M==matrix[0].size\n- \u00a0\u00a01 <= N, M <= 10^5\n- \u00a0\u00a01 <= N*M <= 10^6\n- \u00a0\u00a01 <= matrix[i] <= 10^9\n- \u00a0N*M is odd",
+      "examplesText": [
+        "Input:\u00a0matrix=[ [1, 4, 9], [2, 5, 6], [3, 7, 8] ]\u00a0\nOutput: 5\nExplanation: If we find the linear sorted array, the array becomes 1 2 3 4 5 6 7 8 9. So, median = 5",
+        "Input:\u00a0matrix=[ [1, 3, 8], [2, 3, 4], [1, 2, 5] ]\u00a0\nOutput: 3\nExplanation: If we find the linear sorted array, the array becomes 1 1 2 2 3 3 4 5 8. So, median = 3",
+        "Input: matrix=[ [1, 4, 15], [2, 5, 6], [3, 8, 11] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[ [1, 4, 9], [2, 5, 6], [3, 7, 8] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[ [1, 3, 8], [2, 3, 4], [1, 2, 5] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[ [1, 4, 15], [2, 5, 6], [3, 8, 11] ] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int findMedian(vector<vector<int>>&matrix) {\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public int findMedian(int[][] matrix) {\n      \n    }\n}"
+    },
+    "topicId": "binary-search--2d-arrays",
+    "difficultyLabel": "Pro"
+  }
+]

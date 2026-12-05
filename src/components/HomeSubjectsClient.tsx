@@ -6,14 +6,33 @@ import { Subject } from "@/types";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import { FiSearch } from "react-icons/fi";
 
-interface HomeSubjectsClientProps {
-  subjects: Subject[];
+interface DSAHomeMeta {
+  totalModules: number;
+  totalTopics: number;
+  totalProblems: number;
+  problemIds: string[];
+  searchableKeywords: string;
 }
 
-export default function HomeSubjectsClient({ subjects }: HomeSubjectsClientProps) {
+interface HomeSubjectsClientProps {
+  subjects: Subject[];
+  dsaMeta?: DSAHomeMeta;
+}
+
+export default function HomeSubjectsClient({ subjects, dsaMeta }: HomeSubjectsClientProps) {
   const [query, setQuery] = useState("");
   const [levelFilter, setLevelFilter] = useState<"All" | "Beginner" | "Intermediate" | "Advanced">("All");
-  const { isQuestionRevised, isRevised } = useBookmarks();
+  const { isQuestionRevised, isRevised, isDSAProblemCompleted } = useBookmarks();
+
+  const totalTracks = subjects.length + (dsaMeta ? 1 : 0);
+
+  const showDSACard = useMemo(() => {
+    if (!dsaMeta) return false;
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    const hay = `dsa data structures algorithms striver a2z coding sheet ${dsaMeta.searchableKeywords}`.toLowerCase();
+    return hay.includes(q);
+  }, [dsaMeta, query]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -33,12 +52,14 @@ export default function HomeSubjectsClient({ subjects }: HomeSubjectsClientProps
     });
   }, [subjects, query, levelFilter]);
 
+  const displayedCount = filtered.length + (showDSACard ? 1 : 0);
+
   return (
     <>
       <div className="section-header" style={{ flexWrap: "wrap", gap: "14px", marginBottom: "18px" }}>
         <h2 className="section-title">Choose Your Subject</h2>
         <span style={{ fontSize: "0.84rem", color: "var(--text-tertiary)" }}>
-          Showing {filtered.length} of {subjects.length} interview tracks
+          Showing {displayedCount} of {totalTracks} interview tracks
         </span>
       </div>
 
@@ -79,6 +100,64 @@ export default function HomeSubjectsClient({ subjects }: HomeSubjectsClientProps
       </div>
 
       <div className="subjects-grid">
+        {showDSACard && dsaMeta && (() => {
+          const dsaDone = dsaMeta.problemIds.filter((id) => isDSAProblemCompleted(id)).length;
+          const dsaPct =
+            dsaMeta.totalProblems === 0
+              ? 0
+              : Math.round((dsaDone / dsaMeta.totalProblems) * 100);
+
+          return (
+            <Link
+              href="/subjects/dsa/"
+              className="subject-card"
+              style={{
+                "--card-gradient": "linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)",
+              } as React.CSSProperties}
+            >
+              <div className="corecs-card-top">
+                <div
+                  className="subject-card-icon"
+                  style={{
+                    background: "#6366f115",
+                    borderColor: "#6366f130",
+                  }}
+                >
+                  🧩
+                </div>
+                <span className="subject-card-badge">Beginner → Advanced</span>
+              </div>
+
+              <div>
+                <h3 className="subject-card-title">DSA (Striver&apos;s A2Z Sheet)</h3>
+                <p className="subject-card-tagline">
+                  Dedicated coding interview repository across {dsaMeta.totalModules} modules with Brute Force → Optimized C++17 &amp; Java solutions
+                </p>
+              </div>
+
+              <div style={{ marginTop: "auto" }}>
+                <div className="corecs-progress-labels">
+                  <span>
+                    {dsaMeta.totalModules} modules · {dsaDone}/{dsaMeta.totalProblems} solved
+                  </span>
+                  <span>{dsaPct}%</span>
+                </div>
+                <div className="progress-bar-container">
+                  <div
+                    className="progress-bar-fill"
+                    style={{ width: `${dsaPct}%`, background: "#6366f1" }}
+                  />
+                </div>
+              </div>
+
+              <div className="subject-card-cta">
+                <span>{dsaDone > 0 ? "Continue A2Z sheet" : "Open DSA repository"}</span>
+                <span>→</span>
+              </div>
+            </Link>
+          );
+        })()}
+
         {filtered.map((subject) => {
           const hasContent = subject.categories.length > 0;
           const CardWrapper = hasContent ? Link : "div";

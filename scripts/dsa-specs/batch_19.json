@@ -1,0 +1,2571 @@
+[
+  {
+    "seq": 355,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 4,
+    "topicTitle": "Hard Problems",
+    "topicSlug": "hard-problems",
+    "id": 506,
+    "slug": "find-eventual-safe-states",
+    "title": "Find eventual safe states",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/find-eventual-safe-states/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/find-eventual-safe-states",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-eventual-safe-states",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Topological Ordering"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find eventual safe states",
+      "descriptionText": "Given a directed graph with V vertices labeled from 0 to V-1. The graph is represented using an adjacency list where adj[i] lists all nodes adjacent to node i, meaning there is an edge from node i to each node in adj[i]. A node is a terminal node if there are no outgoing edges. A node is a safe node if every possible path starting from that node leads to a terminal node. Return an array containing all the safe nodes of the graph in ascending order.",
+      "constraintsText": "- \u00a0\u00a0V == adj.length\n- \u00a0\u00a01 <= V <= 10^4\n- \u00a0\u00a00 <= adj[i].length <= n\n- \u00a0\u00a00 <= adj[i][j] <= n - 1\n- \u00a0\u00a0adj[i] is sorted in a strictly increasing order.\n- \u00a0\u00a0The graph may contain self-loops.\n- \u00a0\u00a0The number of edges in the graph will be in the range [1, 4 * 10^4].",
+      "examplesText": [
+        "$88",
+        "Input:\u00a0V = 4, adj= [[1], [2], [0,3], []]\n\nOutput: [3]\n\nExplanation: Node 3 itself is a terminal node and it\u00a0is a safe node as well. But all the paths\u00a0from other nodes do not lead to a terminal node.So they are\u00a0excluded from the answer.",
+        "Input:\u00a0V = 4, adj= [[1], [2], [0], []]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "adj-1",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[[1,2], [2,3], [5], [0], [5], [], []]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "adj-1",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[[1], [2], [0,3], []]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "adj-1",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[[1, 2], [0, 2], [0, 1], []]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n vector<int> eventualSafeNodes(int V, vector<int> adj[]){\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int[] eventualSafeNodes(int V, int[][] adj) {\n       \n    }\n}\n"
+    },
+    "topicId": "graph--hard-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 356,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 4,
+    "topicTitle": "Hard Problems",
+    "topicSlug": "hard-problems",
+    "id": 504,
+    "slug": "course-schedule-i",
+    "title": "Course Schedule I",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/course-schedule/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/course-schedule-i",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/course-schedule-i",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Topological Ordering"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Course Schedule I",
+      "descriptionText": "There are a total of N tasks, labeled from 0 to N-1. Given an array arr where arr[i] = [a, b] indicates that you must take course b first if you want to take course a. Find if it is possible to finish all tasks.",
+      "constraintsText": "- \u00a0\u00a01 <= N <= 2000\n- \u00a0\u00a00 <= arr.length <= 5000\n- \u00a0\u00a0arr[i].length == 2\n- \u00a0\u00a00 <= arr[i][0], arr[i][1] < N\n- \u00a0\u00a0All the pairs arr[i] are unique.",
+      "examplesText": [
+        "Input: N = 4,\u00a0arr = [[1,0],[2,1],[3,2]]\n\nOutput: True\n\nExplanation: It is possible to finish all the tasks in the order : 0 1 2 3.\nFirst, we will finish task 0. Then we will finish task 1, task 2, and task 3.",
+        "Input: N = 4,\u00a0arr = [[0,1],[3,2],[1,3],[3,0]]\n\nOutput: False\n\nExplanation: It is impossible to finish all the tasks. Let\u2019s analyze the pairs:\nFor pair {0, 1} -> we need to finish task 1 first and then task 0. (order : 1 0).\nFor pair{3, 2} -> we need to finish task 2 first and then task 3. (order: 2 3).\nFor pair {1, 3} -> we need to finish task 3 first and then task 1. (order: 3 1).\nBut for pair {3, 0} -> we need to finish task 0 first and then task 3 but task 0 requires task 1 and task 1 requires task 3. So, it is not possible to finish all the tasks.",
+        "Input: N = 2, arr = [[1,0]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "arr-1",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[[1,0],[2,1],[3,2]] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "arr-1",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[[0,1],[3,2],[1,3],[3,0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "arr-1",
+              "key": "arr",
+              "label": "Arr",
+              "value": " [[1,0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    bool canFinish(int N, vector<vector<int>> arr) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public boolean canFinish(int N, int[][] arr) {\n        \n    }\n}"
+    },
+    "topicId": "graph--hard-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 357,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 4,
+    "topicTitle": "Hard Problems",
+    "topicSlug": "hard-problems",
+    "id": 505,
+    "slug": "course-schedule-ii",
+    "title": "Course Schedule II",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/course-schedule-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/course-schedule-ii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/course-schedule-ii",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Topological Ordering"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Course Schedule II",
+      "descriptionText": "There are a total of N tasks, labeled from 0 to N-1. Given an array arr where arr[i] = [a, b] indicates that you must take course b first if you want to take course a. Find the order of tasks you should pick to finish all tasks.\nIf no such ordering exists, return an empty array.\nSince multiple valid answers are possible, you can return any answer.\n\nNote : The output visible will be 1 if your solution is correct, otherwise -1.",
+      "constraintsText": "- \u00a0\u00a01 <= N <= 2000\n- \u00a0\u00a00 <= arr.length <= 5000\n- \u00a0\u00a0arr[i].length == 2\n- \u00a0\u00a00 <= arr[i][0], arr[i][1] < N\n- \u00a0\u00a0All the pairs arr[i] are unique.",
+      "examplesText": [
+        "Input: N = 4,\u00a0arr = [[1,0],[2,1],[3,2]]\nOutput: [0, 1, 2, 3]\nExplanation: First,finish task 0, as it has no prerequisites. Then,finish task 1, since it depends only on task 0. After that,finish task 2, since it depends only on task 1. Finally,finish task 3, since it depends only on task 2",
+        "Input: N = 4,\u00a0arr = [[0,1],[3,2],[1,3],[3,0]]\nOutput: []\nExplanation: It is impossible to finish all the tasks. Let\u2019s analyze the pairs:\nFor pair {0, 1} \u2192 we need to finish task 1 first and then task 0 (order: 1 \u2192 0).\nFor pair {3, 2} \u2192 we need to finish task 2 first and then task 3 (order: 2 \u2192 3).\nFor pair {1, 3} \u2192 we need to finish task 3 first and then task 1 (order: 2 \u2192 3 \u2192 1 \u2192 0).\nBut for pair {3, 0} \u2192 we need to finish task 0 first and then task 3, which contradicts the previous order. So, it is not possible to finish all the tasks.",
+        "Input: N = 2, arr = [[1,0]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "arr-1",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[[1,0],[2,1],[3,2]] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "arr-1",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[[0,1],[3,2],[1,3],[3,0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "arr-1",
+              "key": "arr",
+              "label": "Arr",
+              "value": " [[1,0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public: vector < int > findOrder(int N, vector < vector < int >> arr) {\n   \n  }\n};\n\n",
+      "starterJava": "class Solution {\n    public int[] findOrder(int N, int[][] arr) {\n       \n    }\n}\n\n"
+    },
+    "topicId": "graph--hard-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 358,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 4,
+    "topicTitle": "Hard Problems",
+    "topicSlug": "hard-problems",
+    "id": 503,
+    "slug": "alient-dictionary",
+    "title": "Alien Dictionary",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/alien-dictionary/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/alien-dictionary",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/alient-dictionary",
+    "topicTags": [
+      "Graphs",
+      "Arrays",
+      "Strings"
+    ],
+    "patternTags": [
+      "Topological Ordering"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Alien Dictionary",
+      "descriptionText": "Given a sorted dictionary of an alien language having N words and K starting alphabets of a standard dictionary. Find the order of characters in the alien language.\nThere may be multiple valid orders for a particular test case, thus you may return any valid order as a string. The output will be True if the order returned by the function is correct, else False denoting an incorrect order. If the given arrangement of words is inconsistent with any possible letter ordering, return an empty string \"\".",
+      "constraintsText": "- 1 \u2264 N \u2264 300\n- 1 \u2264 K \u2264 26\n- 1 \u2264 dict[i].length \u2264 50",
+      "examplesText": [
+        "Input: N = 5, K = 4, dict = [\"baa\",\"abcd\",\"abca\",\"cab\",\"cad\"]\n\nOutput: b d a c\n\nExplanation:\u00a0\nCompare every pair of consecutive words and consider only their first differing characters:\n- \"baa\" and \"abcd\" first differ at index 0: b vs. a. Since \"baa\" appears first, b must come before a.\n- \"abcd\" and \"abca\" first differ at index 3: d vs. a. Therefore, d must come before a.\n- \"abca\" and \"cab\" first differ at index 0: a vs. c. Therefore, a must come before c.\n- \"cab\" and \"cad\" first differ at index 2: b vs. d. Therefore, b must come before d.\nThese constraints produce the valid ordering [b, d, a, c].",
+        "Input: N = 3, K = 3, dict = [\"caa\",\"aaa\",\"aab\"]\n\nOutput: c a b\n\nExplanation: Similarly, if we analyze the consecutive pair\u00a0\nfor this example, we will figure out [\u2018c\u2019, \u2018a\u2019, \u2018b\u2019] is\u00a0\na valid ordering.",
+        "Input: N = 3, K = 3, dict = [\"abc\", \"bca\", \"cab\"]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "dict-1",
+              "key": "dict",
+              "label": "Dict",
+              "value": "[\"baa\",\"abcd\",\"abca\",\"cab\",\"cad\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "dict-1",
+              "key": "dict",
+              "label": "Dict",
+              "value": "[\"caa\",\"aaa\",\"aab\"] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "dict-1",
+              "key": "dict",
+              "label": "Dict",
+              "value": "[\"abc\", \"bca\", \"cab\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n\tstring findOrder(string dict[], int N, int K) {\n\t\t\n\t}\n};\n",
+      "starterJava": "class Solution {\n    public String findOrder(String [] dict, int N, int K) {\n\n    }\n}"
+    },
+    "topicId": "graph--hard-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 359,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 4,
+    "topicTitle": "Hard Problems",
+    "topicSlug": "hard-problems",
+    "id": 507,
+    "slug": "shortest-path-in-dag",
+    "title": "Shortest path in DAG",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/shortest-path-in-a-directed-acyclic-graph-dag",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/shortest-path-in-dag",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Shortest path in DAG",
+      "descriptionText": "Given a Directed Acyclic Graph of N vertices from 0 to N-1 and M edges and a 2D Integer array edges, where there is a directed edge from vertex edge[i][0] to vertex\u00a0edge[i][1] with a distance of edge[i][2] for all i.\n\nFind the shortest path from source vertex to all the vertices and if it is impossible to reach any vertex, then return -1 for that vertex. The source vertex is assumed to be 0.",
+      "constraintsText": "- 1 \u2264 N,M \u2264 5*10^4\n- 0 \u2264 edge[i][0],edge[i][1] < N-1\n- 1 \u2264 edge[i][2] < 10^4",
+      "examplesText": [
+        "Input: N = 4, M = 2 edge = [[0,1,2],[0,2,1]]\n\nOutput: 0 2 1 -1\n\nExplanation:\nShortest path from 0 to 1 is 0->1 with edge weight 2.\u00a0\nShortest path from 0 to 2 is 0->2 with edge weight 1.\nThere is no way we can reach 3, so it's -1 for 3.",
+        "Input: N = 6, M = 7 edge = [[0,1,2],[0,4,1],[4,5,4],[4,2,2],[1,2,3],[2,3,6],[5,3,1]]\n\nOutput: 0 2 3 6 1 5\n\nExplanation:\nShortest path from 0 to 1 is 0->1 with edge weight 2.\u00a0\nShortest path from 0 to 2 is 0->4->2 with edge weight 1+2=3.\nShortest path from 0 to 3 is 0->4->5->3 with edge weight 1+4+1=6.\nShortest path from 0 to 4 is 0->4 with edge weight 1.\nShortest path from 0 to 5 is 0->4->5 with edge weight 1+4=5.",
+        "Input: N = 3, M = 3 edge = [[0, 1, 4], [0, 2, 2], [1, 2, 5]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": " [[0,1,2],[0,2,1]] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1,2],[0,4,1],[4,5,4],[4,2,2],[1,2,3],[2,3,6],[5,3,1]] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0, 1, 4], [0, 2, 2], [1, 2, 5]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n    public:\n    vector < int > shortestPath(int N, int M, vector < vector < int >> & edges) {\n    }\n};\n\n",
+      "starterJava": "class Solution {\n  public int[] shortestPath(int N, int M, int[][] edges) {\n \n  }\n}"
+    },
+    "topicId": "graph--hard-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 360,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 4,
+    "topicTitle": "Hard Problems",
+    "topicSlug": "hard-problems",
+    "id": 508,
+    "slug": "shortest-path-in-undirected-graph-with-unit-weights",
+    "title": "Shortest path in undirected graph with unit weights",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/shortest-path-in-an-unweighted-undirected-graph-using-bfs",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/shortest-path-in-undirected-graph-with-unit-weights",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Shortest path in undirected graph with unit weights",
+      "descriptionText": "Given a Undirected Graph of N vertices from 0 to N-1 and M edges and a 2D Integer array edges, where there is a edge from vertex edges[i][0] to vertex\u00a0edges[i][1] of unit weight.\n\nFind the shortest path from the source to all other nodes in this graph. In this problem statement, we have assumed the source vertex to be \u20180\u2019. If a vertex is unreachable from the source node, then return -1 for that vertex.",
+      "constraintsText": "- 1<=n,m<=10^4\n- 0<=edges[i][j]<=n-1",
+      "examplesText": [
+        "Input: n = 9, m = 10, edges = [[0,1],[0,3],[3,4],[4,5],[5, 6],[1,2],[2,6],[6,7],[7,8],[6,8]]\n\nOutput: 0 1 2 1 2 3 3 4 4\n\nExplanation:\nThe above output array shows the shortest path to all\u00a0\nthe nodes from the source vertex (0), Dist[0] = 0,\u00a0Dist[1] = 1 , Dist[2] = 2 , \u2026. Dist[8] = 4.Where Dist[node] is the shortest path between src and\u00a0the node. For a node, if the value of Dist[node]= -1,\u00a0then we conclude that the node is unreachable from\u00a0the src node.",
+        "Input: n = 8, m = 10, edges =[[1,0],[2,1],[0,3],[3,7],[3,4],[7,4],[7,6],[4,5],[4,6],[6,5]]\n\nOutput: 0 1 2 1 2 3 3 2\n\nExplanation:\u00a0\nThe above output list shows the shortest path to all the\u00a0nodes from the source vertex (0),\u00a0Dist[0] = 0,\u00a0Dist[1] = 1, Dist[2] = 2,.....Dist[7] = 2.",
+        "Input: n = 3, m = 1, edges = [[1,2]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "edges-0",
+              "key": "edges",
+              "label": "Edges",
+              "value": " [[0,1],[0,3],[3,4],[4,5],[5, 6],[1,2],[2,6],[6,7],[7,8],[6,8]] ",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "edges-0",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[1,0],[2,1],[0,3],[3,7],[3,4],[7,4],[7,6],[4,5],[4,6],[6,5]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "edges-0",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[1,2]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    vector<int> shortestPath(vector<vector<int>>& edges, int N,int M){\n   \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int[] shortestPath(int[][] edges, int N, int M) {\n \n    }\n}\n"
+    },
+    "topicId": "graph--hard-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 361,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 4,
+    "topicTitle": "Hard Problems",
+    "topicSlug": "hard-problems",
+    "id": 509,
+    "slug": "word-ladder-i",
+    "title": "Word ladder I",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/word-ladder/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/word-ladder",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/word-ladder-i",
+    "topicTags": [
+      "Graphs",
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "BFS / Level Order"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Word ladder I",
+      "descriptionText": "Given are the two distinct words startWord and targetWord, and a list of size N, denoting wordList of unique words of equal size M. Find the length of the shortest transformation sequence from startWord to targetWord.\n\nKeep the following conditions in mind:\n\n- A word can only consist of lowercase characters.\n- Only one letter can be changed in each transformation.\n- Each transformed word must exist in the wordList including the targetWord.\n- startWord may or may not be part of the wordList\n\nNote:\u00a0If there\u2019s no possible way to transform the sequence from startWord to targetWord return 0.",
+      "constraintsText": "- 1 \u2264 wordList.length \u2264 100\n- 1 \u2264 wordList[i].length \u2264 10\n- startWord.length == targetWord.length == wordList[i].length\n- startWord, targetWord, and wordList[i] consist of lowercase English letters.\n- startWord!= targetWord",
+      "examplesText": [
+        "Input: wordList = [\"des\",\"der\",\"dfr\",\"dgt\",\"dfs\"], startWord = \"der\", targetWord = \"dfs\"\nOutput: 3\nExplanation:\u00a0\n- The length of the smallest transformation sequence from \"der\" to\u00a0\"dfs\" is 3\n- i.e. \"der\" -> (replace \u2018e\u2019 by \u2018f\u2019) -> \"dfr\" -> (replace \u2018r\u2019 by \u2018s\u2019)\u00a0-> \"dfs\".\n- So, it takes 3 different strings for us to reach the targetWord. Each of these strings are present in the wordList.",
+        "Input: wordList = [\"geek\", \"gefk\"], startWord = \"gedk\", targetWord= \"geek\"\nOutput: 2\nExplanation:\u00a0\n- The length of the smallest transformation sequence\u00a0from \"gedk\" to \"geek\" is 2\n- i.e. \"gedk\" -> (replace \u2018d\u2019 by \u2018e\u2019) -> \"geek\"\u00a0.\n- So, it takes 2 different strings for us to reach the targetWord.\u00a0Each of these strings are present in the wordList.",
+        "Input: wordList = [\"hot\", \"dot\", \"dog\", \"lot\", \"log\"], startWord = \"hit\", targetWord = \"cog\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": " [\"des\",\"der\",\"dfr\",\"dgt\",\"dfs\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "startWord-1",
+              "key": "startWord",
+              "label": "Start Word",
+              "value": "dfs",
+              "isReadonly": false
+            },
+            {
+              "id": "targetWord-2",
+              "key": "targetWord",
+              "label": "Target Word",
+              "value": "der",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[\"geek\", \"gefk\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "startWord-1",
+              "key": "startWord",
+              "label": "Start Word",
+              "value": "gedk",
+              "isReadonly": false
+            },
+            {
+              "id": "targetWord-2",
+              "key": "targetWord",
+              "label": "Target Word",
+              "value": "geek",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": " [\"hot\", \"dot\", \"dog\", \"lot\", \"log\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "startWord-1",
+              "key": "startWord",
+              "label": "Start Word",
+              "value": "hit",
+              "isReadonly": false
+            },
+            {
+              "id": "targetWord-2",
+              "key": "targetWord",
+              "label": "Target Word",
+              "value": "cog",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int wordLadderLength(string startWord, string targetWord,\n                         vector<string> &wordList) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int wordLadderLength(String startWord, String targetWord, List<String> wordList) {\n     \n    }\n}\n"
+    },
+    "topicId": "graph--hard-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 362,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 4,
+    "topicTitle": "Hard Problems",
+    "topicSlug": "hard-problems",
+    "id": 510,
+    "slug": "word-ladder-ii",
+    "title": "Word ladder II",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/word-ladder-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/word-ladder-ii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/word-ladder-ii",
+    "topicTags": [
+      "Graphs",
+      "Recursion & Backtracking",
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "BFS / Level Order"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Word ladder II",
+      "descriptionText": "Given two distinct words startWord and targetWord, and a list denoting wordList of unique words of equal lengths. Find all shortest transformation sequence(s) from startWord to targetWord. You can return them in any order possible.\n\nIn this problem statement, we need to keep the following conditions in mind:\n\nA word can only consist of lowercase characters.\nOnly one letter can be changed in each transformation.\nEach transformed word must exist in the wordList including the targetWord.\nstartWord may or may not be part of the wordList.\nReturn an empty list if there is no such transformation sequence.",
+      "constraintsText": "- N= Number of Words\n- M= Length of Word\n- 1 \u2264 N \u2264 100\n- 1 \u2264 M \u2264 10",
+      "examplesText": [
+        "Input: startWord = \"der\", targetWord = \"dfs\", wordList = [\"des\", \"der\", \"dfr\", \"dgt\", \"dfs\"]\n\nOutput: [ [ \u201cder\u201d, \u201cdfr\u201d, \u201cdfs\u201d ], [ \u201cder\u201d, \u201cdes\u201d, \u201cdfs\u201d] ]\n\nExplanation:\u00a0The length of the smallest transformation sequence here is 3.\nFollowing are the only two shortest ways to get to the targetWord from the startWord :\n\"der\" -> ( replace \u2018r\u2019 by \u2018s\u2019 ) -> \"des\" -> ( replace \u2018e\u2019 by \u2018f\u2019 ) -> \"dfs\".\n\"der\" -> ( replace \u2018e\u2019 by \u2018f\u2019 ) -> \"dfr\" -> ( replace \u2018r\u2019 by \u2018s\u2019 ) -> \"dfs\".",
+        "Input: startWord = \"gedk\", targetWord= \"geek\", wordList = [\"geek\", \"gefk\"]\n\nOutput: [ [ \u201cgedk\u201d, \u201cgeek\u201d ] ]\n\nExplanation:\u00a0The length of the smallest transformation sequence here is 2.\nFollowing is the only shortest way to get to the targetWord from the startWord :\n\"gedk\" -> ( replace \u2018d\u2019 by \u2018e\u2019 ) -> \"geek\".",
+        "Input: startWord = \"abc\", targetWord = \"xyz\", wordList = [\"abc\", \"ayc\", \"ayz\", \"xyz\"]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "endWord-0",
+              "key": "endWord",
+              "label": "End Word",
+              "value": "dfs",
+              "isReadonly": false
+            },
+            {
+              "id": "startWord-1",
+              "key": "startWord",
+              "label": "Start Word",
+              "value": "der",
+              "isReadonly": false
+            },
+            {
+              "id": "wordList-2",
+              "key": "wordList",
+              "label": "Word List",
+              "value": " [\"des\", \"der\", \"dfr\", \"dgt\", \"dfs\"] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "endWord-0",
+              "key": "endWord",
+              "label": "End Word",
+              "value": "geek",
+              "isReadonly": false
+            },
+            {
+              "id": "startWord-1",
+              "key": "startWord",
+              "label": "Start Word",
+              "value": "gedk",
+              "isReadonly": false
+            },
+            {
+              "id": "wordList-2",
+              "key": "wordList",
+              "label": "Word List",
+              "value": "[\"geek\", \"gefk\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "endWord-0",
+              "key": "endWord",
+              "label": "End Word",
+              "value": "xyz",
+              "isReadonly": false
+            },
+            {
+              "id": "startWord-1",
+              "key": "startWord",
+              "label": "Start Word",
+              "value": "abc",
+              "isReadonly": false
+            },
+            {
+              "id": "wordList-2",
+              "key": "wordList",
+              "label": "Word List",
+              "value": " [\"abc\", \"ayc\", \"ayz\", \"xyz\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<vector<string>> findSequences(string beginWord, string endWord,\n                                         vector<string> &wordList) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n       public List<List<String>> findSequences(String beginWord, String endWord, List<String> wordList) {\n\n    }\n}\n"
+    },
+    "topicId": "graph--hard-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 363,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 520,
+    "slug": "dijkstra's-algorithm",
+    "title": "Dijkstra's algorithm",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/dijkstras-algorithm",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/dijkstra's-algorithm",
+    "topicTags": [
+      "Graphs",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Shortest Path",
+      "Priority Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Dijkstra's algorithm",
+      "descriptionText": "Given a weighted, undirected graph of V vertices, numbered from 0 to V-1, and an 2D vector/array which represents the edges:\n\nEach entry in edges[i] is of the form [u, v, weight], where:\n- u, v \u2192 represents the vertex having undirected edge between them\n- weight \u2192 the weight of the edge between u and v\n\nGiven a source node S. Find the shortest distance of all the vertex from the source vertex S. Return a list of integers denoting shortest distance between each node and source vertex S. If a vertex is not reachable from source then its distance will be 10^9.",
+      "constraintsText": "- 1 \u2264 V \u2264 10000\n- 0 \u2264 edges[i][j] \u2264 10000\n- 1 \u2264 edges.size() \u2264 [ (V*(V - 1)) / 2 ]\n- 0 \u2264 S < V",
+      "examplesText": [
+        "Input: V = 2, edges = [[0,1,9]] , S=0\nOutput: [0, 9]\nExplanation: \nThe shortest distance from node 0(source) to node 0 is 0 and the shortest distance from node 0 to node 1 is 9.",
+        "Input: V = 3, edges = [[0, 1, 1], [0, 2, 6], [1, 2, 3]] , S=2\nOutput: [4, 3, 0]\nExplanation:\u00a0\nFor node 0, the shortest path is 2->1->0 (distance=4)\nFor node 1, the shortest path is 2->1 (distance=3)",
+        "Input: V=4, edges = [[0,1,1],[0,3,2],[1,2,4],[2,3,3]] , S=0"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "S-0",
+              "key": "S",
+              "label": "S",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "V-1",
+              "key": "V",
+              "label": "V",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-2",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1,9]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "S-0",
+              "key": "S",
+              "label": "S",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "V-1",
+              "key": "V",
+              "label": "V",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-2",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0, 1, 1], [0, 2, 6], [1, 2, 3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "S-0",
+              "key": "S",
+              "label": "S",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "V-1",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-2",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1,1],[0,3,2],[1,2,4],[2,3,3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<int> dijkstra(int V, vector<vector<int>> edges, int S) {\n\n    }\n};",
+      "starterJava": "class Solution\n{\n    public  int[] dijkstra(int V, ArrayList<ArrayList<Integer>> edges, int S)\n    {\n       \n    }\n}\n"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 364,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 526,
+    "slug": "print-shortest-path-",
+    "title": "Print Shortest Path",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/print-shortest-path",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/print-shortest-path-",
+    "topicTags": [
+      "Graphs",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Print Shortest Path ",
+      "descriptionText": "Given a weighted undirected graph having n vertices numbered from 1 to n and m edges describing there are edges, where edges[i]=[a_i,b_i,w_i], representing an edge from vertex a_i to b_i with weight w_i.\n\nFind the shortest path between the vertex 1 and the vertex n and if path does not exist then return a list consisting of only -1.\n\nIf there exists a path, then return a list whose first element is the weight of the path and the remaining elements represent the shortest path from vertex 1 to vertex n.\n\nNote: On IDE only the total sum of weights will be shown as output. As there might be more than one path (The path will be validated through driver code and If wrong then output shown will be -2.).",
+      "constraintsText": "- 2 <= n <= 10^4\n- 0 <= m <= 2*10^4\n- 1 <= a, b <= n\n- 1 <= w <= 10^5",
+      "examplesText": [
+        "Input: n = 5, m= 6, edges = [[1,2,2], [2,5,5], [2,3,4], [1,4,1],[4,3,3],[3,5,1]]\nOutput: 5 1 4 3 5\nExplanation:\u00a0The source vertex is 1. Hence, the shortest distance path\u00a0of node 5 from the source will be 1->4->3->5 as this is\u00a0the path with a minimum sum of edge weights from source\u00a0to destination.",
+        "Input: n = 4, m = 4, edges = [[1,2,2], [2,3,4], [1,4,1],[4,3,3]]\nOutput:1 1 4\u00a0\nExplanation:\u00a0The source vertex is 1. Hence, the shortest distance\u00a0path of node 4 from the source will be 1->4 as this is\u00a0the path with the minimum sum of edge weights from\u00a0source to destination.",
+        "Input: n = 3, m = 1, edges = [[1,2,2]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "edges-0",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[1,2,2], [2,5,5], [2,3,4], [1,4,1],[4,3,3],[3,5,1]] ",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "edges-0",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[1,2,2], [2,3,4], [1,4,1],[4,3,3]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "edges-0",
+              "key": "edges",
+              "label": "Edges",
+              "value": " [[1,2,2]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<int> shortestPath(int n, int m, vector<vector<int>> &edges) {\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public List<Integer> shortestPath(int n, int m, int[][] edges) {\n     \n    }\n}\n\n\n\n"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 365,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 527,
+    "slug": "shortest-path-with-minimum-effort",
+    "title": "Shortest Distance in a Binary Maze",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/shortest-distance-binary-maze",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/shortest-path-with-minimum-effort",
+    "topicTags": [
+      "Graphs",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Shortest Distance in a Binary Maze",
+      "descriptionText": "Given an n x m matrix grid where each cell contains either 0 or 1, determine the shortest distance between a source cell and a destination cell. You can move to an adjacent cell (up, down, left, or right) if that adjacent cell has a value of 1. The path can only be created out of cells containing 1. If the destination cell is not reachable from the source cell, return -1.",
+      "constraintsText": "- 1 \u2264 n, m \u2264 500\n- grid[i][j] == 0 or grid[i][j] == 1\n- The source and destination cells are always inside the given matrix.\n- The source and destination cells are always traversable, i.e., grid[source.first][source.second] = 1 and grid[destination.first][destination.second] = 1.",
+      "examplesText": [
+        "Input: grid = [[1, 1, 1, 1],[1, 1, 0, 1],[1, 1, 1, 1],[1, 1, 0, 0],[1, 0, 0, 1]], source = [0, 1], destination = [2, 2]\nOutput: 3\nExplanation: The shortest path from (0, 1) to (2, 2) is:\nMove down to (1, 1)\nMove down to (2, 1)\nMove right to (2, 2)\nThus, the shortest distance is 3",
+        "Input: grid = [[1, 1, 1, 1, 1],[1, 1, 1, 1, 1],[1, 1, 1, 1, 0],[1, 0, 1, 0, 1]], source = [0, 0], destination = [3, 4]\nOutput: -1\nExplanation:\u00a0\nSince, there is no path possible between the source cell and the destination cell, hence we return -1.",
+        "Input: grid = [[1, 0, 1],[1, 1, 0],[1, 1, 1]], source = [0, 0], destination = [2, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "destination-0",
+              "key": "destination",
+              "label": "Destination",
+              "value": " [2, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "grid-1",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[1, 1, 1, 1],[1, 1, 0, 1],[1, 1, 1, 1],[1, 1, 0, 0],[1, 0, 0, 1]]",
+              "isReadonly": false
+            },
+            {
+              "id": "source-2",
+              "key": "source",
+              "label": "Source",
+              "value": " [0, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "destination-0",
+              "key": "destination",
+              "label": "Destination",
+              "value": "[3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "grid-1",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[1, 1, 1, 1, 1],[1, 1, 1, 1, 1],[1, 1, 1, 1, 0],[1, 0, 1, 0, 1]]",
+              "isReadonly": false
+            },
+            {
+              "id": "source-2",
+              "key": "source",
+              "label": "Source",
+              "value": "[0, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "destination-0",
+              "key": "destination",
+              "label": "Destination",
+              "value": "[2, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "grid-1",
+              "key": "grid",
+              "label": "Grid",
+              "value": " [[1, 0, 1],[1, 1, 0],[1, 1, 1]]",
+              "isReadonly": false
+            },
+            {
+              "id": "source-2",
+              "key": "source",
+              "label": "Source",
+              "value": " [0, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int shortestPath(vector<vector<int>> &grid, pair<int, int> source,\n                     pair<int, int> destination) {\n       \n    }\n};",
+      "starterJava": "class Solution {\n    int shortestPath(int[][] grid, int[] source, int[] destination) {\n\n    }\n}\n\n"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 366,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 525,
+    "slug": "path-with-minimum-effort",
+    "title": "Path with minimum effort",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/path-with-minimum-effort/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/path-with-minimum-effort",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/path-with-minimum-effort",
+    "topicTags": [
+      "Graphs",
+      "Arrays",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Path with minimum effort",
+      "descriptionText": "A hiker is preparing for an upcoming hike. Given heights, a 2D array of size rows x columns, where heights[row][col] represents the height of the cell (row, col). The hiker is situated in the top-left cell, (0, 0), and hopes to travel to the bottom-right cell, (rows-1, columns-1) (i.e.,0-indexed). He can move up, down, left, or right. He wishes to find a route that requires the minimum effort.\n\nA route's\u00a0effort\u00a0is the\u00a0maximum absolute difference\u00a0in heights between two consecutive cells of the route.",
+      "constraintsText": "- rows == heights.length\n- columns == heights[i].length\n- 1 <= rows, columns <= 100\n- 1 <= heights[i][j] <= 10^6",
+      "examplesText": [
+        "Input: heights = [[1,2,2],[3,8,2],[5,3,5]]\nOutput: 2\nExplanation: The route of [1,3,5,3,5] has a maximum absolute difference of 2 in consecutive cells. This is better than the route of [1,2,2,2,5], where the maximum absolute difference is 3.",
+        "Input: heights = [[1,2,3],[3,8,4],[5,3,5]]\nOutput: 1\nExplanation: The route of [1,2,3,4,5] has a maximum absolute difference of 1 in consecutive cells, which is better than route [1,3,5,3,5].",
+        "Input: heights = [[1,2,1,1,1],[1,2,1,2,1],[1,2,1,2,1],[1,2,1,2,1],[1,1,1,2,1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "heights-0",
+              "key": "heights",
+              "label": "Heights",
+              "value": "[[1,2,2],[3,8,2],[5,3,5]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "heights-0",
+              "key": "heights",
+              "label": "Heights",
+              "value": "[[1,2,3],[3,8,4],[5,3,5]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "heights-0",
+              "key": "heights",
+              "label": "Heights",
+              "value": "[[1,2,1,1,1],[1,2,1,2,1],[1,2,1,2,1],[1,2,1,2,1],[1,1,1,2,1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution\n{\npublic:\n    int MinimumEffort(vector<vector<int>> &heights)\n    {\n\n    }\n};\n\n",
+      "starterJava": "class Solution {\n    public int MinimumEffort(List<List<Integer>> heights) {\n    }\n}\n"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 367,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 519,
+    "slug": "cheapest-flight-within-k-stops",
+    "title": "Cheapest flight within K stops",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/cheapest-flights-within-k-stops",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/cheapest-flight-within-k-stops",
+    "topicTags": [
+      "Graphs",
+      "Dynamic Programming",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Cheapest flight within K stops",
+      "descriptionText": "There are n cities and m edges connected by some number of flights. Given an array of flights where flights[i] = [ from_i, to_i, price_i] indicates that there is a flight from city from_i to city to_i with cost price_i. Given three integers src, dst, and k, and return the cheapest price from src to dst with at most k stops. If there is no such route, return -1.",
+      "constraintsText": "- \u00a0\u00a01 <= n <= 100\n- \u00a0\u00a00 <= flights.length <= (n * (n - 1) / 2)\n- \u00a0\u00a0\u00a0flights[i].length == 3\n- \u00a0\u00a00 <= from_i, to_i < n\n- \u00a0\u00a0from_i != to_i\n- \u00a0\u00a01 <= price_i <= 10^4\n- \u00a0\u00a0There will not be any multiple flights between the two cities.\n- \u00a0\u00a00 <= src, dst, k < n",
+      "examplesText": [
+        "Input: n = 4, flights = [[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src = 0, dst = 3, k = 1\nOutput: 700\nExplanation: The optimal path with at most 1 stops from city 0 to 3 is marked in red and has cost 100 + 600 = 700.\nNote that the path through cities [0,1,2,3] is cheaper but is invalid because it uses 2 stops.",
+        "Input: n = 3, flights = [[0,1,100],[1,2,100],[0,2,500]], src = 0, dst = 2, k = 1\nOutput: 200\nExplanation:The optimal path with at most 1 stops from city 0 to 2 is marked in red and has cost 100 + 100 = 200.",
+        "Input: n = 3, flights = [[0, 1, 100], [1, 2, 100], [0, 2, 500]], src = 0, dst = 2, k = 0"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "dest-0",
+              "key": "dest",
+              "label": "Dest",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "flights-1",
+              "key": "flights",
+              "label": "Flights",
+              "value": " [[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-2",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "n-3",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "src-4",
+              "key": "src",
+              "label": "Src",
+              "value": "0",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "dest-0",
+              "key": "dest",
+              "label": "Dest",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "flights-1",
+              "key": "flights",
+              "label": "Flights",
+              "value": "[[0,1,100],[1,2,100],[0,2,500]]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-2",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "n-3",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "src-4",
+              "key": "src",
+              "label": "Src",
+              "value": "0",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "dest-0",
+              "key": "dest",
+              "label": "Dest",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "flights-1",
+              "key": "flights",
+              "label": "Flights",
+              "value": " [[0, 1, 100], [1, 2, 100], [0, 2, 500]]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-2",
+              "key": "k",
+              "label": "K",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "n-3",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "src-4",
+              "key": "src",
+              "label": "Src",
+              "value": "0",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int CheapestFlight(int n, vector<vector<int>> &flights,\n                       int src, int dst, int K) {\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int CheapestFlight(int n, int[][] flights, int src, int dst, int K) {\n      \n    }\n}\n\n"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 368,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 523,
+    "slug": "minimum-multiplications-to-reach-end",
+    "title": "Minimum multiplications to reach end",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/minimum-multiplications-to-reach-end",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-multiplications-to-reach-end",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum multiplications to reach end",
+      "descriptionText": "Given start, end, and an array arr of n numbers. At each step, the start is multiplied by any number in the array and then a mod operation with 100000 is done to get the new start.\n\nFind the minimum steps in which the end can be achieved starting from the start. If it is not possible to reach the end, then return -1.",
+      "constraintsText": "- \u00a0\u00a01 <= n <= 10^4\n- \u00a0\u00a01 <= arr[i] <= 10^4\n- \u00a0\u00a01 <= start, end < 10^5",
+      "examplesText": [
+        "Input: arr = [2, 5, 7], start = 3, end = 30\nOutput: 2\nExplanation:\u00a0\nStep 1: 3*2 = 6 % 100000 = 6\u00a0\nStep 2: 6*5 = 30 % 100000 = 30\nTherefore, in minimum 2 multiplications, we reach the\u00a0end number which is treated as a destination\u00a0node of a graph here.",
+        "Input: arr = [3, 4, 65], start = 7, end = 66175\nOutput: 4\nExplanation:\u00a0\nStep 1: 7*3 = 21 % 100000 = 21\u00a0\nStep 2: 21*3 = 63 % 100000 = 63\u00a0\nStep 3: 63*65 = 4095 % 100000 = 4095\u00a0\nStep 4: 4095*65 = 266175 % 100000 = 66175\nTherefore, in minimum 4 multiplications we reach the end number which is treated as a destination node of a graph here.",
+        "Input: arr = [3, 4, 65], start = 7, end = 21"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[2, 5, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "end-1",
+              "key": "end",
+              "label": "End",
+              "value": "30",
+              "isReadonly": false
+            },
+            {
+              "id": "start-2",
+              "key": "start",
+              "label": "Start",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 4, 65]",
+              "isReadonly": false
+            },
+            {
+              "id": "end-1",
+              "key": "end",
+              "label": "End",
+              "value": "66175",
+              "isReadonly": false
+            },
+            {
+              "id": "start-2",
+              "key": "start",
+              "label": "Start",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 4, 65]",
+              "isReadonly": false
+            },
+            {
+              "id": "end-1",
+              "key": "end",
+              "label": "End",
+              "value": "21",
+              "isReadonly": false
+            },
+            {
+              "id": "start-2",
+              "key": "start",
+              "label": "Start",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int minimumMultiplications(vector<int> &arr,\n                               int start, int end) {\n   \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int minimumMultiplications(int[] arr, int start, int end) {\n       \n    }\n}\n"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 369,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 524,
+    "slug": "number-of-ways-to-arrive-at-destination",
+    "title": "Number of ways to arrive at destination",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/number-of-ways-to-arrive-at-destination",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-ways-to-arrive-at-destination",
+    "topicTags": [
+      "Graphs",
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of ways to arrive at destination",
+      "descriptionText": "A city consists of n intersections numbered from 0 to n - 1 with bi-directional roads between some intersections. The inputs are generated such that one can reach any intersection from any other intersection and that there is at most one road between any two intersections.\n\nGiven an integer n and a 2D integer array \u2018roads\u2019 where roads[i] = [u_i, v_i, time_i] means that there is a road between intersections u_i and v_i that takes time_i minutes to travel. Determine the number of ways to travel from intersection 0 to intersection n - 1 in the shortest amount of time.\n\nSince the answer may be large, return it modulo 10^9 + 7.",
+      "constraintsText": "- 1 <= n <= 200\n- n - 1 <= roads.length <= n * (n - 1) / 2\n- roads[i].length == 3\n- 0 <= u_i, v_i <= n - 1\n- 1 <= time_i <= 10^9\n- u_i != v_i",
+      "examplesText": [
+        "Input: n=7, m=10, roads= [[0,6,7],[0,1,2],[1,2,3],[1,3,3],[6,3,3],[3,5,1],[6,5,1],[2,5,1],[0,4,5],[4,6,2]]\nOutput: 4\nExplanation:\u00a0\nThe four ways to get there in 7 minutes (which is the shortest calculated time) are:\n- 0\u00a06\n- 0\u00a04\u00a06\n- 0\u00a01\u00a02\u00a05\u00a06\n- 0\u00a01\u00a03\u00a05\u00a06",
+        "Input: n=6, m=8, roads= [[0,5,8],[0,2,2],[0,1,1],[1,3,3],[1,2,3],[2,5,6],[3,4,2],[4,5,2]]\nOutput: 3\nExplanation:\u00a0\nThe three ways to get there in 8 minutes (which is the shortest calculated time) are:\n- 0\u00a05\n- 0\u00a02\u00a05\n- 0\u00a01\u00a03\u00a04\u00a05",
+        "Input: n = 4, m = 4, roads = [[0, 1, 10], [1, 2, 7], [2, 3, 4], [0, 3, 3]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "roads-1",
+              "key": "roads",
+              "label": "Roads",
+              "value": "[[0,6,7],[0,1,2],[1,2,3],[1,3,3],[6,3,3],[3,5,1],[6,5,1],[2,5,1],[0,4,5],[4,6,2]] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "roads-1",
+              "key": "roads",
+              "label": "Roads",
+              "value": "[[0,5,8],[0,2,2],[0,1,1],[1,3,3],[1,2,3],[2,5,6],[3,4,2],[4,5,2]] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "roads-1",
+              "key": "roads",
+              "label": "Roads",
+              "value": "[[0, 1, 10], [1, 2, 7], [2, 3, 4], [0, 3, 3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int countPaths(int n, vector<vector<int>> &roads) {\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public int countPaths(int n, List<List<Integer>> roads) {\n    }\n}\n"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 370,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 518,
+    "slug": "bellman-ford-algorithm",
+    "title": "Bellman ford algorithm",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/bellman-ford-algorithm",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/bellman-ford-algorithm",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Bellman ford algorithm",
+      "descriptionText": "Given a weighted and directed graph of V vertices and E edges. An edge is represented as [ai, bi, wi], meaning there is a directed edge from a_i to b_i having weight w_i. Find the shortest distance of all the vertices from the source vertex S. If a vertex can't be reached from the S then mark the distance as 10^9.\n\nIf the graph contains a negative cycle then return -1 in a list.",
+      "constraintsText": "- 1 \u2264 V \u2264 500\n- 1 \u2264 E \u2264 V*(V-1)\n- -1000 \u2264 edges[i][3] \u2264 1000\n- 0 \u2264 S < V",
+      "examplesText": [
+        "Input : V = 6, Edges = [[3, 2, 6], [5, 3, 1], [0, 1, 5], [1, 5, -3], [1, 2, -2], [3, 4, -2], [2, 4, 3]], S = 0\nOutput: 0 5 3 3 1 2\nExplanation:\nFor node 1, shortest path is 0->1 (distance=5).\nFor node 2, shortest path is 0->1->2 (distance=3)\nFor node 3, shortest path is 0->1->5->3 (distance=3)\nFor node 4, shortest path is 0->1->5->3->4 (distance=1)\nFor node 5, shortest path is 0->1->5 (distance=2)",
+        "Input : V = 2, Edges = [[0,1,9]],\u00a0S = 0\nOutput: 0 9\nExplanation: For node 1, the shortest path is 0->1 (distance=9)",
+        "Input: V=3, Edges = [[0,1,5],[1,0,3],[1,2,-1],[2,0,1]], S = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Edges-0",
+              "key": "Edges",
+              "label": "Edges",
+              "value": "[[3, 2, 6], [5, 3, 1], [0, 1, 5], [1, 5, -3], [1, 2, -2], [3, 4, -2], [2, 4, 3]]",
+              "isReadonly": false
+            },
+            {
+              "id": "S-1",
+              "key": "S",
+              "label": "S",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "V-2",
+              "key": "V",
+              "label": "V",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Edges-0",
+              "key": "Edges",
+              "label": "Edges",
+              "value": " [[0,1,9]]",
+              "isReadonly": false
+            },
+            {
+              "id": "S-1",
+              "key": "S",
+              "label": "S",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "V-2",
+              "key": "V",
+              "label": "V",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Edges-0",
+              "key": "Edges",
+              "label": "Edges",
+              "value": " [[0,1,5],[1,0,3],[1,2,-1],[2,0,1]]",
+              "isReadonly": false
+            },
+            {
+              "id": "S-1",
+              "key": "S",
+              "label": "S",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "V-2",
+              "key": "V",
+              "label": "V",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n\tvector<int> bellman_ford(int V, vector<vector<int>>& edges, int S) {\n\t\n\t}\n};\n",
+      "starterJava": "class Solution {\n    static int[] bellman_ford(int V,\n                              ArrayList<ArrayList<Integer>> edges, int S) {\n    \n    }\n}"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 371,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 522,
+    "slug": "floyd-warshall-algorithm",
+    "title": "Floyd warshall algorithm",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/floyd-warshall-algorithm",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Floyd warshall algorithm",
+      "descriptionText": "Given a graph of V vertices numbered from 0 to V-1. Find the shortest distances between every pair of vertices in a given edge-weighted directed graph. The graph is represented as an adjacency matrix of size n x n. Matrix[i][j] denotes the weight of the edge from i to j. If matrix[i][j]=-1, it means there is no edge from i to j.",
+      "constraintsText": "- 1 <= n <= 100\n- -1 <= matrix[ i ][ j ] <= 1000",
+      "examplesText": [
+        "Input: matrix = [[0, 2, -1, -1],[1, 0, 3, -1],[-1, -1, 0, 1],[3, 5, 4, 0]]\nOutput: [[0, 2, 5, 6], [1, 0, 3, 4], [4, 6, 0, 1], [3, 5, 4, 0]]\u00a0\nExplanation: matrix[0][0] is storing the distance from vertex 0 to vertex 0, the distance from vertex 0 to vertex 1 is 2 and so on.",
+        "Input: matrix = [[0,25],[-1,0]]\nOutput: [[0, 25],[-1, 0]]\nExplanation: The matrix already contains the shortest distance.",
+        "Input: matrix = [[0,1,43],[1,0,6],[-1,-1,0]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": " [[0, 2, -1, -1],[1, 0, 3, -1],[-1, -1, 0, 1],[3, 5, 4, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": " [[0,25],[-1,0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": " [[0,1,43],[1,0,6],[-1,-1,0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n\tvoid shortestDistance(vector<vector<int>>&matrix) {\n\t\n\t}\n};",
+      "starterJava": "class Solution {\n    public void shortestDistance(int[][] matrix) {\n  \n    }\n}\n\n"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 372,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 521,
+    "slug": "find-the-city-with-the-smallest-number-of-neighbors",
+    "title": "Find the city with the smallest number of neighbors",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/find-city-smallest-number-neighbors-threshold-distance",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-the-city-with-the-smallest-number-of-neighbors",
+    "topicTags": [
+      "Graphs",
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find the city with the smallest number of neighbors",
+      "descriptionText": "There are n cities numbered from 0 to n-1. Given the array edges where edges[i] = [from_i, to_i,weight_i]\u00a0represents a bidirectional and weighted edge between cities from_i and to_i, and given the integer distance Threshold. Find out a city with the smallest number of cities that are reachable through some path and whose distance is at most Threshold Distance.\n\nIf there are multiple such cities, our answer will be the city with the greatest number.",
+      "constraintsText": "- 1\u00a0\u2264\u00a0n \u2264\u00a0100\n- 1 <= m <= n*(n-1)/2\n- length(edges[i]) == 3\n- 0 <= from_i < to_i < n\n- 1 <= weight_i , distanceThreshold <= 10^4\n- All pairs (from_i, to_i) are distinct",
+      "examplesText": [
+        "Input : N=4, M=4, edges = [[0,1,3],[1,2,1],[1,3,4],[2,3,1]], distanceThreshold = 4\n\nOutput: 3\n\nExplanation:\u00a0\nThe adjacent cities for each city at a distanceThreshold are =\nCity 0 \u2192[City 1, City 2]\nCity 1 \u2192[City 0, City 2, City 3]\nCity 2 \u2192[City 0, City 1, City 3]\nCity 3 \u2192[City 1, City 2]\nHere, City 0 and City 3 have a minimum number of cities\u00a0\ni.e. 2 within distanceThreshold. So, the result will be the\u00a0\ncity with the largest number. So, the answer is City 3.",
+        "Input : N=3, M=2, edges = [[0,1,1],[0,2,3]], distanceThreshold = 2\n\nOutput: 2\n\nExplanation:\u00a0\nCity 0 -> City 1,\nCity 1 \u2192 City 0,\nCity 2 \u2192 no City\nHence, 2 is the answer.",
+        "Input: N = 3, M = 3, edges = [[0,1,2],[1,2,1],[0,2,4]], distanceThreshold = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "distanceThreshold-1",
+              "key": "distanceThreshold",
+              "label": "Distance Threshold",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-2",
+              "key": "edges",
+              "label": "Edges",
+              "value": " [[0,1,3],[1,2,1],[1,3,4],[2,3,1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "distanceThreshold-1",
+              "key": "distanceThreshold",
+              "label": "Distance Threshold",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-2",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1,1],[0,2,3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "N-0",
+              "key": "N",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "distanceThreshold-1",
+              "key": "distanceThreshold",
+              "label": "Distance Threshold",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-2",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1,2],[1,2,1],[0,2,4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n\tint findCity(int n, int m, vector<vector<int>>& edges,\n\t             int distanceThreshold) {\n\t\t\n\t}\n};\n",
+      "starterJava": "class Solution {\n\n    public int findCity(int n, int m, int edges[][],\n                 int distanceThreshold) {\n   \n    }\n}\n\n"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 373,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 764,
+    "slug": "network-delay-time",
+    "title": "Network Delay Time",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/network-delay-time/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/network-delay-time",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/network-delay-time",
+    "topicTags": [
+      "Graphs",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Shortest Path",
+      "Priority Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Network Delay Time",
+      "descriptionText": "You are given a directed weighted graph representing a communication network with n nodes, numbered from 1 \u2026 n.\nThe graph is provided as an edge list times, where each record is of the form (ui, vi, wi) where,\n- ui \u2014 the source node of the directed edge\n- vi \u2014 the target node of the directed edge\n- wi \u2014 the time it takes for a signal to travel from ui to vi (non-negative and integer)\n\nA single signal is injected at node k at time 0.\nThe signal propagates 1-way along the directed edges; whenever it reaches a node, that node immediately retransmits the signal to all of its outgoing neighbors, each traversal taking exactly the edge\u2019s weight wi units of time.\n\nReturn the minimum time required for every node in the network to receive the signal.\nIf some node is unreachable, return -1.",
+      "constraintsText": "- 1 <= k <= n <= 100\n- 1 <= times.length <= 6000\n- times[i].length == 3\n- 1 <= ui, vi <= n, with ui != vi\n- 0 <= wi <= 100\n- Every ordered pair (ui, vi) appears at most once in times (no parallel edges).",
+      "examplesText": [
+        "Input:\u00a0times = [[2,1,1],[2,3,1],[3,4,1]],\u00a0n = 4,\u00a0k = 2\nOutput: 2\nExplanation:\n\u00a02 \u21921 (1 unit)\u00a0\u00a02 \u21923 (1 unit) \u21924 ( +1 unit )\n\u00a0The last node (4) gets the signal at time 2.",
+        "Input:\u00a0times = [[1,2,1]], n = 2,\u00a0k = 1\nOutput: 1\nExplanation:\n- \u00a0Direct edge 1 \u2192 2 delivers the signal in 1 unit of time.",
+        "Input:\u00a0times = [[1,2,1]],\u00a0n = 2,\u00a0k = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "times-2",
+              "key": "times",
+              "label": "Times",
+              "value": "[[2,1,1],[2,3,1],[3,4,1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "times-2",
+              "key": "times",
+              "label": "Times",
+              "value": "[[1,2,1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "times-2",
+              "key": "times",
+              "label": "Times",
+              "value": "[[1,2,1],[1,3,4],[2,3,1],[3,4,1],[2,4,7]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int networkDelayTime(vector<vector<int>>& times, int n, int k) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int networkDelayTime(int[][] times, int n, int k) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 374,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 5,
+    "topicTitle": "Shortest Path Algorithms",
+    "topicSlug": "shortest-path-algorithms",
+    "id": 1006,
+    "slug": "swim-in-rising-water",
+    "title": "Swim in Rising Water",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/swim-in-rising-water/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/swim-in-rising-water",
+    "topicTags": [
+      "Graphs",
+      "Arrays",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Shortest Path"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Swim in Rising Water",
+      "descriptionText": "You are given an n \u00d7 n matrix grid where grid[i][j] is the unique elevation of cell (i, j).\n\nRain starts falling at time t = 0.\nAt any later time t \u2265 0, every cell is covered by water to depth t.\nYou may move 4-directionally (up \u21e7, down \u21e9, left \u21e6, right \u21e8) between adjacent cells instantaneously iff the elevations of both cells are \u2264 t.\n(Think of t as \u201chow high you\u2019re willing to climb\u201d: by time t every elevation \u2264 t is underwater and swimmable.)\n\nStarting from the top-left cell (0, 0), return the minimum time t at which you can reach the bottom-right cell (n \u2212 1, n \u2212 1).",
+      "constraintsText": "- n == grid.length\n- n == grid[i].length\n- 1 \u2264 n \u2264 50\n- 0 \u2264 grid[i][j] < n\u00b2\n- All elevations are distinct (i.e. grid[i][j] values are unique).",
+      "examplesText": [
+        "Input:\u00a0grid = [[0,2],[1,3]]\nOutput: 3\nExplanation:\n- t = 0 \u2192 only (0,0) is reachable.\u00a0\u00a0\n- t = 1 \u2192 cells {0,0},{1,0} reachable, but (1,1) still blocked (elevation 3).\u00a0\u00a0\n- t = 2 \u2192 cells {0,0},{0,1},{1,0} reachable.\u00a0\u00a0\n- t = 3 \u2192 all cells \u2264 3 are flooded, so we can swim to (1,1).\u00a0Minimum t = 3.",
+        "Input:\u00a0grid = [[ 0, 1, 2, 3, 4],[24,23,22,21, 5],[12,13,14,15,16],[11,17,18,19,20],[10, 9, 8, 7, 6]]\nOutput: 16\nExplanation:\n- The earliest moment the start and end cells belong to the same flooded component is t = 16.",
+        "Input:\u00a0grid = [[6,\u00a01,\u00a04],[2,\u00a07,\u00a03],[0, 5,\u00a08]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[0,2],[1,3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[ 0, 1, 2, 3, 4],[24,23,22,21, 5],[12,13,14,15,16],[11,17,18,19,20],[10, 9, 8, 7, 6]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[7]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int swimInWater(vector<vector<int>>& grid) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int swimInWater(int[][] grid) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "graph--shortest-path-algorithms",
+    "difficultyLabel": "Pro"
+  }
+]

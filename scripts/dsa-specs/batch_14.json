@@ -1,0 +1,2044 @@
+[
+  {
+    "seq": 255,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 2,
+    "topicTitle": "Prefix, Infix and Postfix Conversions",
+    "topicSlug": "expression-conversions",
+    "id": 587,
+    "slug": "infix-to-prefix-conversion",
+    "title": "Infix to Prefix Conversion",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/infix-to-prefix-conversion",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Expression Evaluation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Infix to Prefix Conversion",
+      "descriptionText": "Given a valid arithmetic expression in infix notation, return its equivalent prefix (Polish) notation.\n\nThe expression can contain:\n\n- lowercase letters a\u2013z as operands\n\n- the four binary operators + - * /\n\n- and round parentheses ( ) that enforce evaluation order\n\n- No whitespace appears in the input.\n\nThe input is guaranteed to be syntactically correct (parentheses are balanced, every operator has two operands, etc.).",
+      "constraintsText": "- 1 \u2264 infix.length \u2264 1000\n- infix contains only characters {a\u2013z, +, -, *, /, (, )}.\n- The expression is valid.",
+      "examplesText": [
+        "Input: \"(a+b)*c\"\nOutput: \"*+abc\"\nExplanation:\nInfix\u00a0\u00a0: (a + b) * c\nPrefix\u00a0: * + a b c",
+        "Input: \"a+b*c\"\nOutput: \"+a*bc\"\nExplanation:\nInfix\u00a0:\u00a0a + (b * c)\nPrefix\u00a0: + a * b c",
+        "Input : \"((a-(b/c))*((a/k)-l))\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "(a+b)*c",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "a+b*c",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "((a-(b/c))*((a/k)-l))",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string infixToPrefix(const string& s) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public String infixToPrefix(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "stack-and-queues--expression-conversions",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 256,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 2,
+    "topicTitle": "Prefix, Infix and Postfix Conversions",
+    "topicSlug": "expression-conversions",
+    "id": 848,
+    "slug": "prefix-to-infix-conversion",
+    "title": "Prefix to Infix Conversion",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/prefix-to-infix-conversion",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Expression Evaluation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Prefix to Infix Conversion",
+      "descriptionText": "You are given a valid arithmetic expression in prefix notation. Your task is to convert it into a fully parenthesized infix expression.\nPrefix notation (also known as Polish notation) places the operator before its operands. In contrast, infix notation places the operator between operands.\n\nYour goal is to convert the prefix expression into a valid fully parenthesized infix expression.",
+      "constraintsText": "- 1 <= expression.length <= 10^4\n- Expression contains Valid binary operators: +, -, *, /, ^\n- Expression contains Valid operands: lowercase letters (a-z) or digits (0-9)\n- Expression contains The input is guaranteed to be a valid prefix expression.",
+      "examplesText": [
+        "Input: expression = \"+ab\"\nOutput: \"(a+b)\"",
+        "Input: expression = \"*+ab-cd\"\nOutput: \"((a+b)*(c-d))\"",
+        "Input: expression = \"^a*bc\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "+ab",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "*+ab-cd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "+a*+bc^de",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string prefixToInfix(string s) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public String prefixToInfix(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "stack-and-queues--expression-conversions",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 257,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 2,
+    "topicTitle": "Prefix, Infix and Postfix Conversions",
+    "topicSlug": "expression-conversions",
+    "id": 849,
+    "slug": "prefix-to-postfix-conversion",
+    "title": "Prefix to Postfix Conversion",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/prefix-to-postfix-conversion",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Expression Evaluation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Prefix to Postfix Conversion",
+      "descriptionText": "You are given a valid prefix expression consisting of binary operators and single-character operands. Your task is to convert it into a valid postfix expression.\n\nPrefix (Polish) notation places the operator before operands.\nPostfix (Reverse Polish) notation places the operator after operands.",
+      "constraintsText": "- 1 <= expression.length <= 10^4\n- Expression contains only valid prefix characters (a-z, 0-9, +, -, *, /, ^)\n- Expression is guaranteed to be a valid prefix expression",
+      "examplesText": [
+        "Input: expression = \"+ab\"\nOutput: \"ab+\"",
+        "Input: expression = \"*+ab-cd\"\nOutput: \"ab+cd-*\"",
+        "Input: expression = \"^a*bc\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "+ab",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "*+ab-cd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "+a*+bc^de",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string prefixToPostfix(const string& s) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public String prefixToPostfix(String s) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--expression-conversions",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 258,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 2,
+    "topicTitle": "Prefix, Infix and Postfix Conversions",
+    "topicSlug": "expression-conversions",
+    "id": 824,
+    "slug": "postfix-to-infix-conversion",
+    "title": "Postfix to Infix Conversion",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/postfix-to-infix-conversion",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Expression Evaluation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Postfix to Infix Conversion",
+      "descriptionText": "You are given a valid\u00a0postfix expression\u00a0as a string, where:\n\n- Operands are\u00a0single lowercase English letters\u00a0('a' to 'z')\n\n- Operators are\u00a0binary: '+', '-', '*', '/'\n\nThe expression contains\u00a0no spaces\u00a0and is guaranteed to be\u00a0syntactically valid.\nWrite a function to convert the given postfix expression into a\u00a0valid infix expression.\n\nUse parentheses\u00a0to\u00a0clearly represent the evaluation order\u00a0of the expression.",
+      "constraintsText": "- 1 \u2264 postExp.length \u2264 16000\n- postExp consists only of lowercase letters (a\u2012z) as operands and the four binary operators + - * /.\n- The given postfix expression is guaranteed valid (every operator has exactly two operands).",
+      "examplesText": [
+        "Input:\u00a0\"ab+\"\nOutput: \"(a+b)\"\nExplanation:\n- \u00a0postfix : a\u00a0b\u00a0+\n- \u00a0infix\u00a0\u00a0: (a + b)",
+        "Input:\u00a0\"abc*+\"\nOutput: \"(a+(b*c))\"",
+        "Input:\u00a0\"abc/-ak/l-*\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "ab+",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "abc*+",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string postToInfix(string postExp) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public String postToInfix(String postExp) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--expression-conversions",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 259,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 2,
+    "topicTitle": "Prefix, Infix and Postfix Conversions",
+    "topicSlug": "expression-conversions",
+    "id": 825,
+    "slug": "postfix-to-prefix-conversion",
+    "title": "Postfix to Prefix Conversion",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/postfix-to-prefix-conversion",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Expression Evaluation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Postfix to Prefix Conversion",
+      "descriptionText": "You are given a valid postfix expression as a string, where:\n- Operands are single lowercase English letters ('a' to 'z')\n- Operators are binary: '+', '-', '*', '/'\n- The expression contains no spaces and is guaranteed to be valid.\n\nWrite a function to convert the postfix expression into a prefix expression, also as a string without spaces.",
+      "constraintsText": "- 1 <= len(postfix) <= 1000\n- The postfix expression is valid (no need to validate correctness)\n- Operands are lowercase letters (a-z)\n- Operators are binary: +, -, *, /",
+      "examplesText": [
+        "Input:\u00a0expression = \"ab+\"\nOutput: \"+ab\"\nExplanation: Postfix \u2192 Prefix",
+        "Input:\u00a0expression = \"abc*+d-\"\nOutput: \"-+a*bcd\"",
+        "Input:\u00a0expression = \"xyz*+ab/-\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "ab+",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "abc*+d-",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expression-0",
+              "key": "expression",
+              "label": "Expression",
+              "value": "xyz*+ab/-",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string postToPre(string postfix) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public String postToPre(String postfix) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "stack-and-queues--expression-conversions",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 260,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 3,
+    "topicTitle": "Monotonic Stack",
+    "topicSlug": "monotonic-stack",
+    "id": 968,
+    "slug": "next-greater-element",
+    "title": "Next Greater Element",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/next-greater-element-i/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/next-greater-element",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/next-greater-element",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Next Greater Element",
+      "descriptionText": "Given an array arr of size n containing elements, find the next greater element for each element in the array in the order of their appearance.\n\nThe next greater element of an element in the array is the nearest element on the right that is greater than the current element.\n\nIf there does not exist a next greater element for the current element, then the next greater element for that element is -1.",
+      "constraintsText": "- \u00a0\u00a01 \u2264 n \u2264 10^5\n- \u00a0\u00a00 \u2264 arr[i] \u2264 10^9",
+      "examplesText": [
+        "Input: arr = [1, 3, 2, 4]\nOutput: [3, 4, 4, -1]\nExplanation: In the array, the next larger element to 1 is 3, 3 is 4, 2 is 4 and for 4 is -1, since it does not exist.",
+        "Input: arr = [6, 8, 0, 1, 3]\nOutput: [8, -1, 1, 3, -1]\nExplanation: In the array, the next larger element to 6 is 8, for 8 there is no larger elements hence it is -1, for 0 it is 1 , for 1 it is 3 and then for 3 there is no larger element on the right and hence -1.",
+        "Input: arr = [1, 3, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 3, 2, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[6, 8, 0, 1, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 3, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> nextLargerElement(vector<int> arr) {\n       \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int[] nextLargerElement(int[] arr) {\n    \n    }\n}"
+    },
+    "topicId": "stack-and-queues--monotonic-stack",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 261,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 3,
+    "topicTitle": "Monotonic Stack",
+    "topicSlug": "monotonic-stack",
+    "id": 969,
+    "slug": "next-greater-element---2",
+    "title": "Next Greater Element - 2",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/next-greater-element-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/next-greater-element-ii-circular-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/next-greater-element---2",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Next Greater Element - 2",
+      "descriptionText": "Given a circular integer array arr, return the next greater element for every element in arr.\n\nThe next greater element for an element x is the first element greater than x that we come across while traversing the array in a clockwise manner.\n\nIf it doesn't exist, return -1 for that element.",
+      "constraintsText": "- \u00a0\u00a01 \u2264 n\u2264 10^5\n- \u00a0\u00a00 \u2264 arr[i] \u2264 10^9",
+      "examplesText": [
+        "Input: arr = [3, 10, 4, 2, 1, 2, 6, 1, 7, 2, 9]\nOutput: [10, -1, 6, 6, 2, 6, 7, 7, 9, 9, 10]\nExplanation: \nFor the first element in arr i.e, 3, the greater element which comes next to it while traversing and is closest to it is 10. Hence,10 is present on index 0 in the resultant array. Now for the second element i.e, 10, there is no greater number and hence -1 is it\u2019s next greater element (NGE). Similarly, we got the NGEs for all other elements present in arr.",
+        "Input:\u00a0arr = [5, 7, 1, 7, 6, 0]\nOutput: [7, -1, 7, -1, 7, 5]\nExplanation:\nFor the first element in arr i.e, 5, the greater element which comes next to it while traversing and is closest to it is 7. Now for the second element i.e, 7, there is no greater number and hence -1 is it\u2019s next greater element (NGE). Similarly, we got the NGEs for all other elements present in arr.",
+        "Input: arr = [1, 2, 3, 4, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 10, 4, 2, 1, 2, 6, 1, 7, 2, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[5, 7, 1, 7, 6, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> nextGreaterElements(vector<int> &arr) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int[] nextGreaterElements(int[] arr) {\n   \n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--monotonic-stack",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 262,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 3,
+    "topicTitle": "Monotonic Stack",
+    "topicSlug": "monotonic-stack",
+    "id": 967,
+    "slug": "asteroid-collision",
+    "title": "Asteroid Collision",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/asteroid-collision/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/asteroid-collision",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/asteroid-collision",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Asteroid Collision",
+      "descriptionText": "$89",
+      "constraintsText": "\u00b7\u00a0\u00a02 <= asteroids.length <= 10^5\n\u00b7\u00a0\u00a0-10^6 <= asteroids[i] <= 10^6\n\u00b7\u00a0\u00a0asteroids[i] != 0",
+      "examplesText": [
+        "Input: asteroids = [1, 2, 3, -4, -2]\nOutput: [-4, -2]\nExplanation:\n- Asteroid 3 and -4 collide \u2192 3 explodes, -4 survives.\n- Asteroid -4 continues and collides with 2 \u2192 2 explodes, -4 continues.\n- Asteroid -4 collides with 1 \u2192 1 explodes, -4 continues.\n- Next asteroid -2 is moving left \u2192 no collision.\nFinal state: [-4, -2].",
+        "Input: asteroids = [5, 10, -5, -10, 8, -8, -3, 12]\nOutput: [5, 12]\nExplanation:\n- Asteroid 10 and -5 collide \u2192 -5 explodes, 10 survives.\n- Asteroid 10 and -10 collide \u2192 both explode.\n- Asteroid 8 and -8 collide \u2192 both explode.\n- Asteroid -3 moves left \u2192 collides with 5 (right-moving) \u2192 5 > 3 \u2192 -3 explodes, 5 survives.\n- Asteroid 12 moves right \u2192 no collision with 5 because it is behind \u2192 12 survives.\nFinal state: [5, 12]",
+        "Input: asteroids = [10, 2, -5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "asteroids-0",
+              "key": "asteroids",
+              "label": "Asteroids",
+              "value": " [1, 2, 3, -4, -2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "asteroids-0",
+              "key": "asteroids",
+              "label": "Asteroids",
+              "value": "[5, 10, -5, -10, 8, -8, -3, 12]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "asteroids-0",
+              "key": "asteroids",
+              "label": "Asteroids",
+              "value": "[10, 2, -5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<int> asteroidCollision(vector<int> &asteroids){\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public int[] asteroidCollision(int[] asteroids) {\n    \n    }\n}"
+    },
+    "topicId": "stack-and-queues--monotonic-stack",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 263,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 3,
+    "topicTitle": "Monotonic Stack",
+    "topicSlug": "monotonic-stack",
+    "id": 971,
+    "slug": "sum-of-subarray-minimums",
+    "title": "Sum of Subarray Minimums",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sum-of-subarray-minimums/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/sum-of-subarray-minimums",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sum-of-subarray-minimums",
+    "topicTags": [
+      "Stack & Queues",
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sum of Subarray Minimums",
+      "descriptionText": "Given an array of integers arr of size n, calculate the sum of the minimum value in each (contiguous) subarray of arr. Since the result may be large, return the answer modulo 10^9 +7.",
+      "constraintsText": "- \u00a0\u00a01 <= arr.length <= 10^5\n- \u00a0\u00a01 <= arr[i] <= 10^6",
+      "examplesText": [
+        "Input: arr = [3, 1, 2, 5]\nOutput: 18\nExplanation: The minimum of subarrays: [3], [1], [2], [5], [3, 1], [1, 2], [2, 5], [3, 1, 2], [1, 2, 5], [3, 1, 2, 5] are 3, 1, 2, 5, 1, 1, 2, 1, 1, 1 respectively and their sum is 18.",
+        "Input: arr = [2, 3, 1]\nOutput: 10\nExplanation: The minimum of subarrays: [2], [3], [1], [2,3], [3,1], [2,3,1] are\u00a02, 3, 1, 2, 1, 1 respectively and their sum is 10.",
+        "Input: arr = [11, 81, 94, 43, 3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 1, 2, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[2, 3, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[11, 81, 94, 43, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int sumSubarrayMins(vector<int> &arr) {\n  \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int sumSubarrayMins(int[] arr) {\n   \n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--monotonic-stack",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 264,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 3,
+    "topicTitle": "Monotonic Stack",
+    "topicSlug": "monotonic-stack",
+    "id": 972,
+    "slug": "sum-of-subarray-ranges",
+    "title": "Sum of Subarray Ranges",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sum-of-subarray-ranges/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/sum-of-subarray-ranges",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sum-of-subarray-ranges",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sum of Subarray Ranges",
+      "descriptionText": "Given an integer array nums, determine the range of a subarray, defined as the difference between the largest and smallest elements within the subarray. Calculate and return the sum of all subarray ranges of nums.\n\nA subarray is defined as a contiguous, non-empty sequence of elements within the array.",
+      "constraintsText": "\u00b7\u00a0\u00a01 <= nums.length <= 1000\n\u00b7\u00a0\u00a0-10^9 <= nums[i] <= 10^9",
+      "examplesText": [
+        "Input: nums = [1, 2, 3]\nOutput: 4\nExplanation: The 6 subarrays of nums are the following:\n[1], range = largest - smallest = 1 - 1 = 0\u00a0\n[2], range = 2 - 2 = 0\n[3], range = 3 - 3 = 0\n[1,2], range = 2 - 1 = 1\n[2,3], range = 3 - 2 = 1\n[1,2,3], range = 3 - 1 = 2\nSo the sum of all ranges is 0 + 0 + 0 + 1 + 1 + 2 = 4.",
+        "Input: nums = [1, 3, 3]\nOutput: 4\nExplanation: The 6 subarrays of nums are the following:\n[1], range = largest - smallest = 1 - 1 = 0\n[3], range = 3 - 3 = 0\n[3], range = 3 - 3 = 0\n[1,3], range = 3 - 1 = 2\n[3,3], range = 3 - 3 = 0\n[1,3,3], range = 3 - 1 = 2\nSo the sum of all ranges is 0 + 0 + 0 + 2 + 0 + 2 = 4.",
+        "Input: nums = [4, -2, -3, 4, 1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, -2, -3, 4, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    long long subArrayRanges(vector<int> &nums) {\n      \n    }\n};\n",
+      "starterJava": "class Solution {\n    public long subArrayRanges(int[] nums) {\n     \n    }\n}"
+    },
+    "topicId": "stack-and-queues--monotonic-stack",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 265,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 3,
+    "topicTitle": "Monotonic Stack",
+    "topicSlug": "monotonic-stack",
+    "id": 970,
+    "slug": "remove-k-digits",
+    "title": "Remove K Digits",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/remove-k-digits/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/remove-k-digits",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/remove-k-digits",
+    "topicTags": [
+      "Stack & Queues",
+      "Strings"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Remove K Digits",
+      "descriptionText": "Given a string nums representing a non-negative integer, and an integer k, find the smallest possible integer after removing k digits from num.\n\nNote: If removing k digits deletes all digits, return \"0\". The result must be a valid non-negative integer without leading zeros.",
+      "constraintsText": "- \u00a0\u00a01 <= k <= nums.length <= 10^4\n- \u00a0\u00a0nums consists of only digits.\n- \u00a0\u00a0nums does not have any leading zeros except for the zero itself.",
+      "examplesText": [
+        "Input: nums = \"541892\", k = 2\nOutput: \"1892\"\nExplanation: Removing the two digits 5 and 4 yields the smallest number, 1892.",
+        "Input: nums = \"1002991\", k = 3\nOutput: \"21\"\nExplanation: Remove the three digits 1(leading one), 9, and 9 to form the new number 21(Note that the output must not contain leading zeroes) which is the smallest.",
+        "Input: nums = \"10\", k = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "541892",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "1002991",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string removeKdigits(string nums, int k) {\n    \n    }\n};",
+      "starterJava": "class Solution {\n    public String removeKdigits(String nums, int k) {\n       \n    }\n}"
+    },
+    "topicId": "stack-and-queues--monotonic-stack",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 266,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 3,
+    "topicTitle": "Monotonic Stack",
+    "topicSlug": "monotonic-stack",
+    "id": 768,
+    "slug": "next-smaller-element",
+    "title": "Next Smaller Element",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/next-smaller-element",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Next Smaller Element",
+      "descriptionText": "Given an array of integers arr, your task is to find the Next Smaller Element (NSE) for every element in the array.\n\nThe Next Smaller Element for an element x is defined as the first element to the right of x that is smaller than x.\n\nIf there is no smaller element to the right, then the NSE is -1.",
+      "constraintsText": "- 1 <= arr.length <= 10^5\n- -10^9 <= arr[i] <= 10^9",
+      "examplesText": [
+        "Input:\u00a0arr = [4, 8, 5, 2, 25]\nOutput: [2, 5, 2, -1, -1]\nExplanation:\n- For 4, the next smaller element is 2.\n- For 8, the next smaller element is 5.\n- For 5, the next smaller element is 2.\n- For 2, there is no smaller element to its right \u2192 -1.\n- For 25, no smaller element exists \u2192 -1.",
+        "Input:\u00a0arr = [10, 9, 8, 7]\nOutput: [9, 8, 7, -1]\nExplanation:\n- Each element\u2019s next right neighbor is smaller.",
+        "Input:\u00a0arr = [1, 2, 3, 4, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[4, 8, 5, 2, 25]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[10, 9, 8, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> nextSmallerElements(const vector<int>& arr) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int[] nextSmallerElements(int[] arr) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "stack-and-queues--monotonic-stack",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 267,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 958,
+    "slug": "implement-min-stack",
+    "title": "Implement Min Stack",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/min-stack/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/implement-min-stack",
+    "topicTags": [
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Implement Min Stack",
+      "descriptionText": "Design a stack that supports the following operations in constant time: push, pop, top, and retrieving the minimum element.\n\nImplement the MinStack class:\n\nMinStack(): Initializes the stack object.\nvoid push(int val): Pushes the element val onto the stack.\nvoid pop(): removes the element on the top of the stack.\nint top(): gets the top element of the stack.\nint getMin(): retrieves the minimum element in the stack.",
+      "constraintsText": "- -10^5 <= val <=10^5\n- Methods pop, top and getMin operations will always be called on non-empty stacks.\n- At most 5*10^4 calls will be made to push, pop, top, and getMin.",
+      "examplesText": [
+        "Input:\n[\"MinStack\", \"push\", \"push\", \"push\", \"getMin\", \"pop\", \"top\", \"getMin\"]\n[ [], [-2], [0], [-3], [ ], [ ], [ ], [ ] ]\n\nOutput:\n[null, null, null, null, -3, null, 0, -2]\n\nExplanation:\nMinStack minStack = new MinStack();\nminStack.push(-2);\nminStack.push(0);\nminStack.push(-3);\nminStack.getMin(); // returns -3\nminStack.pop();\nminStack.top();\u00a0\u00a0// returns 0\nminStack.getMin(); // returns -2",
+        "Input:\n[\"MinStack\", \"push\", \"push\", \"getMin\", \"push\", \"pop\", \"getMin\", \"top\"]\n[ [ ], [5], [1], [ ], [3], [ ], [ ], [ ] ]\n\nOutput:\n[null, null, null, 1, null, null, 1, 1]\n\nExplanation:\nMinStack minStack = new MinStack();\nminStack.push(5);\nminStack.push(1);\nminStack.getMin(); // returns 1\nminStack.push(3);\nminStack.pop();\nminStack.getMin(); // returns 1\nminStack.top();\u00a0\u00a0// returns 1",
+        "Input:\n[\"MinStack\", \"push\", \"push\", \"push\", \"top\", \"getMin\", \"pop\", \"getMin\"]\n[[], [10], [15], [5], [], [], [], []]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1,-2], [1,0], [1,-3], [3 ], [ 2], [4], [3] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ [1,5], [1,1], [3 ], [1,3], [2], [3], [4] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ [1,10], [1,15], [1,5], [4], [3], [2], [3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "\nclass MinStack {\npublic:\n    MinStack() {\n   \n    }\n\n  void push(int value) {\n  \n  }\n\n  void pop() {\n  \n  }\n\n  int top() {\n  \n  }\n\n  int getMin() {\n  }\n};",
+      "starterJava": "class MinStack {\n\n    public MinStack() {\n        \n    }\n\n    public void push(int val) {\n   \n    }\n\n    public void pop() {\n\n    }\n\n    public int top() {\n    \n    }\n\n    public int getMin() {\n        \n    }\n}"
+    },
+    "topicId": "stack-and-queues--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 268,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 963,
+    "slug": "sliding-window-maximum",
+    "title": "Sliding Window Maximum",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sliding-window-maximum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/sliding-window-maximum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sliding-window-maximum",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sliding Window Maximum",
+      "descriptionText": "Given an array of integers arr, there is a sliding window of size k which is moving from the very left of the array to the very right. You can only see the k numbers in the window. Each time the sliding window moves right by one position. Return the max sliding window.",
+      "constraintsText": "- 1 <= arr.length <= 10^5\n- -10^4 <= arr[i] <= 10^4\n- 1 <= k <= arr.length",
+      "examplesText": [
+        "Input: arr = [4, 0, -1, 3, 5, 3, 6, 8], k = 3\nOutput: [4, 3, 5, 5, 6, 8]\nExplanation:\u00a0\n\nFor each window of size k=3, we find the maximum element in the window and add it to our output array.",
+        "Input: arr = [20, 25], k = 2\nOutput: [25]\nExplanation: There\u2019s just one window of size 2 that is possible and the maximum of the two elements is our answer.",
+        "Input: arr = [1, 3, -1, -3, 5, 3, 6, 7],\u00a0k = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[4, 0, -1, 3, 5, 3, 6, 8]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[20, 25]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 3, -1, -3, 5, 3, 6, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<int> maxSlidingWindow(vector<int> &arr, int k) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int[] maxSlidingWindow(int[] arr, int k) {\n    \n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 269,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 965,
+    "slug": "trapping-rainwater",
+    "title": "Trapping Rainwater",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/trapping-rain-water/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/trapping-rain-water",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/trapping-rainwater",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Trapping Rainwater",
+      "descriptionText": "Given an array of non-negative integers, height representing the elevation of ground. Calculate the amount of water that can be trapped after rain.",
+      "constraintsText": "- \u00a0\u00a0n == height.length\n- \u00a0\u00a01 <= n <= 10^5\n- \u00a0\u00a00 <= height[i] <= 10^5",
+      "examplesText": [
+        "Input: height= [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]\nOutput: 6\nExplanation: As seen from the diagram 1+1+2+1+1=6 unit of water can be trapped",
+        "Input: height= [4, 2, 0, 3, 2, 5]\nOutput: 9\nExpalanation: 2+4+1+2=9 unit of water can be trapped",
+        "Input: height= [7, 4, 0, 9]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "height-0",
+              "key": "height",
+              "label": "Height",
+              "value": "[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "height-0",
+              "key": "height",
+              "label": "Height",
+              "value": "[4, 2, 0, 3, 2, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "height-0",
+              "key": "height",
+              "label": "Height",
+              "value": "[7, 4, 0, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution\n{\npublic:\n    int trap(vector<int> &height){\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int trap(int[] height) {\n       \n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 270,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 959,
+    "slug": "largest-rectangle-in-a-histogram",
+    "title": "Largest rectangle in a histogram",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/largest-rectangle-in-histogram",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/largest-rectangle-in-a-histogram",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Largest rectangle in a histogram",
+      "descriptionText": "Given an array of integers heights representing the histogram's bar height where the width of each bar is 1\u00a0return the area of the largest rectangle in the histogram.",
+      "constraintsText": "- \u00a0\u00a01 <= heights.length <= 10^5\n- \u00a0\u00a00 <= heights[i] <= 10^4",
+      "examplesText": [
+        "Input: heights = [2, 1, 5, 6, 2, 3]\n\nOutput: 10\n\nExplanation: The largest rectangle is highlighted, which has an area of 5*2 = 10 units.",
+        "Input: heights = [3, 5, 1, 7, 5, 9]\n\nOutput: 15\n\nExplanation: The largest rectangle has an area of 5*3 = 15 units.",
+        "Input: heights = [2,4]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "heights-0",
+              "key": "heights",
+              "label": "Heights",
+              "value": "[2, 1, 5, 6, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "heights-0",
+              "key": "heights",
+              "label": "Heights",
+              "value": "[3, 5, 1, 7, 5, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "heights-0",
+              "key": "heights",
+              "label": "Heights",
+              "value": "[2,4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int largestRectangleArea(vector<int> &heights) {\n     \n    }\n};",
+      "starterJava": "class Solution {\n    public int largestRectangleArea(int[] heights) {\n       \n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 271,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 962,
+    "slug": "maximum-rectangles",
+    "title": "Maximum Rectangles",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/maximal-rectangle/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/maximum-rectangles",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Maximum Rectangles",
+      "descriptionText": "Given a m x n binary matrix filled with 0's and 1's, find the largest rectangle containing only 1's and return its area.",
+      "constraintsText": "- \u00a0\u00a01<=n,m<=1000\n- \u00a0\u00a00<=matrix[i][j]<=1",
+      "examplesText": [
+        "Input: matrix = [[1, 0, 1, 0, 0], [1, 0, 1, 1, 1], [1, 1, 1, 1, 1], [1, 0, 0, 1, 0]]\nOutput: 6\nExplanation: The highlighted part depicts the rectangle with the largest area i.e. 6.",
+        "Input : matrix = [[1]]\u00a0\nOutput: 1\u00a0\nExplanation: In this case, there is only one rectangle with area 1.",
+        "Input: matrix = [[1, 0, 1, 0, 0], [1, 0, 1, 1, 1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1, 0, 1, 0, 0], [1, 0, 1, 1, 1], [1, 1, 1, 1, 1], [1, 0, 0, 1, 0]] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1, 0, 1, 0, 0], [1, 0, 1, 1, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution\n{\npublic:\n    int maximalAreaOfSubMatrixOfAll1(vector<vector<int>> &matrix){\n       \n    }\n};",
+      "starterJava": "class Solution {\n    public int maximalAreaOfSubMatrixOfAll1(int[][] matrix) {\n       \n    }\n}\n"
+    },
+    "topicId": "stack-and-queues--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 272,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 964,
+    "slug": "stock-span-problem",
+    "title": "Stock span problem",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/online-stock-span/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/stock-span-problem",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/stock-span-problem",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Monotonic Stack / Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Stock span problem",
+      "descriptionText": "Given an array arr of size n, where each element arr[i] represents the stock price on day i. Calculate the span of stock prices for each day.\n\nThe span S_i for a specific day i is defined as the maximum number of consecutive previous days (including the current day) for which the stock price was less than or equal to the price on day i.",
+      "constraintsText": "- 1 \u2264 n \u2264 10^5\n- 1 \u2264 arr[i] \u2264 10^9",
+      "examplesText": [
+        "Input: n = 7, arr = [120, 100, 60, 80, 90, 110, 115]\nOutput: [1, 1, 1, 2, 3, 5, 6]\nExplanation:\nTraversing the given input span:\n120 is greater than or equal to 120 and there are no more elements behind it so the span is 1,\n100 is greater than or equal to 100 and smaller than 120 so the span is 1,\n60 is greater than or equal to 60 and smaller than 100 so the span is 1,\n80 is greater than or equal to 60, 80 and smaller than 100 so the span is 2,\n90 is greater than or equal to 60, 80, 90 and smaller than 100 so the span is 3,\n110 is greater than or equal to 60, 80, 90, 100, 110 and smaller than 120 so the span is 5,\n115 is greater than or equal to all previous elements and smaller than 120 so the span is 6.\nHence the output will be 1 1 1 2 3 5 6.",
+        "Input: n = 6, arr = [15, 13, 12, 14, 16, 20]\nOutput: [1, 1, 1, 3, 5, 6]\nExplanation:\nTraversing the given input span:\n15 is greater than or equal to 15 and there are no more elements behind it, so the span is 1.\n13 is smaller than 15, so the span is 1.\n12 is smaller than 13, so the span is 1.\n14 is greater than or equal to 12 and 13, but smaller than 15, so the span is 3 (days with values 12, 13, and 14).\n16 is greater than or equal to 14, 12, 13, and 15, so the span is 5.\n20 is greater than or equal to all previous elements, so the span is 6.\nHence the output will be 1 1 1 3 5 6.",
+        "Input: n = 8, arr = [30, 20, 25, 28, 27, 29, 35, 40]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[120, 100, 60, 80, 90, 110, 115]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[15, 13, 12, 14, 16, 20]  ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[30, 20, 25, 28, 27, 29, 35, 40]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution\n{\n    public:\n    vector <int> stockSpan(vector<int> arr, int n) {\n       \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int[] stockSpan(int[] arr, int n) {\n     \n    }\n}\n\n"
+    },
+    "topicId": "stack-and-queues--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 273,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 957,
+    "slug": "celebrity-problem",
+    "title": "Celebrity Problem",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/find-the-celebrity/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/celebrity-problem",
+    "topicTags": [
+      "Stack & Queues",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Celebrity Problem",
+      "descriptionText": "A celebrity is a person who is known by everyone else at the party but does not know anyone in return. Given a square matrix M of size N x N where M[i][j] is 1 if person i knows person j, and 0 otherwise, determine if there is a celebrity at the party. Return the index of the celebrity or -1 if no such person exists.\n\nNote that M[i][i] is always 0.",
+      "constraintsText": "- \u00a0\u00a01 <= N <= 3000\n- \u00a0\u00a00 <= M[][] <= 1",
+      "examplesText": [
+        "Input: M = [ [0, 1, 1, 0], [0, 0, 0, 0], [1, 1, 0, 0], [0, 1, 1, 0] ]\nOutput: 1\nExplanation: Person 1 does not know anyone and is known by persons 0, 2, and 3. Therefore, person 1 is the celebrity.",
+        "Input: M = [ [0, 1], [1, 0] ]\nOutput: -1\nExplanation: Both persons know each other, so there is no celebrity.",
+        "Input: M = [ [0, 1, 0], [0, 0, 0], [0, 1, 0] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "M-0",
+              "key": "M",
+              "label": "M",
+              "value": "[ [0, 1, 1, 0], [0, 0, 0, 0], [1, 1, 0, 0], [0, 1, 1, 0] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "M-0",
+              "key": "M",
+              "label": "M",
+              "value": "[ [0, 1], [1, 0] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "M-0",
+              "key": "M",
+              "label": "M",
+              "value": " [ [0, 1, 0], [0, 0, 0], [0, 1, 0] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution\n{\npublic:\n    int celebrity(vector<vector<int>> &M){\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int celebrity(int[][] M) {\n      \n    }\n}"
+    },
+    "topicId": "stack-and-queues--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 274,
+    "moduleOrder": 12,
+    "moduleTitle": "Stack / Queues",
+    "moduleSlug": "stack-and-queues",
+    "topicOrder": 4,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 961,
+    "slug": "lru-cache",
+    "title": "LRU Cache",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/lru-cache/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/lru-cache",
+    "topicTags": [
+      "Stack & Queues",
+      "Linked List",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "LRU Cache",
+      "descriptionText": "Design a data structure that follows the constraints of Least Recently Used (LRU) cache.\n\nImplement the LRUCache class:\n\nLRUCache(int capacity): We need to initialize the LRU cache with positive size capacity.\nint get(int key): Returns the value of the key if the key exists, otherwise return -1.\nvoid put(int key,int value): Update the value of the key if the key exists. Otherwise, add the key-value pair to the cache. If the number of keys exceeds the capacity from this operation, evict the least recently used key.\n\nThe functions get and put must each run in O(1) average time complexity.\n\nNote : In Input is provided in 2D array format where the first number in each array denotes the operation (1-put, 2-get) to perform. The next integers are the values used for the operation.",
+      "constraintsText": "- 1 <= capacity <= 1000\n- 0 <= key <= 10^4\n- 0 <= value <= 10^5\n- At most 10^5 calls will be made to get and put.",
+      "examplesText": [
+        "Input: Capacity = 2, nums = [ [1, 1, 1], [1, 2, 2], [2, 1], [1, 3, 3], [2, 2], [1, 4, 4], [2, 1], [2, 3], [2, 4] ]\nOutput:\n\u00a0[null, null, 1, null, -1, null, -1, 3, 4]\nExplanation:\nLRUCache lRUCache = new LRUCache(2);\n1^st entry of nums is (1, 1, 1). 1 - represents put call. lRUCache.put(1, 1); // cache is {1=1}\n2^nd entry of nums is (1, 2, 2). 1 - represents put call. lRUCache.put(2, 2); // cache is {1=1, 2=2}\n3^rd entry of nums is (2, 1). 2 - represents get call. lRUCache.get(1);\u00a0\u00a0// return 1\nlRUCache.put(3, 3); // LRU key was 2, evicts key 2, cache is {1=1, 3=3}\nlRUCache.get(2);\u00a0\u00a0// returns -1 (not found)\nlRUCache.put(4, 4); // LRU key was 1, evicts key 1, cache is {4=4, 3=3}\nlRUCache.get(1);\u00a0\u00a0// return -1 (not found)\nlRUCache.get(3);\u00a0\u00a0// return 3\nlRUCache.get(4);\u00a0\u00a0// return 4",
+        "Input: Capacity = 1, nums = [[1, 1, 1], [1, 2, 2], [2, 1], [1, 3, 3], [2, 2], [1, 4, 4], [2, 3]]\nOutput:\n[null, null, -1, null, -1, null, -1]\nExplanation:\nLRUCache lRUCache = new LRUCache(1);\nlRUCache.put(1, 1); // cache is {1=1}\nlRUCache.put(2, 2); // evicts key 1, cache is {2=2}\nlRUCache.get(1);\u00a0\u00a0// returns -1 (not found)\nlRUCache.put(3, 3); // evicts key 2, cache is {3=3}\nlRUCache.get(2);\u00a0\u00a0// returns -1 (not found)\nlRUCache.put(4, 4); // evicts key 3, cache is {4=4}\nlRUCache.get(3);\u00a0\u00a0// returns -1 (not found)",
+        "Input: Capacity - 2, nums = [[1, 1, 1], [1, 2, 2], [2, 1], [1, 3, 3], [1, 4, 4], [2, 2], [2, 4]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "capacity-0",
+              "key": "capacity",
+              "label": "Capacity",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1, 1, 1], [1, 2, 2], [2,1], [1, 3, 3], [2,2], [1,4, 4], [2,1], [2,3], [2,4] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "capacity-0",
+              "key": "capacity",
+              "label": "Capacity",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1,1, 1], [1,2, 2], [2,1], [1,3, 3], [2,2], [1,4, 4], [2,3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "capacity-0",
+              "key": "capacity",
+              "label": "Capacity",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": " [[1,1, 1], [1,2, 2], [2,1], [1,3, 3], [1,4, 4], [2,2], [2,4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "\nclass LRUCache {\n  public:\n\n  LRUCache(int capacity) {\n   \n  }\n\n  int get(int key_) {\n \n  }\n\n  void put(int key_, int value) {\n  \n  }\n};\n",
+      "starterJava": "class LRUCache {\n\n    public LRUCache(int capacity) {\n       \n    }\n\n    public int get(int key) {\n       \n    }\n\n    public void put(int key, int value) {\n      \n    }\n\n}"
+    },
+    "topicId": "stack-and-queues--faqs",
+    "difficultyLabel": "Pro"
+  }
+]

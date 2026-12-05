@@ -1,0 +1,2219 @@
+[
+  {
+    "seq": 295,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 122,
+    "slug": "print-root-to-leaf-path-in-bt",
+    "title": "Print root to leaf path in BT",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/print-root-to-leaf-path-in-binary-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/print-root-to-leaf-path-in-bt",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Print root to leaf path in BT",
+      "descriptionText": "Given the root of a binary tree. Return all the root-to-leaf paths in the binary tree.\n\nA leaf node of a binary tree is the node which does not have a left and right child.",
+      "constraintsText": "- 1 <= Number of Nodes <= 3*10^3\n- -10^3 <= Node.val <= 10^3",
+      "examplesText": [
+        "Input : root = [1, 2, 3, null, 5, null, 4]\nOutput : [ [1, 2, 5] , [1, 3, 4] ]\nExplanation : There are only two paths from root to leaf.\nFrom root 1 to 5 , 1 -> 2 -> 5.\nFrom root 1 to 4 , 1 -> 3 -> 4.",
+        "Input : root = [1, 2, 3, 4, 5]\nOutput : [ [1, 2, 4] , [1, 2, 5] , [1, 3] ]\nExplanation :",
+        "Input : root = [1, 2, 3, 4, null, 5, 6, null, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 null 5 null 4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 4 5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 null 3 4 5 null null 6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution{\n\tpublic:\n\t\tvector<vector<int>> allRootToLeaf(TreeNode* root) {\n            //your code goes here\n\t\t}\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public List<List<Integer>> allRootToLeaf(TreeNode root) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 296,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 118,
+    "slug": "lca-in-bt",
+    "title": "Lowest Common Ancestor in BT",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/lowest-common-ancestor-in-a-binary-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/lca-in-bt",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Lowest Common Ancestor in BT",
+      "descriptionText": "Given a root of binary tree, find the lowest common ancestor (LCA) of two given nodes (p, q) in the tree.\n\nThe lowest common ancestor is defined between two nodes p and q as the lowest node in T that has both p and q as descendants (where we allow a node to be a descendant of itself).\n\nNote: Return the TreeNode itself, not its value.",
+      "constraintsText": "- 2 <= Number of Nodes <= 10^5\n- -10^6 <= node.val <= 10^6\n- All values in tree are unique.",
+      "examplesText": [
+        "Input : root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4] , p = 5, q = 1\nOutput : 3\nExplanation :",
+        "Input : root = [3, 5, 1, 6, 2, 0, 8, null, null, 7, 4] , p = 5, q = 4\nOutput : 5\nExplanation :",
+        "Input : root = [7, 1, 2, 8, 10, 4, 5, null, 6], p = 6, q = 10"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "p-0",
+              "key": "p",
+              "label": "P",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "q-1",
+              "key": "q",
+              "label": "Q",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "root-2",
+              "key": "root",
+              "label": "Root",
+              "value": "3 5 1 6 2 0 8 null null 7 4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "p-0",
+              "key": "p",
+              "label": "P",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "q-1",
+              "key": "q",
+              "label": "Q",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "root-2",
+              "key": "root",
+              "label": "Root",
+              "value": "3 5 1 6 2 0 8 null null 7 4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "p-0",
+              "key": "p",
+              "label": "P",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "q-1",
+              "key": "q",
+              "label": "Q",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "root-2",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 null 4 null 5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {\n        //your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 297,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 119,
+    "slug": "maximum-width-of-bt",
+    "title": "Maximum Width of BT",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-width-of-binary-tree/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/maximum-width-of-bt",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "BFS / Level Order"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Maximum Width of BT",
+      "descriptionText": "Given the root of a binary tree, return the maximum width of the given tree.\n\nThe width of a level is the number of positions between its leftmost and rightmost non-null nodes, inclusive.\nWhen calculating this width, include any null positions between these two nodes as though the tree were laid out like a complete binary tree. Null positions outside the leftmost and rightmost non-null nodes are not counted.\nThe maximum width is the largest width among all levels.",
+      "constraintsText": "- 1 <= Number of Nodes <= 3000\n- -1000 <= Node.val <= 1000",
+      "examplesText": [
+        "Input : root = [1, 3, 2, 5, 3, null, 9]\nOutput : 4\nExplanation :\nSo if the below tree would be a complete binary tree then there would be total 4 nodes in the last level.\nSo the maximum width of the binary tree is between the nodes with value 5 and 9 is equal to 4.",
+        "Input : root = [1, 3, 2, 5, null, null, 9, 6, null, 7]\nOutput : 7\nExplanation :\nIf the below tree would be a complete binary tree then at last levels there would b 7 nodes including the node with value 6 and 7.\nSo the maximum width of binary tree is 7.",
+        "Input : root = [5, 1, 2, 8, null, 4, 5, null, 6]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 3 2 5 3 null 9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 3 2 5 null null 9 6 null 7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 null 4 5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    long long int widthOfBinaryTree(TreeNode* root) {\n        //your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public int widthOfBinaryTree(TreeNode root) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 298,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 121,
+    "slug": "print-all-nodes-at-a-distance-of-k-in-bt",
+    "title": "Print all nodes at a distance of K in BT",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/all-nodes-distance-k-in-binary-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/nodes-distance-k-binary-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/print-all-nodes-at-a-distance-of-k-in-bt",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Print all nodes at a distance of K in BT",
+      "descriptionText": "Given the root of a binary tree, the value of a target node target, and an integer k. Return an array of the values of all nodes that have a distance k from the target node.\n\nThe answer can be returned in any order (N represents null).\n\nNote: Although input shows target as a value, internally it refers to the TreeNode with that value.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^3\n- -10^4 <= Node.val <= 10^4\n- All the values Node.val are unique.\n- target is the value of one of the nodes in the tree\n- 0 <= k <= 10^3",
+      "examplesText": [
+        "Input : root = [3, 5, 1, 6, 2, 0, 8, N, N, 7, 4] , target = 5, k = 2\nOutput : [1, 4, 7]\nExplanation : The nodes that are a distance 2 from the target node (with value 5) have values 7, 4, and 1.",
+        "Input : root = [3, 5, 1, 6, 2, 0, 8, N, N, 7, 4] , target = 5, k = 3\nOutput : [0, 8]\nExplanation : The nodes that are a distance 3 from the target node (with value 5) have values 0, 8.",
+        "Input : root =[1, 2, 3, 4, null, 5, 6], target = 6, k = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "3 5 1 6 2 0 8 N N 7 4",
+              "isReadonly": false
+            },
+            {
+              "id": "target-2",
+              "key": "target",
+              "label": "Target",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "3 5 1 6 2 0 8 N N 7 4",
+              "isReadonly": false
+            },
+            {
+              "id": "target-2",
+              "key": "target",
+              "label": "Target",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 4 N 5 6",
+              "isReadonly": false
+            },
+            {
+              "id": "target-2",
+              "key": "target",
+              "label": "Target",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n\tvector<int> distanceK(TreeNode* root, TreeNode* target, int k){\n\t\t//your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public List<Integer> distanceK(TreeNode root, TreeNode target, int k) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 299,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 120,
+    "slug": "minimum-time-taken-to-burn-the-bt-from-a-given-node",
+    "title": "Minimum time taken to burn the BT from a given Node",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/minimum-time-burn-binary-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-time-taken-to-burn-the-bt-from-a-given-node",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum time taken to burn the BT from a given Node",
+      "descriptionText": "Given a target node data and a root of binary tree. If the target is set on fire, determine the shortest amount of time needed to burn the entire binary tree.\n\nIt is known that in 1 second all nodes connected to a given node get burned. That is its left child, right child, and parent.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^4\n- -10^5 <= Node.val <= 10^5\n- All Node.val values are unique.\n- target will always be present in tree",
+      "examplesText": [
+        "Input : root = [1, 2, 3, 4, null, 5, 6, null, 7]. target = 1\nOutput : 3\nExplanation : The node with value 1 is set on fire.\nIn 1st second it burns node 2 and node 3.\nIn 2nd second it burns nodes 4, 5, 6.\nIn 3rd second it burns node 7.",
+        "Input : root = [1, 2, 3, null, 5, null, 4], target = 4\nOutput : 4\nExplanation : The node with value 4 is set on fire.\nIn 1st second it burns node 3.\nIn 2nd second it burns node 1.\nIn 3rd second it burns node 2.\nIn 4th second it burns node 5.",
+        "Input : root = [1, 2, 3, 6, 5, 8, 4], target = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 4 null 5 6 null 7",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 null 5 null 4",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 4 5 6",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution{\n\tpublic:\n\t\tint timeToBurnTree(TreeNode* root, int start){\n            //your code goes here\n\t\t}\t\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public int timeToBurnTree(TreeNode root, int start) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 300,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 117,
+    "slug": "count-total-nodes-in-a-complete-bt",
+    "title": "Count total nodes in a complete BT",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/count-complete-tree-nodes/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/count-nodes-in-a-complete-binary-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-total-nodes-in-a-complete-bt",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count total nodes in a complete BT",
+      "descriptionText": "Return the number of nodes in a binary tree given its root.\n\nEvery level in a complete binary tree possibly with the exception of the final one is fully filled, and every node in the final level is as far to the left as it can be. At the last level h, it can have 1 to 2^h nodes inclusive.",
+      "constraintsText": "- 1 <= Number of Node <= 5*10^4\n- -10^5 <= Node.val <= 10^5\n- The tree is guaranteed to be complete.",
+      "examplesText": [
+        "Input : root = [1, 2, 3, 4, 5, 6]\nOutput : 6\nExplanation :",
+        "Input : root = [1, 2, 3, 4, 5, 6, 7, 8, 9]\nOutput : 9\nExplanation :",
+        "Input : [1, 2, 3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 4 5 6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 4 5 6 7 8 9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    int countNodes(TreeNode* root) { \n        //your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public int countNodes(TreeNode root) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 301,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 486,
+    "slug": "flatten-binary-tree-to-linked-list",
+    "title": "Flatten Binary Tree to Linked List",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/flatten-binary-tree-to-linked-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/flatten-binary-tree-to-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/flatten-binary-tree-to-linked-list",
+    "topicTags": [
+      "Binary Trees",
+      "Linked List",
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Flatten Binary Tree to Linked List",
+      "descriptionText": "You are given the root of a binary tree.\n\nRe-arrange the tree in place so that it becomes a singly linked list in-order of a preorder traversal:\n\n- Each node\u2019s right pointer must point to the next node in preorder.\n\n- Each node\u2019s left pointer must be set to null.\n\n- The relative order of nodes must be exactly the preorder sequence of the original tree.\n\nThe transformation must be done on the original tree structure; do not create any new nodes.",
+      "constraintsText": "- 0 \u2264 number of nodes \u2264 2000\n- -100 \u2264 Node.val \u2264 100",
+      "examplesText": [
+        "Input:\u00a0root = [1,2,5,3,4,null,6]\nOutput: [1,null,2,null,3,null,4,null,5,null,6]\nExplanation:\nPreorder of original tree: 1-2-3-4-5-6 \u2192 the same order appears in the list.",
+        "Input:\u00a0root = []\nOutput: []\nExplanation: An empty tree stays empty.",
+        "Input:\u00a0root = [1,2,3,4,null,null,5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "[1,2,5,3,4,null,6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "[]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "[0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/* class TreeNode {\n       int val;\n       TreeNode *left, *right;\n       TreeNode(int x) : val(x), left(NULL), right(NULL) {}\n   };\n*/\n\nclass Solution {\npublic:\n    void flatten(TreeNode* root) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "/* class TreeNode {\n       int val;\n       TreeNode left, right;\n       TreeNode(int x) { val = x; }\n   }\n*/\n\nclass Solution {\n    public void flatten(TreeNode root) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 302,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 4,
+    "topicTitle": "Construction Problems",
+    "topicSlug": "construction-problems",
+    "id": 111,
+    "slug": "requirements-needed-to-construct-a-unique-bt",
+    "title": "Requirements needed to construct a unique BT",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/requirements-needed-to-construct-a-unique-binary-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/requirements-needed-to-construct-a-unique-bt",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Requirements needed to construct a unique BT",
+      "descriptionText": "Given a pair of tree traversal, return true if a unique binary tree can be constructed otherwise false. Each traversal is represented with integer: 1 -> Preorder , 2 -> Inorder , 3 -> Postorder.",
+      "constraintsText": "- 1 <= a, b <= 3",
+      "examplesText": [
+        "Input : 1 2\nOutput : true\u00a0\nExplanation : Answer is True.\nIt is possible to construct a unique binary tree. This is because the preorder traversal provides the root of the tree, and the inorder traversal helps determine the left and right subtrees.",
+        "Input : 2 2\nOutput : false\nExplanation : Two inorder traversals are insufficient to uniquely determine a binary tree.",
+        "Input : 1 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "b-1",
+              "key": "b",
+              "label": "B",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "b-1",
+              "key": "b",
+              "label": "B",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "a-0",
+              "key": "a",
+              "label": "A",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "b-1",
+              "key": "b",
+              "label": "B",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\t\n\t\tbool uniqueBinaryTree(int a, int b){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public boolean uniqueBinaryTree(int a, int b) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--construction-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 303,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 4,
+    "topicTitle": "Construction Problems",
+    "topicSlug": "construction-problems",
+    "id": 110,
+    "slug": "construct-a-bt-from-preorder-and-inorder",
+    "title": "Construct a BT from Preorder and Inorder",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/construct-a-binary-tree-from-preorder-and-inorder",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/construct-a-bt-from-preorder-and-inorder",
+    "topicTags": [
+      "Binary Trees",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Construct a BT from Preorder and Inorder",
+      "descriptionText": "Given two integer arrays preorder and inorder. Where preorder is the preorder traversal of a binary tree and inorder is the inorder traversal of the same tree.\n\nConstruct and return the binary tree using in-order and preorder arrays.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^4\n- -10^4 <= Node.val <= 10^4\n- All values in the given tree are unique.\n- Each value of inorder also appears in preorder.\n- Preorder is guaranteed to be the preorder traversal of the tree.\n- Inorder is guaranteed to be the inorder traversal of the tree.",
+      "examplesText": [
+        "Input : preorder = [3, 9, 20, 15, 7] , inorder = [9, 3, 15, 20, 7]\nOutput : [3, 9, 20, null, null, 15, 7]\nExplanation : The output tree is shown below.",
+        "Input : preorder = [3, 4, 5, 6, 2, 9] , inorder =\u00a0[5, 4, 6, 3, 2, 9]\nOutput : [3, 4, 2, 5, 6, null, 9]\nExplanation : The output tree is shown below.",
+        "Input : preorder = [5, 1, 8, 6, 2, 4, 7] , inorder = [8, 6, 1, 5, 4, 2, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "inorder-0",
+              "key": "inorder",
+              "label": "Inorder",
+              "value": "[9, 3, 15, 20, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "preorder-1",
+              "key": "preorder",
+              "label": "Preorder",
+              "value": "[3, 9, 20, 15, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "inorder-0",
+              "key": "inorder",
+              "label": "Inorder",
+              "value": "[5, 4, 6, 3, 2, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "preorder-1",
+              "key": "preorder",
+              "label": "Preorder",
+              "value": "[3, 4, 5, 6, 2, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "inorder-0",
+              "key": "inorder",
+              "label": "Inorder",
+              "value": "[4, 2, 1, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "preorder-1",
+              "key": "preorder",
+              "label": "Preorder",
+              "value": "[1, 4, 2, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    TreeNode* buildTree(vector<int>& preorder, vector<int>& inorder) {\n        //your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public TreeNode buildTree(int[] preorder, int[] inorder) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--construction-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 304,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 4,
+    "topicTitle": "Construction Problems",
+    "topicSlug": "construction-problems",
+    "id": 109,
+    "slug": "construct-a-bt-from-postorder-and-inorder",
+    "title": "Construct a BT from Postorder and Inorder",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/construct-a-bt-from-postorder-and-inorder",
+    "topicTags": [
+      "Binary Trees",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Construct a BT from Postorder and Inorder",
+      "descriptionText": "Given two integer arrays Postorder and Inorder. Where Postorder is the postorder traversal of a binary tree and Inorder is the inorder traversal of the same tree.\n\nConstruct and return the binary tree using the postorder and inorder arrays.",
+      "constraintsText": "- 1 <= Number of Nodes <= 3000\n- -10^4 <= Node.val <= 10^4\n- All values in the given tree are unique.\n- Each value of inorder also appears in postorder.\n- Postorder is guaranteed to be the postorder traversal of the tree.\n- Inorder is guaranteed to be the inorder traversal of the tree.",
+      "examplesText": [
+        "Input : postorder = [9, 15, 7, 20, 3] , inorder = [9, 3, 15, 20, 7]\nOutput : [3, 9, 20, null, null, 15, 7]\nExplanation : The output tree is shown below.",
+        "Input : postorder = [5, 6, 4, 9, 2, 3]\u00a0, inorder =\u00a0[5, 4, 6, 3, 2, 9]\nOutput : [3, 4, 2, 5, 6, null, 9]\nExplanation : The output tree is shown below.",
+        "Input : postorder = [6, 8, 1, 4, 7, 2, 5], inorder = [8, 6, 1, 5, 4, 2, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Inorder-0",
+              "key": "Inorder",
+              "label": "Inorder",
+              "value": "[9, 3, 15, 20, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "postorder-1",
+              "key": "postorder",
+              "label": "Postorder",
+              "value": "[9, 15, 7, 20, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Inorder-0",
+              "key": "Inorder",
+              "label": "Inorder",
+              "value": "[5, 4, 6, 3, 2, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "postorder-1",
+              "key": "postorder",
+              "label": "Postorder",
+              "value": "[5, 6, 4, 9, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Inorder-0",
+              "key": "Inorder",
+              "label": "Inorder",
+              "value": "[5, 4, 2, 1]",
+              "isReadonly": false
+            },
+            {
+              "id": "postorder-1",
+              "key": "postorder",
+              "label": "Postorder",
+              "value": "[4, 2, 5, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    TreeNode* buildTree(vector<int>& inorder, vector<int>& postorder) {\n        //your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public TreeNode buildTree(int[] inorder, int[] postorder) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--construction-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 305,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 4,
+    "topicTitle": "Construction Problems",
+    "topicSlug": "construction-problems",
+    "id": 112,
+    "slug": "serialize-and-de-serialize-bt",
+    "title": "Serialize and De-serialize BT",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/serialize-and-deserialize-binary-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/serialize-and-deserialize-a-binary-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/serialize-and-de-serialize-bt",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Serialize and De-serialize BT",
+      "descriptionText": "Serialization is converting a data structure or object into a sequence of bits so that it can be stored in a file or memory buffer, or transmitted across a network connection link to be reconstructed later in the same or another computer environment.\n\nDesign an algorithm to serialize and deserialize a binary tree. There is no restriction on how your serialization/deserialization algorithm should work. Ensure that a binary tree can be serialized to a string, and this string can be deserialized to the original tree structure.\n\nThe encoded string should be as compact as possible.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^4\n- 0 <= Node.val <= 10^4",
+      "examplesText": [
+        "Input : root = [2, 1, 3]\nOutput : [2, 1, 3]",
+        "Input : root = [7, 3, 15, null, null, 9, 20]\nOutput : [7, 3, 15, null, null, 9, 20]",
+        "Input : root = [10, 20, 30, 40, 50, 60]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "2 1 3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "7 3 15 null null 9 20",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 4 null 4 2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n\n    string serialize(TreeNode* root) {\n        \n    }\n\n    TreeNode* deserialize(string data) {\n        \n    }\n};\n\n\n/*\n* Your Codec object will be instantiated and called as such:\n* Codec* ser = new Codec();\n* Codec* deser = new Codec();\n* string tree = ser->serialize(root);\n* TreeNode* ans = deser->deserialize(tree);\n* return ans;\n*/",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public String serialize(TreeNode root) {\n        \n    }\n\n    public TreeNode deserialize(String data) {\n        \n    }\n}\n\n/*\n * Your Codec object will be instantiated and called as such:\n * Codec ser = new Codec();\n * Codec deser = new Codec();\n * String tree = ser.serialize(root);\n * TreeNode ans = deser.deserialize(tree);\n * return ans;\n */"
+    },
+    "topicId": "binary-trees--construction-problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 306,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 5,
+    "topicTitle": "Traversal in Constant Space",
+    "topicSlug": "traversal-in-constant-space",
+    "id": 139,
+    "slug": "morris-inorder-traversal-",
+    "title": "Morris Inorder Traversal",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/binary-tree-inorder-traversal/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/morris-inorder-traversal",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/morris-inorder-traversal-",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Morris Inorder Traversal ",
+      "descriptionText": "Given root of binary tree, return the Inorder traversal of the binary tree.\n\nMorris Inorder Traversal is a tree traversal algorithm aiming to achieve a space complexity of O(1) without recursion or an external data structure.",
+      "constraintsText": "- 1 <= Number of Nodes <= 100\n- -100 <= Node.val <= 100",
+      "examplesText": [
+        "Input : root = [1, 4, null, 4, 2]\nOutput : [4, 4, 2, 1]\nExplanation :",
+        "Input : root = [1, null, 2, 3]\nOutput : [1, 3, 2]\nExplanation :",
+        "Input : root = [5, 1, 2, 8, null, 4, 5, null, 6]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 4 null 4 2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 null 2 3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 null 4 5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    vector<int> getInorder(TreeNode* root) {\n    \t//your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public List<Integer> getInorder(TreeNode root) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--traversal-in-constant-space",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 307,
+    "moduleOrder": 13,
+    "moduleTitle": "Binary Trees",
+    "moduleSlug": "binary-trees",
+    "topicOrder": 5,
+    "topicTitle": "Traversal in Constant Space",
+    "topicSlug": "traversal-in-constant-space",
+    "id": 138,
+    "slug": "morris-preorder-traversal-",
+    "title": "Morris Preorder Traversal",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/binary-tree-preorder-traversal/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/trees/morris-preorder-traversal",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/morris-preorder-traversal-",
+    "topicTags": [
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Morris Preorder Traversal ",
+      "descriptionText": "Given root of binary tree, return the preorder traversal of the binary tree.\n\nMorris preorder Traversal is a tree traversal algorithm aiming to achieve a space complexity of O(1) without recursion or an external data structure.",
+      "constraintsText": "- 1 <= Number of Nodes <= 100\n- -100 Node.val <= 100",
+      "examplesText": [
+        "Input : root = [1, 4, null, 4 2]\nOutput : [1, 4, 4, 2]\nExplanation :",
+        "Input : root = [1]\nOutput : [1]\nExplanation : Only root node is present.",
+        "Input : root = [1, 4, 2, 9, null, null, 6]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 4 null 4 2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 null 4 5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution{\n\tpublic:\n\t\tvector<int> preorder(TreeNode* root){\n\t       //your code goes here\n\t\t}\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public List<Integer> preorder(TreeNode root) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-trees--traversal-in-constant-space",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 308,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Basics",
+    "topicSlug": "theory-and-basics",
+    "id": 108,
+    "slug": "search-in-bst",
+    "title": "Search in BST",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/search-in-a-binary-search-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/search-in-a-binary-search-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/search-in-bst",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Search in BST",
+      "descriptionText": "Given the root of a binary search tree (BST) and an integer val.\n\nFind the node in the BST that the node's value equals val and return the subtree rooted with that node. If such a node does not exist, return null.",
+      "constraintsText": "- 1 <= Number of Nodes <= 5000\n- 1 <= Node.val <= 10^7\n- 1 <= val <= 10^7\n- All nodes values in BST are unique.",
+      "examplesText": [
+        "Input : root = [4, 2, 7, 1, 3] , val = 2\nOutput : [2, 1, 3]\nExplanation :",
+        "Input : root = [4, 2, 7, 1, 3] , val = 5\nOutput : []\nExplanation :",
+        "Input : root = [10, 2, 12, 1, 4, null, null, null, null, 3] , val = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "4 2 7 1 3",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "4 2 7 1 3",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "6 4 7 null null null 10",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * class TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\t\npublic:\t\n    TreeNode* searchBST(TreeNode* root, int val) {\n    \t//your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public TreeNode searchBST(TreeNode root, int val) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--theory-and-basics",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 309,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Basics",
+    "topicSlug": "theory-and-basics",
+    "id": 107,
+    "slug": "floor-and-ceil-in-a-bst",
+    "title": "Floor and Ceil in a BST",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/floor-and-ceil-in-a-bst",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/floor-and-ceil-in-a-bst",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Floor and Ceil in a BST",
+      "descriptionText": "Given a root of binary search tree and a key(node) value, find the floor and ceil value for that particular key value.\n\n- Floor Value Node: Node with the greatest data lesser than or equal to the key value.\u00a0\n\n- Ceil Value Node: Node with the smallest data larger than or equal to the key value.\n\nIf a particular floor or ceil value is not present then output -1.",
+      "constraintsText": "- 1 <= Number of Nodes <= 5000\n- 1 <= Node.val <= 10^7\n- 1 <= key <= 10^7",
+      "examplesText": [
+        "Input : root = [8, 4, 12, 2, 6, 10, 14] , key = 11\nOutput : [10, 12]\nExplanation :",
+        "Input : root = [8, 4, 12, 2, 6, 10, 14] , key = 15\nOutput : [14, -1]\nExplanation :",
+        "Input : root = [8, 4, 12, 2, 6, 10, 14] , key = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "key-0",
+              "key": "key",
+              "label": "Key",
+              "value": "11",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "8 4 12 2 6 10 14",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "key-0",
+              "key": "key",
+              "label": "Key",
+              "value": "15",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "8 4 12 2 6 10 14",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "key-0",
+              "key": "key",
+              "label": "Key",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "6 4 8 3 null 7 9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * class TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution{\t\n\tpublic:\n\t\tvector<int> floorCeilOfBST(TreeNode* root,int key){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public List<Integer> floorCeilOfBST(TreeNode root, int key) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--theory-and-basics",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 310,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Basics",
+    "topicSlug": "theory-and-basics",
+    "id": 19365,
+    "slug": "minimum-and-maximum-in-bst",
+    "title": "Minimum and Maximum in BST",
+    "difficulty": "unspecified",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-and-maximum-in-bst",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum and Maximum in BST",
+      "descriptionText": "You are given the root of a Binary Search Tree (BST) containing integer values.\nYour task is to find the minimum and maximum values present in the BST.\nIn a Binary Search Tree:\n- All values in the left subtree of a node are smaller than the node's value.\n- All values in the right subtree of a node are greater than the node's value.\nReturn the minimum and maximum values present in the BST, as a 2-element array/list, where the first element is the minimum value and the second element is the maximum value:",
+      "constraintsText": "- 1 <= number of nodes <= 10^5\n- -10^9 <= Node.val <= 10^9\n- All node values are unique.\n- The given tree is a valid Binary Search Tree.",
+      "examplesText": [
+        "Input: root = [8, 3, 12, 1, 6, 10, 14]\nOutput: [1, 14]\nExplanation:The smallest value in the BST is 1, and the largest value is 14. Therefore, the answer is [1, 14].",
+        "Input: root = [20, 10, 30, 5, 15, 25, 40, null, 7]\nOutput: [5, 40]\nExplanation: Following the leftmost path gives the minimum value 5, while following the rightmost path gives the maximum value 40. Therefore, the answer is [5, 40].",
+        "Input: root = [15, 8, 22, 4, 11, 18, 27, null, 6]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "8 3 12 1 6 10 14",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "20 10 30 5 15 25 40 null 7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int val;\n *     TreeNode* left;\n *     TreeNode* right;\n * };\n */\n\nclass Solution {\npublic:\n    vector<int> findMinMax(TreeNode* root) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * class TreeNode {\n *     int val;\n *     TreeNode left;\n *     TreeNode right;\n * }\n */\n\nclass Solution {\n    public int[] findMinMax(TreeNode root) {\n        // Your code goes here\n        return new int[0];\n    }\n}"
+    },
+    "topicId": "binary-search-trees--theory-and-basics",
+    "difficultyLabel": "Unspecified"
+  },
+  {
+    "seq": 311,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 2,
+    "topicTitle": "Medium",
+    "topicSlug": "medium",
+    "id": 104,
+    "slug": "insert-a-given-node-in-bst",
+    "title": "Insert a given node in BST",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/insert-into-a-binary-search-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/insert-into-a-binary-search-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insert-a-given-node-in-bst",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insert a given node in BST",
+      "descriptionText": "Given the root node of a binary search tree (BST) and a value val to insert into the tree. Return the root node of the BST after the insertion.\n\nIt is guaranteed that the new value does not exist in the original BST. Note that the compiler output shows true if the node is added correctly, else false.",
+      "constraintsText": "- 1 <= Number of nodes <= 10^4\n- -10^8 <= Node.val <= 10^8\n- All values in tree are unique.\n- -10^8 <= val <= 10^8\n- It is guaranteed that the val does not exists in original BST.",
+      "examplesText": [
+        "Input : root = [4, 2, 7, 1, 3] , val = 5\nOutput : [4, 2, 7, 1, 3, 5]\nExplanation :\nBelow is image where the node 5 is inserted\n\nThere is another way to insert the given val as shown below.",
+        "Input : root = [40, 20, 60, 10, 30, 50, 70] , val = 25\nOutput : [40, 20, 60, 10, 30, 50, 70, null, null, 25]\nExplanation :\nBelow is image where the node 25 is inserted",
+        "Input : root = [4, 2, 7, 1, null, 6] , val = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "4 2 7 1 3",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "40 20 60 10 30 50 70",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "25",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "10 5 23 1 8 15 25 null 3",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    TreeNode* insertIntoBST(TreeNode* root, int val) {\n        //your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public TreeNode insertIntoBST(TreeNode root, int val) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 312,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 2,
+    "topicTitle": "Medium",
+    "topicSlug": "medium",
+    "id": 102,
+    "slug": "delete-a-node-in-bst",
+    "title": "Delete a node in BST",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/delete-node-in-a-bst/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/delete-node-in-a-bst",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/delete-a-node-in-bst",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Delete a node in BST",
+      "descriptionText": "Given the root node of a binary search tree (BST) and a value key. Return the root node of the BST after the deletion of the node with the given key value.\n\nNote: As there can be many correct answers, the compiler returns true if the answer is correct, otherwise false.",
+      "constraintsText": "- 1 <= Number of nodes <= 10^4\n- -10^8 <= Node.val <= 10^8\n- All values in tree are unique.\n- -10^8 <= key <= 10^8",
+      "examplesText": [
+        "Input : root = [5, 3, 6, 2, 4, null, 7] , key = 3\nOutput : [5, 4, 6, 2, null, null, 7]\nExplanation :\nBelow is image of the original BST\n\nBelow is image where the node 3 is deleted",
+        "Input : root = [5, 3, 6, 2, 4, null, 7] , key = 0\nOutput : [5, 3, 6, 2, 4, null, 7]\nExplanation :\nThe tree does not have node with value 0.",
+        "Input : root = [5, 3, 6, 2, 4, null, 7] , key = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 4 null 7",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 4 null 7",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "0",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 4 null 7",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "0",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    TreeNode* deleteNode(TreeNode* root, int key) {\n        //your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public TreeNode deleteNode(TreeNode root, int key) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 313,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 2,
+    "topicTitle": "Medium",
+    "topicSlug": "medium",
+    "id": 105,
+    "slug": "kth-smallest-and-largest-element-in-bst",
+    "title": "Kth Smallest and Largest element in BST",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/kth-smallest-element-in-a-bst/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/kth-smallest-and-largest-elements-in-a-bst",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/kth-smallest-and-largest-element-in-bst",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Kth Smallest and Largest element in BST",
+      "descriptionText": "Given the root node of a binary search tree (BST) and an integer k.\n\nReturn the k^th smallest and largest value (1-indexed) of all values of the nodes in the tree.\n\nReturn the 1^st integer as k^th smallest and 2^nd integer as k^th largest in the returned array.",
+      "constraintsText": "- The number of nodes in the tree is n.\n- 1 <= k <= n <= 10^4\n- 0 <= Node.val <= 10^5",
+      "examplesText": [
+        "Input : root = [3,1,4,null,2] , k = 1\nOutput : [1, 4]\nExplanation : \nThe 1^st smallest value in given BST is 1.\nThe 1^st largest value in given BST is 4.",
+        "Input : root = [5, 3, 6, 2, null, null, null, 1] , k = 3\nOutput : [3, 3]\nExplanation : \nThe 3^rd smallest value in given BST is 3.\nThe 3^rd largest value in given BST is 3.",
+        "Input : root = [3,1,4,null,2] , k = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "3 1 4 null 2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 null null null 1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "10 5 14 1 9 11 19",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n\tvector<int> kLargesSmall(TreeNode* root,int k){\n\t\t//your code goes here\n\t}\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public List<Integer> kLargesSmall(TreeNode root, int k) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 314,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 2,
+    "topicTitle": "Medium",
+    "topicSlug": "medium",
+    "id": 100,
+    "slug": "check-if-a-tree-is-a-bst-or-not",
+    "title": "Check if a tree is a BST or not",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/validate-binary-search-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/validate-binary-search-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-a-tree-is-a-bst-or-not",
+    "topicTags": [
+      "Binary Search Trees",
+      "Binary Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if a tree is a BST or not",
+      "descriptionText": "Given the root node of a binary tree. Return true if the given binary tree is a binary search tree(BST) else false.\n\nA valid BST is defined as follows:\n\n- The left\u00a0subtree of a node contains only nodes with key strictly less than the node's key.\n\n- The right subtree of a node contains only nodes with key strictly greater than the node's key.\n\n- Both the left and right subtrees must also be binary search trees.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^4\n- -2^31 <= Node.val <= 2^31 - 1",
+      "examplesText": [
+        "Input : root = [5, 3, 6, 2, 4, null, 7]\nOutput : true\nExplanation :\nBelow is image of the given tree.",
+        "Input : root = [5, 3, 6, 4, 2, null, 7]\nOutput : false\nExplanation :\n\ufeffBelow is image of the given tree.\nThe node 4 and node 2 violates the BST rule of smaller to left and larger to right.",
+        "Input : root = [2, 1, 3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 4 null 7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 4 2 null 7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 4 null 6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution{\n\tpublic:\n\t\tbool isBST(TreeNode* root){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public boolean isBST(TreeNode root) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--medium",
+    "difficultyLabel": "Core"
+  }
+]

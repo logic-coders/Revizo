@@ -1,0 +1,2237 @@
+[
+  {
+    "seq": 335,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 556,
+    "slug": "hand-of-straights",
+    "title": "Hand of Straights",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/hand-of-straights/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/hand-of-straights",
+    "topicTags": [
+      "Heaps",
+      "Greedy Algorithms",
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Greedy Choice",
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Hand of Straights",
+      "descriptionText": "You are given an array of integers hand, where hand[i] is the value on the i^th card that Alice owns.\n\nAlice wants to split her entire hand into groups such that:\n\n- every group contains exactly groupSize cards, and\n\n- the card values in each group form a sequence of groupSize consecutive integers (e.g. [3, 4, 5], [10, 11, 12, 13]).\n\nReturn true if such a rearrangement is possible; otherwise return false.",
+      "constraintsText": "- 1 \u2264 hand.length \u2264 10^4\n- 0 \u2264 hand[i] \u2264 10^9\n- 1 \u2264 groupSize \u2264 hand.length",
+      "examplesText": [
+        "Input:\u00a0hand = [1,2,3,6,2,3,4,7,8],\u00a0groupSize = 3\nOutput: true\nExplanation: \nOne possible partition is [1,2,3]\u00a0[2,3,4]\u00a0[6,7,8].",
+        "Input:\u00a0hand = [1,2,3,4,5],\u00a0groupSize = 4\nOutput: false\nExplanation: \nThere is no way to split the hand into groups of 4 consecutive cards.",
+        "Input:\u00a0hand = [9,9,9],\u00a0groupSize = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "groupSize-0",
+              "key": "groupSize",
+              "label": "Group Size",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "hand-1",
+              "key": "hand",
+              "label": "Hand",
+              "value": "[1,2,3,6,2,3,4,7,8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "groupSize-0",
+              "key": "groupSize",
+              "label": "Group Size",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "hand-1",
+              "key": "hand",
+              "label": "Hand",
+              "value": "[1,2,3,4,5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "groupSize-0",
+              "key": "groupSize",
+              "label": "Group Size",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "hand-1",
+              "key": "hand",
+              "label": "Hand",
+              "value": "[3,3,2,2,1,1,4,4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isNStraightHand(vector<int>& hand, int groupSize) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isNStraightHand(int[] hand, int groupSize) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 336,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 565,
+    "slug": "design-twitter",
+    "title": "Design Twitter",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/design-twitter/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/design-twitter",
+    "topicTags": [
+      "Heaps",
+      "Hashing",
+      "Linked List"
+    ],
+    "patternTags": [
+      "Priority Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Design Twitter",
+      "descriptionText": "$89",
+      "constraintsText": "- 1 <= Number of instructions <= 10^4\n- 0 <= tweetId<= 10^4\n- 1 <= Number of UserId, followerId, followeeId <= 500\n- tweetId will all be unique\n- followerId != followeeId on the same call\n- All input will be valid",
+      "examplesText": [
+        "Input: [postTweet(1, 2), postTweet(2, 6), getNewsFeed(1), follow(1, 2), getNewsFeed(1), unfollow(1, 2), postTweet(1,7), getNewsFeed(1)]\nOutput:[null, null, [2], null, [6, 2], null, [7, 2]]\nExplanation:\npostTweet(1, 2): User with userId 1 posts tweet with tweetId 2.\npostTweet(2, 6): User with userId 2 posts tweet with tweetId 6.\ngetNewsFeed(1): Outputs feed of userId 1 = [2].\nfollow(1, 2): User with userId 1 follows user with userId 2.\ngetNewsFeed(1): Outputs feed of userId 1 = [6, 2], it contains the news of userId 2 as well.\nunfollow(1, 2): User with userId 1 unfollows user with userId 2.\npostTweet(1,7): User with userId 1 posts tweet with tweetId 7.\ngetNewsFeed(1): Outputs feed of userId 1 = [7, 2].",
+        "Input: [follow(2, 1), follow(1, 2), postTweet(1, 6), getNewsFeed(1), getNewsFeed(2), unfollow(2, 1), getNewsFeed(2)]\nOutput: [null, null, null, [6], [6], null, []]\nExplanation:\nfollow(2, 1): User with userId 2 follows user with userId 1.\nfollow(1, 2): User with userId 1 follows user with userId 2.\npostTweet(1, 6): User with userId 1 posts tweet with tweetId 6.\ngetNewsFeed(1): Outputs feed of userId 1 = [6].\ngetNewsFeed(2): Outputs feed of userId 2 = [6]. This includes tweets of userId 1 as well.\nunfollow(2, 1): User with userId 2 unfollows user with userId 1.\ngetNewsFeed(2): Outputs feed of userId 2 = [], its empty as userId 2 no longer follows userId 1.",
+        "Input: [postTweet(1, 1), postTweet(2, 2), follow(1, 2), unfollow(1, 2), follow(1, 2), getNewsFeed(1)]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1, 1, 2], [1, 2, 6], [2, 1], [3, 1, 2], [2, 1], [4, 1, 2], [1, 1, 7], [2, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[3, 2, 1], [3, 1, 2], [1, 1, 6], [2, 1], [2, 2], [4, 2, 1], [2, 2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1, 1, 1], [1, 2, 2], [3, 1, 2], [4, 1, 2], [3, 1, 2], [2, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Twitter {\npublic:\n  Twitter() {\n\n  }\n\n  void postTweet(int userId, int tweetId) {\n\n  }\n\n  vector<int> getNewsFeed(int userId) {\n\n  }\n\n  void follow(int followerId, int followeeId) {\n\n  } \n  void unfollow(int followerId, int followeeId) {\n\n  } \n};",
+      "starterJava": "class Twitter {\n    public Twitter() {\n\n    }\n\n    public void postTweet(int userId, int tweetId) {\n\n    }\n\n    public List<Integer> getNewsFeed(int userId) {\n\n    }\n\n    public void follow(int followerId, int followeeId) {\n\n    }\n\n    public void unfollow(int followerId, int followeeId) {\n\n    }\n}"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 337,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 755,
+    "slug": "minimum-cost-to-connect-sticks",
+    "title": "Minimum Cost to Connect Sticks",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-connect-sticks/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/heaps-and-priority-queues/minimum-cost-to-connect-sticks",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-cost-to-connect-sticks",
+    "topicTags": [
+      "Heaps",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Priority Queue",
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum Cost to Connect Sticks",
+      "descriptionText": "You have some sticks with positive integer lengths. You can connect any two sticks together to form a longer stick by paying a cost equal to the sum of their lengths. You must connect all the sticks into one single stick.\n\nReturn the minimum cost of connecting all the sticks.",
+      "constraintsText": "- 1 <= sticks.length <= 10^4\n- \ufeff1 <= stcks[i] <= 10^4",
+      "examplesText": [
+        "Input: sticks = [2, 4, 3]\nOutput: 14\nExplanation:\nConnect sticks 2 and 3 \u2192 cost = 2 + 3 = 5 (sticks = [5, 4]), \nConnect sticks 4 and 5 \u2192 cost = 4 + 5 = 9 (sticks = [9]), \nTotal cost = 5 + 9 = 14",
+        "Input: sticks = [1, 8, 3, 5]\nOutput: 30\nExplanation: \nConnect 1 and 3 \u2192 cost = 1 + 3 = 4 (sticks = [4, 8, 5]), \nConnect 4 and 5 \u2192 cost = 4 + 5 = 9 (sticks = [9, 8]), \nConnect 8 and 9 \u2192 cost = 8 + 9 = 17 (sticks = [17]), \nTotal cost = 4 + 9 + 17 = 30",
+        "Input: sticks = [5, 2, 1, 6]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "sticks-0",
+              "key": "sticks",
+              "label": "Sticks",
+              "value": "[2,4,3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "sticks-0",
+              "key": "sticks",
+              "label": "Sticks",
+              "value": "[1,8,3,5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int connectSticks(vector<int>& sticks) {\n        // Your Code Goes Here\n    }\n};",
+      "starterJava": "class Solution {\n    public int connectSticks(List<Integer> sticks) {\n        // Your Code Goes Here\n    }\n}"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 338,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 568,
+    "slug": "maximum-sum-combination",
+    "title": "Maximum Sum Combination",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/maximum-sum-combination",
+    "topicTags": [
+      "Heaps",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Top K Elements",
+      "Priority Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Maximum Sum Combination",
+      "descriptionText": "Given two integer arrays nums1 and nums2 and an integer k, return the maximum k valid sum combinations from all possible sum combinations using the elements of nums1 and nums2.\n\nA valid sum combination is made by adding one element from nums1 and one element from nums2. Return the answer in non-increasing order.",
+      "constraintsText": "- n == size of nums1 & nums2\n- 1 <= n <= 10^5\n- 1 <= Each element of nums1 & nums2 <= 10^4\n- 1 <= k <= n * n",
+      "examplesText": [
+        "Input: nums1 = [7, 3], nums2 = [1, 6], k = 2\nOutput: [13, 9]\nExplanation:\nThe 2 maximum combinations are made by:\nnums1[0] + nums2[1] = 13\nnums1[1] + nums2[1] = 9",
+        "Input: nums1 = [3, 4, 5], nums2 = [2, 6, 3], k = 2\nOutput: [11, 10]\nExplanation:\nThe 2 maximum combinations are made by:\nnums1[2] + nums2[1] = 11\nnums1[1] + nums2[1] = 10",
+        "Input: nums1 = [2, 2], nums2 = [5, 5], k = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums1-1",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[7, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-2",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[1, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums1-1",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[3, 4, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-2",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[2, 6, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums1-1",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[2, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-2",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[5, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n  vector<int> maxSumCombinations(vector<int> &nums1, vector<int> &nums2, int k) {\n\n  }\n};",
+      "starterJava": "class Solution {\n    public int[] maxSumCombinations(int[] nums1, int[] nums2, int k) {\n\n    }\n}"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 339,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 566,
+    "slug": "find-median-from-data-stream",
+    "title": "Find Median from Data Stream",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/find-median-from-data-stream/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/heaps-and-priority-queues/find-median-data-stream",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-median-from-data-stream",
+    "topicTags": [
+      "Heaps"
+    ],
+    "patternTags": [
+      "Two Heaps",
+      "Priority Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find Median from Data Stream",
+      "descriptionText": "Implement a class that finds the median from a data stream. The median is the middle value in an ordered integer list. If the size of the list is even, there is no middle value, and the median is the mean of the two middle values.\nImplement the MedianFInder class as follows:\n- MedianFinder() initializes the MedianFinder object.\n- void addNum(int num) adds the integer num to the data structure.\n- double findMedian() returns the median of all elements so far. Answers within 10^-5 of the actual answer will be accepted.",
+      "constraintsText": "- 1 <= Number of instructions <= 10^4\n- -10^4 <= num <= 10^4\n- There will be at least 1 element in the data structure before any median call",
+      "examplesText": [
+        "Input: [MedianFinder(), addNum(1), addNum(2), addNum(3), findMedian()]\nOutput: [null, null, null, null, 2]\nExplanation:\nMedianFinder(): initializes the object.\naddNum(1): adds 1 to the data structure\naddNum(2): adds 2 to the data structure\naddNum(3): adds 3 to the data structure\nfindMedian(): returns 2 as the median of [1, 2, 3]",
+        "Input: [MedianFinder(), addNum(1), addNum(6), findMedian(), addNum(3), findMedian()]\nOutput: [null, null, null, 3.5, null, 3]\nExplanation:\nMedianFinder(): initializes the object.\naddNum(1): adds 1 to the data structure\naddNum(6): adds 6 to the data structure\nfindMedian(): returns 3.5 as the median of [1, 6] -> (1 + 6) / 2 = 3.5\naddNum(3): adds 3 to the data structure\nfindMedian(): returns 3 as the median of [1, 3, 6].",
+        "Input: [MedianFinder(), addNum(1), findMedian(), addNum(80), addNum(6), findMedian()]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[0], [1, 1], [1, 2], [1, 3], [2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[0], [1, 1], [1, 6], [2], [1, 3], [2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[0], [1, 1], [2], [1, 80], [1, 6], [2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class MedianFinder {\npublic:\n    MedianFinder() {\n        \n    }\n    \n    void addNum(int num) {\n        \n    }\n    \n    double findMedian() {\n        \n    }\n};",
+      "starterJava": "class MedianFinder {\n\n    public MedianFinder() {\n\n    }\n\n    public void addNum(int num) {\n\n    }\n\n    public double findMedian() {\n\n    }\n}"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 340,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 1018,
+    "slug": "top-k-frequent-elements",
+    "title": "Top K Frequent Elements",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/top-k-frequent-elements/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/heaps-and-priority-queues/top-k-frequent-elements",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/top-k-frequent-elements",
+    "topicTags": [
+      "Heaps",
+      "Hashing",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Top K Elements",
+      "Frequency Counting",
+      "Priority Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Top K Frequent Elements",
+      "descriptionText": "Given an integer array nums and an integer k, return any order list of the k most frequent elements in nums.\n\nYour solution must run in better than O(n log n) time, where n = nums.length.",
+      "constraintsText": "- 1 \u2264 nums.length \u2264 10^5\n- -10^4 \u2264 nums[i] \u2264 10^4\n- 1 \u2264 k \u2264 number of distinct elements in nums\n- The answer is guaranteed to be unique.",
+      "examplesText": [
+        "Input:\u00a0nums = [1,1,1,2,2,3],\u00a0k = 2\nOutput: [1,2]\nExplanation: 1 appears 3 times, 2 appears 2 times, 3 appears once.\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0The two most-frequent elements are 1 and 2.",
+        "Input:\u00a0nums = [4,4,6,6,7],\u00a0k = 2\nOutput: [4,6]\nExplanation: 4 and 6 both occur twice (highest), 7 occurs once.",
+        "Input:\u00a0nums = [-1,-1,-2,-2,-2,-3],\u00a0k = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,1,1,2,2,3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4,4,6,6,7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> topKFrequent(const vector<int>& nums, int k) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int[] topKFrequent(int[] nums, int k) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 341,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 1,
+    "topicTitle": "Theory and traversals",
+    "topicSlug": "theory-and-traversals",
+    "id": 529,
+    "slug": "traversal-techniques",
+    "title": "Traversal Techniques",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/traversal-techniques",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Traversal Techniques",
+      "descriptionText": "Given an undirected connected graph with V vertices numbered from 0 to V-1, the task is to implement both Depth First Search (DFS) and Breadth First Search (BFS) traversals starting from the 0th vertex. \n\nThe graph is represented using an array/vector of edges, where each element is a pair [u, v] indicating an undirected edge between vertex u and vertex v.",
+      "constraintsText": "- E= Number of Edges\n- 1 \u2264 V, E \u2264 10^4",
+      "examplesText": [
+        "Input: V = 5, edges = [ [0, 1], [0, 2], [0, 3], [2, 4] ]\nOutput:[0, 2, 4, 3, 1], [0, 2, 3, 1, 4]\nExplanation:\nDFS: Start from vertex 0. Visit vertex 2, then vertex 4, backtrack to vertex 0, then visit vertex 3, and finally vertex 1. The traversal is 0 \u2192 2 \u2192 4 \u2192 3 \u2192 1.\nBFS: Start from vertex 0. Visit vertices 2, 3, and 1 (in the order they appear in the adjacency list). Then, visit vertex 4 from vertex 2. The traversal is 0 \u2192 2 \u2192 3 \u2192 1 \u2192 4.",
+        "Input: V = 4, edges = [ [0, 1], [0, 3], [1, 2] ]\nOutput: [0, 1, 2, 3], [0, 1, 3, 2]\nExplanation:\nDFS: Start from vertex 0. Visit vertex 1, then vertex 2, backtrack to vertex 0, then visit vertex 3. The traversal is 0 \u2192 1 \u2192 2 \u2192 3.\nBFS: Start from vertex 0. Visit vertices 1 and 3, then visit vertex 2 from vertex 1. The traversal is 0 \u2192 1 \u2192 3 \u2192 2.",
+        "Input: V = 3, edges = [ [0, 1], [0, 2] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0, 2], [0, 3], [0, 1], [2, 4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0, 1], [0, 3], [1, 2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1],[0,2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    vector<int> dfsOfGraph(int V, vector<vector<int>> edges) {\n     \n    }\n    \n    vector<int> bfsOfGraph(int V, vector<vector<int>> edges) {\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public List<Integer> dfsOfGraph(int V, List<List<Integer>> edges) {\n      \n    }\n    \n    public List<Integer> bfsOfGraph(int V, List<List<Integer>> edges) {\n        \n    }\n}\n\n"
+    },
+    "topicId": "graph--theory-and-traversals",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 342,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 1,
+    "topicTitle": "Theory and traversals",
+    "topicSlug": "theory-and-traversals",
+    "id": 528,
+    "slug": "connected-components",
+    "title": "Connected Components",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/connected-components",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/connected-components",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Connected Components",
+      "descriptionText": "Given a undirected Graph consisting of V vertices numbered from 0 to V-1 and E edges. The ith edge is represented by [ai,bi], denoting a edge between vertex ai and bi.\u00a0We say two vertices u and v belong to a same component if there is a path from u to v or v to u. Find the number of connected components in the graph.\n\nA connected component is a subgraph of a graph in which there exists a path between any two vertices, and no vertex of the subgraph shares an edge with a vertex outside of the subgraph.",
+      "constraintsText": "- 1 \u2264 V, edges.length \u2264 104\n- 0 <= edges[i][0], edges[i][1] <= V-1\n- All edges are unique",
+      "examplesText": [
+        "Input: V=4, edges=[[0,1],[1,2]]\nOutput: 2\nExplanation: Vertices {0,1,2} forms the first component and vertex 3 forms the second component.",
+        "Input: V = 7, edges = [[0, 1], [1, 2], [2, 3], [4, 5]]\nOutput: 3\nExplanation:\nThe edges [0, 1], [1, 2], [2, 3] form a connected component with vertices {0, 1, 2, 3}.\nThe edge [4, 5] forms another connected component with vertices {4, 5}.\nTherefore, the graph has 3 connected components: {0, 1, 2, 3}, {4, 5}, and the isolated vertices {6} (vertices 6 and any other unconnected vertices).",
+        "Input: V = 5, edges = [[0, 1], [1, 2], [3, 4]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1],[1,2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0, 1], [1, 2], [2, 3], [4, 5]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": " [[0, 1], [1, 2], [3, 4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    int findNumberOfComponent(int V, vector<vector<int>> &edges) {\n\n    \n    }\n};",
+      "starterJava": "class Solution {\n    public int findNumberOfComponent(int V, List<List<Integer>> edges) {\n    \n    }\n}\n"
+    },
+    "topicId": "graph--theory-and-traversals",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 343,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 2,
+    "topicTitle": "Traversal Problems",
+    "topicSlug": "traversal-problems",
+    "id": 535,
+    "slug": "number-of-provinces",
+    "title": "Number of provinces",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-provinces/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/number-of-provinces",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-provinces",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of provinces",
+      "descriptionText": "Given an undirected graph with V vertices. Two vertices u and v belong to a single province if there is a path from u to v or v to u. Find the number of provinces. The graph is given as an n x n matrix adj where adj[i][j] = 1 if the ith city and the jth city are directly connected, and adj[i][j] = 0 otherwise.\n\nA province is a group of directly or indirectly connected cities and no other cities outside of the group.",
+      "constraintsText": "- \u00a0\u00a01 <= V <= 300\n- \u00a0\u00a0V == adj.length\n- \u00a0\u00a0V == adj[i].length\n- \u00a0\u00a0adj[i][j] is 1 or 0.\n- \u00a0\u00a0adj[i][i] == 1\n- \u00a0\u00a0a[i][j] == adj[j][i]",
+      "examplesText": [
+        "Input: adj=[ [1, 0, 0, 1], [0, 1, 1, 0], [0, 1, 1, 0], [1, 0, 0, 1] ]\nOutput: 2\nExplanation:In this graph, there are two provinces: [1, 4] and [2, 3]. City 1 and city 4 have a path between them, and city 2 and city 3 also have a path between them. There is no path between any city in province 1 and any city in province 2.",
+        "Input: adj= [ [1, 0, 1], [0, 1, 0], [1, 0, 1] ]\nOutput: 2\nExplanation: The graph clearly has 2 Provinces [1,3] and [2]. As city 1 and city 3 has a path between them they belong to a single province. City 2 has no path to city 1 or city 3 hence it belongs to another province.",
+        "Input: adj= [ [1, 1], [1, 1] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "adj-0",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[ [1, 0, 0, 1], [0, 1, 1, 0], [0, 1, 1, 0], [1, 0, 0, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "adj-0",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[ [1, 0, 1], [0, 1, 0], [1, 0, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "adj-0",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[ [1, 1], [1, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int numProvinces(vector<vector<int>> adj) {\n       \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int numProvinces(int[][] adj) {\n        \n    }\n}\n\n"
+    },
+    "topicId": "graph--traversal-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 344,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 2,
+    "topicTitle": "Traversal Problems",
+    "topicSlug": "traversal-problems",
+    "id": 534,
+    "slug": "number-of-islands",
+    "title": "Number of islands",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-islands/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/number-of-islands-8-directions",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-islands",
+    "topicTags": [
+      "Graphs",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of islands",
+      "descriptionText": "Given a grid of size N x M (N is the number of rows and M is the number of columns in the grid) consisting of '0's (Water) and \u20181's(Land). Find the number of islands.\nAn island is surrounded by water and is formed by connecting adjacent lands horizontally or vertically or diagonally i.e., in all 8 directions.",
+      "constraintsText": "\u00b7\u00a0\u00a0N == grid.length\n\u00b7\u00a0\u00a0M == grid[i].length\n\u00b7\u00a0\u00a01 <= N, M <= 300\n\u00b7\u00a0\u00a0grid[i][j] is '0' or '1'.",
+      "examplesText": [
+        "Input: grid = [ [\"1\", \"1\", \"1\", \"0\", \"1\"], [\"1\", \"0\", \"0\", \"0\", \"0\"], [\"1\", \"1\", \"1\", \"0\", \"1\"], [\"0\", \"0\", \"0\", \"1\", \"1\"] ]\nOutput: 2\nExplanation: This grid contains 2 islands. Each '1' represents a piece of land, and the islands are formed by connecting adjacent lands horizontally or vertically. Despite some islands having a common edge, they are considered separate islands because there is no land connectivity in any of the eight directions between them. Therefore, the grid contains 2 islands.",
+        "Input: grid = [ [\"1\", \"0\", \"0\", \"0\", \"1\"], [\"0\", \"1\", \"0\", \"1\", \"0\"], [\"0\", \"0\", \"1\", \"0\", \"0\"], [\"0\", \"1\", \"0\", \"1\",\" 0\"] ]\nOutput: 1\nExplanation: In the given grid, there's only one island as all the '1's are connected either horizontally, vertically, or diagonally, forming a single contiguous landmass surrounded by water on all sides.",
+        "Input: grid = [\u00a0[\"1\", \"1\", \"1\", \"1\", \"0\"], [\"1\", \"1\", \"0\", \"1\", \"0\"],\u00a0[\"1\", \"1\", \"0\", \"0\", \"0\"],\u00a0[\"0\", \"0\", \"0\", \"0\", \"0\"] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ ['1', '1', '1', '0', '1'], ['1', '0', '0', '0', '0'], ['1', '1', '1', '0', '1'], ['0', '0', '0', '1', '1'] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ ['1', '0', '0', '0', '1'], ['0', '1', '0', '1', '0'], ['0', '0', '1', '0', '0'], ['0', '1', '0', '1', '0'] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ ['1', '0', '0', '0', '1'], ['0', '1', '0', '1', '0'], ['0', '0', '1', '0', '0'], ['0', '1', '0', '1', '0'] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int numIslands(vector<vector<char>> &grid){\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int numIslands(char[][] grid) {\n       \n    }\n}\n\n"
+    },
+    "topicId": "graph--traversal-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 345,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 2,
+    "topicTitle": "Traversal Problems",
+    "topicSlug": "traversal-problems",
+    "id": 531,
+    "slug": "flood-fill-algorithm",
+    "title": "Flood fill algorithm",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/flood-fill/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/flood-fill-algorithm",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/flood-fill-algorithm",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Flood fill algorithm",
+      "descriptionText": "An image is represented by a 2-D array of integers, each integer representing the pixel value of the image. Given a coordinate (sr, sc) representing the starting pixel (row and column) of the flood fill, and a pixel value newColor, \"flood fill\" the image.\n\nTo perform a flood fill, consider the starting pixel, plus any pixels connected 4-directionally to the starting pixel of the same colour as the starting pixel, plus any pixels connected 4-directionally to those pixels (also with the same colour as the starting pixel), and so on. Replace the colour of all of the aforementioned pixels with the newColor.",
+      "constraintsText": "\u00b7\u00a0\u00a0n == image.length\n\u00b7\u00a0\u00a0m == image[i].length\n\u00b7\u00a0\u00a01 <= m, n <= 50\n\u00b7\u00a0\u00a00 <= image[i][j], color < 2^16\n\u00b7\u00a0\u00a00 <= sr < n\n\u00b7\u00a0\u00a00 <= sc < m",
+      "examplesText": [
+        "Input: image = [ [1, 1, 1], [1, 1, 0], [1, 0, 1] ], sr = 1, sc = 1, newColor = 2\nOutput: [ [2, 2, 2], [2, 2, 0], [2, 0, 1] ]\nExplanation: From the center of the image with position (sr, sc) = (1, 1) (i.e., the red pixel), all pixels connected by a path of the same color as the starting pixel (i.e., the blue pixels) are colored with the new color.\nNote the bottom corner is not colored 2, because it is not 4-directionally connected to the starting pixel.",
+        "Input: image = [ [0, 1, 0], [1, 1, 0], [0, 0, 1] ], sr = 2, sc = 2, newColor = 3\nOutput: [ [0, 1, 0], [1, 1, 0], [0, 0, 3] ]\nExplanation: Starting from the pixel at position (2, 2) (i.e., the blue pixel), we flood fill all adjacent pixels that have the same color as the starting pixel. In this case, only the pixel at position (2, 2) itself is of the same color. So, only that pixel gets colored with the new color, resulting in the updated image.",
+        "Input: image = [ [1, 1, 1], [1, 1, 0], [1, 0, 1] ], sr = 1, sc = 1, newColor = 0"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "image-0",
+              "key": "image",
+              "label": "Image",
+              "value": "[ [1, 1, 1], [1, 1, 0], [1, 0, 1] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "newColor-1",
+              "key": "newColor",
+              "label": "New Color",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "sc-2",
+              "key": "sc",
+              "label": "Sc",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "sr-3",
+              "key": "sr",
+              "label": "Sr",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "image-0",
+              "key": "image",
+              "label": "Image",
+              "value": "[ [0, 1, 0], [1, 1, 0], [0, 0, 1] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "newColor-1",
+              "key": "newColor",
+              "label": "New Color",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "sc-2",
+              "key": "sc",
+              "label": "Sc",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "sr-3",
+              "key": "sr",
+              "label": "Sr",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "image-0",
+              "key": "image",
+              "label": "Image",
+              "value": "[ [1, 1, 1], [1, 1, 0], [1, 0, 1] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "newColor-1",
+              "key": "newColor",
+              "label": "New Color",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "sc-2",
+              "key": "sc",
+              "label": "Sc",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "sr-3",
+              "key": "sr",
+              "label": "Sr",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n    vector<vector<int>> floodFill(vector<vector<int>> &image,\n                                  int sr, int sc, int newColor) {\n      \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int[][] floodFill(int[][] image, int sr, int sc, int newColor) {\n \n    }\n}\n"
+    },
+    "topicId": "graph--traversal-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 346,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 2,
+    "topicTitle": "Traversal Problems",
+    "topicSlug": "traversal-problems",
+    "id": 533,
+    "slug": "number-of-enclaves",
+    "title": "Number of enclaves",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-enclaves/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/number-of-enclaves",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-enclaves",
+    "topicTags": [
+      "Graphs",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of enclaves",
+      "descriptionText": "Given an N x M binary matrix grid, where 0 represents a sea cell and 1 represents a land cell. A move consists of walking from one land cell to another adjacent (4-directionally) land cell or walking off the boundary of the grid. Find the number of land cells in the grid for which we cannot walk off the boundary of the grid in any number of moves.",
+      "constraintsText": "- \u00a0\u00a01 <= N, M <= 500\n- \u00a0\u00a0grid[i][j] == 0 or 1",
+      "examplesText": [
+        "Input: grid = [[0, 0, 0, 0], [1, 0, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]\nOutput: 3\nExplanation:\n\nThe highlighted cells represents the land cells.",
+        "Input: grid = [[0, 0, 0, 1],[0, 0, 0, 1], [0, 1, 1, 0], [0, 0, 1, 0], [0, 0, 0, 0]]\nOutput:3\nExplanation:\n\nThe highlighted cells represents the land cells.",
+        "Input: grid = [[0, 0, 0, 1], [0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": " [[0, 0, 0, 0], [1, 0, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[0, 0, 0, 1],[0, 0, 0, 1], [0, 1, 1, 0], [0, 0, 1, 0], [0, 0, 0, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[0, 0, 0, 1], [0, 1, 1, 0], [0, 1, 1, 0], [0, 0, 0, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int numberOfEnclaves(vector<vector<int>> &grid) {\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int numberOfEnclaves(int[][] grid) {\n     \n    }\n}"
+    },
+    "topicId": "graph--traversal-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 347,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 2,
+    "topicTitle": "Traversal Problems",
+    "topicSlug": "traversal-problems",
+    "id": 536,
+    "slug": "rotten-oranges",
+    "title": "Rotten Oranges",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/rotting-oranges/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/rotting-oranges",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/rotten-oranges",
+    "topicTags": [
+      "Graphs",
+      "Arrays"
+    ],
+    "patternTags": [
+      "BFS / Level Order"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Rotten Oranges",
+      "descriptionText": "Given an n x m grid, where each cell has the following values :\u00a0\n\n2\u00a0-\u00a0represents a rotten orange\n1\u00a0-\u00a0represents a Fresh orange\n0\u00a0-\u00a0represents an Empty Cell\nEvery minute, if a fresh orange is adjacent to a rotten orange in 4-direction ( upward, downwards, right, and left ) it becomes rotten.\u00a0\n\nReturn the minimum number of minutes required such that none of the cells has a Fresh Orange. If it's not possible, return -1.",
+      "constraintsText": "- \u00a0\u00a01 <= n, m <= 500\n- \u00a0\u00a0grid[i][j] == 0 or 1 or 2",
+      "examplesText": [
+        "Input: grid = [ [2, 1, 1] , [0, 1, 1] , [1, 0, 1] ]\nOutput: -1\nExplanation:\u00a0Orange at (3,0) cannot be rotten.",
+        "Input: grid = [ [2,1,1] , [1,1,0] , [0,1,1] ]\u00a0\nOutput:\u00a04\nExplanation:",
+        "Input: grid = [[0,1,2],[0,1,2],[2,1,1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ [2, 1, 1] , [0, 1, 1] , [1, 0, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ [2,1,1] , [1,1,0] , [0,1,1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": " [[0,1,2],[0,1,2],[2,1,1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int orangesRotting(vector<vector<int>> &grid) {\n       \n    }\n};",
+      "starterJava": "class Solution {\n    public int orangesRotting(int[][] grid) {\n     \n    }\n}\n\n\n"
+    },
+    "topicId": "graph--traversal-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 348,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 2,
+    "topicTitle": "Traversal Problems",
+    "topicSlug": "traversal-problems",
+    "id": 530,
+    "slug": "distance-of-nearest-cell-having-one",
+    "title": "Distance of nearest cell having one",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/01-matrix/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/distance-of-the-nearest-cell-having-1-in-a-binary-matrix",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/distance-of-nearest-cell-having-one",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "BFS / Level Order"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Distance of nearest cell having one",
+      "descriptionText": "Given a binary grid of N x M. Find the distance of the nearest 1 in the grid for each cell.\n\nThe distance is calculated as |i1\u00a0- i2| + |j1 - j2|, where i1, j1 are the row number and column number of the current cell, and i2, j2 are the row number and column number of the nearest cell having value 1.",
+      "constraintsText": "- \u00a0\u00a01 <= N, M <= 500\n- \u00a0\u00a0grid[i][j] == 0 or 1\n- There is atleast one 1 in the grid",
+      "examplesText": [
+        "Input: grid = [ [0, 1, 1, 0], [1, 1, 0, 0], [0, 0, 1, 1] ]\nOutput: [ [1, 0, 0, 1], [0, 0, 1, 1], [1, 1, 0, 0] ]\nExplanation: 0's at (0,0), (0,3), (1,2), (1,3), (2,0) and (2,1) are at a distance of 1 from 1's at (0,1),(0,2), (0,2), (2,3), (1,0) and (1,1) respectively.",
+        "Input: grid = [ [1, 0, 1], [1, 1, 0], [1, 0, 0] ]\nOutput: [ [0, 1, 0], [0, 0, 1], [0, 1, 2] ]\nExplanation: 0's at (0,1), (1,2), (2,1) and (2,2) are at a\u00a0distance of 1, 1, 1 and 2 from 1's at (0,0),(0,2), (2,0) and (1,1) respectively.",
+        "Input : grid = [ [0, 1], [1, 0] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ [0, 1, 1, 0], [1, 1, 0, 0], [0, 0, 1, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": " [ [1, 0, 1], [1, 1, 0], [1, 0, 0] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[ [1, 0], [0, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<vector<int>> nearest(vector<vector<int>> grid){\n   \n    }\n};",
+      "starterJava": "class Solution {\n    public int[][] nearest(int[][] grid) {\n       \n    }\n}"
+    },
+    "topicId": "graph--traversal-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 349,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 2,
+    "topicTitle": "Traversal Problems",
+    "topicSlug": "traversal-problems",
+    "id": 537,
+    "slug": "surrounded-regions",
+    "title": "Surrounded Regions",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/surrounded-regions/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/surrounded-regions",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/surrounded-regions",
+    "topicTags": [
+      "Graphs",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Surrounded Regions",
+      "descriptionText": "You are given a matrix mat of size N x M where each cell contains either 'O' or 'X'.\nYour task is to replace all 'O' cells that are completely surrounded by 'X' with 'X'.\n\nRules:\n- An 'O' (or a group of connected 'O's) is considered surrounded if it is not connected to any border of the matrix.\n- Two 'O' cells are considered connected if they are adjacent horizontally or vertically (not diagonally).\n- A region of connected 'O's that touches the border (i.e., first row, last row, first column, or last column) is not surrounded and should not be changed.",
+      "constraintsText": "- \u00a0\u00a0N == mat.length\n- \u00a0\u00a0M == mat[i].length\n- \u00a0\u00a01 <= N, M <= 300\n- \u00a0\u00a0mat[i][j] is 'X' or 'O'.",
+      "examplesText": [
+        "Input: mat = [ [\"X\", \"X\", \"X\", \"X\"], [\"X\", \"O\", \"O\", \"X\"], [\"X\", \"X\", \"O\", \"X\"], [\"X\", \"O\", \"X\", \"X\"] ]\nOutput: [ [\"X\", \"X\", \"X\", \"X\"], [\"X\", \"X\", \"X\", \"X\"], [\"X\", \"X\", \"X\", \"X\"], [\"X\", \"O\", \"X\", \"X\"] ]\nExplanation:\n\nThe 'O' cells at positions (1,1), (1,2), (2,2), and (3,1) are surrounded by 'X' cells in all directions (horizontally and vertically).\nHowever, the 'O' region at (3,1) is adjacent to an edge of the board, so it cannot be completely surrounded by 'X' cells. Therefore, it remains unchanged.",
+        "Input: mat = [ [\"X\", \"X\", \"X\"], [\"X\", \"O\", \"X\"], [\"X\", \"X\", \"X\"] ]\nOutput: [ [\"X\", \"X\", \"X\"], [\"X\", \"X\", \"X\"], [\"X\", \"X\", \"X\"] ]\nExplanation: The only 'O' cell at position (1,1) is completely surrounded by 'X' cells in all directions (horizontally and vertically). Hence, it is replaced with 'X' in the output.",
+        "Input: mat = [ [\"X\", \"X\", \"X\", \"O\"], [\"X\", \"X\", \"X\", \"X\"], [\"O\", \"X\", \"X\", \"X\"], [\"X\", \"X\", \"X\", \"X\"] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[ ['X', 'X', 'X', 'X'], ['X', 'O', 'O', 'X'], ['X', 'X', 'O', 'X'], ['X', 'O', 'X', 'X'] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[ ['X', 'X', 'X'], ['X', 'O', 'X'], ['X', 'X', 'X'] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "mat-0",
+              "key": "mat",
+              "label": "Mat",
+              "value": "[ ['X', 'X', 'X', 'O'], ['X', 'X', 'X', 'X'], ['O', 'X', 'X', 'X'], ['X', 'X', 'X', 'X'] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<vector<char>> fill(vector<vector<char>> mat) {\n       \n    }\n};",
+      "starterJava": "class Solution {\n    public char[][] fill(char[][] mat) {\n        \n    }\n}"
+    },
+    "topicId": "graph--traversal-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 350,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 2,
+    "topicTitle": "Traversal Problems",
+    "topicSlug": "traversal-problems",
+    "id": 532,
+    "slug": "number-of-distinct-islands",
+    "title": "Number of distinct islands",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-distinct-islands/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/number-of-distinct-islands",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-distinct-islands",
+    "topicTags": [
+      "Graphs",
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of distinct islands",
+      "descriptionText": "You are given a 2D matrix grid of size N \u00d7 M, where each cell contains either 0 or 1. Find the number of distinct islands where a group of connected 1s (horizontally or vertically) forms an island. Two islands are considered to be same if and only if one island is equal to another (not rotated or reflected).",
+      "constraintsText": "- \u00a0\u00a01 <= N, M <= 500\n- \u00a0\u00a0grid[i][j] == 0 or 1",
+      "examplesText": [
+        "Input: grid = [[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [0, 0, 0, 1, 1],[0, 0, 0, 1, 1]]\nOutput: 1\nExplanation:\n\nSame colored islands are equal. We have 2 equal islands, so we\u00a0have only 1 distinct island.",
+        "Input: grid = [[1, 1, 0, 1, 1], [1, 0, 0, 0, 0], [0, 0, 0, 0, 1],[1, 1, 0, 1, 1]]\nOutput: 3\nExplanation:\n\nSame colored islands are equal. We have 4 islands, but 2 of them are equal, So we have 3 distinct islands..",
+        "Input: grid = [[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [0, 0, 0, 0, 0],[0, 0, 0, 1, 1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [0, 0, 0, 1, 1],[0, 0, 0, 1, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[1, 1, 0, 1, 1], [1, 0, 0, 0, 0], [0, 0, 0, 0, 1],[1, 1, 0, 1, 1]] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[1, 1, 0, 0, 0], [1, 1, 0, 0, 0], [0, 0, 0, 0, 0],[0, 0, 0, 1, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution\n{\npublic:\n    int countDistinctIslands(vector<vector<int>> &grid){\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int countDistinctIslands(int[][] grid) {\n      \n    }\n}\n"
+    },
+    "topicId": "graph--traversal-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 351,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 3,
+    "topicTitle": "Cycles",
+    "topicSlug": "cycles",
+    "id": 501,
+    "slug": "detect-a-cycle-in-an-undirected-graph",
+    "title": "Detect a cycle in an undirected graph",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/course-schedule/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/detect-a-cycle-in-an-undirected-graph",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/detect-a-cycle-in-an-undirected-graph",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Detect a cycle in an undirected graph",
+      "descriptionText": "Given an undirected graph with V vertices labeled from 0 to V-1.\u00a0The graph is represented using an adjacency list where adj[i] lists all nodes connected to node. Determine if the graph contains any cycles.\nNote: The graph does not contain any self-edges (edges where a vertex is connected to itself).",
+      "constraintsText": "- E=number of edges\n- 1 \u2264 V, E \u2264 104",
+      "examplesText": [
+        "Input:\u00a0V = 6, adj= [[1, 3], [0, 2, 4], [1, 5], [0, 4], [1, 3, 5], [2, 4]]\nOutput: True\nExplanation: The graph contains a cycle: 0 ->1 -> 2 -> 5 -> 4 -> 1.",
+        "Input:\u00a0V = 4, adj= [[1, 2], [0], [0, 3], [2]]\nOutput: False\nExplanation: The graph does not contain any cycles.",
+        "Input:\u00a0V = 4, adj= [[1, 2], [0, 2], [0, 1, 3], [2]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "adj-1",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[[1, 3], [0, 2, 4], [1, 5], [0, 4], [1, 3, 5], [2, 4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "adj-1",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[[1, 2], [0], [0, 3], [2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "adj-1",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[[1, 2], [0, 2], [0, 1, 3], [2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    bool isCycle(int V, vector<int> adj[]) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isCycle(int V, List<Integer>[] adj) {\n        \n    }\n}\n"
+    },
+    "topicId": "graph--cycles",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 352,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 3,
+    "topicTitle": "Cycles",
+    "topicSlug": "cycles",
+    "id": 499,
+    "slug": "bipartite-graph",
+    "title": "Bipartite graph",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/is-graph-bipartite/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/bipartite-graph",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Bipartite graph",
+      "descriptionText": "Given an undirected graph with V vertices labeled from 0 to V-1.\u00a0The graph is represented using an 2D vector edges ,where edges[i] represent an undirected edge between edges[i][0] and edges[i][1]. Determine if the graph is bipartite or not.\n\nA graph is bipartite if the nodes can be partitioned into two independent sets A and B such that every edge in the graph connects a node in set A and a node in set B.",
+      "constraintsText": "- E=number of edges\n- 1 \u2264 V, E \u2264 104",
+      "examplesText": [
+        "Input: V=4, edges = [ [0, 1], [0, 3], [1, 2], [2, 3] ]\nOutput: True\nExplanation: The given graph is bipartite since, we can partition the nodes into two sets: {0, 2} and {1, 3}.",
+        "Input: V=4, edges = [ [0, 1], [0, 2], [0, 3], [2, 1], [3, 2] ]\nOutput: False\nExplanation: The graph is not bipartite. If we attempt to partition the nodes into two sets, we encounter an edge that connects two nodes within the same set, which violates the bipartite property.",
+        "Input: V=5, edges = [ [0, 1], [0, 3], [1, 2], [2, 4], [4, 3] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1],[0,3],[1,2],[2,3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1],[0,2],[0,3],[1,2],[2,3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1],[0,3],[1,2],[2,4],[3,4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    bool isBipartite(int V, vector<vector<int>> edges)  {\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public boolean isBipartite(int V, List<List<Integer>> edges) {\n      \n    }\n}\n"
+    },
+    "topicId": "graph--cycles",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 353,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 3,
+    "topicTitle": "Cycles",
+    "topicSlug": "cycles",
+    "id": 502,
+    "slug": "topological-sort-or-kahns-algorithm",
+    "title": "Topological sort or Kahn's algorithm",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/topological-sort-or-kahns-algorithm",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Topological Ordering"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Topological sort or Kahn's algorithm",
+      "descriptionText": "Given a Directed Acyclic Graph (DAG) with V vertices labeled from 0 to V-1.The graph is represented using an adjacency list where adj[i] lists all nodes connected to node. Find any Topological Sorting of that Graph.\n\nIn topological sorting, node u will always appear before node v if there is a directed edge from node u towards node v(u -> v).\n\nThe function should return an array representing the topological order. The output will be validated by our driver code, which checks the correctness of your topological sort. It will print True if the order is valid, otherwise False.",
+      "constraintsText": "- 1 \u2264 V \u2264 10\u2074\n- 0 \u2264 number of edges \u2264 10\u2074",
+      "examplesText": [
+        "Input: V = 6, adj= [[2,3],[3,1],[4,0],[4,1],[5,0],[5,2]]\n\nOutput: [5, 4, 2, 3, 1, 0]\nExplanation: A graph may have multiple topological sortings.\u00a0\n- Node 5 must appear before 0 and 2\n\n- Node 2 must appear before 3\n\n- Node 3 must appear before 1\n\n- Node 4 must appear before 0 and 1\n\nOne valid topological order is: [5, 4, 2, 3, 1, 0]",
+        "Input: V = 4, adj= [[1, 0], [2, 0], [3, 0]]\n\nOutput: [3, 2, 1, 0]\nExplanation: The necessary conditions for the ordering are:\n- Nodes 1, 2, and 3 must all appear before 0.\n\n- Their internal order doesn\u2019t matter.\n\nOne valid topological order is: [3, 2, 1, 0]",
+        "Input: V = 3, adj= [[0, 1], [1, 2]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[2,3],[3,1],[4,0],[4,1],[5,0],[5,2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[1, 0], [2, 0], [3, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[1, 0], [2, 0], [3, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<int> topoSort(int V, vector<int> adj[]){\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int[] topoSort(int V, List<List<Integer>> adj) {\n    \n    }\n}"
+    },
+    "topicId": "graph--cycles",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 354,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 3,
+    "topicTitle": "Cycles",
+    "topicSlug": "cycles",
+    "id": 500,
+    "slug": "detect-a-cycle-in-a-directed-graph",
+    "title": "Detect a cycle in a directed graph",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/course-schedule/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/detect-a-cycle-in-a-directed-graph",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/detect-a-cycle-in-a-directed-graph",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Topological Ordering"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Detect a cycle in a directed graph",
+      "descriptionText": "Given a directed graph with V vertices labeled from 0 to V-1. The graph is represented using an adjacency list where adj[i] lists all nodes connected to node. Determine if the graph contains any cycles.",
+      "constraintsText": "- 1 <= V <= 10^4\n- adj.size() == V\n- 0 <= adj[i][j] < V\n- 1 <= sum(adj[i].size()) <= 10^4",
+      "examplesText": [
+        "Input:\u00a0V = 6, adj= [ [1], [2, 5], [3], [4], [1], [ ] ]\n\nOutput: True\n\nExplanation: The graph contains a cycle: 1 -> 2 -> 3 -> 4 -> 1.",
+        "Input:\u00a0V = 4, adj= [[1,2], [2], [], [0,2]]\n\nOutput: False\n\nExplanation: The graph does not contain a cycle.",
+        "Input:\u00a0V = 3, adj= [[1], [2], [0]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "adj-1",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[ [1], [2, 5], [3], [4], [1], [ ] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "adj-1",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[[1,2], [2], [], [0,2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "adj-1",
+              "key": "adj",
+              "label": "Adj",
+              "value": "[[1,2],[0,2],[0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    bool isCyclic(int N, vector<int> adj[]) {\n   \n    }\n};\n",
+      "starterJava": "class Solution {\n    public boolean isCyclic(int N, List<List<Integer>> adj) {\n      \n    }\n}\n"
+    },
+    "topicId": "graph--cycles",
+    "difficultyLabel": "Core"
+  }
+]

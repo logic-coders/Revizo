@@ -1,0 +1,1902 @@
+[
+  {
+    "seq": 1,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 401,
+    "slug": "pattern-1",
+    "title": "Pattern 1",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-1",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 1",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n*****\n*****\n*****\n*****\n*****\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern1(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern1(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 2,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 412,
+    "slug": "pattern-2",
+    "title": "Pattern 2",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-2",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 2",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n*\n**\n***\n****\n*****\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern2(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern2(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 3,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 416,
+    "slug": "pattern-3",
+    "title": "Pattern 3",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-3",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 3",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n1\n12\n123\n1234\n12345\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern3(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern3(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 4,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 417,
+    "slug": "pattern-4",
+    "title": "Pattern 4",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-4",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 4",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n1\n22\n333\n4444\n55555\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern4(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern4(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 5,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 418,
+    "slug": "pattern-5",
+    "title": "Pattern 5",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-5",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 5",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n*****\n****\n***\n**\n*\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern5(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern5(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 6,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 419,
+    "slug": "pattern-6",
+    "title": "Pattern 6",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-6",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 6",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n12345\n1234\n123\n12\n1\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern6(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern6(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 7,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 420,
+    "slug": "pattern-7",
+    "title": "Pattern 7",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-7",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 7",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n    *\n   ***\n  *****\n *******\n*********\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern7(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern7(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 8,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 421,
+    "slug": "pattern-8",
+    "title": "Pattern 8",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-8",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 8",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n*********\n *******\n  *****\n   ***\n    *\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern8(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern8(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 9,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 422,
+    "slug": "pattern-9",
+    "title": "Pattern 9",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-9",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 9",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n    *\u00a0\n   ***\n  *****\n *******\n*********\n*********\n *******\n  *****\n   ***\n    *\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern9(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern9(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 10,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 402,
+    "slug": "pattern-10",
+    "title": "Pattern 10",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-10",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 10",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n*\n**\n***\n****\n*****\n****\n***\n**\n*\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern10(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern10(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 11,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 403,
+    "slug": "pattern-11",
+    "title": "Pattern 11",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-11",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 11",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n1\u00a0\n0 1\u00a0\n1 0 1\u00a0\n0 1 0 1\u00a0\n1 0 1 0 1\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern11(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern11(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 12,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 404,
+    "slug": "pattern-12",
+    "title": "Pattern 12",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-12",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 12",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n1        1\n12      21\n123    321\n1234  4321\n1234554321\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern12(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern12(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 13,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 405,
+    "slug": "pattern-13",
+    "title": "Pattern 13",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-13",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 13",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n1\u00a0\n2 3\u00a0\n4 5 6\u00a0\n7 8 9 10\u00a0\n11 12 13 14 15\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern13(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern13(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 14,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 406,
+    "slug": "pattern-14",
+    "title": "Pattern 14",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-14",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 14",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\nA\nAB\nABC\nABCD\nABCDE\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 26",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern14(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern14(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 15,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 407,
+    "slug": "pattern-15",
+    "title": "Pattern 15",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-15",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 15",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\nABCDE\nABCD\nABC\nAB\nA\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 26",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern15(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern15(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 16,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 408,
+    "slug": "pattern-16",
+    "title": "Pattern 16",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-16",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 16",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\nA\nBB\nCCC\nDDDD\nEEEEE\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 26",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern16(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern16(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 17,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 409,
+    "slug": "pattern-17",
+    "title": "Pattern 17",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-17",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 17",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n\u00a0\u00a0  A\n\u00a0\u00a0 ABA\n\u00a0 ABCBA\n\u00a0ABCDCBA\nABCDEDCBA\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 26",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern17(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern17(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 18,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 410,
+    "slug": "pattern-18",
+    "title": "Pattern 18",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-18",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 18",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\nE\u00a0\nD E\u00a0\nC D E\u00a0\nB C D E\u00a0\nA B C D E\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 26",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern18(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern18(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 19,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 411,
+    "slug": "pattern-19",
+    "title": "Pattern 19",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-19",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 19",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n**********\n**** \u00a0****\n***\u00a0\u00a0  ***\n**\u00a0\u00a0\u00a0   **\n*\u00a0    \u00a0\u00a0\u00a0*\n*\u00a0    \u00a0\u00a0\u00a0*\n**\u00a0\u00a0   \u00a0**\n***  \u00a0\u00a0***\n**** \u00a0****\n**********\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern19(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern19(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 20,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 413,
+    "slug": "pattern-20",
+    "title": "Pattern 20",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-20",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 20",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n*\u00a0\u00a0    \u00a0\u00a0*\n**\u00a0\u00a0   \u00a0**\n***\u00a0  \u00a0***\n**** \u00a0****\n**********\n**** \u00a0****\n***  \u00a0\u00a0***\n**\u00a0   \u00a0\u00a0**\n*\u00a0\u00a0\u00a0    \u00a0*\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern20(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern20(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Core"
+  }
+]

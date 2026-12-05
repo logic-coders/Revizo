@@ -1,10 +1,20 @@
 import Link from "next/link";
 import { subjects } from "@/data/subjects";
 import { getCoreCSStats } from "@/data/core-cs";
+import { getDSADashboardProps } from "@/data/dsa";
 import HomeSubjectsClient from "@/components/HomeSubjectsClient";
 
 export default function HomePage() {
   const coreStats = getCoreCSStats();
+  const dsaProps = getDSADashboardProps();
+  const dsaMeta = {
+    totalModules: dsaProps.stats.totalModules,
+    totalTopics: dsaProps.stats.totalTopics,
+    totalProblems: dsaProps.stats.totalProblems,
+    problemIds: dsaProps.summaries.map((s) => s.id),
+    searchableKeywords: dsaProps.modules.map((m) => m.title).join(" "),
+  };
+
   const totalQuestions = subjects.reduce((acc, s) => 
     acc + s.categories.reduce((catAcc, cat) => 
       catAcc + cat.subTopics.reduce((subAcc, topic) => subAcc + (topic.questions?.length || 0), 0)
@@ -31,15 +41,15 @@ export default function HomePage() {
         </p>
         <div className="hero-stats">
           <div className="hero-stat">
-            <div className="hero-stat-value">{subjects.length}</div>
+            <div className="hero-stat-value">{subjects.length + 1}</div>
             <div className="hero-stat-label">Subjects</div>
           </div>
           <div className="hero-stat">
-            <div className="hero-stat-value">{totalQuestions}+</div>
+            <div className="hero-stat-value">{totalQuestions + dsaMeta.totalProblems}+</div>
             <div className="hero-stat-label">Questions</div>
           </div>
           <div className="hero-stat">
-            <div className="hero-stat-value">{activeSubjects}</div>
+            <div className="hero-stat-value">{activeSubjects + 1}</div>
             <div className="hero-stat-label">Active Courses</div>
           </div>
         </div>
@@ -75,7 +85,7 @@ export default function HomePage() {
 
       {/* Subjects Grid */}
       <section className="subjects-section">
-        <HomeSubjectsClient subjects={subjects} />
+        <HomeSubjectsClient subjects={subjects} dsaMeta={dsaMeta} />
       </section>
 
       {/* Footer */}

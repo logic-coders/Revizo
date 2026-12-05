@@ -1,0 +1,2278 @@
+[
+  {
+    "seq": 100,
+    "moduleOrder": 4,
+    "moduleTitle": "Hashing",
+    "moduleSlug": "hashing",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 563,
+    "slug": "longest-consecutive-sequence-in-an-array",
+    "title": "Longest Consecutive Sequence in an Array",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-consecutive-sequence/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/hashing/longest-consecutive-sequence-in-an-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-consecutive-sequence-in-an-array",
+    "topicTags": [
+      "Hashing",
+      "Arrays",
+      "Graphs"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Consecutive Sequence in an Array",
+      "descriptionText": "Given an array nums of n integers.\n\nReturn the length of the longest sequence of consecutive integers. The integers in this sequence can appear in any order.",
+      "constraintsText": "- \u00a0\u00a0\u00a0\u00a0\u00a01 <= nums.length <= 10^5\n- \u00a0\u00a0\u00a0\u00a0\u00a0-10^9 <= nums[i] <= 10^9",
+      "examplesText": [
+        "Input: nums = [100, 4, 200, 1, 3, 2]\nOutput: 4\nExplanation: \nThe longest sequence of consecutive elements in the array is [1, 2, 3, 4], which has a length of 4. This sequence can be formed regardless of the initial order of the elements in the array.",
+        "Input: nums = [0, 3, 7, 2, 5, 8, 4, 6, 0, 1]\nOutput: 9\nExplanation: \nThe longest sequence of consecutive elements in the array is [0, 1, 2, 3, 4, 5, 6, 7, 8], which has a length of 9.",
+        "Input: nums = [1, 9, 3, 10, 4, 20, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[100, 4, 200, 1, 3, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[0, 3, 7, 2, 5, 8, 4, 6, 0, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 9, 3, 10, 4, 20, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int longestConsecutive(vector<int>& nums) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int longestConsecutive(int[] nums) {\n    }\n}"
+    },
+    "topicId": "hashing--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 101,
+    "moduleOrder": 4,
+    "moduleTitle": "Hashing",
+    "moduleSlug": "hashing",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 564,
+    "slug": "longest-subarray-with-sum-k",
+    "title": "Longest subarray with sum K",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/longest-subarray-with-sum-k",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-subarray-with-sum-k",
+    "topicTags": [
+      "Hashing",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Prefix / Precomputation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest subarray with sum K",
+      "descriptionText": "Given an array nums of size n and an integer k, find the length of the longest sub-array that sums to k. If no such sub-array exists, return 0.",
+      "constraintsText": "- \u00a01<=n<=10^5\n- \u00a0-10^5<=nums[i]<=10^5\n- \u00a0-10^9<= k<=10^9",
+      "examplesText": [
+        "Input: nums = [10, 5, 2, 7, 1, 9],\u00a0\u00a0k=15\nOutput: 4\nExplanation: \nThe longest sub-array with a sum equal to 15 is [5, 2, 7, 1], which has a length of 4. This sub-array starts at index 1 and ends at index 4, and the sum of its elements (5 + 2 + 7 + 1) equals 15. Therefore, the length of this sub-array is 4.",
+        "Input: nums = [-3, 2, 1],\u00a0k=6\nOutput: 0\nExplanation: \nThere is no sub-array in the array that sums to 6. Therefore, the output is 0.",
+        "Input: nums = [-1, 1, 1],\u00a0k=1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "15",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 5, 2, 7, 1, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-3, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-1, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int longestSubarray(vector<int> &nums, int k){\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int longestSubarray(int[] nums, int k) {\n       \n    }\n}"
+    },
+    "topicId": "hashing--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 102,
+    "moduleOrder": 4,
+    "moduleTitle": "Hashing",
+    "moduleSlug": "hashing",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 605,
+    "slug": "largest-subarray-with-sum-0",
+    "title": "Largest Subarray with Sum 0",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/largest-subarray-with-sum-0",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/largest-subarray-with-sum-0",
+    "topicTags": [
+      "Hashing",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Prefix / Precomputation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Largest Subarray with Sum 0",
+      "descriptionText": "You are given an integer array arr of size n which contains both positive and negative integers. Your task is to find the length of the longest contiguous subarray with sum equal to 0.\n\nReturn the length of such a subarray. If no such subarray exists, return 0.",
+      "constraintsText": "- 1 <= arr.length <= 10^6\n- -10^3 <= arr[i] <= 10^3 for each valid index i",
+      "examplesText": [
+        "Input: arr = [15, -2, 2, -8, 1, 7, 10, 23]\nOutput: 5\nExplanation:\nThe subarray [-2, 2, -8, 1, 7] sums up to 0 and has the maximum length among all such subarrays.",
+        "Input: arr = [2, 10, 4]\nOutput: 0\nExplanation:\nThere is no subarray whose elements sum to 0.",
+        "Input: arr = [1, 0, -4, 3, 1, 0]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[15, -2, 2, -8, 1, 7, 10, 23]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[2, 10, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[0, 0, 0, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    int maxLen(vector<int>& arr) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int maxLen(int[] arr) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "hashing--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 103,
+    "moduleOrder": 4,
+    "moduleTitle": "Hashing",
+    "moduleSlug": "hashing",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 561,
+    "slug": "count-subarrays-with-given-sum",
+    "title": "Count subarrays with given sum",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/subarray-sum-equals-k/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/count-subarrays-with-given-sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-subarrays-with-given-sum",
+    "topicTags": [
+      "Hashing",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Prefix / Precomputation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count subarrays with given sum",
+      "descriptionText": "Given an array of integers nums and an integer k, return the total number of subarrays whose sum equals to k.",
+      "constraintsText": "- \u00a0\u00a0\u00a01 <= nums.length <=\u00a010^5\n- \u00a0\u00a0\u00a0-1000 <= nums[i] <= 1000\n- \u00a0\u00a0\u00a0-10^7 <= k <= 10^7",
+      "examplesText": [
+        "Input: nums = [1, 1, 1], k = 2\nOutput: 2\nExplanation: In the given array [1, 1, 1], there are two subarrays that sum up to 2: [1, 1] and [1, 1]. Hence, the output is 2.",
+        "Input: nums = [1, 2, 3], k = 3\nOutput: 2\nExplanation: In the given array [1, 2, 3], there are two subarrays that sum up to 3: [1, 2] and [3]. Hence, the output is 2.",
+        "Input: nums = [3, 1, 2, 4], k = 6"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 1, 2, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int subarraySum(vector<int> &nums, int k){\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int subarraySum(int[] nums, int k) {\n        \n    }\n}"
+    },
+    "topicId": "hashing--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 104,
+    "moduleOrder": 4,
+    "moduleTitle": "Hashing",
+    "moduleSlug": "hashing",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 562,
+    "slug": "count-subarrays-with-given-xor-k",
+    "title": "Count subarrays with given xor K",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/count-subarrays-with-a-given-xor-k",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-subarrays-with-given-xor-k",
+    "topicTags": [
+      "Hashing",
+      "Bit Manipulation",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Bitwise XOR"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count subarrays with given xor K",
+      "descriptionText": "Given an array of integers nums and an integer k, return the total number of subarrays whose XOR equals to k.",
+      "constraintsText": "- \u00a0\u00a01 <= nums.length <=\u00a010^5\n- \u00a0\u00a01 <= nums[i] <= 10^9\n- \u00a0\u00a01 <= k <= 10^9",
+      "examplesText": [
+        "Input : nums = [4, 2, 2, 6, 4], k = 6\n\nOutput : 4\n\nExplanation : The subarrays having XOR of\u00a0their elements as 6 are [4, 2],\u00a0\u00a0[4, 2, 2, 6, 4], [2, 2, 6], and [6]",
+        "Input :nums = [5, 6, 7, 8, 9], k = 5\n\nOutput : 2\n\nExplanation : The subarrays having XOR of\u00a0their elements as 5 are [5] and [5, 6, 7, 8, 9]",
+        "Input : nums = [5, 2, 9], k = 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 2, 2, 6, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 6, 7, 8, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 2, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int subarraysWithXorK(vector<int> &nums, int k) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int subarraysWithXorK(int[] nums, int k) {\n      \n    }\n}"
+    },
+    "topicId": "hashing--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 105,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals",
+    "topicSlug": "fundamentals",
+    "id": 81,
+    "slug": "search-x-in-sorted-array",
+    "title": "Search X in sorted array",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/binary-search/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/binary-search-algorithm",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/search-x-in-sorted-array",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Search X in sorted array",
+      "descriptionText": "Given a sorted array of integers nums with 0-based indexing, find the index of a specified target integer. If the target is found in the array, return its index. If the target is not found, return -1.",
+      "constraintsText": "- \u00a0\u00a01 <= nums.length <= 10^5\n- \u00a0\u00a0-10^5 < nums[i], target < 10^5\n- \u00a0\u00a0nums is sorted in ascending order.",
+      "examplesText": [
+        "Input: nums = [-1,0,3,5,9,12], target = 9\nOutput: 4\nExplanation: The target integer 9 exists in nums and its index is 4",
+        "Input: nums = [-1,0,3,5,9,12], target = 2\nOutput: -1\nExplanation: The target integer 2 does not exist in nums so return -1",
+        "Input: nums = [-1,0,3,5,9,12], target = -1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-1,0,3,5,9,12]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-1,0,3,5,9,12]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-1,0,3,5,9,12]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "-1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int search(vector<int> &nums, int target){\n     \n    }\n};",
+      "starterJava": "class Solution {\n    public int search(int[] nums, int target) {\n       \n    }\n}"
+    },
+    "topicId": "binary-search--fundamentals",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 106,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals",
+    "topicSlug": "fundamentals",
+    "id": 80,
+    "slug": "lower-bound-",
+    "title": "Lower Bound",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/lower-bound-in-sorted-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/lower-bound-",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Lower Bound ",
+      "descriptionText": "Given a sorted array of nums and an integer x, write a program to find the lower bound of x.\n\nThe lower bound algorithm finds the first and smallest index in a sorted array where the value at that index is greater than or equal to a given key i.e. x.\n\nIf no such index is found, return the size of the array.",
+      "constraintsText": "- \u00a0\u00a01 <= nums.length <= 10^5\n- \u00a0\u00a0-10^5 < nums[i], x < 10^5\n- \u00a0\u00a0nums is sorted in ascending order.",
+      "examplesText": [
+        "Input : nums= [1,2,2,3], x = 2\nOutput:1\nExplanation:\nIndex 1 is the smallest index such that arr[1] >= x.",
+        "Input : nums= [3,5,8,15,19], x = 9\nOutput: 3\nExplanation:\nIndex 3 is the smallest index such that arr[3] >= x.",
+        "Input : nums= [3,5,8,15,19], x = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": " [1,2,2,3]",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3,5,8,15,19]",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3,5,8,15,19]",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int lowerBound(vector<int> &nums, int x){\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int lowerBound(int[] nums, int x) {\n       \n     }\n}\n"
+    },
+    "topicId": "binary-search--fundamentals",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 107,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals",
+    "topicSlug": "fundamentals",
+    "id": 82,
+    "slug": "upper-bound",
+    "title": "Upper Bound",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/upper-bound-in-sorted-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/upper-bound",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Upper Bound",
+      "descriptionText": "Given a sorted array of nums and an integer x, write a program to find the upper bound of x.\n\nThe upper bound of x is defined as the smallest index i such that nums[i] > x.\n\nIf no such index is found, return the size of the array.",
+      "constraintsText": "- \u00a0\u00a01 <= nums.length <= 10^5\n- \u00a0\u00a0-10^5 < nums[i], x < 10^5\n- \u00a0\u00a0nums is sorted in ascending order.",
+      "examplesText": [
+        "Input : n= 4, nums = [1,2,2,3], x = 2\nOutput:3\nExplanation:\nIndex 3 is the smallest index such that arr[3] > x.",
+        "Input : n = 5, nums = [3,5,8,15,19], x = 9\nOutput: 3\nExplanation:\nIndex 3 is the smallest index such that arr[3] > x.",
+        "Input : n = 5, nums = [3,5,8,15,19], x = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,2,3]",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3,5,8,15,19]",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3,5,8,15,19]",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int upperBound(vector<int> &nums, int x){\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int upperBound(int[] nums, int x) {\n  \n    }\n}\n"
+    },
+    "topicId": "binary-search--fundamentals",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 108,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 2,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 89,
+    "slug": "search-insert-position",
+    "title": "Search insert position",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/search-insert-position/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/search-insert-position",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/search-insert-position",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Search insert position",
+      "descriptionText": "Given a sorted array of nums consisting of distinct integers and a target value, return the index if the target is found. If not, return the index where it would be if it were inserted in order.",
+      "constraintsText": "- \u00a0\u00a01 <= nums.length <= 10^5\n- \u00a0\u00a0-10^5 <= nums[i] <= 10^5\n- \u00a0\u00a0nums contains distinct values sorted in ascending order.\n- \u00a0\u00a0-10^5<= target <= 10^5",
+      "examplesText": [
+        "Input: nums = [1, 3, 5, 6], target = 5\nOutput: 2\nExplanation: The target value 5 is found at index 2 in the sorted array. Hence, the function returns 2.",
+        "Input: nums = [1, 3, 5, 6], target = 2\nOutput: 1\nExplanation: The target value 2 is not found in the array. However, it should be inserted at index 1 to maintain the sorted order of the array.",
+        "Input: nums = [1, 3, 5, 6], target = 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 5, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 5, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 5, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int searchInsert(vector<int> &nums, int target)  {\n       \n    }\n};",
+      "starterJava": "class Solution {\n    public int searchInsert(int[] nums, int target) {\n      \n    }\n}\n"
+    },
+    "topicId": "binary-search--logic-building",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 109,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 2,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 86,
+    "slug": "floor-and-ceil-in-sorted-array",
+    "title": "Floor and Ceil in Sorted Array",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/floor-and-ceil-in-sorted-array",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Floor and Ceil in Sorted Array",
+      "descriptionText": "Given a sorted array nums and an integer x. Find the floor and ceil of x in nums. The floor of x is the largest element in the array which is smaller than or equal to x. The ceiling of x is the smallest element in the array greater than or equal to x. If no floor or ceil exists, output -1.",
+      "constraintsText": "- \u00a0\u00a01 <= nums.length <= 10^5\u00a0\n- \u00a0\u00a00 < nums[i], x < 10^5\u00a0\n- \u00a0\u00a0nums is sorted in ascending order.",
+      "examplesText": [
+        "Input : nums =[3, 4, 4, 7, 8, 10], x= 5\nOutput: 4 7\nExplanation: The floor of 5 in the array is 4, and the ceiling of 5 in the array is 7.",
+        "Input : nums =[3, 4, 4, 7, 8, 10], x= 8\nOutput: 8 8\nExplanation: The floor of 8 in the array is 8, and the ceiling of 8 in the array is also 8.",
+        "Input : nums = [2, 4, 6, 8, 10, 12, 14], x= 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 4, 4, 7, 8, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 4, 4, 7, 8, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 4, 6, 8, 10, 12, 14]",
+              "isReadonly": false
+            },
+            {
+              "id": "x-1",
+              "key": "x",
+              "label": "X",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> getFloorAndCeil(vector<int> nums, int x) {\n   \n    }\n};",
+      "starterJava": "class Solution {\n    public int[] getFloorAndCeil(int[] nums, int x) {\n       \n    }\n}"
+    },
+    "topicId": "binary-search--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 110,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 2,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 85,
+    "slug": "first-and-last-occurrence",
+    "title": "First and last occurrence",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/last-occurrence-in-a-sorted-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/first-and-last-occurrence",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "First and last occurrence",
+      "descriptionText": "Given an array of integers nums sorted in non-decreasing order, find the starting and ending position of a given target value. If the target is not found in the array, return [-1, -1].",
+      "constraintsText": "- \u00a0\u00a00 <= nums.length <= 10^5\n- \u00a0\u00a0-10^9 <= nums[i] <= 10^9\n- \u00a0\u00a0nums is a non-decreasing array.\n- \u00a0\u00a0-10^9 <= target <= 10^9",
+      "examplesText": [
+        "Input: nums = [5, 7, 7, 8, 8, 10], target = 8\nOutput: [3, 4]\nExplanation:The target is 8, and it appears in the array at indices 3 and 4, so the output is [3,4]",
+        "Input: nums = [5, 7, 7, 8, 8, 10], target = 6\nOutput: [-1, -1]\nExpalantion:\u00a0The target is 6, which is not present in the array. Therefore, the output is [-1, -1].",
+        "Input: nums = [5, 7, 7, 8, 8, 10], target = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 7, 7, 8, 8, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 7, 7, 8, 8, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 7, 7, 8, 8, 10]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<int> searchRange(vector<int> &nums, int target) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int[] searchRange(int[] nums, int target) {\n    \n    }\n}"
+    },
+    "topicId": "binary-search--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 111,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 2,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 87,
+    "slug": "search-in-rotated-sorted-array-i",
+    "title": "Search in rotated sorted array-I",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/search-in-rotated-sorted-array/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/search-in-rotated-sorted-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/search-in-rotated-sorted-array-i",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Rotated Array Search"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Search in rotated sorted array-I",
+      "descriptionText": "Given an integer array nums, sorted in ascending order (with distinct values) and a target value k. The array is rotated at some pivot point that is unknown. Find the index at which k is present and if k is not present return -1.",
+      "constraintsText": "- \u00a0\u00a01 <= nums.length <= 10^4\n- \u00a0\u00a0-10^4 <= nums[i] <= 10^4\n- \u00a0\u00a0All values of nums are unique.\n- \u00a0\u00a0nums is an ascending array that is possibly rotated.\n- \u00a0\u00a0-10^4 <= k <= 10^4",
+      "examplesText": [
+        "Input : nums = [4, 5, 6, 7, 0, 1, 2], k = 0\nOutput: 4\nExplanation: Here, the target is 0. We can see that 0 is present in the given rotated sorted array, nums. Thus, we get output as 4, which is the index at which 0 is present in the array.",
+        "Input: nums = [4, 5, 6, 7, 0, 1, 2], k = 3\nOutput: -1\nExplanation: Here, the target is 3. Since 3 is not present in the given rotated sorted array. Thus, we get the output as -1.",
+        "Input: nums = [4, 5, 6, 7, 0, 1, 2], k = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5, 6, 7, 0, 1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5, 6, 7, 0, 1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5, 6, 7, 0, 1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int search(vector<int> &nums, int k) {\n       \n    }\n};",
+      "starterJava": "class Solution {\n    public int search(int[] nums, int k) {\n       \n    }\n}\n"
+    },
+    "topicId": "binary-search--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 112,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 2,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 88,
+    "slug": "search-in-rotated-sorted-array-2",
+    "title": "Search in rotated sorted array-II",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/search-in-rotated-sorted-array-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/search-in-rotated-sorted-array-ii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/search-in-rotated-sorted-array-2",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Rotated Array Search"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Search in rotated sorted array-II",
+      "descriptionText": "Given an integer array nums, sorted in ascending order (may contain duplicate values) and a target value k. Now the array is rotated at some pivot point unknown to you. Return True if k is present and otherwise, return False.",
+      "constraintsText": "- \u00a0\u00a01 <= nums.length <= 10^4 \n- \u00a0\u00a0-10^4 <= nums[i] <= 10^4 \n- \u00a0\u00a0nums is guaranteed to be rotated at some pivot.\n- \u00a0\u00a0-10^4 <= k <= 10^4",
+      "examplesText": [
+        "Input :\u00a0nums = [7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3\nOutput: True\nExplanation: The element 3 is present in the array. So, the answer is True.",
+        "Input : nums = [7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 10\nOutput: False\nExplanation:The element 10 is not present in the array. So, the answer is False.",
+        "Input : nums = [7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 8, 1, 2, 3, 3, 3, 4, 5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 8, 1, 2, 3, 3, 3, 4, 5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 8, 1, 2, 3, 3, 3, 4, 5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool searchInARotatedSortedArrayII(vector<int> &nums, int k)  {\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public boolean searchInARotatedSortedArrayII(int[] nums, int k) {\n      \n    }\n}"
+    },
+    "topicId": "binary-search--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 113,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 2,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 83,
+    "slug": "find-minimum-in-rotated-sorted-array",
+    "title": "Find minimum in Rotated Sorted Array",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search/find-minimum-in-rotated-sorted-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-minimum-in-rotated-sorted-array",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Rotated Array Search"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find minimum in Rotated Sorted Array",
+      "descriptionText": "Given an integer array nums of size N, sorted in ascending order with distinct values, and then rotated an unknown number of times (between 1 and N), find the minimum element in the array.",
+      "constraintsText": "- n == nums.length\n- \u00a01 <= n <= 10^4\n- \u00a0-10^4 <= nums[i] <= 10^4\n- \u00a0All the integers of nums are unique.\n- \u00a0nums is sorted and rotated between 1 and n times.",
+      "examplesText": [
+        "Input : nums = [4, 5, 6, 7, 0, 1, 2, 3]\nOutput: 0\nExplanation: Here, the element 0 is the minimum element in the array.",
+        "Input : nums = [3, 4, 5, 1, 2]\nOutput: 1\nExplanation:Here, the element 1 is the minimum element in the array.",
+        "Input : nums = [4, 5, 6, 7, -7, 1, 2, 3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5, 6, 7, 0, 1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 4, 5, 1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5, 6, 7, -7, 1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int findMin(vector<int> &arr)  {\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public int findMin(ArrayList<Integer> arr) {\n      \n    }\n}\n"
+    },
+    "topicId": "binary-search--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 114,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 2,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 84,
+    "slug": "find-out-how-many-times-the-array-is-rotated",
+    "title": "Find out how many times the array is rotated",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/rotation-count-sorted-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-out-how-many-times-the-array-is-rotated",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find out how many times the array is rotated",
+      "descriptionText": "Given an integer array nums of size n, sorted in ascending order with distinct values. The array has been right rotated an unknown number of times, between 0 and n-1 (including). Determine the number of rotations performed on the array.",
+      "constraintsText": "- \u00a0n == nums.length\n- \u00a01 <= n <= 10^4\n- \u00a0-10^4 <= nums[i] <= 10^4\n- \u00a0All the integers of nums are unique.",
+      "examplesText": [
+        "Input : nums = [4, 5, 6, 7, 0, 1, 2, 3]\nOutput: 4\nExplanation: The original array should be [0, 1, 2, 3, 4, 5, 6, 7]. So, we can notice that the array has been rotated 4 times.",
+        "Input: nums = [3, 4, 5, 1, 2]\nOutput: 3\nExplanation: The original array should be [1, 2, 3, 4, 5]. So, we can notice that the array has been rotated 3 times.",
+        "Input: nums = [4, 5, 1, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5, 6, 7, 0, 1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 4, 5, 1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5, 1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int findKRotation(vector<int> &nums)  {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int findKRotation(ArrayList<Integer> nums) {\n    \n    }\n}"
+    },
+    "topicId": "binary-search--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 115,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 2,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 90,
+    "slug": "single-element-in-sorted-array",
+    "title": "Single element in sorted array",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/single-element-in-a-sorted-array/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/single-element-in-a-sorted-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/single-element-in-sorted-array",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Single element in sorted array",
+      "descriptionText": "Given an array nums sorted in non-decreasing order. Every number in the array except one appears twice. Find the single number in the array.",
+      "constraintsText": "- \u00a0\u00a0n == nums.length\n- \u00a0\u00a01 <= n <= 10^4\n- \u00a0\u00a0-10^4 <= nums[i] <= 10^4",
+      "examplesText": [
+        "Input :nums = [1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]\nOutput:4\nExplanation: Only the number 4 appears once in the array.",
+        "Input : nums = [1, 1, 3, 5, 5]\nOutput:3\nExplanation: Only the number 3 appears once in the array.",
+        "Input :nums = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 3, 5, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int singleNonDuplicate(vector<int> &nums) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int singleNonDuplicate(int[] nums) {\n      \n    }\n}"
+    },
+    "topicId": "binary-search--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 116,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 2,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 229,
+    "slug": "count-occurrences-in-a-sorted-array",
+    "title": "Count Occurrences in a Sorted Array",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/count-occurrences-in-a-sorted-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-occurrences-in-a-sorted-array",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count Occurrences in a Sorted Array",
+      "descriptionText": "You are given a sorted array of integers arr and an integer target. Your task is to determine how many times target appears in arr.\n\nReturn the count of occurrences of target in the array.",
+      "constraintsText": "- 1 <= arr.length <= 10^6\n- 1 <= arr[i] <= 10^6\n- 1 <= target <= 10^6",
+      "examplesText": [
+        "Input: arr = [0, 0, 1, 1, 1, 2, 3], target = 1\nOutput: 3\nExplanation: The number 1 appears 3 times in the array.",
+        "Input: arr = [5, 5, 5, 5, 5, 5], target = 5\nOutput: 6\nExplanation: All elements in the array are 5, so the target appears 6 times.",
+        "Input: arr = [2, 4, 6, 8, 10], target = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[0, 0, 1, 1, 1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[5, 5, 5, 5, 5, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 2, 2, 3, 4, 4, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int countOccurrences(vector<int>& arr, int target) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int countOccurrences(int[] arr, int target) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "binary-search--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 117,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 3,
+    "topicTitle": "On answers",
+    "topicSlug": "on-answers",
+    "id": 92,
+    "slug": "find-square-root-of-a-number",
+    "title": "Find square root of a number",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sqrtx/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/square-root-of-a-number",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-square-root-of-a-number",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find square root of a number",
+      "descriptionText": "Given a positive integer n. Find and return its square root. If n is not a perfect square, then return the floor value of sqrt(n).",
+      "constraintsText": "- \u00a00 <= n <= 2^31 - 1",
+      "examplesText": [
+        "Input: n = 36\nOutput: 6\nExplanation: 6 is the square root of 36.",
+        "Input: n = 28\nOutput: 5\nExplanation: The square root of 28 is approximately 5.292. So, the floor value will be 5.",
+        "Input: n=50"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "36",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "28",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "50",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int floorSqrt(int n)  {\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public int floorSqrt(int n) {\n      \n    }\n}"
+    },
+    "topicId": "binary-search--on-answers",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 118,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 3,
+    "topicTitle": "On answers",
+    "topicSlug": "on-answers",
+    "id": 91,
+    "slug": "find-nth-root-of-a-number",
+    "title": "Find Nth root of a number",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-nth-root-of-a-number",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find Nth root of a number",
+      "descriptionText": "Given two numbers N and M, find the Nth root of M. The Nth root of a number M is defined as a number X such that when X is raised to the power of N, it equals M. If the Nth root is not an integer, return -1.",
+      "constraintsText": "- \u00a0\u00a01 <= N <= 30\n- \u00a0\u00a01 <= M <= 10^9",
+      "examplesText": [
+        "Input: N = 3, M = 27\nOutput: 3\nExplanation: The cube root of 27 is equal to 3.",
+        "Input: N = 4, M = 69\nOutput:-1\nExplanation: The 4th root of 69 does not exist. So, the answer is -1.",
+        "Input: N = 4, M = 81"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "M-0",
+              "key": "M",
+              "label": "M",
+              "value": "27",
+              "isReadonly": false
+            },
+            {
+              "id": "N-1",
+              "key": "N",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "M-0",
+              "key": "M",
+              "label": "M",
+              "value": "69",
+              "isReadonly": false
+            },
+            {
+              "id": "N-1",
+              "key": "N",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "M-0",
+              "key": "M",
+              "label": "M",
+              "value": "81",
+              "isReadonly": false
+            },
+            {
+              "id": "N-1",
+              "key": "N",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n  int NthRoot(int N, int M) {\n       \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int NthRoot(int N, int M) {\n        \n    }\n}\n"
+    },
+    "topicId": "binary-search--on-answers",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 119,
+    "moduleOrder": 5,
+    "moduleTitle": "Binary Search",
+    "moduleSlug": "binary-search",
+    "topicOrder": 3,
+    "topicTitle": "On answers",
+    "topicSlug": "on-answers",
+    "id": 93,
+    "slug": "find-the-smallest-divisor",
+    "title": "Find the smallest divisor",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/find-the-smallest-divisor-given-a-threshold",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-the-smallest-divisor",
+    "topicTags": [
+      "Binary Search",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Search on Answer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find the smallest divisor",
+      "descriptionText": "Given an array of integers nums and an integer limit as the threshold value, find the smallest positive integer divisor such that upon dividing all the elements of the array by this divisor, the sum of the division results is less than or equal to the threshold value.\nAfter dividing each element by the chosen divisor, take the ceiling of the result (i.e., round up to the next whole number).",
+      "constraintsText": "- 1 <= nums.length <= 5 * 10^4\n- \u00a01 <= nums[i] <= 10^6\n- \u00a0nums.length <= limit <= 10^6",
+      "examplesText": [
+        "Input: nums = [1, 2, 3, 4, 5], limit = 8\nOutput: 3\nExplanation: We can get a sum of 15(1 + 2 + 3 + 4 + 5) if we choose 1 as a divisor.\u00a0\nThe sum is 9(1 + 1 + 2 + 2 + 3)\u00a0if we choose 2 as a divisor. Upon dividing all the elements of the array by 3, we get 1,1,1,2,2 respectively. Now, their sum is equal to 7 <= 8 i.e. the threshold value. So, 3 is the minimum possible answer.",
+        "Input: nums = [8,4,2,3], limit = 10\nOutput: 2\nExplanation: If we choose 1, we get 17 as the sum. If we choose 2, we get 9 (4+2+1+2) <= 10 as the answer. So, 2 is the answer.",
+        "Input: nums = [8,4,2,3], limit = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "limit-0",
+              "key": "limit",
+              "label": "Limit",
+              "value": "8",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "limit-0",
+              "key": "limit",
+              "label": "Limit",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[8,4,2,3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "limit-0",
+              "key": "limit",
+              "label": "Limit",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[8,4,2,3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n  int smallestDivisor(vector<int> &nums, int limit) {\n       \n    }\n};",
+      "starterJava": "class Solution {\n    public int smallestDivisor(int[] nums, int limit) {\n       \n    }\n}"
+    },
+    "topicId": "binary-search--on-answers",
+    "difficultyLabel": "Core"
+  }
+]

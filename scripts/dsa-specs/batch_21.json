@@ -1,0 +1,2194 @@
+[
+  {
+    "seq": 395,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 4,
+    "topicTitle": "DP on grids",
+    "topicSlug": "dp-on-grids",
+    "id": 296,
+    "slug": "cherry-pickup-ii",
+    "title": "Cherry pickup II",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/cherry-pickup-ii/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/cherry-pickup-ii",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Grid DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Cherry pickup II",
+      "descriptionText": "Given a n x m 2d integer array called matrix where matrix[i][j] represents the number of cherries you can pick up from the (i, j) cell.Given two robots that can collect cherries, one is located at the top-leftmost (0, 0) cell and the other at the top-rightmost (0, m-1) cell.\n\nReturn the maximum number of cherries that can be picked by the two robots in total, following these rules:\n\n- Robots that are standing on (i, j) cell can only move to cell (i + 1, j - 1), (i + 1, j), or (i + 1, j + 1), if it exists in the matrix.\n\n- A robot will pick up all the cherries in a given cell when it passes through that cell.\n\n- If both robots come to the same cell at the same time, only one robot takes the cherries.\n\n- Both robots must reach the bottom row in matrix.",
+      "constraintsText": "- n == number of rows in matrix\n- m == number of columns in matrix\n- 2 <= n, m <= 70\n- 0 <= matrix[i][j] <= 1000",
+      "examplesText": [
+        "Input: matrix = [[2, 1, 3], [4, 2, 5], [1, 6, 2], [7, 2, 8]]\nOutput: 37\nExplanation: \nPossible left robot path:-\nStart at 0th cell (2) -> down (4) -> down-right (6) ->down-left (7)\nPossible right robot path:-\nStart at 2nd cell (3) -> down (5) -> down (2) -> down (8)",
+        "Input: matrix = [[1, 4, 4, 1], [1, 2, 2, 1], [5, 6, 10, 11], [8, 1, 1, 1]]\nOutput: 32\nExplanation: \nPossible left robot path:-\nStart at 0th cell (1) -> down-right (2) -> down (6) ->down-left (8)\nPossible right robot path:-\nStart at 3rd cell (1) -> down-left (2) -> down-right (11) -> down (1)",
+        "Input: matrix = [[1, 2, 3], [5, 4, 6], [4, 4, 1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[2, 1, 3], [4, 2, 5], [1, 6, 2], [7, 2, 8]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1, 4, 4, 1], [1, 2, 2, 1], [5, 6, 10, 11], [8, 1, 1, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1, 2, 3], [5, 4, 6], [4, 4, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int cherryPickup(vector<vector<int>>& matrix) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int cherryPickup(int[][] matrix) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-grids",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 396,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 4,
+    "topicTitle": "DP on grids",
+    "topicSlug": "dp-on-grids",
+    "id": 19360,
+    "slug": "count-square-submatrices-with-all-one",
+    "title": "Count Square Submatrices with All Ones",
+    "difficulty": "unspecified",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/count-square-submatrices-with-all-ones/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/count-square-submatrices-with-all-ones",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-square-submatrices-with-all-one",
+    "topicTags": [
+      "Dynamic Programming"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count Square Submatrices with All Ones",
+      "descriptionText": "You are given a binary matrix matrix containing only 0s and 1s.\nYour task is to find the total number of square submatrices that contain only 1s.\nA square submatrix can have any valid size, such as 1 \u00d7 1, 2 \u00d7 2, 3 \u00d7 3, and so on. Each square is counted separately based on its position in the matrix.\nReturn the total number of such square submatrices.",
+      "constraintsText": "- 1 <= matrix.length <= 300 \n- 1 <= matrix[0].length <= 300 \n- 0 <= matrix[i][j] <= 1",
+      "examplesText": [
+        "Input: matrix = [ [1, 1, 1], [1, 1, 1], [0, 1, 1] ] \nOutput: 11\nExplanation: \nThere are:\n- 8 squares of size 1 \u00d7 1\n- 3 squares of size 2 \u00d7 2\n- 0 squares of size 3 \u00d7 3\nTherefore: 8+3 =11",
+        "Input: matrix = [ [1, 0, 1, 1], [1, 1, 1, 1], [1, 1, 1, 0] ]\nOutput: 13\nExplanation:\nThere are 10 individual 1 \u00d7 1 squares.\nThere is also 3 square of size 2 \u00d7 2.\nSo total count is 13.",
+        "Input: matrix = [ [1, 1], [1, 1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[   [1, 1, 1],   [1, 1, 1],   [0, 1, 1] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[   [1, 0, 1, 1],   [1, 1, 1, 1],   [1, 1, 1, 0] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int countSquares(vector<vector<int>>& matrix) {\n        // Your code goes here\n        return 0;\n    }\n};",
+      "starterJava": "class Solution {\n    public int countSquares(int[][] matrix) {\n        // Your code goes here\n        return 0;\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-grids",
+    "difficultyLabel": "Unspecified"
+  },
+  {
+    "seq": 397,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 5,
+    "topicTitle": "DP on stocks",
+    "topicSlug": "dp-on-stocks",
+    "id": 301,
+    "slug": "best-time-to-buy-and-sell-stock",
+    "title": "Best time to buy and sell stock",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/greedy/best-time-to-buy-and-sell-stock",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/best-time-to-buy-and-sell-stock",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Stock Trading DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Best time to buy and sell stock",
+      "descriptionText": "Given an array arr of n integers, where arr[i] represents price of the stock on the ith day.\u00a0Determine the maximum profit achievable by buying and selling the stock at most once.\u00a0\n\nThe stock should be purchased before selling it, and both actions cannot occur on the same day.",
+      "constraintsText": "- 1 <= n<= 10^5\n- 0 <= arr[i] <= 10^6",
+      "examplesText": [
+        "Input: arr = [10, 7, 5, 8, 11, 9]\nOutput: 6\nExplanation: Buy on day 3 (price = 5) and sell on day 5 (price = 11), profit = 11 - 5 = 6.",
+        "Input:\u00a0arr = [5, 4, 3, 2, 1]\nOutput: 0\nExplanation: In this case, no transactions are made. Therefore, the maximum profit remains 0.",
+        "Input:\u00a0arr = [3, 8, 1, 4, 6, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[10, 7, 5, 8, 11, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[5, 4, 3, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 8, 1, 4, 6, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int stockBuySell(vector<int> arr, int n){\n        \n    }\n};\n\n",
+      "starterJava": "class Solution {\n    public int stockBuySell(int[] arr, int n) {\n       \n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-stocks",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 398,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 5,
+    "topicTitle": "DP on stocks",
+    "topicSlug": "dp-on-stocks",
+    "id": 302,
+    "slug": "best-time-to-buy-and-sell-stock-ii",
+    "title": "Best time to buy and sell stock II",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/best-time-to-buy-and-sell-stock-ii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/best-time-to-buy-and-sell-stock-ii",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Stock Trading DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Best time to buy and sell stock II",
+      "descriptionText": "Given an array arr of n integers, where arr[i] represents price of the stock on the ith day. Determine the maximum profit achievable by buying and selling the stock any number of times.\n\nHolding at most one share of the stock at any given time is allowed, meaning buying and selling the stock can be done any number of times, but the stock must be sold before buying it again. Buying and selling the stock on the same day is permitted.",
+      "constraintsText": "- 1 <= n<= 10^5\n- 0 <= arr[i] <= 10^4",
+      "examplesText": [
+        "Input: arr = [9, 2, 6, 4, 7, 3]\nOutput: 7\nExplanation: Buy on day 2 (price = 2) and sell on day 3 (price = 6), profit = 6 - 2 = 4. Then buy on day 4 (price = 4) and sell on day 5 (price = 7), profit = 7 - 4 = 3. Total profit is 4 + 3 = 7.",
+        "Input: arr = [2, 3, 4, 5, 6]\nOutput: 4\nExplanation: Buy on day 1 (price = 2) and sell on day 5 (price = 6), profit = 6 - 2 = 4. Total profit is 4.",
+        "Input: arr = [8, 6, 5, 4, 3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[9, 2, 6, 4, 7, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 3, 4, 5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[8, 6, 5, 4, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int stockBuySell(vector<int> arr, int n){\n    \n    }\n};\n\n",
+      "starterJava": "class Solution {\n    public int stockBuySell(int[] arr, int n) {\n    \n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--dp-on-stocks",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 399,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 5,
+    "topicTitle": "DP on stocks",
+    "topicSlug": "dp-on-stocks",
+    "id": 303,
+    "slug": "best-time-to-buy-and-sell-stock-iii",
+    "title": "Best time to buy and sell stock III",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/best-time-to-buy-and-sell-stock-iii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/best-time-to-buy-and-sell-stock-iii",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Stock Trading DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Best time to buy and sell stock III",
+      "descriptionText": "Given an array, arr, of n integers, where arr[i] represents the price of the stock on an ith day, determine the maximum profit achievable by completing at most two transactions in total.\n\nHolding at most one share of the stock at any time is allowed, meaning buying and selling the stock twice is permitted, but the stock must be sold before buying it again. Buying and selling the stock on the same day is allowed.",
+      "constraintsText": "- 1 <= n<= 10^5\n- 0 <= arr[i] <= 10^6",
+      "examplesText": [
+        "Input: arr = [4, 2, 7, 1, 11, 5]\nOutput: 15\nExplanation: Buy on day 2 (price = 2) and sell on day 3 (price = 7), profit = 7 - 2 = 5. Then buy on day 4 (price = 1) and sell on day 5 (price = 11), profit = 11 - 1 = 10. Total profit is 5 + 10 = 15.",
+        "Input: arr = [1, 3, 2, 8, 4, 9]\nOutput: 12\nExplanation: Buy on day 1 (price = 1) and sell on day 4 (price = 8), profit = 8 - 1 = 7. Then buy on day 5 (price = 4) and sell on day 6 (price = 9), profit = 9 - 4 = 5. Total profit is 7 + 5 = 12.",
+        "Input: arr = [5, 7, 2, 10, 6, 9]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[4, 2, 7, 1, 11, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 3, 2, 8, 4, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[5, 7, 2, 10, 6, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int stockBuySell(vector<int> arr, int n){\n\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int stockBuySell(int[] arr, int n) {\n     \n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--dp-on-stocks",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 400,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 5,
+    "topicTitle": "DP on stocks",
+    "topicSlug": "dp-on-stocks",
+    "id": 304,
+    "slug": "best-time-to-buy-and-sell-stock-iv",
+    "title": "Best time to buy and sell stock IV",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/best-time-to-buy-and-sell-stock-iv",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/best-time-to-buy-and-sell-stock-iv",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Stock Trading DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Best time to buy and sell stock IV",
+      "descriptionText": "Given an array, arr, of n integers, where arr[i] represents the price of the stock on an i^th day, determine the maximum profit achievable by completing at most k transactions in total. Holding at most one share of the stock at any given time is allowed, meaning buying and selling the stock k times is permitted, but the stock must be sold before buying it again. Buying and selling the stock on the same day is allowed.",
+      "constraintsText": "- 1 <= n<= 10^3\n- 0 <= arr[i] <= 10^4\n- 0 <= k <= 100",
+      "examplesText": [
+        "Input: arr = [3, 2, 6, 5, 0, 3], k = 2\nOutput: 7\nExplanation: Buy on day 2 (price = 2) and sell on day 3 (price = 6), profit = 6 - 2 = 4. Then buy on day 5 (price = 0) and sell on day 6 (price = 3), profit = 3 - 0 = 3. Total profit is 4 + 3 = 7.",
+        "Input: arr = [1, 2, 4, 2, 5, 7, 2, 4, 9, 0], k = 3\nOutput: 15\nExplanation: Buy on day 1 (price = 1) and sell on day 3 (price = 4), profit = 4 - 1 = 3. Then buy on day 4 (price = 2) and sell on day 6 (price = 7), profit = 7 - 2 = 5. Then buy on day 7 (price = 2) and sell on day 9 (price = 9), profit = 9 - 2 = 7. Total profit is 3 + 5 + 7 = 15.",
+        "Input: arr = [1, 3, 2, 8, 4, 9], k = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 2, 6, 5, 0, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 4, 2, 5, 7, 2, 4, 9, 0]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 3, 2, 8, 4, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int stockBuySell(vector<int> arr, int n, int k){\n  \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int stockBuySell(int[] arr, int n, int k) {\n       \n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--dp-on-stocks",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 401,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 5,
+    "topicTitle": "DP on stocks",
+    "topicSlug": "dp-on-stocks",
+    "id": 305,
+    "slug": "best-time-to-buy-and-sell-stock-with-cooldown-and-transaction-fees",
+    "title": "Best time to buy and sell stock with transaction fees",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/best-time-to-buy-and-sell-stock-with-transaction-fee",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/best-time-to-buy-and-sell-stock-with-cooldown-and-transaction-fees",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Stock Trading DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Best time to buy and sell stock with transaction fees",
+      "descriptionText": "Given an array arr where arr[i] represents the price of a given stock on the ith day. Additionally, you are given an integer fee representing a transaction fee for each trade. The task is to determine the maximum profit you can achieve such that you need to pay a transaction fee for each buy and sell transaction. The transaction fee is only charged once for each stock purchase and sale.\nYou may complete as many transactions. You may not engage in multiple transactions simultaneously (i.e., you must sell the stock before buying again).",
+      "constraintsText": "- 1 <= n<= 10^5\n- 0 <= arr[i] ,fee<= 10^4",
+      "examplesText": [
+        "Input: arr = [1, 3, 4, 0, 2], fee = 1\nOutput: 3\nExplanation: Buy at day 1, sell at day 3, then, buy at day 4, sell at day 5.\nProfit calculation: ((4 - 1) - 1) + ((2 - 0) - 1) = 2 + 1 = 3.",
+        "Input: arr = [1, 3, 2, 8, 4, 9], fee = 2\nOutput: 8\nExplanation: Buy at day 1 (price = 1), sell at day 4 (price = 8), then Buy at day 5 (price = 4), sell at day 6 (price = 9),\nProfit calculation: ((9 - 4) - 2) + ((8 - 1) - 2)= 8.",
+        "Input: arr = [10, 3, 7, 5, 1, 3], fee = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 3, 4, 0, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "fee-1",
+              "key": "fee",
+              "label": "Fee",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 3, 2, 8, 4, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "fee-1",
+              "key": "fee",
+              "label": "Fee",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[10, 3, 7, 5, 1, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "fee-1",
+              "key": "fee",
+              "label": "Fee",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int stockBuySell(vector<int> arr, int n, int fee){\n   \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int stockBuySell(int[] arr, int n, int fee) {\n       \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-stocks",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 402,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 5,
+    "topicTitle": "DP on stocks",
+    "topicSlug": "dp-on-stocks",
+    "id": 56,
+    "slug": "best-time-to-buy-and-sell-stock-with-cooldown",
+    "title": "Best Time to Buy and Sell Stock with Cooldown",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/best-time-to-buy-and-sell-stock-with-cooldown",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/best-time-to-buy-and-sell-stock-with-cooldown",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Stock Trading DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Best Time to Buy and Sell Stock with Cooldown",
+      "descriptionText": "You are given an integer array prices where prices[i] is the price of a stock on the i\u1d57\u02b0 day.\n\nYou may complete any number of transactions (buy one share and sell one share of the stock multiple times) subject to these rules:\n- After you sell a share, you cannot buy on the very next day (i.e. there is a one-day cooldown).\n- You may not hold more than one share at a time; that is, you must sell before you buy again.\n\nReturn the maximum profit you can achieve.",
+      "constraintsText": "- 1 \u2264 prices.length \u2264 5000\n- 0 \u2264 prices[i] \u2264 1000",
+      "examplesText": [
+        "Input: prices = [1,2,3,0,2]\nOutput: 3\nExplanation: transactions = [buy, sell, cooldown, buy, sell]",
+        "Input: prices = [1]\nOutput: 0\nExplanation: Only one day \u2014 no transaction is possible.",
+        "Input: prices = [3,2,6,5,0,3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "prices-0",
+              "key": "prices",
+              "label": "Prices",
+              "value": "[1,2,3,0,2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "prices-0",
+              "key": "prices",
+              "label": "Prices",
+              "value": "[1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "prices-0",
+              "key": "prices",
+              "label": "Prices",
+              "value": "[2,1,4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int maxProfit(const vector<int>& prices) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int maxProfit(int[] prices) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-stocks",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 403,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 323,
+    "slug": "subset-sum-equals-to-target",
+    "title": "Subset sum equals to target",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/subset-sum-equal-to-target",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/subset-sum-equals-to-target",
+    "topicTags": [
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Subset sum equals to target",
+      "descriptionText": "Given an array arr of n integers and an integer target, determine if there is a subset of the given array with a sum equal to the given target.",
+      "constraintsText": "- 1 <= n = 100\n- 1<= arr[i] <= 100\n- 0<= target <= 5*10^3",
+      "examplesText": [
+        "Input: arr = [1, 2, 7, 3], target = 6\nOutput: True\nExplanation: There is a subset (1, 2, 3) with sum 6.",
+        "Input: arr = [2, 3, 5], target = 6\nOutput: False\nExplanation: There is no subset with sum 6.",
+        "Input: arr = [7, 54, 4, 12, 15, 5], target = 9"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 7, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[2, 3, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[7, 54, 4, 12, 15, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{   \npublic:\n    bool isSubsetSum(vector<int>arr, int target){\n  \n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isSubsetSum(int[] arr, int target) {\n      \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 404,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 321,
+    "slug": "partition-equal-subset-sum",
+    "title": "Partition equal subset sum",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/partition-equal-subset-sum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/partition-equal-subset-sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/partition-equal-subset-sum",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Partition equal subset sum",
+      "descriptionText": "Given an array arr of n integers, return true if the array can be partitioned into two subsets such that the sum of elements in both subsets is equal else return false.",
+      "constraintsText": "- 1 \u2264 n \u2264 100\n- 1 \u2264 arr[i] \u2264 1000\n- n*sum of elements \u2264 10^5",
+      "examplesText": [
+        "Input: arr = [1, 10, 21, 10]\nOutput: True\nExplanation: The array can be partitioned as [1, 10, 10] and [21].",
+        "Input: arr = [1, 2, 3, 5]\nOutput: False\nExplanation: The array cannot be partitioned into equal sum subsets.",
+        "Input: arr = [2, 2, 1, 1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 10, 21, 10]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 3, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[2, 2, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    bool equalPartition(int n, vector<int> arr) {\n\n    }\n};\n",
+      "starterJava": "class Solution {\n    public boolean equalPartition(int n, int[] arr) {\n   \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 405,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 320,
+    "slug": "partition-a-set-into-two-subsets-with-minimum-absolute-sum-difference",
+    "title": "Partition a set into two subsets with minimum absolute sum difference",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/last-stone-weight-ii/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/partition-a-set-into-two-subsets-with-minimum-absolute-sum-difference",
+    "topicTags": [
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Partition a set into two subsets with minimum absolute sum difference",
+      "descriptionText": "Given an array arr of n integers, partition the array into two subsets such that the absolute difference between their sums is minimized.",
+      "constraintsText": "- 1 \u2264 n * sum of array elements \u2264 10^6\n- 0 < arr[i] <= 10^4",
+      "examplesText": [
+        "Input: arr = [1, 7, 14, 5]\nOutput: 1\nExplanation: The array can be partitioned as [1, 7, 5] and [14], with an absolute difference of 1.",
+        "Input: arr = [3, 1, 6, 2, 2]\nOutput: 0\nExplanation: The array can be partitioned as [3, 2, 2] and [6, 1], with an absolute difference of 0.",
+        "Input: arr = [2, 2, 2, 9]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 7, 14, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 1, 6, 2, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[2, 2, 2, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n\n  public:\n\tint minDifference(vector<int>&arr, int n)  { \n\n\t} \n};\n",
+      "starterJava": "class Solution {\n    public int minDifference(int[] arr, int n) {\n   \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 406,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 318,
+    "slug": "count-subsets-with-sum-k",
+    "title": "Count subsets with sum K",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/recursion-and-backtracking/count-subsets-with-sum-k",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-subsets-with-sum-k",
+    "topicTags": [
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count subsets with sum K",
+      "descriptionText": "Given an array arr of n integers and an integer K, count the number of subsets of the given array that have a sum equal to K. Return the result modulo (10^9 + 7).",
+      "constraintsText": "- \u00a01 <= n <= 100\n- 1 <= arr[i] <= 10^3\n- 1 <= K <= 10^3",
+      "examplesText": [
+        "Input: arr = [2, 3, 5, 16, 8, 10], K = 10\nOutput: 3\nExplanation: The subsets are [2, 8], [10], and [2, 3, 5].",
+        "Input: arr = [1, 2, 3, 4, 5], K = 5\nOutput: 3\nExplanation: The subsets are [5], [2, 3], and [1, 4].",
+        "Input: arr = [2, 2, 2, 2], K = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "arr-1",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[2, 3, 5, 16, 8, 10]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "arr-1",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "arr-1",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[2, 2, 2, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n\tpublic:\n\tint perfectSum(vector<int>&arr, int K){\n  \n\t}\n};",
+      "starterJava": "class Solution {\n    public int perfectSum(int[] arr, int K) {\n  \n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 407,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 317,
+    "slug": "count-partitions-with-given-difference",
+    "title": "Count partitions with given difference",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/count-partitions-with-a-given-difference",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-partitions-with-given-difference",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count partitions with given difference",
+      "descriptionText": "Given an array arr of n integers and an integer diff, count the number of ways to partition the array into two subsets, S1 and S2, such that:\n- sum(S1) \u2265 sum(S2)\n- sum(S1) \u2212 sum(S2) = diff\nHere, sum(S1) and sum(S2) denote the sums of the elements in the respective subsets.\nReturn the result modulo\u00a010^9 + 7.\n\nNote: A partition means that the union of S1 and S2 is the original array, and no element is left out or used twice \u2014 every element of the array belongs to exactly one of the two subsets.",
+      "constraintsText": "- 1 <= n <= 200\n- 0 <= d\u00a0<= 10^4\n- 0 <= arr[i] <= 50",
+      "examplesText": [
+        "Input: arr = [1, 1, 2, 3], diff = 1\nOutput: 3\nExplanation: The subsets are [1, 2] and [1, 3], [1, 3] and [1, 2], [1, 1, 2] and [3].",
+        "Input: arr = [1, 2, 3, 4], diff = 2\nOutput: 2\nExplanation: The subsets are [1, 3] and [2, 4],\u00a0[1, 2, 3] and [4].",
+        "Input: arr = [5, 2, 6, 4], diff = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "diff-1",
+              "key": "diff",
+              "label": "Diff",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "diff-1",
+              "key": "diff",
+              "label": "Diff",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[5, 2, 6, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "diff-1",
+              "key": "diff",
+              "label": "Diff",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n   int countPartitions(int n, int diff, vector<int>& arr) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n public int countPartitions(int n, int diff, int[] arr) {\n        \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 408,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 315,
+    "slug": "0-and-1-knapsack",
+    "title": "0 and 1 Knapsack",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/01-knapsack",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/0-and-1-knapsack",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "0 and 1 Knapsack",
+      "descriptionText": "Given two integer arrays, val and wt, each of size n, which represent the values and weights of n items respectively, and an integer W representing the maximum capacity of a knapsack, determine the maximum value achievable by selecting a subset of the items such that the total weight of the selected items does not exceed the knapsack capacity W.\n\nEach item can either be picked in its entirety or not picked at all (0-1 property). The goal is to maximize the sum of the values of the selected items while keeping the total weight within the knapsack's capacity.",
+      "constraintsText": "- 1 \u2264 N \u2264 500\n- 1 \u2264 W \u2264 1000\n- 1 \u2264 wt[i] \u2264 500\n- 1 \u2264 val[i] \u2264 500",
+      "examplesText": [
+        "Input: val = [60, 100, 120], wt = [10, 20, 30], W = 50\nOutput: 220\nExplanation: Select items with weights 20 and 30 for a total value of 100 + 120 = 220.",
+        "Input: val = [10, 40, 30, 50], wt = [5, 4, 6, 3], W = 10\nOutput: 90\nExplanation: Select items with weights 4 and 3 for a total value of 40 + 50 = 90.",
+        "Input: val = [20, 5, 10, 40, 15, 25], wt = [1, 2, 3, 8, 7, 4], W = 10"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "W-0",
+              "key": "W",
+              "label": "W",
+              "value": "50",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "[60, 100, 120]",
+              "isReadonly": false
+            },
+            {
+              "id": "wt-2",
+              "key": "wt",
+              "label": "Wt",
+              "value": "[10, 20, 30]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "W-0",
+              "key": "W",
+              "label": "W",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "[10, 40, 30, 50]",
+              "isReadonly": false
+            },
+            {
+              "id": "wt-2",
+              "key": "wt",
+              "label": "Wt",
+              "value": "[5, 4, 6, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "W-0",
+              "key": "W",
+              "label": "W",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "[20, 5, 10, 40, 15, 25]",
+              "isReadonly": false
+            },
+            {
+              "id": "wt-2",
+              "key": "wt",
+              "label": "Wt",
+              "value": "[1, 2, 3, 8, 7, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n        int knapsack01(vector<int>& wt, vector<int>& val, int n, int W) {\n             //your code goes here\n        }\n};",
+      "starterJava": "class Solution {\n    public int knapsack01(int[] wt, int[] val, int n, int W) {\n  \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 409,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 319,
+    "slug": "minimum-coins",
+    "title": "Minimum coins",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/coin-change/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/minimum-coins",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-coins",
+    "topicTags": [
+      "Dynamic Programming",
+      "Greedy Algorithms",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum coins",
+      "descriptionText": "Given an integer array of coins representing coins of different denominations and an integer amount representing a total amount of money. Return the fewest number of coins that are needed to make up that amount. If that amount of money cannot be made up by any combination of the coins, return -1. There are infinite numbers of coins of each type",
+      "constraintsText": "- n=number of distinct denominations\n- 1 <= n <= 100\n- 1 <= coins[i], amount <= 10^3",
+      "examplesText": [
+        "Input: coins = [1, 2, 5], amount = 11\nOutput: 3\nExplanation:\u00a011 = 5 + 5 + 1. We need 3 coins to make up the amount 11.",
+        "Input: coins = [2, 5], amount = 3\nOutput: -1\nExplanation: It's not possible to make amount 3 with coins 2 and 5. Since we can't combine the coin 2 and 5 to make the amount 3, the output is -1.",
+        "Input: coins = [10], amount = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "amount-0",
+              "key": "amount",
+              "label": "Amount",
+              "value": "11",
+              "isReadonly": false
+            },
+            {
+              "id": "coins-1",
+              "key": "coins",
+              "label": "Coins",
+              "value": "[1, 2, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "amount-0",
+              "key": "amount",
+              "label": "Amount",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "coins-1",
+              "key": "coins",
+              "label": "Coins",
+              "value": "[2, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "amount-0",
+              "key": "amount",
+              "label": "Amount",
+              "value": "50",
+              "isReadonly": false
+            },
+            {
+              "id": "coins-1",
+              "key": "coins",
+              "label": "Coins",
+              "value": "[10]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n\tpublic:\n\tint MinimumCoins(vector<int>& coins, int amount) {\n  \n    }\n};",
+      "starterJava": "class Solution {\n    public int MinimumCoins(int[] coins, int amount) {\n\n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 410,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 324,
+    "slug": "target-sum",
+    "title": "Target sum",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/target-sum/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/target-sum",
+    "topicTags": [
+      "Dynamic Programming",
+      "Recursion & Backtracking",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Target sum",
+      "descriptionText": "Given an array nums of n integers and an integer target, build an expression using the integers from nums where each integer can be prefixed with either a '+' or '-' sign.\n\nThe goal is to achieve the target sum by evaluating all possible combinations of these signs.\n\nDetermine the number of ways to achieve the target sum and return your answer with modulo 10^9+7.",
+      "constraintsText": "- 1 \u2264 n \u2264 100\n- 0 \u2264 nums[i] \u2264 1000\n- 0 <= sum(A[i]) <= 10^4\n- -1000 <= target <= 1000",
+      "examplesText": [
+        "Input: nums = [1, 2, 7, 1, 5], target = 4\nOutput: 2\nExplanation: There are 2 ways to assign symbols to make the sum of nums be target 4.\n+1 + 2 + 7 - 1 - 5 = 4\n-1 + 2 + 7 + 1 - 5 = 4",
+        "Input: nums = [1], target = 1\nOutput: 1\nExplanation: There is only one way to assign symbols to make the sum of nums be target 1.",
+        "Input: nums = [2, 1, 3, 1, 2], target = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 7, 1, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 1, 3, 1, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n  int targetSum(int n, int target, vector<int>& nums) {\n  \n }\n};\n",
+      "starterJava": "class Solution {\n    public int targetSum(int n, int target, int[] nums) {\n     \n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 411,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 316,
+    "slug": "coin-change-ii",
+    "title": "Coin change II",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/coin-change-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/coin-change-ii-combinations",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/coin-change-ii",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Coin change II",
+      "descriptionText": "Give an array coins of n integers representing coin denominations. Your task is to find the number of distinct combinations that sum up to a specified amount of money. If it's impossible to achieve the exact amount with any combination of coins, return 0.\nSingle coin can be used any number of times.\nReturn your answer with modulo 10^9+7.",
+      "constraintsText": "- 1 <= n, coins[i], amount <= 10^3\n- All the values of coins are unique.",
+      "examplesText": [
+        "Input: coins = [2, 4,10], amount = 10\n\nOutput: 4\n\nExplanation: The four combinations are:\n10 = 10\n10 = 4 + 4 + 2\n10 = 4 + 2 + 2 + 2\n10 = 2 + 2 + 2 + 2 + 2",
+        "Input: coins = [5], amount = 5\n\nOutput: 1\n\nExplanation: There is one combination: 5 = 5.",
+        "Input: coins = [1, 2, 3, 5], amount = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "amount-0",
+              "key": "amount",
+              "label": "Amount",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "coins-1",
+              "key": "coins",
+              "label": "Coins",
+              "value": "[2, 4,10]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "amount-0",
+              "key": "amount",
+              "label": "Amount",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "coins-1",
+              "key": "coins",
+              "label": "Coins",
+              "value": "[5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "amount-0",
+              "key": "amount",
+              "label": "Amount",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "coins-1",
+              "key": "coins",
+              "label": "Coins",
+              "value": "[1, 2, 3, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n   int count(vector<int>&coins, int N, int amount) {\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int count(int[] coins, int N, int amount) {\n      \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 412,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 325,
+    "slug": "unbounded-knapsack",
+    "title": "Unbounded knapsack",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/unbounded-knapsack",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/unbounded-knapsack",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Unbounded knapsack",
+      "descriptionText": "Given two integer arrays, val and wt, each of size N, representing the values and weights of N items respectively, and an integer W, representing the maximum capacity of a knapsack, determine the maximum value achievable by selecting a subset of the items such that the total weight of the selected items does not exceed the knapsack capacity W. The goal is to maximize the sum of the values of the selected items while keeping the total weight within the knapsack's capacity.\n\nAn infinite supply of each item can be assumed.",
+      "constraintsText": "- 1 \u2264 N \u2264 500\n- 1 \u2264 W \u2264 1000\n- 1 \u2264 wt[i] \u2264 500\n- 1 \u2264 val[i] \u2264 500",
+      "examplesText": [
+        "Input: val = [5, 11, 13], wt = [2, 4, 6], W = 10\nOutput: 27\nExplanation: Select 2 items with weights 4 and 1 item with weight 2 for a total value of 11+11+5 = 27.",
+        "Input: val = [10, 40, 50, 70], wt = [1, 3, 4, 5], W = 8\nOutput: 110\nExplanation: Select items with weights 3 and 5 for a total value of 40 + 70 = 110.",
+        "Input: val = [60, 100, 120], wt = [10, 20, 30], W = 60"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "W-0",
+              "key": "W",
+              "label": "W",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "[5, 11, 13]",
+              "isReadonly": false
+            },
+            {
+              "id": "wt-2",
+              "key": "wt",
+              "label": "Wt",
+              "value": "[2, 4, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "W-0",
+              "key": "W",
+              "label": "W",
+              "value": "8",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "[10, 40, 50, 70]",
+              "isReadonly": false
+            },
+            {
+              "id": "wt-2",
+              "key": "wt",
+              "label": "Wt",
+              "value": "[1, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "W-0",
+              "key": "W",
+              "label": "W",
+              "value": "60",
+              "isReadonly": false
+            },
+            {
+              "id": "val-1",
+              "key": "val",
+              "label": "Val",
+              "value": "[60, 100, 120]",
+              "isReadonly": false
+            },
+            {
+              "id": "wt-2",
+              "key": "wt",
+              "label": "Wt",
+              "value": "[10, 20, 30]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution\n{\n    public:\n   int unboundedKnapsack(vector<int>& wt, vector<int>& val, int n, int W) {\n\n       }\n};\n",
+      "starterJava": "class Solution {\n    public int unboundedKnapsack(int[] wt, int[] val, int n, int W) {\n  \n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 413,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 6,
+    "topicTitle": "DP on subsequences",
+    "topicSlug": "dp-on-subsequences",
+    "id": 322,
+    "slug": "rod-cutting-problem",
+    "title": "Rod cutting problem",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/rod-cutting-problem",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/rod-cutting-problem",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Knapsack / Subset DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Rod cutting problem",
+      "descriptionText": "Given a rod of length N inches and an array price[] where price[i] denotes the value of a piece of rod of length i inches (1-based indexing). Determine the maximum value obtainable by cutting up the rod and selling the pieces. Make any number of cuts, or none at all, and sell the resulting pieces.",
+      "constraintsText": "- 1 \u2264 N \u2264 1000\n- 1 \u2264 price[i] \u2264 10^5",
+      "examplesText": [
+        "Input: price = [1, 6, 8, 9, 10, 19, 7, 20], N = 8\nOutput: 25\nExplanation: Cut the rod into lengths of 2 and 6 for a total price of 6 + 19= 25.",
+        "Input: price = [1, 5, 8, 9], N = 4\nOutput: 10\nExplanation: Cut the rod into lengths of 2 and 2 for a total price of 5 + 5 = 10.",
+        "Input: price = [5, 5, 8, 9, 10, 17, 17, 20], N = 8"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "price-0",
+              "key": "price",
+              "label": "Price",
+              "value": "[1, 6, 8, 9, 10, 19, 7, 20]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "price-0",
+              "key": "price",
+              "label": "Price",
+              "value": "[1, 5, 8, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "price-0",
+              "key": "price",
+              "label": "Price",
+              "value": "[5, 5, 8, 9, 10, 17, 17, 20]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n  public:\n    int rodCutting(vector<int> price, int n) {\n     \n    }\n};\n",
+      "starterJava": "class Solution{\n    public int RodCutting(int price[], int n) {\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-subsequences",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 414,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 7,
+    "topicTitle": "LIS",
+    "topicSlug": "lis-dp",
+    "id": 636,
+    "slug": "longest-increasing-subsequence",
+    "title": "Longest Increasing Subsequence",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-increasing-subsequence/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/longest-increasing-subsequence",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-increasing-subsequence",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays",
+      "Binary Search"
+    ],
+    "patternTags": [
+      "LIS / Sequence DP",
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Increasing Subsequence",
+      "descriptionText": "Given an integer array nums, return the length of the longest strictly increasing subsequence.\n\nA subsequence is a sequence derived from an array by deleting some or no elements without changing the order of the remaining elements. For example, [3, 6, 2, 7] is a subsequence of [0, 3, 1, 6, 2, 2, 7].\n\nThe task is to find the length of the longest subsequence in which every element is greater than the previous one.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- -10^6 <= nums[i] <= 10^6",
+      "examplesText": [
+        "Input: nums = [10, 9, 2, 5, 3, 7, 101, 18]\nOutput: 4\nExplanation: The longest increasing subsequence is [2, 3, 7, 101], and its length is 4.",
+        "Input: nums = [0, 1, 0, 3, 2, 3]\nOutput: 4\nExplanation: The longest increasing subsequence is [0, 1, 2, 3], and its length is 4",
+        "Input: nums = [7, 7, 7, 7, 7, 7, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 9, 2, 5, 3, 7, 101, 18]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[0, 1, 0, 3, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int LIS(vector<int>& nums) {\n      \n    }    \n};",
+      "starterJava": "class Solution {\n    public int LIS(int[] nums) {\n   \n    }\n}\n\n"
+    },
+    "topicId": "dynamic-programming--lis-dp",
+    "difficultyLabel": "Core"
+  }
+]

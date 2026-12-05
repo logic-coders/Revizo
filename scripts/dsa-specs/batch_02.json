@@ -1,0 +1,1983 @@
+[
+  {
+    "seq": 21,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 414,
+    "slug": "pattern-21",
+    "title": "Pattern 21",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-21",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 21",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n*****\n*\u00a0\u00a0 *\n*\u00a0\u00a0 *\n*\u00a0 \u00a0*\n*****\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern21(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern21(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 22,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 4,
+    "topicTitle": "Patterns",
+    "topicSlug": "patterns",
+    "id": 415,
+    "slug": "pattern-22",
+    "title": "Pattern 22",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pattern-22",
+    "topicTags": [
+      "Pattern Printing"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pattern 22",
+      "descriptionText": "Given an integer n. You need to recreate the pattern given below for any value of N. Let's say for N = 5, the pattern should look like as below:\n\n5 5 5 5 5 5 5 5 5\u00a0\n5 4 4 4 4 4 4 4 5\u00a0\n5 4 3 3 3 3 3 4 5\u00a0\n5 4 3 2 2 2 3 4 5\u00a0\n5 4 3 2 1 2 3 4 5\u00a0\n5 4 3 2 2 2 3 4 5\u00a0\n5 4 3 3 3 3 3 4 5\u00a0\n5 4 4 4 4 4 4 4 5\u00a0\n5 5 5 5 5 5 5 5 5\n\nPrint the pattern in the function given to you.",
+      "constraintsText": "- 1 <= n <= 100",
+      "examplesText": [
+        "Input: n = 4\nOutput:",
+        "Input: n = 2\nOutput:"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void pattern22(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void pattern22(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--patterns",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 23,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 367,
+    "slug": "count-all-digits-of-a-number",
+    "title": "Count all Digits of a Number",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/count-digits-in-a-number",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-all-digits-of-a-number",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count all Digits of a Number",
+      "descriptionText": "You are given an integer n. You need to return the number of digits in the number.\n\nThe number will have no leading zeroes, except when the number is 0 itself.",
+      "constraintsText": "- 0 <= n <= 5000\n- n will contain no leading zeroes except when it is 0 itself.",
+      "examplesText": [
+        "Input: n = 4\nOutput: 1\nExplanation: There is only 1 digit in 4.",
+        "Input: n = 14\nOutput: 2\nExplanation: There are 2 digits in 14.",
+        "Input: n = 234"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "14",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "234",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int countDigit(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int countDigit(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 24,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 368,
+    "slug": "count-number-of-odd-digits-in-a-number",
+    "title": "Count number of odd digits in a number",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/count-odd-digits-in-a-number",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-number-of-odd-digits-in-a-number",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count number of odd digits in a number",
+      "descriptionText": "You are given an integer n. You need to return the number of odd digits present in the number.\n\nThe number will have no leading zeroes, except when the number is 0 itself.",
+      "constraintsText": "- 0 <= n <= 5000\n- n will contain no leading zeroes except when it is 0 itself.",
+      "examplesText": [
+        "Input: n = 5\nOutput: 1\nExplanation: 5 is an odd digit.",
+        "Input: n = 25\nOutput: 1\nExplanation: The only odd digit in 25 is 5.",
+        "Input: n = 15"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "25",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "15",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int countOddDigit(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int countOddDigit(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 25,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 376,
+    "slug": "reverse-a-number",
+    "title": "Reverse a number",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-integer/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/reverse-digits-of-a-number",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-a-number",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse a number",
+      "descriptionText": "You are given an integer n. Return the integer formed by placing the digits of n in reverse order.",
+      "constraintsText": "- 0 <= n <= 5000\n- n will contain no leading zeroes except when it is 0 itself.",
+      "examplesText": [
+        "Input: n = 25\nOutput: 52\nExplanation: Reverse of 25 is 52.",
+        "Input: n = 123\nOutput: 321\nExplanation: Reverse of 123 is 321.",
+        "Input: n = 54"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "25",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "123",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "54",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int reverseNumber(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int reverseNumber(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 26,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 374,
+    "slug": "palindrome-number",
+    "title": "Palindrome Number",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/palindrome-number/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/check-whether-a-number-is-a-palindrome",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/palindrome-number",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Palindrome Number",
+      "descriptionText": "You are given an integer n. You need to check whether the number is a palindrome number or not. Return true if it's a palindrome number, otherwise return false.\n\nA palindrome number is a number which reads the same both left to right and right to left.",
+      "constraintsText": "- 0 <= n <= 5000\n- n will contain no leading zeroes except when it is 0 itself.",
+      "examplesText": [
+        "Input: n = 121\nOutput: true\nExplanation: When read from left to right : 121.\nWhen read from right to left : 121.",
+        "Input: n = 123\nOutput: false\nExplanation: When read from left to right : 123.\nWhen read from right to left : 321.",
+        "Input: 101"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "121",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "123",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "101",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isPalindrome(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isPalindrome(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 27,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 375,
+    "slug": "return-the-largest-digit-in-a-number",
+    "title": "Return the Largest Digit in a Number",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/find-the-largest-digit-in-a-number",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/return-the-largest-digit-in-a-number",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Return the Largest Digit in a Number",
+      "descriptionText": "You are given an integer n. Return the largest digit present in the number.",
+      "constraintsText": "- 0 <= n <= 5000\n- n will contain no leading zeroes except when it is 0 itself.",
+      "examplesText": [
+        "Input: n = 25\nOutput: 5\nExplanation: The largest digit in 25 is 5.",
+        "Input: n = 99\nOutput: 9\nExplanation: The largest digit in 99 is 9.",
+        "Input: n = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "25",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "99",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int largestDigit(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int largestDigit(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 28,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 371,
+    "slug": "factorial-of-a-given-number-i",
+    "title": "Factorial of a given number",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/factorial-of-a-number",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/factorial-of-a-given-number-i",
+    "topicTags": [
+      "Mathematics",
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Factorial of a given number",
+      "descriptionText": "You are given an integer n. Return the value of n! or n factorial.\n\nFactorial of a number is the product of all positive integers less than or equal to that number.",
+      "constraintsText": "- 0 <= n <= 10",
+      "examplesText": [
+        "Input: n = 2\nOutput: 2\nExplanation: 2! = 1 * 2 = 2.",
+        "Input: n = 0\nOutput: 1\nExplanation: 0! is defined as 1.",
+        "Input: 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "0",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int factorial(int n) {\n\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int factorial(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 29,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 366,
+    "slug": "check-if-the-number-if-armstrong",
+    "title": "Check if the Number is Armstrong",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/armstrong-number/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/armstrong-number",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-the-number-if-armstrong",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if the Number is Armstrong",
+      "descriptionText": "You are given an integer n. You need to check whether it is an armstrong number or not. Return true if it is an armstrong number, otherwise return false.\n\nAn armstrong number is a number which is equal to the sum of the digits of the number, raised to the power of the number of digits.",
+      "constraintsText": "- 0 <= n <= 10^9",
+      "examplesText": [
+        "Input: n = 153\nOutput: true\nExplanation: Number of digits : 3.\n1^3 + 5^3 + 3^3 = 1 + 125 + 27 = 153.\nTherefore, it is an Armstrong number.",
+        "Input: n = 12\nOutput: false\nExplanation: Number of digits : 2.\n1^2 + 2^2 = 1 + 4 = 5.\nTherefore, it is not an Armstrong number.",
+        "Input: n = 370"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "153",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "12",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "370",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isArmstrong(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isArmstrong(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 30,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 364,
+    "slug": "check-for-perfect-number",
+    "title": "Check for Perfect Number",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/perfect-number/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/perfect-number",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-for-perfect-number",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check for Perfect Number",
+      "descriptionText": "You are given an integer n. You need to check if the number is a perfect number or not. Return true if it is a perfect number, otherwise, return false.\n\nA perfect number is a number whose proper divisors (excluding the number itself) add up to the number itself.",
+      "constraintsText": "- 1 <= n <= 5000",
+      "examplesText": [
+        "Input: n = 6\nOutput: true\nExplanation: Proper divisors of 6 are 1, 2, 3.\n1 + 2 + 3 = 6.",
+        "Input: n = 4\nOutput: false\nExplanation: Proper divisors of 4 are 1, 2.\n1 + 2 = 3.",
+        "Input: n = 28"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isPerfect(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isPerfect(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 31,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 365,
+    "slug": "check-for-prime-number",
+    "title": "Check for Prime Number",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/check-whether-a-number-is-prime",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-for-prime-number",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check for Prime Number",
+      "descriptionText": "You are given an integer n. You need to check if the number is prime or not. Return true if it is a prime number, otherwise return false.\n\nA prime number is a number which has no divisors except 1 and itself.",
+      "constraintsText": "- 1 <= n <= 5000",
+      "examplesText": [
+        "Input: n = 5\nOutput: true\nExplanation: The only divisors of 5 are 1 and 5 , So the number 5 is prime.",
+        "Input: n = 8\nOutput: false\nExplanation: The divisors of 8 are 1, 2, 4, 8, thus it is not a prime number.",
+        "Input: n = 9"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "17",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isPrime(int n) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isPrime(int n) {\n          //your code goes here\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 32,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 369,
+    "slug": "count-of-prime-numbers-till-n",
+    "title": "Count of Prime Numbers till N",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/count-primes/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-of-prime-numbers-till-n",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count of Prime Numbers till N",
+      "descriptionText": "You are given an integer n. You need to find out the number of prime numbers in the range [1, n] (inclusive). Return the number of prime numbers in the range.\n\nA prime number is a number which has no divisors except, 1 and itself.",
+      "constraintsText": "- 2 <= n <= 1000",
+      "examplesText": [
+        "Input: n = 6\nOutput: 3\nExplanation: Prime numbers in the range [1, 6] are 2, 3, 5.",
+        "Input: n = 10\nOutput: 4\nExplanation: Prime numbers in the range [1, 10] are 2, 3, 5, 7.",
+        "Input: n = 20"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "20",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int primeUptoN(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int primeUptoN(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 33,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 372,
+    "slug": "gcd-of-two-numbers",
+    "title": "GCD of Two Numbers",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/gcd-euclidean-algorithm",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/gcd-of-two-numbers",
+    "topicTags": [
+      "Mathematics",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "GCD of Two Numbers",
+      "descriptionText": "You are given two integers n1 and n2. You need find the Greatest Common Divisor (GCD) of the two given numbers. Return the GCD of the two numbers.\n\nThe Greatest Common Divisor (GCD) of two integers is the largest positive integer that divides both of the integers.",
+      "constraintsText": "- 1 <= n1, n2 <= 1000",
+      "examplesText": [
+        "Input: n1 = 4, n2 = 6\nOutput: 2\nExplanation: Divisors of n1 = 1, 2, 4, Divisors of n2 = 1, 2, 3, 6\nGreatest Common divisor = 2.",
+        "Input: n1 = 9, n2 = 8\nOutput: 1\nExplanation: Divisors of n1 = 1, 3, 9 Divisors of n2 = 1, 2, 4, 8.\nGreatest Common divisor = 1.",
+        "Input: n1 = 6, n2 = 12"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "9",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "15",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "18",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int GCD(int n1,int n2) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int GCD(int n1, int n2) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 34,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 373,
+    "slug": "lcm-of-two-numbers",
+    "title": "LCM of two numbers",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/lcm-of-two-numbers",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/lcm-of-two-numbers",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "LCM of two numbers",
+      "descriptionText": "You are given two integers n1 and n2. You need find the Lowest Common Multiple (LCM) of the two given numbers. Return the LCM of the two numbers.\n\nThe Lowest Common Multiple (LCM) of two integers is the lowest positive integer that is divisible by both the integers.",
+      "constraintsText": "- 1 <= n1, n2 <= 1000",
+      "examplesText": [
+        "Input: n1 = 4, n2 = 6\nOutput: 12\nExplanation: 4 * 3 = 12, 6 * 2 = 12.\n12 is the lowest integer that is divisible both 4 and 6.",
+        "Input: n1 = 3, n2 = 5\nOutput: 15\nExplanation: 3 * 5 = 15, 5 * 3 = 15.\n15 is the lowest integer that is divisible both 3 and 5.",
+        "Input: n1 = 4, n2 = 12"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "11",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int LCM(int n1,int n2) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int LCM(int n1, int n2) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 35,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 8,
+    "topicTitle": "Basic Maths",
+    "topicSlug": "basic-maths",
+    "id": 370,
+    "slug": "divisors-of-a-number",
+    "title": "Divisors of a Number",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/count-divisors",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/divisors-of-a-number",
+    "topicTags": [
+      "Mathematics",
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Divisors of a Number",
+      "descriptionText": "You are given an integer n. You need to find all the divisors of n. Return all the divisors of n as an array or list in a sorted order.\n\nA number which completely divides another number is called it's divisor.",
+      "constraintsText": "- 1 <= n <= 1000",
+      "examplesText": [
+        "Input: n = 6\nOutput = [1, 2, 3, 6]\nExplanation: The divisors of 6 are 1, 2, 3, 6.",
+        "Input: n = 8\nOutput: [1, 2, 4, 8]\nExplanation: The divisors of 8 are 1, 2, 4, 8.",
+        "Input: n = 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> divisors(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int[] divisors(int n) {\n\n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-maths",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 36,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 9,
+    "topicTitle": "Basic Arrays",
+    "topicSlug": "basic-arrays",
+    "id": 343,
+    "slug": "sum-of-array-elements",
+    "title": "Sum of Array Elements",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/sum-of-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sum-of-array-elements",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sum of Array Elements",
+      "descriptionText": "Given an array arr of size n, the task is to find the sum of all the elements in the array.",
+      "constraintsText": "- 1 <= n <= 10^5\n- 1 <= arr[i] <= 10^4",
+      "examplesText": [
+        "Input: n=5, arr = [1,2,3,4,5]\n\nOutput: 15\n\nExplanation: Sum of all the elements is 1+2+3+4+5 = 15",
+        "Input:\u00a0n=6, arr = [1,2,1,1,5,1]\n\nOutput: 11\n\nExplanation: Sum of all the elements is 1+2+1+1+5+1 = 11",
+        "Input:\u00a0n=3, arr = [2,1,1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,3,4,5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,1,1,5,1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2,1,1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n\tint sum(int arr[], int n) {\n\t  \n\t}\n};",
+      "starterJava": "class Solution {\n  public  int sum(int arr[], int n) {\n      \n    }\n}\n"
+    },
+    "topicId": "beginner-problem--basic-arrays",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 37,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 9,
+    "topicTitle": "Basic Arrays",
+    "topicSlug": "basic-arrays",
+    "id": 341,
+    "slug": "count-of-odd-numbers-in-array",
+    "title": "Count of odd numbers in Array",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/odd-elements-in-an-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-of-odd-numbers-in-array",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count of odd numbers in Array",
+      "descriptionText": "Given an array of n elements. The task is to return the count of the number of odd numbers in the array.",
+      "constraintsText": "- 1 <= n <= 10^5\n- 1 <= arr[i] <= 10^4",
+      "examplesText": [
+        "Input: n=5, array = [1,2,3,4,5]\n\nOutput: 3\n\nExplanation: The three odd elements are (1,3,5).",
+        "Input:\u00a0n=6, array = [1,2,1,1,5,1]\n\nOutput: 5\n\nExplanation: The five odd elements are one 5 and four 1's.",
+        "Input: n=5, array = [1,3,5,7,9]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,3,4,5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,1,1,5,1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,3,5,7,9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int countOdd(int arr[], int n){\n          \n    }\n};\n",
+      "starterJava": "class Solution{\n    public int countOdd(int[] arr, int n) {\n       \n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-arrays",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 38,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 9,
+    "topicTitle": "Basic Arrays",
+    "topicSlug": "basic-arrays",
+    "id": 340,
+    "slug": "check-if-the-array-is-sorted-i",
+    "title": "Check if the Array is Sorted I",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/check-if-an-array-is-sorted-in-ascending-order",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-the-array-is-sorted-i",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if the Array is Sorted I",
+      "descriptionText": "Given an array arr of size n, the task is to check if the given array is sorted in (ascending / Increasing / Non-decreasing) order. If the array is sorted then return True, else return False.",
+      "constraintsText": "- 1 \u2264 n \u2264 10^6\n- - 10^9 \u2264 arr[i] \u2264 10^9",
+      "examplesText": [
+        "Input: n = 5, arr = [1,2,3,4,5]\n\nOutput: True\n\nExplanation: The given array is sorted i.e Every element in the array is smaller than or equals to its next values, So the answer is True.",
+        "Input: n = 5, arr = [5,4,6,7,8]\n\nOutput: False\n\nExplanation: The given array is Not sorted i.e Every element in the array is not smaller than or equal to its next values, So the answer is False. Here element 5 is not smaller than or equal to its future elements.",
+        "Input: n = 5, arr = [5,4,3,2,1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,3,4,5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5,4,6,7,8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5,4,3,2,1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool arraySortedOrNot(int arr[], int n) {\n\n    }\n};\n",
+      "starterJava": "class Solution {\n    boolean arraySortedOrNot(int[] arr, int n) {\n       \n    }\n}"
+    },
+    "topicId": "beginner-problem--basic-arrays",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 39,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 9,
+    "topicTitle": "Basic Arrays",
+    "topicSlug": "basic-arrays",
+    "id": 342,
+    "slug": "reverse-an-array",
+    "title": "Reverse an array",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-an-array",
+    "topicTags": [
+      "Arrays",
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse an array",
+      "descriptionText": "Given an array arr of n elements. The task is to reverse the given array. The reversal of array should be inplace.",
+      "constraintsText": "1 <= n <= 10^4\n1 <= arr[i] <= 10^5",
+      "examplesText": [
+        "Input: n=5, arr = [1,2,3,4,5]\n\nOutput: [5,4,3,2,1]\n\nExplanation: The reverse of the array [1,2,3,4,5] is [5,4,3,2,1]",
+        "Input:\u00a0n=6, arr = [1,2,1,1,5,1]\n\nOutput: [1,5,1,1,2,1]\n\nExplanation: The reverse of the array [1,2,1,1,5,1] is [1,5,1,1,2,1].",
+        "Input:\u00a0n=3, arr = [1,2,1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,3,4,5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,1,1,5,1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    void reverse(int arr[], int n){\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public void reverse(int[] arr, int n) {\n   \n    }\n}\n\n"
+    },
+    "topicId": "beginner-problem--basic-arrays",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 40,
+    "moduleOrder": 1,
+    "moduleTitle": "Beginner Problems",
+    "moduleSlug": "beginner-problem",
+    "topicOrder": 10,
+    "topicTitle": "Basic Hashing",
+    "topicSlug": "basic-hashing",
+    "id": 344,
+    "slug": "highest-occurring-element-in-an-array",
+    "title": "Highest Occurring Element in an Array",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/frequency-of-the-most-frequent-element/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/hashing/highest-freq-element",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/highest-occurring-element-in-an-array",
+    "topicTags": [
+      "Hashing"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Highest Occurring Element in an Array",
+      "descriptionText": "Given an array nums of n integers, find the most frequent element in it i.e., the element that occurs the maximum number of times. If there are multiple elements that appear a maximum number of times, find the smallest of them.\n\nPlease note that this section might seem a bit difficult without prior knowledge on what hashing is, we will soon try to add basics concepts for your ease! If you know the concepts already please go ahead to give a shot to the problem. Cheers!",
+      "constraintsText": "- 1 <= n <= 10^5\n- 1 <= nums[i] <= 10^4",
+      "examplesText": [
+        "Input: nums = [1, 2, 2, 3, 3, 3]\nOutput: 3\nExplanation: The number 3 appears the most (3 times).\u00a0It is the most frequent element.",
+        "Input: nums = [4, 4, 5, 5, 6]\nOutput: 4\nExplanation: Both 4 and 5 appear twice, but 4 is smaller. So, 4 is the most frequent element.",
+        "Input: nums = [2, 4, 3, 2, 5, 4]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 2, 3, 3, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 4, 5, 5, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 9 ,7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int mostFrequentElement(vector<int>& nums) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int mostFrequentElement(int[] nums) {\n     \n    }\n}\n\n\n"
+    },
+    "topicId": "beginner-problem--basic-hashing",
+    "difficultyLabel": "Core"
+  }
+]

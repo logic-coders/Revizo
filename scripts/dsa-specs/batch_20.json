@@ -1,0 +1,2189 @@
+[
+  {
+    "seq": 375,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 6,
+    "topicTitle": "Minimum Spanning Tree",
+    "topicSlug": "minimum-spanning-tree",
+    "id": 516,
+    "slug": "disjoint-set-",
+    "title": "Disjoint Set",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/disjoint-set-union",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/disjoint-set-",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Disjoint Set Union",
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Disjoint Set ",
+      "descriptionText": "Design a disjoint set (also called union-find) data structure that supports the following operations:\n\nDisjointSet(int n) initializes the disjoint set with n elements.\nvoid unionByRank(int u, int v) merges the sets containing u and v using the rank heuristic.\nvoid unionBySize(int u, int v) merges the sets containing u and v using the size heuristic.\nbool find(int u, int v) checks if the elements u and v are in the same set and returns true if they are, otherwise false.",
+      "constraintsText": "- 1 <= n <= 10^4\n- 0 <= u, v < n\n- At most 5 * 10^4 calls will be made to unionByRank, unionBySize, and find",
+      "examplesText": [
+        "Input:\n[\"DisjointSet\", \"unionByRank\", \"unionBySize\", \"find\", \"find\"]\n[[5], [0, 1], [2, 3], [0, 1], [0, 3]]\n\nOutput:\n[null, null, null, true, false]\n\nExplanation:\nDisjointSet ds = new DisjointSet(5); // Initialize a disjoint set with 5 elements\nds.unionByRank(0, 1); // Merge sets containing 0 and 1 using rank\nds.unionBySize(2, 3); // Merge sets containing 2 and 3 using size\nds.find(0, 1); // Returns true as 0 and 1 are in the same set\nds.find(0, 3); // Returns false as 0 and 3 are not in the same set",
+        "Input:\n[\"DisjointSet\", \"unionBySize\", \"unionBySize\", \"find\", \"find\"]\n[[3], [0, 1], [1, 2], [0, 2], [0, 1]]\n\nOutput:\n[null, null, null, true, true]\n\nExplanation:\nDisjointSet ds = new DisjointSet(3); // Initialize a disjoint set with 3 elements\nds.unionBySize(0, 1); // Merge sets containing 0 and 1 using size\nds.unionBySize(1, 2); // Merge sets containing 1 and 2 using rank\nds.find(0, 2); // Returns true as 0 and 2 are in the same set\nds.find(0, 1); // Returns true as 0 and 1 are in the same set",
+        "Input:\n[\"DisjointSet\", \"unionByRank\", \"unionBySize\", \"unionByRank\", \"find\", \"find\"]\n[[5], [0, 1], [3, 4], [1, 2], [0, 2], [1, 3]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1, 0, 1], [2, 2, 3], [3, 0, 1], [3,0, 3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[2, 0, 1], [2,1, 2], [3,0, 2], [3,0, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1,0, 1], [2,3, 4], [1,1, 2], [3,0, 2], [3,1, 3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class DisjointSet {\npublic:\n    DisjointSet(int n) {\n     \n    }\n\n    bool find(int u, int v) {\n    }\n\n    void unionByRank(int u, int v) {\n     \n    }\n\n    void unionBySize(int u, int v) {\n       \n    }\n};\n",
+      "starterJava": "class DisjointSet {\n    public DisjointSet(int n) {\n      \n    }\n\n\n    public boolean find(int u, int v) {\n    }\n\n    public void unionByRank(int u, int v) {\n        \n    }\n\n    public void unionBySize(int u, int v) {\n        \n    }\n}\n"
+    },
+    "topicId": "graph--minimum-spanning-tree",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 376,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 6,
+    "topicTitle": "Minimum Spanning Tree",
+    "topicSlug": "minimum-spanning-tree",
+    "id": 517,
+    "slug": "find-the-mst-weight",
+    "title": "Find the MST weight",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/connecting-cities-with-minimum-cost/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/find-the-mst-weight",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-the-mst-weight",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Disjoint Set Union",
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find the MST weight",
+      "descriptionText": "You are given a weighted, undirected, and connected graph with V vertices numbered from 0 to V-1.\n\nThe graph is provided in the form of an adjacency list, where each entry adj[u] contains a list of pairs [v, w], representing an edge between vertex u and vertex v with weight w.\n\nFind the sum of the weights of the edges in the Minimum Spanning Tree (MST) of the graph.\u00a0\n\nA minimum spanning tree (MST) or minimum weight spanning tree is a subset of the edges of a connected, edge-weighted undirected graph that connects all the vertices together, without any cycles and with the minimum possible total edge weight.\n\nNote : The input to the function in code editor is giving in form of adjacency list.",
+      "constraintsText": "- 2 \u2264 V \u2264 10^3\n- V-1 \u2264 E \u2264 10^4\n- 1 \u2264 w \u2264 10^5",
+      "examplesText": [
+        "Input: V = 4, adj = [[[1, 1], [3, 4]],\u00a0[[0, 1], [2, 2]],\u00a0[[1, 2], [3, 3]],\u00a0[[0, 4], [2, 3]]\nOutput: 6\nExplanation:\u00a0\nEdges included in the MST:\n- From node 0 \u2192 [1, 1] (weight 1)\n- From node 1 \u2192 [2, 2] (weight 2)\n- From node 2 \u2192 [3, 3] (weight 3)\nThe total MST weight is 1 + 2 + 3 = 6.\nThese edges connect all vertices (0, 1, 2, 3) with minimum cost.",
+        "Input: V = 3, adj = [[[1, 5], [2, 15]],\u00a0[[0, 5], [2, 10]],\u00a0[[0, 15], [1, 10]]]\nOutput: 15\nExplanation:\u00a0\nEdges included in the MST:\n- From node 0 \u2192 [1, 5] (weight 5)\n- From node 1 \u2192 [2, 10] (weight 10)\nThe total weight of the MST is 5+10 = 15",
+        "Input: V = 4, adj = [[[1, 1], [3, 4]],\u00a0[[0, 1], [2, 2]],\u00a0[[1, 2], [3, 3]],\u00a0[[0, 4], [2, 3]]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0, 1, 1], [1, 2, 2], [2, 3, 3], [0, 3, 4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": " [[0, 1, 5], [1, 2, 10], [2,0,15]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "V-0",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "edges-1",
+              "key": "edges",
+              "label": "Edges",
+              "value": " [[0, 1, 1], [1, 2, 2], [2, 3, 3], [0, 3, 4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n    int spanningTree(int V, vector<vector<int>> adj[]) {\n       \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int spanningTree(int V, List<List<List<Integer>>> adj) {\n        \n    }\n}\n\n"
+    },
+    "topicId": "graph--minimum-spanning-tree",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 377,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 7,
+    "topicTitle": "Hard Problems II",
+    "topicSlug": "hard-problems-ii",
+    "id": 515,
+    "slug": "number-of-operations-to-make-network-connected",
+    "title": "Number of operations to make network connected",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-operations-to-make-network-connected/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-operations-to-make-network-connected",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Disjoint Set Union"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of operations to make network connected",
+      "descriptionText": "Given a graph with n vertices and m edges. The graph is represented by an array Edges, where Edge[i] = [a, b] indicates an edge between vertices a and b. One edge can be removed from anywhere and added between any two vertices in one operation. Find the minimum number of operations that will be required to make the graph connected. If it is not possible to make the graph connected, return -1.",
+      "constraintsText": "- \u00a0\u00a01 <= n <= 10^4\n- \u00a0\u00a01 <= Edge.length <= 10^4\n- \u00a0\u00a0Edge[i].length == 2",
+      "examplesText": [
+        "Input : n = 4, Edge =[ [0,\u00a01], [ 0, 2], [1, 2]]\n\nOutput: 1\nExplanation: We need a minimum of 1 operation to make the two components connected. We can remove the edge (1,2) and add the edge between node 2 and node 3 like the following:",
+        "Input: n = 9, Edge = [[0,1],[0,2],[0,3],[1,2],[2,3],[4,5],[5,6],[7,8]]\nOutput: 2\nExplanation: We need a minimum of 2 operations to make the two components connected. We can remove the edge (0,2) and add the edge between node 3 and node 4 and we can remove the edge (0,3) and add it between nodes 6 and 8 like the following:",
+        "Input: n = 4, Edge =[[0,\u00a01]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Edge-0",
+              "key": "Edge",
+              "label": "Edge",
+              "value": "[ [0, 1], [ 0, 2], [1, 2]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Edge-0",
+              "key": "Edge",
+              "label": "Edge",
+              "value": "[[0,1],[0,2],[0,3],[1,2],[2,3],[4,5],[5,6],[7,8]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Edge-0",
+              "key": "Edge",
+              "label": "Edge",
+              "value": "[[0, 1]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int solve(int n, vector<vector<int>> &Edge){\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int solve(int n, int[][] Edge) {\n      \n    }\n}"
+    },
+    "topicId": "graph--hard-problems-ii",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 378,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 7,
+    "topicTitle": "Hard Problems II",
+    "topicSlug": "hard-problems-ii",
+    "id": 511,
+    "slug": "accounts-merge",
+    "title": "Accounts merge",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/accounts-merge/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/accounts-merge",
+    "topicTags": [
+      "Graphs",
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Disjoint Set Union"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Accounts merge",
+      "descriptionText": "Given a list of accounts where each element account [i] is a list of strings, where the first element account [i][0]\u00a0is a name, and the rest of the elements are emails representing emails of the account.\n\nNow, merge these accounts. Two accounts definitely belong to the same person if there is some common email to both accounts. Note that even if two accounts have the same name, they may belong to different people as people could have the same name. A person can have any number of accounts initially, but all of their accounts definitely have the same name.\n\nAfter merging the accounts, return the accounts in the following format: the first element of each account is the name, and the rest of the elements are emails in sorted order.",
+      "constraintsText": "\u00b7\u00a0\u00a01 <= N <= 1000\n\u00b7\u00a0\u00a02 <= accounts[i].size <= 15\n\u00b7\u00a0\u00a01 <= accounts[i][j].size <= 30\n\u00b7\u00a0\u00a0accounts[i][0] consists of English letters.",
+      "examplesText": [
+        "Input: N = 4,\naccounts =\n[[\"John\",\"johnsmith@mail.com\",\"john_newyork@mail.com\"],\n[\"John\",\"johnsmith@mail.com\",\"john00@mail.com\"],\n[\"Mary\",\"mary@mail.com\"],\n[\"John\",\"johnnybravo@mail.com\"]]\n\nOutput: [[\"John\",\"john00@mail.com\",\"john_newyork@mail.com\", \"johnsmith@mail.com\"],\n[\"Mary\",\"mary@mail.com\"],\n[\"John\",\"johnnybravo@mail.com\"]]\n\nExplanation: The first and the second John are the same person as they have a common email. But the third Mary and fourth John are not the same as they do not have any common email.\u00a0The result can be in any order but the emails must be in sorted order. The following is also a valid result:\n[['Mary', 'mary@mail.com'],\n['John', 'johnnybravo@mail.com'],\n['John', 'john00@mail.com' , 'john_newyork@mail.com', 'johnsmith@mail.com' ]]",
+        "Input: N = 6,\naccounts =\n[[\"John\",\"j1@com\",\"j2@com\",\"j3@com\"],\n[\"John\",\"j4@com\"],\n[\"Raj\",\u201dr1@com\u201d, \u201cr2@com\u201d],\n[\"John\",\"j1@com\",\"j5@com\"],\n[\"Raj\",\u201dr2@com\u201d, \u201cr3@com\u201d],\n[\"Mary\",\"m1@com\"]]\n\nOutput: [[\"John\",\"j1@com\",\"j2@com\",\"j3@com\",\"j5@com\"],\n[\"John\",\"j4@com\"],\n[\"Raj\",\u201dr1@com\u201d, \u201cr2@com\u201d,\u00a0\u201cr3@com\u201d],\n[\"Mary\",\"m1@com\"]]\n\nExplanation: The first and the fourth John are the same person here as they have a common email. And the third and the fifth Raj are also the same person. So, the same accounts are merged.",
+        "Input: N = 3,\n\naccounts = [\n\u00a0\u00a0[\"Alice\", \"alice@mail.com\", \"alice_work@mail.com\"],\n\u00a0\u00a0[\"Bob\", \"bob@gmail.com\"],\n\u00a0\u00a0[\"Alice\", \"alice_personal@mail.com\", \"alice@mail.com\"]\n]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "accounts-0",
+              "key": "accounts",
+              "label": "Accounts",
+              "value": "[['John', 'johnsmith@mail.com', 'john_newyork@mail.com'],  ['John', 'johnsmith@mail.com','john00@mail.com'],  ['Mary','mary@mail.com'],  ['John','johnnybravo@mail.com']]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "accounts-0",
+              "key": "accounts",
+              "label": "Accounts",
+              "value": "[['John','j1@com','j2@com', 'j3@com'],  ['John', 'j4@com'],  ['Raj','r1@com', 'r2@com'],  ['John','j1@com','j5@com'],  ['Raj','r2@com', 'r3@com'],  ['Mary\",\"m1@com']]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "accounts-0",
+              "key": "accounts",
+              "label": "Accounts",
+              "value": "[    [\"Alice\", \"alice@mail.com\", \"alice_work@mail.com\"],    [\"Bob\", \"bob@gmail.com\"],    [\"Alice\", \"alice_personal@mail.com\", \"alice@mail.com\"]  ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    vector<vector<string>> accountsMerge(vector<vector<string>> accounts){\n        \n    }\n};",
+      "starterJava": "class Solution {\n    static List<List<String>> accountsMerge(List<List<String>> accounts) {\n       \n    }\n}\n     "
+    },
+    "topicId": "graph--hard-problems-ii",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 379,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 7,
+    "topicTitle": "Hard Problems II",
+    "topicSlug": "hard-problems-ii",
+    "id": 514,
+    "slug": "number-of-islands-ii",
+    "title": "Number of islands II",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-islands-ii/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-islands-ii",
+    "topicTags": [
+      "Graphs",
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Disjoint Set Union"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of islands II",
+      "descriptionText": "Given n, m denoting the row and column of the 2D matrix, and an array A of size k denoting the number of operations. Matrix elements are 0 if there is water or 1 if there is land. Originally, the 2D matrix is all 0 which means there is no land in the matrix.\n\nThe array has k operator(s) and each operator has two integers A[i][0], A[i][1] means that you can change the cell matrix[A[i][0]][A[i][1]] from sea to island. Return how many islands are there in the matrix after each operation.\n\nThe directions to check for the island are up, down, right, left. The answer array will be of size k.",
+      "constraintsText": "- \u00a0\u00a01 <= n, m <= 1000\n- \u00a0\u00a01 <= k <= 10^4\n- \u00a0\u00a00 <= A[i][0] < n\n- \u00a0\u00a00 <= A[i][1] < m",
+      "examplesText": [
+        "Input: n = 4, m = 5, k = 4, A = [[1,1],[0,1],[3,3],[3,4]]\u00a0\nOutput: [1, 1, 2, 2]\nExplanation: The following illustration is the representation of the operation:",
+        "Input: n = 4, m = 5, k = 12, A = [[0,0],[0,0],[1,1],[1,0],[0,1],[0,3],[1,3],[0,4], [3,2], [2,2],[1,2], [0,2]]\u00a0\nOutput: [1, 1, 2, 1, 1, 2, 2, 2, 3, 3, 1, 1]\u00a0\nExplanation: If we follow the process like in example 1, we will get the above result.",
+        "Input: n = 2, m = 2, k = 4, A = [[0,0],[0,1],[1,0],[1,1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "A-0",
+              "key": "A",
+              "label": "A",
+              "value": "[[1,1],[0,1],[3,3],[3,4]] ",
+              "isReadonly": false
+            },
+            {
+              "id": "m-1",
+              "key": "m",
+              "label": "M",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "n-2",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "A-0",
+              "key": "A",
+              "label": "A",
+              "value": "[[0,0],[0,0],[1,1],[1,0],[0,1],[0,3],[1,3],[0,4], [3,2], [2,2],[1,2], [0,2]] ",
+              "isReadonly": false
+            },
+            {
+              "id": "m-1",
+              "key": "m",
+              "label": "M",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "n-2",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "A-0",
+              "key": "A",
+              "label": "A",
+              "value": " [[0,0],[0,1],[1,0],[1,1]] ",
+              "isReadonly": false
+            },
+            {
+              "id": "m-1",
+              "key": "m",
+              "label": "M",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "n-2",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\nvector<int> numOfIslands(int n, int m, vector<vector<int>> &A){\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public List<Integer> numOfIslands(int n, int m, int[][] A) {\n        \n    }\n}\n\n\n"
+    },
+    "topicId": "graph--hard-problems-ii",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 380,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 7,
+    "topicTitle": "Hard Problems II",
+    "topicSlug": "hard-problems-ii",
+    "id": 512,
+    "slug": "making-a-large-island",
+    "title": "Making a large island",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/making-a-large-island/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/making-a-large-island",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/making-a-large-island",
+    "topicTags": [
+      "Graphs",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Disjoint Set Union"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Making a large island",
+      "descriptionText": "Given an n x n binary matrix grid, it is allowed to change at most one 0 to 1. A group of connected 1s forms an island, where two 1s are connected if they share one of their sides.\n\nReturn the size of the largest island in the grid after applying this operation.",
+      "constraintsText": "- 1 <= n <= 500\n- 0 <= grid[i][j] <= 1",
+      "examplesText": [
+        "Input: grid = [[1,0],[0,1]]\nOutput: 3\nExplanation: We change any one 0 to 1 and connect two 1s, then we get an island with maximum area = 3.",
+        "Input:\u00a0grid = [[1,1],[1,1]]\nOutput: 4\nExplanation: The largest island already exists with size 4.",
+        "Input: grid = [[1,1],[1,0]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[1,0],[0,1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[1,1],[1,1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "grid-0",
+              "key": "grid",
+              "label": "Grid",
+              "value": "[[1,1],[1,0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int largestIsland(vector<vector<int>>& grid) {\n        \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int largestIsland(int[][] grid) {\n      \n    }\n}\n\n\n"
+    },
+    "topicId": "graph--hard-problems-ii",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 381,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 7,
+    "topicTitle": "Hard Problems II",
+    "topicSlug": "hard-problems-ii",
+    "id": 513,
+    "slug": "most-stones-removed-with-same-row-or-column",
+    "title": "Most stones removed with same row or column",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/most-stones-removed-same-row-column",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/most-stones-removed-with-same-row-or-column",
+    "topicTags": [
+      "Graphs",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Disjoint Set Union"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Most stones removed with same row or column",
+      "descriptionText": "There are n stones at integer coordinate points on a 2D plane, with at most one stone per coordinate point. Some stones need to be removed.A stone can be removed if it shares the same row or the same column as another stone that has not been removed.\n\nGiven an array of stones of length n where stones[i] = [x_i, y_i] represents the location of the ith stone, return the maximum possible number of stones that can be removed.",
+      "constraintsText": "- \u00a0\u00a01 <= n <=1000\n- \u00a0\u00a00 <= x[i], y[i]<= 10^4\n- \u00a0\u00a0No two stones are at same position.",
+      "examplesText": [
+        "Input : n=6, stones = [[0, 0],[ 0, 1], [1, 0],[1, 2],[2, 1],[2, 2]]\nOutput: 5\nExplanation: One of the many ways to remove 5 stones is to remove the following stones:\n[0,0], [1,0], [0,1], [2,1], [1,2]",
+        "Input : n = 6, stones = [[0, 0], [0, 2],\u00a0[1, 3], [3, 1], [3, 2], [4, 3]]\nOutput: 4\nExplanation: We can remove the following stones: [0,0], [0,2], [1,3], [3,1]",
+        "Input: n = 2, stones = [[0, 0], [0, 2]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "stones-0",
+              "key": "stones",
+              "label": "Stones",
+              "value": "[[0, 0],[ 0, 1], [1, 0],[1, 2],[2, 1],[2, 2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "stones-0",
+              "key": "stones",
+              "label": "Stones",
+              "value": "[[0, 0], [0, 2], [1, 3], [3, 1], [3, 2], [4, 3]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "stones-0",
+              "key": "stones",
+              "label": "Stones",
+              "value": "[[0, 0], [0, 2]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int maxRemove(vector<vector<int>>& stones, int n) {\n      \n    }\n};",
+      "starterJava": "class Solution {\n    public int maxRemove(int[][] stones, int n) {\n\n    }\n};\n"
+    },
+    "topicId": "graph--hard-problems-ii",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 382,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 8,
+    "topicTitle": "Additional Algorithms",
+    "topicSlug": "additional-algorithms",
+    "id": 498,
+    "slug": "kosaraju's-algorithm",
+    "title": "Kosaraju's algorithm",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-number-of-non-overlapping-substrings/discuss/766485/kosaraju-algorithm-on",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/kosarajus-algorithm",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/kosaraju's-algorithm",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Kosaraju's algorithm",
+      "descriptionText": "You are given a directed graph with V vertices, numbered from 0 to V \u2212 1, and its adjacency list Adj, where Adj[i] contains all vertices j such that there is a directed edge from vertex i to vertex j.\nYour task is to find the number of strongly connected components (SCCs) in the graph.",
+      "constraintsText": "1 \u2264 V \u2264 5000\n0 \u2264 E \u2264 (V*(V-1))\n0 \u2264 a_i, b_i \u2264 V-1",
+      "examplesText": [
+        "Input: V=5, Adj=[[2,3],[0],[1],[4],[]]\n\nOutput: 3\nExplanation: Three strongly connected components are marked below:",
+        "Input: V=8, Adj=[[1],[2],[0,3],[4],[5,7],[6],[4,7],[]]\nOutput: 4\nExplanation: Four strongly connected components are marked below:",
+        "Input: V=3, Adj=[[1], [2],[]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "E-0",
+              "key": "E",
+              "label": "E",
+              "value": "[[0,2], [1,0], [2,1], [0,3], [3,4]] ",
+              "isReadonly": false
+            },
+            {
+              "id": "V-1",
+              "key": "V",
+              "label": "V",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "E-0",
+              "key": "E",
+              "label": "E",
+              "value": "[[0,1], [1,2], [2,0], [2,3], [3,4], [4,5], [4,7], [5,6], [6,4], [6,7]]",
+              "isReadonly": false
+            },
+            {
+              "id": "V-1",
+              "key": "V",
+              "label": "V",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "E-0",
+              "key": "E",
+              "label": "E",
+              "value": "[[0,1], [1,2]]",
+              "isReadonly": false
+            },
+            {
+              "id": "V-1",
+              "key": "V",
+              "label": "V",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\npublic:\n    int kosaraju(int V, vector<int> adj[]){\n      \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int kosaraju(int V, ArrayList<ArrayList<Integer>> adj) {\n    \n    }\n}\n\n"
+    },
+    "topicId": "graph--additional-algorithms",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 383,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 8,
+    "topicTitle": "Additional Algorithms",
+    "topicSlug": "additional-algorithms",
+    "id": 497,
+    "slug": "bridges-in-graph",
+    "title": "Bridges in graph",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/critical-connections-in-a-network/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/bridges-in-graph-tarjan-algorithm",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/bridges-in-graph",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Bridges in graph",
+      "descriptionText": "Given an undirected connected Graph with V vertices (Numbered from 0 to V-1) and E edges. An edge is represented [a_i, b_i] denoting that there is an edge from vertex a_i to b_i\u00a0.\u00a0An edge is called a bridge if its removal makes some vertex unable to reach another vertex.\n\nReturn all bridges in the graph in any order.",
+      "constraintsText": "- 2 <= V, E <= 10^4\n- 0 <= a_i, b_i <= V - 1",
+      "examplesText": [
+        "Input: V = 4, E = [ [0,1],[1,2],[2,0],[1,3] ]\nOutput: [ [1, 3] ]\nExplanation: The edge [1, 3] is the critical edge because if we remove the edge the graph will be divided into 2 components.",
+        "Input: V = 3, E = [[0,1],[1,2],[2,0]]\nResult: []\nExplanation: There no bridges in the graph.",
+        "Input: V = 2, E = [[0,1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "E-0",
+              "key": "E",
+              "label": "E",
+              "value": "[ [0,1],[1,2],[2,0],[1,3] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "V-1",
+              "key": "V",
+              "label": "V",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "E-0",
+              "key": "E",
+              "label": "E",
+              "value": "[[0,1],[1,2],[2,0]] ",
+              "isReadonly": false
+            },
+            {
+              "id": "V-1",
+              "key": "V",
+              "label": "V",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "E-0",
+              "key": "E",
+              "label": "E",
+              "value": "[[0,1]]",
+              "isReadonly": false
+            },
+            {
+              "id": "V-1",
+              "key": "V",
+              "label": "V",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int>> criticalConnections(int V,\n    vector<vector<int>>& E) {\n        \n    }\n};\n\n\n",
+      "starterJava": "class Solution {\n    public List<List<Integer>> criticalConnections(int V, List<List<Integer>> E) {\n      \n    }\n}\n\n"
+    },
+    "topicId": "graph--additional-algorithms",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 384,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 8,
+    "topicTitle": "Additional Algorithms",
+    "topicSlug": "additional-algorithms",
+    "id": 496,
+    "slug": "articulation-point-in-graph",
+    "title": "Articulation point in graph",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/graphs/articulation-points-in-graph",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/articulation-point-in-graph",
+    "topicTags": [
+      "Graphs"
+    ],
+    "patternTags": [
+      "Graph DFS / Connected Components"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Articulation point in graph",
+      "descriptionText": "Given an undirected graph with V vertices and adjacency list adj. Find all the vertices removing which (and edges through it) would increase the number of connected components in the graph. The graph may be initially disconnected.. Return the vertices in ascending order. If there are no such vertices then returns a list containing -1.\n\nNote: Indexing is zero-based i.e nodes numbering from (0 to V-1). There might be loops present in the graph.",
+      "constraintsText": "- E= Number of Edges\n- 1 \u2264 V, E \u2264 10^4",
+      "examplesText": [
+        "Input: V = 7, adj=[[1,2,3], [0], [0,3,4,5], [2,0], [2,6], [2,6], [4,5]]\u00a0\nOutput: [0, 2]\nExplanation: If we remove node 0 or node 2, the graph will be divided into 2 or more components.",
+        "Input: V = 5, adj=[[1], [0,4], [3,4], [2,4], [1,2,3]]\u00a0\nOutput: [1, 4]\nExplanation: If we remove either node 1 or node 4, the graph breaks into multiple components.",
+        "Input: V = 3, adj=[[1,2], [0,2], [0,1]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "edges-0",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0, 1], [0, 2], [0, 3], [2, 4], [2, 5], [3, 2], [4, 6], [5, 6]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "edges-0",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0, 1], [1, 4], [2, 4], [3, 4], [2, 3]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "edges-0",
+              "key": "edges",
+              "label": "Edges",
+              "value": "[[0,1], [0,2], [1,2]]",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> articulationPoints(int n, vector<int>adj[]) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public ArrayList<Integer> articulationPoints(int n,\n            ArrayList<ArrayList<Integer>> adj) {\n       \n    }\n}\n\n"
+    },
+    "topicId": "graph--additional-algorithms",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 385,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 2,
+    "topicTitle": "1D DP",
+    "topicSlug": "1d-dp",
+    "id": 287,
+    "slug": "climbing-stairs",
+    "title": "Climbing stairs",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/climbing-stairs/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/climbing-stairs",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/climbing-stairs",
+    "topicTags": [
+      "Dynamic Programming",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Linear DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Climbing stairs",
+      "descriptionText": "Given an integer n, there is a staircase with n steps, starting from the 0^th step. \n\nDetermine the number of unique ways to reach the n^th step, given that each move can be either 1 or 2 steps at a time.",
+      "constraintsText": "- 1 <= n <= 45",
+      "examplesText": [
+        "Input: n = 2\nOutput: 2\nExplanation: \nThere are 2 unique ways to climb to the 2nd step:\n1) 1 step + 1 step\n2) 2 steps",
+        "Input: n = 3\nOutput: 3\nExplanation: \nThere are 3 unique ways to climb to the 3rd step:\n1) 1 step + 1 step + 1 step\n2) 2 steps + 1 step\n3) 1 step + 2 steps",
+        "Input: n = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int climbStairs(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int climbStairs(int n) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--1d-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 386,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 2,
+    "topicTitle": "1D DP",
+    "topicSlug": "1d-dp",
+    "id": 288,
+    "slug": "frog-jump",
+    "title": "Frog Jump",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/frog-jump-minimum-energy",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/frog-jump",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Linear DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Frog Jump",
+      "descriptionText": "A frog wants to climb a staircase with n steps. Given an integer array heights, where heights[i] contains the height of the i^th step.\n\nTo jump from the i^th step to the j^th step, the frog requires abs(heights[i] - heights[j]) energy, where abs() denotes the absolute difference. The frog can jump from any step (i^th) either one (i+1) or two (i+2) steps, provided it exists.\n\nReturn the minimum amount of energy required by the frog to go from the 0^th step to the (n-1)^th step.",
+      "constraintsText": "- 1 <= n <= 10^4\n- 0 <= heights[i] <= 10^4",
+      "examplesText": [
+        "Input: heights = [2, 1, 3, 5, 4]\nOutput: 2\nExplanation:\nOne possible route can be,\n0th step -> 2nd Step = abs(2 - 3) = 1\n2nd step -> 4th step = abs(3 - 4) = 1\nTotal = 1 + 1 = 2.",
+        "Input: heights = [7, 5, 1, 2, 6]\nOutput: 9\nExplanation:\nOne possible route can be,\n0th step -> 1st Step = abs(7 - 5) = 2\n1st step -> 3rd step = abs(5 - 2) = 3\n3rd step -> 4th step = abs(2 - 6) = 4\nTotal = 2 + 3 + 4 = 9.",
+        "Input: nums = [3, 10, 3, 11, 3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 1, 3, 5, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 5, 1, 2, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 10, 3, 11, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int frogJump(vector<int>& heights) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int frogJump(int[] heights) {\n        \n    }\n}"
+    },
+    "topicId": "dynamic-programming--1d-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 387,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 2,
+    "topicTitle": "1D DP",
+    "topicSlug": "1d-dp",
+    "id": 289,
+    "slug": "frog-jump-with-k-distances",
+    "title": "Frog jump with K distances",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/frog-jump-with-k-distances",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/frog-jump-with-k-distances",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Linear DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Frog jump with K distances",
+      "descriptionText": "A frog wants to climb a staircase with n steps. Given an integer array heights, where heights[i] contains the height of the i^th step, and an integer k.\n\nTo jump from the i^th step to the j^th step, the frog requires abs(heights[i] - heights[j]) energy, where abs() denotes the absolute difference. The frog can jump from the i^th step to any step in the range [i + 1, i + k], provided it exists. \n\nReturn the minimum amount of energy required by the frog to go from the 0^th step to the (n-1)^th step.",
+      "constraintsText": "- 1 <= n <= 10^4\n- 1 <= k <= 10\n- 0 <= heights[i] <= 10^4",
+      "examplesText": [
+        "Input: heights = [10, 5, 20, 0, 15], k = 2\nOutput: 15\nExplanation:\n0th step -> 2nd step, cost = abs(10 - 20) = 10\n2nd step -> 4th step, cost = abs(20 - 15) = 5\nTotal cost = 10 + 5 = 15.",
+        "Input: heights = [15, 4, 1, 14, 15], k = 3\nOutput: 2\nExplanation:\n0th step -> 3rd step, cost = abs(15 - 14) = 1\n3rd step -> 4th step, cost = abs(14 - 15) = 1\nTotal cost = 1 + 1 = 2.",
+        "Input: heights = [15, 4, 1, 14, 15], k = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "heights-0",
+              "key": "heights",
+              "label": "Heights",
+              "value": "[10, 5, 20, 0, 15]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "heights-0",
+              "key": "heights",
+              "label": "Heights",
+              "value": "[15, 4, 1, 14, 15]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "heights-0",
+              "key": "heights",
+              "label": "Heights",
+              "value": "[15, 4, 1, 14, 15]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int frogJump(vector<int>& heights, int k) {\n\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int frogJump(int[] heights, int k) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--1d-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 388,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 2,
+    "topicTitle": "1D DP",
+    "topicSlug": "1d-dp",
+    "id": 291,
+    "slug": "maximum-sum-of-non-adjacent-elements",
+    "title": "Maximum sum of non adjacent elements",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/house-robber/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/maximum-sum-of-non-adjacent-elements",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/maximum-sum-of-non-adjacent-elements",
+    "topicTags": [
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "Linear DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Maximum sum of non adjacent elements",
+      "descriptionText": "Given an integer array nums of size n. Return the maximum sum possible using the elements of nums such that no two elements taken are adjacent in nums.",
+      "constraintsText": "- n == nums.length\n- 1 <= n <= 10^5\n- 0 <= nums[i] <= 1000",
+      "examplesText": [
+        "Input: nums = [1, 2, 4]\nOutput: 5\nExplanation: \n[1, 2, 4], the underlined elements are taken to get the maximum sum.",
+        "Input: nums = [2, 1, 4, 9]\nOutput: 11\nExplanation: \n[2, 1, 4, 9], the underlined elements are taken to get the maximum sum.",
+        "Input: nums = [1, 7, 16, 8]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 1, 4, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 7, 16, 8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int nonAdjacent(vector<int>& nums) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int nonAdjacent(int[] nums) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--1d-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 389,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 2,
+    "topicTitle": "1D DP",
+    "topicSlug": "1d-dp",
+    "id": 290,
+    "slug": "house-robber",
+    "title": "House robber",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/house-robber-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/house-robber-ii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/house-robber",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Linear DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "House robber",
+      "descriptionText": "A robber is targeting to rob houses from a street. Each house has security measures that alert the police when two adjacent houses are robbed. The houses are arranged in a circular manner, thus the first and last houses are adjacent to each other.\n\nGiven an integer array money, where money[i] represents the amount of money that can be looted from the (i+1)^th house. Return the maximum amount of money that the robber can loot without alerting the police.",
+      "constraintsText": "- 1 <= money.length <= 10^5\n- 0 <= money[i] <= 1000",
+      "examplesText": [
+        "Input: money = [2, 1, 4, 9]\nOutput: 10\nExplanation: \n[2, 1, 4, 9] The underlined houses would give the maximum loot.\nNote that we cannot loot the 1st and 4th houses together.",
+        "Input: money = [1, 5, 2, 1, 6]\nOutput: 11\nExplanation: \n[1, 5, 2, 1, 6] The underlined houses would give the maximum loot.",
+        "Input: money = [9, 4, 1, 8]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "money-0",
+              "key": "money",
+              "label": "Money",
+              "value": "[2, 1, 4, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "money-0",
+              "key": "money",
+              "label": "Money",
+              "value": "[1, 5, 2, 1, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "money-0",
+              "key": "money",
+              "label": "Money",
+              "value": "[9, 4, 1, 8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int houseRobber(vector<int>& money) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int houseRobber(int[] money) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--1d-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 390,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 3,
+    "topicTitle": "2D DP",
+    "topicSlug": "2d-dp",
+    "id": 292,
+    "slug": "ninja's-training",
+    "title": "Ninja's training",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/ninjas-training",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/ninja's-training",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Multi-State DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Ninja's training",
+      "descriptionText": "A ninja has planned a n-day training schedule. Each day he has to perform one of three activities - running, stealth training, or fighting practice. The same activity cannot be done on two consecutive days and the ninja earns a specific number of merit points, based on the activity and the given day.\n\nGiven a n x 3-sized matrix, where matrix[i][0], matrix[i][1], and matrix[i][2], represent the merit points associated with running, stealth and fighting practice, on the (i+1)^th day respectively. Return the maximum possible merit points that the ninja can earn.",
+      "constraintsText": "- 1 <= n <= 10^4\n- n == number of rows in matrix\n- 3 == number of columns in matrix\n- 0 <= matrix[i][j] <= 1000",
+      "examplesText": [
+        "Input: matrix = [[10, 40, 70], [20, 50, 80], [30, 60, 90]]\nOutput: 210\nExplanation:\nDay 1: fighting practice = 70\nDay 2: stealth training = 50\nDay 3: fighting practice = 90\nTotal = 70 + 50 + 90 = 210\nThis gives the optimal points.",
+        "Input: matrix = [[70, 40, 10], [180, 20, 5], [200, 60, 30]]\nOutput: 290\nExplanation:\nDay 1: running = 70\nDay 2: stealth training = 20\nDay 3: running = 200\nTotal = 70 + 20 + 200 = 290\nThis gives the optimal points.",
+        "Input: matrix = [[20, 10, 10], [20, 10, 10], [20, 30, 10]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[10, 40, 70], [20, 50, 80], [30, 60, 90]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[70, 40, 10], [180, 20, 5], [200, 60, 30]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[20, 10, 10], [20, 10, 10], [20, 30, 10]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int ninjaTraining(vector<vector<int>>& matrix) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int ninjaTraining(int[][] matrix) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--2d-dp",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 391,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 4,
+    "topicTitle": "DP on grids",
+    "topicSlug": "dp-on-grids",
+    "id": 297,
+    "slug": "grid-unique-paths",
+    "title": "Grid unique paths",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/unique-paths/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/grid-unique-paths",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/grid-unique-paths",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Grid DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Grid unique paths",
+      "descriptionText": "Given two integers m and n, representing the number of rows and columns of a 2d array named matrix. Return the number of unique ways to go from the top-left cell (matrix[0][0]) to the bottom-right cell (matrix[m-1][n-1]).\n\n\u00a0Movement is allowed only in two directions from a cell: right and bottom.",
+      "constraintsText": "- 1 <= n, m <= 100\n- The answer will not exceed 10^9",
+      "examplesText": [
+        "Input: m = 3, n = 2\nOutput: 3\nExplanation: \nThere are 3 unique ways to go from the top left to the bottom right cell.\n1) right -> down -> down\n2) down -> right -> down\n3) down -> down -> right",
+        "Input: m = 2, n = 4\nOutput: 4\nExplanation: \nThere are 4 unique ways to go from the top left to the bottom right cell.\n1) down -> right -> right -> right\n2) right -> down -> right -> right\n3) right -> right -> down -> right\n4) right -> right -> right -> down",
+        "Input: m = 3, n = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "m-0",
+              "key": "m",
+              "label": "M",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "m-0",
+              "key": "m",
+              "label": "M",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "m-0",
+              "key": "m",
+              "label": "M",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "n-1",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int uniquePaths(int m, int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int uniquePaths(int m, int n) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-grids",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 392,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 4,
+    "topicTitle": "DP on grids",
+    "topicSlug": "dp-on-grids",
+    "id": 300,
+    "slug": "unique-paths-ii",
+    "title": "Unique paths II",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/unique-paths-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/unique-paths-ii-obstacles",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/unique-paths-ii",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Grid DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Unique paths II",
+      "descriptionText": "Given an m x n 2d array named matrix, where each cell is either 0 or 1. Return the number of unique ways to go from the top-left cell (matrix[0][0]) to the bottom-right cell (matrix[m-1][n-1]). A cell is blocked if its value is 1, and no path is possible through that cell.\n\nMovement is allowed in only two directions from a cell - right and bottom.",
+      "constraintsText": "- m == number of rows in matrix\n- n == number of columns in matrix\n- 1 <= n, m <= 100\n- Value of each cell in matrix is either 0 or 1\n- The answer will not exceed 10^9",
+      "examplesText": [
+        "Input: matrix = [[0, 0, 0], [0, 1, 0], [0, 0, 0]]\nOutput: 2\nExplanation: \nThe two possible paths are:\n1) down -> down-> right -> right\n2) right -> right -> down -> down",
+        "Input: matrix = [[0, 0, 0], [0, 0, 1], [0, 1, 0]]\nOutput: 0\nExplanation: \nThere is no way to reach the bottom-right cell.",
+        "Input: matrix = [[0, 0, 0, 0], [0, 0, 1, 0]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[0, 0, 0], [0, 1, 0], [0, 0, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[0, 0, 0], [0, 0, 1], [0, 1, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[0, 0, 0, 0], [0, 0, 1, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int uniquePathsWithObstacles(vector<vector<int>>& matrix) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int uniquePathsWithObstacles(int[][] matrix) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-grids",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 393,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 4,
+    "topicTitle": "DP on grids",
+    "topicSlug": "dp-on-grids",
+    "id": 298,
+    "slug": "minimum-falling-path-sum",
+    "title": "Minimum Falling Path Sum",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-falling-path-sum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/minimum-falling-path-sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-falling-path-sum",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Grid DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum Falling Path Sum",
+      "descriptionText": "Given a 2d array called matrix consisting of integer values. Return the minimum path sum that can be obtained by starting at any cell in the first row and ending at any cell in the last row.\n\nMovement is allowed only to the bottom, bottom-right, or bottom-left cell of the current cell.",
+      "constraintsText": "- m == number of rows in matrix\n- n == number of columns in matrix\n- 1 <= n, m <= 100\n- -1000 <= matrix[i][j] <= 1000\n- The answer will not exceed 10^9",
+      "examplesText": [
+        "Input: matrix = [[1, 2, 10, 4], [100, 3, 2, 1], [1, 1, 20, 2], [1, 2, 2, 1]]\nOutput: 6\nExplanation: \nOne optimal route can be:-\nStart at 1st cell of 1st row -> bottom-right -> bottom -> bottom-left.",
+        "Input: matrix = [[1, 4, 3, 1], [2, 3, -1, -1], [1, 1, -1, 8]]\nOutput: -1\nExplanation: \nOne optimal route can be:-\nStart at 4th cell of 1st row -> bottom-left -> bottom.",
+        "Input: matrix = [[4, 3, 4], [4, 5, 1], [4, 6, 2], [4, 1, 4]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1, 2, 10, 4], [100, 3, 2, 1], [1, 1, 20, 2], [1, 2, 2, 1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1, 4, 3, 1], [2, 3, -1, -1], [1, 1, -1, 8]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[4, 3, 4], [4, 5, 1], [4, 6, 2], [4, 1, 4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int minFallingPathSum(vector<vector<int>>& matrix) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int minFallingPathSum(int[][] matrix) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-grids",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 394,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 4,
+    "topicTitle": "DP on grids",
+    "topicSlug": "dp-on-grids",
+    "id": 299,
+    "slug": "triangle",
+    "title": "Triangle",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/triangle/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/dynamic-programming/triangle-minimum-path-sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/triangle",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Grid DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Triangle",
+      "descriptionText": "Given a 2d integer array named triangle with n rows. Its first row has 1 element and each succeeding row has one more element in it than the row above it. \n\nReturn the minimum falling path sum from the first row to the last.\n\nMovement is allowed only to the bottom or bottom-right cell from the current cell.",
+      "constraintsText": "- n == number of rows in triangle\n- 1 <= n <= 200\n- -10^4 <= triangle[i][j] <= 10^4\n- triangle[0].length == 1\n- triangle[i].length = triangle[i-1].length + 1\n- The answer will not exceed 10^9",
+      "examplesText": [
+        "Input: triangle = [[1], [1, 2], [1, 2, 4]]\nOutput: 3\nExplanation: \nOne possible route can be:\nStart at 1st row -> bottom -> bottom.",
+        "Input: triangle = [[1], [4, 7], [4,10, 50], [-50, 5, 6, -100]]\nOutput: -42\nExplanation: \nOne possible route can be:\nStart at 1st row -> bottom-right -> bottom-right -> bottom-right",
+        "Input: triangle = [[3], [-1, 3], [-3, 2, 4], [8, 8, 1, -4]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "triangle-0",
+              "key": "triangle",
+              "label": "Triangle",
+              "value": "[[1], [1, 2], [1, 2, 4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "triangle-0",
+              "key": "triangle",
+              "label": "Triangle",
+              "value": "[[1], [4, 7], [4,10, 50], [-50, 5, 6, -100]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "triangle-0",
+              "key": "triangle",
+              "label": "Triangle",
+              "value": "[[3], [-1, 3], [-3, 2, 4], [8, 8, 1, -4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int minTriangleSum(vector<vector<int>>& triangle) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int minTriangleSum(int[][] triangle) {\n\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-grids",
+    "difficultyLabel": "Core"
+  }
+]

@@ -20,12 +20,20 @@ export default function SearchModal({ onClose }: SearchModalProps) {
 
   useEffect(() => {
     let active = true;
-    fetch("/core-cs-search.json")
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data: SearchableItem[]) => {
-        if (active && Array.isArray(data)) setCoreItems(data);
-      })
-      .catch(() => {});
+    Promise.all([
+      fetch("/core-cs-search.json")
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+      fetch("/dsa-search.json")
+        .then((res) => (res.ok ? res.json() : []))
+        .catch(() => []),
+    ]).then(([csData, dsaData]) => {
+      if (!active) return;
+      const merged: SearchableItem[] = [];
+      if (Array.isArray(dsaData)) merged.push(...dsaData);
+      if (Array.isArray(csData)) merged.push(...csData);
+      setCoreItems(merged);
+    });
     return () => {
       active = false;
     };
@@ -153,6 +161,13 @@ export default function SearchModal({ onClose }: SearchModalProps) {
                     </span>
                     {stripMarkdownInline(item.questionText || "")}
                   </>
+                ) : item.subjectSlug === "dsa" && item.type === "question" ? (
+                  <>
+                    <span style={{ color: "#06b6d4", marginRight: "6px", fontWeight: 700 }}>
+                      DSA
+                    </span>
+                    {stripMarkdownInline(item.questionText || "")}
+                  </>
                 ) : item.type === "question" ? (
                   <>
                     <span style={{ color: "var(--accent-primary)", marginRight: "6px" }}>
@@ -174,9 +189,13 @@ export default function SearchModal({ onClose }: SearchModalProps) {
                     style={{
                       marginLeft: "8px",
                       color:
-                        item.difficulty === "Easy" || item.difficulty === "Beginner"
+                        item.difficulty === "Easy" ||
+                        item.difficulty === "Beginner" ||
+                        item.difficulty === "Basic"
                           ? "var(--success)"
-                          : item.difficulty === "Medium" || item.difficulty === "Intermediate"
+                          : item.difficulty === "Medium" ||
+                            item.difficulty === "Intermediate" ||
+                            item.difficulty === "Core"
                           ? "var(--warning)"
                           : "var(--error)",
                     }}

@@ -1,0 +1,1959 @@
+[
+  {
+    "seq": 81,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 34,
+    "slug": "rearrange-array-elements-by-sign",
+    "title": "Rearrange array elements by sign",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/rearrange-array-elements-by-sign/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/rearrange-array-elements-by-sign",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/rearrange-array-elements-by-sign",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Rearrange array elements by sign",
+      "descriptionText": "Given an\u00a0integer array\u00a0nums\u00a0of\u00a0even\u00a0length consisting of an\u00a0equal\u00a0number of positive and negative integers.Return the answer array in such a way that the given conditions are met:\n\n- Every\u00a0consecutive pair\u00a0of integers have\u00a0opposite signs.\n\n- For all integers with the same sign, the\u00a0order\u00a0in which they were present in\u00a0nums is\u00a0preserved.\n\n- The rearranged array begins with a positive integer.",
+      "constraintsText": "- 2 <= nums.length <= 10^5\n- 1 <= | nums[i] | <= 10^4\n- nums.length is an even number.\n- Number of positive and negative numbers are equal.",
+      "examplesText": [
+        "Input : nums = [2, 4, 5, -1, -3, -4]\nOutput : [2, -1, 4, -3, 5, -4]\nExplanation: \nThe positive number 2, 4, 5 maintain their relative positions and -1, -3, -4 maintain their relative positions",
+        "Input : nums = [1, -1, -3, -4, 2, 3]\nOutput : [1, -1, 2, -3, 3, -4]\nExplanation: \nThe positive number 1, 2, 3 maintain their relative positions and -1, -3, -4 maintain their relative positions",
+        "Input: nums = [-4, 4, -4, 4, -4, 4]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 4, 5, -1, -3, -4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, -1, -3, -4, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-4, 4, -4, 4, -4, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> rearrangeArray(vector<int>& nums) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int[] rearrangeArray(int[] nums) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 82,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 33,
+    "slug": "print-the-matrix-in-spiral-manner",
+    "title": "Print the matrix in spiral manner",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/spiral-matrix/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/spiral-traversal-of-a-matrix",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/print-the-matrix-in-spiral-manner",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Print the matrix in spiral manner",
+      "descriptionText": "Given an M * N matrix, print the elements in a clockwise spiral manner. \n\nReturn an array with the elements in the order of their appearance when printed in a spiral manner.",
+      "constraintsText": "- m == matrix.length\n- n == matrix[i].length\n- 1 <= m, n <= 100\n- -100 <= matrix[i][j] <= 100",
+      "examplesText": [
+        "Input: matrix = [[1, 2, 3], [4 ,5 ,6], [7, 8, 9]]\nOutput: [1, 2, 3, 6, 9, 8, 7, 4, 5]\nExplanation: \nThe elements in the spiral order are 1, 2, 3 -> 6, 9 -> 8, 7 -> 4, 5",
+        "Input: matrix = [[1, 2, 3, 4], [5, 6, 7, 8]]\nOutput: [1, 2, 3, 4, 8, 7, 6, 5]\nExplanation: \nThe elements in the spiral order are 1, 2, 3, 4 -> 8, 7, 6, 5",
+        "Input: matrix = [[1, 2], [3, 4], [5, 6], [7, 8]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1, 2, 3, 4], [5, 6, 7, 8]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1, 2], [3, 4], [5, 6], [7, 8]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> spiralOrder(vector<vector<int>>& matrix) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public List<Integer> spiralOrder(int[][] matrix) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 83,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 813,
+    "slug": "pascals-triangle-i",
+    "title": "Pascal's Triangle I",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/pascals-triangle/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/pascals-triangle-first-n-rows",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pascals-triangle-i",
+    "topicTags": [
+      "Arrays",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pascal's Triangle I",
+      "descriptionText": "Given two integers r and c, return the value at the r^th row and c^th column (1-indexed) in a Pascal's Triangle.\n\nIn Pascal's triangle:\n\n- The first row contains a single element 1.\n\n- Each row has one more element than the previous row.\n\n- Every row starts and ends with 1.\n\nFor all interior elements (i.e., not at the ends), the value at position (r, c) is computed as the sum of the two elements directly above it from the previous row:\nPascal[r][c]=Pascal[r\u22121][c\u22121]+Pascal[r\u22121][c]\n- where indexing is 1-based",
+      "constraintsText": "- 1 <= r, c <= 30\n- c <= r\n- All values will fit inside a 32-bit integer.",
+      "examplesText": [
+        "Input: r = 4, c = 2\nOutput: 3\nExplanation: \nThe Pascal's Triangle is as follows:\n1\n1 1\n1 2 1\n1 3 3 1\n....\nThus, value at row 4 and column 2 = 3",
+        "Input: r = 5, c = 3\nOutput: 6\nExplanation: \nThe Pascal's Triangle is as follows:\n1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1\n....\nThus, value at row 5 and column 3 = 6",
+        "Input: r = 6, c = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "c-0",
+              "key": "c",
+              "label": "C",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "r-1",
+              "key": "r",
+              "label": "R",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "c-0",
+              "key": "c",
+              "label": "C",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "r-1",
+              "key": "r",
+              "label": "R",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "c-0",
+              "key": "c",
+              "label": "C",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "r-1",
+              "key": "r",
+              "label": "R",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int pascalTriangleI(int r, int c) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int pascalTriangleI(int r, int c) {\n\n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 84,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 812,
+    "slug": "pascals-triangle-ii",
+    "title": "Pascal's Triangle II",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/pascals-triangle-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/pascal-triangle-ii",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pascals-triangle-ii",
+    "topicTags": [
+      "Arrays",
+      "Dynamic Programming"
+    ],
+    "patternTags": [
+      "Grid DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pascal's Triangle II",
+      "descriptionText": "Given an integer r, return all the values in the r^th row (1-indexed) in Pascal's Triangle in correct order.\n\nIn Pascal's triangle:\n\n- The first row has one element with a value of 1.\n\n- Each row has one more element in it than its previous row.\n\n- The value of each element is equal to the sum of the elements directly above it when arranged in a triangle format.",
+      "constraintsText": "- 1 <= r <= 30\n- All values will fit inside a 32-bit integer.",
+      "examplesText": [
+        "Input: r = 4\nOutput: [1, 3, 3, 1]\nExplanation: \nThe Pascal's Triangle is as follows:\n1\n1 1\n1 2 1\n1 3 3 1\n....\nThus the 4th row is [1, 3, 3, 1]",
+        "Input: r = 5\nOutput: [1, 4, 6, 4, 1]\nExplanation: \nThe Pascal's Triangle is as follows:\n1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1\n....\nThus the 5th row is [1, 4, 6, 4, 1]",
+        "Input: r = 6"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "r-0",
+              "key": "r",
+              "label": "R",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "r-0",
+              "key": "r",
+              "label": "R",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "r-0",
+              "key": "r",
+              "label": "R",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> pascalTriangleII(int r) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int[] pascalTriangleII(int r) {\n\n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 85,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 32,
+    "slug": "pascals-triangle-iii",
+    "title": "Pascal's Triangle III",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/pascals-triangle-first-n-rows",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/pascals-triangle-iii",
+    "topicTags": [
+      "Arrays",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Pascal's Triangle III",
+      "descriptionText": "Given an integer\u00a0n, return the first\u00a0n (1-Indexed) rows of Pascal's\u00a0triangle.\n\nIn\u00a0Pascal's triangle:\n- The\u00a0first\u00a0row has one element with a value of\u00a01.\n- Each row has one more\u00a0element in it than its\u00a0previous\u00a0row.\n- The value of each element is equal\u00a0to the sum\u00a0of the elements directly\u00a0above it when arranged in a triangle format.",
+      "constraintsText": "- 1 <= n <= 30\n- All values will fit inside a 32-bit integer.",
+      "examplesText": [
+        "Input: n = 4\nOutput: [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1]]\nExplanation: The Pascal's Triangle is as follows:\n1\n1 1\n1 2 1\n1 3 3 1\n1st Row has its value set to 1.\nAll other cells take their value as the sum of the values directly above them",
+        "Input: n = 5\nOutput: [[1], [1, 1], [1, 2, 1], [1, 3, 3, 1], [1, 4, 6, 4, 1]]\nExplanation: The Pascal's Triangle is as follows:\n1\n1 1\n1 2 1\n1 3 3 1\n1 4 6 4 1\n1st Row has its value set to 1.\nAll other cells take their value as the sum of the values directly above them",
+        "Input: n = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int>> pascalTriangleIII(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> pascalTriangleIII(int n) {\n\n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 86,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 35,
+    "slug": "rotate-matrix-by-90-degrees",
+    "title": "Rotate matrix by 90 degrees",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/rotate-image/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/rotate-matrix-90-degrees-clockwise",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/rotate-matrix-by-90-degrees",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Rotate matrix by 90 degrees",
+      "descriptionText": "Given an N * N 2D integer matrix, rotate the matrix by 90 degrees clockwise.\n\nThe rotation must be done in place, meaning the input 2D matrix must be modified directly.",
+      "constraintsText": "- n == matrix.length.\n- n == matrix[i].length.\n- 1 <= n <= 100.\n- -10^4 <= matrix[i][j] <= 10^4",
+      "examplesText": [
+        "Input: matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\n\nOutput: matrix = [[7, 4, 1], [8, 5, 2], [9, 6, 3]]",
+        "Input: matrix = [[0, 1, 1, 2], [2, 0, 3, 1], [4, 5, 0, 5], [5, 6, 7, 0]]\n\nOutput: matrix = [[5, 4, 2, 0],\u00a0[6, 5, 0, 1], [7, 0, 3, 1], [0, 5, 1, 2]]",
+        "Input: matrix = [[1, 1, 2], [5, 3, 1], [5, 3, 5]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1, 2, 3], [4, 5, 6], [7, 8, 9]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[0, 1, 1, 2], [2, 0, 3, 1], [4, 5, 0, 5], [5, 6, 7, 0]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1, 1, 2], [5, 3, 1], [5, 3, 5]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void rotateMatrix(vector<vector<int>>& matrix) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public void rotateMatrix(int[][] matrix) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 87,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 911,
+    "slug": "set-matrix-zeroes",
+    "title": "Set Matrix Zeroes",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/set-matrix-zeroes/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/multi-dimensional-arrays/set-matrix-zeroes",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/set-matrix-zeroes",
+    "topicTags": [
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Set Matrix Zeroes",
+      "descriptionText": "Given an m x n integer matrix matrix, if an element is 0, set its entire row and column to 0. You must do it in place.",
+      "constraintsText": "- m == matrix.length\n- n == matrix[0].length\n- 1 <= m, n <= 200\n- -2^31 <= matrix[i][j] <= 2^31 - 1",
+      "examplesText": [
+        "Input: matrix = [[1,1,1],[1,0,1],[1,1,1]]\nOutput: [[1,0,1],[0,0,0],[1,0,1]]\nExplanation: \nElement at position (1,1) is 0, so set entire row 1 and column 1 to 0.",
+        "Input: matrix = [[0,1,2,0],[3,4,5,2],[1,3,1,5]]\nOutput: [[0,0,0,0],[0,4,5,0],[0,3,1,0]]\nExplanation: \nThere are two zeroes: (0,0) and (0,3).\n- Row 0 \u2192 all elements become 0\n- Column 0 and column 3 \u2192 all elements become 0",
+        "Input: matrix = [[1,2,3,4],[5,6,0,8],[9,10,11,12]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1,1,1],[1,0,1],[1,1,1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[0,1,2,0],[3,4,5,2],[1,3,1,5]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "matrix-0",
+              "key": "matrix",
+              "label": "Matrix",
+              "value": "[[1]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void setZeroes(vector<vector<int>>& matrix) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public void setZeroes(int[][] matrix) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 88,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 37,
+    "slug": "two-sum",
+    "title": "Two Sum",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/two-sum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/hashing/two-sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/two-sum",
+    "topicTags": [
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Two Sum",
+      "descriptionText": "Given an array of integers nums and an integer target. Return the indices(0 - indexed) of two elements in nums such that they add up to target.\n\nEach input will have exactly one solution, and the same element cannot be used twice. Return the answer in any order.",
+      "constraintsText": "- 2 <= nums.length <= 10^5\n- -10^4 <= nums[i] <= 10^4\n- -10^5 <= target <= 10^5\n- Only one valid answer exists.",
+      "examplesText": [
+        "Input: nums = [1, 6, 2, 10, 3], target = 7\nOutput: [0, 1]\nExplanation: \nnums[0] + nums[1] = 1 + 6 = 7",
+        "Input: nums = [1, 3, 5, -7, 6, -3], target = 0\nOutput: [1, 5]\nExplanation:\nnums[1] + nums[5] = 3 + (-3) = 0",
+        "Input: nums = [-6, 7, 1, -7, 6, 2], target = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 6, 2, 10, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 5, -7, 6, -3]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "0",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-6, 7, 1, -7, 6, 2]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> twoSum(vector<int>& nums, int target) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 89,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 27,
+    "slug": "3-sum",
+    "title": "3 Sum",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/3sum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/3sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/3-sum",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Two Pointer",
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "3 Sum",
+      "descriptionText": "Given an integer array nums. Return all triplets such that:\n\n- i != j, i != k, and j != k\n\n- nums[i] + nums[j] + nums[k] == 0.\n\nNotice that the solution set must not contain duplicate triplets. One element can be a part of multiple triplets. The output and the triplets can be returned in any order.",
+      "constraintsText": "- 1 <= nums.length <= 3000\n- -10^4 <= nums[i] <= 10^4",
+      "examplesText": [
+        "Input: nums = [2, -2, 0, 3, -3, 5]\nOutput: [[-2, 0, 2], [-3, -2, 5], [-3, 0, 3]]\nExplanation: \nnums[1] + nums[2] + nums[0] = 0\nnums[4] + nums[1] + nums[5] = 0\nnums[4] + nums[2] + nums[3] = 0",
+        "Input: nums = [2, -1,\u00a0-1, 3, -1]\nOutput: [[-1, -1, 2]]\nExplanation: \nnums[1] + nums[2] + nums[0] = 0\nNote that we have used two -1s as they are separate elements with different indexes\nBut we have not used the -1 at index 4 as that would create a duplicate triplet",
+        "Input: nums = [8, -6, 5, 4]\n(Give answer with the output and triplets sorted in ascending order)"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, -2, 0, 3, -3, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, -1,  -1, 3, -1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[8, -6, 5, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int>> threeSum(vector<int>& nums) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> threeSum(int[] nums) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 90,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 28,
+    "slug": "4-sum",
+    "title": "4 Sum",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/4sum/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/4sum",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/4-sum",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Two Pointer",
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "4 Sum",
+      "descriptionText": "Given an integer array nums and an integer target. Return all quadruplets [nums[a], nums[b], nums[c], nums[d]] such that:\n\n- a, b, c, d are all distinct valid indices of nums.\n\n- nums[a] + nums[b] + nums[c] + nums[d] == target.\n\nNotice that the solution set must not contain duplicate quadruplets. One element can be a part of multiple quadruplets. The output and the quadruplets can be returned in any order.",
+      "constraintsText": "- 1 <= nums.length <= 200\n- -10^4 <= nums[i] <= 10^4\n- -10^4 <= target <= 10^4",
+      "examplesText": [
+        "Input: nums = [1, -2, 3, 5, 7, 9], target = 7\nOutput: [[-2, 1, 3, 5]]\nExplanation:\nnums[1] + nums[0] + nums[2] + nums[3] = 7",
+        "Input: nums = [7, -7, 1, 2, 14, 3], target = 9\nOutput: []\nExplanation:\nNo quadruplets are present which add upto 9",
+        "Input: nums = [1, 1, 3, 4, -3], target = 5\n(Give answer with the output and quadruplets sorted in ascending order)"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, -2, 3, 5, 7, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, -7, 1, 2, 14, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "9",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 3, 4, -3]",
+              "isReadonly": false
+            },
+            {
+              "id": "target-1",
+              "key": "target",
+              "label": "Target",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<vector<int>> fourSum(vector<int>& nums, int target) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public List<List<Integer>> fourSum(int[] nums, int target) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 91,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 36,
+    "slug": "sort-an-array-of-0's-1's-and-2's",
+    "title": "Sort an array of 0's 1's and 2's",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sort-colors/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/sort-array-0s-1s-2s",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sort-an-array-of-0's-1's-and-2's",
+    "topicTags": [
+      "Arrays",
+      "Sorting"
+    ],
+    "patternTags": [
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sort an array of 0's 1's and 2's",
+      "descriptionText": "Given an array nums consisting of only 0, 1, or 2. Sort the array in non-decreasing order. \n\nThe sorting must be done in-place, without making a copy of the original array.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- nums consists of 0, 1 and 2 only.",
+      "examplesText": [
+        "Input: nums = [1, 0, 2, 1, 0]\nOutput: [0, 0, 1, 1, 2]\nExplanation: \nThe nums array in sorted order has 2 zeroes, 2 ones and 1 two",
+        "Input: nums = [0, 0, 1, 1, 1]\nOutput: [0, 0, 1, 1, 1]\nExplanation: \nThe nums array in sorted order has 2 zeroes, 3 ones and zero twos",
+        "Input: nums = [1, 1, 2, 2, 1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 0, 2, 1, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[0, 0, 1, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 2, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void sortZeroOneTwo(vector<int>& nums) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public void sortZeroOneTwo(int[] nums) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 92,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 29,
+    "slug": "kadane's-algorithm",
+    "title": "Kadane's Algorithm",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-subarray/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/kadanes-algorithm",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/kadane's-algorithm",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Kadane's Algorithm",
+      "descriptionText": "Given an integer array nums, find the subarray with the largest sum and return the sum of the elements present in that subarray.\n\nA subarray is a contiguous non-empty sequence of elements within an array.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- -10^4 <= nums[i] <= 10^4",
+      "examplesText": [
+        "Input: nums = [2, 3, 5, -2, 7, -4]\nOutput: 15\nExplanation: \nThe subarray from index 0 to index 4 has the largest sum = 15",
+        "Input: nums = [-2, -3, -7, -2, -10, -4]\nOutput: -2\nExplanation: \nThe element on index 0 or index 3 make up the largest sum when taken as a subarray",
+        "Input: nums = [-1, 2, 3, -1, 2, -6, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 3, 5, -2, 7, -4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-2, -3, -7, -2, -10, -4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-1, 2, 3, -1, 2, -6, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int maxSubArray(vector<int>& nums) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int maxSubArray(int[] nums) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 93,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 3,
+    "topicTitle": "FAQs(Medium)",
+    "topicSlug": "faqs-medium",
+    "id": 31,
+    "slug": "next-permutation",
+    "title": "Next Permutation",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/next-permutation/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/recursion-and-backtracking/next-permutation",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/next-permutation",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Next Permutation",
+      "descriptionText": "A permutation of an array of integers is an arrangement of its members into a sequence or linear order.\n\nFor example, for arr = [1,2,3], the following are all the permutations of arr:\n[1,2,3], [1,3,2], [2,1,3], [2,3,1], [3,1,2], [3,2,1].\n\nThe next permutation of an array of integers is the next lexicographically greater permutation of its integers.\nMore formally, if all the permutations of the array are sorted in lexicographical order, then the next permutation of that array is the permutation that follows it in the sorted order.\n\nIf such arrangement is not possible (i.e., the array is the last permutation), then rearrange it to the lowest possible order (i.e., sorted in ascending order).\n\nYou must rearrange the numbers in-place and use only constant extra memory.",
+      "constraintsText": "- 1 <= nums.length <= 100\n- 0 <= nums[i] <= 100",
+      "examplesText": [
+        "Input: nums = [1,2,3]\nOutput: [1,3,2]\nExplanation: \nThe next permutation of [1,2,3] is [1,3,2].",
+        "Input: nums = [3,2,1]\nOutput: [1,2,3]\nExplanation: \n[3,2,1] is the last permutation. So we return the first: [1,2,3].",
+        "Input: nums = [1,1,5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3,2,1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,3,2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void nextPermutation(vector<int>& nums) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public void nextPermutation(int[] nums) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "arrays--faqs-medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 94,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 4,
+    "topicTitle": "FAQs(Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 23,
+    "slug": "majority-element-ii",
+    "title": "Majority Element-II",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/majority-element-ii/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/hashing/majority-element-ii-n-by-3",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/majority-element-ii",
+    "topicTags": [
+      "Arrays",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Majority Element-II",
+      "descriptionText": "Given an integer array nums of size n. Return all elements which appear more than n/3 times in the array. The output can be returned in any order.",
+      "constraintsText": "- n == nums.length.\n- 2 <= n <= 10^5\n- -10^4 <= nums[i] <= 10^4",
+      "examplesText": [
+        "Input: nums = [1, 2, 1, 1, 3, 2]\nOutput: [1]\nExplanation: \nHere, n / 3 = 6 / 3 = 2.\nTherefore the elements appearing 3 or more times is : [1]",
+        "Input: nums = [1, 2, 1, 1, 3, 2, 2]\nOutput: [1, 2]\nExplanation: \nHere, n / 3 = 7 / 3 = 2.\nTherefore the elements appearing 3 or more times is : [1, 2]",
+        "Input: nums = [1, 2, 1, 1, 3, 2, 2, 3](Give the solution sorted in ascending order)"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 1, 1, 3, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 1, 1, 3, 2, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 1, 1, 3, 2, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> majorityElementTwo(vector<int>& nums) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public List<Integer> majorityElementTwo(int[] nums) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-hard",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 95,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 4,
+    "topicTitle": "FAQs(Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 21,
+    "slug": "find-the-repeating-and-missing-number",
+    "title": "Find the repeating and missing number",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/find-the-missing-and-repeating-numbers-in-an-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-the-repeating-and-missing-number",
+    "topicTags": [
+      "Arrays",
+      "Sorting"
+    ],
+    "patternTags": [
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find the repeating and missing number",
+      "descriptionText": "Given an integer array nums of size n containing values from [1, n] and each value appears exactly once in the array, except for A, which appears twice and B which is missing.\n\nReturn the values A and B, as an array of size 2, where A appears in the 0-th index and B in the 1st index.\n\nNote: You are not allowed to modify the original array.",
+      "constraintsText": "- n == nums.length\n- 1 <= n <= 10^5\n- n - 2 elements in nums appear exactly once and are valued between [1, n].\n- 1 element in nums appears twice, and is valued between [1, n].",
+      "examplesText": [
+        "Input: nums = [3, 5, 4, 1, 1]\nOutput: [1, 2]\nExplanation: \n1 appears two times in the array and 2 is missing from nums",
+        "Input: nums = [1, 2, 3, 6, 7, 5, 7]\nOutput: [7, 4]\nExplanation: \n7 appears two times in the array and 4 is missing from nums.",
+        "Input: nums = [6, 5, 7, 1, 8, 6, 4, 3, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 5, 4, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 6, 7, 5, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 5, 7, 1, 8, 6, 4, 3, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> findMissingRepeatingNumbers(vector<int> nums) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int[] findMissingRepeatingNumbers(int[] nums) {\n\n    }\n}"
+    },
+    "topicId": "arrays--faqs-hard",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 96,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 4,
+    "topicTitle": "FAQs(Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 20,
+    "slug": "count-inversions",
+    "title": "Count Inversions",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sorting/count-inversions-in-an-array-using-merge-sort",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-inversions",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Divide and Conquer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count Inversions",
+      "descriptionText": "Given an integer array nums. Return the number of inversions in the array.\n\nTwo elements a[i] and a[j] form an inversion if a[i] > a[j] and i < j.\n\n- It indicates how close an array is to being sorted.\n\n- A sorted array has an inversion count of 0.\n\n- An array sorted in descending order has maximum inversion.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- -10^5 <= nums[i] <= 10^5",
+      "examplesText": [
+        "Input: nums = [2, 3, 7, 1, 3, 5]\nOutput: 5\nExplanation: \nThe responsible indexes are:\nnums[0], nums[3], values: 2 > 1 & indexes: 0 < 3\nnums[1], nums[3], values: 3 > 1 & indexes: 1 < 3\nnums[2], nums[3], values: 7 > 1 & indexes: 2 < 3\nnums[2], nums[4], values: 7 > 3 & indexes: 2 < 4\nnums[2], nums[5], values: 7 > 5 & indexes: 2 < 5",
+        "Input: nums = [-10, -5, 6, 11, 15, 17]\nOutput: 0\nExplanation:\nnums is sorted, hence no inversions present.",
+        "Input: nums = [9, 5, 4, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 3, 7, 1, 3, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-10, -5, 6, 11, 15, 17]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[9, 5, 4, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n   long long int numberOfInversions(vector<int> nums) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public long numberOfInversions(int[] nums) {\n\n    }\n}"
+    },
+    "topicId": "arrays--faqs-hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 97,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 4,
+    "topicTitle": "FAQs(Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 26,
+    "slug": "reverse-pairs",
+    "title": "Reverse Pairs",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-pairs/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sorting/count-reverse-pairs",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-pairs",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Divide and Conquer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse Pairs",
+      "descriptionText": "Given an integer array nums. Return the number of reverse pairs in the array.\n\nAn index pair (i, j) is called a reverse pair if:\n\n- 0 <= i < j < nums.length\n\n- nums[i] > 2 * nums[j]",
+      "constraintsText": "- 1 <= nums.length <= 5 * 10^4\n- -2^31 <= nums[i] <= 2^31 - 1",
+      "examplesText": [
+        "Input: nums = [6, 4, 1, 2, 7]\nOutput: 3\nExplanation: \nThe reverse pairs are:\n(0, 2) : nums[0] = 6, nums[2] = 1, 6 > 2 * 1\n(0, 3) : nums[0] = 6, nums[3] = 2, 6 > 2 * 2\n(1, 2) : nums[1] = 4, nums[2] = 1, 4 > 2 * 1",
+        "Input: nums = [5, 4, 4, 3, 3]\nOutput: 0\nExplanation: \nNo pairs satisfy both the conditons.",
+        "Input: nums = [6, 4, 4, 2, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 4, 1, 2, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 4, 4, 3, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 4, 4, 2, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int reversePairs(vector<int>& nums) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int reversePairs(int[] nums) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-hard",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 98,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 4,
+    "topicTitle": "FAQs(Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 24,
+    "slug": "maximum-product-subarray-in-an-array",
+    "title": "Maximum Product Subarray in an Array",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-product-subarray/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/maximum-product-subarray",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/maximum-product-subarray-in-an-array",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Maximum Product Subarray in an Array",
+      "descriptionText": "Given an integer array nums. Find the subarray with the largest product, and return the product of the elements present in that subarray.\n\nA subarray is a contiguous non-empty sequence of elements within an array.",
+      "constraintsText": "- 1 <= nums.length <= 10^4\n- -10 <= nums[i] <= 10\n- -10^9 <= product of any prefix or suffix of nums <= 10^9",
+      "examplesText": [
+        "Input: nums = [4, 5, 3, 7, 1, 2]\nOutput: 840\nExplanation: \nThe largest product is given by the whole array itself",
+        "Input: nums = [-5, 0, -2]\nOutput: 0\nExplanation: \nThe largest product is achieved with the following subarrays [0], [-5, 0], [0, -2], [-5, 0, -2].",
+        "Input: nums = [1, -2, 3, 4, -4, -3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5, 3, 7, 1, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-5, 0, -2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, -2, 3, 4, -4, -3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int maxProduct(vector<int>& nums) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public int maxProduct(int[] nums) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-hard",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 99,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 4,
+    "topicTitle": "FAQs(Hard)",
+    "topicSlug": "faqs-hard",
+    "id": 25,
+    "slug": "merge-two-sorted-arrays-without-extra-space",
+    "title": "Merge two sorted arrays without extra space",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/merge-sorted-array/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/merge-two-sorted-arrays-without-extra-space",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/merge-two-sorted-arrays-without-extra-space",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Two Pointer",
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Merge two sorted arrays without extra space",
+      "descriptionText": "Given two integer arrays nums1 and nums2. Both arrays are sorted in non-decreasing order.\n\nMerge both the arrays into a single array sorted in non-decreasing order.\n\n- The final sorted array should be stored inside the array nums1 and it should be done in-place.\n\n- nums1 has a length of m + n, where the first m elements denote the elements of nums1 and rest are 0s.\n\n- nums2 has a length of n.",
+      "constraintsText": "- n == nums2.length.\n- m + n == nums1.length.\n- 0 <= n, m <= 1000\n- -10^4 <= nums1[i], nums2[i] <= 10^4\n- Both nums1 and nums2 are sorted in non-decreasing order.",
+      "examplesText": [
+        "Input: nums1 = [-5, -2, 4, 5, 0, 0, 0], nums2 = [-3, 1, 8]\nOutput: [-5, -3, -2, 1, 4, 5, 8]\nExplanation:\nThe merged array is: [-5, -3, -2, 1, 4, 5, 8], where [-5, -2, 4, 5] are from nums1 and [-3, 1, 8] are from nums2",
+        "Input: nums1 = [0, 2, 7, 8, 0, 0, 0], nums2 = [-7, -3, -1]\nOutput: [-7, -3, -1, 0, 2, 7, 8]\nExplanation:\nThe merged array is: [-7, -3, -1, 0, 2, 7, 8], where [0, 2, 7, 8] are from nums1 and [-7, -3, -1] are from nums2",
+        "Input: nums1 = [1, 3, 5, 0, 0, 0, 0], nums2 = [2, 4, 6, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums1-0",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[-5, -2, 4, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-1",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": " [-3, 1, 8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums1-0",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[0, 2, 7, 8]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-1",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[-7, -3, -1] ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums1-0",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[1, 3, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-1",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[2, 4, 6, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {\n        \n    }\n};",
+      "starterJava": "class Solution {\n    public void merge(int[] nums1, int m, int[] nums2, int n) {\n        \n    }\n}"
+    },
+    "topicId": "arrays--faqs-hard",
+    "difficultyLabel": "Core"
+  }
+]

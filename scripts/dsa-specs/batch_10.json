@@ -1,0 +1,2215 @@
+[
+  {
+    "seq": 177,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 350,
+    "slug": "delete-tail-of-dll",
+    "title": "Delete Tail of Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/delete-tail-of-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Delete Tail of Doubly Linked List",
+      "descriptionText": "Given the head of a doubly linked list, remove the node at the tail of the linked list and return the head of the modified list.\n\nThe tail is the last node of the linked list.",
+      "constraintsText": "- n == Number of nodes in the linked list\n- 1 <= n <= 100\n- 0 <= ListNode.val <= 100",
+      "examplesText": [
+        "Input: head = [1, 2, 3]\nOutput: head = [1, 2]\nExplanation:\n- The node with value 3 was removed.",
+        "Input: head = [7]\nOutput: head = [ ]\nExplanation:\n- Note that the head has null value after the removal.",
+        "Input: head = [2, 4]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\nclass ListNode\n{\n * Definition for doubly-linked list.\n *  public:\n *      int data;\n *      ListNode *prev;\n *      ListNode *next;\n *      ListNode() : data(0), prev(nullptr), next(nullptr) {}\n *      ListNode(int x) : data(x), prev(nullptr), next(nullptr) {}\n *      ListNode(int x, ListNode *prev, ListNode *next) : data(x), prev(prev), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    ListNode *deleteTail(ListNode *&head) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/*\n// Definition for a Node.\nclass ListNode {\n    public int data;\n    public ListNode prev;\n    public ListNode next;\n    public ListNode();\n    public ListNode(int data);\n    public ListNode(int data, ListNode prev, ListNode next);\n};\n*/\n\nclass Solution {\n    public ListNode deleteTail(ListNode head) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 178,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 349,
+    "slug": "delete-kth-element-of-dll",
+    "title": "Delete Kth Element of Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/delete-kth-element-of-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Delete Kth Element of Doubly Linked List",
+      "descriptionText": "Given the head of a doubly linked list and an integer k, remove the node at the k^th position of the linked list and return the head of the modified list.",
+      "constraintsText": "- n == Number of nodes in the linked list\n- 1 <= n <= 100\n- 0 <= ListNode.val <= 100\n- 1 <= k <= n",
+      "examplesText": [
+        "Input: head = [2, 5, 7, 9], k = 2\nOutput: head = [2, 7, 9]\nExplanation:\n- The node with value 5 was removed.",
+        "Input: head = [2, 5, 7], k = 1\nOutput: head = [5, 7]\nExplanation:\nThe node with value 2 was removed, note that the head was modified.",
+        "Input: head = [2, 5, 7], k = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 5, 7, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 5, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 5, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\nclass ListNode\n{\n * Definition for doubly-linked list.\n *  public:\n *      int data;\n *      ListNode *prev;\n *      ListNode *next;\n *      ListNode() : data(0), prev(nullptr), next(nullptr) {}\n *      ListNode(int x) : data(x), prev(nullptr), next(nullptr) {}\n *      ListNode(int x, ListNode *prev, ListNode *next) : data(x), prev(prev), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    ListNode *deleteKthElement(ListNode *&head, int k) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/*\n// Definition for a Node.\nclass ListNode {\n    public int data;\n    public ListNode prev;\n    public ListNode next;\n    public ListNode();\n    public ListNode(int data);\n    public ListNode(int data, ListNode prev, ListNode next);\n};\n*/\n\nclass Solution {\n    public ListNode deleteKthElement(ListNode head, int k) {\n        // Your code goes here\n\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 179,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 363,
+    "slug": "removing-given-node-in-dll",
+    "title": "Removing given node in Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/removing-given-node-in-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Removing given node in Doubly Linked List",
+      "descriptionText": "Given a node's reference within a doubly linked list, remove that node from the linked list while preserving the list's integrity.\n\nYou will only be given the node's reference, not the head of the list. It is guaranteed that the given node will not be the head of the list.",
+      "constraintsText": "- 2 <= Number of nodes in the list <= 100\n- 0 <= ListNode.val <= 100\n- Node is guaranteed to be a part of the linked list and will not be the head",
+      "examplesText": [
+        "Input: head = [1, 3, 5], node = 3\nOutput: [1, 5]\nExplanation:\n- The referenced node with value 3 was removed.",
+        "Input: head = [1, 3, 7], node = 7\nOutput: head = [1, 3]\nExplanation:\n- The referenced node with value 7 was removed.",
+        "Input: head = [1, 5], node = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "node-0",
+              "key": "node",
+              "label": "Node",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "node-0",
+              "key": "node",
+              "label": "Node",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "node-0",
+              "key": "node",
+              "label": "Node",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\nclass ListNode\n{\n * Definition for doubly-linked list.\n *  public:\n *      int data;\n *      ListNode *prev;\n *      ListNode *next;\n *      ListNode() : data(0), prev(nullptr), next(nullptr) {}\n *      ListNode(int x) : data(x), prev(nullptr), next(nullptr) {}\n *      ListNode(int x, ListNode *prev, ListNode *next) : data(x), prev(prev), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    void deleteGivenNode(ListNode *node) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/*\n// Definition for a Node.\nclass ListNode {\n    public int data;\n    public ListNode prev;\n    public ListNode next;\n    public ListNode();\n    public ListNode(int data);\n    public ListNode(int data, ListNode prev, ListNode next);\n};\n*/\n\nclass Solution {\n    public void deleteGivenNode(ListNode node) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 180,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 361,
+    "slug": "insert-node-before-head-in-dll",
+    "title": "Insert node before head in Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insert-node-before-head-in-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insert node before head in Doubly Linked List",
+      "descriptionText": "Given the head of a doubly linked list and an integer X, insert a node with value X before the head of the linked list and return the head of the modified list.",
+      "constraintsText": "- n == Number of nodes in the Linked List\n- 1 <= n <= 100\n- 0 <= ListNode.val <= 100\n- 0 <= X <= 100",
+      "examplesText": [
+        "Input: head = [1, 2, 3], X = 3\nOutput: head = [3, 1, 2, 3]\nExplanation: 3 was added before the 1st node. Note that the head's value is changed.",
+        "Input: head = [5], X = 7\nOutput: head = [7, 5]",
+        "Input: head = [2, 3], X = 10"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\nclass ListNode\n{\n * Definition for doubly-linked list.\n *  public:\n *      int data;\n *      ListNode *prev;\n *      ListNode *next;\n *      ListNode() : data(0), prev(nullptr), next(nullptr) {}\n *      ListNode(int x) : data(x), prev(nullptr), next(nullptr) {}\n *      ListNode(int x, ListNode *prev, ListNode *next) : data(x), prev(prev), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* insertBeforeHead(ListNode* head, int X) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/*\n// Definition for a Node.\nclass ListNode {\n    public int data;\n    public ListNode prev;\n    public ListNode next;\n    public ListNode();\n    public ListNode(int data);\n    public ListNode(int data, ListNode prev, ListNode next);\n};\n*/\n\nclass Solution {\n    public ListNode insertBeforeHead(ListNode head, int data) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 181,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 362,
+    "slug": "insert-node-before-tail-in-dll",
+    "title": "Insert node before tail in Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insert-node-before-tail-in-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insert node before tail in Doubly Linked List",
+      "descriptionText": "Given the head of a doubly linked list and an integer X, insert a node with value X before the tail of the linked list and return the head of the modified list.",
+      "constraintsText": "- n == Number of nodes in the Linked List\n- 1 <= n <= 100\n- 0 <= ListNode.val <= 100\n- 0 <= X <= 100",
+      "examplesText": [
+        "Input: head = [1, 2, 4], X = 3\nOutput: head = [1, 2, 3, 4]\nExplanation: 3 was added before the last node.",
+        "Input: head = [4], X = 6\nOutput: head = [6, 4]\nExplanation: 6 was added before 4, note that the head was changed as a result.",
+        "Input: head = [4, 5], X = 6"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\nclass ListNode\n{\n * Definition for doubly-linked list.\n *  public:\n *      int data;\n *      ListNode *prev;\n *      ListNode *next;\n *      ListNode() : data(0), prev(nullptr), next(nullptr) {}\n *      ListNode(int x) : data(x), prev(nullptr), next(nullptr) {}\n *      ListNode(int x, ListNode *prev, ListNode *next) : data(x), prev(prev), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* insertBeforeTail(ListNode* head, int X) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "/*\n// Definition for a Node.\nclass ListNode {\n    public int data;\n    public ListNode prev;\n    public ListNode next;\n    public ListNode();\n    public ListNode(int data);\n    public ListNode(int data, ListNode prev, ListNode next);\n};\n*/\n\nclass Solution {\n    public ListNode insertBeforeTail(ListNode head, int X) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 182,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 360,
+    "slug": "insert-node-before-kth-node-in-dll",
+    "title": "Insert node before (kth node) in Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insert-node-before-kth-node-in-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insert node before (kth node) in Doubly Linked List",
+      "descriptionText": "Given the head of a doubly linked list and two integers X and K, insert a new node with value X, before the K^th node of the linked list and return the head of the modified linked list.",
+      "constraintsText": "- n == Number of nodes in the linked list\n- 1 <= n <= 100\n- 0 <= ListNode.val <= 100\n- 0 <= X <= 100\n- 1 <= K <= n",
+      "examplesText": [
+        "Input: head = [1, 3, 5], X = 7, K = 2\nOutput: head = [1, 7, 3, 5]\nExplanation: A node with value 7 was added before the 2nd node.",
+        "Input: head = [5], X = 7, K = 1\nOutput: head = [7, 5]\nExplanation: A node with value 7 was added, note that the head was changed.",
+        "Input: head = [4, 5], X = 10, K = 2"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "X-1",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "X-1",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "X-1",
+              "key": "X",
+              "label": "X",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\nclass ListNode\n{\n * Definition for doubly-linked list.\n *  public:\n *      int data;\n *      ListNode *prev;\n *      ListNode *next;\n *      ListNode() : data(0), prev(nullptr), next(nullptr) {}\n *      ListNode(int x) : data(x), prev(nullptr), next(nullptr) {}\n *      ListNode(int x, ListNode *prev, ListNode *next) : data(x), prev(prev), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* insertBeforeKthPosition(ListNode* head, int X, int K) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/*\n// Definition for a Node.\nclass ListNode {\n    public int data;\n    public ListNode prev;\n    public ListNode next;\n    public ListNode();\n    public ListNode(int data);\n    public ListNode(int data, ListNode prev, ListNode next);\n};\n*/\n\nclass Solution {\n    public ListNode insertBeforeKthPosition(ListNode head, int X, int K) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 183,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 355,
+    "slug": "insert-before-given-node-in-dll",
+    "title": "Insert before given node in Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/insert-before-given-node-in-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Insert before given node in Doubly Linked List",
+      "descriptionText": "Given a node's reference within a doubly linked list and an integer X, insert a node with value X before the given node in the linked list while preserving the list's integrity.\n\nYou will only be given the node's reference, not the head of the list. It is guaranteed that the given node will not be the head of the list.",
+      "constraintsText": "- n == Number of nodes in the Linked List\n- 2 <= n <= 100\n- 0 <= ListNode.val <= 100\n- 0 <= X <= 100\n- It is guaranteed the given node will be a part of a doubly linked list and will not be its head.",
+      "examplesText": [
+        "Input: head = [1, 2, 6], node = 6, X = 7\nOutput: head = [1, 2, 7, 6]\nExplanation: Note that the head was not given to the function.",
+        "Input: head = [7, 5, 15], node = 5, X = 10\nOutput: head = [7, 10, 5, 15]\nExplanation: The node with value 5 was referenced, thus the new node was added before the given node.",
+        "Input: head = [7, 6, 5], node = 5, X = 10"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "node-1",
+              "key": "node",
+              "label": "Node",
+              "value": "6",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "node-1",
+              "key": "node",
+              "label": "Node",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 5, 15]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "X-0",
+              "key": "X",
+              "label": "X",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "node-1",
+              "key": "node",
+              "label": "Node",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 6, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\nclass ListNode\n{\n * Definition for doubly-linked list.\n *  public:\n *      int data;\n *      ListNode *prev;\n *      ListNode *next;\n *      ListNode() : data(0), prev(nullptr), next(nullptr) {}\n *      ListNode(int x) : data(x), prev(nullptr), next(nullptr) {}\n *      ListNode(int x, ListNode *prev, ListNode *next) : data(x), prev(prev), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    void insertBeforeGivenNode(ListNode* node, int X) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "/*\n// Definition for a Node.\nclass ListNode {\n    public int data;\n    public ListNode prev;\n    public ListNode next;\n    public ListNode();\n    public ListNode(int data);\n    public ListNode(int data, ListNode prev, ListNode next);\n};\n*/\n\nclass Solution {\n    public void insertBeforeGivenNode(ListNode node, int X) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 184,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 348,
+    "slug": "delete-head-of-dll",
+    "title": "Delete head of Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/delete-head-of-dll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Delete head of Doubly Linked List",
+      "descriptionText": "Given the head of a doubly linked list, remove the node at the head of the linked list and return the head of the modified list.\n\nThe head is the first node of the linked list.",
+      "constraintsText": "- n == Number of nodes in the linked list\n- 1 <= n <= 100\n- 0 <= ListNode.data <= 100",
+      "examplesText": [
+        "Input: doublyLinkedList = [1, 2, 3]\nOutput: [2, 3]\nExplanation:\n- The node with value 1 was removed.",
+        "Input: doublyLinkedList = [7]\nOutput: [ ]\nExplanation:\n- Note that the head has null value after the removal.",
+        "Input: doublyLinkedList = [2, 4]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "doublyLinkedList-0",
+              "key": "doublyLinkedList",
+              "label": "Doubly Linked List",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "doublyLinkedList-0",
+              "key": "doublyLinkedList",
+              "label": "Doubly Linked List",
+              "value": "[7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "doublyLinkedList-0",
+              "key": "doublyLinkedList",
+              "label": "Doubly Linked List",
+              "value": "[2, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\nclass ListNode\n{\n * Definition for doubly-linked list.\n *  public:\n *      int data;\n *      ListNode *prev;\n *      ListNode *next;\n *      ListNode() : data(0), prev(nullptr), next(nullptr) {}\n *      ListNode(int x) : data(x), prev(nullptr), next(nullptr) {}\n *      ListNode(int x, ListNode *prev, ListNode *next) : data(x), prev(prev), next(next) {}\n};\n*/\n\nclass Solution {\npublic:\n    ListNode *deleteHead(ListNode *&head) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "/*\n// Definition for a Node.\nclass ListNode {\n    public int data;\n    public ListNode prev;\n    public ListNode next;\n    public ListNode();\n    public ListNode(int data);\n    public ListNode(int data, ListNode prev, ListNode next);\n};\n*/\n\nclass Solution {\n    public ListNode deleteHead(ListNode head) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 185,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 2,
+    "topicTitle": "Fundamentals (Doubly LL)",
+    "topicSlug": "fundamentals-doubly-ll",
+    "id": 900,
+    "slug": "reverse-a-doubly-linked-list",
+    "title": "Reverse a Doubly Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-linked-list/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-a-doubly-linked-list",
+    "topicTags": [
+      "Linked List",
+      "Recursion & Backtracking"
+    ],
+    "patternTags": [
+      "In-place Reversal"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse a Doubly Linked List",
+      "descriptionText": "You are given the head of a doubly linked list. \n\nReverse the list in-place and return the new head of the reversed list.",
+      "constraintsText": "- 1 <= number of nodes <= 10^6\n- 0 <= node.val <= 10^4",
+      "examplesText": [
+        "Input: head = [10, 20, 30]\nOutput:\ufeff [30, 20, 10]",
+        "Input: head = [1, 3, 5, 7, 9]\nOutput: [9, 7, 5, 3, 1]",
+        "Input: head = [42]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[10, 20, 30]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[1, 3, 5, 7, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "head-0",
+              "key": "head",
+              "label": "Head",
+              "value": "[1000, 200, 34, 87, 56, 2]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nclass ListNode {\npublic:\n    int data;\n    ListNode* prev;\n    ListNode* next;\n\n    ListNode(int val) : data(val), prev(nullptr), next(nullptr) {}\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* reverseDLL(ListNode* head) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "/*\nclass ListNode {\n    int data;\n    ListNode prev, next;\n    ListNode(int val) {\n        this.data = val;\n        this.prev = null;\n        this.next = null;\n    }\n}\n*/\n\nclass Solution {\n    public ListNode reverseDLL(ListNode head) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "linked-list--fundamentals-doubly-ll",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 186,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 3,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 625,
+    "slug": "add-two-numbers-in-ll",
+    "title": "Add two numbers in Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/add-two-numbers/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/add-two-numbers-linked-lists-reverse-order",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/add-two-numbers-in-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Add two numbers in Linked List",
+      "descriptionText": "Given two\u00a0non-empty\u00a0linked lists linkedList1 and linkedList2 which represent two non-negative integers.\n\nThe digits are stored in\u00a0reverse order with each node storing one digit.\nAdd two numbers and return the sum\u00a0as a linked list.\n\n- The sum Linked List will be in reverse order as well.\n\n- The Two given Linked Lists represent numbers without any leading zeros, except when the number is zero itself.",
+      "constraintsText": "- 1 <= Number of nodes in each Linked List <= 100\n- 0 <= value of each node in both Linked List <= 9\n- It is guaranteed that the list represents a number that does not have leading zeros.",
+      "examplesText": [
+        "Input: linkedList1 = [5, 4], linkedList2 = [4]\nOutput: [9, 4]\nExplanation: linkedList1 = 45, linkedList2 = 4.\nlinkedList1 + linkedList2 = 45 + 4 = 49.\nThe sum is 49 and when prepare the linked list we reverse the number [9, 4]",
+        "Input: linkedList1 = [4, 5, 6], linkedList2 = [1, 2, 3]\nOutput: [5, 7, 9]\nExplanation: linkedList1 = 654, linkedList2 = 321.\nlinkedList1 + linkedList2 = 654 + 321 = 975.\nThe sum is 975 and when prepare the linked list we reverse the number [5, 7, 9]The sum",
+        "Input: linkedList1 = [1], linkedList2 = [8, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList1-0",
+              "key": "linkedList1",
+              "label": "Linked List1",
+              "value": "[5, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList2-1",
+              "key": "linkedList2",
+              "label": "Linked List2",
+              "value": "[4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList1-0",
+              "key": "linkedList1",
+              "label": "Linked List1",
+              "value": "[4, 5, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "linkedList2-1",
+              "key": "linkedList2",
+              "label": "Linked List2",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* addTwoNumbers(ListNode* &linkedList1, ListNode* &linkedList2) {\n            //your code goes here\n        }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n        //YOUR CODE GOES HERE\n    }\n}"
+    },
+    "topicId": "linked-list--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 187,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 3,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 628,
+    "slug": "segregate-odd-and-even-nodes-in-ll",
+    "title": "Segregate odd and even nodes in Linked List",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/odd-even-linked-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/segregate-odd-and-even-nodes-in-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/segregate-odd-and-even-nodes-in-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Segregate odd and even nodes in Linked List",
+      "descriptionText": "Given the head of a singly linked list. Group all the nodes with odd indices followed by all the nodes with even indices and return the reordered list.\n\nConsider the 1^st node to have index 1 and so on. The relative order of the elements inside the odd and even group must remain the same as the given input.",
+      "constraintsText": "- 0 <= number of nodes in the Linked List <= 10^5\n- 0 <= ListNode.val <= 10^4",
+      "examplesText": [
+        "Input: linkedList = [1, 2, 3, 4, 5]\nOutput: [1, 3, 5, 2, 4]\nExplanation: \nThe nodes with odd indices are 1, 3, 5 and the ones with even indices are 2, 4.",
+        "Input: linkedList = [4, 3, 2, 1]\nOutput: [4, 2, 3, 1]\nExplanation: \nThe nodes with odd indices are 4, 2 and the ones with even indices are 3, 1.",
+        "Input: linkedList = [1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[4, 3, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[4, 3, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* oddEvenList(ListNode* &head) {\n            //your code goes here\n        }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode oddEvenList(ListNode head) {\n        //YOUR CODE GOES HERE\n    }\n}"
+    },
+    "topicId": "linked-list--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 188,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 3,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 629,
+    "slug": "sort-a-ll-of-0's-1's-and-2's",
+    "title": "Sort a Linked List of 0's 1's and 2's",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/sort-linked-list-0s-1s-2s-changing-links",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sort-a-ll-of-0's-1's-and-2's",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sort a Linked List of 0's 1's and 2's",
+      "descriptionText": "Given the head of a singly linked list consisting of only 0, 1 or 2. \n\nSort the given linked list and return the head of the modified list. \n\nDo it in-place by changing the links between the nodes without creating new nodes.",
+      "constraintsText": "- 0 <= number of nodes in the Linked List <= 10^5\n- 0 <= ListNode.val <= 2",
+      "examplesText": [
+        "Input: linkedList = [1, 0, 2, 0 , 1]\nOutput: [0, 0, 1, 1, 2]\nExplanation: The values after sorting are [0, 0, 1, 1, 2].",
+        "Input: linkedList = [1, 1, 1, 0]\nOutput: [0, 1, 1, 1]\nExplanation: The values after sorting are [0, 1, 1, 1].",
+        "Input: linkedList = [2, 2, 1, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 0, 2, 0, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "linkedList-0",
+              "key": "linkedList",
+              "label": "Linked List",
+              "value": "[1, 1, 1, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nclass ListNode{\n  public:\n    int data;\n    ListNode *next;\n    ListNode() : data(0), next(nullptr) {}\n    ListNode(int x) : data(x), next(nullptr) {}\n    ListNode(int x, ListNode *next) : data(x), next(next) {}\n};\n*/\n\nclass Solution {\n    public:\n        ListNode* sortList(ListNode* &head) {\n            //your code goes here\n        }\n};",
+      "starterJava": "/*\nDefinition of singly linked list:\nclass ListNode{\n    public int data;\n    public ListNode next;\n    ListNode() { data = 0; next = null; }\n    ListNode(int x) { data = x; next = null; }\n    ListNode(int x, ListNode next) { data = x; this.next = next; }\n}\n*/\n\nclass Solution {\n    public ListNode sortList(ListNode head) {\n        //YOUR CODE GOES HERE\n    }\n}"
+    },
+    "topicId": "linked-list--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 189,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 3,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 626,
+    "slug": "remove-nth-node-from-the-back-of-the-ll",
+    "title": "Remove Nth node from the back of the LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/remove-the-nth-node-from-the-end-of-a-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/remove-nth-node-from-the-back-of-the-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Remove Nth node from the back of the LL",
+      "descriptionText": "Given the head of a singly linked list and an integer n. Remove the n^th node from the back of the linked List and return the head of the modified list. The value of n will always be less than or equal to the number of nodes in the linked list.",
+      "constraintsText": "- 1 <= number of nodes in the Linked List <= 10^5\n- 0 <= ListNode.val <= 10^4\n- 1 <= n <= number of nodes in the Linked List.",
+      "examplesText": [
+        "Input: linkedList = 1 -> 2 -> 3 -> 4 -> 5, n = 2\nOutput: 1 -> 2 -> 3 -> 5\nExplanation: The 2nd node from the back was the node with value 4.",
+        "Input: linkedList = 5 -> 4 -> 3 -> 2 -> 1, n = 5\nOutput: 4 -> 3 -> 2 -> 1\nExplanation: The 5th node from the back is the first node.",
+        "Input: linkedList = 9 -> 8 -> 7, n = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 4, 3, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[9, 8, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* removeNthFromEnd(ListNode* head, int n) {\n\n    }\n};",
+      "starterJava": "\n/*Definition for Singly Linked List\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode removeNthFromEnd(ListNode head, int n) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 190,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 3,
+    "topicTitle": "Logic Building",
+    "topicSlug": "logic-building",
+    "id": 627,
+    "slug": "reverse-a-ll",
+    "title": "Reverse a LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-linked-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/reverse-a-singly-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-a-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "In-place Reversal"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse a LL",
+      "descriptionText": "Given the head of a singly linked list. Reverse the given linked list and return the head of the modified list.",
+      "constraintsText": "- 0 <= number of nodes in the Linked List <= 10^5\n- 0 <= ListNode.val <= 10^4",
+      "examplesText": [
+        "Input: head = [1, 2, 3, 4, 5]\nOutput: [5, 4, 3, 2, 1]\nExplanation: The linked list is reversed by changing the direction of each link between consecutive nodes, resulting in the list [5, 4, 3, 2, 1].",
+        "Input: head =  [6, 8]\nOutput: [8, 6]\nExplanation: The link between the two nodes is reversed, changing the list from 6->8 to 8->6.",
+        "Input: head = [1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* reverseList(ListNode* head) {\n        \n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode reverseList(ListNode head) {\n        \n    }\n}"
+    },
+    "topicId": "linked-list--logic-building",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 191,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 4,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs--medium",
+    "id": 617,
+    "slug": "add-one-to-a-number-represented-by-ll",
+    "title": "Add one to a number represented by LL",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/plus-one-linked-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/add-one-to-number-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/add-one-to-a-number-represented-by-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Add one to a number represented by LL",
+      "descriptionText": "Given the head of a singly linked list representing a positive integer number. Each node of the linked list represents a digit of the number, with the 1st node containing the leftmost digit of the number and so on. The task is to add one to the value represented by the linked list and return the head of a linked list containing the final value.\n\nThe number will contain no leading zeroes except when the value represented is zero itself.",
+      "constraintsText": "- 0 <= number of nodes in the Linked List <= 10^5\n- 0 <= ListNode.val <= 9\n- No leading zeroes in the value represented.",
+      "examplesText": [
+        "Input: head -> 1 -> 2 -> 3\nOutput: head -> 1 -> 2 -> 4\nExplanation: The number represented by the linked list = 123.\n123 + 1 = 124.",
+        "Input: head -> 9 -> 9\nOutput: head -> 1 -> 0 -> 0\nExplanation: The number represented by the linked list = 99.\n99 + 1 = 100.",
+        "Input: head -> 9"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[9, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode *addOne(ListNode *head) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode addOne(ListNode head) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 192,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 4,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs--medium",
+    "id": 448,
+    "slug": "find-middle-of-linked-list",
+    "title": "Find Middle of Linked List",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/middle-of-the-linked-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/find-middle-of-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-middle-of-linked-list",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Fast & Slow Pointers"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find Middle of Linked List",
+      "descriptionText": "Given the head of a singly Linked List, return the middle node of the Linked List.\n\nIf the Linked List has an even number of nodes, return the second middle one.",
+      "constraintsText": "1 <= number of Nodes in the Linked List <= 10^5\n-10^4 <= ListNode.val <= 10^4",
+      "examplesText": [
+        "Input: head -> 3 -> 8 -> 7 -> 1 -> 3\nOutput(value at returned node): 7\nExplanation: There are 5 nodes, so the middle node is the 3^rd Node, with value 7.",
+        "Input: head -> 2 -> 9 -> 1 -> 4 -> 0 -> 4\nOutput(value at returned node): 4\nExplanation: There are 6 nodes, thus both the 3^rd and 4^th nodes are middle. So the 2^nd middle node (4^th Node) is returned with value 4.",
+        "Input: head -> 3 -> 8 -> 1 -> 7 -> 0"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 8, 7, 1, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 9, 1, 4, 0, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 8, 1, 7, 0]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* middleOfLinkedList(ListNode* head) {\n\n    }\n};",
+      "starterJava": "\n/*Definition for Singly Linked List\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n*/\n\nclass Solution {\n    public ListNode middleOfLinkedList(ListNode head) {\n\n    }\n}\n"
+    },
+    "topicId": "linked-list--faqs--medium",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 193,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 4,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs--medium",
+    "id": 619,
+    "slug": "delete-the-middle-node-in-ll",
+    "title": "Delete the middle node in LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/delete-the-middle-node-of-a-linked-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/delete-the-middle-node-of-a-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/delete-the-middle-node-in-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Fast & Slow Pointers"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Delete the middle node in LL",
+      "descriptionText": "Given the head of a non-empty singly linked list containing integers, delete the middle node of the linked list. Return the head of the modified linked list.\n\nThe middle node of a linked list of size n is the (\u230an / 2\u230b + 1)^th node from the start using 1-based indexing, where \u230ax\u230b denotes the largest integer less than or equal to x.",
+      "constraintsText": "- 1 <= number of nodes in the Linked List <= 10^5\n- 0 <= ListNode.val <= 10^4",
+      "examplesText": [
+        "Input: head -> 1 -> 2 -> 3 -> 4 -> 5\nOutput: head -> 1 -> 2 -> 4 -> 5\nExplanation: n = 5.\n\u230an / 2\u230b + 1 = 3, therefore middle node has index 3 and so the node with value 3 was deleted.",
+        "Input: head -> 7 -> 6 -> 5 -> 4\nOutput: head -> 7 -> 6 -> 4\nExpl\ufeffanation: n = 4.\n\u230an / 2\u230b + 1 = 3, therefore middle node has index 3 and so the node with value 5 was deleted.",
+        "Input: head -> 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 6, 5, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* deleteMiddle(ListNode* head) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode deleteMiddle(ListNode head) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 194,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 4,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs--medium",
+    "id": 618,
+    "slug": "check-if-ll-is-palindrome-or-not",
+    "title": "Check if LL is palindrome or not",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/palindrome-linked-list/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/check-if-a-linked-list-is-a-palindrome",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-ll-is-palindrome-or-not",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Fast & Slow Pointers",
+      "In-place Reversal"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if LL is palindrome or not",
+      "descriptionText": "Given the head of a singly linked list representing a positive integer number. Each node of the linked list represents a digit of the number, with the 1st node containing the leftmost digit of the number and so on. Check whether the linked list values form a palindrome or not. Return true if it forms a palindrome, otherwise, return false.\n\nA palindrome is a sequence that reads the same forward and backwards.",
+      "constraintsText": "- 1 <= number of nodes in the Linked List <= 10^5\n- 0 <= ListNode.val <= 9\n- The number represented does not contain any leading zeroes.",
+      "examplesText": [
+        "Input: head -> 3 -> 7 -> 5 -> 7 -> 3\nOutput: true\nExplanation: 37573 is a palindrome.",
+        "Input: head -> 1 -> 1 -> 2 -> 1\nOutput: false\nExplanation: 1121 is not a palindrome.",
+        "Input: head -> 9 -> 9 -> 9 -> 9"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 7, 5, 7, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 1, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[9, 9, 9, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    bool isPalindrome(ListNode* head) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public boolean isPalindrome(ListNode head) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 195,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 4,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs--medium",
+    "id": 621,
+    "slug": "find-the-intersection-point-of-y-ll",
+    "title": "Find the intersection point of Y LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/intersection-of-two-linked-lists/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/intersection-of-two-linked-lists",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/find-the-intersection-point-of-y-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Find the intersection point of Y LL",
+      "descriptionText": "$8a",
+      "constraintsText": "- m == number of nodes in listA.\n- n == number of nodes in listB.\n- 1 <= m, n <= 5 * 10^4\n- 0 <= ListNode.val <= 10^4\n- 0 <= skipA < m\n- 0 <= skipB < n\n- intersectVal, skipA, skipB is -1 if listA and listB do not intersect.\n- intersectVal == listA[skipA] == listB[skipB] if listA and listB intersect.",
+      "examplesText": [
+        "Input: listA: intersectVal = 4, skipA = 3, skipB = 2, head -> 1 -> 2 -> 3 -> 4 -> 5, listB: head -> 7 -> 8 -> 4 -> 5\n\nOutput(value at returned node is displayed): 4\nExplanation: The two lists have nodes with values 4 and 5 as their tails.",
+        "Input: listA: intersectVal = -1, skipA = -1, skipB = -1, head -> 1 -> 2 -> 3, listB: head -> 8 -> 9\n\nOutput(value at returned node is displayed): null\nExplanation: The two lists do not intersect.",
+        "Input: listA: intersectVal = 4, skipA = 0, skipB = 0, head -> 4 -> 5 -> 6, listB: head -> 4 -> 5 -> 6"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "intersecVal-0",
+              "key": "intersecVal",
+              "label": "Intersec Val",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums1-1",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-2",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[7, 8, 4, 5]",
+              "isReadonly": false
+            },
+            {
+              "id": "skipA-3",
+              "key": "skipA",
+              "label": "Skip A",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "skipB-4",
+              "key": "skipB",
+              "label": "Skip B",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "intersecVal-0",
+              "key": "intersecVal",
+              "label": "Intersec Val",
+              "value": "-1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums1-1",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[1, 2, 3]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-2",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[8, 9]",
+              "isReadonly": false
+            },
+            {
+              "id": "skipA-3",
+              "key": "skipA",
+              "label": "Skip A",
+              "value": "-1",
+              "isReadonly": false
+            },
+            {
+              "id": "skipB-4",
+              "key": "skipB",
+              "label": "Skip B",
+              "value": "-1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "intersecVal-0",
+              "key": "intersecVal",
+              "label": "Intersec Val",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums1-1",
+              "key": "nums1",
+              "label": "Nums1",
+              "value": "[4, 5, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums2-2",
+              "key": "nums2",
+              "label": "Nums2",
+              "value": "[4, 5, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "skipA-3",
+              "key": "skipA",
+              "label": "Skip A",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "skipB-4",
+              "key": "skipB",
+              "label": "Skip B",
+              "value": "0",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode *getIntersectionNode(ListNode *headA, ListNode *headB) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public ListNode getIntersectionNode(ListNode headA, ListNode headB) {\n\n    }\n}\n"
+    },
+    "topicId": "linked-list--faqs--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 196,
+    "moduleOrder": 8,
+    "moduleTitle": "Linked-List",
+    "moduleSlug": "linked-list",
+    "topicOrder": 4,
+    "topicTitle": "FAQs (Medium)",
+    "topicSlug": "faqs--medium",
+    "id": 620,
+    "slug": "detect-a-loop-in-ll",
+    "title": "Detect a loop in LL",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/linked-list-cycle/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/detect-cycle-linked-list",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/detect-a-loop-in-ll",
+    "topicTags": [
+      "Linked List"
+    ],
+    "patternTags": [
+      "Fast & Slow Pointers"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Detect a loop in LL",
+      "descriptionText": "Given the head of a singly linked list. Return true if a loop exists in the linked list or return false.\n\nA loop exists in a linked list if some node in the list can be reached again by continuously following the next pointer.\n\nInternally, pos is used to denote the index(0-based) of the node from where the loop starts. Note\u00a0that pos is not passed as a parameter.",
+      "constraintsText": "- 0 <= number of nodes in the cycle <= 10^5\n- 0 <= ListNode.val <= 10^4\n- pos is -1 or a valid index in the linked list",
+      "examplesText": [
+        "Input: head -> 1 -> 2 -> 3 -> 4 -> 5, pos = 1\nOutput: true\nExplanation: The tail of the linked list connects to the node at 1st index.",
+        "Input: head -> 1 -> 3 -> 7 -> 4, pos = -1\nOutput: false\nExplanation: No loop is present in the linked list.",
+        "Input: head -> 6 -> 3 -> 7, pos = 0"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "index-0",
+              "key": "index",
+              "label": "Index",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "index-0",
+              "key": "index",
+              "label": "Index",
+              "value": "-1",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 7, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "index-0",
+              "key": "index",
+              "label": "Index",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 3, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode()\n    {\n        val = 0;\n        next = NULL;\n    }\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    bool hasCycle(ListNode *head) {\n\n    }\n};",
+      "starterJava": "/*Definition of singly linked list:\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n */\n\nclass Solution {\n    public boolean hasCycle(ListNode head) {\n\n    }\n}"
+    },
+    "topicId": "linked-list--faqs--medium",
+    "difficultyLabel": "Core"
+  }
+]

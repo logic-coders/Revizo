@@ -1,0 +1,1729 @@
+[
+  {
+    "seq": 435,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 9,
+    "topicTitle": "MCM DP",
+    "topicSlug": "mcm-dp",
+    "id": 328,
+    "slug": "minimum-cost-to-cut-the-stick",
+    "title": "Minimum cost to cut the stick",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-cost-to-cut-a-stick/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-cost-to-cut-the-stick",
+    "topicTags": [
+      "Dynamic Programming",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Interval / Partition DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum cost to cut the stick",
+      "descriptionText": "Given a wooden stick of length n units. The stick is labelled from 0 to n. Given an integer array cuts where cuts[i] denotes a position you should perform a cut at. Perform the cuts in any order, you can change the order of the cuts as you wish.\n\nThe cost of one cut is the length of the stick to be cut, the total cost is the sum of costs of all cuts. When a stick is cut, it will be split into two smaller sticks (i.e. the sum of their lengths is the length of the stick before the cut). Return the minimum total cost of the cuts.",
+      "constraintsText": "- 2 <= n <= 10^5\n- 1 <= cuts.length <= min(n-1, 100)\n- 1 <= cuts[i] <= n - 1\n- All integers in cuts array are unique.",
+      "examplesText": [
+        "Input : n = 7, cuts = [1, 3, 4, 5]\nOutput : 16\nExplanation : Using cuts order = [1, 3, 4, 5] as in the input leads to the following scenario:\nThe first cut is done to a rod of length 7 so the cost is 7. The second cut is done to a rod of length 6 (i.e. the second part of the first cut), the third is done to a rod of length 4 and the last cut is to a rod of length 3. The total cost is 7 + 6 + 4 + 3 = 20.\n\nRearranging the cuts to be [3, 5, 1, 4] for example will lead to a scenario with total cost = 16 (as shown in the example photo 7 + 4 + 3 + 2 = 16).",
+        "Input : n = 7, cuts = [1, 3, 6]\nOutput : 14\nExplanation : The optimal order for cutting the stick is [3, 1, 6].\nThe cost will be => 7 + 3 + 4 => 14.",
+        "Input : n = 6, cuts = [1, 2, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 4, 5, 6, 8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n\tpublic:\n\t\tint minCost(int n, vector<int>& cuts){\n            //your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public int minCost(int n, List<Integer> cuts) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "dynamic-programming--mcm-dp",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 436,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 9,
+    "topicTitle": "MCM DP",
+    "topicSlug": "mcm-dp",
+    "id": 276,
+    "slug": "different-ways-to-evaluate-a-boolean-expression",
+    "title": "Different Ways to Evaluate a Boolean Expression",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/parsing-a-boolean-expression/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/different-ways-to-evaluate-a-boolean-expression",
+    "topicTags": [
+      "Dynamic Programming",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Interval / Partition DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Different Ways to Evaluate a Boolean Expression",
+      "descriptionText": "You are given a string expr consisting of the characters\n- 'T' \u2014 represents true\n- 'F' \u2014 represents false\n- '&' \u2014 the logical AND operator\n- '|' \u2014 the logical OR operator\n- '^' \u2014 the logical XOR (exclusive-or) operator\n\nexpr is guaranteed to follow the pattern operand operator operand operator \u2026 operand (i.e. it always starts and ends with an operand and no two operators are adjacent).\n\nReturn the number of distinct ways to fully parenthesize expr such that the whole expression evaluates to true.\nBecause the answer can be very large, return it modulo 10^9+7.",
+      "constraintsText": "- 1 <= expr.length <= 100\n- expr[i] is 'T', 'F', '&', '|', or '^'.\n- Operands ('T' or 'F') and operators alternate, so expr always has odd length.\n- The answer fits in a signed 32-bit integer.",
+      "examplesText": [
+        "Input: expr = \"T|T&F^T\"\nOutput: 4\nExplanation:\nThe expression can be parenthesized as follows (\u2713 marks variants that evaluate to true):\n1. ((T|T)&(F^T))\u00a0\u2713\n2. (T|(T&(F^T)))\u00a0\u2713\n3. (((T|T)&F)^T)\u00a0\u2713\n4. (T|((T&F)^T))\u00a0\u2713\n5. ((T|(T&F))^T)\u00a0\u00a0\u00a0\u2192 false\n6. (T|T)&F^T\u00a0\u00a0\u00a0\u00a0\u00a0\u2192 false\nTherefore 4 distinct parenthesizations evaluate to true.",
+        "Input: expr = \"T^F|F\"\nOutput: 2\nExplanation:\nTwo parenthesizations evaluate to true:\n\u2022 ((T ^ F) | F)\n\u2022 (T ^ (F | F))",
+        "Input: expr = \"T^F\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expr-0",
+              "key": "expr",
+              "label": "Expr",
+              "value": "T|T&F^T",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expr-0",
+              "key": "expr",
+              "label": "Expr",
+              "value": "T^F|F",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "expr-0",
+              "key": "expr",
+              "label": "Expr",
+              "value": "T",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int countTrue(string s) {\n        // Your code goes here\n    }\n};\n",
+      "starterJava": "class Solution {\n    public int countTrue(String s) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "dynamic-programming--mcm-dp",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 437,
+    "moduleOrder": 18,
+    "moduleTitle": "Tries",
+    "moduleSlug": "tries",
+    "topicOrder": 1,
+    "topicTitle": "Theory",
+    "topicSlug": "triessubc",
+    "id": 1028,
+    "slug": "trie-implementation-and-operations",
+    "title": "Trie Implementation and Operations",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/tries/trie-implementation",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/trie-implementation-and-operations",
+    "topicTags": [
+      "Tries"
+    ],
+    "patternTags": [
+      "Prefix Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Trie Implementation and Operations",
+      "descriptionText": "Implement the Trie class:\n\n- Trie(): Initializes the trie object.\n\n- void insert (String word): Inserts the string word into the trie.\n\n- boolean search (String word): Returns true if the string word is in the trie (i.e., was inserted before), and false otherwise.\n\n- boolean startsWith (String prefix): Returns true if there is a previously inserted string word that has the prefix prefix, and false otherwise.",
+      "constraintsText": "- 1 <= word.length , prefix.length <= 2000\n- word and prefix consist only of lowercase English letters.\n- At most 3*10^4 calls in total will be made to insert, search and startsWith.",
+      "examplesText": [
+        "Input : [\"Trie\", \"insert\", \"search\", \"search\", \"startsWith\", \"insert\", \"search\"]\n[ [] , \"apple\", \"apple\", \"app\", \"app\", \"app\", \"app\" ]\n\nOutput : [null, null, true, false, true, null, true]\n\nExplanation :\nTrie trie = new Trie()\ntrie.insert(\"apple\")\ntrie.search(\"apple\")\u00a0\u00a0// return True\ntrie.search(\"app\")\u00a0\u00a0\u00a0// return False\ntrie.startsWith(\"app\") // return True\ntrie.insert(\"app\")\ntrie.search(\"app\")\u00a0\u00a0\u00a0// return True",
+        "Input : [\"Trie\" , \"insert\" , \"insert\" , \"startsWith\" , \"search\" ]\n[ [] , \"takeu\" , \"banana\" , \"bana\" , \"takeu\" ]\n\nOutput : [null, null, null, true, true]\n\nExplanation : \nTrie trie = new Trie()\ntrie.insert(\"takeu\")\ntrie.insert(\"banana\")\ntrie.startsWith(\"bana\") // return True\ntrie.search(\"takeu\")\u00a0\u00a0\u00a0// return True",
+        "Input : [\"Trie\" , \"insert\" , \"insert\" , \"startsWith\" , \"search\" ]\n[ [] , \"caterpiller\" , \"cat\" , \"cat\" , \"cat\" ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "operations-0",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"Trie\", \"insert\", \"search\", \"search\", \"startsWith\", \"insert\", \"search\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "values-1",
+              "key": "values",
+              "label": "Values",
+              "value": "[ \"apple\", \"apple\", \"app\", \"app\", \"app\", \"app\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "operations-0",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"Trie\" , \"insert\" , \"insert\" , \"startsWith\" , \"search\" ]",
+              "isReadonly": false
+            },
+            {
+              "id": "values-1",
+              "key": "values",
+              "label": "Values",
+              "value": "[ \"takeu\" , \"banana\" , \"bana\" , \"takeu\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "operations-0",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"Trie\" , \"insert\" , \"insert\" , \"startsWith\" , \"search\" ]",
+              "isReadonly": false
+            },
+            {
+              "id": "values-1",
+              "key": "values",
+              "label": "Values",
+              "value": "[\"hi\", \"bye\", \"h\", \"by\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Trie{\n    public:\n\n    Trie(){\n        \n    }\n    void insert(string word) {\n           \n    }\n\n    bool search(string word) {\n        \n    }\n\n    bool startsWith(string prefix) {\n        \n    }\n};\n\n/**\n * Your Trie object will be instantiated and called as such:\n * Trie* obj = new Trie();\n * obj->insert(word);\n * bool param_2 = obj->search(word);\n * bool param_3 = obj->startsWith(prefix);\n */",
+      "starterJava": "class Trie {\n\n    Trie() {\n        \n    }\n\n    void insert(String word) {\n        \n    }\n\n    boolean search(String word) {\n        \n    }\n\n    boolean startsWith(String prefix) {\n        \n    }\n}\n\n/**\n * Your Trie object will be instantiated and called as such:\n * Trie obj = new Trie();\n * obj.insert(word);\n * boolean param_2 = obj.search(word);\n * boolean param_3 = obj.startsWith(prefix);\n */"
+    },
+    "topicId": "tries--triessubc",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 438,
+    "moduleOrder": 18,
+    "moduleTitle": "Tries",
+    "moduleSlug": "tries",
+    "topicOrder": 1,
+    "topicTitle": "Theory",
+    "topicSlug": "triessubc",
+    "id": 1027,
+    "slug": "trie-implementation-and-advanced-operations",
+    "title": "Trie Implementation and Advanced Operations",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/implement-trie-ii-prefix-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/tries/trie-ii-count-words-erase",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/trie-implementation-and-advanced-operations",
+    "topicTags": [
+      "Tries"
+    ],
+    "patternTags": [
+      "Prefix Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Trie Implementation and Advanced Operations",
+      "descriptionText": "Implement \"TRIE\u201d data structure from scratch with the following functions.\n\n- Trie(): Initialize the object of this \u201cTRIE\u201d data structure.\n\n- insert(\u201cWORD\u201d): Insert the string \u201cWORD\u201d\u00a0into this \u201cTRIE\u201d data structure.\n\n- countWordsEqualTo(\u201cWORD\u201d): Return how many times this \u201cWORD\u201d is present in this \u201cTRIE\u201d.\n\n- countWordsStartingWith(\u201cPREFIX\u201d): Return how many words are there in this \u201cTRIE\u201d that have the string \u201cPREFIX\u201d as a prefix.\n\n- erase(\u201cWORD\u201d): Delete one occurrence of the string \u201cWORD\u201d from the \u201cTRIE\u201d.",
+      "constraintsText": "- 1 <= word.length , prefix.length <= 2000\n- word and prefix consist only of lowercase English letters.\n- At most 3*10^4 calls in total will be made to insert, countWordsEqualTo , countWordsStartingWith and erase.",
+      "examplesText": [
+        "Input : [\"Trie\", \"insert\", \"countWordsEqualTo\", \"insert\", \"countWordsStartingWith\", \"erase\", \"countWordsStartingWith\"]\n[ \"apple\", \"apple\", \"app\", \"app\", \"apple\", \"app\" ]\n\nOutput : [null, null, 1, null, 2, null, 1]\n\nExplanation :\nTrie trie = new Trie()\ntrie.insert(\"apple\")\ntrie.countWordsEqualTo(\"apple\")\u00a0\u00a0// return 1\ntrie.insert(\"app\")\u00a0\ntrie.countWordsStartingWith(\"app\") // return 2\ntrie.erase(\"apple\")\ntrie.countWordsStartingWith(\"app\")\u00a0\u00a0\u00a0// return 1",
+        "Input : [\"Trie\", \"insert\", \"countWordsEqualTo\", \"insert\", \"erase\", \"countWordsStartingWith\"]\n[ \"mango\", \"apple\", \"app\", \"app\", \"mango\" ]\n\nOutput : [null, null, 0, null, null, 1]\n\nExplanation :\nTrie trie = new Trie()\ntrie.insert(\"mango\")\ntrie.countWordsEqualTo(\"apple\")\u00a0\u00a0// return 0\ntrie.insert(\"app\")\u00a0\ntrie.erase(\"app\")\ntrie.countWordsStartingWith(\"mango\") // return 1",
+        "Input : [\"Trie\", \"insert\", \"insert\", \"erase\", \"countWordsEqualTo\", \"insert\", \"countWordsStartingWith\"]\n[\"abcde\",\"fghij\",\"abcde\", \"bcde\", \"abcde\", \"fgh\"]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "operations-0",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"Trie\", \"insert\", \"countWordsEqualTo\", \"insert\", \"countWordsStartingWith\", \"erase\", \"countWordsStartingWith\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "values-1",
+              "key": "values",
+              "label": "Values",
+              "value": "[ \"apple\", \"apple\", \"app\", \"app\", \"apple\", \"app\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "operations-0",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"Trie\", \"insert\",   \"countWordsEqualTo\", \"insert\", \"erase\", \"countWordsStartingWith\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "values-1",
+              "key": "values",
+              "label": "Values",
+              "value": "[ \"mango\", \"apple\",  \"app\", \"app\", \"mango\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "operations-0",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[\"Trie\", \"insert\", \"insert\",  \"countWordsEqualTo\", \"insert\", \"erase\", \"countWordsStartingWith\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "values-1",
+              "key": "values",
+              "label": "Values",
+              "value": "[ \"hi\", \"bye\", \"hi\", \"hello\", \"bye\", \"h\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Trie {\n\tpublic:\n\t    Trie() {\n\t        \n\t    }\n\n\t    void insert(string word) {\n\t        \n    \t}\n\n\t    int countWordsEqualTo(string word) {\n\t        \n    \t}\n\n\t    int countWordsStartingWith(string word) {\n\t        \n    \t}\n\n\t    void erase(string word) {\n\t        \n\t    }\n};\n\n/**\n * Your Trie object will be instantiated and called as such:\n * Trie* obj = new Trie();\n * obj->insert(word);\n * int param_2 = obj->countWordsEqualTo(word);\n * int param_3 = obj->countWordsStartingWith(prefix);\n * obj->erase(word);\n */",
+      "starterJava": "class Trie {\n    public Trie() {\n        \n    }\n\n    public void insert(String word) {\n        \n    }\n\n    public int countWordsEqualTo(String word) {\n        \n    }\n\n    public int countWordsStartingWith(String prefix) {\n        \n    }\n\n    public void erase(String word) {\n        \n    }\n}\n\n/**\n * Your Trie object will be instantiated and called as such:\n * Trie obj = new Trie();\n * obj.insert(word);\n * int param_2 = obj.countWordsEqualTo(word);\n * int param_3 = obj.countWordsStartingWith(prefix);\n * obj.erase(word);\n */"
+    },
+    "topicId": "tries--triessubc",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 439,
+    "moduleOrder": 18,
+    "moduleTitle": "Tries",
+    "moduleSlug": "tries",
+    "topicOrder": 2,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 1023,
+    "slug": "longest-word-with-all-prefixes",
+    "title": "Longest Word with All Prefixes",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-word-with-all-prefixes/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/longest-word-with-all-prefixes",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-word-with-all-prefixes",
+    "topicTags": [
+      "Tries",
+      "Arrays",
+      "Strings"
+    ],
+    "patternTags": [
+      "Prefix Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Word with All Prefixes",
+      "descriptionText": "Given a string array nums of length n. A string is called a complete string if every prefix of this string is also present in the array nums.\n\nFind the longest complete string in the array nums.\n\nIf there are multiple strings with the same length, return the lexicographically smallest one and if no string exists, return \"None\" (without quotes).",
+      "constraintsText": "- 1 <= n <= 10^5\n- 1 <= nums[i].length <= 10^5\n- 1 <= sum(nums[i].length) <= 10^5\n- nums[i] consist only of lowercase English characters",
+      "examplesText": [
+        "Input : nums = [ \"n\", \"ni\", \"nin\", \"ninj\" , \"ninja\" , \"nil\" ]\nOutput : ninja\nExplanation :\nThe word \"ninja\" is the longest word which has all its prefixes present in the array.",
+        "Input : nums = [ \"ninja\" , \"night\" , \"nil\" ]\nOutput : None\nExplanation :\nThere is no string that has all its prefix present in array. So we return None.",
+        "Input : nums = [ \"cat\" , \"car\" , \"cow\", \"c\", \"ca\", \"t\", \"r\", \"w\" ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ \"n\", \"nin\", \"ninj\", \"ninja\", \"nil\", \"ni\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ \"ninja\", \"night\", \"nil\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ \"car\", \"cars\" ,\"ca\" ,\"rash\", \"ra\", \"r\", \"a\", \"c\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string completeString(vector<string>& nums) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public String completeString(List<String> nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "tries--problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 440,
+    "moduleOrder": 18,
+    "moduleTitle": "Tries",
+    "moduleSlug": "tries",
+    "topicOrder": 2,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 1026,
+    "slug": "number-of-distinct-substrings-in-a-string",
+    "title": "Number of distinct substrings in a string",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/number-of-distinct-substrings-in-a-string/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sliding-window-and-two-pointers/number-of-distinct-substrings-in-a-string",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/number-of-distinct-substrings-in-a-string",
+    "topicTags": [
+      "Tries",
+      "Strings"
+    ],
+    "patternTags": [
+      "Prefix Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Number of distinct substrings in a string",
+      "descriptionText": "Given a string s, determine the number of distinct substrings (including the empty substring) of the given string.\n\nA string B is a substring of a string A if B can be obtained by deleting several characters (possibly none) from the start of A and several characters (possibly none) from the end of A. \n\nTwo strings X and Y are considered different if there is at least one index i such that the character of X at index i is different from the character of Y at index i (X[i] != Y[i]).",
+      "constraintsText": "- 1 <= s.length <= 10^3\n- s consist of only lowercase English letters.",
+      "examplesText": [
+        "Input : s = \"aba\"\nOutput : 6\nExplanation : \nThe distinct substrings are \"a\", \"ab\", \"ba\", \"b\", \"aba\", \"\".",
+        "Input : s = \"abc\"\nOutput : 7\nExplanation : \nThe distinct substrings are \"a\", \"ab\", \"abc\", \"b\", \"bc\", \"c\", \"\".",
+        "Input : s = \"aaabc\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aba",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abc",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abcdca",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tint countDistinctSubstring(string s){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {\n    public int countDistinctSubstring(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "tries--problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 441,
+    "moduleOrder": 18,
+    "moduleTitle": "Tries",
+    "moduleSlug": "tries",
+    "topicOrder": 2,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 1024,
+    "slug": "maximum-xor-of-two-numbers-in-an-array",
+    "title": "Maximum XOR of two numbers in an array",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/tries/maximum-xor-of-two-numbers-in-an-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/maximum-xor-of-two-numbers-in-an-array",
+    "topicTags": [
+      "Tries",
+      "Hashing",
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Bitwise XOR"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Maximum XOR of two numbers in an array",
+      "descriptionText": "Given an integer array nums, return the maximum result of nums[i] XOR nums[j], where 0 <= i <= j < n.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- 0 <= nums[i] <= 2^31 - 1",
+      "examplesText": [
+        "Input : nums = [3, 9, 10, 5, 1]\nOutput : 15\nExplanation : \nThe maximum XOR value is 10 XOR 5 => 15.",
+        "Input : nums = [26, 49, 30, 15, 69]\nOutput : 116\nExplanation : \nThe maximum XOR value is 69 XOR 49 => 116.",
+        "Input : nums = [1, 2, 3, 4, 5, 6]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[3, 9, 10, 5, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[26, 49, 30, 15, 69]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n\tpublic:\n\t\tint findMaximumXOR(vector<int>& nums) {\n\t\t      //your code goes here\n    \t}\n};",
+      "starterJava": "class Solution {\n    public int findMaximumXOR(int[] nums) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "tries--problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 442,
+    "moduleOrder": 18,
+    "moduleTitle": "Tries",
+    "moduleSlug": "tries",
+    "topicOrder": 2,
+    "topicTitle": "Problems",
+    "topicSlug": "problems",
+    "id": 1025,
+    "slug": "maximum-xor-with-an-element-from-an-array",
+    "title": "Maximum Xor with an element from an array",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/maximum-xor-with-an-element-from-array/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/tries/maximum-xor-queries-trie",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/maximum-xor-with-an-element-from-an-array",
+    "topicTags": [
+      "Tries",
+      "Arrays",
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Bitwise XOR"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Maximum Xor with an element from an array",
+      "descriptionText": "Given an array nums consisting of non-negative integers and a queries array, where queries[i] = [x_i, m_i].\n\nThe answer to the i^th query is the maximum bitwise XOR value of x_i and any element of nums that does not exceed m_i. In other words, the answer is max(nums[j] XOR x_i) for all j such that nums[j] <= m_i. If all elements in nums are larger than m_i, then the answer is -1.\n\nReturn an integer array answer where answer.length == queries.length and answer[i] is the answer to the i^th query.",
+      "constraintsText": "- 1 <= nums.length , queries.length <= 10^5\n- queries[i].length == 2\n- 0 <= nums[i] , x_i , m_i <= 10^9",
+      "examplesText": [
+        "Input : nums = [4, 9, 2, 5, 0, 1] , queries = [ [3, 0], [3, 10], [7, 5], [7,9] ]\n\nOutput : [3, 10, 7, 14]\n\nExplanation : \n1^st query : x = 3, m = 0. There are only one numbers less than equal to m i.e 0. 0 XOR 3 = 3. The answer is 3.\n2^nd query : x = 3, m = 10. The maximum XOR is 3 XOR 9 = 10.\n3^rd query : x = 7, m = 5. The maximum XOR is 7 XOR 0 = 7.\n4^th query : x = 7, m = 9. The maximum XOR is 7 XOR 9 = 14.",
+        "Input : nums = [0, 1, 2, 3, 4] , queries = [ [3, 1], [1, 3], [5, 6] ]\n\nOutput : [3, 3, 7]\n\nExplanation : \n1^st query : x = 3, m = 1. There are only two numbers less than equal to m i.e 0 , 1. 0 XOR 3 = 3, 1 XOR 3 = 2. The larger value is 3.\n2^nd query : x = 1, m = 3. The maximum XOR is 1 XOR 2 = 3\n3^rd query : x = 5, m = 6. The maximum XOR is 5 XOR 2 = 7.",
+        "Input : nums = [5, 2, 4, 6, 6, 3] , queries = [ [12, 4], [8, 1], [6, 3] ]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[4, 9, 2, 5, 0, 1]",
+              "isReadonly": false
+            },
+            {
+              "id": "queries-1",
+              "key": "queries",
+              "label": "Queries",
+              "value": "[ [3, 0], [3, 10], [7, 5], [7,9] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[0, 1, 2, 3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "queries-1",
+              "key": "queries",
+              "label": "Queries",
+              "value": "[ [3, 1], [1, 3], [5, 6] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[0, 1, 2, 3, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "queries-1",
+              "key": "queries",
+              "label": "Queries",
+              "value": "[ [3, 10], [5, 7], [1, 6] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n\tpublic:\t\n    \tvector<int> maximizeXor(vector<int>& nums, vector<vector<int> >& queries) {\n    \t\t//your code goes here\n    \t}\n};",
+      "starterJava": "class Solution {\n    public List<Integer> maximizeXor(int[] nums, int[][] queries) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "tries--problems",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 443,
+    "moduleOrder": 19,
+    "moduleTitle": "Strings (Advanced Algo)",
+    "moduleSlug": "strings--advanced-algo",
+    "topicOrder": 1,
+    "topicTitle": "Medium Problems",
+    "topicSlug": "medium-problems",
+    "id": 984,
+    "slug": "reverse-every-word-in-a-string",
+    "title": "Reverse every word in a string",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/reverse-words-in-a-string/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/reverse-every-word-in-a-string",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/reverse-every-word-in-a-string",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Reverse every word in a string",
+      "descriptionText": "Given an input string, containing upper-case and lower-case letters, digits, and spaces( ' ' ). A word is defined as a sequence of non-space characters. The words in s are separated by at least one space.\n\nReturn a string with the words in reverse order, concatenated by a single space.",
+      "constraintsText": "- 1 <= s.length <= 10^4\n- s contains English letters (upper-case and lower-case), digits, and spaces ' '.\n- There is at least one word in s.",
+      "examplesText": [
+        "Input: s = \"welcome to the jungle\"\n\nOutput: \"jungle the to welcome\"\n\nExplanation: The words in the input string are \"welcome\", \"to\", \"the\", and \"jungle\". Reversing the order of these words gives \"jungle\", \"the\", \"to\", and \"welcome\". The output string should have exactly one space between each word.",
+        "Input: s = \" amazing coding skills \"\n\nOutput: \"skills coding amazing\"\n\nExplanation: The input string has leading and trailing spaces, as well as multiple spaces between the words \"amazing\", \"coding\", and \"skills\". After trimming the leading and trailing spaces and reducing the multiple spaces between words to a single space, the words are \"amazing\", \"coding\", and \"skills\". Reversing the order of these words gives \"skills\", \"coding\", and \"amazing\". The output string should not have any leading or trailing spaces and should have exactly one space between each word.",
+        "Input: s = \"openAI is\u00a0innovative\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "welcome to the jungle",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": " amazing coding skills ",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "openAI is innovative",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    string reverseWords(string s) {\n       \n    } \n};",
+      "starterJava": "class Solution {\n    public String reverseWords(String s) {\n        \n    }\n}\n"
+    },
+    "topicId": "strings--advanced-algo--medium-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 444,
+    "moduleOrder": 19,
+    "moduleTitle": "Strings (Advanced Algo)",
+    "moduleSlug": "strings--advanced-algo",
+    "topicOrder": 1,
+    "topicTitle": "Medium Problems",
+    "topicSlug": "medium-problems",
+    "id": 983,
+    "slug": "minimum-number-of-bracket-reversals-to-make-an-expression-balanced",
+    "title": "Minimum number of bracket reversals to make an expression balanced",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-add-to-make-parentheses-valid/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/minimum-number-of-bracket-reversals-to-make-an-expression-balanced",
+    "topicTags": [
+      "Strings",
+      "Stack & Queues"
+    ],
+    "patternTags": [
+      "Parentheses Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Minimum number of bracket reversals to make an expression balanced",
+      "descriptionText": "Given a string s consisting of only opening and closing\u00a0brackets '(' and ')', find out the minimum number of reversals required to convert the string into a balanced expression.\n\nIf it is not possible to make the brackets balanced, return -1. A reversal means changing '(' to ')' or vice-versa.\n\nA balanced expression is a string where:\n- It is empty, or\n- Every opening bracket '(' has exactly one corresponding closing bracket ')'\n- Every closing bracket ')' has exactly one corresponding opening bracket '('\n- Brackets are properly nested, meaning every opened bracket is closed before any outer bracket is closed",
+      "constraintsText": "- 1 <= s.length <= 10^4",
+      "examplesText": [
+        "Input: s = \")(())(((\"\n\nOutput: 3\n\nExplanation: One way to balance is:\n\"((())())\". There is no balanced sequence\nthat can be formed in lesser reversals.",
+        "Input: s = \"(()((()(())((\"\n\nOutput: -1\n\nExplanation: There's no way we can balance\nthis sequence of braces.",
+        "Input: s=\"((())())\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": ")(())(((",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "(()((()(())((",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "((())())",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int countRev (string s) {\n  \n    }\n};\n",
+      "starterJava": "class Solution {\n    public int countRev(String s) {\n     \n    }\n}\n"
+    },
+    "topicId": "strings--advanced-algo--medium-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 445,
+    "moduleOrder": 19,
+    "moduleTitle": "Strings (Advanced Algo)",
+    "moduleSlug": "strings--advanced-algo",
+    "topicOrder": 1,
+    "topicTitle": "Medium Problems",
+    "topicSlug": "medium-problems",
+    "id": 982,
+    "slug": "count-and-say",
+    "title": "Count and say",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/count-and-say/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/count-and-say",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/count-and-say",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Count and say",
+      "descriptionText": "The count-and-say sequence is a sequence of digit strings defined by the following recursive formula:\n\n- countAndSay(1) = \"1\"\n- For n > 1, countAndSay(n) is generated by describing countAndSay(n-1) in terms of the frequency and value of consecutive identical digits.\n\nFor example:\n- \"1\" is read as \"one 1\" or \"11\".\n- \"11\" is read as \"two 1s\" or \"21\".\n- \"21\" is read as \"one 2, then one 1\" or \"1211\".\n- \"1211\" is read as \"one 1, one 2, then two 1s\" or \"111221\".\n- \"111221\" is read as \"three 1s, two 2s, then one 1\" or \"312211\".\n\nGiven a positive integer n, return the nth term of the count-and-say sequence.",
+      "constraintsText": "- 1 <= n <= 30",
+      "examplesText": [
+        "Input: n = 4\n\nOutput: \"1211\"\n\nExplanation:\ncountAndSay(1) = \"1\"\ncountAndSay(2) is described as \"one 1\" = \"11\"\ncountAndSay(3) is described as \"two 1s\" = \"21\"\ncountAndSay(4) is described as \"one 2, then one 1\" = \"1211\"",
+        "Input: n = 1\n\nOutput: \"1\"\n\nExplanation:\nThis is the base case where countAndSay(1) is \"1\".",
+        "Input: n = 5"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "4",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\n  public:\n    string countAndSay(int n) {\n  \n    }   \n};",
+      "starterJava": "class Solution {\n    public String countAndSay(int n) {\n      \n    }\n}"
+    },
+    "topicId": "strings--advanced-algo--medium-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 446,
+    "moduleOrder": 19,
+    "moduleTitle": "Strings (Advanced Algo)",
+    "moduleSlug": "strings--advanced-algo",
+    "topicOrder": 2,
+    "topicTitle": "Advanced Problems (Less asked)",
+    "topicSlug": "advanced-problems-(less-asked)",
+    "id": 979,
+    "slug": "rabin-karp-algorithm",
+    "title": "Rabin Karp Algorithm",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/repeated-string-match/discuss/416144/Rabin-Karp-algorithm-C%2B%2B-implementation",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/rabin-karp-algorithm",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "String Matching / Rolling Hash"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Rabin Karp Algorithm",
+      "descriptionText": "Given a string text and a string pattern, implement the Rabin-Karp algorithm to find the starting index of all occurrences of pattern in text. If pattern is not found, return an empty list.",
+      "constraintsText": "- 1<= text.length, pattern.length <=5*10^4",
+      "examplesText": [
+        "Input: text = \"ababcabcababc\", pattern = \"abc\"\n\nOutput: [2, 5, 10]\n\nExpalanation : The pattern \"abc\" is found at indices 2, 5, and 10 in the text.",
+        "Input: text = \"hello\", pattern = \"ll\"\n\nOutput: [2]\n\nExplanation: The pattern \"ll\" is found at index 2 in the text.",
+        "Input: text = \"abcdef\", pattern = \"gh\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pattern-0",
+              "key": "pattern",
+              "label": "Pattern",
+              "value": "abc",
+              "isReadonly": false
+            },
+            {
+              "id": "text-1",
+              "key": "text",
+              "label": "Text",
+              "value": "ababcabcababc",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pattern-0",
+              "key": "pattern",
+              "label": "Pattern",
+              "value": "ll",
+              "isReadonly": false
+            },
+            {
+              "id": "text-1",
+              "key": "text",
+              "label": "Text",
+              "value": "hello",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pattern-0",
+              "key": "pattern",
+              "label": "Pattern",
+              "value": "gh",
+              "isReadonly": false
+            },
+            {
+              "id": "text-1",
+              "key": "text",
+              "label": "Text",
+              "value": "abcdef",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n        vector <int> search(string pat, string txt) {\n         \n        }\n};",
+      "starterJava": "class Solution {\n    public List<Integer> search(String pat, String txt) {\n \n    }\n}\n"
+    },
+    "topicId": "strings--advanced-algo--advanced-problems-(less-asked)",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 447,
+    "moduleOrder": 19,
+    "moduleTitle": "Strings (Advanced Algo)",
+    "moduleSlug": "strings--advanced-algo",
+    "topicOrder": 2,
+    "topicTitle": "Advanced Problems (Less asked)",
+    "topicSlug": "advanced-problems-(less-asked)",
+    "id": 981,
+    "slug": "z-function",
+    "title": "Z function",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/z-function",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/z-function",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "String Matching / Rolling Hash"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Z function",
+      "descriptionText": "Given two strings, one is a text string, text, and the other is a pattern string, pattern. Print the indexes of all occurrences of the pattern string in the text string using the Z function algorithm. Use 0-based indexing while returning the indices.",
+      "constraintsText": "- 1<= text.length, pattern.length <=5*104",
+      "examplesText": [
+        "Input: text = \"xyzabxyzabxyz\", pattern = \"xyz\"\n\nOutput: 0 5 10\n\nExpalanation : The pattern \"xyz\" occurs three times in text, starting at indices 0, 5, and 10.",
+        "Input: text = \"cabcdab\", pattern = \"abc\"\n\nOutput: 1\n\nExpalanation : The pattern \"abc\" occurs one time in text, starting at index 1.",
+        "Input: text = \"aaabaaaabaaa\", pattern = \"aa\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pattern-0",
+              "key": "pattern",
+              "label": "Pattern",
+              "value": "xyz",
+              "isReadonly": false
+            },
+            {
+              "id": "text-1",
+              "key": "text",
+              "label": "Text",
+              "value": "xyzabxyzabxyz",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pattern-0",
+              "key": "pattern",
+              "label": "Pattern",
+              "value": "abc",
+              "isReadonly": false
+            },
+            {
+              "id": "text-1",
+              "key": "text",
+              "label": "Text",
+              "value": "cabcdab",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pattern-0",
+              "key": "pattern",
+              "label": "Pattern",
+              "value": "aa",
+              "isReadonly": false
+            },
+            {
+              "id": "text-1",
+              "key": "text",
+              "label": "Text",
+              "value": "aaabaaaabaaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n       vector<int> search(string text , string pattern){\n\n     }\n};\n\n",
+      "starterJava": "class Solution {\n    public List<Integer> search(String text, String pattern) {\n        \n    }\n}"
+    },
+    "topicId": "strings--advanced-algo--advanced-problems-(less-asked)",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 448,
+    "moduleOrder": 19,
+    "moduleTitle": "Strings (Advanced Algo)",
+    "moduleSlug": "strings--advanced-algo",
+    "topicOrder": 2,
+    "topicTitle": "Advanced Problems (Less asked)",
+    "topicSlug": "advanced-problems-(less-asked)",
+    "id": 977,
+    "slug": "kmp-algorithm-or-lps-array",
+    "title": "KMP Algorithm or LPS array",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/implement-strstr/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/kmp-algorithm-or-lps-array",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "String Matching / Rolling Hash"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "KMP Algorithm or LPS array",
+      "descriptionText": "Given two strings, one is a text string, text, and the other is a pattern string, pattern. Find and print the indices of all the occurrences of the pattern string within the text string. Use 0-based indexing for the indices, and ensure that the indices are in ascending order. If the pattern does not occur in the text, return an empty list.\n\nImplement this solution using the Knuth-Morris-Pratt (KMP) algorithm for efficient pattern matching.",
+      "constraintsText": "- 1<= text.length, pattern.length <=5*104",
+      "examplesText": [
+        "Input: text = \"abracadabra\", pattern = \"abra\"\n\nOutput: 0 7\n\nExpalanation : The pattern \"abra\" appears at the 0st and 7th positions in the text \"abracadabra\".",
+        "Input: text = \"abcabcabc\", pattern = \"abc\"\n\nOutput: 0 3 6\n\nExpalanation : The pattern \"abc\" appears at the 0st, 3th, and 6th positions in the text \"abcabcabc\".",
+        "Input: text = \"daad\", pattern = \"aa\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pattern-0",
+              "key": "pattern",
+              "label": "Pattern",
+              "value": "abra",
+              "isReadonly": false
+            },
+            {
+              "id": "text-1",
+              "key": "text",
+              "label": "Text",
+              "value": "abracadabra",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pattern-0",
+              "key": "pattern",
+              "label": "Pattern",
+              "value": "abc",
+              "isReadonly": false
+            },
+            {
+              "id": "text-1",
+              "key": "text",
+              "label": "Text",
+              "value": "abcabcabc",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "pattern-0",
+              "key": "pattern",
+              "label": "Pattern",
+              "value": "aa",
+              "isReadonly": false
+            },
+            {
+              "id": "text-1",
+              "key": "text",
+              "label": "Text",
+              "value": "daad",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n        vector <int> search(string pat, string txt){\n         \n        }\n};",
+      "starterJava": "class Solution {\n    public List<Integer> search(String pat, String txt) {\n \n    }\n}\n"
+    },
+    "topicId": "strings--advanced-algo--advanced-problems-(less-asked)",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 449,
+    "moduleOrder": 19,
+    "moduleTitle": "Strings (Advanced Algo)",
+    "moduleSlug": "strings--advanced-algo",
+    "topicOrder": 2,
+    "topicTitle": "Advanced Problems (Less asked)",
+    "topicSlug": "advanced-problems-(less-asked)",
+    "id": 980,
+    "slug": "shortest-palindrome",
+    "title": "Shortest Palindrome",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/shortest-palindrome/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/shortest-palindrome",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/shortest-palindrome",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "String Matching / Rolling Hash"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Shortest Palindrome",
+      "descriptionText": "Given a string s convert it into a palindrome by adding characters to the beginning of it. Return the shortest palindrome you can create by performing this transformation.",
+      "constraintsText": "- 1 <= s.length <= 10^4",
+      "examplesText": [
+        "Input: s = \"aacecaaa\"\nOutput: aaacecaaa\nExplanation: Adding \"a\" to the front of \"aacecaaa\" makes it a palindrome: \"aaacecaaa\".",
+        "Input: s = \"race\"\nOutput: ecarace\nExplanation: By adding \"eca\" in front of \"race\", the shortest palindrome \"ecarace\" is formed.",
+        "Input: s = \"abcd\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aacecaaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "race",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abcd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n  public:\t\t\n\tstring shortestPalindrome(string s) {\n\t     \n\t}\n};",
+      "starterJava": "class Solution {\n    public String shortestPalindrome(String s) {\n  \n    }\n}\n"
+    },
+    "topicId": "strings--advanced-algo--advanced-problems-(less-asked)",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 450,
+    "moduleOrder": 19,
+    "moduleTitle": "Strings (Advanced Algo)",
+    "moduleSlug": "strings--advanced-algo",
+    "topicOrder": 2,
+    "topicTitle": "Advanced Problems (Less asked)",
+    "topicSlug": "advanced-problems-(less-asked)",
+    "id": 978,
+    "slug": "longest-happy-prefix",
+    "title": "Longest happy prefix",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-happy-prefix/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/longest-happy-prefix",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-happy-prefix",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "String Matching / Rolling Hash"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest happy prefix",
+      "descriptionText": "Given a string s, return the longest happy prefix of s. A happy prefix is a string that is both a proper prefix and a proper suffix.\n\nIf no such prefix exists, return an empty string \"\".",
+      "constraintsText": "- 1 <= s.length <= 10^4",
+      "examplesText": [
+        "Input: s = \"ababab\"\n\nOutput: \"abab\"\n\nExplanation: \"abab\" is the longest prefix which is also suffix. They can overlap in the original string.",
+        "Input: s = \"aaaa\"\n\nOutput: \"aaa\"\n\nExplanation: \"aaa\" is the longest prefix which is also a suffix in the string \"aaaa\".",
+        "Input: s = \"abc\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "ababab",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "aaaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abc",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n  public:\t\t\n\tstring lps(string s) {\n\t\n\t}\n};",
+      "starterJava": "class Solution {\n    public String lps(String s) {\n      \n    }\n}"
+    },
+    "topicId": "strings--advanced-algo--advanced-problems-(less-asked)",
+    "difficultyLabel": "Pro"
+  }
+]

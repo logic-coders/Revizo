@@ -1,0 +1,2188 @@
+[
+  {
+    "seq": 315,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 2,
+    "topicTitle": "Medium",
+    "topicSlug": "medium",
+    "id": 106,
+    "slug": "lca-in-bst",
+    "title": "LCA in BST",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/lowest-common-ancestor-of-a-binary-search-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/lca-in-bst",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "LCA in BST",
+      "descriptionText": "Given the root node of a binary search tree (BST) and two node values p,q.\n\nReturn the lowest common ancestors(LCA) of the two nodes in BST.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^4\n- 1 <= Node.val <= 10^5\n- All values in BST are unique.\n- The values p and q are always present in the given BST.",
+      "examplesText": [
+        "Input : root = [5, 3, 6, 2, 4, null, 7] , p = 2, q = 4\nOutput : [3]\nExplanation :\nBelow is image of the BST",
+        "Input : root = [5, 3, 6, 2, 4, null, 7] , p = 2, q = 7\nOutput : [5]\nExplanation :\nBelow is image of the BST",
+        "Input : root = [2, 1, 4, null, null, 3, 6] , p = 1, q = 6"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "p-0",
+              "key": "p",
+              "label": "P",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "q-1",
+              "key": "q",
+              "label": "Q",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "root-2",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 4 null 7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "p-0",
+              "key": "p",
+              "label": "P",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "q-1",
+              "key": "q",
+              "label": "Q",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "root-2",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 4 null 7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "p-0",
+              "key": "p",
+              "label": "P",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "q-1",
+              "key": "q",
+              "label": "Q",
+              "value": "11",
+              "isReadonly": false
+            },
+            {
+              "id": "root-2",
+              "key": "root",
+              "label": "Root",
+              "value": "10 5 14 1 9 11 19",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution{\t\n\tpublic:\n\t\tTreeNode* lca(TreeNode* root, int p, int q){\n\t        //your code goes here\n\t\t}\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public TreeNode lca(TreeNode root, int p, int q) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 316,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 2,
+    "topicTitle": "Medium",
+    "topicSlug": "medium",
+    "id": 101,
+    "slug": "construct-a-bst-from-a-preorder-traversal",
+    "title": "Construct a BST from a preorder traversal",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/construct-binary-search-tree-from-preorder-traversal/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/construct-a-bst-from-preorder-traversal",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/construct-a-bst-from-a-preorder-traversal",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Construct a BST from a preorder traversal",
+      "descriptionText": "Given an array of integers preorder, which represents the preorder traversal of a BST (i.e., binary search tree), construct the tree and return its root.\n\nIt is guaranteed that it is always possible to find a binary search tree with the given requirements for the given test cases.\n\nNote : As there can be many possible correct answers, the compiler outputs true if the solution is correct, else false.",
+      "constraintsText": "- 1 <= preorder.length <= 100\n- 1 <= preorder[i] <= 1000\n- All the values of preorder are unique.",
+      "examplesText": [
+        "Input : preorder = [8, 5, 1, 7, 10, 12]\nOutput : [8, 5, 10, 1, 7, null, 12]\nExplanation :\nBelow is the BST image",
+        "Input : preorder = [1, 3]\nOutput : [1, null, 3]\nExplanation :\nBelow is the BST image",
+        "Input : preorder = [5, 3, 2, 4, 6, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[8 ,5 ,1 ,7 ,10, 12]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    TreeNode* bstFromPreorder(vector<int>& preorder) {\n        //your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public TreeNode bstFromPreorder(int[] preorder) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 317,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 2,
+    "topicTitle": "Medium",
+    "topicSlug": "medium",
+    "id": 103,
+    "slug": "inorder-successor-and-predecessor-in-bst",
+    "title": "Inorder successor and predecessor in BST",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/inorder-successor-in-bst/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/inorder-successor-and-predecessor-in-a-bst",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/inorder-successor-and-predecessor-in-bst",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Lower Bound / Upper Bound"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Inorder successor and predecessor in BST",
+      "descriptionText": "Given the root node of a binary search tree (BST) and an integer key. Return the Inorder predecessor and successor of the given key from the provided BST.\n\nNote: key will always present in given BST.\n\nIf predecessor or successor is missing then return -1.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^4\n- 1 <= Node.val <= 10^5\n- All the values Node.val are unique.",
+      "examplesText": [
+        "Input : root = [5, 2, 10, 1, 4, 7, 12] , key = 10\nOutput : [7, 12]\nExplanation :",
+        "Input : root = [5, 2, 10, 1, 4, 7, 12] , key = 12\nOutput : [10, -1]\nExplanation :",
+        "Input : root = [5, 2, 10, 1, 4, 7, 12] , key = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "key-0",
+              "key": "key",
+              "label": "Key",
+              "value": "10",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "5 2 10 1 4 7 12",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "key-0",
+              "key": "key",
+              "label": "Key",
+              "value": "12",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "5 2 10 1 4 7 12",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "key-0",
+              "key": "key",
+              "label": "Key",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "4 1 12 null null 5 15",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution{\n\tpublic:\n\t\tvector<int> succPredBST(TreeNode* root,int key){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    List<Integer> succPredBST(TreeNode root, int key) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--medium",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 318,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 96,
+    "slug": "bst-iterator",
+    "title": "BST iterator",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/binary-search-tree-iterator/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/binary-search-tree-iterator",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/bst-iterator",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition",
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "BST iterator",
+      "descriptionText": "$89",
+      "constraintsText": "- 1 <= Number of Nodes <= 104\n- At most 104 calls will be made to next and hasNext.\n- 0 <= Node.val <= 1054",
+      "examplesText": [
+        "Input :\u00a0[ \"BSTIterator\" , \"next\" , \"next\" , \"hasNext\" , \"next\" , \"hasNext\" , \"next\" , \"hasNext\" , \"next\" , \"hasNext\" ] , root = [7, 3, 15, null, null, 9, 20]\nOutput :\u00a0[3, 7, true, 9, true, 15, true, 20, false]\nExplanation :\nBSTIterator bSTIterator = new BSTIterator([7, 3, 15, null, null, 9, 20]);\nbSTIterator.next();\u00a0\u00a0// return 3\nbSTIterator.next();\u00a0\u00a0// return 7\nbSTIterator.hasNext(); // return True\nbSTIterator.next();\u00a0\u00a0// return 9\nbSTIterator.hasNext(); // return True\nbSTIterator.next();\u00a0\u00a0// return 15\nbSTIterator.hasNext(); // return True\nbSTIterator.next();\u00a0\u00a0// return 20\nbSTIterator.hasNext(); // return False",
+        "Input :\u00a0[ \"BSTIterator\" , \"next\" , \"next\" , \"next\", \"hasNext\" , \"next\" , \"hasNext\" ] , root = [7, 3, 15, null, null, 9, 20]\nOutput :\u00a0[3, 7, 9, true, 15, true]\nExplanation :\nBSTIterator bSTIterator = new BSTIterator([7, 3, 15, null, null, 9, 20]);\nbSTIterator.next();\u00a0\u00a0// return 3\nbSTIterator.next();\u00a0\u00a0// return 7\nbSTIterator.next(); // return 9\nbSTIterator.hasNext(); // return True\nbSTIterator.next();\u00a0\u00a0// return 15\nbSTIterator.hasNext(); // return True",
+        "Input : \u00a0[ \"BSTIterator\" , \"next\" , \"next\" , \"next\", \"next\" , \"next\" , \"hasNext\" ] , root = [7, 3, 15, null, null, 9, 20]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[\"BSTIterator\" ,\"next\", \"next\", \"hasNext\", \"next\", \"hasNext\", \"next\", \"hasNext\", \"next\", \"hasNext\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "7 3 15 null null 9 20",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[\"BSTIterator\", \"next\", \"next\", \"next\", \"hasNext\", \"next\" ,\"hasNext\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "7 3 15 null null 9 20",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[\"BSTIterator\", \"next\", \"next\", \"next\", \"hasNext\", \"next\" ,\"hasNext\"]",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "7 3 15 null null 9 20",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass BSTIterator{\n\tpublic:\n\t\tBSTIterator(TreeNode* root){\n\t\t\t\n\t\t}\n\t\t\n\t\tbool hasNext(){\n\t\t\t\n\t\t}\n\t\t\n\t\tint next(){\n\n\t\t}\n};\n\n/**\n * Your BSTIterator object will be instantiated and called as such:\n * BSTIterator* obj = new BSTIterator(root);\n * int param_1 = obj->next();\n * bool param_2 = obj->hasNext();\n */",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass BSTIterator {\n        public BSTIterator(TreeNode root) {\n           \n        }\n\n        public boolean hasNext() {\n            \n        }\n\n        public int next() {\n            \n        }\n}\n\n/**\n * Your BSTIterator object will be instantiated and called as such:\n * BSTIterator obj = new BSTIterator(root);\n * int param_1 = obj.next();\n * boolean param_2 = obj.hasNext();\n */"
+    },
+    "topicId": "binary-search-trees--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 319,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 99,
+    "slug": "two-sum-in-bst",
+    "title": "Two sum in BST",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/two-sum-iv-input-is-a-bst/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/two-sum-in-bst",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/two-sum-in-bst",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Two sum in BST",
+      "descriptionText": "Given the root of a binary search tree and an integer k.Return true if there exist two elements in the BST such that their sum is equal to k otherwise false.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^4\n- -10^4 <= Node.val <= 10^4\n- -10^5 <= k <= 10^5",
+      "examplesText": [
+        "Input : root = [5, 3, 6, 2, 4, null, 7] , k = 9\nOutput : true\nExplanation : \nThe BST contains multiple pair of nodes that sum up to k.\n3 + 6 => 9.\n5 + 4 => 9.\n2 + 7 => 9.",
+        "Input : root = [5, 3, 6, 2, 4, null, 7] , k = 14\nOutput : false\nExplanation : \nThere is no pair in given BST that sum up to k.",
+        "Input : root = [5, 3, 6, 2, 4, null, 7] , k = 12"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "9",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 4 null 7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "14",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "5 3 6 2 4 null 7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "k-0",
+              "key": "k",
+              "label": "K",
+              "value": "12",
+              "isReadonly": false
+            },
+            {
+              "id": "root-1",
+              "key": "root",
+              "label": "Root",
+              "value": "6 5 7 4 null null 10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution{\t\n\tpublic:\n\t\tbool twoSumBST(TreeNode* root, int k){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    public boolean twoSumBST(TreeNode root, int k) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 320,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 97,
+    "slug": "correct-bst-with-two-nodes-swapped",
+    "title": "Correct BST with two nodes swapped",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/recover-binary-search-tree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/recover-binary-search-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/correct-bst-with-two-nodes-swapped",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Correct BST with two nodes swapped",
+      "descriptionText": "Given the root of a binary search tree (BST), where the values of exactly two nodes of the tree were swapped by mistake.\n\nRecover the tree without changing its structure.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^4\n- -2^31 <= Node.val <= 2^31 - 1",
+      "examplesText": [
+        "Input : root = [1, 3, null, null, 2]\nOutput : [3, 1, null, null, 2]\nExplanation :\n3 cannot be a left child of 1 because 3 > 1. Swapping 1 and 3 makes the BST valid.",
+        "Input : root = [3, 1, 4, null, null, 2]\nOutput : [2, 1, 4, null, null, 3]\nExplanation :\n2 cannot be in the right subtree of 3 because 2 < 3. Swapping 2 and 3 makes the BST valid.",
+        "Input : root = [2, 1, 3, null, null, 4]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 3 null null 2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "3 1 4 null null 2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "5 6 7 2 null null 10",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution {\npublic:\n    void recoverTree(TreeNode* root) {\n       //your code goes here\n    }\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n    void recoverTree(TreeNode root) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "binary-search-trees--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 321,
+    "moduleOrder": 14,
+    "moduleTitle": "Binary Search Trees",
+    "moduleSlug": "binary-search-trees",
+    "topicOrder": 3,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 98,
+    "slug": "largest-bst-in-binary-tree",
+    "title": "Largest BST in Binary Tree",
+    "difficulty": "pro",
+    "isPremium": true,
+    "leetcodeUrl": "https://leetcode.com/problems/largest-bst-subtree/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/binary-search-trees/largest-bst-in-binary-tree",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/largest-bst-in-binary-tree",
+    "topicTags": [
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Tree DFS / Recursive Decomposition"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Largest BST in Binary Tree",
+      "descriptionText": "Given a root of Binary Tree, where the nodes have integer values. Return the size of the largest subtree of the binary tree which is also a BST.\n\nA binary search tree (BST) is a binary tree data structure which has the following properties.\n\n- The left subtree of a node contains only nodes with data less than the node\u2019s data.\n\n- The right subtree of a node contains only nodes with data greater than the node\u2019s data.\n\n- Both the left and right subtrees must also be binary search trees.",
+      "constraintsText": "- 1 <= Number of Nodes <= 10^4\n- 1 <= Node.val <= 10^5",
+      "examplesText": [
+        "Input : root = [2, 1, 3]\nOutput : 3\nExplanation :\nThe given complete binary tree is a BST consisting of 3 nodes.",
+        "Input : root = [10, null, 20, null, 30, null, 40, null, 50]\nOutput : 5\nExplanation :\nIf we consider the node 10 as root node then it forms the largest BST.",
+        "Input : root = [3, 1, 4, null, null, 2]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "2 1 3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "10 null 20 null 30 null 40 null 50",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "root-0",
+              "key": "root",
+              "label": "Root",
+              "value": "1 2 3 4 null 5 6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/**\n * Definition for a binary tree node.\n * struct TreeNode {\n *     int data;\n *     TreeNode *left;\n *     TreeNode *right;\n *      TreeNode(int val) : data(val) , left(nullptr) , right(nullptr) {}\n * };\n **/\n\nclass Solution{\n\tpublic:\n\t\tint largestBST(TreeNode* root){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "/**\n * Definition for a binary tree node.\n * public class TreeNode {\n *     int data;\n *     TreeNode left;\n *     TreeNode right;\n *     TreeNode(int val) { data = val; left = null, right = null }\n * }\n **/\n\nclass Solution {\n        public int largestBST(TreeNode root) {\n            //your code goes here\n        }\n}"
+    },
+    "topicId": "binary-search-trees--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 322,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Implementation",
+    "topicSlug": "theory-and-implementation",
+    "id": 573,
+    "slug": "heapify-algorithm",
+    "title": "Heapify Algorithm",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/heapify-algorithm",
+    "topicTags": [
+      "Heaps"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Heapify Algorithm",
+      "descriptionText": "Given an array nums representing a min-heap and two integers ind and val, set the value at index ind (0-based) to val and perform the heapify algorithm such that the resulting array follows the min-heap property.\nModify the original array in-place, no need to return anything.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- -10^4 <= nums[i] <= 10^4\n- 0 <= ind < nums.length\n- -10^4 <= val <= 10^4\n- nums represents a min-heap",
+      "examplesText": [
+        "Input: nums = [1, 4, 5, 5, 7, 6], ind = 5, val = 2\nOutput: [1, 4, 2, 5, 7, 5]\nExplanation: After setting index 5 to 2, the resulting heap in array form = [1, 4, 5, 5, 7, 2]\nParent of nums[5] = nums[2] = 5 > nums[5] = 2, so they are swapped.\nFinal array = [1, 4, 2, 5, 7, 5]",
+        "Input: nums = [2, 4, 3, 6, 5, 7, 8, 7], ind = 0, val = 7\nOutput: [3, 4, 7, 6, 5, 7, 8, 7]\nExplanation: After setting index 0 to 7, the resulting heap in array form =[7, 4, 3, 6, 5, 7, 8, 7]\nThe parent of nums[2] = nums[0] = 7 > nums[2] = 3, so they are swapped. No further swaps are needed.\nFinal array = [3, 4, 7, 6, 5, 7, 8, 7]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "ind-0",
+              "key": "ind",
+              "label": "Ind",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 4, 5, 5, 7, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "val-2",
+              "key": "val",
+              "label": "Val",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "ind-0",
+              "key": "ind",
+              "label": "Ind",
+              "value": "0",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 4, 3, 6, 5, 7, 8, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "val-2",
+              "key": "val",
+              "label": "Val",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "ind-0",
+              "key": "ind",
+              "label": "Ind",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 6, 3, 8, 9, 4]",
+              "isReadonly": false
+            },
+            {
+              "id": "val-2",
+              "key": "val",
+              "label": "Val",
+              "value": "1",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void heapify(vector<int> &nums, int ind, int val) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void heapify(int[] nums, int ind, int val) {\n\n    }\n}"
+    },
+    "topicId": "heaps--theory-and-implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 323,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Implementation",
+    "topicSlug": "theory-and-implementation",
+    "id": 570,
+    "slug": "build-heap-from-a-given-array",
+    "title": "Build heap from a given Array",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/build-heap-from-a-given-array",
+    "topicTags": [
+      "Heaps",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Build heap from a given Array",
+      "descriptionText": "Given an array of integers nums, convert it in-place into a min-heap.\n\nA binary min-heap is a complete binary tree where the key at the root is the minimum among all keys present in a binary min-heap and the same property is recursively true for all nodes in a Binary Tree.\n\nNote\nSince multiple valid min-heaps can be formed from the same input array, the output may not be unique.\nTherefore, the platform will validate the returned array and print:\n- True if the returned array is a valid min-heap.\n- False if the returned array is not a valid min-heap.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- -10^4 <= nums[i] <= 10^4",
+      "examplesText": [
+        "Input: nums = [6, 5, 2, 7, 1, 7]\nOutput: [1, 5, 2, 7, 6, 7]\nExplanation: nums[0] <= nums[1], nums[2]\nnums[1] <= nums[3], nums[4]\nnums[2] <= nums[5]",
+        "Input: nums = [2, 3, 4, 1, 7, 3, 9, 4, 6]\nOutput: [1, 2, 3, 3, 7, 4, 9, 4, 6]\nExplanation: nums[0] <= nums[1], nums[2]\nnums[1] <= nums[3], nums[4]\nnums[2] <= nums[5], nums[6]\nnums[3] <= nums[7], nums[8]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 5, 2, 7, 1, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 3, 4, 1, 7, 3, 9, 4, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 4, 3, 2, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void buildMinHeap(vector<int> &nums) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void buildMinHeap(int[] nums) {\n\n    }\n}"
+    },
+    "topicId": "heaps--theory-and-implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 324,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Implementation",
+    "topicSlug": "theory-and-implementation",
+    "id": 576,
+    "slug": "implement-min-heap",
+    "title": "Implement Min Heap",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/implement-min-heap",
+    "topicTags": [
+      "Heaps"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Implement Min Heap",
+      "descriptionText": "You need to implement the Min Heap with the following given methods.\n- insert (x) -> insert value x to the min heap\n- getMin -> Output the minimum value from min heap\n- exctractMin -> Remove the minimum element from the heap\n- heapSize -> return the current size of the heap\n- isEmpty -> returns if heap is empty or not\n- changeKey (ind, val) -> update the value at given index to val (index will be given 0-based indexing)\n- initializeHeap -> Initialize the heap",
+      "constraintsText": "- 1 <= n <= 10^5\n- -10^5 <= nums[i] <= 10^5",
+      "examplesText": [
+        "$88",
+        "$89"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Operations-0",
+              "key": "Operations",
+              "label": "Operations",
+              "value": "[ \"initializeheap\", \"insert\", \"insert\", \"insert\", \"getMin\", \"heapSize\", \"isEmpty\", \"extractMin\", \"changeKey\" , \"getMin\" ]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ [4], [1], [10], [0, 16] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "Operations-0",
+              "key": "Operations",
+              "label": "Operations",
+              "value": "[ \"initializeheap\", \"insert\", \"insert\", \"extractMin\", \"getMin\", \"insert\", \"heapSize\", \"isEmpty\", \"extractMin\", \"changeKey\" , \"getMin\" ]",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ [4], [1], [1], [0, 2] ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n\n        void initializeHeap(){\n\n        }\n\n        void insert(int key){\n            \n        }\n\n        void changeKey(int index, int new_val){\n            \n        }\n\n        void extractMin(){\n            \n        }\n\n        bool isEmpty(){\n            \n        }\n\n        int getMin(){\n            \n        }\n\n        int heapSize(){\n            \n        }\n};",
+      "starterJava": "class Solution {\n\n    public void initializeHeap() {\n        \n    }\n\n    public void insert(int key) {\n        \n    }\n\n    public void changeKey(int index, int newVal) {\n        \n    }\n\n    public void extractMin() {\n        \n    }\n\n    public boolean isEmpty() {\n        \n    }\n\n    public int getMin() {\n       \n    }\n\n    public int heapSize() {\n        \n    }\n}"
+    },
+    "topicId": "heaps--theory-and-implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 325,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Implementation",
+    "topicSlug": "theory-and-implementation",
+    "id": 575,
+    "slug": "implement-max-heap",
+    "title": "Implement Max Heap",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/implement-max-heap",
+    "topicTags": [
+      "Heaps"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Implement Max Heap",
+      "descriptionText": "You need to implement the Max Heap with the following given methods.\n- insert (x) -> insert value x to the max heap\n- getMax -> Output the maximum value from the max heap\n- exctractMax -> Remove the maximum element from the heap\n- heapSize -> return the current size of the heap\n- isEmpty -> returns if heap is empty or not\n- changeKey (ind, val) -> update the value at given index to val (index will be given 0-based indexing)\n- initializeHeap -> Initialize the heap\n\nNote: When extracting max, if both left and right children are equal, you must swap with the LEFT child.",
+      "constraintsText": "- 1 <= n <= 10^5\n- -10^5 <= nums[i] <= 10^5",
+      "examplesText": [
+        "$88",
+        "$89"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ [4], [1], [10], [0, 16] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[ \"initializeHeap\", \"insert\", \"insert\", \"insert\", \"getMax\", \"heapSize\", \"isEmpty\", \"extractMax\", \"changeKey\" , \"getMax\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ [4], [1], [4], [0, 2] ]",
+              "isReadonly": false
+            },
+            {
+              "id": "operations-1",
+              "key": "operations",
+              "label": "Operations",
+              "value": "[ \"initializeHeap\", \"insert\", \"insert\", \"extractMax\", \"getMax\", \"insert\", \"heapSize\", \"isEmpty\", \"extractMax\", \"changeKey\" , \"getMax\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\n    public:\n\n        void initializeHeap(){\n\n        }\n\n        void insert(int key){\n            \n        }\n\n        void changeKey(int index, int new_val){\n            \n        }\n\n        void extractMax(){\n            \n        }\n\n        bool isEmpty(){\n            \n        }\n\n        int getMax(){\n            \n        }\n\n        int heapSize(){\n            \n        }\n};",
+      "starterJava": "class Solution {\n\n    public void initializeHeap() {\n        \n    }\n\n    public void insert(int key) {\n        \n    }\n\n    public void changeKey(int index, int newVal) {\n        \n    }\n\n    public void extractMax() {\n        \n    }\n\n    public boolean isEmpty() {\n        \n    }\n\n    public int getMax() {\n       \n    }\n\n    public int heapSize() {\n        \n    }\n}"
+    },
+    "topicId": "heaps--theory-and-implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 326,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Implementation",
+    "topicSlug": "theory-and-implementation",
+    "id": 571,
+    "slug": "check-if-an-array-represents-a-min-heap-",
+    "title": "Check if an array represents a min heap",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-an-array-represents-a-min-heap-",
+    "topicTags": [
+      "Heaps"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if an array represents a min heap ",
+      "descriptionText": "Given an array of integers nums. Check whether the array represents a binary min-heap or not. Return true if it does, otherwise return false.\n\nA binary min-heap is a complete binary tree where the key at the root is the minimum among all keys present in a binary min-heap and the same property is recursively true for all nodes in a Binary Tree.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- -10^4 <= nums[i] <= 10^4\n- The array represents a complete binary tree.",
+      "examplesText": [
+        "Input: nums = [10, 20, 30, 21, 23]\nOutput: true\nExplanation: Each node has a lower or equal value than its children.",
+        "Input: nums = [10, 20, 30, 25, 15]\nOutput: false\nExplanation: The node with value 20 has a child with value 15, thus it is not a min-heap.",
+        "Input: nums = [1, 2 ,1 ,3]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 20, 30, 21, 23]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 20, 30, 25, 15]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 1, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isHeap(vector<int>& nums) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isHeap(int[] nums) {\n\n    }\n}"
+    },
+    "topicId": "heaps--theory-and-implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 327,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Implementation",
+    "topicSlug": "theory-and-implementation",
+    "id": 572,
+    "slug": "convert-min-heap-to-max-heap",
+    "title": "Convert Min Heap to Max Heap",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/convert-min-heap-to-max-heap",
+    "topicTags": [
+      "Heaps"
+    ],
+    "patternTags": [
+      "Simulation / Implementation"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Convert Min Heap to Max Heap",
+      "descriptionText": "Given a min-heap in array representation named nums, convert it into a max-heap and return the resulting array.\n\nA min-heap is a complete binary tree where the key at the root is the minimum among all keys present in a binary min-heap and the same property is recursively true for all nodes in the Binary Tree.\nA max-heap is a complete binary tree where the key at the root is the maximum among all keys present in a binary max-heap and the same property is recursively true for all nodes in the Binary Tree.\n\nSince there can be multiple answers, the compiler will return true if it's correct, else false.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- -10^4 <= nums[i] <= 10^4\n- nums represents a min-heap",
+      "examplesText": [
+        "Input: nums = [10, 20, 30, 21, 23]\nOutput: [30, 21, 23, 10, 20]\nExplanation:\nIn the input min heap, 10 is the root (smallest).\nAfter conversion, 30 becomes the root (largest).\nNow every parent node is larger than its children:\n30 > 21, 30 > 23\n21 > 10, 23 > 20\nHence it is a valid max heap.",
+        "Input: nums = [-5, -4, -3, -2, -1]\nOutput: [-1, -2, -3, -4, -5]\nExplanation:\nIn the input min heap, -5 is the root (smallest among negatives).\nAfter conversion, -1 becomes the root (largest among negatives).\nNow every parent node is larger than its children:\n-1 > -2, -1 > -3\n-2 > -4, -3 > -5\nHence it is a valid max heap.",
+        "Input: nums = [2, 6, 3, 100, 120, 4, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[10, 20, 30, 21, 23]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-5, -4, -3, -2, -1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[2, 6, 3, 100, 120, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> minToMaxHeap(vector<int> nums) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int[] minToMaxHeap(int[] nums) {\n\n    }\n}"
+    },
+    "topicId": "heaps--theory-and-implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 328,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Implementation",
+    "topicSlug": "theory-and-implementation",
+    "id": 574,
+    "slug": "heap-sort",
+    "title": "Heap Sort",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/heaps-and-priority-queues/heap-sort",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/heap-sort",
+    "topicTags": [
+      "Heaps",
+      "Sorting",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Heap Sort",
+      "descriptionText": "Given an array of integers nums, sort the array in non-decreasing order using the heap sort algorithm. Sort the given array itself, there is no need to return anything.\n\nA sorted array in non-decreasing order is one in which each element is either greater than or equal to all the elements to its left in the array.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- -10^4 <= nums[i] <= 10^4\n- nums[i] may contain duplicate values.",
+      "examplesText": [
+        "Input: nums = [7, 4, 1, 5, 3]\nOutput: [1, 3, 4, 5, 7]\nExplanation:1 <= 3 <= 4 <= 5 <= 7.\nOne possible way to get the sorted array using heapSort :\n\t[7, 4, 1, 5, 3] -> [3, 4, 1, 5, 7]\n-> [5, 4, 1, 3, 7] -> [3, 4, 1, 5, 7]\n-> [4, 3, 1, 5, 7] -> [1, 3, 4, 5, 7]\n-> [3, 1, 4, 5, 7] -> [1, 3, 4, 5, 7]\n-> [1, 3, 4, 5, 7] -> [1, 3, 4, 5, 7]",
+        "Input: nums = [5, 4, 4, 1, 1]\nOutput: [1, 1, 4, 4, 5]\nExplanation: 1 <= 1 <= 4 <= 4 <= 5.\nThus the array is sorted in non-decreasing order.",
+        "Input: nums = [6, 2, 3, 1, 5]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[7, 4, 1, 5, 3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 4, 4, 1, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[6, 2, 3, 1, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    void heapSort(vector<int>&nums) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public void heapSort(int[] nums) {\n\n    }\n}"
+    },
+    "topicId": "heaps--theory-and-implementation",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 329,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Implementation",
+    "topicSlug": "theory-and-implementation",
+    "id": 578,
+    "slug": "k-th-largest-element-in-an-array",
+    "title": "K-th Largest element in an array",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/kth-largest-element-in-an-array/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/k-th-largest-element-in-an-array",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/k-th-largest-element-in-an-array",
+    "topicTags": [
+      "Heaps",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Top K Elements",
+      "Priority Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "K-th Largest element in an array",
+      "descriptionText": "Given an array nums, return the k^th largest element in the array.",
+      "constraintsText": "- 1 <= nums.length <= 10^5\n- -1000 <= nums[i] <= 1000\n- 1 <= k <= nums.length",
+      "examplesText": [
+        "Input: nums = [1, 2, 3, 4, 5], k = 2\nOutput: 4",
+        "Input: nums = [-5, 4, 1, 2, -3], k = 5\nOutput: -5",
+        "Input: nums = [11, 9, 8, 7, 3, 1], k = 4"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "5",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[-5, 4, 1, 2, -3]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "K-0",
+              "key": "K",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-1",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[11, 9, 8, 7, 3, 1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int kthLargestElement(vector<int>& nums, int k) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int kthLargestElement(int[] nums, int k) {\n\n    }\n}"
+    },
+    "topicId": "heaps--theory-and-implementation",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 330,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 567,
+    "slug": "kth-largest-element-in-a-stream-of-running-integers",
+    "title": "Kth largest element in a stream of running integers",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/kth-largest-element-in-a-stream/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/heaps-and-priority-queues/kth-largest-element-stream",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/kth-largest-element-in-a-stream-of-running-integers",
+    "topicTags": [
+      "Heaps",
+      "Binary Search Trees"
+    ],
+    "patternTags": [
+      "Top K Elements",
+      "Priority Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Kth largest element in a stream of running integers",
+      "descriptionText": "Implement a class KthLargest to find the k^th largest number in a stream. It should have the following methods:\n- KthLargest(int k, int [] nums) Initializes the object with the integer k and the initial stream of numbers in nums\n- int add(int val) Appends the integer val to the stream and returns the k^th largest element in the stream.\nNote that it is the k^th largest element in the sorted order, not the k^th distinct element.",
+      "constraintsText": "- 1 <= Number of instructions <= 1000\n- -10^4 <= val & all initial values <= 10^4\n- 1 <= k <= 10^4\n- k - 1 <= nums.length <= 10^3\n- The stream will have at least k elements after any add call.",
+      "examplesText": [
+        "Input: [KthLargest(3, [1, 2, 3, 4]), add(5), add(2), add(7)]\nOutput: [null, 3, 3, 4]\nExplanation: initial stream = [1, 2, 3, 4], k = 3.\nadd(5): stream = [1, 2, 3, 4, 5] -> returns 3\nadd(2): stream = [1, 2, 2, 3, 4, 5] -> returns 3\nadd(7): stream = [1, 2, 2, 3, 4, 5, 7] -> returns 4",
+        "Input: [KthLargest(2, [5, 5, 5, 5], add(2), add(6), add(60)]\nOutput: [null, 5, 5, 6]\nExplanation: initial stream = [5, 5, 5, 5], k = 2.\nadd(2): stream = [5, 5, 5, 5, 2] -> returns 5\nadd(6): stream = [5, 5, 5, 5, 2, 6] -> returns 5\nadd(60): stream = [5, 5, 5, 5, 2, 6, 60] -> returns 6",
+        "Input: [KthLargest(4, [5, 1, 2, 7], add(8), add(2), add(6)]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "commands-0",
+              "key": "commands",
+              "label": "Commands",
+              "value": "[5, 2, 7]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1, 2, 3, 4]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "commands-0",
+              "key": "commands",
+              "label": "Commands",
+              "value": "[2, 6, 60]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 5, 5, 5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "commands-0",
+              "key": "commands",
+              "label": "Commands",
+              "value": "[8, 2, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "nums-2",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5, 1, 2, 7]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class KthLargest {\npublic:\n  KthLargest(int k, vector<int>& nums) {\n\n  }\n\n  int add(int val) {\n\n  }\n};",
+      "starterJava": "class KthLargest {\n    public KthLargest(int k, int[] nums) {\n\n    }\n\n    public int add(int val) {\n\n    }\n}"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 331,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 19361,
+    "slug": "sort-a-k-sorted-array",
+    "title": "Sort a K-Sorted Array",
+    "difficulty": "unspecified",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sort-a-k-sorted-array",
+    "topicTags": [
+      "Heaps"
+    ],
+    "patternTags": [],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sort a K-Sorted Array",
+      "descriptionText": "You are given an integer array arr and an integer k.\nThe array is k-sorted, meaning every element is at most k positions away from its correct position in the completely sorted array.\nSort the array in non-decreasing order and return the sorted array.\nYour solution should take advantage of the k-sorted property rather than simply sorting the entire array.",
+      "constraintsText": "- 1 <= arr.size() <= 10^5\n- 0 <= k < arr.size()\n- 1 <= arr[i] <= 10^5",
+      "examplesText": [
+        "Input: arr = [3, 1, 2, 5, 4, 7, 6], k = 2\nOutput: [1, 2, 3, 4, 5, 6, 7]\nExplanation: Every element is at most 2 positions away from its position in the sorted array. After sorting, the array becomes [1, 2, 3, 4, 5, 6, 7].",
+        "Input: arr = [4, 2, 3, 1, 6, 5], k = 3\nOutput: [1, 2, 3, 4, 5, 6]\nExplanation: The array satisfies the k = 3 condition. Sorting it gives [1, 2, 3, 4, 5, 6].",
+        "Input: arr = [10, 20, 30, 25, 35, 40], k = 1"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[3, 1, 2, 5, 4, 7, 6]",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "2",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[4, 2, 3, 1, 6, 5] ",
+              "isReadonly": false
+            },
+            {
+              "id": "k-1",
+              "key": "k",
+              "label": "K",
+              "value": "3",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> sortKSortedArray(vector<int>& arr, int k) {\n        // Your code goes here\n        return {};\n    }\n};",
+      "starterJava": "class Solution {\n    public int[] sortKSortedArray(int[] arr, int k) {\n        // Your code goes here\n        return new int[0];\n    }\n}"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Unspecified"
+  },
+  {
+    "seq": 332,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 569,
+    "slug": "merge-k-sorted-lists",
+    "title": "Merge K sorted Lists",
+    "difficulty": "pro",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/merge-k-sorted-lists/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/linked-lists/merge-k-sorted-linked-lists",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/merge-k-sorted-lists",
+    "topicTags": [
+      "Heaps",
+      "Linked List"
+    ],
+    "patternTags": [
+      "K-way Merge",
+      "Priority Queue"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Merge K sorted Lists",
+      "descriptionText": "Given heads of k sorted linked lists as an array called heads, merge them into one single sorted linked list and return the head of that list.",
+      "constraintsText": "- 2 <= k <= 100\n- 1 <= number of nodes in each list <= 100\n- -1000 <= values of each node <= 1000\n- All lists are sorted in non-decreasing order.",
+      "examplesText": [
+        "Input: heads = [[head -> 1 -> 2 -> 3 -> 4], [head -> -4 -> -3], [head -> -5 -> -3 -> 1 -> 2 -> 3 -> 4]]\nOutput: head -> -5 -> -4 -> -3 -> -3 -> 1 -> 1 -> 2 -> 2 -> 3 -> 3 -> 4 -> 4\nExplanation: \nhead -> -5 -> -4 -> -3 -> -3 -> 1 -> 1 -> 2 -> 2 -> 3 -> 3 -> 4 -> 4\nThe nodes in bold come from the 3rd list, the underlined nodes come from the 2nd list, rest are from the 1st list.",
+        "Input: heads = [[head -> -5 -> -4 -> -1], [head -> 10 -> 11 -> 12]]\nOutput: head -> -5 -> -4 -> -1 -> 10 -> 11 -> 12\nExplanation: \nhead -> -5 -> -4 -> -1 -> 10 -> 11 -> 12\nThe nodes in bold come from the 1st list, rest are from the 2nd list.",
+        "Input: heads = [[head -> 10 -> 12], [head -> 10 -> 12], [head -> 10 -> 10 -> 12]]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[1, 2, 3, 4], [-4, -3], [-5, -3, 1, 2, 3, 4]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[-5, -4, -1], [10, 11, 12]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[[10, 12], [10, 12], [10, 10, 12]]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "/*\nDefinition of singly linked list:\nstruct ListNode\n{\n    int val;\n    ListNode *next;\n    ListNode(int data1)\n    {\n        val = data1;\n        next = NULL;\n    }\n    ListNode(int data1, ListNode *next1)\n    {\n        val = data1;\n        next = next1;\n    }\n};\n*/\n\nclass Solution {\npublic:\n    ListNode* mergeKSortedLists(vector<ListNode*> &head) {\n\n    }\n};",
+      "starterJava": "/*Definition for singly Linked List\nclass ListNode {\n    int val;\n    ListNode next;\n\n    ListNode() {\n        val = 0;\n        next = null;\n    }\n\n    ListNode(int data1) {\n        val = data1;\n        next = null;\n    }\n\n    ListNode(int data1, ListNode next1) {\n        val = data1;\n        next = next1;\n    }\n}\n*/\n\nclass Solution {\n    public ListNode mergeKSortedLists(List<ListNode> heads) {\n\n    }\n}"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Pro"
+  },
+  {
+    "seq": 333,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 898,
+    "slug": "replace-elements-by-their-rank",
+    "title": "Replace Elements by Their Rank",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/rank-transform-of-an-array/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/sorting/replace-elements-by-their-rank",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/replace-elements-by-their-rank",
+    "topicTags": [
+      "Heaps",
+      "Sorting"
+    ],
+    "patternTags": [
+      "Sort and Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Replace Elements by Their Rank",
+      "descriptionText": "Given an array of N integers, replace each element by its rank in the array. The rank is defined as the position of the element in the sorted unique array (1-based).\n- Smaller numbers have smaller ranks.\n- Duplicate elements have the same rank.\n- The output array should contain the ranks corresponding to each element in the original order.",
+      "constraintsText": "- 1 <= N <= 10^5\n- -10^9 <= arr[i] <= 10^9",
+      "examplesText": [
+        "Input: arr = [20, 15, 26, 2, 98, 6]\nOutput: [4, 3, 5, 1, 6, 2]\nExplanation:\n- Sorted unique array is [2, 6, 15, 20, 26, 98]\n- Ranks: 2 \u2192 1, 6 \u2192 2, 15 \u2192 3, 20 \u2192 4, 26 \u2192 5, 98 \u2192 6",
+        "Input: arr = [1, 5, 8, 15, 8, 25, 9]\nOutput: [1, 2, 3, 5, 3, 6, 4]\nExplanation:\n- Sorted unique array: [1, 5, 8, 9, 15, 25]\n- Ranks: 1 \u2192 1, 5 \u2192 2, 8 \u2192 3, 9 \u2192 4, 15 \u2192 5, 25 \u2192 6",
+        "Input: arr = [40, 10, 20, 40, 30]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[20, 15, 26, 2, 98, 6]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[1, 5, 8, 15, 8, 25, 9]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "arr-0",
+              "key": "arr",
+              "label": "Arr",
+              "value": "[100, 100, 100]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> replaceWithRank(vector<int>& arr) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public List<Integer> replaceWithRank(List<Integer> arr) {\n        // Your code goes here\n    }\n}\n"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 334,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 2,
+    "topicTitle": "FAQs",
+    "topicSlug": "faqs",
+    "id": 1008,
+    "slug": "task-scheduler",
+    "title": "Task Scheduler",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/task-scheduler/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/heaps-and-priority-queues/task-scheduler",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/task-scheduler",
+    "topicTags": [
+      "Heaps",
+      "Greedy Algorithms",
+      "Hashing",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Priority Queue",
+      "Greedy Choice",
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Task Scheduler",
+      "descriptionText": "You are given a list of tasks represented by uppercase English letters ('A' to 'Z'), and an integer n representing a cooldown interval between two same tasks.\n\nEach task takes exactly 1 CPU interval to complete.\nTasks can be executed in any order, but identical tasks must be separated by at least n intervals, during which the CPU may remain idle or execute other tasks.\n\nReturn the minimum number of CPU intervals required to complete all the tasks.",
+      "constraintsText": "- 1 <= tasks.length <= 10^4\n- tasks[i] is an uppercase English letter from 'A' to 'Z'\n- 0 <= n <= 100",
+      "examplesText": [
+        "Input: tasks = [\"A\",\"A\",\"A\",\"B\",\"B\",\"B\"], n = 2\nOutput: 8\nExplanation:\n- One valid execution order is:\n- A -> B -> idle -> A -> B -> idle -> A -> B\n- Total intervals = 8",
+        "Input: tasks = [\"A\",\"C\",\"A\",\"B\",\"D\",\"B\"], n = 1\nOutput: 6\nExplanation:\n- A possible execution:\n- A -> B -> C -> D -> A -> B\n- No idle interval is needed as cooldown = 1.",
+        "Input: tasks = [\"A\",\"A\",\"A\",\"B\",\"B\",\"B\"], n = 3"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "tasks-1",
+              "key": "tasks",
+              "label": "Tasks",
+              "value": "[\"A\",\"A\",\"A\",\"B\",\"B\",\"B\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "1",
+              "isReadonly": false
+            },
+            {
+              "id": "tasks-1",
+              "key": "tasks",
+              "label": "Tasks",
+              "value": "[\"A\",\"C\",\"A\",\"B\",\"D\",\"B\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "2",
+              "isReadonly": false
+            },
+            {
+              "id": "tasks-1",
+              "key": "tasks",
+              "label": "Tasks",
+              "value": "[\"A\",\"A\",\"A\",\"A\",\"B\",\"C\",\"D\",\"E\",\"F\",\"G\"]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int leastInterval(vector<char>& tasks, int n) {\n        // Your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public int leastInterval(char[] tasks, int n) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "heaps--faqs",
+    "difficultyLabel": "Core"
+  }
+]
