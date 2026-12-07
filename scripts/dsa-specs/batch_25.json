@@ -1,0 +1,1595 @@
+[
+  {
+    "seq": 454,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals",
+    "topicSlug": "fundamentals",
+    "id": 340,
+    "slug": "check-if-the-array-is-sorted-i",
+    "title": "Check if the Array is Sorted I",
+    "difficulty": "basic",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/arrays/check-if-an-array-is-sorted-in-ascending-order",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-if-the-array-is-sorted-i",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check if the Array is Sorted I",
+      "descriptionText": "Given an array arr of size n, the task is to check if the given array is sorted in (ascending / Increasing / Non-decreasing) order. If the array is sorted then return True, else return False.",
+      "constraintsText": "- 1 ≤ n ≤ 10^6\n- - 10^9 ≤ arr[i] ≤ 10^9",
+      "examplesText": [
+        "Input: n = 5, arr = [1,2,3,4,5]\n\nOutput: True\n\nExplanation: The given array is sorted i.e Every element in the array is smaller than or equals to its next values, So the answer is True.",
+        "Input: n = 5, arr = [5,4,6,7,8]\n\nOutput: False\n\nExplanation: The given array is Not sorted i.e Every element in the array is not smaller than or equal to its next values, So the answer is False. Here element 5 is not smaller than or equal to its future elements.",
+        "Input: n = 5, arr = [5,4,3,2,1]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[1,2,3,4,5]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5,4,6,7,8]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[5,4,3,2,1]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool arraySortedOrNot(int arr[], int n) {\n\n    }\n};\n",
+      "starterJava": "class Solution {\n    boolean arraySortedOrNot(int[] arr, int n) {\n       \n    }\n}"
+    },
+    "topicId": "arrays--fundamentals",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 455,
+    "moduleOrder": 3,
+    "moduleTitle": "Arrays",
+    "moduleSlug": "arrays",
+    "topicOrder": 1,
+    "topicTitle": "Fundamentals",
+    "topicSlug": "fundamentals",
+    "id": "455",
+    "slug": "check-if-array-is-sorted-and-rotated",
+    "title": "Check if Array Is Sorted and Rotated",
+    "difficulty": 1,
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/check-if-array-is-sorted-and-rotated/",
+    "tufBlogPath": "",
+    "tufPracticeUrl": "",
+    "topicTags": [
+      "Arrays"
+    ],
+    "patternTags": [
+      "Linear Traversal"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "titleFromPage": "Check if Array Is Sorted and Rotated",
+      "descriptionText": "Given an array nums, return true if the array was originally sorted in non-decreasing order and then rotated some number of positions (including zero). Duplicates may exist.",
+      "constraintsText": "1 <= nums.length <= 100\n1 <= nums[i] <= 100",
+      "examplesText": "nums = [3,4,5,1,2] -> true\nnums = [2,1,3,4] -> false",
+      "starterCpp": "class Solution {\npublic:\n    bool check(vector<int>& nums) {\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean check(int[] nums) {\n    }\n}"
+    },
+    "topicId": "arrays--fundamentals",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 456,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 1,
+    "topicTitle": "Basic & Easy Strings",
+    "topicSlug": "basic-strings",
+    "id": 396,
+    "slug": "palindrome-check",
+    "title": "Palindrome Check",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/valid-palindrome/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/valid-palindrome",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/palindrome-check",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "Two Pointer"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Palindrome Check",
+      "descriptionText": "You are given a string s. Return true if the string is palindrome, otherwise false. \n\nA string is called palindrome if it reads the same forward and backward.",
+      "constraintsText": "- 1 <= s.length <= 10^5\n- s consist of only uppercase and lowercase English characters.",
+      "examplesText": [
+        "Input : s = \"hannah\"\nOutput : true\nExplanation : \nThe given string when read backward is -> \"hannah\", which is same as when read forward.\nHence answer is true.",
+        "Input : s = \"aabbaaa\"\nOutput : false\nExplanation : \nThe given string when read backward is -> \"aaabbaa\", which is not same as when read forward.\nHence answer is false.",
+        "Input : s = \"aabbccbbaa\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "hannah",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "hannah",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "aabbaaa",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "aabbaaa",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "abccbd",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abccbd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\t\t\n\t\tbool palindromeCheck(string& s){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {   \n    public boolean palindromeCheck(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--basic-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 457,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 1,
+    "topicTitle": "Basic & Easy Strings",
+    "topicSlug": "basic-strings",
+    "id": 394,
+    "slug": "largest-odd-number-in-a-string",
+    "title": "Largest Odd Number in a String",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/largest-odd-number-in-string/",
+    "tufBlogPath": null,
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/largest-odd-number-in-a-string",
+    "topicTags": [
+      "Strings",
+      "Greedy Algorithms",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Greedy Choice"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Largest Odd Number in a String",
+      "descriptionText": "Given a string s, representing a large integer, the task is to return the largest-valued odd integer (as a string) that is a substring of the given string s.\n\nThe number returned should not have leading zero's. But the given input string may have leading zero. (If no odd number is found, then return empty string.)",
+      "constraintsText": "- 1 <= s.length <= 10^3\n- '0' <= s[i] <= '9'",
+      "examplesText": [
+        "Input : s = \"5347\"\nOutput : \"5347\"\nExplanation : \nThe odd numbers formed by given strings are --> 5, 3, 53, 347, 5347.\nSo the largest among all the possible odd numbers for given string is 5347.",
+        "Input : s = \"0214638\"\nOutput : \"21463\"\nExplanation : \nThe different odd numbers that can be formed by the given string are --> 1, 3, 21, 63, 463, 1463, 21463.\nWe cannot include 021463 as the number contains leading zero.\nSo largest odd number in given string is 21463.",
+        "Input : s = \"0032579\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "5347",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "0214638",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "0012345",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\npublic:\t\t\n    string largeOddNum(string& s){\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {    \n    public String largeOddNum(String s) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--basic-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 458,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 1,
+    "topicTitle": "Basic & Easy Strings",
+    "topicSlug": "basic-strings",
+    "id": 395,
+    "slug": "longest-common-prefix",
+    "title": "Longest Common Prefix",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/longest-common-prefix/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/stacks-and-queues/longest-common-prefix-in-an-array-of-strings",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/longest-common-prefix",
+    "topicTags": [
+      "Strings",
+      "Tries",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Prefix Matching"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Longest Common Prefix",
+      "descriptionText": "Write a function to find the longest common prefix string amongst an array of strings.\n\nIf there is no common prefix, return an empty string \"\".",
+      "constraintsText": "- 1 <= str.length <= 200\n- 1 <= str[i].length <= 200\n- str[i] contains only lowercase English letters.",
+      "examplesText": [
+        "Input : str = [\"flowers\" , \"flow\" , \"fly\", \"flight\" ]\nOutput : \"fl\"\nExplanation : \nAll strings given in array contains common prefix \"fl\".",
+        "Input : str = [\"dog\" , \"cat\" , \"animal\", \"monkey\" ]\nOutput : \"\"\nExplanation : \nThere is no common prefix among the given strings in array.",
+        "Input : str = [\"lady\" , \"lazy\"]"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ \"flowers\", \"flow\", \"fly\", \"flight\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ \"dog\", \"cat\", \"animal\", \"monkey\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "nums-0",
+              "key": "nums",
+              "label": "Nums",
+              "value": "[ \"car\" , \"cars\", \"case\", \"capsicum\" ]",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tstring longestCommonPrefix(vector<string>& str){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {    \n    public String longestCommonPrefix(String[] str) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--basic-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 459,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 1,
+    "topicTitle": "Basic & Easy Strings",
+    "topicSlug": "basic-strings",
+    "id": 393,
+    "slug": "isomorphic-string",
+    "title": "Isomorphic Strings",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/isomorphic-strings/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/isomorphic-strings",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/isomorphic-string",
+    "topicTags": [
+      "Strings",
+      "Hashing"
+    ],
+    "patternTags": [
+      "Basic Traversal / Scan"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Isomorphic Strings",
+      "descriptionText": "Given two strings s and t, determine if they are isomorphic. Two strings s and t are isomorphic if the characters in s can be replaced to get t.\n\nAll occurrences of a character must be replaced with another character while preserving the order of characters. No two characters may map to the same character, but a character may map to itself.",
+      "constraintsText": "- 1 <= s.length <= 10^3\n- s.length == t.length\n- s and t consist of only lowercase English letters.",
+      "examplesText": [
+        "Input : s = \"egg\" , t = \"add\"\nOutput : true\nExplanation :\nThe 'e' in string s can be replaced with 'a' of string t.\nThe 'g' in string s can be replaced with 'd' of t.\nHence all characters in s can be replaced to get t.",
+        "Input : s = \"apple\" , t = \"bbnbm\"\nOutput : false\nExplanation : \nStrings are matched index by index.\nAt index 0, 'a' maps to 'b'.\n At index 1, 'p' also maps to 'b'.\nThis is invalid because two different characters (a and p) cannot map to the same character (b) in a one-to-one mapping.\nTherefore, no valid mapping exists and the output is false.",
+        "Input : s = \"paper\" , t = \"title\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "egg",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "add",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "apple",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "bbnbm",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "raccar",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "abcdef",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isomorphicString(string s, string t) {\n    \t//your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isomorphicString(String s, String t) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--basic-strings",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 460,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 1,
+    "topicTitle": "Basic & Easy Strings",
+    "topicSlug": "basic-strings",
+    "id": 398,
+    "slug": "rotate-string",
+    "title": "Rotate String",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/rotate-string/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/strings/rotate-string-check-for-a-valid-rotation",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/rotate-string",
+    "topicTags": [
+      "Strings"
+    ],
+    "patternTags": [
+      "String Matching / Rolling Hash"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Rotate String",
+      "descriptionText": "Given two strings s and goal, return true if and only if s can become goal after some number of shifts on s.\n\nA shift on s consists of moving the leftmost character of s to the rightmost position.\n\nFor example, if s = \"abcde\", then it will be \"bcdea\" after one shift.",
+      "constraintsText": "- 1 <= s.length <= 100\n- 1 <= goal.length <= 100\n- s and goal consist of only lowercase English letters.",
+      "examplesText": [
+        "Input : s = \"abcde\" , goal = \"cdeab\"\nOutput : true\nExplanation : \nAfter performing 2 shifts we can achieve the goal string from string s.\nAfter first shift the string s is => bcdea\nAfter second shift the string s is => cdeab.",
+        "Input : s = \"abcde\" , goal = \"adeac\"\nOutput : false\nExplanation : \nAny number of shift operations cannot convert string s to string goal.",
+        "Input : s = \"abcde\" , goal = \"abcde\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "cdeab",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abcde",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "adeac",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abcde",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "goal-0",
+              "key": "goal",
+              "label": "Goal",
+              "value": "abcde",
+              "isReadonly": false
+            },
+            {
+              "id": "s-1",
+              "key": "s",
+              "label": "S",
+              "value": "abcde",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tbool rotateString(string& s,string& goal){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {   \n    public boolean rotateString(String s, String goal) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--basic-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 461,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 1,
+    "topicTitle": "Basic & Easy Strings",
+    "topicSlug": "basic-strings",
+    "id": 400,
+    "slug": "valid-anagram",
+    "title": "Valid Anagram",
+    "difficulty": "basic",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/valid-anagram/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/hashing/check-if-two-strings-are-anagrams",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/valid-anagram",
+    "topicTags": [
+      "Hashing",
+      "Strings"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Valid Anagram",
+      "descriptionText": "Given two strings s and t, return true if t is an anagram of s, and false otherwise.\n\nAn Anagram is a word or phrase formed by rearranging the letters of a different word or phrase, typically using all the original letters exactly once.",
+      "constraintsText": "- 1 <= s.length , t.length <= 5*10^4\n- s and t consist of only lowercase English letters",
+      "examplesText": [
+        "Input : s = \"anagram\" , t = \"nagaram\"\nOutput : true\nExplanation : \nWe can rearrange the characters of string s to get string t as frequency of all characters from both strings is same.",
+        "Input : s = \"dog\" , t = \"cat\"\nOutput : false\nExplanation : \nWe cannot rearrange the characters of string s to get string t as frequency of all characters from both strings is not same.",
+        "Input : s = \"eat\" , t = \"tea\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "anagram",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "nagaram",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "dog",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "cat",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "efghi",
+              "isReadonly": false
+            },
+            {
+              "id": "t-1",
+              "key": "t",
+              "label": "T",
+              "value": "efghi",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tbool anagramStrings(string &s,string &t){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {  \n    public boolean anagramStrings(String s, String t) {\n        //your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--basic-strings",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 462,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 2,
+    "topicTitle": "String Conversions",
+    "topicSlug": "string-conversions",
+    "id": 399,
+    "slug": "sort-characters-by-frequency",
+    "title": "Sort Characters by Frequency",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/sort-characters-by-frequency/",
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/hashing/sort-characters-by-frequency",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/sort-characters-by-frequency",
+    "topicTags": [
+      "Strings",
+      "Hashing",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Frequency Counting"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Sort Characters by Frequency",
+      "descriptionText": "You are given a string s. Return the array of unique characters, sorted by highest to lowest occurring characters.\n\nIf two or more characters have same frequency then arrange them in alphabetic order.",
+      "constraintsText": "- 1 <= s.length <= 10^5\n- s consist of only lowercase English characters.",
+      "examplesText": [
+        "Input : s = \"tree\"\nOutput : ['e', 'r', 't' ]\nExplanation : \nThe occurrences of each character are as shown below :\ne --> 2\nr --> 1\nt --> 1.\nThe r and t have same occurrences , so we arrange them by alphabetic order.",
+        "Input : s = \"raaaajj\"\nOutput : ['a' , 'j', 'r' ]\nExplanation : \nThe occurrences of each character are as shown below :\na --> 4\nj --> 2\nr --> 1",
+        "Input : s = \"bbccddaaa\""
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "tree",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "raaaajj",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "s-0",
+              "key": "s",
+              "label": "S",
+              "value": "abbcccdddd",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution{\t\n\tpublic:\n\t\tvector<char> frequencySort(string& s){\n\t\t\t//your code goes here\n\t\t}\n};",
+      "starterJava": "class Solution {    \n    public List<Character> frequencySort(String s) {\n        // Your code goes here\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--string-conversions",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 463,
+    "moduleOrder": 6,
+    "moduleTitle": "Strings (Basic and Medium)",
+    "moduleSlug": "strings-basic-and-medium",
+    "topicOrder": 2,
+    "topicTitle": "String Conversions",
+    "topicSlug": "string-conversions",
+    "id": "463",
+    "slug": "integer-to-roman",
+    "title": "Integer to Roman",
+    "difficulty": 2,
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/integer-to-roman/",
+    "tufBlogPath": "",
+    "tufPracticeUrl": "",
+    "topicTags": [
+      "Strings",
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Greedy Choice",
+      "Mapping"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "titleFromPage": "Integer to Roman",
+      "descriptionText": "Given an integer num (1 <= num <= 3999), convert it to a Roman numeral string using standard additive and subtractive symbols (M, CM, D, CD, C, XC, L, XL, X, IX, V, IV, I).",
+      "constraintsText": "1 <= num <= 3999",
+      "examplesText": "num = 3749 -> \"MMMDCCXLIX\"\nnum = 58 -> \"LVIII\"\nnum = 1994 -> \"MCMXCIV\"",
+      "starterCpp": "class Solution {\npublic:\n    string intToRoman(int num) {\n    }\n};",
+      "starterJava": "class Solution {\n    public String intToRoman(int num) {\n    }\n}"
+    },
+    "topicId": "strings-basic-and-medium--string-conversions",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 464,
+    "moduleOrder": 7,
+    "moduleTitle": "Recursion",
+    "moduleSlug": "recursion",
+    "topicOrder": 1,
+    "topicTitle": "Implementation Problems",
+    "topicSlug": "implementation-problems",
+    "id": "464",
+    "slug": "sort-a-stack",
+    "title": "Sort a Stack",
+    "difficulty": 2,
+    "isPremium": false,
+    "leetcodeUrl": "",
+    "tufBlogPath": "",
+    "tufPracticeUrl": "",
+    "topicTags": [
+      "Recursion",
+      "Stacks"
+    ],
+    "patternTags": [
+      "Recursive Insertion"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "titleFromPage": "Sort a Stack",
+      "descriptionText": "Given a stack of integers st, sort the elements in ascending order from bottom to top (largest element at top of stack) using recursion without allocating auxiliary containers.",
+      "constraintsText": "1 <= st.size() <= 500\n-10^4 <= val <= 10^4",
+      "examplesText": "st (bottom->top) = [11, 2, 32, 3, 41] -> [2, 3, 11, 32, 41]\nst = [3, 2, 1] -> [1, 2, 3]",
+      "starterCpp": "class Solution {\npublic:\n    void sortStack(stack<int>& st) {\n    }\n};",
+      "starterJava": "class Solution {\n    public void sortStack(Stack<Integer> st) {\n    }\n}"
+    },
+    "topicId": "recursion--implementation-problems",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 465,
+    "moduleOrder": 9,
+    "moduleTitle": "Bit Manipulation",
+    "moduleSlug": "bit-manipulation",
+    "topicOrder": 2,
+    "topicTitle": "Bit Fundamentals",
+    "topicSlug": "bit-fundamentals",
+    "id": "465",
+    "slug": "clear-and-toggle-ith-bit",
+    "title": "Clear, Toggle i-th Bit & Remove Last Set Bit",
+    "difficulty": 1,
+    "isPremium": false,
+    "leetcodeUrl": "",
+    "tufBlogPath": "",
+    "tufPracticeUrl": "",
+    "topicTags": [
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Bitmasking"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "titleFromPage": "Clear, Toggle i-th Bit & Remove Last Set Bit",
+      "descriptionText": "Given a non-negative integer n and bit index i (0-indexed from LSB), compute three integers in order: (1) n with its i-th bit cleared to 0, (2) n with its i-th bit toggled, and (3) n with its rightmost set bit cleared to 0.",
+      "constraintsText": "0 <= n <= 10^9\n0 <= i <= 30",
+      "examplesText": "n = 13 (1101), i = 2 -> [9, 9, 12]\nn = 12 (1100), i = 0 -> [12, 13, 8]",
+      "starterCpp": "class Solution {\npublic:\n    vector<int> bitOperations(int n, int i) {\n    }\n};",
+      "starterJava": "class Solution {\n    public int[] bitOperations(int n, int i) {\n    }\n}"
+    },
+    "topicId": "bit-manipulation--bit-fundamentals",
+    "difficultyLabel": "Basic"
+  },
+  {
+    "seq": 466,
+    "moduleOrder": 15,
+    "moduleTitle": "Heaps",
+    "moduleSlug": "heaps",
+    "topicOrder": 1,
+    "topicTitle": "Theory and Implementation",
+    "topicSlug": "theory-and-implementation",
+    "id": "466",
+    "slug": "k-th-smallest-element-in-an-array",
+    "title": "K-th Smallest Element in an Array",
+    "difficulty": 2,
+    "isPremium": false,
+    "leetcodeUrl": "",
+    "tufBlogPath": "",
+    "tufPracticeUrl": "",
+    "topicTags": [
+      "Heaps",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Max-Heap / Quickselect"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "titleFromPage": "K-th Smallest Element in an Array",
+      "descriptionText": "Given an integer array nums and an integer k (1-indexed), return the k-th smallest element in the array (duplicates count individually).",
+      "constraintsText": "1 <= k <= nums.length <= 10^5\n-10^4 <= nums[i] <= 10^4",
+      "examplesText": "nums = [7, 10, 4, 3, 20, 15], k = 3 -> 7\nnums = [2, 3, 1, 20, 15], k = 4 -> 15",
+      "starterCpp": "class Solution {\npublic:\n    int kthSmallest(vector<int>& nums, int k) {\n    }\n};",
+      "starterJava": "class Solution {\n    public int kthSmallest(int[] nums, int k) {\n    }\n}"
+    },
+    "topicId": "heaps--theory-and-implementation",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 467,
+    "moduleOrder": 16,
+    "moduleTitle": "Graphs",
+    "moduleSlug": "graph",
+    "topicOrder": 6,
+    "topicTitle": "Minimum Spanning Tree",
+    "topicSlug": "minimum-spanning-tree",
+    "id": "467",
+    "slug": "prims-algorithm-mst",
+    "title": "Prim's Algorithm (Minimum Spanning Tree)",
+    "difficulty": 2,
+    "isPremium": false,
+    "leetcodeUrl": "",
+    "tufBlogPath": "",
+    "tufPracticeUrl": "",
+    "topicTags": [
+      "Graphs",
+      "Greedy Algorithms",
+      "Heaps"
+    ],
+    "patternTags": [
+      "Prim MST / Min-Heap"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "titleFromPage": "Prim's Algorithm (Minimum Spanning Tree)",
+      "descriptionText": "Given a weighted, undirected, connected graph with V vertices (0..V-1) and adjacency list adj where adj[u] stores pairs [v, weight], compute the total edge weight of its Minimum Spanning Tree using Prim's vertex-centric greedy expansion.",
+      "constraintsText": "1 <= V <= 10^4\nV - 1 <= E <= 10^5\n1 <= weight <= 10^4",
+      "examplesText": "V = 3, edges = [(0,1,5),(1,2,3),(0,2,1)] -> 4\nV = 2, edges = [(0,1,5)] -> 5",
+      "starterCpp": "class Solution {\npublic:\n    int spanningTreePrims(int V, vector<vector<int>> adj[]) {\n    }\n};",
+      "starterJava": "class Solution {\n    public int spanningTreePrims(int V, List<List<List<Integer>>> adj) {\n    }\n}"
+    },
+    "topicId": "graph--minimum-spanning-tree",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 468,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 4,
+    "topicTitle": "DP on grids",
+    "topicSlug": "dp-on-grids",
+    "id": "468",
+    "slug": "minimum-path-sum-in-grid",
+    "title": "Minimum Path Sum in Grid",
+    "difficulty": 2,
+    "isPremium": false,
+    "leetcodeUrl": "https://leetcode.com/problems/minimum-path-sum/",
+    "tufBlogPath": "",
+    "tufPracticeUrl": "",
+    "topicTags": [
+      "Dynamic Programming",
+      "Matrix"
+    ],
+    "patternTags": [
+      "Grid DP"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "titleFromPage": "Minimum Path Sum in Grid",
+      "descriptionText": "Given an m x n grid filled with non-negative integers, find a path from top-left (0, 0) to bottom-right (m - 1, n - 1) moving only right or down that minimizes the sum of all numbers along its path.",
+      "constraintsText": "1 <= m, n <= 200\n0 <= grid[i][j] <= 200",
+      "examplesText": "grid = [[1,3,1],[1,5,1],[4,2,1]] -> 7\ngrid = [[1,2,3],[4,5,6]] -> 12",
+      "starterCpp": "class Solution {\npublic:\n    int minPathSum(vector<vector<int>>& grid) {\n    }\n};",
+      "starterJava": "class Solution {\n    public int minPathSum(int[][] grid) {\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-grids",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 469,
+    "moduleOrder": 17,
+    "moduleTitle": "Dynamic Programming",
+    "moduleSlug": "dynamic-programming",
+    "topicOrder": 8,
+    "topicTitle": "DP on strings",
+    "topicSlug": "dp-on-strings",
+    "id": "469",
+    "slug": "print-longest-common-subsequence",
+    "title": "Print Longest Common Subsequence",
+    "difficulty": 2,
+    "isPremium": false,
+    "leetcodeUrl": "",
+    "tufBlogPath": "",
+    "tufPracticeUrl": "",
+    "topicTags": [
+      "Dynamic Programming",
+      "Strings"
+    ],
+    "patternTags": [
+      "String DP",
+      "DP Backtracking"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "titleFromPage": "Print Longest Common Subsequence",
+      "descriptionText": "Given two strings s1 and s2, reconstruct and return a longest common subsequence (LCS) string of s1 and s2 by backtracking through the LCS DP table. Return empty string if no common character exists.",
+      "constraintsText": "1 <= s1.length, s2.length <= 500\ns1 and s2 contain lowercase English letters",
+      "examplesText": "s1 = \"abcde\", s2 = \"bdgek\" -> \"bde\"\ns1 = \"ababa\", s2 = \"cbbcad\" -> \"ba\"",
+      "starterCpp": "class Solution {\npublic:\n    string printLCS(string s1, string s2) {\n    }\n};",
+      "starterJava": "class Solution {\n    public String printLCS(String s1, String s2) {\n    }\n}"
+    },
+    "topicId": "dynamic-programming--dp-on-strings",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 470,
+    "moduleOrder": 20,
+    "moduleTitle": "Maths",
+    "moduleSlug": "maths",
+    "topicOrder": 1,
+    "topicTitle": "Number Theory Basics",
+    "topicSlug": "number-theory",
+    "id": 370,
+    "slug": "divisors-of-a-number",
+    "title": "Divisors of a Number",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/count-divisors",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/divisors-of-a-number",
+    "topicTags": [
+      "Mathematics",
+      "Bit Manipulation"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Divisors of a Number",
+      "descriptionText": "You are given an integer n. You need to find all the divisors of n. Return all the divisors of n as an array or list in a sorted order.\n\nA number which completely divides another number is called it's divisor.",
+      "constraintsText": "- 1 <= n <= 1000",
+      "examplesText": [
+        "Input: n = 6\nOutput = [1, 2, 3, 6]\nExplanation: The divisors of 6 are 1, 2, 3, 6.",
+        "Input: n = 8\nOutput: [1, 2, 4, 8]\nExplanation: The divisors of 8 are 1, 2, 4, 8.",
+        "Input: n = 7"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "7",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    vector<int> divisors(int n) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int[] divisors(int n) {\n\n    }\n}"
+    },
+    "topicId": "maths--number-theory",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 471,
+    "moduleOrder": 20,
+    "moduleTitle": "Maths",
+    "moduleSlug": "maths",
+    "topicOrder": 1,
+    "topicTitle": "Number Theory Basics",
+    "topicSlug": "number-theory",
+    "id": 372,
+    "slug": "gcd-of-two-numbers",
+    "title": "GCD of Two Numbers",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/gcd-euclidean-algorithm",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/gcd-of-two-numbers",
+    "topicTags": [
+      "Mathematics",
+      "Arrays"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "GCD of Two Numbers",
+      "descriptionText": "You are given two integers n1 and n2. You need find the Greatest Common Divisor (GCD) of the two given numbers. Return the GCD of the two numbers.\n\nThe Greatest Common Divisor (GCD) of two integers is the largest positive integer that divides both of the integers.",
+      "constraintsText": "- 1 <= n1, n2 <= 1000",
+      "examplesText": [
+        "Input: n1 = 4, n2 = 6\nOutput: 2\nExplanation: Divisors of n1 = 1, 2, 4, Divisors of n2 = 1, 2, 3, 6\nGreatest Common divisor = 2.",
+        "Input: n1 = 9, n2 = 8\nOutput: 1\nExplanation: Divisors of n1 = 1, 3, 9 Divisors of n2 = 1, 2, 4, 8.\nGreatest Common divisor = 1.",
+        "Input: n1 = 6, n2 = 12"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "9",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "15",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "18",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int GCD(int n1,int n2) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int GCD(int n1, int n2) {\n\n    }\n}"
+    },
+    "topicId": "maths--number-theory",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 472,
+    "moduleOrder": 20,
+    "moduleTitle": "Maths",
+    "moduleSlug": "maths",
+    "topicOrder": 1,
+    "topicTitle": "Number Theory Basics",
+    "topicSlug": "number-theory",
+    "id": 373,
+    "slug": "lcm-of-two-numbers",
+    "title": "LCM of two numbers",
+    "difficulty": "core",
+    "isPremium": false,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/lcm-of-two-numbers",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/lcm-of-two-numbers",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "LCM of two numbers",
+      "descriptionText": "You are given two integers n1 and n2. You need find the Lowest Common Multiple (LCM) of the two given numbers. Return the LCM of the two numbers.\n\nThe Lowest Common Multiple (LCM) of two integers is the lowest positive integer that is divisible by both the integers.",
+      "constraintsText": "- 1 <= n1, n2 <= 1000",
+      "examplesText": [
+        "Input: n1 = 4, n2 = 6\nOutput: 12\nExplanation: 4 * 3 = 12, 6 * 2 = 12.\n12 is the lowest integer that is divisible both 4 and 6.",
+        "Input: n1 = 3, n2 = 5\nOutput: 15\nExplanation: 3 * 5 = 15, 5 * 3 = 15.\n15 is the lowest integer that is divisible both 3 and 5.",
+        "Input: n1 = 4, n2 = 12"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "4",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "6",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "3",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n1-0",
+              "key": "n1",
+              "label": "N1",
+              "value": "7",
+              "isReadonly": false
+            },
+            {
+              "id": "n2-1",
+              "key": "n2",
+              "label": "N2",
+              "value": "11",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    int LCM(int n1,int n2) {\n\n    }\n};",
+      "starterJava": "class Solution {\n    public int LCM(int n1, int n2) {\n\n    }\n}"
+    },
+    "topicId": "maths--number-theory",
+    "difficultyLabel": "Core"
+  },
+  {
+    "seq": 473,
+    "moduleOrder": 20,
+    "moduleTitle": "Maths",
+    "moduleSlug": "maths",
+    "topicOrder": 1,
+    "topicTitle": "Number Theory Basics",
+    "topicSlug": "number-theory",
+    "id": 365,
+    "slug": "check-for-prime-number",
+    "title": "Check for Prime Number",
+    "difficulty": "core",
+    "isPremium": true,
+    "leetcodeUrl": null,
+    "tufBlogPath": "/blogs/data-structure-and-algorithm/maths-and-number-theory/check-whether-a-number-is-prime",
+    "tufPracticeUrl": "https://takeuforward.org/practice/dsa/check-for-prime-number",
+    "topicTags": [
+      "Mathematics"
+    ],
+    "patternTags": [
+      "Number Theory"
+    ],
+    "httpStatus": 200,
+    "extracted": {
+      "status": "ok",
+      "titleFromPage": "Check for Prime Number",
+      "descriptionText": "You are given an integer n. You need to check if the number is prime or not. Return true if it is a prime number, otherwise return false.\n\nA prime number is a number which has no divisors except 1 and itself.",
+      "constraintsText": "- 1 <= n <= 5000",
+      "examplesText": [
+        "Input: n = 5\nOutput: true\nExplanation: The only divisors of 5 are 1 and 5 , So the number 5 is prime.",
+        "Input: n = 8\nOutput: false\nExplanation: The divisors of 8 are 1, 2, 4, 8, thus it is not a prime number.",
+        "Input: n = 9"
+      ],
+      "initialSampleCases": [
+        {
+          "id": "case-1",
+          "label": "Case 1",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "5",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-2",
+          "label": "Case 2",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "8",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        },
+        {
+          "id": "case-3",
+          "label": "Case 3",
+          "submissionState": {
+            "status": "notSubmitted"
+          },
+          "inputs": [
+            {
+              "id": "n-0",
+              "key": "n",
+              "label": "N",
+              "value": "17",
+              "isReadonly": false
+            }
+          ],
+          "expectedOutput": "",
+          "yourOutput": "",
+          "isReadonly": false
+        }
+      ],
+      "starterCpp": "class Solution {\npublic:\n    bool isPrime(int n) {\n        //your code goes here\n    }\n};",
+      "starterJava": "class Solution {\n    public boolean isPrime(int n) {\n          //your code goes here\n    }\n}"
+    },
+    "topicId": "maths--number-theory",
+    "difficultyLabel": "Core"
+  }
+]

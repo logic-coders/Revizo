@@ -10,6 +10,7 @@ import {
   FiCheck,
   FiChevronDown,
   FiChevronUp,
+  FiFileText,
   FiFolder,
   FiSearch,
   FiSidebar,
@@ -84,7 +85,7 @@ export default function DSASidebar({
                 🧩
               </div>
               <div style={{ minWidth: 0 }}>
-                <div className="sidebar-subject-name">Striver&apos;s A2Z DSA</div>
+                <div className="sidebar-subject-name">DSA Repository</div>
                 <div className="sidebar-subject-count">
                   {modules.length} modules · {completedCount}/{totalCount} solved
                 </div>
@@ -150,10 +151,10 @@ export default function DSASidebar({
               : (modOverrides[mod.slug] ?? mod.slug === activeModuleSlug);
 
             return (
-              <div key={mod.slug} className="corecs-sidebar-module">
+              <div key={mod.slug} className="sidebar-category">
                 <button
                   type="button"
-                  className={`corecs-sidebar-module-btn ${
+                  className={`sidebar-category-btn ${
                     mod.slug === activeModuleSlug ? "has-active" : ""
                   }`}
                   onClick={() =>
@@ -170,7 +171,7 @@ export default function DSASidebar({
                       <FiFolder size={14} />
                     )}
                   </span>
-                  <span className="corecs-sidebar-module-label">
+                  <span className="sidebar-category-label">
                     {mod.order}. {mod.title}
                   </span>
                   <span className="sidebar-category-count">
@@ -182,69 +183,112 @@ export default function DSASidebar({
                 </button>
 
                 {isModOpen && (
-                  <div className="corecs-sidebar-topics-wrap">
+                  <div className="sidebar-tree-children">
                     {modVisibleTopics.map(({ topic, items }) => {
                       const topicDone = items.filter((s) => isDSAProblemCompleted(s.id)).length;
+                      const isTopicActive = topic.id === activeTopicId;
                       const isTopicOpen = q
                         ? true
-                        : (topicOverrides[topic.id] ?? topic.id === activeTopicId);
+                        : (topicOverrides[topic.id] ?? isTopicActive);
 
                       return (
-                        <div key={topic.id} className="sidebar-subtopic-group">
+                        <div
+                          key={topic.id}
+                          className={`sidebar-tree-node ${isTopicActive ? "active-node" : ""}`}
+                        >
                           <button
                             type="button"
-                            className={`sidebar-topic-btn ${
-                              topic.id === activeTopicId ? "active" : ""
-                            }`}
+                            style={{ width: "100%", textAlign: "left", background: isTopicActive ? undefined : "transparent", border: "none" }}
+                            className={`sidebar-subtopic-row ${isTopicActive ? "active" : ""}`}
                             onClick={() =>
                               setTopicOverrides((prev) => ({
                                 ...prev,
-                                [topic.id]: !(prev[topic.id] ?? topic.id === activeTopicId),
+                                [topic.id]: !(prev[topic.id] ?? isTopicActive),
                               }))
                             }
                           >
-                            <span
-                              className={`sidebar-topic-dot ${
-                                topicDone === items.length ? "revised" : ""
-                              }`}
-                            />
-                            <span className="sidebar-topic-title-text">{topic.title}</span>
-                            <span className="sidebar-topic-badge">
+                            <span className="sidebar-subtopic-doc-icon">
+                              <FiFileText size={13} />
+                            </span>
+                            <span className="sidebar-subtopic-title">{topic.title}</span>
+                            {topicDone === items.length && items.length > 0 && (
+                              <span
+                                className="sidebar-subtopic-revised-badge"
+                                title="Topic completed"
+                              >
+                                <FiCheck size={9} />
+                              </span>
+                            )}
+                            <span className="sidebar-subtopic-count">
                               {topicDone}/{items.length}
+                            </span>
+                            <span className="sidebar-subtopic-caret">
+                              {isTopicOpen ? <FiChevronUp size={13} /> : <FiChevronDown size={13} />}
                             </span>
                           </button>
 
                           {isTopicOpen && (
-                            <div className="sidebar-question-list">
+                            <div className="sidebar-questions-tree">
                               {items.map((item) => {
                                 const done = isDSAProblemCompleted(item.id);
                                 const saved = isBookmarked(item.id);
                                 const isActive = item.id === activeProblemId;
+                                const diffClass =
+                                  item.difficulty === "Basic"
+                                    ? "easy"
+                                    : item.difficulty === "Core"
+                                    ? "medium"
+                                    : item.difficulty === "Pro"
+                                    ? "hard"
+                                    : "";
+                                const diffShort =
+                                  item.difficulty === "Basic"
+                                    ? "B"
+                                    : item.difficulty === "Core"
+                                    ? "C"
+                                    : item.difficulty === "Pro"
+                                    ? "P"
+                                    : "";
 
                                 return (
-                                  <Link
+                                  <div
                                     key={item.id}
-                                    href={`/subjects/dsa/${item.topicId}/${item.id}/`}
-                                    onClick={onClose}
-                                    className={`sidebar-question-link ${
-                                      isActive ? "active" : ""
+                                    className={`sidebar-question-branch ${
+                                      isActive ? "active-branch" : ""
                                     }`}
                                   >
-                                    <span className="sidebar-question-num">
-                                      {done ? (
-                                        <FiCheck size={12} style={{ color: "var(--success)" }} />
-                                      ) : (
-                                        item.sequenceNumber
+                                    <Link
+                                      href={`/subjects/dsa/${item.topicId}/${item.id}/`}
+                                      onClick={onClose}
+                                      className={`sidebar-question-btn ${
+                                        isActive ? "active" : ""
+                                      }`}
+                                    >
+                                      <span
+                                        className={`sidebar-question-num ${
+                                          done ? "revised" : ""
+                                        }`}
+                                      >
+                                        {done ? <FiCheck size={10} /> : item.sequenceNumber}
+                                      </span>
+                                      <span className="sidebar-question-title">{item.title}</span>
+                                      {saved && (
+                                        <FiBookmark
+                                          size={11}
+                                          className="sidebar-question-bookmark"
+                                          style={{ color: "var(--warning)" }}
+                                        />
                                       )}
-                                    </span>
-                                    <span className="sidebar-question-text">{item.title}</span>
-                                    {saved && (
-                                      <FiBookmark
-                                        size={11}
-                                        style={{ color: "var(--warning)", flexShrink: 0 }}
-                                      />
-                                    )}
-                                  </Link>
+                                      {diffShort && (
+                                        <span
+                                          className={`sidebar-question-diff ${diffClass}`}
+                                          title={item.difficulty}
+                                        >
+                                          {diffShort}
+                                        </span>
+                                      )}
+                                    </Link>
+                                  </div>
                                 );
                               })}
                             </div>
@@ -260,9 +304,9 @@ export default function DSASidebar({
         </nav>
 
         <div className="sidebar-footer-progress">
-          <div className="corecs-progress-labels">
+          <div className="sidebar-footer-row">
             <span>Sheet Progress</span>
-            <span>{progressPct}%</span>
+            <span className="sidebar-footer-pct">{progressPct}%</span>
           </div>
           <div className="progress-bar-container">
             <div

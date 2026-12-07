@@ -1112,7 +1112,7 @@ class Solution {
         "Explicitly clarify why a single monotonic stack does not suffice here, then offer Fenwick Tree or Merge-Sort counting as the O(N log N) solution.",
         "Note that if `Q` is strictly small (like `Q <= 100`), mentioning the O(1)-space direct scan alongside the O(N log N) scaling solution shows strong engineering judgment.",
       ],
-      relatedProblemIds: ["next-greater-element", "next-greater-element-ii", "lfu-cache"],
+      relatedProblemIds: ["next-greater-element", "next-greater-element---2", "lfu-cache"],
     },
   },
   {

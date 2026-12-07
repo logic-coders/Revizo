@@ -14,6 +14,12 @@ import { DSA_BATCH_15 } from "./batch-15";
 import { DSA_BATCH_16 } from "./batch-16";
 import { DSA_BATCH_17 } from "./batch-17";
 import { DSA_BATCH_18 } from "./batch-18";
+import { DSA_BATCH_19 } from "./batch-19";
+import { DSA_BATCH_20 } from "./batch-20";
+import { DSA_BATCH_21 } from "./batch-21";
+import { DSA_BATCH_22 } from "./batch-22";
+import { DSA_BATCH_23 } from "./batch-23";
+import { DSA_BATCH_24 } from "./batch-24";
 
 // Batch problem modules starting directly from Sorting (Batch 04+) are aggregated here in sequence.
 export const ALL_DSA_PROBLEMS: DSACodingProblem[] = [
@@ -32,4 +38,10 @@ export const ALL_DSA_PROBLEMS: DSACodingProblem[] = [
   ...DSA_BATCH_16,
   ...DSA_BATCH_17,
   ...DSA_BATCH_18,
+  ...DSA_BATCH_19,
+  ...DSA_BATCH_20,
+  ...DSA_BATCH_21,
+  ...DSA_BATCH_22,
+  ...DSA_BATCH_23,
+  ...DSA_BATCH_24,
 ];

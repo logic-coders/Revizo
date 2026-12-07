@@ -2225,7 +2225,7 @@ class Solution {
         "Know both directions immediately: Clockwise = Transpose + Reverse Rows; Counter-Clockwise = Transpose + Reverse Columns (or Reverse Rows + Transpose).",
         "Mention the 4-way cycle swap alternative if asked how to reduce total writes by half.",
       ],
-      relatedProblemIds: ["print-the-matrix-in-spiral-manner", "set-matrix-zeroes", "reverse-an-array"],
+      relatedProblemIds: ["print-the-matrix-in-spiral-manner", "set-matrix-zeroes", "left-rotate-array"],
     },
   },
 
@@ -4868,7 +4868,7 @@ class Solution {
         "Clearly explain WHY the suffix remains non-increasing after swapping `nums[i]` with the *rightmost* `nums[j] > nums[i]`.",
         "Also mention how to reverse the inequalities for `Previous Permutation` if asked as a follow-up.",
       ],
-      relatedProblemIds: ["rearrange-array-elements-by-sign", "sort-an-array-of-0's-1's-and-2's", "reverse-an-array"],
+      relatedProblemIds: ["rearrange-array-elements-by-sign", "sort-an-array-of-0's-1's-and-2's", "left-rotate-array"],
     },
   },
 

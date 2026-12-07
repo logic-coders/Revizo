@@ -90,7 +90,7 @@ export default function CoreCSSubjectClient({
           >
             {subject.icon}
           </div>
-          <div style={{ flex: 1, minWidth: "240px" }}>
+          <div className="dsa-hero-title-col">
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "6px" }}>
               <span className="corecs-topic-progress-chip">
                 {modules.length} Modules · {modules.reduce((a, m) => a + m.topics.length, 0)} Topics ·{" "}
@@ -103,7 +103,7 @@ export default function CoreCSSubjectClient({
         </div>
 
         <div className="corecs-subject-hero-footer">
-          <div style={{ flex: 1, minWidth: "220px" }}>
+          <div className="dsa-hero-progress-col">
             <div className="corecs-progress-labels">
               <span>
                 Overall Progress: <strong>{completedCount}</strong> / {flatConcepts.length} concepts

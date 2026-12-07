@@ -59,15 +59,6 @@ export default function DSADashboardClient({
     });
     return init;
   });
-  const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>(() => {
-    const init: Record<string, boolean> = {};
-    modules.slice(0, 3).forEach((m) => {
-      m.topics.forEach((t) => {
-        init[t.id] = true;
-      });
-    });
-    return init;
-  });
 
   const summaryById = useMemo(
     () => new Map<string, DSAProblemSummary>(summaries.map((s) => [s.id, s])),
@@ -127,15 +118,10 @@ export default function DSADashboardClient({
 
   const expandAll = (open: boolean) => {
     const nextMods: Record<string, boolean> = {};
-    const nextTopics: Record<string, boolean> = {};
     for (const m of modules) {
       nextMods[m.slug] = open;
-      for (const t of m.topics) {
-        nextTopics[t.id] = open;
-      }
     }
     setExpandedModules(nextMods);
-    setExpandedTopics(nextTopics);
   };
 
   return (
@@ -165,7 +151,7 @@ export default function DSADashboardClient({
           >
             🧩
           </div>
-          <div style={{ flex: 1, minWidth: "240px" }}>
+          <div className="dsa-hero-title-col">
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", marginBottom: "8px" }}>
               <span className="dsa-source-pill">Structured DSA Coding Roadmap · Sorting → Maths</span>
               <span className="dsa-learning-ref-badge">
@@ -185,7 +171,7 @@ export default function DSADashboardClient({
         </div>
 
         <div className="corecs-subject-hero-footer">
-          <div style={{ flex: 1, minWidth: "220px" }}>
+          <div className="dsa-hero-progress-col">
             <div className="corecs-progress-labels">
               <span>
                 Overall Sheet Progress: <strong>{metrics.completed}</strong> / {metrics.total}{" "}
@@ -378,7 +364,7 @@ export default function DSADashboardClient({
                     <span className="corecs-topic-progress-chip">
                       Completed: {modDone} / {modTotal} ({modPct}%)
                     </span>
-                    <div className="progress-bar-container" style={{ width: "120px", height: "5px", marginTop: "5px" }}>
+                    <div className="progress-bar-container dsa-module-progress-bar">
                       <div
                         className="progress-bar-fill"
                         style={{ width: `${modPct}%`, background: mod.color }}
@@ -393,37 +379,41 @@ export default function DSADashboardClient({
                 <div className="corecs-module-body">
                   {visibleTopics.map(({ topic, allItems, matchedItems }) => {
                     const topicDone = allItems.filter((s) => isDSAProblemCompleted(s.id)).length;
-                    const isTopicOpen = isFiltering
-                      ? true
-                      : (expandedTopics[topic.id] ?? true);
+                    const topicTotal = allItems.length;
+                    const topicPct = topicTotal === 0 ? 0 : Math.round((topicDone / topicTotal) * 100);
+                    const nextTopicProblem =
+                      allItems.find((s) => !isDSAProblemCompleted(s.id)) || allItems[0];
 
                     return (
                       <div key={topic.id} id={topic.id} className="dsa-topic-block">
-                        <div className="dsa-topic-block-header">
-                          <button
-                            type="button"
-                            className="dsa-topic-toggle-btn"
-                            onClick={() =>
-                              setExpandedTopics((prev) => ({
-                                ...prev,
-                                [topic.id]: !(prev[topic.id] ?? true),
-                              }))
-                            }
-                            aria-expanded={isTopicOpen}
+                        {nextTopicProblem ? (
+                          <Link
+                            href={`/subjects/dsa/${topic.id}/${nextTopicProblem.id}/`}
+                            className="dsa-topic-card-link"
                           >
-                            <span className="dsa-topic-caret">
-                              {isTopicOpen ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
-                            </span>
-                            <span className="dsa-topic-title-text">{topic.title}</span>
-                            {allItems.length > 0 && (
-                              <span className="dsa-topic-count-badge">
-                                Completed: {topicDone} / {allItems.length}
+                            <div className="dsa-topic-card-main">
+                              <span className="dsa-topic-title-text">{topic.title}</span>
+                              <span className="dsa-topic-submeta">
+                                {topicTotal} {topicTotal === 1 ? "Question" : "Questions"}
                               </span>
-                            )}
-                          </button>
-                        </div>
+                            </div>
 
-                        {isTopicOpen && matchedItems.length > 0 && (
+                            <div className="dsa-topic-card-right">
+                              <span className="dsa-topic-count-badge">
+                                Completed: {topicDone} / {topicTotal} ({topicPct}%)
+                              </span>
+                              <span className="dsa-topic-open-pill">
+                                Open Topic <FiArrowRight size={13} />
+                              </span>
+                            </div>
+                          </Link>
+                        ) : (
+                          <div className="dsa-topic-block-header">
+                            <span className="dsa-topic-title-text">{topic.title}</span>
+                          </div>
+                        )}
+
+                        {isFiltering && matchedItems.length > 0 && (
                           <div className="corecs-concepts-rows">
                             {matchedItems.map((prob) => {
                               const done = isDSAProblemCompleted(prob.id);

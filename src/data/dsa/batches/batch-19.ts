@@ -3475,6 +3475,7 @@ class Solution {
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 using namespace std;
 
@@ -3485,7 +3486,7 @@ private:
              vector<string>& path, vector<vector<string>>& ans) {
         if (curr == beginWord) {
             vector<string> seq(path.rbegin(), path.rend());
-            ans.push_back(move(seq));
+            ans.push_back(std::move(seq));
             return;
         }
         int curDist = dist.at(curr);
@@ -4635,6 +4636,4537 @@ class Solution {
         "Discuss how storing `vector<int> parents[v]` enables enumerating all shortest paths if required.",
       ],
       relatedProblemIds: ["dijkstra's-algorithm", "word-ladder-ii", "number-of-ways-to-arrive-at-destination"],
+    },
+  },
+  {
+    id: "shortest-path-with-minimum-effort",
+    sequenceNumber: 365,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Shortest Distance in a Binary Maze",
+    difficulty: "Core",
+    topicTags: ["Graphs", "Arrays"],
+    patternTags: ["Shortest Path"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl:
+        "https://takeuforward.org/practice/dsa/shortest-path-with-minimum-effort",
+      leetcodeUrl: "https://leetcode.com/problems/shortest-path-in-binary-matrix/",
+      tufBlogUrl:
+        "https://takeuforward.org/blogs/data-structure-and-algorithm/graphs/shortest-distance-binary-maze",
+      isPremiumOnTuf: false,
+    },
+    statement: {
+      summary:
+        "Given an n x m binary matrix grid containing 0s (blocked) and 1s (open), along with a source coordinate and a destination coordinate, find the minimum number of 4-directional steps required to travel from source to destination using only cells with value 1. Return -1 if no valid path exists.",
+      inputFormat:
+        "A 2D integer grid of size n x m containing 0 and 1, a pair/array source [sr, sc], and a pair/array destination [dr, dc].",
+      outputFormat:
+        "Return an integer representing the shortest step count from source to destination, or -1 if unreachable.",
+      constraints: [
+        "1 <= n, m <= 500",
+        "grid[i][j] is 0 or 1",
+        "source and destination are valid coordinates within the matrix",
+        "grid[source.first][source.second] == 1 and grid[destination.first][destination.second] == 1",
+      ],
+      examples: [
+        {
+          input:
+            "grid = [[1, 1, 1, 1], [1, 1, 0, 1], [1, 1, 1, 1], [1, 1, 0, 0], [1, 0, 0, 1]], source = [0, 1], destination = [2, 2]",
+          output: "3",
+          explanation:
+            "Path (0,1) -> (1,1) -> (2,1) -> (2,2) uses 3 steps through open 1-cells.",
+        },
+        {
+          input:
+            "grid = [[1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1, 0], [1, 0, 1, 0, 1]], source = [0, 0], destination = [3, 4]",
+          output: "-1",
+          explanation:
+            "Cell (3, 4) is surrounded by 0s at (2, 4) and (3, 3), so it cannot be reached.",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `int shortestPath(vector<vector<int>> &grid, pair<int, int> source, pair<int, int> destination)` | Java: `int shortestPath(int[][] grid, int[] source, int[] destination)`.",
+    },
+    bruteForce: {
+      label: "Backtracking DFS Over Simple Grid Paths",
+      intuition: {
+        thinking:
+          "Without level-order guarantees, we can still determine the shortest distance by exploring every valid 4-directional simple path from source to destination and recording the minimum step count found.",
+        coreIdea:
+          "Run recursive DFS starting from `source` while maintaining a `vis` matrix to avoid revisiting cells on the current path. Prune any branch whose step count already meets or exceeds the best distance discovered so far.",
+        whyItWorks:
+          "Every shortest simple path visits each cell at most once, so enumerating all simple paths through open cells (`1`) is guaranteed to encounter an optimal path.",
+      },
+      visual: {
+        title: "DFS Path Enumeration on Binary Grid (Example 1)",
+        caption: "Multiple routes from (0,1) to (2,2) are explored; (0,1)->(1,1)->(2,1)->(2,2) achieves length 3.",
+        spec: {
+          kind: "matrix-dp",
+          rowHeaders: ["r=0", "r=1", "r=2", "r=3"],
+          colHeaders: ["c=0", "c=1", "c=2", "c=3"],
+          cells: [
+            [{ value: "1" }, { value: "1 (S)", highlight: "accent" }, { value: "1" }, { value: "1" }],
+            [{ value: "1" }, { value: "1", highlight: "success" }, { value: "0", highlight: "dim" }, { value: "1" }],
+            [{ value: "1" }, { value: "1", highlight: "success" }, { value: "1 (D)", highlight: "success" }, { value: "1" }],
+            [{ value: "1" }, { value: "1" }, { value: "0", highlight: "dim" }, { value: "0", highlight: "dim" }],
+          ],
+          footnote: "DFS may traverse detour paths like (0,1)->(0,0)->(1,0)->(2,0)->(2,1)->(2,2) (length 5) before pruning.",
+        },
+        components: [
+          {
+            label: "Active Path Visited Mask",
+            desc: "Marks cells currently on the recursion stack so paths remain simple and finite.",
+          },
+          {
+            label: "Branch-and-Bound Guard",
+            desc: "Stops recursion early when `steps >= bestDist` to skip strictly worse routes.",
+          },
+        ],
+        walkthroughSteps: [
+          "Handle trivial `source == destination` by returning `0` immediately.",
+          "Try all 4 neighbors `(nr, nc)` that are in-bounds, equal to `1`, and unvisited.",
+          "Update `bestDist` upon reaching `destination`, backtrack `vis[r][c] = false`, and return `-1` if `bestDist == INF`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Return `0` immediately if `source` equals `destination`, or `-1` if either endpoint is `0`.",
+          "Maintain `vis[n][m]` initialized to `false` and `bestDist = INF`.",
+          "In `dfs(r, c, steps)`, prune if `steps >= bestDist`; if `(r, c) == destination`, set `bestDist = steps` and return.",
+          "Mark `vis[r][c] = true`, recurse into valid open 4-neighbors with `steps + 1`, then unmark `vis[r][c] = false`.",
+          "Return `bestDist == INF ? -1 : bestDist`.",
+        ],
+        pseudocode: `function shortestPath(grid, source, destination):
+    if source == destination: return 0
+    bestDist = INF
+    vis = matrix(n, m, false)
+    function dfs(r, c, steps):
+        if steps >= bestDist: return
+        if (r, c) == destination:
+            bestDist = steps
+            return
+        vis[r][c] = true
+        for (dr, dc) in [(-1,0),(1,0),(0,-1),(0,1)]:
+            nr = r + dr, nc = c + dc
+            if inBounds(nr, nc) and grid[nr][nc] == 1 and not vis[nr][nc]:
+                dfs(nr, nc, steps + 1)
+        vis[r][c] = false
+    dfs(source.r, source.c, 0)
+    return -1 if bestDist == INF else bestDist`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <climits>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+private:
+    void dfs(int r, int c, int dr, int dc, int steps, int& best,
+             const vector<vector<int>>& grid, vector<vector<bool>>& vis) {
+        if (steps >= best) return;
+        if (r == dr && c == dc) {
+            best = steps;
+            return;
+        }
+        int n = static_cast<int>(grid.size());
+        int m = static_cast<int>(grid[0].size());
+        vis[r][c] = true;
+        static const int dirs[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (const auto& d : dirs) {
+            int nr = r + d[0];
+            int nc = c + d[1];
+            if (nr >= 0 && nr < n && nc >= 0 && nc < m &&
+                grid[nr][nc] == 1 && !vis[nr][nc]) {
+                dfs(nr, nc, dr, dc, steps + 1, best, grid, vis);
+            }
+        }
+        vis[r][c] = false;
+    }
+
+public:
+    int shortestPath(vector<vector<int>>& grid, pair<int, int> source,
+                     pair<int, int> destination) {
+        if (grid.empty() || grid[0].empty()) return -1;
+        if (grid[source.first][source.second] == 0 ||
+            grid[destination.first][destination.second] == 0) {
+            return -1;
+        }
+        if (source == destination) return 0;
+
+        int n = static_cast<int>(grid.size());
+        int m = static_cast<int>(grid[0].size());
+        vector<vector<bool>> vis(n, vector<bool>(m, false));
+        int best = INT_MAX;
+        dfs(source.first, source.second, destination.first, destination.second,
+            0, best, grid, vis);
+        return best == INT_MAX ? -1 : best;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    private static final int[][] DIRS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+    private void dfs(int r, int c, int dr, int dc, int steps, int[] best,
+                     int[][] grid, boolean[][] vis) {
+        if (steps >= best[0]) return;
+        if (r == dr && c == dc) {
+            best[0] = steps;
+            return;
+        }
+        int n = grid.length, m = grid[0].length;
+        vis[r][c] = true;
+        for (int[] d : DIRS) {
+            int nr = r + d[0], nc = c + d[1];
+            if (nr >= 0 && nr < n && nc >= 0 && nc < m &&
+                grid[nr][nc] == 1 && !vis[nr][nc]) {
+                dfs(nr, nc, dr, dc, steps + 1, best, grid, vis);
+            }
+        }
+        vis[r][c] = false;
+    }
+
+    public int shortestPath(int[][] grid, int[] source, int[] destination) {
+        if (grid.length == 0 || grid[0].length == 0) return -1;
+        if (grid[source[0]][source[1]] == 0 ||
+            grid[destination[0]][destination[1]] == 0) {
+            return -1;
+        }
+        if (source[0] == destination[0] && source[1] == destination[1]) return 0;
+
+        int n = grid.length, m = grid[0].length;
+        boolean[][] vis = new boolean[n][m];
+        int[] best = {Integer.MAX_VALUE};
+        dfs(source[0], source[1], destination[0], destination[1], 0, best, grid, vis);
+        return best[0] == Integer.MAX_VALUE ? -1 : best[0];
+    }
+}`,
+        lineByLineNotes: [
+          "Early pruning `steps >= best` prevents exploring subpaths that cannot improve the current shortest distance.",
+          "Unmarking `vis[r][c] = false` upon backtrack allows other simple paths to reuse the cell.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run identical backtracking DFS with 4-directional transitions and identical base-case checks.",
+      },
+      complexity: {
+        time: "O(4^(n * m))",
+        space: "O(n * m)",
+        timeExplanation:
+          "In the worst case, a grid of all 1s admits exponentially many simple paths before pruning converges.",
+        spaceExplanation:
+          "The visited matrix and recursion stack each require O(n * m) space.",
+      },
+    },
+    optimized: {
+      label: "Level-Order BFS (Unit-Weight Grid Shortest Path)",
+      intuition: {
+        thinking:
+          "Every step between adjacent 1-cells costs exactly 1 unit. In an unweighted graph, Breadth-First Search explores cells in strictly non-decreasing order of distance from `source`.",
+        coreIdea:
+          "Start a FIFO queue from `source` at distance `0` and mark cells visited the moment they are enqueued. The first time `destination` is reached, its distance is guaranteed to be minimal.",
+        whyItWorks:
+          "Because every edge has uniform weight `1`, a cell discovered at wave `d + 1` can never be reached in fewer than `d + 1` steps, making re-exploration unnecessary.",
+        bruteForceBottleneck:
+          "Backtracking DFS revisits cells across exponentially many detour paths because it has no monotonic distance order.",
+        eliminatedWork:
+          "Marks each cell visited at most once, reducing work from exponential paths to a single linear pass over the grid.",
+        techniqueUsed: "Multi-Layer Grid BFS with Early Destination Exit",
+        comparisonWithBruteForce:
+          "Improves worst-case runtime from O(4^(n * m)) down to O(n * m).",
+      },
+      visual: {
+        title: "BFS Distance Waves on Example 1",
+        caption: "Wave 0={(0,1)}, Wave 1={(0,0),(0,2),(1,1)}, Wave 2={...,(2,1)}, Wave 3 hits (2,2).",
+        spec: {
+          kind: "state-steps",
+          steps: [
+            {
+              stepTitle: "Wave 0 (Start)",
+              statusNote: "Enqueue (0,1) at d=0",
+              cells: [{ label: "(0,1) d=0", highlight: "accent" }],
+            },
+            {
+              stepTitle: "Wave 1",
+              statusNote: "Expand (0,1) -> open neighbors",
+              cells: [
+                { label: "(0,0) d=1" },
+                { label: "(0,2) d=1" },
+                { label: "(1,1) d=1", highlight: "success" },
+              ],
+            },
+            {
+              stepTitle: "Wave 2 -> Wave 3",
+              statusNote: "(1,1) -> (2,1) d=2 -> (2,2) d=3 (Target!)",
+              cells: [
+                { label: "(2,1) d=2", highlight: "success" },
+                { label: "(2,2) d=3", highlight: "success" },
+              ],
+            },
+          ],
+        },
+        components: [
+          {
+            label: "Distance / Visited Matrix",
+            desc: "Stores `dist[r][c]` initialized to `-1`, serving as both visited flag and step counter.",
+          },
+          {
+            label: "Early Exit on Discovery",
+            desc: "Returns `dist[r][c] + 1` immediately when neighbor `(nr, nc)` equals `destination`.",
+          },
+        ],
+        walkthroughSteps: [
+          "Return `0` if `source == destination`; otherwise push `source` with `dist = 0`.",
+          "Pop `(r, c)` and inspect 4 neighbors; skip out-of-bounds, `0`-cells, or already visited cells.",
+          "Set `dist[nr][nc] = dist[r][c] + 1`; return immediately if `(nr, nc) == destination`, else enqueue.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Guard empty grid, blocked endpoints, and `source == destination` (return `0`).",
+          "Initialize `dist[n][m]` to `-1`, set `dist[sr][sc] = 0`, and push `(sr, sc)` into a queue.",
+          "While the queue is non-empty, pop `(r, c)` and iterate over the 4 cardinal offsets.",
+          "For each valid unvisited cell with `grid[nr][nc] == 1`, set `dist[nr][nc] = dist[r][c] + 1`; if it is `destination`, return `dist[nr][nc]`, else push it.",
+          "Return `-1` if the queue empties without reaching `destination`.",
+        ],
+        pseudocode: `function shortestPath(grid, source, destination):
+    if source == destination: return 0
+    dist = matrix(n, m, -1)
+    dist[source.r][source.c] = 0
+    q = Queue([source])
+    while q not empty:
+        (r, c) = q.pop()
+        for (dr, dc) in [(-1,0),(1,0),(0,-1),(0,1)]:
+            nr = r + dr, nc = c + dc
+            if inBounds(nr, nc) and grid[nr][nc] == 1 and dist[nr][nc] == -1:
+                dist[nr][nc] = dist[r][c] + 1
+                if (nr, nc) == destination:
+                    return dist[nr][nc]
+                q.push((nr, nc))
+    return -1`,
+      },
+      code: {
+        cpp: `#include <queue>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int shortestPath(vector<vector<int>>& grid, pair<int, int> source,
+                     pair<int, int> destination) {
+        if (grid.empty() || grid[0].empty()) return -1;
+        if (grid[source.first][source.second] == 0 ||
+            grid[destination.first][destination.second] == 0) {
+            return -1;
+        }
+        if (source == destination) return 0;
+
+        int n = static_cast<int>(grid.size());
+        int m = static_cast<int>(grid[0].size());
+        vector<vector<int>> dist(n, vector<int>(m, -1));
+        queue<pair<int, int>> q;
+
+        dist[source.first][source.second] = 0;
+        q.push(source);
+
+        static const int dirs[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!q.empty()) {
+            auto [r, c] = q.front();
+            q.pop();
+            for (const auto& d : dirs) {
+                int nr = r + d[0];
+                int nc = c + d[1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < m &&
+                    grid[nr][nc] == 1 && dist[nr][nc] == -1) {
+                    dist[nr][nc] = dist[r][c] + 1;
+                    if (nr == destination.first && nc == destination.second) {
+                        return dist[nr][nc];
+                    }
+                    q.push({nr, nc});
+                }
+            }
+        }
+        return -1;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int shortestPath(int[][] grid, int[] source, int[] destination) {
+        if (grid.length == 0 || grid[0].length == 0) return -1;
+        if (grid[source[0]][source[1]] == 0 ||
+            grid[destination[0]][destination[1]] == 0) {
+            return -1;
+        }
+        if (source[0] == destination[0] && source[1] == destination[1]) return 0;
+
+        int n = grid.length, m = grid[0].length;
+        int[][] dist = new int[n][m];
+        for (int[] row : dist) Arrays.fill(row, -1);
+
+        Queue<int[]> q = new ArrayDeque<>();
+        dist[source[0]][source[1]] = 0;
+        q.offer(new int[]{source[0], source[1]});
+
+        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!q.isEmpty()) {
+            int[] cur = q.poll();
+            int r = cur[0], c = cur[1];
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < m &&
+                    grid[nr][nc] == 1 && dist[nr][nc] == -1) {
+                    dist[nr][nc] = dist[r][c] + 1;
+                    if (nr == destination[0] && nc == destination[1]) {
+                        return dist[nr][nc];
+                    }
+                    q.offer(new int[]{nr, nc});
+                }
+            }
+        }
+        return -1;
+    }
+}`,
+        lineByLineNotes: [
+          "Checking `source == destination` before entering the BFS loop ensures distance `0` is returned cleanly without extra iterations.",
+          "Using `-1` in `dist` simultaneously tracks unvisited state without allocating a separate boolean grid.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java execute identical 4-directional BFS and return on first discovery of `destination`.",
+      },
+      complexity: {
+        time: "O(n * m)",
+        space: "O(n * m)",
+        timeExplanation:
+          "Each cell is enqueued and relaxed at most once, examining 4 constant-time neighbors.",
+        spaceExplanation:
+          "The `dist` matrix and BFS queue hold at most O(n * m) cells.",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Backtracking DFS with path pruning",
+          optimized: "Level-Order BFS with distance matrix",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(4^(n * m))",
+          optimized: "O(n * m)",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(n * m)",
+          optimized: "O(n * m)",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "Simple recursive exploration",
+          optimized: "Optimal linear grid traversal; stops on first hit",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "Explodes exponentially on large open grids",
+          optimized: "Assumes uniform unit edge weight per step",
+        },
+      ],
+      preferableReason:
+        "Level-order BFS exploits uniform unit step cost to find the shortest path in O(n * m) time without revisiting any cell.",
+      tradeoffNote:
+        "If cells had varying traversal costs instead of binary 0/1, BFS would fail and Min-Heap Dijkstra would be required.",
+    },
+    takeaways: {
+      keyConcept:
+        "On an unweighted 2D grid, a plain FIFO BFS queue already acts like Dijkstra without any priority-queue overhead.",
+      algorithmicPattern: "Grid BFS (Unit-Weight Shortest Path)",
+      commonMistakes: [
+        "Forgetting to handle `source == destination`, which causes BFS to return `-1` if `destination` is only checked on neighbor push.",
+        "Marking cells visited on pop instead of push, which enqueues the same cell multiple times and risks TLE/MLE.",
+      ],
+      edgeCases: [
+        "`source` and `destination` are the exact same cell (must return `0`).",
+        "4-directional movement here vs 8-directional movement in the LeetCode variant (Shortest Path in Binary Matrix).",
+      ],
+      interviewTips: [
+        "Explain why a min-heap is unnecessary when every edge weight equals 1.",
+        "Clarify with the interviewer whether 4-directional or 8-directional moves and `0` vs `1` open cells are expected.",
+      ],
+      relatedProblemIds: [
+        "shortest-path-in-undirected-graph-with-unit-weights",
+        "path-with-minimum-effort",
+        "swim-in-rising-water",
+      ],
+    },
+  },
+  {
+    id: "path-with-minimum-effort",
+    sequenceNumber: 366,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Path with minimum effort",
+    difficulty: "Core",
+    topicTags: ["Graphs", "Arrays", "Heaps"],
+    patternTags: ["Shortest Path"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl:
+        "https://takeuforward.org/practice/dsa/path-with-minimum-effort",
+      leetcodeUrl: "https://leetcode.com/problems/path-with-minimum-effort/",
+      tufBlogUrl:
+        "https://takeuforward.org/blogs/data-structure-and-algorithm/graphs/path-with-minimum-effort",
+      isPremiumOnTuf: false,
+    },
+    statement: {
+      summary:
+        "Given a rows x columns matrix heights where heights[r][c] denotes the elevation of cell (r, c), find a 4-directional path from (0, 0) to (rows - 1, columns - 1) that minimizes the route's effort. A route's effort is defined as the maximum absolute height difference between any two consecutive cells along the route.",
+      inputFormat:
+        "A 2D integer grid heights of dimensions rows x columns.",
+      outputFormat:
+        "Return an integer representing the minimum possible effort required to travel from top-left to bottom-right.",
+      constraints: [
+        "1 <= rows, columns <= 100",
+        "1 <= heights[i][j] <= 10^6",
+      ],
+      examples: [
+        {
+          input: "heights = [[1, 2, 2], [3, 8, 2], [5, 3, 5]]",
+          output: "2",
+          explanation:
+            "The path [1, 3, 5, 3, 5] has consecutive differences |3-1|=2, |5-3|=2, |3-5|=2, |5-3|=2, so maximum effort is 2.",
+        },
+        {
+          input: "heights = [[1, 2, 3], [3, 8, 4], [5, 3, 5]]",
+          output: "1",
+          explanation:
+            "The path [1, 2, 3, 4, 5] along the top and right edges has max consecutive difference 1.",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `int MinimumEffort(vector<vector<int>> &heights)` | Java: `public int MinimumEffort(List<List<Integer>> heights)`.",
+    },
+    bruteForce: {
+      label: "Backtracking DFS Minimizing Max Edge Weight",
+      intuition: {
+        thinking:
+          "Unlike summing edge weights, here the path cost is `max(|h[u] - h[v]|)` over edges on the path. We can explore all simple paths from `(0, 0)` to `(R - 1, C - 1)` and track the minimum bottleneck value.",
+        coreIdea:
+          "Run recursive DFS maintaining `vis` for the current simple path and `curEffort` as the maximum absolute height jump taken so far. Whenever `max(curEffort, stepDiff) >= bestEffort`, prune immediately.",
+        whyItWorks:
+          "Any optimal route can be reduced to a simple path without cycles, and `curEffort` is monotonically non-decreasing as edges are appended.",
+      },
+      visual: {
+        title: "Minimax Effort Paths on 3x3 Grid (Example 1)",
+        caption: "Comparing [1,2,2,2,5] (max diff 3) vs [1,3,5,3,5] (max diff 2).",
+        spec: {
+          kind: "matrix-dp",
+          rowHeaders: ["r=0", "r=1", "r=2"],
+          colHeaders: ["c=0", "c=1", "c=2"],
+          cells: [
+            [{ value: "1 (start)", highlight: "accent" }, { value: "2 (|1|)", highlight: "warn" }, { value: "2 (|0|)", highlight: "warn" }],
+            [{ value: "3 (|2|)", highlight: "success" }, { value: "8" }, { value: "2 (|0|)", highlight: "warn" }],
+            [{ value: "5 (|2|)", highlight: "success" }, { value: "3 (|2|)", highlight: "success" }, { value: "5 (|2| end)", highlight: "success" }],
+          ],
+          footnote: "Green route [1,3,5,3,5] keeps every step difference <= 2, beating the top-right route's final jump |5-2|=3.",
+        },
+        components: [
+          {
+            label: "Monotonic Bottleneck Cost",
+            desc: "Appending an edge updates effort via `max(curEffort, abs(h1 - h2))`, which never decreases.",
+          },
+          {
+            label: "Branch Pruning",
+            desc: "Discards any step whose new bottleneck effort already equals or exceeds `bestEffort`.",
+          },
+        ],
+        walkthroughSteps: [
+          "If grid is 1x1, return `0` immediately since no moves are needed.",
+          "Explore 4 neighbors, updating `nextEff = max(curEff, abs(heights[nr][nc] - heights[r][c]))`.",
+          "Skip neighbors with `nextEff >= bestEffort` and update `bestEffort` when `(R - 1, C - 1)` is reached.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Handle `1 x 1` grid by returning `0`.",
+          "Initialize `bestEffort = INF` and `vis[R][C] = false`.",
+          "In `dfs(r, c, curEff)`, if `(r, c) == (R - 1, C - 1)`, set `bestEffort = min(bestEffort, curEff)` and return.",
+          "Mark `vis[r][c] = true`; for each unvisited 4-neighbor, compute `nextEff = max(curEff, |heights[nr][nc] - heights[r][c]|)`; if `nextEff < bestEffort`, recurse.",
+          "Unmark `vis[r][c] = false` and return `bestEffort`.",
+        ],
+        pseudocode: `function MinimumEffort(heights):
+    R = rows, C = cols
+    if R == 1 and C == 1: return 0
+    best = INF
+    vis = matrix(R, C, false)
+    function dfs(r, c, curEff):
+        if r == R - 1 and c == C - 1:
+            best = min(best, curEff)
+            return
+        vis[r][c] = true
+        for (dr, dc) in 4-dirs:
+            nr = r + dr, nc = c + dc
+            if inBounds(nr, nc) and not vis[nr][nc]:
+                nextEff = max(curEff, abs(heights[nr][nc] - heights[r][c]))
+                if nextEff < best:
+                    dfs(nr, nc, nextEff)
+        vis[r][c] = false
+    dfs(0, 0, 0)
+    return best`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <climits>
+#include <cmath>
+#include <vector>
+using namespace std;
+
+class Solution {
+private:
+    void dfs(int r, int c, int curEff, int& best,
+             const vector<vector<int>>& heights, vector<vector<bool>>& vis) {
+        int R = static_cast<int>(heights.size());
+        int C = static_cast<int>(heights[0].size());
+        if (r == R - 1 && c == C - 1) {
+            best = min(best, curEff);
+            return;
+        }
+        vis[r][c] = true;
+        static const int dirs[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (const auto& d : dirs) {
+            int nr = r + d[0];
+            int nc = c + d[1];
+            if (nr >= 0 && nr < R && nc >= 0 && nc < C && !vis[nr][nc]) {
+                int nextEff = max(curEff, abs(heights[nr][nc] - heights[r][c]));
+                if (nextEff < best) {
+                    dfs(nr, nc, nextEff, best, heights, vis);
+                }
+            }
+        }
+        vis[r][c] = false;
+    }
+
+public:
+    int MinimumEffort(vector<vector<int>>& heights) {
+        int R = static_cast<int>(heights.size());
+        int C = static_cast<int>(heights[0].size());
+        if (R == 1 && C == 1) return 0;
+        vector<vector<bool>> vis(R, vector<bool>(C, false));
+        int best = INT_MAX;
+        dfs(0, 0, 0, best, heights, vis);
+        return best;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    private static final int[][] DIRS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+    private void dfs(int r, int c, int curEff, int[] best,
+                     List<List<Integer>> heights, boolean[][] vis) {
+        int R = heights.size(), C = heights.get(0).size();
+        if (r == R - 1 && c == C - 1) {
+            best[0] = Math.min(best[0], curEff);
+            return;
+        }
+        vis[r][c] = true;
+        int h = heights.get(r).get(c);
+        for (int[] d : DIRS) {
+            int nr = r + d[0], nc = c + d[1];
+            if (nr >= 0 && nr < R && nc >= 0 && nc < C && !vis[nr][nc]) {
+                int nextEff = Math.max(curEff, Math.abs(heights.get(nr).get(nc) - h));
+                if (nextEff < best[0]) {
+                    dfs(nr, nc, nextEff, best, heights, vis);
+                }
+            }
+        }
+        vis[r][c] = false;
+    }
+
+    public int MinimumEffort(List<List<Integer>> heights) {
+        int R = heights.size(), C = heights.get(0).size();
+        if (R == 1 && C == 1) return 0;
+        boolean[][] vis = new boolean[R][C];
+        int[] best = {Integer.MAX_VALUE};
+        dfs(0, 0, 0, best, heights, vis);
+        return best[0];
+    }
+}`,
+        lineByLineNotes: [
+          "Java starter uses `List<List<Integer>> heights`, so cells are read via `heights.get(r).get(c)`.",
+          "Pruning with `nextEff < best` avoids exploring branches that cannot beat the best known route.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run identical minimax backtracking DFS with branch-and-bound pruning.",
+      },
+      complexity: {
+        time: "O(4^(R * C))",
+        space: "O(R * C)",
+        timeExplanation:
+          "Exploring simple grid paths without memoized cell states can take exponential time on larger matrices.",
+        spaceExplanation:
+          "The visited matrix and recursion stack use O(R * C) space.",
+      },
+    },
+    optimized: {
+      label: "Min-Heap Dijkstra on Bottleneck Effort",
+      intuition: {
+        thinking:
+          "The bottleneck operation `max(curEff, edgeDiff)` is monotonically non-decreasing along any path, just like summing non-negative edge weights in standard Dijkstra.",
+        coreIdea:
+          "Store `(effort, r, c)` in a min-heap and maintain `bestEff[r][c]` initialized to `INF` (`bestEff[0][0] = 0`). Always expand the cell with the smallest current bottleneck effort; the first time `(R - 1, C - 1)` is popped, its effort is optimal.",
+        whyItWorks:
+          "Any future path popped from the min-heap has effort at least as large as the currently popped cell, and taking additional edges can only keep effort equal or increase it.",
+        bruteForceBottleneck:
+          "Backtracking DFS re-evaluates the same subgrids via exponentially many routes.",
+        eliminatedWork:
+          "Settles each cell permanently at its minimum achievable bottleneck effort in a single Dijkstra pass.",
+        techniqueUsed: "Minimax Dijkstra with Min-Heap",
+        comparisonWithBruteForce:
+          "Cuts time from O(4^(R * C)) to O(R * C * log(R * C)), easily passing 100 x 100 grids.",
+      },
+      visual: {
+        title: "Min-Heap Settling Order on Example 1",
+        caption: "Heap settles (0,0)=0 -> (0,1)=1 -> (0,2)=1 -> (1,2)=1 -> (1,0)=2 -> (2,0)=2 -> (2,1)=2 -> (2,2)=2.",
+        spec: {
+          kind: "state-steps",
+          steps: [
+            {
+              stepTitle: "Pop (0,0) eff=0",
+              statusNote: "Relax (0,1)=1, (1,0)=2",
+              cells: [
+                { label: "(0,0):0", highlight: "accent" },
+                { label: "(0,1):1" },
+                { label: "(1,0):2" },
+              ],
+            },
+            {
+              stepTitle: "Settle Top-Right = 1",
+              statusNote: "(0,1)->(0,2)->(1,2) all eff=1; (1,2)->(2,2) pushes eff=3",
+              cells: [
+                { label: "(1,2):1" },
+                { label: "(2,2):3", highlight: "warn" },
+              ],
+            },
+            {
+              stepTitle: "Settle Bottom Route = 2",
+              statusNote: "(1,0)->(2,0)->(2,1)->(2,2) updates (2,2) to 2 and pops!",
+              cells: [
+                { label: "(2,0):2", highlight: "success" },
+                { label: "(2,1):2", highlight: "success" },
+                { label: "(2,2):2", highlight: "success" },
+              ],
+            },
+          ],
+        },
+        components: [
+          {
+            label: "Effort Matrix (bestEff[R][C])",
+            desc: "Tracks minimum max-difference found so far to reach each cell `(r, c)`.",
+          },
+          {
+            label: "Min-Heap Priority Queue",
+            desc: "Orders states `(eff, r, c)` by smallest effort so target `(R-1, C-1)` settles optimally.",
+          },
+        ],
+        walkthroughSteps: [
+          "Push `(0, 0, 0)` with `bestEff[0][0] = 0`.",
+          "Pop `(eff, r, c)`; discard if `eff > bestEff[r][c]`, return `eff` if `(r, c) == (R - 1, C - 1)`.",
+          "For each neighbor, compute `nextEff = max(eff, |h[nr][nc] - h[r][c]|)` and relax if `nextEff < bestEff[nr][nc]`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Initialize `bestEff[R][C]` to `INF` and set `bestEff[0][0] = 0`.",
+          "Push `(0, 0, 0)` into a min-heap ordered by effort.",
+          "Pop `(eff, r, c)`: skip if `eff > bestEff[r][c]`; return `eff` immediately if `(r, c) == (R - 1, C - 1)`.",
+          "Relax all 4 neighbors using `nextEff = max(eff, |h[nr][nc] - h[r][c]|)`: if `nextEff < bestEff[nr][nc]`, update and push `(nextEff, nr, nc)`.",
+        ],
+        pseudocode: `function MinimumEffort(heights):
+    R = rows, C = cols
+    bestEff = matrix(R, C, INF)
+    bestEff[0][0] = 0
+    pq = MinHeap([(0, 0, 0)])
+    while pq not empty:
+        (eff, r, c) = pq.pop()
+        if eff > bestEff[r][c]: continue
+        if r == R - 1 and c == C - 1: return eff
+        for (dr, dc) in 4-dirs:
+            nr = r + dr, nc = c + dc
+            if inBounds(nr, nc):
+                nextEff = max(eff, abs(heights[nr][nc] - heights[r][c]))
+                if nextEff < bestEff[nr][nc]:
+                    bestEff[nr][nc] = nextEff
+                    pq.push((nextEff, nr, nc))
+    return 0`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <climits>
+#include <cmath>
+#include <functional>
+#include <queue>
+#include <tuple>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int MinimumEffort(vector<vector<int>>& heights) {
+        int R = static_cast<int>(heights.size());
+        int C = static_cast<int>(heights[0].size());
+        vector<vector<int>> bestEff(R, vector<int>(C, INT_MAX));
+        bestEff[0][0] = 0;
+
+        using State = tuple<int, int, int>;
+        priority_queue<State, vector<State>, greater<State>> pq;
+        pq.push({0, 0, 0});
+
+        static const int dirs[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!pq.empty()) {
+            auto [eff, r, c] = pq.top();
+            pq.pop();
+            if (eff > bestEff[r][c]) continue;
+            if (r == R - 1 && c == C - 1) return eff;
+
+            for (const auto& d : dirs) {
+                int nr = r + d[0];
+                int nc = c + d[1];
+                if (nr >= 0 && nr < R && nc >= 0 && nc < C) {
+                    int nextEff = max(eff, abs(heights[nr][nc] - heights[r][c]));
+                    if (nextEff < bestEff[nr][nc]) {
+                        bestEff[nr][nc] = nextEff;
+                        pq.push({nextEff, nr, nc});
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int MinimumEffort(List<List<Integer>> heights) {
+        int R = heights.size(), C = heights.get(0).size();
+        int[][] bestEff = new int[R][C];
+        for (int[] row : bestEff) Arrays.fill(row, Integer.MAX_VALUE);
+        bestEff[0][0] = 0;
+
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+        pq.offer(new int[]{0, 0, 0});
+
+        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int eff = cur[0], r = cur[1], c = cur[2];
+            if (eff > bestEff[r][c]) continue;
+            if (r == R - 1 && c == C - 1) return eff;
+
+            int h = heights.get(r).get(c);
+            for (int[] d : DIRS_FALLBACK(dirs)) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr >= 0 && nr < R && nc >= 0 && nc < C) {
+                    int nextEff = Math.max(eff, Math.abs(heights.get(nr).get(nc) - h));
+                    if (nextEff < bestEff[nr][nc]) {
+                        bestEff[nr][nc] = nextEff;
+                        pq.offer(new int[]{nextEff, nr, nc});
+                    }
+                }
+            }
+        }
+        return 0;
+    }
+
+    private int[][] DIRS_FALLBACK(int[][] dirs) {
+        return dirs;
+    }
+}`,
+        lineByLineNotes: [
+          "Returning `eff` when `(R - 1, C - 1)` is popped—not when it is first pushed—is critical because a later route with smaller max difference may override an earlier push.",
+          "Skipping `eff > bestEff[r][c]` filters stale heap entries in O(1).",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run Minimax Dijkstra with `(effort, r, c)` min-heaps and early exit at `(R - 1, C - 1)`.",
+      },
+      complexity: {
+        time: "O(R * C * log(R * C))",
+        space: "O(R * C)",
+        timeExplanation:
+          "Each of the R * C grid cells has 4 edges, giving at most 4 * R * C heap operations of cost O(log(R * C)).",
+        spaceExplanation:
+          "Storing `bestEff` and heap entries requires O(R * C) memory.",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Backtracking DFS with effort pruning",
+          optimized: "Minimax Dijkstra (Min-Heap)",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(4^(R * C))",
+          optimized: "O(R * C * log(R * C))",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(R * C)",
+          optimized: "O(R * C)",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "No priority queue needed",
+          optimized: "Fast polynomial O(RC log RC) runtime",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "Times out on grids larger than ~6x6",
+          optimized: "Uses O(RC) extra memory for heap and effort matrix",
+        },
+      ],
+      preferableReason:
+        "Min-Heap Dijkstra directly optimizes the monotonic minimax bottleneck cost in O(R * C * log(R * C)) time.",
+      tradeoffNote:
+        "Binary search over `[0, 10^6]` combined with BFS is an alternative `O(R * C * log(maxH))` approach, while Dijkstra avoids log-range dependency on height magnitudes.",
+    },
+    takeaways: {
+      keyConcept:
+        "Dijkstra works not only for additive path lengths, but for any monotonic path-cost combiner such as `max(curCost, edgeCost)`.",
+      algorithmicPattern: "Minimax Dijkstra on Grid",
+      commonMistakes: [
+        "Returning as soon as `(R - 1, C - 1)` is pushed to the heap instead of when it is popped (seen in Example 1 where `eff=3` is pushed before `eff=2`).",
+        "Using `sum` instead of `max` when combining consecutive height differences.",
+      ],
+      edgeCases: [
+        "Single-cell grid `1 x 1` requires `0` effort.",
+        "Flat grid where all heights are identical returns `0`.",
+      ],
+      interviewTips: [
+        "Explicitly justify why greedy Dijkstra remains valid under `max` edge combination (monotonicity).",
+        "Mention Binary Search + BFS as a secondary approach when height range is small.",
+      ],
+      relatedProblemIds: [
+        "shortest-path-with-minimum-effort",
+        "swim-in-rising-water",
+        "dijkstra's-algorithm",
+      ],
+    },
+  },
+  {
+    id: "cheapest-flight-within-k-stops",
+    sequenceNumber: 367,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Cheapest flight within K stops",
+    difficulty: "Pro",
+    topicTags: ["Graphs", "Dynamic Programming", "Heaps"],
+    patternTags: ["Shortest Path"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl:
+        "https://takeuforward.org/practice/dsa/cheapest-flight-within-k-stops",
+      leetcodeUrl:
+        "https://leetcode.com/problems/cheapest-flights-within-k-stops/",
+      tufBlogUrl:
+        "https://takeuforward.org/blogs/data-structure-and-algorithm/graphs/cheapest-flights-within-k-stops",
+      isPremiumOnTuf: false,
+    },
+    statement: {
+      summary:
+        "Given n cities (0 to n - 1), a list of directed flights [from, to, price], a source city src, a destination city dst, and an integer K, find the cheapest total price to travel from src to dst using at most K intermediate stops. Return -1 if no valid route exists within K stops.",
+      inputFormat:
+        "Integers n, src, dst, K, and a 2D array flights where each entry is [from, to, price].",
+      outputFormat:
+        "Return the minimum cost from src to dst with at most K intermediate stops (at most K + 1 flights), or -1 if impossible.",
+      constraints: [
+        "1 <= n <= 100",
+        "0 <= flights.length <= n * (n - 1) / 2",
+        "0 <= from, to < n and from != to",
+        "1 <= price <= 10^4",
+        "0 <= src, dst, K < n",
+      ],
+      examples: [
+        {
+          input:
+            "n = 4, flights = [[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src = 0, dst = 3, K = 1",
+          output: "700",
+          explanation:
+            "0 -> 1 -> 3 uses 1 stop (city 1) and costs 100 + 600 = 700. Path 0 -> 1 -> 2 -> 3 costs 400 but uses 2 stops (> K).",
+        },
+        {
+          input:
+            "n = 3, flights = [[0,1,100],[1,2,100],[0,2,500]], src = 0, dst = 2, K = 1",
+          output: "200",
+          explanation:
+            "0 -> 1 -> 2 uses 1 stop and costs 200, which is cheaper than direct flight 0 -> 2 (500).",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `int CheapestFlight(int n, vector<vector<int>> &flights, int src, int dst, int K)` | Java: `public int CheapestFlight(int n, int[][] flights, int src, int dst, int K)`.",
+    },
+    bruteForce: {
+      label: "Stop-Bounded DFS with Cost Pruning",
+      intuition: {
+        thinking:
+          "Since each route may use at most `K` intermediate cities (meaning at most `K + 1` edges), we can recursively search all simple paths from `src` to `dst` within that edge budget.",
+        coreIdea:
+          "Build an adjacency list and run DFS from `src` tracking `stops` (edges used so far minus 1, or remaining flights `rem = K + 1`) and `cost`. Prune whenever `cost >= bestCost` or `rem == 0`.",
+        whyItWorks:
+          "All flight prices are positive, so no optimal path repeats a city, and every valid route has length at most `K + 1` edges.",
+      },
+      visual: {
+        title: "Stop-Bounded Flight Graph (Example 1, K = 1)",
+        caption: "0->1->3 (1 stop, cost 700) is valid; 0->1->2->3 (2 stops, cost 400) exceeds K=1.",
+        spec: {
+          kind: "graph",
+          directed: true,
+          viewBoxWidth: 400,
+          viewBoxHeight: 195,
+          nodes: [
+            { id: "0", x: 55, y: 95, label: "0 (src)", sub: "0 stops", highlight: "accent" },
+            { id: "1", x: 170, y: 45, label: "1", sub: "cost 100", highlight: "success" },
+            { id: "2", x: 170, y: 150, label: "2", sub: "200 (2nd stop)", highlight: "warn" },
+            { id: "3", x: 325, y: 95, label: "3 (dst)", sub: "best=700", highlight: "success" },
+          ],
+          edges: [
+            { from: "0", to: "1", weight: "100", highlight: true },
+            { from: "1", to: "3", weight: "600", highlight: true },
+            { from: "1", to: "2", weight: "100" },
+            { from: "2", to: "0", weight: "100", dashed: true },
+            { from: "2", to: "3", weight: "200" },
+          ],
+        },
+        components: [
+          {
+            label: "Remaining Flight Budget (K + 1)",
+            desc: "Allows at most `K + 1` edges so `K` intermediate stops are never exceeded.",
+          },
+          {
+            label: "Active Path Cycle Guard + Cost Bound",
+            desc: "Avoids cycles with `onPath` and aborts branches once `cost >= bestCost`.",
+          },
+        ],
+        walkthroughSteps: [
+          "If `src == dst`, return `0`. Start DFS with `remFlights = K + 1` and `cost = 0`.",
+          "From `0` (`rem=2`), move to `1` (`cost=100, rem=1`), then `3` (`cost=700`) updates `best = 700`.",
+          "From `1` (`rem=1`), moving to `2` leaves `rem=0`, so `2 -> 3` cannot be taken.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "If `src == dst`, return `0`. Build directed weighted adjacency list `adj[n]`.",
+          "Maintain `onPath[n] = false` and `best = INF`.",
+          "In `dfs(u, rem, cost)`: if `u == dst`, update `best = min(best, cost)` and return; if `rem == 0`, return.",
+          "Mark `onPath[u] = true`; for `(v, w)` in `adj[u]`, if `!onPath[v]` and `cost + w < best`, recurse `dfs(v, rem - 1, cost + w)`.",
+          "Unmark `onPath[u] = false`; return `best == INF ? -1 : best`.",
+        ],
+        pseudocode: `function CheapestFlight(n, flights, src, dst, K):
+    if src == dst: return 0
+    adj = directed weighted adjacency list
+    best = INF
+    onPath = array(n, false)
+    function dfs(u, rem, cost):
+        if u == dst:
+            best = min(best, cost)
+            return
+        if rem == 0: return
+        onPath[u] = true
+        for (v, w) in adj[u]:
+            if not onPath[v] and cost + w < best:
+                dfs(v, rem - 1, cost + w)
+        onPath[u] = false
+    dfs(src, K + 1, 0)
+    return -1 if best == INF else best`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <climits>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+private:
+    void dfs(int u, int dst, int rem, int cost, int& best,
+             const vector<vector<pair<int, int>>>& adj, vector<bool>& onPath) {
+        if (u == dst) {
+            best = min(best, cost);
+            return;
+        }
+        if (rem == 0) return;
+        onPath[u] = true;
+        for (const auto& edge : adj[u]) {
+            int v = edge.first;
+            int w = edge.second;
+            if (!onPath[v] && cost + w < best) {
+                dfs(v, dst, rem - 1, cost + w, best, adj, onPath);
+            }
+        }
+        onPath[u] = false;
+    }
+
+public:
+    int CheapestFlight(int n, vector<vector<int>>& flights,
+                       int src, int dst, int K) {
+        if (src == dst) return 0;
+        vector<vector<pair<int, int>>> adj(n);
+        for (const auto& f : flights) {
+            adj[f[0]].push_back({f[1], f[2]});
+        }
+        vector<bool> onPath(n, false);
+        int best = INT_MAX;
+        dfs(src, dst, K + 1, 0, best, adj, onPath);
+        return best == INT_MAX ? -1 : best;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    private void dfs(int u, int dst, int rem, int cost, int[] best,
+                     List<List<int[]>> adj, boolean[] onPath) {
+        if (u == dst) {
+            best[0] = Math.min(best[0], cost);
+            return;
+        }
+        if (rem == 0) return;
+        onPath[u] = true;
+        for (int[] edge : adj.get(u)) {
+            int v = edge[0], w = edge[1];
+            if (!onPath[v] && cost + w < best[0]) {
+                dfs(v, dst, rem - 1, cost + w, best, adj, onPath);
+            }
+        }
+        onPath[u] = false;
+    }
+
+    public int CheapestFlight(int n, int[][] flights, int src, int dst, int K) {
+        if (src == dst) return 0;
+        List<List<int[]>> adj = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] f : flights) {
+            adj.get(f[0]).add(new int[]{f[1], f[2]});
+        }
+        boolean[] onPath = new boolean[n];
+        int[] best = {Integer.MAX_VALUE};
+        dfs(src, dst, K + 1, 0, best, adj, onPath);
+        return best[0] == Integer.MAX_VALUE ? -1 : best[0];
+    }
+}`,
+        lineByLineNotes: [
+          "Passing `K + 1` remaining flights ensures `K` intermediate stops are counted accurately (1 stop = 2 flights).",
+          "`cost + w < best` prunes branches exceeding an already found valid fare.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java execute identical stop-bounded backtracking DFS with cost pruning.",
+      },
+      complexity: {
+        time: "O(n^(K + 1))",
+        space: "O(n + E)",
+        timeExplanation:
+          "On dense flight graphs, simple paths of length up to K + 1 can branch exponentially.",
+        spaceExplanation:
+          "Adjacency list takes O(n + E) and recursion stack takes O(K).",
+      },
+    },
+    optimized: {
+      label: "Stop-Ordered BFS (Level-by-Level Edge Relaxation)",
+      intuition: {
+        thinking:
+          "Standard cost-ordered Dijkstra fails here because a cheaper path with more stops can overwrite `dist[u]` and block a slightly costlier path with fewer stops that is still within the `K` budget. Instead, we should order exploration by `stops`!",
+        coreIdea:
+          "Run a FIFO queue storing `(stops, node, cost)` starting at `(0, src, 0)` with `dist[src] = 0`. Since `stops` increments by `+1` on each edge, the queue naturally processes states in non-decreasing stop order; skip states with `stops > K` and relax neighbors only when `cost + w < dist[v]`.",
+        whyItWorks:
+          "Because every queued state at level `s` has strictly `s` stops, updating `dist[v]` never blocks a route with fewer stops (those were already processed in earlier levels). Any state reaching `v` later uses at least as many stops, so it only matters if its cost is strictly smaller.",
+        bruteForceBottleneck:
+          "DFS enumerates overlapping subpaths reaching the same city with the same stop count.",
+        eliminatedWork:
+          "Tracks the minimum cost `dist[v]` achieved across `<= s` stops, avoiding re-expanding strictly worse fares at each stop level.",
+        techniqueUsed: "Stop-Ordered Queue BFS (or K+1 Round Bellman-Ford)",
+        comparisonWithBruteForce:
+          "Reduces worst-case time from O(n^(K + 1)) to O(K * E) without needing a priority queue.",
+      },
+      visual: {
+        title: "Stop-Level BFS Waves on Example 1 (K = 1)",
+        caption: "Level 0 relaxes 0->1 (100); Level 1 relaxes 1->2 (200) and 1->3 (700); Level 2 stops.",
+        spec: {
+          kind: "state-steps",
+          steps: [
+            {
+              stepTitle: "stops = 0 (src = 0)",
+              statusNote: "Pop (0, 0, cost=0) -> relax 1",
+              cells: [
+                { label: "dist[0]=0", highlight: "accent" },
+                { label: "dist[1]=100", highlight: "success" },
+                { label: "dist[2]=INF" },
+                { label: "dist[3]=INF" },
+              ],
+            },
+            {
+              stepTitle: "stops = 1 (pop city 1)",
+              statusNote: "Relax 1->2 (200) & 1->3 (700)",
+              cells: [
+                { label: "dist[2]=200", highlight: "warn" },
+                { label: "dist[3]=700", highlight: "success" },
+              ],
+            },
+            {
+              stepTitle: "stops = 2 (> K=1)",
+              statusNote: "Stopped before 2->3 can overwrite dist[3]",
+              cells: [
+                { label: "ans = dist[3] = 700", highlight: "success" },
+              ],
+            },
+          ],
+        },
+        components: [
+          {
+            label: "FIFO Queue Ordered by Stops",
+            desc: "Processes all `stops = 0`, then `stops = 1`, ..., up to `stops = K` without a heap.",
+          },
+          {
+            label: "Distance Array (dist[n])",
+            desc: "Records cheapest price seen so far to each city using at most the current stop count.",
+          },
+        ],
+        walkthroughSteps: [
+          "Push `(0, src, 0)` into queue with `dist[src] = 0`.",
+          "Pop `(stops, u, cost)`; if `stops > K`, `continue` (do not exit early on `dst` unless collecting all `<= K` layers).",
+          "Relax `v`: if `cost + w < dist[v]`, update `dist[v] = cost + w` and push `(stops + 1, v, dist[v])`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Build directed weighted adjacency list `adj[n]`.",
+          "Initialize `dist[n]` to `INF` with `dist[src] = 0`, and push `(0, src, 0)` into a FIFO queue.",
+          "While queue is non-empty, pop `(stops, u, cost)`; if `stops > K`, `continue`.",
+          "For each `(v, w)` in `adj[u]`, if `cost + w < dist[v]`, set `dist[v] = cost + w` and push `(stops + 1, v, dist[v])`.",
+          "Return `dist[dst] == INF ? -1 : dist[dst]`.",
+        ],
+        pseudocode: `function CheapestFlight(n, flights, src, dst, K):
+    adj = directed weighted adjacency list
+    dist = array(n, INF)
+    dist[src] = 0
+    q = Queue([(0, src, 0)])
+    while q not empty:
+        (stops, u, cost) = q.pop()
+        if stops > K: continue
+        for (v, w) in adj[u]:
+            if cost + w < dist[v]:
+                dist[v] = cost + w
+                q.push((stops + 1, v, dist[v]))
+    return -1 if dist[dst] == INF else dist[dst]`,
+      },
+      code: {
+        cpp: `#include <climits>
+#include <queue>
+#include <tuple>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int CheapestFlight(int n, vector<vector<int>>& flights,
+                       int src, int dst, int K) {
+        vector<vector<pair<int, int>>> adj(n);
+        for (const auto& f : flights) {
+            adj[f[0]].push_back({f[1], f[2]});
+        }
+
+        const int INF = INT_MAX;
+        vector<int> dist(n, INF);
+        dist[src] = 0;
+
+        queue<tuple<int, int, int>> q;
+        q.push({0, src, 0});
+
+        while (!q.empty()) {
+            auto [stops, u, cost] = q.front();
+            q.pop();
+            if (stops > K) continue;
+
+            for (const auto& edge : adj[u]) {
+                int v = edge.first;
+                int w = edge.second;
+                if (cost + w < dist[v]) {
+                    dist[v] = cost + w;
+                    q.push({stops + 1, v, dist[v]});
+                }
+            }
+        }
+        return dist[dst] == INF ? -1 : dist[dst];
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int CheapestFlight(int n, int[][] flights, int src, int dst, int K) {
+        List<List<int[]>> adj = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] f : flights) {
+            adj.get(f[0]).add(new int[]{f[1], f[2]});
+        }
+
+        final int INF = Integer.MAX_VALUE;
+        int[] dist = new int[n];
+        Arrays.fill(dist, INF);
+        dist[src] = 0;
+
+        Queue<int[]> q = new ArrayDeque<>();
+        q.offer(new int[]{0, src, 0});
+
+        while (!q.isEmpty()) {
+            int[] cur = q.poll();
+            int stops = cur[0], u = cur[1], cost = cur[2];
+            if (stops > K) continue;
+
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0], w = edge[1];
+                if (cost + w < dist[v]) {
+                    dist[v] = cost + w;
+                    q.offer(new int[]{stops + 1, v, dist[v]});
+                }
+            }
+        }
+        return dist[dst] == INF ? -1 : dist[dst];
+    }
+}`,
+        lineByLineNotes: [
+          "Carrying `cost` inside the queue tuple (not reading `dist[u]`) ensures edges relaxed at `stops + 1` don't pollute same-layer relaxations.",
+          "Using `continue` instead of `break` on `stops > K` is safe and handles any queue ordering cleanly.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java implement identical stop-ordered BFS relaxation using a FIFO queue.",
+      },
+      complexity: {
+        time: "O(K * E)",
+        space: "O(n + E)",
+        timeExplanation:
+          "Each of the K + 1 stop layers relaxes edges at most once per improvement, bounding total work to O((K + 1) * E).",
+        spaceExplanation:
+          "Adjacency list stores E edges and `dist`/queue hold O(n + E) entries.",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Stop-bounded DFS with pruning",
+          optimized: "Stop-ordered BFS (FIFO queue)",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(n^(K + 1))",
+          optimized: "O(K * E)",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(n + E)",
+          optimized: "O(n + E)",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "Tracks exact path without extra queue",
+          optimized: "Polynomial time; avoids min-heap log factor",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "Exponential blowup on cyclic dense flight graphs",
+          optimized: "Must inspect all layers up to K rather than stopping at first dst visit",
+        },
+      ],
+      preferableReason:
+        "Ordering states by stop count in a FIFO queue avoids priority-queue pitfalls with constrained stops and runs in O(K * E) time.",
+      tradeoffNote:
+        "K + 1 rounds of Bellman-Ford using a cloned `temp` distance array achieves the same O(K * E) time and reduces auxiliary space to O(n) by skipping the adjacency list.",
+    },
+    takeaways: {
+      keyConcept:
+        "When shortest paths have a hop/stop constraint, ordering states by hop count (FIFO queue or K+1 Bellman-Ford rounds) is cleaner and safer than cost-only Dijkstra.",
+      algorithmicPattern: "Stop-Constrained Shortest Path (Level BFS / Bounded Bellman-Ford)",
+      commonMistakes: [
+        "Using cost-only `dist[v]` in Dijkstra without tracking stops, which discards valid higher-cost paths that use fewer stops.",
+        "Terminating the loop as soon as `dst` is first reached instead of finishing all routes within `K` stops.",
+      ],
+      edgeCases: [
+        "`K = 0` allows only direct single-hop flights (`src -> dst`).",
+        "`src == dst` returns `0` immediately.",
+      ],
+      interviewTips: [
+        "Walk through a counterexample showing why naive cost-only Dijkstra fails when `K` is tight.",
+        "Also mention the `K + 1` Bellman-Ford `prevDist` array solution as an O(n)-space alternative.",
+      ],
+      relatedProblemIds: [
+        "bellman-ford-algorithm",
+        "dijkstra's-algorithm",
+        "network-delay-time",
+      ],
+    },
+  },
+  {
+    id: "minimum-multiplications-to-reach-end",
+    sequenceNumber: 368,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Minimum multiplications to reach end",
+    difficulty: "Pro",
+    topicTags: ["Graphs"],
+    patternTags: ["Shortest Path"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl:
+        "https://takeuforward.org/practice/dsa/minimum-multiplications-to-reach-end",
+      tufBlogUrl:
+        "https://takeuforward.org/blogs/data-structure-and-algorithm/graphs/minimum-multiplications-to-reach-end",
+      isPremiumOnTuf: true,
+    },
+    statement: {
+      summary:
+        "Given integers start, end, and an array arr of n positive integers, in one step you may multiply the current value by any element arr[i] and take modulo 100000. Find the minimum number of multiplications needed to reach end from start, or return -1 if it is impossible.",
+      inputFormat:
+        "An integer array arr of size n, and two integers start and end.",
+      outputFormat:
+        "Return an integer denoting the minimum number of steps to transform start into end modulo 100000, or -1 if unreachable.",
+      constraints: [
+        "1 <= n <= 10^4",
+        "1 <= arr[i] <= 10^4",
+        "1 <= start, end < 10^5",
+      ],
+      examples: [
+        {
+          input: "arr = [2, 5, 7], start = 3, end = 30",
+          output: "2",
+          explanation:
+            "Step 1: (3 * 2) % 100000 = 6. Step 2: (6 * 5) % 100000 = 30. Total = 2 steps.",
+        },
+        {
+          input: "arr = [3, 4, 65], start = 7, end = 66175",
+          output: "4",
+          explanation:
+            "7 -> 21 -> 63 -> 4095 -> 66175 (4095 * 65 = 266175; 266175 % 100000 = 66175).",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `int minimumMultiplications(vector<int> &arr, int start, int end)` | Java: `public int minimumMultiplications(int[] arr, int start, int end)`.",
+    },
+    bruteForce: {
+      label: "Min-Heap Dijkstra Over Modulo States",
+      intuition: {
+        thinking:
+          "Because every multiplication is taken modulo `100000`, the reachable number space is bounded to `[0, 99999]`. Modeling each number as a graph vertex and each multiplication as a unit-weight directed edge lets us run Dijkstra's algorithm.",
+        coreIdea:
+          "Maintain `dist[100000]` initialized to `INF` (`dist[start] = 0`) and push `(0, start)` into a min-heap. Pop `(steps, val)`, generate `(val * x) % 100000` for each `x` in `arr`, and push improved step counts.",
+        whyItWorks:
+          "All edge weights are `+1`, so Dijkstra's greedy settlement guarantees the minimum step count when `val == end` is popped.",
+      },
+      visual: {
+        title: "Implicit Modulo State Graph (Example 1: start=3, end=30)",
+        caption: "Dijkstra relaxes 3 -> {6, 15, 21} at step 1, then reaches 30 at step 2.",
+        spec: {
+          kind: "graph",
+          directed: true,
+          viewBoxWidth: 400,
+          viewBoxHeight: 195,
+          nodes: [
+            { id: "3", x: 55, y: 95, label: "3", sub: "step 0", highlight: "accent" },
+            { id: "6", x: 185, y: 40, label: "6", sub: "x2 (s=1)", highlight: "success" },
+            { id: "15", x: 185, y: 95, label: "15", sub: "x5 (s=1)" },
+            { id: "21", x: 185, y: 150, label: "21", sub: "x7 (s=1)" },
+            { id: "30", x: 330, y: 40, label: "30", sub: "x5 (s=2)", highlight: "success" },
+          ],
+          edges: [
+            { from: "3", to: "6", weight: "*2", highlight: true },
+            { from: "3", to: "15", weight: "*5" },
+            { from: "3", to: "21", weight: "*7" },
+            { from: "6", to: "30", weight: "*5", highlight: true },
+            { from: "15", to: "30", weight: "*2" },
+          ],
+        },
+        components: [
+          {
+            label: "Modulo State Space (M = 100000)",
+            desc: "Every reachable intermediate product folds into `[0, 99999]`.",
+          },
+          {
+            label: "Min-Heap Priority Queue",
+            desc: "Orders states by `(steps, value)`, adding an O(log M) push/pop factor.",
+          },
+        ],
+        walkthroughSteps: [
+          "Return `0` if `start == end`. Set `dist[start] = 0` and push `(0, start)`.",
+          "Pop `(steps, val)`; if `val == end`, return `steps`.",
+          "For each `x` in `arr`, compute `nxt = (val * x) % 100000` and push `(steps + 1, nxt)` if `steps + 1 < dist[nxt]`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "If `start == end`, return `0`.",
+          "Initialize `dist[100000]` to `INF`, set `dist[start] = 0`, and push `(0, start)` to min-heap.",
+          "While heap is non-empty, pop `(steps, val)`; skip if `steps > dist[val]`; if `val == end`, return `steps`.",
+          "For each multiplier `x` in `arr`, compute `nxt = (val * x) % 100000`; if `steps + 1 < dist[nxt]`, update `dist[nxt]` and push `(steps + 1, nxt)`.",
+          "Return `-1` if `end` is never reached.",
+        ],
+        pseudocode: `function minimumMultiplications(arr, start, end):
+    if start == end: return 0
+    MOD = 100000
+    dist = array(MOD, INF)
+    dist[start] = 0
+    pq = MinHeap([(0, start)])
+    while pq not empty:
+        (steps, val) = pq.pop()
+        if steps > dist[val]: continue
+        if val == end: return steps
+        for x in arr:
+            nxt = (val * x) % MOD
+            if steps + 1 < dist[nxt]:
+                dist[nxt] = steps + 1
+                pq.push((steps + 1, nxt))
+    return -1`,
+      },
+      code: {
+        cpp: `#include <climits>
+#include <functional>
+#include <queue>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int minimumMultiplications(vector<int>& arr, int start, int end) {
+        if (start == end) return 0;
+        const int MOD = 100000;
+        vector<int> dist(MOD, INT_MAX);
+        dist[start] = 0;
+
+        using P = pair<int, int>;
+        priority_queue<P, vector<P>, greater<P>> pq;
+        pq.push({0, start});
+
+        while (!pq.empty()) {
+            auto [steps, val] = pq.top();
+            pq.pop();
+            if (steps > dist[val]) continue;
+            if (val == end) return steps;
+
+            for (int x : arr) {
+                int nxt = static_cast<int>((1LL * val * x) % MOD);
+                if (steps + 1 < dist[nxt]) {
+                    dist[nxt] = steps + 1;
+                    pq.push({steps + 1, nxt});
+                }
+            }
+        }
+        return -1;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int minimumMultiplications(int[] arr, int start, int end) {
+        if (start == end) return 0;
+        final int MOD = 100000;
+        int[] dist = new int[MOD];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[start] = 0;
+
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+        pq.offer(new int[]{0, start});
+
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int steps = cur[0], val = cur[1];
+            if (steps > dist[val]) continue;
+            if (val == end) return steps;
+
+            for (int x : arr) {
+                int nxt = (int) (((long) val * x) % MOD);
+                if (steps + 1 < dist[nxt]) {
+                    dist[nxt] = steps + 1;
+                    pq.offer(new int[]{steps + 1, nxt});
+                }
+            }
+        }
+        return -1;
+    }
+}`,
+        lineByLineNotes: [
+          "64-bit multiplication `(1LL * val * x) % MOD` prevents overflow if `val * x` ever exceeds `2^31 - 1`.",
+          "A `dist` array of size `100000` guarantees each residue is settled at most once.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java use Min-Heap Dijkstra over residues `0..99999` with identical early return.",
+      },
+      complexity: {
+        time: "O(M * n * log M)",
+        space: "O(M)",
+        timeExplanation:
+          "With M = 100000 states and n transitions per state, heap operations incur O(M * n * log M) worst-case time.",
+        spaceExplanation:
+          "Requires `dist` array and priority queue of size O(M) where M = 100000.",
+      },
+    },
+    optimized: {
+      label: "Unit-Weight BFS Over Modulo States",
+      intuition: {
+        thinking:
+          "Every multiplication increases the step count by exactly `+1`. Using a min-heap when all transitions cost `1` wastes an `O(log M)` factor on every push and pop.",
+        coreIdea:
+          "Replace the priority queue with a simple FIFO queue. Because states are discovered in strictly non-decreasing step order, the first time any residue `nxt` is reached, its distance is already optimal—allowing immediate return upon generating `end`.",
+        whyItWorks:
+          "In a unit-weight graph, BFS naturally produces states ordered by step distance, preserving Dijkstra's optimality while running in O(1) per queue operation.",
+        bruteForceBottleneck:
+          "Min-Heap Dijkstra pays O(log 100000) per heap push/pop despite unit transition weights.",
+        eliminatedWork:
+          "Removes logarithmic heap overhead and exits immediately when `nxt == end` is generated instead of waiting to pop it.",
+        techniqueUsed: "Implicit-Graph Unit-Weight BFS",
+        comparisonWithBruteForce:
+          "Drops the `log M` factor, reducing worst-case time from O(M * n * log M) to O(M * n).",
+      },
+      visual: {
+        title: "FIFO BFS Layers on Modulo Graph (Example 1)",
+        caption: "Layer 0: [3] -> Layer 1: [6, 15, 21] -> Layer 2 hits 30 on 6 * 5 and returns 2 immediately.",
+        spec: {
+          kind: "state-steps",
+          steps: [
+            {
+              stepTitle: "Step 0 (Queue: [3])",
+              statusNote: "dist[3] = 0",
+              cells: [{ label: "3 (d=0)", highlight: "accent" }],
+            },
+            {
+              stepTitle: "Step 1 (Expand 3)",
+              statusNote: "Enqueue 6, 15, 21 with d=1",
+              cells: [
+                { label: "6 (d=1)", highlight: "success" },
+                { label: "15 (d=1)" },
+                { label: "21 (d=1)" },
+              ],
+            },
+            {
+              stepTitle: "Step 2 (Expand 6)",
+              statusNote: "(6 * 5) % 100000 = 30 == end -> return 2",
+              cells: [
+                { label: "12 (d=2)" },
+                { label: "30 (d=2)", highlight: "success" },
+              ],
+            },
+          ],
+        },
+        components: [
+          {
+            label: "FIFO Queue",
+            desc: "Processes residues strictly layer-by-layer in O(1) amortized time per push/pop.",
+          },
+          {
+            label: "Residue Distance Table (dist[100000])",
+            desc: "Caps total pushes at 100000 regardless of how many edges enter each residue.",
+          },
+        ],
+        walkthroughSteps: [
+          "Return `0` if `start == end`; otherwise initialize `dist[start] = 0` and push `start`.",
+          "Pop `val`, iterate `x` in `arr`, and compute `nxt = (val * x) % 100000`.",
+          "If `dist[nxt] == -1`, set `dist[nxt] = dist[val] + 1`; return immediately if `nxt == end`, else enqueue `nxt`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "If `start == end`, return `0`.",
+          "Create `dist[100000]` filled with `-1`, set `dist[start] = 0`, and push `start` into a FIFO queue.",
+          "Pop `val`; for each `x` in `arr`, compute `nxt = (val * x) % 100000`.",
+          "If `dist[nxt] == -1`, set `dist[nxt] = dist[val] + 1`; if `nxt == end`, return `dist[nxt]`, else push `nxt`.",
+          "Return `-1` if the queue empties without hitting `end`.",
+        ],
+        pseudocode: `function minimumMultiplications(arr, start, end):
+    if start == end: return 0
+    MOD = 100000
+    dist = array(MOD, -1)
+    dist[start] = 0
+    q = Queue([start])
+    while q not empty:
+        val = q.pop()
+        for x in arr:
+            nxt = (val * x) % MOD
+            if dist[nxt] == -1:
+                dist[nxt] = dist[val] + 1
+                if nxt == end: return dist[nxt]
+                q.push(nxt)
+    return -1`,
+      },
+      code: {
+        cpp: `#include <queue>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int minimumMultiplications(vector<int>& arr, int start, int end) {
+        if (start == end) return 0;
+        const int MOD = 100000;
+        vector<int> dist(MOD, -1);
+        dist[start] = 0;
+
+        queue<int> q;
+        q.push(start);
+
+        while (!q.empty()) {
+            int val = q.front();
+            q.pop();
+            int nextStep = dist[val] + 1;
+            for (int x : arr) {
+                int nxt = static_cast<int>((1LL * val * x) % MOD);
+                if (dist[nxt] == -1) {
+                    dist[nxt] = nextStep;
+                    if (nxt == end) return nextStep;
+                    q.push(nxt);
+                }
+            }
+        }
+        return -1;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int minimumMultiplications(int[] arr, int start, int end) {
+        if (start == end) return 0;
+        final int MOD = 100000;
+        int[] dist = new int[MOD];
+        Arrays.fill(dist, -1);
+        dist[start] = 0;
+
+        Queue<Integer> q = new ArrayDeque<>();
+        q.offer(start);
+
+        while (!q.isEmpty()) {
+            int val = q.poll();
+            int nextStep = dist[val] + 1;
+            for (int x : arr) {
+                int nxt = (int) (((long) val * x) % MOD);
+                if (dist[nxt] == -1) {
+                    dist[nxt] = nextStep;
+                    if (nxt == end) return nextStep;
+                    q.offer(nxt);
+                }
+            }
+        }
+        return -1;
+    }
+}`,
+        lineByLineNotes: [
+          "Since `dist[nxt] == -1` checks unvisited states, each of the `100000` residues enters the queue at most once.",
+          "Returning `nextStep` immediately when `nxt == end` avoids scanning remaining multipliers or later layers.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java execute identical unit-weight BFS over `0..99999` with O(1) queue operations.",
+      },
+      complexity: {
+        time: "O(M * n)",
+        space: "O(M)",
+        timeExplanation:
+          "At most M = 100000 residues are popped from the queue, each scanning n multipliers in O(1) per step.",
+        spaceExplanation:
+          "Requires `dist` array and queue bounded by M = 100000.",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Min-Heap Dijkstra on modulo states",
+          optimized: "Unit-Weight FIFO BFS on modulo states",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(M * n * log M)",
+          optimized: "O(M * n)",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(M)",
+          optimized: "O(M)",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "Generalizes if multipliers had costs",
+          optimized: "Zero heap overhead; exits on first hit of end",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "Pays unnecessary O(log 100000) heap factor",
+          optimized: "Only valid because every multiplication costs 1 step",
+        },
+      ],
+      preferableReason:
+        "BFS removes the logarithmic heap factor while guaranteeing minimum steps in O(M * n) time.",
+      tradeoffNote:
+        "If `arr` contains many duplicate elements, deduplicating `arr` upfront into unique residues modulo 100000 reduces the inner loop factor `n` significantly.",
+    },
+    takeaways: {
+      keyConcept:
+        "Numbers modulo `M` form a finite implicit graph of `M` nodes, turning arithmetic state transitions into shortest-path search.",
+      algorithmicPattern: "Implicit State-Space BFS",
+      commonMistakes: [
+        "Forgetting to handle `start == end`, which should return `0` multiplications.",
+        "Using `int` multiplication `val * x` without checking overflow when `val` and `x` are up to `10^5` and `10^4`.",
+      ],
+      edgeCases: [
+        "`start == end` returns `0` immediately.",
+        "`end` unreachable (for instance `start = 2`, `arr = [2, 4]`, `end = 3`) must terminate and return `-1`.",
+      ],
+      interviewTips: [
+        "Identify the state space size `100000` upfront to prove the search is bounded.",
+        "Explain why FIFO BFS strictly dominates Dijkstra here due to uniform `+1` step costs.",
+      ],
+      relatedProblemIds: [
+        "shortest-path-in-undirected-graph-with-unit-weights",
+        "word-ladder-i",
+        "dijkstra's-algorithm",
+      ],
+    },
+  },
+  {
+    id: "number-of-ways-to-arrive-at-destination",
+    sequenceNumber: 369,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Number of ways to arrive at destination",
+    difficulty: "Pro",
+    topicTags: ["Graphs", "Dynamic Programming"],
+    patternTags: ["Shortest Path"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl:
+        "https://takeuforward.org/practice/dsa/number-of-ways-to-arrive-at-destination",
+      leetcodeUrl:
+        "https://leetcode.com/problems/number-of-ways-to-arrive-at-destination/",
+      tufBlogUrl:
+        "https://takeuforward.org/blogs/data-structure-and-algorithm/graphs/number-of-ways-to-arrive-at-destination",
+      isPremiumOnTuf: false,
+    },
+    statement: {
+      summary:
+        "Given n intersections numbered 0 to n - 1 connected by bidirectional weighted roads [u, v, time], determine how many distinct shortest-time paths exist from intersection 0 to intersection n - 1. Since the count can be large, return the result modulo 10^9 + 7.",
+      inputFormat:
+        "An integer n and a list/2D array roads of [u, v, time] triples representing undirected weighted edges.",
+      outputFormat:
+        "Return the number of shortest-time paths from 0 to n - 1 modulo 10^9 + 7.",
+      constraints: [
+        "1 <= n <= 200",
+        "n - 1 <= roads.length <= n * (n - 1) / 2",
+        "0 <= u, v <= n - 1 and u != v",
+        "1 <= time <= 10^9",
+        "Graph is connected with no parallel edges",
+      ],
+      examples: [
+        {
+          input:
+            "n = 7, roads = [[0,6,7],[0,1,2],[1,2,3],[1,3,3],[6,3,3],[3,5,1],[6,5,1],[2,5,1],[0,4,5],[4,6,2]]",
+          output: "4",
+          explanation:
+            "Minimum travel time is 7, achieved by 4 paths: 0->6, 0->4->6, 0->1->2->5->6, and 0->1->3->5->6.",
+        },
+        {
+          input:
+            "n = 6, roads = [[0,5,8],[0,2,2],[0,1,1],[1,3,3],[1,2,3],[2,5,6],[3,4,2],[4,5,2]]",
+          output: "3",
+          explanation:
+            "Minimum travel time is 8 via 0->5, 0->2->5, and 0->1->3->4->5.",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `int countPaths(int n, vector<vector<int>> &roads)` | Java: `public int countPaths(int n, List<List<Integer>> roads)`.",
+    },
+    bruteForce: {
+      label: "Simple-Path DFS Counting Minimum-Time Routes",
+      intuition: {
+        thinking:
+          "Without shortest-path DP, we can enumerate all simple paths from `0` to `n - 1`, compute their exact travel times using 64-bit arithmetic, and count how many tie for the smallest time.",
+        coreIdea:
+          "Run backtracking DFS with `vis[u]` and `curTime`. Whenever `curTime > bestTime`, prune; when `u == n - 1`, either reset `bestTime` and `count = 1` on a strict improvement, or increment `count` modulo `10^9 + 7` on a tie.",
+        whyItWorks:
+          "Because all road travel times are strictly positive (`>= 1`), cycles always increase travel time, so every optimal route is a simple path.",
+      },
+      visual: {
+        title: "Four Shortest Routes on Example 1 (Time = 7)",
+        caption: "DFS finds time=7 via 0->6, 0->4->6, 0->1->2->5->6, and 0->1->3->5->6.",
+        spec: {
+          kind: "graph",
+          directed: false,
+          viewBoxWidth: 400,
+          viewBoxHeight: 200,
+          nodes: [
+            { id: "0", x: 45, y: 100, label: "0", sub: "src", highlight: "accent" },
+            { id: "1", x: 135, y: 40, label: "1", sub: "t=2" },
+            { id: "2", x: 225, y: 25, label: "2", sub: "t=5" },
+            { id: "3", x: 225, y: 75, label: "3", sub: "t=5" },
+            { id: "5", x: 295, y: 50, label: "5", sub: "t=6" },
+            { id: "4", x: 175, y: 165, label: "4", sub: "t=5" },
+            { id: "6", x: 355, y: 110, label: "6", sub: "dst (4 ways)", highlight: "success" },
+          ],
+          edges: [
+            { from: "0", to: "6", weight: "7", highlight: true },
+            { from: "0", to: "4", weight: "5", highlight: true },
+            { from: "4", to: "6", weight: "2", highlight: true },
+            { from: "0", to: "1", weight: "2", highlight: true },
+            { from: "1", to: "2", weight: "3", highlight: true },
+            { from: "1", to: "3", weight: "3", highlight: true },
+            { from: "2", to: "5", weight: "1", highlight: true },
+            { from: "3", to: "5", weight: "1", highlight: true },
+            { from: "5", to: "6", weight: "1", highlight: true },
+            { from: "6", to: "3", weight: "3", dashed: true },
+          ],
+        },
+        components: [
+          {
+            label: "64-Bit Best Time Tracker",
+            desc: "Avoids overflow when summing up to `n - 1` edges of weight `10^9`.",
+          },
+          {
+            label: "Tie-Safe Pruning (`curTime > bestTime`)",
+            desc: "Must allow `curTime == bestTime` to continue so all equal-cost shortest paths are counted.",
+          },
+        ],
+        walkthroughSteps: [
+          "Build adjacency list and start DFS from node `0` with `curTime = 0`.",
+          "Prune only when `curTime > bestTime` (strictly greater, preserving ties).",
+          "At `u == n - 1`, reset `count = 1` on `curTime < bestTime` or increment `count` on `curTime == bestTime`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "If `n == 1`, return `1`.",
+          "Build undirected weighted adjacency list `adj[n]`.",
+          "Initialize `bestTime = INF` (64-bit), `count = 0`, `vis[n] = false`.",
+          "In `dfs(u, curTime)`: prune if `curTime > bestTime`; if `u == n - 1`, update `bestTime` or increment `count` mod `10^9 + 7`.",
+          "Otherwise mark `vis[u] = true`, recurse on unvisited neighbors, and unmark `vis[u] = false`.",
+        ],
+        pseudocode: `function countPaths(n, roads):
+    adj = undirected weighted adjacency list
+    bestTime = INF, count = 0
+    vis = array(n, false)
+    function dfs(u, curTime):
+        if curTime > bestTime: return
+        if u == n - 1:
+            if curTime < bestTime:
+                bestTime = curTime
+                count = 1
+            else:
+                count = (count + 1) % MOD
+            return
+        vis[u] = true
+        for (v, w) in adj[u]:
+            if not vis[v]:
+                dfs(v, curTime + w)
+        vis[u] = false
+    dfs(0, 0)
+    return count`,
+      },
+      code: {
+        cpp: `#include <climits>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+private:
+    static constexpr long long MOD = 1000000007LL;
+
+    void dfs(int u, int target, long long curTime, long long& bestTime,
+             long long& count, const vector<vector<pair<int, int>>>& adj,
+             vector<bool>& vis) {
+        if (curTime > bestTime) return;
+        if (u == target) {
+            if (curTime < bestTime) {
+                bestTime = curTime;
+                count = 1;
+            } else {
+                count = (count + 1) % MOD;
+            }
+            return;
+        }
+        vis[u] = true;
+        for (const auto& edge : adj[u]) {
+            int v = edge.first;
+            int w = edge.second;
+            if (!vis[v]) {
+                dfs(v, target, curTime + w, bestTime, count, adj, vis);
+            }
+        }
+        vis[u] = false;
+    }
+
+public:
+    int countPaths(int n, vector<vector<int>>& roads) {
+        if (n == 1) return 1;
+        vector<vector<pair<int, int>>> adj(n);
+        for (const auto& r : roads) {
+            adj[r[0]].push_back({r[1], r[2]});
+            adj[r[1]].push_back({r[0], r[2]});
+        }
+        vector<bool> vis(n, false);
+        long long bestTime = LLONG_MAX;
+        long long count = 0;
+        dfs(0, n - 1, 0, bestTime, count, adj, vis);
+        return static_cast<int>(count);
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    private static final long MOD = 1_000_000_007L;
+
+    private void dfs(int u, int target, long curTime, long[] bestTime,
+                     long[] count, List<List<int[]>> adj, boolean[] vis) {
+        if (curTime > bestTime[0]) return;
+        if (u == target) {
+            if (curTime < bestTime[0]) {
+                bestTime[0] = curTime;
+                count[0] = 1;
+            } else {
+                count[0] = (count[0] + 1) % MOD;
+            }
+            return;
+        }
+        vis[u] = true;
+        for (int[] edge : adj.get(u)) {
+            int v = edge[0], w = edge[1];
+            if (!vis[v]) {
+                dfs(v, target, curTime + w, bestTime, count, adj, vis);
+            }
+        }
+        vis[u] = false;
+    }
+
+    public int countPaths(int n, List<List<Integer>> roads) {
+        if (n == 1) return 1;
+        List<List<int[]>> adj = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (List<Integer> r : roads) {
+            int u = r.get(0), v = r.get(1), w = r.get(2);
+            adj.get(u).add(new int[]{v, w});
+            adj.get(v).add(new int[]{u, w});
+        }
+        boolean[] vis = new boolean[n];
+        long[] bestTime = {Long.MAX_VALUE};
+        long[] count = {0L};
+        dfs(0, n - 1, 0L, bestTime, count, adj, vis);
+        return (int) count[0];
+    }
+}`,
+        lineByLineNotes: [
+          "Java starter receives `List<List<Integer>> roads`, requiring `.get(0)`, `.get(1)`, `.get(2)`.",
+          "Pruning strictly on `curTime > bestTime` preserves equal-length optimal paths for counting.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run simple-path DFS with 64-bit travel time accumulation and modulo `10^9 + 7` counting.",
+      },
+      complexity: {
+        time: "O(n!)",
+        space: "O(n + m)",
+        timeExplanation:
+          "Enumerating simple paths in dense graphs with up to n = 200 vertices can grow factorially.",
+        spaceExplanation:
+          "Adjacency list stores 2m entries; visited array and recursion stack take O(n).",
+      },
+    },
+    optimized: {
+      label: "Min-Heap Dijkstra with Shortest-Path Count DP",
+      intuition: {
+        thinking:
+          "Since all road times are positive, the shortest-path subgraph is a DAG ordered by `dist[u]`. Thus we can combine Dijkstra's greedy distance relaxation with DP path counting (`ways[u]`) on the fly.",
+        coreIdea:
+          "Maintain 64-bit `dist[n]` and `ways[n]` (`dist[0] = 0, ways[0] = 1`). When popping valid `(d, u)` from the min-heap, relaxing edge `(u, v, w)` does one of two things: if `d + w < dist[v]`, set `dist[v] = d + w` and `ways[v] = ways[u]` and push; if `d + w == dist[v]`, add `ways[v] = (ways[v] + ways[u]) % MOD` without pushing again.",
+        whyItWorks:
+          "When `u` is popped from the min-heap with `d == dist[u]`, all vertices with strictly smaller shortest distances that can feed into `u` have already been settled, so `ways[u]` is final before `u` propagates to its neighbors.",
+        bruteForceBottleneck:
+          "Simple-path DFS re-traverses shared suffixes (like `5 -> 6`) separately for each upstream branch.",
+        eliminatedWork:
+          "Aggregates counts at every intermediate intersection `v` in `ways[v]`, settling each node only once.",
+        techniqueUsed: "Dijkstra + Shortest-Path DAG DP (`ways[]`)",
+        comparisonWithBruteForce:
+          "Reduces runtime from O(n!) to O((n + m) log n), handling n = 200 instantly.",
+      },
+      visual: {
+        title: "DP Aggregation During Dijkstra on Example 1",
+        caption: "ways[5] accumulates ways[2]+ways[3]=2; ways[6] accumulates 0(1) + 4(1) + 5(2) = 4.",
+        spec: {
+          kind: "state-steps",
+          steps: [
+            {
+              stepTitle: "Settle 0 (d=0), 1 (d=2)",
+              statusNote: "ways[0]=1 -> ways[1]=1, ways[4]=1 (d=5), ways[6]=1 (d=7)",
+              cells: [
+                { label: "0: w=1", highlight: "accent" },
+                { label: "1: w=1" },
+                { label: "4: d=5,w=1" },
+                { label: "6: d=7,w=1" },
+              ],
+            },
+            {
+              stepTitle: "Settle 2,3 (d=5) & 4 (d=5)",
+              statusNote: "4->6 ties d=7 (ways[6]=2); 2->5 (d=6,w=1) & 3->5 ties d=6 (ways[5]=2)",
+              cells: [
+                { label: "5: d=6, w=2", highlight: "success" },
+                { label: "6: d=7, w=2", highlight: "warn" },
+              ],
+            },
+            {
+              stepTitle: "Settle 5 (d=6)",
+              statusNote: "5->6 has 6+1==7 -> ways[6] = 2 + 2 = 4",
+              cells: [
+                { label: "6: d=7, ways=4", highlight: "success" },
+              ],
+            },
+          ],
+        },
+        components: [
+          {
+            label: "64-Bit Distance Array (dist[n])",
+            desc: "Must be `long long` / `long` because `n <= 200` and `time <= 10^9` can sum to `2 * 10^11`.",
+          },
+          {
+            label: "Ways Array (ways[n] mod 10^9 + 7)",
+            desc: "Resets to `ways[u]` on strict improvement and adds `ways[u]` on exact tie.",
+          },
+        ],
+        walkthroughSteps: [
+          "Set `dist[0] = 0`, `ways[0] = 1`, and push `(0, 0)` into min-heap.",
+          "Pop `(d, u)`; skip if `d > dist[u]` (crucial so stale entries never double-count `ways`).",
+          "Relax `(u, v, w)`: reset `ways[v] = ways[u]` on `<`, or add `ways[u]` on `==`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Build undirected weighted adjacency list `adj[n]`.",
+          "Initialize 64-bit `dist[n]` to `INF` (`dist[0] = 0`) and `ways[n]` to `0` (`ways[0] = 1`).",
+          "Push `(0, 0)` into min-heap `pq`.",
+          "Pop `(d, u)`: if `d > dist[u]`, `continue`. For `(v, w)` in `adj[u]`, if `d + w < dist[v]`, set `dist[v] = d + w`, `ways[v] = ways[u]`, and push `(dist[v], v)`; else if `d + w == dist[v]`, set `ways[v] = (ways[v] + ways[u]) % MOD`.",
+          "Return `ways[n - 1]`.",
+        ],
+        pseudocode: `function countPaths(n, roads):
+    adj = undirected weighted adjacency list
+    dist = array(n, INF), ways = array(n, 0)
+    dist[0] = 0, ways[0] = 1
+    pq = MinHeap([(0, 0)])
+    while pq not empty:
+        (d, u) = pq.pop()
+        if d > dist[u]: continue
+        for (v, w) in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                ways[v] = ways[u]
+                pq.push((dist[v], v))
+            else if d + w == dist[v]:
+                ways[v] = (ways[v] + ways[u]) % MOD
+    return ways[n - 1]`,
+      },
+      code: {
+        cpp: `#include <climits>
+#include <functional>
+#include <queue>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int countPaths(int n, vector<vector<int>>& roads) {
+        const long long MOD = 1000000007LL;
+        const long long INF = LLONG_MAX / 4;
+        vector<vector<pair<int, int>>> adj(n);
+        for (const auto& r : roads) {
+            adj[r[0]].push_back({r[1], r[2]});
+            adj[r[1]].push_back({r[0], r[2]});
+        }
+
+        vector<long long> dist(n, INF);
+        vector<long long> ways(n, 0);
+        dist[0] = 0;
+        ways[0] = 1;
+
+        using P = pair<long long, int>;
+        priority_queue<P, vector<P>, greater<P>> pq;
+        pq.push({0, 0});
+
+        while (!pq.empty()) {
+            auto [d, u] = pq.top();
+            pq.pop();
+            if (d > dist[u]) continue;
+
+            for (const auto& edge : adj[u]) {
+                int v = edge.first;
+                long long w = edge.second;
+                if (d + w < dist[v]) {
+                    dist[v] = d + w;
+                    ways[v] = ways[u];
+                    pq.push({dist[v], v});
+                } else if (d + w == dist[v]) {
+                    ways[v] = (ways[v] + ways[u]) % MOD;
+                }
+            }
+        }
+        return static_cast<int>(ways[n - 1]);
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int countPaths(int n, List<List<Integer>> roads) {
+        final long MOD = 1_000_000_007L;
+        final long INF = Long.MAX_VALUE / 4;
+        List<List<int[]>> adj = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (List<Integer> r : roads) {
+            int u = r.get(0), v = r.get(1), w = r.get(2);
+            adj.get(u).add(new int[]{v, w});
+            adj.get(v).add(new int[]{u, w});
+        }
+
+        long[] dist = new long[n];
+        Arrays.fill(dist, INF);
+        long[] ways = new long[n];
+        dist[0] = 0;
+        ways[0] = 1;
+
+        PriorityQueue<long[]> pq = new PriorityQueue<>(Comparator.comparingLong(a -> a[0]));
+        pq.offer(new long[]{0L, 0L});
+
+        while (!pq.isEmpty()) {
+            long[] cur = pq.poll();
+            long d = cur[0];
+            int u = (int) cur[1];
+            if (d > dist[u]) continue;
+
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0];
+                long w = edge[1];
+                if (d + w < dist[v]) {
+                    dist[v] = d + w;
+                    ways[v] = ways[u];
+                    pq.offer(new long[]{dist[v], v});
+                } else if (d + w == dist[v]) {
+                    ways[v] = (ways[v] + ways[u]) % MOD;
+                }
+            }
+        }
+        return (int) ways[n - 1];
+    }
+}`,
+        lineByLineNotes: [
+          "64-bit `dist` (`LLONG_MAX / 4` / `Long.MAX_VALUE / 4`) prevents overflow when edge times up to `10^9` are summed.",
+          "Notice that on `d + w == dist[v]`, we do NOT push `v` into `pq` again because `dist[v]` did not change.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java compute shortest distances and `ways[]` modulo `10^9 + 7` using identical Min-Heap Dijkstra logic.",
+      },
+      complexity: {
+        time: "O((n + m) log n)",
+        space: "O(n + m)",
+        timeExplanation:
+          "Min-heap Dijkstra processes each node once and each edge at most twice in O((n + m) log n) time.",
+        spaceExplanation:
+          "Adjacency list stores 2m entries; `dist`, `ways`, and heap take O(n + m).",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Simple-path DFS counting optimal routes",
+          optimized: "Min-Heap Dijkstra + DP path counter",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(n!)",
+          optimized: "O((n + m) log n)",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(n + m)",
+          optimized: "O(n + m)",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "Finds actual route sets if needed",
+          optimized: "Polynomial O((n + m) log n); aggregates shared suffixes",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "Factorially slow for n > 15",
+          optimized: "Requires strictly positive edge weights (or 0-edge DAG care)",
+        },
+      ],
+      preferableReason:
+        "Dijkstra with DP `ways[]` settles nodes in non-decreasing distance order, counting all shortest paths in O((n + m) log n).",
+      tradeoffNote:
+        "Requires 64-bit integers for `dist` even though `ways` is modulo `10^9 + 7`, because intermediate path durations reach ~2 * 10^11.",
+    },
+    takeaways: {
+      keyConcept:
+        "Dijkstra settles vertices in topological order of the shortest-path DAG, allowing path-count DP to run inside the relaxation loop.",
+      algorithmicPattern: "Dijkstra + Shortest-Path DAG Counting",
+      commonMistakes: [
+        "Using 32-bit `int` for `dist`, causing silent overflow when `time_i = 10^9` and `n = 200`.",
+        "Re-pushing `v` to the heap on `d + w == dist[v]` or omitting `if (d > dist[u]) continue;`, which double-counts `ways`.",
+      ],
+      edgeCases: [
+        "`n = 1` with zero roads returns `1` way (already at destination).",
+        "Two paths of equal weight arriving at an intermediate node before reaching `n - 1` must multiply cleanly via DP addition.",
+      ],
+      interviewTips: [
+        "Explain why pushing on `==` is wrong (causes redundant work and stale-state confusion) while updating `ways[v]` in place works.",
+        "Mention the 64-bit `dist` requirement immediately upon reading `time_i <= 10^9`.",
+      ],
+      relatedProblemIds: [
+        "dijkstra's-algorithm",
+        "print-shortest-path-",
+        "network-delay-time",
+      ],
+    },
+  },
+  {
+    id: "bellman-ford-algorithm",
+    sequenceNumber: 370,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Bellman ford algorithm",
+    difficulty: "Pro",
+    topicTags: ["Graphs"],
+    patternTags: ["Shortest Path"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl:
+        "https://takeuforward.org/practice/dsa/bellman-ford-algorithm",
+      tufBlogUrl:
+        "https://takeuforward.org/blogs/data-structure-and-algorithm/graphs/bellman-ford-algorithm",
+      isPremiumOnTuf: true,
+    },
+    statement: {
+      summary:
+        "Given a directed weighted graph with V vertices (0 to V - 1), E directed edges [u, v, w] (where weights may be negative), and a source vertex S, find the shortest distance from S to every vertex. Use 10^9 for unreachable vertices, or return [-1] if a negative-weight cycle is reachable from S.",
+      inputFormat:
+        "An integer V, an edge list edges of [u, v, w] directed triples, and a source vertex S.",
+      outputFormat:
+        "Return an integer array of length V with shortest distances (10^9 if unreachable), or [-1] if a negative cycle exists.",
+      constraints: [
+        "1 <= V <= 500",
+        "1 <= E <= V * (V - 1)",
+        "-1000 <= w <= 1000",
+        "0 <= S < V",
+      ],
+      examples: [
+        {
+          input:
+            "V = 6, edges = [[3,2,6],[5,3,1],[0,1,5],[1,5,-3],[1,2,-2],[3,4,-2],[2,4,3]], S = 0",
+          output: "[0, 5, 3, 3, 1, 2]",
+          explanation:
+            "0->1 (5), 0->1->2 (3), 0->1->5->3 (3), 0->1->5->3->4 (1), 0->1->5 (2).",
+        },
+        {
+          input: "V = 2, edges = [[0, 1, 9]], S = 0",
+          output: "[0, 9]",
+          explanation: "Only edge 0 -> 1 exists with weight 9.",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `vector<int> bellman_ford(int V, vector<vector<int>>& edges, int S)` | Java: `static int[] bellman_ford(int V, ArrayList<ArrayList<Integer>> edges, int S)`.",
+    },
+    bruteForce: {
+      label: "Standard V - 1 Full-Pass Bellman-Ford + V-th Cycle Check",
+      intuition: {
+        thinking:
+          "Dijkstra fails when edges have negative weights because settling a vertex once does not prevent a later negative edge from lowering its distance. Relaxing all edges repeatedly handles negative weights without assuming greedy finality.",
+        coreIdea:
+          "Initialize `dist[S] = 0` and all other `dist[i] = INF`. Perform `V - 1` full passes over every edge `(u, v, w)`, relaxing `dist[v] = min(dist[v], dist[u] + w)` whenever `dist[u] != INF`. Run one `V`-th pass: if any edge still improves `dist[v]`, a negative cycle is reachable, so return `[-1]`.",
+        whyItWorks:
+          "Any shortest simple path in a `V`-vertex graph uses at most `V - 1` edges. After `k` passes, every shortest path of at most `k` edges is finalized; therefore any improvement on pass `V` implies a cycle of negative total weight.",
+      },
+      visual: {
+        title: "Negative-Weight Relaxation on Example 1 (V = 6, S = 0)",
+        caption: "Edge 1->5 (-3) and 3->4 (-2) settle multi-hop negative paths within V - 1 = 5 passes.",
+        spec: {
+          kind: "graph",
+          directed: true,
+          viewBoxWidth: 400,
+          viewBoxHeight: 200,
+          nodes: [
+            { id: "0", x: 45, y: 100, label: "0 (S)", sub: "d=0", highlight: "accent" },
+            { id: "1", x: 130, y: 100, label: "1", sub: "d=5", highlight: "success" },
+            { id: "2", x: 225, y: 40, label: "2", sub: "d=3", highlight: "success" },
+            { id: "5", x: 225, y: 160, label: "5", sub: "d=2", highlight: "success" },
+            { id: "3", x: 305, y: 120, label: "3", sub: "d=3", highlight: "success" },
+            { id: "4", x: 365, y: 65, label: "4", sub: "d=1", highlight: "success" },
+          ],
+          edges: [
+            { from: "0", to: "1", weight: "5", highlight: true },
+            { from: "1", to: "2", weight: "-2", highlight: true },
+            { from: "1", to: "5", weight: "-3", highlight: true },
+            { from: "5", to: "3", weight: "1", highlight: true },
+            { from: "3", to: "4", weight: "-2", highlight: true },
+            { from: "3", to: "2", weight: "6" },
+            { from: "2", to: "4", weight: "3" },
+          ],
+        },
+        components: [
+          {
+            label: "Reachability Guard (`dist[u] != INF`)",
+            desc: "Prevents unreachable negative edges from falsely relaxing `INF` down to `INF - w`.",
+          },
+          {
+            label: "V-th Pass Cycle Detector",
+            desc: "Checks whether any edge can still strictly decrease `dist[v]` after `V - 1` rounds.",
+          },
+        ],
+        walkthroughSteps: [
+          "Set `dist[0..V-1] = INF`, `dist[S] = 0`.",
+          "Repeat `V - 1` times: iterate all `E` edges and relax reachable improvements.",
+          "Scan all `E` edges once more: return `[-1]` if any relaxation occurs, else return `dist` (mapping `INF` to `10^9`).",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Initialize 64-bit `dist[V]` to `INF` (`1e15`), and set `dist[S] = 0`.",
+          "Loop `V - 1` times over all edges `[u, v, w]`: if `dist[u] != INF && dist[u] + w < dist[v]`, set `dist[v] = dist[u] + w`.",
+          "Run one more scan over all edges: if any `dist[u] != INF && dist[u] + w < dist[v]`, return `[-1]`.",
+          "Convert remaining `INF` values to `1000000000` (`10^9`) and return the array.",
+        ],
+        pseudocode: `function bellman_ford(V, edges, S):
+    INF_SENTINEL = 10^9
+    dist = array(V, INF_LARGE)
+    dist[S] = 0
+    repeat V - 1 times:
+        for (u, v, w) in edges:
+            if dist[u] != INF_LARGE and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+    for (u, v, w) in edges:
+        if dist[u] != INF_LARGE and dist[u] + w < dist[v]:
+            return [-1]
+    replace INF_LARGE with 10^9 in dist
+    return dist`,
+      },
+      code: {
+        cpp: `#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    vector<int> bellman_ford(int V, vector<vector<int>>& edges, int S) {
+        const long long INF = 1e15;
+        vector<long long> dist(V, INF);
+        dist[S] = 0;
+
+        for (int iter = 0; iter < V - 1; ++iter) {
+            for (const auto& e : edges) {
+                int u = e[0], v = e[1], w = e[2];
+                if (dist[u] != INF && dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                }
+            }
+        }
+
+        for (const auto& e : edges) {
+            int u = e[0], v = e[1], w = e[2];
+            if (dist[u] != INF && dist[u] + w < dist[v]) {
+                return {-1};
+            }
+        }
+
+        vector<int> ans(V, 1000000000);
+        for (int i = 0; i < V; ++i) {
+            if (dist[i] != INF) ans[i] = static_cast<int>(dist[i]);
+        }
+        return ans;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public static int[] bellman_ford(int V,
+                                     ArrayList<ArrayList<Integer>> edges, int S) {
+        final long INF = (long) 1e15;
+        long[] dist = new long[V];
+        Arrays.fill(dist, INF);
+        dist[S] = 0;
+
+        for (int iter = 0; iter < V - 1; iter++) {
+            for (ArrayList<Integer> e : edges) {
+                int u = e.get(0), v = e.get(1), w = e.get(2);
+                if (dist[u] != INF && dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                }
+            }
+        }
+
+        for (ArrayList<Integer> e : edges) {
+            int u = e.get(0), v = e.get(1), w = e.get(2);
+            if (dist[u] != INF && dist[u] + w < dist[v]) {
+                return new int[]{-1};
+            }
+        }
+
+        int[] ans = new int[V];
+        for (int i = 0; i < V; i++) {
+            ans[i] = dist[i] == INF ? 1_000_000_000 : (int) dist[i];
+        }
+        return ans;
+    }
+}`,
+        lineByLineNotes: [
+          "Java signature keeps `static int[] bellman_ford(int V, ArrayList<ArrayList<Integer>> edges, int S)` matching the platform starter.",
+          "Using `1e15` internally and mapping `INF -> 10^9` at the end prevents any ambiguity with valid large distances.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run V - 1 full Bellman-Ford passes plus a V-th negative-cycle verification pass.",
+      },
+      complexity: {
+        time: "O(V * E)",
+        space: "O(V)",
+        timeExplanation:
+          "Performs V - 1 full passes over all E edges (plus 1 cycle-check pass), always taking Theta(V * E) time.",
+        spaceExplanation:
+          "Maintains only the distance array of size V (no adjacency list needed).",
+      },
+    },
+    optimized: {
+      label: "Queue-Optimized Bellman-Ford (SPFA with Relax-Count Cycle Guard)",
+      intuition: {
+        thinking:
+          "In standard Bellman-Ford, most edges checked in later passes originate from vertices whose `dist[u]` never changed since the previous pass.",
+        coreIdea:
+          "Build an adjacency list and maintain a FIFO queue of vertices whose `dist[u]` recently improved (`SPFA`). Only relax outgoing edges from popped vertices; track `relaxCount[v]` and immediately return `[-1]` if any vertex is relaxed `V` times.",
+        whyItWorks:
+          "A vertex `v` can only propagate improvements if `dist[v]` decreased. In any graph without reachable negative cycles, every shortest simple path has at most `V - 1` edges, so no vertex can be relaxed `V` or more times.",
+        bruteForceBottleneck:
+          "Blindly scans all `E` edges for all `V - 1` iterations even when distances converge in just 2 or 3 hops.",
+        eliminatedWork:
+          "Skips edges from unchanged or unreachable vertices and halts immediately upon detecting `relaxCount[v] >= V`.",
+        techniqueUsed: "Shortest Path Faster Algorithm (Queue Bellman-Ford)",
+        comparisonWithBruteForce:
+          "Matches O(V * E) worst-case bound while achieving O(E) average runtime on sparse/typical graphs.",
+      },
+      visual: {
+        title: "SPFA Queue Propagation on Example 1",
+        caption: "Only nodes whose distances decrease enter the queue: 0 -> 1 -> (2, 5) -> 3 -> 4.",
+        spec: {
+          kind: "state-steps",
+          steps: [
+            {
+              stepTitle: "Pop 0 -> Push 1",
+              statusNote: "dist[1]=5, relaxCount[1]=1",
+              cells: [
+                { label: "0: d=0", highlight: "accent" },
+                { label: "1: d=5", highlight: "success" },
+              ],
+            },
+            {
+              stepTitle: "Pop 1 -> Push 2, 5",
+              statusNote: "dist[2]=3, dist[5]=2; negative edges processed immediately",
+              cells: [
+                { label: "2: d=3", highlight: "success" },
+                { label: "5: d=2", highlight: "success" },
+              ],
+            },
+            {
+              stepTitle: "Pop 5 -> 3 -> 4",
+              statusNote: "dist[3]=3, dist[4]=1; queue empties in 1 pass!",
+              cells: [
+                { label: "3: d=3", highlight: "success" },
+                { label: "4: d=1", highlight: "success" },
+              ],
+            },
+          ],
+        },
+        components: [
+          {
+            label: "In-Queue Flag (`inQueue[V]`)",
+            desc: "Prevents queuing duplicate copies of a vertex while it is already waiting to expand.",
+          },
+          {
+            label: "Relaxation Counter (`relaxCount[V]`)",
+            desc: "Triggers immediate `[-1]` return the moment `relaxCount[v] >= V`.",
+          },
+        ],
+        walkthroughSteps: [
+          "Build adjacency list and push `S` with `dist[S] = 0, inQueue[S] = true`.",
+          "Pop `u`, set `inQueue[u] = false`, and relax outgoing edges `(u, v, w)`.",
+          "On improvement, increment `relaxCount[v]`; return `[-1]` if `>= V`, else enqueue `v` if `!inQueue[v]`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Build directed weighted adjacency list `adj[V]`.",
+          "Initialize `dist[V]` to `INF` (`dist[S] = 0`), `relaxCount[V] = 0`, `inQueue[V] = false`, and push `S`.",
+          "Pop `u` and set `inQueue[u] = false`. For `(v, w)` in `adj[u]`, if `dist[u] + w < dist[v]`, set `dist[v] = dist[u] + w`.",
+          "Increment `relaxCount[v]`; if `relaxCount[v] >= V`, return `[-1]` immediately; if `!inQueue[v]`, push `v` and set `inQueue[v] = true`.",
+          "Map remaining `INF` values to `10^9` and return.",
+        ],
+        pseudocode: `function bellman_ford(V, edges, S):
+    adj = directed weighted adjacency list
+    dist = array(V, INF_LARGE), dist[S] = 0
+    inQueue = array(V, false), cnt = array(V, 0)
+    q = Queue([S]), inQueue[S] = true
+    while q not empty:
+        u = q.pop(); inQueue[u] = false
+        for (v, w) in adj[u]:
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                cnt[v] += 1
+                if cnt[v] >= V: return [-1]
+                if not inQueue[v]:
+                    q.push(v); inQueue[v] = true
+    replace INF_LARGE with 10^9 in dist
+    return dist`,
+      },
+      code: {
+        cpp: `#include <queue>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    vector<int> bellman_ford(int V, vector<vector<int>>& edges, int S) {
+        const long long INF = 1e15;
+        vector<vector<pair<int, int>>> adj(V);
+        for (const auto& e : edges) {
+            adj[e[0]].push_back({e[1], e[2]});
+        }
+
+        vector<long long> dist(V, INF);
+        vector<int> cnt(V, 0);
+        vector<bool> inQueue(V, false);
+        dist[S] = 0;
+
+        queue<int> q;
+        q.push(S);
+        inQueue[S] = true;
+
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            inQueue[u] = false;
+
+            for (const auto& edge : adj[u]) {
+                int v = edge.first;
+                int w = edge.second;
+                if (dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    if (++cnt[v] >= V) return {-1};
+                    if (!inQueue[v]) {
+                        q.push(v);
+                        inQueue[v] = true;
+                    }
+                }
+            }
+        }
+
+        vector<int> ans(V, 1000000000);
+        for (int i = 0; i < V; ++i) {
+            if (dist[i] != INF) ans[i] = static_cast<int>(dist[i]);
+        }
+        return ans;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public static int[] bellman_ford(int V,
+                                     ArrayList<ArrayList<Integer>> edges, int S) {
+        final long INF = (long) 1e15;
+        List<List<int[]>> adj = new ArrayList<>(V);
+        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());
+        for (ArrayList<Integer> e : edges) {
+            adj.get(e.get(0)).add(new int[]{e.get(1), e.get(2)});
+        }
+
+        long[] dist = new long[V];
+        Arrays.fill(dist, INF);
+        int[] cnt = new int[V];
+        boolean[] inQueue = new boolean[V];
+        dist[S] = 0;
+
+        Queue<Integer> q = new ArrayDeque<>();
+        q.offer(S);
+        inQueue[S] = true;
+
+        while (!q.isEmpty()) {
+            int u = q.poll();
+            inQueue[u] = false;
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0], w = edge[1];
+                if (dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    if (++cnt[v] >= V) return new int[]{-1};
+                    if (!inQueue[v]) {
+                        q.offer(v);
+                        inQueue[v] = true;
+                    }
+                }
+            }
+        }
+
+        int[] ans = new int[V];
+        for (int i = 0; i < V; i++) {
+            ans[i] = dist[i] == INF ? 1_000_000_000 : (int) dist[i];
+        }
+        return ans;
+    }
+}`,
+        lineByLineNotes: [
+          "Notice `cnt[v]` increments on every relaxation of `v` (not just on queue push), guaranteeing termination if a negative cycle exists.",
+          "Because SPFA starts strictly from `S`, negative cycles unreachable from `S` are ignored, matching standard `dist[u] != INF` Bellman-Ford.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run SPFA with identical `cnt[v] >= V` negative-cycle exit and `10^9` unreachable sentinel.",
+      },
+      complexity: {
+        time: "O(E) average, O(V * E) worst",
+        space: "O(V + E)",
+        timeExplanation:
+          "Typically visits each edge a small constant number of times; worst-case adversarial graphs degrade to O(V * E).",
+        spaceExplanation:
+          "Stores adjacency list of size E plus O(V) arrays and queue.",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Full V - 1 pass Bellman-Ford",
+          optimized: "Queue-Optimized Bellman-Ford (SPFA)",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(V * E) always",
+          optimized: "O(E) average, O(V * E) worst",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(V)",
+          optimized: "O(V + E)",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "Zero adjacency list needed; predictable O(V * E)",
+          optimized: "Much faster on sparse graphs and early negative-cycle exit",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "Always performs V - 1 full passes even after convergence",
+          optimized: "Requires O(V + E) space and still O(V * E) on adversarial inputs",
+        },
+      ],
+      preferableReason:
+        "SPFA eliminates redundant scans over unchanged edges while detecting negative cycles immediately upon the V-th relaxation.",
+      tradeoffNote:
+        "For strictly tight memory or adversarial test cases designed to break SPFA, early-exit standard Bellman-Ford (breaking when a pass makes 0 updates) keeps O(V) space with deterministic runtime.",
+    },
+    takeaways: {
+      keyConcept:
+        "Shortest simple paths have at most `V - 1` edges, so any improvement after `V - 1` relaxations proves a reachable negative-weight cycle.",
+      algorithmicPattern: "Bellman-Ford / SPFA Negative-Edge Shortest Path",
+      commonMistakes: [
+        "Relaxing edges where `dist[u] == INF` (`10^9`), which turns unreachable vertices into `10^9 - 5` via negative edges.",
+        "Forgetting to return `[-1]` when a negative-weight cycle is detected on the V-th relaxation.",
+      ],
+      edgeCases: [
+        "Disconnected negative cycle unreachable from `S` should not trigger `-1` because `S` cannot reach it.",
+        "Unreachable positive vertices must keep sentinel value `10^9`.",
+      ],
+      interviewTips: [
+        "Explain why `V - 1` passes suffice and why Dijkstra fails on negative edges (greedy settlement assumption breaks).",
+        "Mention early-stopping Bellman-Ford and SPFA as practical speedups.",
+      ],
+      relatedProblemIds: [
+        "cheapest-flight-within-k-stops",
+        "floyd-warshall-algorithm",
+        "dijkstra's-algorithm",
+      ],
+    },
+  },
+  {
+    id: "floyd-warshall-algorithm",
+    sequenceNumber: 371,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Floyd warshall algorithm",
+    difficulty: "Pro",
+    topicTags: ["Graphs"],
+    patternTags: ["Shortest Path"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl:
+        "https://takeuforward.org/practice/dsa/floyd-warshall-algorithm",
+      isPremiumOnTuf: true,
+    },
+    statement: {
+      summary:
+        "Given a directed weighted graph of n vertices (0 to n - 1) represented as an n x n adjacency matrix where matrix[i][j] gives the edge weight from i to j (or -1 if no direct edge exists), compute the all-pairs shortest path distances in-place. Unreachable pairs must remain -1.",
+      inputFormat:
+        "An n x n integer matrix where -1 represents absence of an edge and non-negative values represent edge weights.",
+      outputFormat:
+        "Modify matrix in-place so matrix[i][j] holds the shortest distance from vertex i to vertex j, or -1 if unreachable.",
+      constraints: [
+        "1 <= n <= 100",
+        "-1 <= matrix[i][j] <= 1000",
+      ],
+      examples: [
+        {
+          input:
+            "matrix = [[0, 2, -1, -1], [1, 0, 3, -1], [-1, -1, 0, 1], [3, 5, 4, 0]]",
+          output:
+            "[[0, 2, 5, 6], [1, 0, 3, 4], [4, 6, 0, 1], [3, 5, 4, 0]]",
+          explanation:
+            "Shortest path 0 -> 1 -> 2 -> 3 has cost 2 + 3 + 1 = 6, updating matrix[0][3] from -1 to 6.",
+        },
+        {
+          input: "matrix = [[0, 25], [-1, 0]]",
+          output: "[[0, 25], [-1, 0]]",
+          explanation: "No indirect paths exist; 1 cannot reach 0 so matrix[1][0] remains -1.",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `void shortestDistance(vector<vector<int>>& matrix)` | Java: `public void shortestDistance(int[][] matrix)`.",
+    },
+    bruteForce: {
+      label: "All-Sources Bellman-Ford Over Adjacency Matrix",
+      intuition: {
+        thinking:
+          "All-pairs shortest paths can be computed by solving single-source shortest paths independently from each vertex `s = 0 .. n - 1`. Using Bellman-Ford from each source handles arbitrary edges in the matrix.",
+        coreIdea:
+          "Extract all directed edges `(u, v, w)` where `matrix[u][v] != -1`. For each source `s`, run `n - 1` Bellman-Ford passes to compute `dist[0..n-1]`, then store results back into row `matrix[s]`.",
+        whyItWorks:
+          "Bellman-Ford correctly computes shortest paths from a fixed source `s` to all vertices in `n - 1` iterations, so repeating it across all `n` sources yields the complete distance matrix.",
+      },
+      visual: {
+        title: "All-Pairs Distance Resolution (Example 1, n = 4)",
+        caption: "Initial matrix has -1 for missing edges; repeated source passes fill indirect shortest paths.",
+        spec: {
+          kind: "matrix-dp",
+          rowHeaders: ["0", "1", "2", "3"],
+          colHeaders: ["0", "1", "2", "3"],
+          cells: [
+            [{ value: "0" }, { value: "2" }, { value: "5 (0-1-2)", highlight: "success" }, { value: "6 (0-1-2-3)", highlight: "success" }],
+            [{ value: "1" }, { value: "0" }, { value: "3" }, { value: "4 (1-2-3)", highlight: "success" }],
+            [{ value: "4 (2-3-0)", highlight: "accent" }, { value: "6 (2-3-0-1)", highlight: "accent" }, { value: "0" }, { value: "1" }],
+            [{ value: "3" }, { value: "5" }, { value: "4" }, { value: "0" }],
+          ],
+          footnote: "Highlighted cells were initially -1 and get resolved via 2-hop or 3-hop paths.",
+        },
+        components: [
+          {
+            label: "Edge List Extraction",
+            desc: "Collects all `(u, v, matrix[u][v])` entries with `matrix[u][v] != -1` once upfront.",
+          },
+          {
+            label: "Source-by-Source Row Writeback",
+            desc: "Builds a temporary `res[n][n]` before copying back so earlier rows never mutate edges while later sources run.",
+          },
+        ],
+        walkthroughSteps: [
+          "Collect all directed edges `(u, v, w)` where `matrix[u][v] != -1`.",
+          "For each source `s` in `0..n-1`, run `n - 1` Bellman-Ford passes into `dist`.",
+          "Store `-1` for unreachable entries and copy `res` back into `matrix` in-place.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Extract all edges `(u, v, w)` where `matrix[u][v] != -1`.",
+          "Allocate `res[n][n]` initialized to `-1`.",
+          "For each source `s` from `0` to `n - 1`, run `n - 1` Bellman-Ford passes over the edge list starting from `dist[s] = 0`.",
+          "Write `dist[j]` (or `-1` if `INF`) into `res[s][j]`, then copy `res` back into `matrix`.",
+        ],
+        pseudocode: `function shortestDistance(matrix):
+    n = matrix.length
+    edges = [(u, v, matrix[u][v]) for all u, v where matrix[u][v] != -1]
+    res = matrix(n, n, -1)
+    for s from 0 to n - 1:
+        dist = array(n, INF_LARGE), dist[s] = 0
+        repeat n - 1 times:
+            for (u, v, w) in edges:
+                if dist[u] != INF_LARGE and dist[u] + w < dist[v]:
+                    dist[v] = dist[u] + w
+        for j from 0 to n - 1:
+            res[s][j] = -1 if dist[j] == INF_LARGE else dist[j]
+    copy res into matrix`,
+      },
+      code: {
+        cpp: `#include <array>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    void shortestDistance(vector<vector<int>>& matrix) {
+        int n = static_cast<int>(matrix.size());
+        vector<array<int, 3>> edges;
+        for (int u = 0; u < n; ++u) {
+            for (int v = 0; v < n; ++v) {
+                if (matrix[u][v] != -1 && u != v) {
+                    edges.push_back({u, v, matrix[u][v]});
+                }
+            }
+        }
+
+        const long long INF = 1e15;
+        vector<vector<int>> res(n, vector<int>(n, -1));
+        for (int s = 0; s < n; ++s) {
+            vector<long long> dist(n, INF);
+            dist[s] = 0;
+            for (int iter = 0; iter < n - 1; ++iter) {
+                bool changed = false;
+                for (const auto& e : edges) {
+                    if (dist[e[0]] != INF && dist[e[0]] + e[2] < dist[e[1]]) {
+                        dist[e[1]] = dist[e[0]] + e[2];
+                        changed = true;
+                    }
+                }
+                if (!changed) break;
+            }
+            for (int j = 0; j < n; ++j) {
+                if (dist[j] != INF) res[s][j] = static_cast<int>(dist[j]);
+            }
+        }
+        matrix = res;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public void shortestDistance(int[][] matrix) {
+        int n = matrix.length;
+        List<int[]> edges = new ArrayList<>();
+        for (int u = 0; u < n; u++) {
+            for (int v = 0; v < n; v++) {
+                if (matrix[u][v] != -1 && u != v) {
+                    edges.add(new int[]{u, v, matrix[u][v]});
+                }
+            }
+        }
+
+        final long INF = (long) 1e15;
+        int[][] res = new int[n][n];
+        for (int[] row : res) Arrays.fill(row, -1);
+
+        for (int s = 0; s < n; s++) {
+            long[] dist = new long[n];
+            Arrays.fill(dist, INF);
+            dist[s] = 0;
+            for (int iter = 0; iter < n - 1; iter++) {
+                boolean changed = false;
+                for (int[] e : edges) {
+                    if (dist[e[0]] != INF && dist[e[0]] + e[2] < dist[e[1]]) {
+                        dist[e[1]] = dist[e[0]] + e[2];
+                        changed = true;
+                    }
+                }
+                if (!changed) break;
+            }
+            for (int j = 0; j < n; j++) {
+                if (dist[j] != INF) res[s][j] = (int) dist[j];
+            }
+        }
+
+        for (int i = 0; i < n; i++) {
+            System.arraycopy(res[i], 0, matrix[i], 0, n);
+        }
+    }
+}`,
+        lineByLineNotes: [
+          "Results are staged in `res` before copying into `matrix` so updating row `0` does not corrupt edge weights read by later sources.",
+          "Breaking early when `!changed` avoids redundant passes once distances from source `s` stabilize.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java compute all-pairs shortest distances via n Bellman-Ford runs and update `matrix` in place.",
+      },
+      complexity: {
+        time: "O(n^2 * E) = O(n^4)",
+        space: "O(n^2)",
+        timeExplanation:
+          "Running n-pass Bellman-Ford from each of n vertices over up to E = n^2 edges takes O(n^4) worst-case time.",
+        spaceExplanation:
+          "Extracted edge list and staging matrix `res` require O(n^2) space.",
+      },
+    },
+    optimized: {
+      label: "In-Place Floyd-Warshall Dynamic Programming",
+      intuition: {
+        thinking:
+          "Instead of running `n` separate single-source searches, we can build shortest paths bottom-up by gradually expanding the set of allowed intermediate vertices `{0, ..., k}`.",
+        coreIdea:
+          "Convert `-1` entries to `INF` (`1e9`). Loop `k` from `0` to `n - 1` as the outermost loop, and for every pair `(i, j)`, relax `matrix[i][j] = min(matrix[i][j], matrix[i][k] + matrix[k][j])` whenever both legs are reachable. Finally convert any remaining `INF` back to `-1`.",
+        whyItWorks:
+          "By induction on `k`, after iteration `k`, `matrix[i][j]` holds the shortest path from `i` to `j` using only intermediate vertices in `{0..k}`. Allowing `k` as a midpoint either keeps the old best path or stitches `i -> ... -> k` and `k -> ... -> j`.",
+        bruteForceBottleneck:
+          "Running single-source Bellman-Ford from every vertex repeats overlapping intermediate subpaths in O(n^4) worst-case time.",
+        eliminatedWork:
+          "Shares all intermediate path computations across every `(i, j)` pair in a single `n^3` triple loop with zero extra memory.",
+        techniqueUsed: "All-Pairs Shortest Path DP (Floyd-Warshall)",
+        comparisonWithBruteForce:
+          "Reduces dense-graph time from O(n^4) to O(n^3) and auxiliary space from O(n^2) to O(1).",
+      },
+      visual: {
+        title: "Floyd-Warshall Pivot k = 1, 2 on Example 1",
+        caption: "k=1 unlocks 0->1->2 (5); k=2 unlocks 0->2->3 (6) and 1->2->3 (4).",
+        spec: {
+          kind: "state-steps",
+          steps: [
+            {
+              stepTitle: "Pivot k = 0",
+              statusNote: "3->0->1 = 3+2 = 5 (already 5)",
+              cells: [
+                { label: "m[3][1]=5" },
+                { label: "m[0][2]=-1" },
+              ],
+            },
+            {
+              stepTitle: "Pivot k = 1",
+              statusNote: "0->1->2 = 2+3 = 5 updates m[0][2]",
+              cells: [
+                { label: "m[0][2]=5", highlight: "success" },
+              ],
+            },
+            {
+              stepTitle: "Pivot k = 2, 3",
+              statusNote: "k=2 fills m[0][3]=6, m[1][3]=4; k=3 fills m[2][0]=4, m[2][1]=6",
+              cells: [
+                { label: "m[0][3]=6", highlight: "success" },
+                { label: "m[1][3]=4", highlight: "success" },
+                { label: "m[2][0]=4", highlight: "accent" },
+                { label: "m[2][1]=6", highlight: "accent" },
+              ],
+            },
+          ],
+        },
+        components: [
+          {
+            label: "Outermost Intermediate Pivot `k`",
+            desc: "`k` MUST be the outermost loop so paths via `<= k` are finalized before `k` is used to bridge `i -> j`.",
+          },
+          {
+            label: "In-Place Sentinel Conversion",
+            desc: "Maps `-1 <-> 10^9` at start/end so `matrix` itself serves as the DP table.",
+          },
+        ],
+        walkthroughSteps: [
+          "Replace `-1` with `INF = 10^9` (leaving diagonal `matrix[i][i] = 0`).",
+          "For `k = 0..n-1`, `i = 0..n-1`, `j = 0..n-1`: update `matrix[i][j]` via `k` if both legs != `INF`.",
+          "Restore any remaining `INF` entries back to `-1`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Convert every `matrix[i][j] == -1` to `INF = 10^9` (`matrix[i][i] = 0`).",
+          "Loop intermediate vertex `k` from `0` to `n - 1`.",
+          "For every `i` and `j` from `0` to `n - 1`, if `matrix[i][k] != INF` and `matrix[k][j] != INF`, set `matrix[i][j] = min(matrix[i][j], matrix[i][k] + matrix[k][j])`.",
+          "Convert every remaining `INF` entry back to `-1`.",
+        ],
+        pseudocode: `function shortestDistance(matrix):
+    n = matrix.length
+    INF = 10^9
+    for i from 0 to n - 1:
+        for j from 0 to n - 1:
+            if matrix[i][j] == -1: matrix[i][j] = INF
+            if i == j: matrix[i][j] = 0
+    for k from 0 to n - 1:
+        for i from 0 to n - 1:
+            for j from 0 to n - 1:
+                if matrix[i][k] != INF and matrix[k][j] != INF:
+                    matrix[i][j] = min(matrix[i][j], matrix[i][k] + matrix[k][j])
+    for i from 0 to n - 1:
+        for j from 0 to n - 1:
+            if matrix[i][j] == INF: matrix[i][j] = -1`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    void shortestDistance(vector<vector<int>>& matrix) {
+        int n = static_cast<int>(matrix.size());
+        const int INF = 1000000000;
+
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                if (matrix[i][j] == -1) matrix[i][j] = INF;
+                if (i == j) matrix[i][j] = 0;
+            }
+        }
+
+        for (int k = 0; k < n; ++k) {
+            for (int i = 0; i < n; ++i) {
+                if (matrix[i][k] == INF) continue;
+                for (int j = 0; j < n; ++j) {
+                    if (matrix[k][j] != INF) {
+                        matrix[i][j] = min(matrix[i][j], matrix[i][k] + matrix[k][j]);
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < n; ++i) {
+            for (int j = 0; j < n; ++j) {
+                if (matrix[i][j] == INF) matrix[i][j] = -1;
+            }
+        }
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public void shortestDistance(int[][] matrix) {
+        int n = matrix.length;
+        final int INF = 1_000_000_000;
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (matrix[i][j] == -1) matrix[i][j] = INF;
+                if (i == j) matrix[i][j] = 0;
+            }
+        }
+
+        for (int k = 0; k < n; k++) {
+            for (int i = 0; i < n; i++) {
+                if (matrix[i][k] == INF) continue;
+                for (int j = 0; j < n; j++) {
+                    if (matrix[k][j] != INF) {
+                        matrix[i][j] = Math.min(matrix[i][j], matrix[i][k] + matrix[k][j]);
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                if (matrix[i][j] == INF) matrix[i][j] = -1;
+            }
+        }
+    }
+}`,
+        lineByLineNotes: [
+          "Skipping `matrix[i][k] == INF` before the innermost `j` loop gives a clean constant-factor speedup on sparse matrices.",
+          "Because both legs are checked against `INF`, `matrix[i][k] + matrix[k][j]` never overflows 32-bit `int` (max sum <= `2 * 10^5`).",
+        ],
+        equivalenceNote:
+          "Both C++ and Java execute identical in-place O(n^3) Floyd-Warshall with O(1) auxiliary space.",
+      },
+      complexity: {
+        time: "O(n^3)",
+        space: "O(1)",
+        timeExplanation:
+          "Three nested loops of length n execute in Theta(n^3) time.",
+        spaceExplanation:
+          "Updates `matrix` completely in-place with no auxiliary matrices.",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Repeated Bellman-Ford from each vertex",
+          optimized: "In-place Floyd-Warshall DP",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(n^2 * E) = O(n^4)",
+          optimized: "O(n^3)",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(n^2)",
+          optimized: "O(1) auxiliary",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "Handles sparse graphs with early stop",
+          optimized: "Extremely concise 10-line triple loop, O(1) extra space",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "O(n^4) on dense graphs",
+          optimized: "Always O(n^3) even on very sparse graphs",
+        },
+      ],
+      preferableReason:
+        "Floyd-Warshall solves all-pairs shortest paths in O(n^3) time with O(1) extra space directly on the adjacency matrix.",
+      tradeoffNote:
+        "If all weights are non-negative and the graph is sparse, running Dijkstra from each vertex (`O(n * (n + E) log n)`) beats O(n^3).",
+    },
+    takeaways: {
+      keyConcept:
+        "Looping over the intermediate pivot vertex `k` outermost decomposes all-pairs shortest paths into simple `O(n^3)` dynamic programming.",
+      algorithmicPattern: "All-Pairs Shortest Path DP (Floyd-Warshall)",
+      commonMistakes: [
+        "Placing `k` as the innermost loop (`i, j, k`) instead of the outermost loop (`k, i, j`), which fails to chain multi-hop routes.",
+        "Adding `INF + INF` without checking reachability, causing signed integer overflow or spurious updates.",
+      ],
+      edgeCases: [
+        "Disjoint/one-way components must preserve `-1` after converting `INF` back.",
+        "Self-loops or `n = 1` matrices (`[[0]]`) must keep `matrix[i][i] = 0` (unless negative cycles are checked).",
+      ],
+      interviewTips: [
+        "Explain how checking `matrix[i][i] < 0` after the triple loop detects negative-weight cycles.",
+        "Compare O(n^3) Floyd-Warshall against V-times Dijkstra (`O(V(V+E) log V)`) for sparse vs dense graphs.",
+      ],
+      relatedProblemIds: [
+        "find-the-city-with-the-smallest-number-of-neighbors",
+        "bellman-ford-algorithm",
+        "dijkstra's-algorithm",
+      ],
+    },
+  },
+  {
+    id: "find-the-city-with-the-smallest-number-of-neighbors",
+    sequenceNumber: 372,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Find the city with the smallest number of neighbors",
+    difficulty: "Pro",
+    topicTags: ["Graphs", "Dynamic Programming"],
+    patternTags: ["Shortest Path"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl:
+        "https://takeuforward.org/practice/dsa/find-the-city-with-the-smallest-number-of-neighbors",
+      leetcodeUrl:
+        "https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance/",
+      tufBlogUrl:
+        "https://takeuforward.org/blogs/data-structure-and-algorithm/graphs/find-city-smallest-number-neighbors-threshold-distance",
+      isPremiumOnTuf: false,
+    },
+    statement: {
+      summary:
+        "Given n cities numbered 0 to n - 1, m bidirectional weighted edges [from, to, weight], and an integer distanceThreshold, find the city that can reach the fewest other cities within a shortest path distance at most distanceThreshold. If multiple cities tie for the smallest reachable count, return the city with the greatest index.",
+      inputFormat:
+        "Integers n, m, and distanceThreshold, and a 2D array edges of [u, v, w] bidirectional edge triples.",
+      outputFormat:
+        "Return the index of the city with the fewest reachable neighbors within distanceThreshold (breaking ties by largest city number).",
+      constraints: [
+        "1 <= n <= 100",
+        "1 <= m <= n * (n - 1) / 2",
+        "0 <= from < to < n",
+        "1 <= weight, distanceThreshold <= 10^4",
+      ],
+      examples: [
+        {
+          input:
+            "n = 4, m = 4, edges = [[0,1,3],[1,2,1],[1,3,4],[2,3,1]], distanceThreshold = 4",
+          output: "3",
+          explanation:
+            "Cities 0 and 3 each reach 2 neighbors within distance 4 (0->{1,2}, 3->{1,2}); tie-breaker picks largest index 3.",
+        },
+        {
+          input:
+            "n = 3, m = 2, edges = [[0,1,1],[0,2,3]], distanceThreshold = 2",
+          output: "2",
+          explanation:
+            "City 0 reaches {1} (count 1), City 1 reaches {0} (count 1), City 2 reaches {} (count 0). Output is 2.",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `int findCity(int n, int m, vector<vector<int>>& edges, int distanceThreshold)` | Java: `public int findCity(int n, int m, int edges[][], int distanceThreshold)`.",
+    },
+    bruteForce: {
+      label: "Repeated Bellman-Ford From Every City",
+      intuition: {
+        thinking:
+          "To count how many cities each city `s` can reach within `distanceThreshold`, we can compute single-source shortest distances independently from every `s = 0 .. n - 1`.",
+        coreIdea:
+          "For each city `s`, run `n - 1` Bellman-Ford passes over all `m` undirected edges (relaxing both directions `u -> v` and `v -> u`), count how many cities `j != s` satisfy `dist[j] <= distanceThreshold`, and track the city with minimum count (`<=` breaks ties in favor of larger `s`).",
+        whyItWorks:
+          "Bellman-Ford guarantees exact shortest distances from `s` in `n - 1` iterations, and iterating `s` from `0` to `n - 1` with `cnt <= bestCnt` naturally selects the greatest city index on ties.",
+      },
+      visual: {
+        title: "Threshold Reachability Counts (Example 1, threshold = 4)",
+        caption: "0 reaches {1,2} (2), 1 reaches {0,2,3} (3), 2 reaches {0,1,3} (3), 3 reaches {1,2} (2) -> max index 3.",
+        spec: {
+          kind: "graph",
+          directed: false,
+          viewBoxWidth: 400,
+          viewBoxHeight: 195,
+          nodes: [
+            { id: "0", x: 55, y: 95, label: "0", sub: "cnt=2", highlight: "warn" },
+            { id: "1", x: 175, y: 45, label: "1", sub: "cnt=3" },
+            { id: "2", x: 245, y: 145, label: "2", sub: "cnt=3" },
+            { id: "3", x: 345, y: 95, label: "3", sub: "cnt=2 (tie win)", highlight: "success" },
+          ],
+          edges: [
+            { from: "0", to: "1", weight: "3" },
+            { from: "1", to: "2", weight: "1", highlight: true },
+            { from: "2", to: "3", weight: "1", highlight: true },
+            { from: "1", to: "3", weight: "4" },
+          ],
+        },
+        components: [
+          {
+            label: "Bidirectional Edge Relaxation",
+            desc: "Every edge `[u, v, w]` must relax both `u -> v` and `v -> u`.",
+          },
+          {
+            label: "Tie-Breaking Comparator (`cnt <= bestCnt`)",
+            desc: "Using `<=` while iterating `0 .. n - 1` automatically picks the largest city ID on ties.",
+          },
+        ],
+        walkthroughSteps: [
+          "Initialize `bestCnt = n + 1`, `bestCity = -1`.",
+          "For `s = 0..n-1`, run Bellman-Ford (`n - 1` rounds) to get `dist[0..n-1]`.",
+          "Count `j != s` with `dist[j] <= distanceThreshold`; update `bestCity = s` whenever `cnt <= bestCnt`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Set `bestCnt = n + 1` and `bestCity = -1`.",
+          "For each source city `s` from `0` to `n - 1`, initialize `dist[n]` to `INF` and `dist[s] = 0`.",
+          "Run up to `n - 1` Bellman-Ford passes over `edges`, relaxing both `(u -> v)` and `(v -> u)`.",
+          "Count `cnt` of cities `j != s` with `dist[j] <= distanceThreshold`; if `cnt <= bestCnt`, set `bestCnt = cnt` and `bestCity = s`.",
+          "Return `bestCity`.",
+        ],
+        pseudocode: `function findCity(n, m, edges, distanceThreshold):
+    bestCnt = n + 1, bestCity = -1
+    for s from 0 to n - 1:
+        dist = array(n, INF), dist[s] = 0
+        repeat n - 1 times:
+            for (u, v, w) in edges:
+                dist[v] = min(dist[v], dist[u] + w)
+                dist[u] = min(dist[u], dist[v] + w)
+        cnt = count of j != s where dist[j] <= distanceThreshold
+        if cnt <= bestCnt:
+            bestCnt = cnt
+            bestCity = s
+    return bestCity`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int findCity(int n, int m, vector<vector<int>>& edges,
+                 int distanceThreshold) {
+        (void)m;
+        const int INF = 1000000000;
+        int bestCnt = n + 1;
+        int bestCity = -1;
+
+        for (int s = 0; s < n; ++s) {
+            vector<int> dist(n, INF);
+            dist[s] = 0;
+            for (int iter = 0; iter < n - 1; ++iter) {
+                bool changed = false;
+                for (const auto& e : edges) {
+                    int u = e[0], v = e[1], w = e[2];
+                    if (dist[u] != INF && dist[u] + w < dist[v]) {
+                        dist[v] = dist[u] + w;
+                        changed = true;
+                    }
+                    if (dist[v] != INF && dist[v] + w < dist[u]) {
+                        dist[u] = dist[v] + w;
+                        changed = true;
+                    }
+                }
+                if (!changed) break;
+            }
+            int cnt = 0;
+            for (int j = 0; j < n; ++j) {
+                if (j != s && dist[j] <= distanceThreshold) ++cnt;
+            }
+            if (cnt <= bestCnt) {
+                bestCnt = cnt;
+                bestCity = s;
+            }
+        }
+        return bestCity;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int findCity(int n, int m, int[][] edges, int distanceThreshold) {
+        final int INF = 1_000_000_000;
+        int bestCnt = n + 1;
+        int bestCity = -1;
+
+        for (int s = 0; s < n; s++) {
+            int[] dist = new int[n];
+            Arrays.fill(dist, INF);
+            dist[s] = 0;
+            for (int iter = 0; iter < n - 1; iter++) {
+                boolean changed = false;
+                for (int[] e : edges) {
+                    int u = e[0], v = e[1], w = e[2];
+                    if (dist[u] != INF && dist[u] + w < dist[v]) {
+                        dist[v] = dist[u] + w;
+                        changed = true;
+                    }
+                    if (dist[v] != INF && dist[v] + w < dist[u]) {
+                        dist[u] = dist[v] + w;
+                        changed = true;
+                    }
+                }
+                if (!changed) break;
+            }
+            int cnt = 0;
+            for (int j = 0; j < n; j++) {
+                if (j != s && dist[j] <= distanceThreshold) cnt++;
+            }
+            if (cnt <= bestCnt) {
+                bestCnt = cnt;
+                bestCity = s;
+            }
+        }
+        return bestCity;
+    }
+}`,
+        lineByLineNotes: [
+          "Because `edges` are bidirectional, both `u -> v` and `v -> u` are checked in each relaxation loop.",
+          "`INF = 10^9` safely prevents overflow since max path sum is `<= 100 * 10^4 = 10^6`.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run n Bellman-Ford passes with identical tie-breaking logic.",
+      },
+      complexity: {
+        time: "O(n^2 * m)",
+        space: "O(n)",
+        timeExplanation:
+          "Runs n Bellman-Ford searches, each performing up to n - 1 scans over m edges.",
+        spaceExplanation:
+          "Uses only a single 1D `dist[n]` vector reused per city.",
+      },
+    },
+    optimized: {
+      label: "Floyd-Warshall All-Pairs Shortest Path",
+      intuition: {
+        thinking:
+          "Since `n <= 100`, computing the entire `n x n` all-pairs shortest path matrix in one pass lets us count threshold neighbors for every city cleanly.",
+        coreIdea:
+          "Populate an `n x n` matrix `dist` with `INF` (`dist[i][i] = 0`) and bidirectional edge weights. Run Floyd-Warshall (`k, i, j`) to get all-pairs shortest distances, then scan each row `i` counting `j != i && dist[i][j] <= distanceThreshold`.",
+        whyItWorks:
+          "Floyd-Warshall finds exact shortest distances for every pair `(i, j)` in `O(n^3)` operations (`<= 10^6` for `n = 100`), avoiding `O(n^2 * m)` repeated edge scans on dense graphs.",
+        bruteForceBottleneck:
+          "Repeated Bellman-Ford takes up to O(n^4) operations when `m` approaches `n^2 / 2`.",
+        eliminatedWork:
+          "Shares all intermediate shortest-path subproblems across all cities in a single `O(n^3)` pass.",
+        techniqueUsed: "Floyd-Warshall All-Pairs DP",
+        comparisonWithBruteForce:
+          "Improves dense-graph complexity from O(n^4) to O(n^3).",
+      },
+      visual: {
+        title: "All-Pairs Distance Matrix (Example 1, Threshold = 4)",
+        caption: "Rows 0 and 3 each have 2 off-diagonal entries <= 4; tie-breaker selects city 3.",
+        spec: {
+          kind: "matrix-dp",
+          rowHeaders: ["City 0", "City 1", "City 2", "City 3"],
+          colHeaders: ["0", "1", "2", "3"],
+          cells: [
+            [{ value: "0" }, { value: "3", highlight: "warn" }, { value: "4", highlight: "warn" }, { value: "5" }],
+            [{ value: "3" }, { value: "0" }, { value: "1" }, { value: "2" }],
+            [{ value: "4" }, { value: "1" }, { value: "0" }, { value: "1" }],
+            [{ value: "5" }, { value: "2", highlight: "success" }, { value: "1", highlight: "success" }, { value: "0" }],
+          ],
+          footnote: "Row 0 has 2 cells <= 4 (cities 1, 2); Row 3 also has 2 cells <= 4 (cities 1, 2) and wins tie-break.",
+        },
+        components: [
+          {
+            label: "Symmetric Matrix Initialization",
+            desc: "Sets both `dist[u][v]` and `dist[v][u]` to `min(existing, w)`.",
+          },
+          {
+            label: "Threshold Row Counter",
+            desc: "Scans `j = 0..n-1` (`j != i`) and selects the greatest `i` achieving `minCount`.",
+          },
+        ],
+        walkthroughSteps: [
+          "Initialize `dist[n][n]` to `INF`, `dist[i][i] = 0`, and populate undirected edges.",
+          "Run `k, i, j` Floyd-Warshall loop.",
+          "Count `dist[i][j] <= distanceThreshold` per row `i` and return the winning city index.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Initialize `dist[n][n]` to `INF`, set `dist[i][i] = 0`, and fill `dist[u][v] = dist[v][u] = min(..., w)` for each edge.",
+          "Run Floyd-Warshall triple loop (`k` outermost, then `i`, then `j`).",
+          "Initialize `bestCnt = n + 1`, `bestCity = -1`.",
+          "For `i = 0..n-1`, count `j != i` with `dist[i][j] <= distanceThreshold`; if `cnt <= bestCnt`, update `bestCnt = cnt` and `bestCity = i`.",
+          "Return `bestCity`.",
+        ],
+        pseudocode: `function findCity(n, m, edges, distanceThreshold):
+    dist = matrix(n, n, INF)
+    for i from 0 to n - 1: dist[i][i] = 0
+    for (u, v, w) in edges:
+        dist[u][v] = min(dist[u][v], w)
+        dist[v][u] = min(dist[v][u], w)
+    for k from 0 to n - 1:
+        for i from 0 to n - 1:
+            for j from 0 to n - 1:
+                dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])
+    bestCnt = n + 1, bestCity = -1
+    for i from 0 to n - 1:
+        cnt = count of j != i where dist[i][j] <= distanceThreshold
+        if cnt <= bestCnt:
+            bestCnt = cnt; bestCity = i
+    return bestCity`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int findCity(int n, int m, vector<vector<int>>& edges,
+                 int distanceThreshold) {
+        (void)m;
+        const int INF = 1000000000;
+        vector<vector<int>> dist(n, vector<int>(n, INF));
+        for (int i = 0; i < n; ++i) dist[i][i] = 0;
+        for (const auto& e : edges) {
+            dist[e[0]][e[1]] = min(dist[e[0]][e[1]], e[2]);
+            dist[e[1]][e[0]] = min(dist[e[1]][e[0]], e[2]);
+        }
+
+        for (int k = 0; k < n; ++k) {
+            for (int i = 0; i < n; ++i) {
+                if (dist[i][k] == INF) continue;
+                for (int j = 0; j < n; ++j) {
+                    if (dist[k][j] != INF) {
+                        dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);
+                    }
+                }
+            }
+        }
+
+        int bestCnt = n + 1;
+        int bestCity = -1;
+        for (int i = 0; i < n; ++i) {
+            int cnt = 0;
+            for (int j = 0; j < n; ++j) {
+                if (i != j && dist[i][j] <= distanceThreshold) ++cnt;
+            }
+            if (cnt <= bestCnt) {
+                bestCnt = cnt;
+                bestCity = i;
+            }
+        }
+        return bestCity;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int findCity(int n, int m, int[][] edges, int distanceThreshold) {
+        final int INF = 1_000_000_000;
+        int[][] dist = new int[n][n];
+        for (int i = 0; i < n; i++) {
+            Arrays.fill(dist[i], INF);
+            dist[i][i] = 0;
+        }
+        for (int[] e : edges) {
+            dist[e[0]][e[1]] = Math.min(dist[e[0]][e[1]], e[2]);
+            dist[e[1]][e[0]] = Math.min(dist[e[1]][e[0]], e[2]);
+        }
+
+        for (int k = 0; k < n; k++) {
+            for (int i = 0; i < n; i++) {
+                if (dist[i][k] == INF) continue;
+                for (int j = 0; j < n; j++) {
+                    if (dist[k][j] != INF) {
+                        dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
+                    }
+                }
+            }
+        }
+
+        int bestCnt = n + 1;
+        int bestCity = -1;
+        for (int i = 0; i < n; i++) {
+            int cnt = 0;
+            for (int j = 0; j < n; j++) {
+                if (i != j && dist[i][j] <= distanceThreshold) cnt++;
+            }
+            if (cnt <= bestCnt) {
+                bestCnt = cnt;
+                bestCity = i;
+            }
+        }
+        return bestCity;
+    }
+}`,
+        lineByLineNotes: [
+          "Skipping `dist[i][k] == INF` avoids unnecessary inner-loop iterations on disconnected cities.",
+          "`cnt <= bestCnt` ensures larger city numbers overwrite smaller ones when reachable neighbor counts tie.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java execute identical Floyd-Warshall DP followed by row-wise threshold counting.",
+      },
+      complexity: {
+        time: "O(n^3)",
+        space: "O(n^2)",
+        timeExplanation:
+          "Floyd-Warshall takes Theta(n^3) time, and counting reachable neighbors takes O(n^2).",
+        spaceExplanation:
+          "Stores the n x n shortest-distance matrix.",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Repeated Bellman-Ford from each city",
+          optimized: "Floyd-Warshall All-Pairs Shortest Path",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(n^2 * m)",
+          optimized: "O(n^3)",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(n)",
+          optimized: "O(n^2)",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "O(n) memory footprint",
+          optimized: "O(n^3) handles dense graphs cleanly in ~10 lines",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "Up to O(n^4) on dense graphs",
+          optimized: "Uses O(n^2) memory",
+        },
+      ],
+      preferableReason:
+        "With `n <= 100`, Floyd-Warshall computes every pair's shortest distance cleanly in at most 10^6 operations.",
+      tradeoffNote:
+        "On very sparse graphs or small `distanceThreshold`, running Min-Heap Dijkstra from each city (stopping early when `d > distanceThreshold`) takes `O(n * (n + m) log n)` time and `O(n + m)` space.",
+    },
+    takeaways: {
+      keyConcept:
+        "Combining Floyd-Warshall all-pairs distances with a `<=` tie-breaking scan resolves threshold-neighbor queries cleanly.",
+      algorithmicPattern: "All-Pairs Shortest Path + Threshold Aggregation",
+      commonMistakes: [
+        "Using `<` instead of `<=` when updating `bestCnt`, which breaks ties in favor of the smallest city index instead of the largest.",
+        "Counting city `i` itself (`dist[i][i] = 0 <= threshold`), though skipping `i == j` avoids off-by-one confusion.",
+      ],
+      edgeCases: [
+        "Isolated city with zero neighbors (`cnt = 0`) beats any city with reachable neighbors.",
+        "Disconnected cities with `m = 0` return `n - 1` (all have count 0, greatest index wins).",
+      ],
+      interviewTips: [
+        "Present Floyd-Warshall for `n <= 100` first, then mention threshold-pruned Dijkstra from each node as the sparse-graph alternative.",
+        "Point out the `<=` vs `<` comparator for tie-breaking explicitly.",
+      ],
+      relatedProblemIds: [
+        "floyd-warshall-algorithm",
+        "dijkstra's-algorithm",
+        "network-delay-time",
+      ],
+    },
+  },
+  {
+    id: "network-delay-time",
+    sequenceNumber: 373,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Network Delay Time",
+    difficulty: "Core",
+    topicTags: ["Graphs", "Heaps"],
+    patternTags: ["Shortest Path", "Priority Queue"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl: "https://takeuforward.org/practice/dsa/network-delay-time",
+      leetcodeUrl: "https://leetcode.com/problems/network-delay-time/",
+      tufBlogUrl:
+        "https://takeuforward.org/blogs/data-structure-and-algorithm/graphs/network-delay-time",
+      isPremiumOnTuf: false,
+    },
+    statement: {
+      summary:
+        "You are given a directed weighted network of n nodes labeled 1 to n and an array times where times[i] = [u, v, w] denotes a directed signal delay of w from node u to node v. A signal starts at node k at time 0 and propagates simultaneously along outgoing edges. Return the minimum time for all n nodes to receive the signal, or -1 if any node is unreachable.",
+      inputFormat:
+        "A 2D array times of [u, v, w] triples, and integers n and k (1-indexed).",
+      outputFormat:
+        "Return the maximum shortest arrival time across nodes 1..n, or -1 if at least one node cannot be reached.",
+      constraints: [
+        "1 <= k <= n <= 100",
+        "1 <= times.length <= 6000",
+        "1 <= u, v <= n and u != v",
+        "0 <= w <= 100",
+      ],
+      examples: [
+        {
+          input: "times = [[2,1,1],[2,3,1],[3,4,1]], n = 4, k = 2",
+          output: "2",
+          explanation:
+            "Node 2 receives at 0, nodes 1 and 3 at 1, and node 4 at 2. Maximum arrival time is 2.",
+        },
+        {
+          input: "times = [[1,2,1]], n = 2, k = 1",
+          output: "1",
+          explanation: "Signal travels from 1 to 2 in 1 unit of time.",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `int networkDelayTime(vector<vector<int>>& times, int n, int k)` | Java: `public int networkDelayTime(int[][] times, int n, int k)`.",
+    },
+    bruteForce: {
+      label: "Bellman-Ford Edge Relaxation (n - 1 Passes)",
+      intuition: {
+        thinking:
+          "All nodes receive the signal in parallel, so the time for every node to hear the signal is simply the maximum over all `1..n` of the shortest path from source `k`.",
+        coreIdea:
+          "Allocate a 1-indexed `dist[n + 1]` array initialized to `INF` (`dist[k] = 0`). Relax every directed edge `[u, v, w]` across `n - 1` passes, then return `max(dist[1..n])` or `-1` if any `dist[i] == INF`.",
+        whyItWorks:
+          "Since shortest simple paths in an `n`-node graph have at most `n - 1` edges, `n - 1` full relaxation passes guarantee exact shortest arrival times at all reachable nodes.",
+      },
+      visual: {
+        title: "Signal Broadcast Graph (Example 1: n = 4, k = 2)",
+        caption: "Arrivals: dist[2]=0, dist[1]=1, dist[3]=1, dist[4]=2 -> answer is max(dist) = 2.",
+        spec: {
+          kind: "graph",
+          directed: true,
+          viewBoxWidth: 400,
+          viewBoxHeight: 185,
+          nodes: [
+            { id: "2", x: 140, y: 95, label: "2 (k)", sub: "t=0", highlight: "accent" },
+            { id: "1", x: 50, y: 95, label: "1", sub: "t=1", highlight: "success" },
+            { id: "3", x: 245, y: 95, label: "3", sub: "t=1", highlight: "success" },
+            { id: "4", x: 345, y: 95, label: "4", sub: "t=2 (max)", highlight: "warn" },
+          ],
+          edges: [
+            { from: "2", to: "1", weight: "1", highlight: true },
+            { from: "2", to: "3", weight: "1", highlight: true },
+            { from: "3", to: "4", weight: "1", highlight: true },
+          ],
+        },
+        components: [
+          {
+            label: "1-Indexed Distance Array (size n + 1)",
+            desc: "Leaves index 0 unused so nodes `1..n` index directly without `-1` shifts.",
+          },
+          {
+            label: "Broadcast Completion Time",
+            desc: "Takes `max` over `dist[1..n]`, returning `-1` if any entry stays `INF`.",
+          },
+        ],
+        walkthroughSteps: [
+          "Set `dist[1..n] = INF`, `dist[k] = 0`.",
+          "Repeat `n - 1` times: relax every `[u, v, w]` with early break if no change occurs.",
+          "Scan `i = 1..n`: if `dist[i] == INF` return `-1`; else track `ans = max(ans, dist[i])`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Create `dist[n + 1]` filled with `INF` and set `dist[k] = 0`.",
+          "Loop `n - 1` times over `times`: if `dist[u] != INF && dist[u] + w < dist[v]`, set `dist[v] = dist[u] + w`.",
+          "Scan `i = 1..n`: if any `dist[i] == INF`, return `-1`; otherwise return `max(dist[i])`.",
+        ],
+        pseudocode: `function networkDelayTime(times, n, k):
+    dist = array(n + 1, INF), dist[k] = 0
+    repeat n - 1 times:
+        changed = false
+        for (u, v, w) in times:
+            if dist[u] != INF and dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                changed = true
+        if not changed: break
+    ans = 0
+    for i from 1 to n:
+        if dist[i] == INF: return -1
+        ans = max(ans, dist[i])
+    return ans`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <climits>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int networkDelayTime(vector<vector<int>>& times, int n, int k) {
+        const int INF = INT_MAX;
+        vector<int> dist(n + 1, INF);
+        dist[k] = 0;
+
+        for (int iter = 0; iter < n - 1; ++iter) {
+            bool changed = false;
+            for (const auto& t : times) {
+                int u = t[0], v = t[1], w = t[2];
+                if (dist[u] != INF && dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    changed = true;
+                }
+            }
+            if (!changed) break;
+        }
+
+        int ans = 0;
+        for (int i = 1; i <= n; ++i) {
+            if (dist[i] == INF) return -1;
+            ans = max(ans, dist[i]);
+        }
+        return ans;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int networkDelayTime(int[][] times, int n, int k) {
+        final int INF = Integer.MAX_VALUE;
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, INF);
+        dist[k] = 0;
+
+        for (int iter = 0; iter < n - 1; iter++) {
+            boolean changed = false;
+            for (int[] t : times) {
+                int u = t[0], v = t[1], w = t[2];
+                if (dist[u] != INF && dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    changed = true;
+                }
+            }
+            if (!changed) break;
+        }
+
+        int ans = 0;
+        for (int i = 1; i <= n; i++) {
+            if (dist[i] == INF) return -1;
+            ans = Math.max(ans, dist[i]);
+        }
+        return ans;
+    }
+}`,
+        lineByLineNotes: [
+          "Early-exit `if (!changed) break;` avoids wasting passes once the signal stabilizes.",
+          "Notice `times` can have `w = 0`, which Bellman-Ford handles naturally.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run identical Bellman-Ford relaxation on 1-indexed nodes `1..n`.",
+      },
+      complexity: {
+        time: "O(n * E)",
+        space: "O(n)",
+        timeExplanation:
+          "Up to n - 1 iterations scanning all E = times.length edges takes O(n * E).",
+        spaceExplanation:
+          "Only the 1-indexed `dist` array of size n + 1 is allocated.",
+      },
+    },
+    optimized: {
+      label: "Min-Heap Dijkstra from Source k",
+      intuition: {
+        thinking:
+          "Every edge delay `w` is non-negative (`w >= 0`), so Min-Heap Dijkstra can compute all shortest delays from `k` without scanning all `E` edges `n - 1` times.",
+        coreIdea:
+          "Build a 1-indexed directed adjacency list `adj[n + 1]`. Run Min-Heap Dijkstra starting from `(0, k)`, settling each reachable node once. Afterward, take the maximum of `dist[1..n]` (returning `-1` if any node remains `INF`).",
+        whyItWorks:
+          "With non-negative edge delays, Dijkstra pops nodes in non-decreasing arrival time order, guaranteeing every reachable node receives its minimum possible delay.",
+        bruteForceBottleneck:
+          "Bellman-Ford repeatedly scans every edge across up to `n - 1` iterations (`O(n * E)` = `6 * 10^5` worst case).",
+        eliminatedWork:
+          "Inspects each edge once when its source node is settled, achieving `O((n + E) log n)` runtime.",
+        techniqueUsed: "Single-Source Dijkstra with Min-Heap",
+        comparisonWithBruteForce:
+          "Improves worst-case runtime from O(n * E) to O((n + E) log n).",
+      },
+      visual: {
+        title: "Dijkstra Settlement Order on Example 1",
+        caption: "Heap pops (0, 2) -> (1, 1) -> (1, 3) -> (2, 4); max settled delay = 2.",
+        spec: {
+          kind: "state-steps",
+          steps: [
+            {
+              stepTitle: "Pop (0, node 2)",
+              statusNote: "Relax 1 (t=1) and 3 (t=1)",
+              cells: [
+                { label: "2: t=0", highlight: "accent" },
+                { label: "1: t=1", highlight: "success" },
+                { label: "3: t=1", highlight: "success" },
+              ],
+            },
+            {
+              stepTitle: "Pop (1, 1) and (1, 3)",
+              statusNote: "Node 3 relaxes 4 (t=2)",
+              cells: [
+                { label: "4: t=2", highlight: "warn" },
+              ],
+            },
+            {
+              stepTitle: "Pop (2, node 4)",
+              statusNote: "All 4 nodes reached -> max(dist[1..4]) = 2",
+              cells: [
+                { label: "Result = 2", highlight: "success" },
+              ],
+            },
+          ],
+        },
+        components: [
+          {
+            label: "Directed Adjacency List (adj[n + 1])",
+            desc: "Only adds `u -> (v, w)` since signal propagation is strictly one-way.",
+          },
+          {
+            label: "Max-Delay Aggregator",
+            desc: "Iterates `1..n` after Dijkstra finishes to verify full coverage and find the slowest node.",
+          },
+        ],
+        walkthroughSteps: [
+          "Build 1-indexed directed adjacency list `adj[n + 1]`.",
+          "Push `(0, k)` into min-heap with `dist[k] = 0` and run standard Dijkstra.",
+          "Return `-1` if any `dist[1..n] == INF`, else return `max(dist[1..n])`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Build 1-indexed directed weighted adjacency list `adj[n + 1]`.",
+          "Initialize `dist[n + 1]` to `INF`, set `dist[k] = 0`, and push `(0, k)` into a min-heap.",
+          "Pop `(d, u)`: skip if `d > dist[u]`, and relax outgoing neighbors `(v, w)` when `d + w < dist[v]`.",
+          "After the heap empties, scan `1..n`: return `-1` if any `dist[i] == INF`, else return `max(dist[i])`.",
+        ],
+        pseudocode: `function networkDelayTime(times, n, k):
+    adj = 1-indexed directed adj of size n + 1
+    dist = array(n + 1, INF), dist[k] = 0
+    pq = MinHeap([(0, k)])
+    while pq not empty:
+        (d, u) = pq.pop()
+        if d > dist[u]: continue
+        for (v, w) in adj[u]:
+            if d + w < dist[v]:
+                dist[v] = d + w
+                pq.push((dist[v], v))
+    ans = 0
+    for i from 1 to n:
+        if dist[i] == INF: return -1
+        ans = max(ans, dist[i])
+    return ans`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <climits>
+#include <functional>
+#include <queue>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int networkDelayTime(vector<vector<int>>& times, int n, int k) {
+        const int INF = INT_MAX;
+        vector<vector<pair<int, int>>> adj(n + 1);
+        for (const auto& t : times) {
+            adj[t[0]].push_back({t[1], t[2]});
+        }
+
+        vector<int> dist(n + 1, INF);
+        dist[k] = 0;
+
+        using P = pair<int, int>;
+        priority_queue<P, vector<P>, greater<P>> pq;
+        pq.push({0, k});
+
+        while (!pq.empty()) {
+            auto [d, u] = pq.top();
+            pq.pop();
+            if (d > dist[u]) continue;
+
+            for (const auto& edge : adj[u]) {
+                int v = edge.first;
+                int w = edge.second;
+                if (d + w < dist[v]) {
+                    dist[v] = d + w;
+                    pq.push({dist[v], v});
+                }
+            }
+        }
+
+        int ans = 0;
+        for (int i = 1; i <= n; ++i) {
+            if (dist[i] == INF) return -1;
+            ans = max(ans, dist[i]);
+        }
+        return ans;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int networkDelayTime(int[][] times, int n, int k) {
+        final int INF = Integer.MAX_VALUE;
+        List<List<int[]>> adj = new ArrayList<>(n + 1);
+        for (int i = 0; i <= n; i++) adj.add(new ArrayList<>());
+        for (int[] t : times) {
+            adj.get(t[0]).add(new int[]{t[1], t[2]});
+        }
+
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, INF);
+        dist[k] = 0;
+
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+        pq.offer(new int[]{0, k});
+
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int d = cur[0], u = cur[1];
+            if (d > dist[u]) continue;
+
+            for (int[] edge : adj.get(u)) {
+                int v = edge[0], w = edge[1];
+                if (d + w < dist[v]) {
+                    dist[v] = d + w;
+                    pq.offer(new int[]{dist[v], v});
+                }
+            }
+        }
+
+        int ans = 0;
+        for (int i = 1; i <= n; i++) {
+            if (dist[i] == INF) return -1;
+            ans = Math.max(ans, dist[i]);
+        }
+        return ans;
+    }
+}`,
+        lineByLineNotes: [
+          "Wait until the entire Dijkstra run finishes before returning the maximum across `1..n`, or count settled distinct nodes.",
+          "With `n <= 100` and `w <= 100`, maximum possible delay is `<= 10^4`, fitting comfortably in 32-bit `int`.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run Min-Heap Dijkstra on a 1-indexed directed graph and return `max(dist[1..n])` or `-1`.",
+      },
+      complexity: {
+        time: "O((n + E) log n)",
+        space: "O(n + E)",
+        timeExplanation:
+          "Min-heap Dijkstra processes each edge at most once in O((n + E) log n) time.",
+        spaceExplanation:
+          "Adjacency list stores E edges; `dist` and priority queue take O(n + E).",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Bellman-Ford (n - 1 edge passes)",
+          optimized: "Min-Heap Dijkstra from k",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(n * E)",
+          optimized: "O((n + E) log n)",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(n)",
+          optimized: "O(n + E)",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "No adjacency list allocation",
+          optimized: "Significantly faster on dense networks up to 6000 edges",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "O(n * E) slows down as edges grow",
+          optimized: "Assumes non-negative edge delays (w >= 0)",
+        },
+      ],
+      preferableReason:
+        "All edge delays are non-negative, making Min-Heap Dijkstra optimal at O((n + E) log n).",
+      tradeoffNote:
+        "If `E` is nearly `n^2` (up to 6000 edges for `n = 100`), array-scan Dijkstra (`O(n^2 + E)`) avoids heap allocations altogether.",
+    },
+    takeaways: {
+      keyConcept:
+        "Simultaneous broadcast time equals the maximum single-source shortest path distance across all nodes.",
+      algorithmicPattern: "Single-Source Shortest Path (Dijkstra)",
+      commonMistakes: [
+        "Treating `times` as undirected edges instead of strictly directed `u -> v` edges.",
+        "Forgetting nodes are 1-indexed (`1..n`), causing index-0 errors or missing node `n`.",
+      ],
+      edgeCases: [
+        "Single node `n = 1, k = 1` returns `0`.",
+        "Directed edge `1 -> 2` with `k = 2` leaves node `1` unreachable and must return `-1`.",
+      ],
+      interviewTips: [
+        "Point out that `w = 0` (instantaneous links) is valid in Dijkstra since `0 >= 0`.",
+        "Note that tracking a `settledCount == n` lets you exit as soon as the last node settles.",
+      ],
+      relatedProblemIds: [
+        "dijkstra's-algorithm",
+        "bellman-ford-algorithm",
+        "cheapest-flight-within-k-stops",
+      ],
+    },
+  },
+  {
+    id: "swim-in-rising-water",
+    sequenceNumber: 374,
+    moduleOrder: 16,
+    moduleSlug: "graph",
+    moduleTitle: "Graphs",
+    topicId: "graph--shortest-path-algorithms",
+    topicTitle: "Shortest Path Algorithms",
+    title: "Swim in Rising Water",
+    difficulty: "Pro",
+    topicTags: ["Graphs", "Arrays", "Heaps"],
+    patternTags: ["Shortest Path"],
+    source: {
+      platform: "takeUforward",
+      practiceUrl: "https://takeuforward.org/practice/dsa/swim-in-rising-water",
+      leetcodeUrl: "https://leetcode.com/problems/swim-in-rising-water/",
+      isPremiumOnTuf: false,
+    },
+    statement: {
+      summary:
+        "Given an n x n matrix grid where grid[i][j] denotes the distinct elevation of cell (i, j), water depth at time t is t. You can move 4-directionally between adjacent cells instantaneously whenever both cells have elevations <= t. Starting at (0, 0), return the minimum time t required to reach (n - 1, n - 1).",
+      inputFormat:
+        "An n x n integer matrix grid containing unique elevations.",
+      outputFormat:
+        "Return an integer representing the earliest time t at which (n - 1, n - 1) is reachable from (0, 0).",
+      constraints: [
+        "n == grid.length == grid[i].length",
+        "1 <= n <= 50",
+        "0 <= grid[i][j] < n^2",
+        "All values in grid are distinct",
+      ],
+      examples: [
+        {
+          input: "grid = [[0, 2], [1, 3]]",
+          output: "3",
+          explanation:
+            "At t=2, {0, 1, 2} are flooded, but (1,1) has elevation 3. At t=3, all cells <= 3 are swimmable, so (1,1) is reachable.",
+        },
+        {
+          input:
+            "grid = [[0,1,2,3,4],[24,23,22,21,5],[12,13,14,15,16],[11,17,18,19,20],[10,9,8,7,6]]",
+          output: "16",
+          explanation:
+            "Path 0->1->2->3->4->5->16->15->14->13->12->11->10->9->8->7->6 has max elevation 16.",
+        },
+      ],
+      starterSignatureNote:
+        "C++: `int swimInWater(vector<vector<int>>& grid)` | Java: `public int swimInWater(int[][] grid)`.",
+    },
+    bruteForce: {
+      label: "Linear Water-Level Simulation with BFS Reachability",
+      intuition: {
+        thinking:
+          "Because we can move instantaneously across any connected component of cells with elevation `<= t`, we only need to find the smallest integer `t` at which `(0, 0)` and `(n - 1, n - 1)` become connected.",
+        coreIdea:
+          "Start `t` at `max(grid[0][0], grid[n - 1][n - 1])` (since both endpoints must be submerged) and increment `t` one by one up to the maximum grid elevation. For each `t`, run a BFS from `(0, 0)` using only cells with `grid[r][c] <= t` and return the first `t` that reaches `(n - 1, n - 1)`.",
+        whyItWorks:
+          "Reachability is monotonic in `t`: testing every integer level from the minimum possible upward guarantees finding the exact earliest threshold `t`.",
+      },
+      visual: {
+        title: "Flooding Simulation on 2x2 Grid (Example 1)",
+        caption: "t=2 connects (0,0), (1,0), (0,1) but misses (1,1)=3; t=3 submerges (1,1) and connects the path.",
+        spec: {
+          kind: "state-steps",
+          steps: [
+            {
+              stepTitle: "t = 0, 1",
+              statusNote: "(0,0)=0 and (1,0)=1 flooded; (1,1)=3 dry",
+              cells: [
+                { label: "(0,0):0", highlight: "accent" },
+                { label: "(1,0):1" },
+                { label: "(1,1):3 blocked", highlight: "dim" },
+              ],
+            },
+            {
+              stepTitle: "t = 2",
+              statusNote: "(0,1)=2 floods, (1,1)=3 still > 2",
+              cells: [
+                { label: "(0,1):2", highlight: "warn" },
+                { label: "(1,1):3 blocked", highlight: "dim" },
+              ],
+            },
+            {
+              stepTitle: "t = 3 (Target Reached)",
+              statusNote: "BFS reaches (1,1)=3 -> return 3",
+              cells: [
+                { label: "(1,1):3 flooded", highlight: "success" },
+              ],
+            },
+          ],
+        },
+        components: [
+          {
+            label: "Lower Bound `max(start, end)`",
+            desc: "Any valid `t` must submerge both `(0, 0)` and `(n - 1, n - 1)`.",
+          },
+          {
+            label: "Threshold BFS Check",
+            desc: "Verifies whether `(n - 1, n - 1)` is reachable using only cells `<= t`.",
+          },
+        ],
+        walkthroughSteps: [
+          "Handle `n == 1` by returning `grid[0][0]`.",
+          "Iterate `t` from `max(grid[0][0], grid[n - 1][n - 1])` up to `maxGridVal`.",
+          "Run BFS restricting moves to `grid[nr][nc] <= t`; return `t` on the first success.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Find `maxVal` across `grid`; set `low = max(grid[0][0], grid[n - 1][n - 1])`.",
+          "If `n == 1`, return `grid[0][0]`.",
+          "For `t` from `low` to `maxVal`, run BFS from `(0, 0)` visiting cells with `grid[r][c] <= t`.",
+          "Return `t` immediately if BFS reaches `(n - 1, n - 1)`.",
+        ],
+        pseudocode: `function swimInWater(grid):
+    n = grid.length
+    if n == 1: return grid[0][0]
+    low = max(grid[0][0], grid[n - 1][n - 1])
+    high = max element in grid
+    for t from low to high:
+        if canReach(grid, t):
+            return t
+    return high`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <queue>
+#include <utility>
+#include <vector>
+using namespace std;
+
+class Solution {
+private:
+    bool canReach(const vector<vector<int>>& grid, int t) {
+        int n = static_cast<int>(grid.size());
+        if (grid[0][0] > t) return false;
+        vector<vector<bool>> vis(n, vector<bool>(n, false));
+        queue<pair<int, int>> q;
+        vis[0][0] = true;
+        q.push({0, 0});
+        static const int dirs[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!q.empty()) {
+            auto [r, c] = q.front();
+            q.pop();
+            if (r == n - 1 && c == n - 1) return true;
+            for (const auto& d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n &&
+                    !vis[nr][nc] && grid[nr][nc] <= t) {
+                    vis[nr][nc] = true;
+                    q.push({nr, nc});
+                }
+            }
+        }
+        return false;
+    }
+
+public:
+    int swimInWater(vector<vector<int>>& grid) {
+        int n = static_cast<int>(grid.size());
+        if (n == 1) return grid[0][0];
+        int low = max(grid[0][0], grid[n - 1][n - 1]);
+        int high = 0;
+        for (const auto& row : grid) {
+            for (int v : row) high = max(high, v);
+        }
+        for (int t = low; t <= high; ++t) {
+            if (canReach(grid, t)) return t;
+        }
+        return high;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    private boolean canReach(int[][] grid, int t) {
+        int n = grid.length;
+        if (grid[0][0] > t) return false;
+        boolean[][] vis = new boolean[n][n];
+        Queue<int[]> q = new ArrayDeque<>();
+        vis[0][0] = true;
+        q.offer(new int[]{0, 0});
+        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!q.isEmpty()) {
+            int[] cur = q.poll();
+            int r = cur[0], c = cur[1];
+            if (r == n - 1 && c == n - 1) return true;
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n &&
+                    !vis[nr][nc] && grid[nr][nc] <= t) {
+                    vis[nr][nc] = true;
+                    q.offer(new int[]{nr, nc});
+                }
+            }
+        }
+        return false;
+    }
+
+    public int swimInWater(int[][] grid) {
+        int n = grid.length;
+        if (n == 1) return grid[0][0];
+        int low = Math.max(grid[0][0], grid[n - 1][n - 1]);
+        int high = 0;
+        for (int[] row : grid) {
+            for (int v : row) high = Math.max(high, v);
+        }
+        for (int t = low; t <= high; t++) {
+            if (canReach(grid, t)) return t;
+        }
+        return high;
+    }
+}`,
+        lineByLineNotes: [
+          "Starting `t` at `max(grid[0][0], grid[n - 1][n - 1])` skips impossible water levels immediately.",
+          "Scanning `high` from `grid` rather than hardcoding `n * n - 1` works even if test elevations are non-contiguous.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run identical linear threshold BFS simulation across `t = low .. high`.",
+      },
+      complexity: {
+        time: "O(n^4)",
+        space: "O(n^2)",
+        timeExplanation:
+          "Up to n^2 elevation levels are tested, each running an O(n^2) BFS over the grid.",
+        spaceExplanation:
+          "BFS uses O(n^2) space for `vis` and the queue.",
+      },
+    },
+    optimized: {
+      label: "Min-Heap Dijkstra Minimizing Maximum Path Elevation",
+      intuition: {
+        thinking:
+          "Reaching `(n - 1, n - 1)` at minimum time `t` is equivalent to finding a path from `(0, 0)` to `(n - 1, n - 1)` whose maximum cell elevation is minimized.",
+        coreIdea:
+          "Push `(grid[0][0], 0, 0)` into a min-heap ordered by peak elevation along the path so far (`maxElev`). Repeatedly pop the cell with the smallest `maxElev`; once a cell is marked visited on push, the first time `(n - 1, n - 1)` is popped, return its `maxElev`.",
+        whyItWorks:
+          "Because elevations are non-negative and `max(t, grid[nr][nc])` is monotonically non-decreasing, Dijkstra always expands the globally lowest-elevation frontier first—meaning `(n - 1, n - 1)` is reached via its minimum bottleneck elevation.",
+        bruteForceBottleneck:
+          "Linearly testing every `t` repeats BFS up to `n^2` times (`O(n^4)`).",
+        eliminatedWork:
+          "Visits each grid cell at most once in a single heap-driven sweep (`O(n^2 log n)`).",
+        techniqueUsed: "Minimax Dijkstra on Grid Elevations",
+        comparisonWithBruteForce:
+          "Improves runtime from O(n^4) down to O(n^2 log n).",
+      },
+      visual: {
+        title: "Min-Heap Frontier Expansion on Example 1",
+        caption: "Heap pops (0, 0,0) -> pushes (2, 0,1) & (1, 1,0) -> pops (1, 1,0) -> pushes (3, 1,1) -> pops (2, 0,1) -> pops (3, 1,1).",
+        spec: {
+          kind: "matrix-dp",
+          rowHeaders: ["r=0", "r=1"],
+          colHeaders: ["c=0", "c=1"],
+          cells: [
+            [{ value: "0 (t=0)", highlight: "accent" }, { value: "2 (t=2)", highlight: "warn" }],
+            [{ value: "1 (t=1)", highlight: "success" }, { value: "3 (t=3)", highlight: "success" }],
+          ],
+          footnote: "Every cell enters the min-heap at most once with peak elevation max(curMax, grid[nr][nc]).",
+        },
+        components: [
+          {
+            label: "Visited-on-Push Matrix",
+            desc: "Because the min-heap expands lowest elevations first, the first push to `(nr, nc)` already has the smallest possible `max(t, grid[nr][nc])`!",
+          },
+          {
+            label: "Target Pop Exit",
+            desc: "Returns `t` immediately when `(r, c) == (n - 1, n - 1)`.",
+          },
+        ],
+        walkthroughSteps: [
+          "Mark `vis[0][0] = true` and push `(grid[0][0], 0, 0)` into min-heap.",
+          "Pop `(t, r, c)`; if `(r, c) == (n - 1, n - 1)`, return `t`.",
+          "For each unvisited 4-neighbor `(nr, nc)`, mark `vis[nr][nc] = true` and push `(max(t, grid[nr][nc]), nr, nc)`.",
+        ],
+      },
+      algorithm: {
+        steps: [
+          "Initialize `vis[n][n] = false`, mark `vis[0][0] = true`, and push `(grid[0][0], 0, 0)` into a min-heap.",
+          "While heap is non-empty, pop `(t, r, c)`.",
+          "If `r == n - 1 && c == n - 1`, return `t`.",
+          "For each in-bounds unvisited 4-neighbor `(nr, nc)`, set `vis[nr][nc] = true` and push `(max(t, grid[nr][nc]), nr, nc)`.",
+        ],
+        pseudocode: `function swimInWater(grid):
+    n = grid.length
+    vis = matrix(n, n, false)
+    vis[0][0] = true
+    pq = MinHeap([(grid[0][0], 0, 0)])
+    while pq not empty:
+        (t, r, c) = pq.pop()
+        if r == n - 1 and c == n - 1: return t
+        for (nr, nc) in 4-neighbors(r, c):
+            if not vis[nr][nc]:
+                vis[nr][nc] = true
+                pq.push((max(t, grid[nr][nc]), nr, nc))
+    return -1`,
+      },
+      code: {
+        cpp: `#include <algorithm>
+#include <functional>
+#include <queue>
+#include <tuple>
+#include <vector>
+using namespace std;
+
+class Solution {
+public:
+    int swimInWater(vector<vector<int>>& grid) {
+        int n = static_cast<int>(grid.size());
+        vector<vector<bool>> vis(n, vector<bool>(n, false));
+        using State = tuple<int, int, int>;
+        priority_queue<State, vector<State>, greater<State>> pq;
+
+        vis[0][0] = true;
+        pq.push({grid[0][0], 0, 0});
+
+        static const int dirs[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!pq.empty()) {
+            auto [t, r, c] = pq.top();
+            pq.pop();
+            if (r == n - 1 && c == n - 1) return t;
+
+            for (const auto& d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n && !vis[nr][nc]) {
+                    vis[nr][nc] = true;
+                    pq.push({max(t, grid[nr][nc]), nr, nc});
+                }
+            }
+        }
+        return -1;
+    }
+};`,
+        java: `import java.util.*;
+
+class Solution {
+    public int swimInWater(int[][] grid) {
+        int n = grid.length;
+        boolean[][] vis = new boolean[n][n];
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+
+        vis[0][0] = true;
+        pq.offer(new int[]{grid[0][0], 0, 0});
+
+        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int t = cur[0], r = cur[1], c = cur[2];
+            if (r == n - 1 && c == n - 1) return t;
+
+            for (int[] d : dirs) {
+                int nr = r + d[0], nc = c + d[1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n && !vis[nr][nc]) {
+                    vis[nr][nc] = true;
+                    pq.offer(new int[]{Math.max(t, grid[nr][nc]), nr, nc});
+                }
+            }
+        }
+        return -1;
+    }
+}`,
+        lineByLineNotes: [
+          "Marking `vis[nr][nc] = true` on push works because the first neighbor to discover `(nr, nc)` comes from the smallest settled `t`, and `max(t, grid[nr][nc])` cannot be beaten later.",
+          "The heap never holds more than `n^2` entries, keeping memory bounded.",
+        ],
+        equivalenceNote:
+          "Both C++ and Java run identical Minimax Dijkstra over cell elevations using `vis` on push.",
+      },
+      complexity: {
+        time: "O(n^2 log n)",
+        space: "O(n^2)",
+        timeExplanation:
+          "Each of the n^2 cells is pushed and popped from the min-heap once, costing O(log(n^2)) = O(log n) per cell.",
+        spaceExplanation:
+          "The visited matrix and min-heap each occupy O(n^2) space.",
+      },
+    },
+    comparison: {
+      rows: [
+        {
+          parameter: "Approach",
+          bruteForce: "Linear threshold scan + BFS",
+          optimized: "Min-Heap Dijkstra on peak elevation",
+        },
+        {
+          parameter: "Time Complexity",
+          bruteForce: "O(n^4)",
+          optimized: "O(n^2 log n)",
+        },
+        {
+          parameter: "Space Complexity",
+          bruteForce: "O(n^2)",
+          optimized: "O(n^2)",
+        },
+        {
+          parameter: "Advantages",
+          bruteForce: "No priority queue required",
+          optimized: "Single pass O(n^2 log n); stops immediately at target",
+        },
+        {
+          parameter: "Limitations",
+          bruteForce: "Too slow as n approaches 50",
+          optimized: "Requires heap ordering",
+        },
+      ],
+      preferableReason:
+        "Min-Heap Dijkstra directly expands the lowest reachable elevation frontier in a single O(n^2 log n) sweep.",
+      tradeoffNote:
+        "Binary Search on `[max(start, end), n^2 - 1]` + BFS achieves the exact same O(n^2 log n) asymptotic complexity, while Disjoint Set Union (sorting cells by elevation) also runs in `O(n^2 log n)`.",
+    },
+    takeaways: {
+      keyConcept:
+        "Minimizing the maximum cell elevation along a path is identical to Dijkstra with edge-weight-free `max(curT, grid[nr][nc])` transitions.",
+      algorithmicPattern: "Minimax Dijkstra / Binary Search + BFS",
+      commonMistakes: [
+        "Initializing `t = 0` instead of `grid[0][0]` in Dijkstra, which misses the constraint that `(0, 0)` itself must be submerged.",
+        "Forgetting to handle `n = 1` cleanly (returns `grid[0][0]`).",
+      ],
+      edgeCases: [
+        "1 x 1 grid `[[7]]` must return `7` (not `0`).",
+        "High starting elevation like `grid[0][0] = 10` forces waiting until `t >= 10` before any movement begins.",
+      ],
+      interviewTips: [
+        "Explain why `vis[nr][nc] = true` on push is valid here (unlike general weighted Dijkstra), since the node's own elevation `grid[nr][nc]` is fixed and `t` is popped in non-decreasing order.",
+        "Mention Binary Search + BFS and Kruskal/DSU by sorted cell elevation as clean alternatives.",
+      ],
+      relatedProblemIds: [
+        "path-with-minimum-effort",
+        "shortest-path-with-minimum-effort",
+        "dijkstra's-algorithm",
+      ],
     },
   },
 ];
