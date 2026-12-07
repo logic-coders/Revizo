@@ -6,7 +6,7 @@ import type { DSAWorkspaceProps } from "@/data/dsa";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import DSASidebar from "./DSASidebar";
 import DSASolutionView from "./DSASolutionView";
-import { FiArrowLeft, FiGrid, FiSidebar } from "react-icons/fi";
+import { FiSidebar } from "react-icons/fi";
 
 export default function DSAWorkspaceClient({
   problem,
@@ -54,34 +54,30 @@ export default function DSAWorkspaceClient({
       </button>
 
       <main className={`content-area ${sidebarCollapsed ? "sidebar-collapsed-mode" : ""}`}>
-        {/* Breadcrumb + Quick Back Links */}
-        <div className="breadcrumb">
-          {sidebarCollapsed && (
-            <button
-              type="button"
-              className="desktop-expand-sidebar-btn"
-              onClick={() => setSidebarCollapsed(false)}
-              title="Open DSA sheet navigation"
-            >
-              <FiSidebar size={15} />
-              <span>A2Z Sheet</span>
-            </button>
-          )}
-          <Link href="/">Interview Prep</Link>
-          <span className="breadcrumb-separator">›</span>
-          <Link href="/subjects/dsa/">DSA Dashboard</Link>
-          <span className="breadcrumb-separator">›</span>
-          <Link href={`/subjects/dsa/#${activeModule.slug}`}>{activeModule.title}</Link>
-          <span className="breadcrumb-separator">›</span>
-          <Link href={`/subjects/dsa/#${activeTopic.id}`}>{activeTopic.title}</Link>
-          <span className="breadcrumb-separator">›</span>
-          <span className="breadcrumb-current">{problem.title}</span>
-        </div>
-
-        {/* Navigation Utility Bar (Back to Topic + Back to Dashboard) */}
+        {/* Navigation Utility Bar (Back to Topic + Back to Dashboard, no top path trail) */}
         <div className="topic-header">
           <div className="topic-header-row">
             <div className="topic-header-info">
+              <button
+                type="button"
+                className="mobile-open-sidebar-btn"
+                onClick={() => setSidebarOpen(true)}
+                title="Open DSA sheet navigation"
+              >
+                <FiSidebar size={15} />
+                <span>A2Z Sheet</span>
+              </button>
+              {sidebarCollapsed && (
+                <button
+                  type="button"
+                  className="desktop-expand-sidebar-btn"
+                  onClick={() => setSidebarCollapsed(false)}
+                  title="Open DSA sheet navigation"
+                >
+                  <FiSidebar size={15} />
+                  <span>A2Z Sheet</span>
+                </button>
+              )}
               <span className="topic-title">
                 {activeModule.title} · {activeTopic.title}
               </span>
@@ -92,14 +88,6 @@ export default function DSAWorkspaceClient({
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-              <Link href={`/subjects/dsa/#${activeTopic.id}`} className="dsa-nav-chip-btn">
-                <FiArrowLeft size={13} />
-                <span>Back to Topic</span>
-              </Link>
-              <Link href="/subjects/dsa/" className="dsa-nav-chip-btn">
-                <FiGrid size={13} />
-                <span>DSA Dashboard</span>
-              </Link>
               <button
                 type="button"
                 onClick={() => setDSAProblemsCompleted(topicProblemIds, !allTopicDone)}
@@ -135,12 +123,12 @@ export default function DSAWorkspaceClient({
             </Link>
           ) : (
             <Link
-              href="/subjects/dsa/"
+              href="/"
               className="nav-btn prev"
               style={{ textDecoration: "none" }}
             >
-              <span className="nav-btn-label">← Overview</span>
-              <span className="nav-btn-title">Return to DSA Dashboard</span>
+              <span className="nav-btn-label">← All Subjects</span>
+              <span className="nav-btn-title">Interview Prep Home</span>
             </Link>
           )}
 
@@ -162,12 +150,12 @@ export default function DSAWorkspaceClient({
             </Link>
           ) : (
             <Link
-              href="/subjects/dsa/"
+              href="/"
               className="nav-btn next"
               style={{ textDecoration: "none" }}
             >
               <span className="nav-btn-label">Completed Sheet ✓</span>
-              <span className="nav-btn-title">Return to DSA Dashboard</span>
+              <span className="nav-btn-title">All Subjects</span>
             </Link>
           )}
         </div>

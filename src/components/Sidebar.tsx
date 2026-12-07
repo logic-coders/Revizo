@@ -1,18 +1,23 @@
 "use client";
 
-import { Subject, Category } from "@/types";
-import { useState, useEffect } from "react";
+import { Subject, Category, SubjectModule, Question } from "@/types";
+import { useState, useMemo } from "react";
+import Link from "next/link";
 import { useBookmarks } from "./BookmarkProvider";
 import { stripMarkdownInline } from "./FormattedText";
 import {
+  FiArrowLeft,
   FiBookOpen,
   FiChevronDown,
   FiChevronUp,
   FiCode,
   FiFileText,
+  FiFolder,
   FiCheck,
+  FiSearch,
   FiSidebar,
   FiBookmark,
+  FiX,
 } from "react-icons/fi";
 
 interface SidebarProps {
@@ -40,13 +45,46 @@ export default function Sidebar({
   isCollapsed = false,
   onToggleCollapse,
 }: SidebarProps) {
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
-    new Set()
-  );
-  const [expandedSubTopics, setExpandedSubTopics] = useState<Set<string>>(
-    new Set()
-  );
+  const [modOverrides, setModOverrides] = useState<Record<string, boolean>>({});
+  const [catOverrides, setCatOverrides] = useState<Record<string, boolean>>({});
+  const [subOverrides, setSubOverrides] = useState<Record<string, boolean>>({});
+  const [sidebarQuery, setSidebarQuery] = useState("");
+  const [diffFilter, setDiffFilter] = useState<"All" | "Easy" | "Medium" | "Hard">("All");
   const { isRevised, isQuestionRevised, isBookmarked } = useBookmarks();
+
+  const modules: SubjectModule[] = useMemo(() => {
+    if (subject.modules && subject.modules.length > 0) return subject.modules;
+    return [
+      {
+        id: `${subject.slug}-module`,
+        title: subject.title,
+        categories: subject.categories,
+      },
+    ];
+  }, [subject]);
+
+  const hasMultipleModules = modules.length > 1;
+
+  const activeModuleId = useMemo(() => {
+    if (!activeCategoryId) return modules[0]?.id || null;
+    const found = modules.find((m) => m.categories.some((c) => c.id === activeCategoryId));
+    return found?.id || modules[0]?.id || null;
+  }, [modules, activeCategoryId]);
+
+  const normDiff = (d: Question["difficulty"]): "Easy" | "Medium" | "Hard" => {
+    if (d === "Easy" || d === "Beginner") return "Easy";
+    if (d === "Hard" || d === "Advanced") return "Hard";
+    return "Medium";
+  };
+
+  const qFilter = sidebarQuery.trim().toLowerCase();
+  const isFiltering = qFilter.length > 0 || diffFilter !== "All";
+
+  const matchesQ = (q: Question, contextText: string) => {
+    if (diffFilter !== "All" && normDiff(q.difficulty) !== diffFilter) return false;
+    if (!qFilter) return true;
+    return `${stripMarkdownInline(q.question)} ${contextText}`.toLowerCase().includes(qFilter);
+  };
 
   const totalSubTopics = subject.categories.reduce(
     (acc, cat) => acc + cat.subTopics.length,
@@ -79,46 +117,25 @@ export default function Sidebar({
       ? 0
       : Math.round((revisedQuestionsCount / totalQuestionsActual) * 100);
 
-  // Keep active category and subtopic expanded cleanly
-  useEffect(() => {
-    if (activeCategoryId) {
-      setExpandedCategories((prev) => {
-        const next = new Set(prev);
-        next.add(activeCategoryId);
-        return next;
-      });
-    }
-    if (activeSubTopicId) {
-      setExpandedSubTopics((prev) => {
-        const next = new Set(prev);
-        next.add(activeSubTopicId);
-        return next;
-      });
-    }
-  }, [activeCategoryId, activeSubTopicId]);
+  const toggleModule = (modId: string) => {
+    setModOverrides((prev) => ({
+      ...prev,
+      [modId]: !(prev[modId] ?? modId === activeModuleId),
+    }));
+  };
 
   const toggleCategory = (categoryId: string) => {
-    setExpandedCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(categoryId)) {
-        next.delete(categoryId);
-      } else {
-        next.add(categoryId);
-      }
-      return next;
-    });
+    setCatOverrides((prev) => ({
+      ...prev,
+      [categoryId]: !(prev[categoryId] ?? categoryId === activeCategoryId),
+    }));
   };
 
   const toggleSubTopic = (subTopicId: string) => {
-    setExpandedSubTopics((prev) => {
-      const next = new Set(prev);
-      if (next.has(subTopicId)) {
-        next.delete(subTopicId);
-      } else {
-        next.add(subTopicId);
-      }
-      return next;
-    });
+    setSubOverrides((prev) => ({
+      ...prev,
+      [subTopicId]: !(prev[subTopicId] ?? subTopicId === activeSubTopicId),
+    }));
   };
 
   const getTotalQuestionsForCategory = (category: Category): number => {
@@ -129,25 +146,29 @@ export default function Sidebar({
     <>
       {isOpen && (
         <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.55)",
-            zIndex: 80,
-          }}
+          className="sidebar-backdrop"
           onClick={onClose}
+          aria-hidden="true"
         />
       )}
 
       <aside className={`sidebar ${isOpen ? "open" : ""} ${isCollapsed ? "collapsed" : ""}`}>
         {/* Top Subject Header with Collapse Panel Button */}
         <div className="sidebar-header">
+          <div style={{ marginBottom: "8px" }}>
+            <Link href="/" className="corecs-sidebar-back" onClick={onClose}>
+              <FiArrowLeft size={13} />
+              <span>All Subjects</span>
+            </Link>
+          </div>
+
           <div className="sidebar-header-top">
             <div className="sidebar-subject-info">
               <div className="sidebar-subject-icon">{subject.icon}</div>
               <div style={{ minWidth: 0 }}>
                 <div className="sidebar-subject-name">{subject.title}</div>
                 <div className="sidebar-subject-count">
+                  {hasMultipleModules ? `${modules.length} modules · ` : ""}
                   {totalQuestionsActual} questions · {totalSubTopics} topics
                 </div>
               </div>
@@ -163,166 +184,292 @@ export default function Sidebar({
                 <FiSidebar size={16} />
               </button>
             )}
+            <button
+              type="button"
+              className="sidebar-mobile-close-btn"
+              onClick={onClose}
+              title="Close navigation"
+              aria-label="Close navigation"
+            >
+              <FiX size={18} />
+            </button>
+          </div>
+
+          {/* Sidebar Keyword Search & Difficulty Filter */}
+          <div className="dsa-sidebar-search-wrap">
+            <FiSearch size={13} />
+            <input
+              type="text"
+              placeholder="Filter topics or questions..."
+              value={sidebarQuery}
+              onChange={(e) => setSidebarQuery(e.target.value)}
+              className="dsa-sidebar-search-input"
+            />
+          </div>
+          <div className="sidebar-diff-pills" role="group" aria-label="Filter difficulty">
+            {(["All", "Easy", "Medium", "Hard"] as const).map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={`sidebar-diff-pill ${diffFilter === d ? "active" : ""}`}
+                onClick={() => setDiffFilter(d)}
+              >
+                {d}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Curved Tree Navigation */}
+        {/* Curved Tree Navigation (supports Module -> Topic -> Subtopic -> Questions) */}
         <nav className="sidebar-nav">
-          {subject.categories.map((category, cIdx) => {
-            const isCatExpanded = expandedCategories.has(category.id);
-            const hasActiveTopic = category.subTopics.some((st) => st.id === activeSubTopicId);
+          {modules.map((mod) => {
+            const visibleCategories = mod.categories
+              .map((cat) => {
+                const visibleSubTopics = cat.subTopics
+                  .map((st) => {
+                    const ctx = `${mod.title} ${cat.title} ${st.title}`;
+                    const qs = isFiltering
+                      ? st.questions.filter((q) => matchesQ(q, ctx))
+                      : st.questions;
+                    return { st, qs };
+                  })
+                  .filter((x) => x.qs.length > 0);
+                return { cat, visibleSubTopics };
+              })
+              .filter((x) => x.visibleSubTopics.length > 0);
+
+            if (isFiltering && visibleCategories.length === 0) return null;
+
+            const modTotal = mod.categories.reduce(
+              (acc, c) => acc + getTotalQuestionsForCategory(c),
+              0
+            );
+            const modDone = mod.categories.reduce(
+              (acc, c) =>
+                acc +
+                c.subTopics.reduce((sa, st) => {
+                  const tKey = `${subject.slug}/${c.id}/${st.id}`;
+                  const tDone = isRevised(tKey);
+                  return sa + st.questions.filter((q) => tDone || isQuestionRevised(q.id)).length;
+                }, 0),
+              0
+            );
+            const isModExpanded = isFiltering
+              ? true
+              : (modOverrides[mod.id] ?? mod.id === activeModuleId);
+            const isModActive = activeModuleId === mod.id;
+
+            const renderCategory = (
+              category: Category,
+              cIdx: number,
+              visibleSubs: { st: Category["subTopics"][number]; qs: Question[] }[]
+            ) => {
+              const hasActiveTopic = category.subTopics.some((st) => st.id === activeSubTopicId);
+              const isCatExpanded = isFiltering
+                ? true
+                : (catOverrides[category.id] ?? (category.id === activeCategoryId || hasActiveTopic));
+              const catDone = category.subTopics.reduce((sa, st) => {
+                const tKey = `${subject.slug}/${category.id}/${st.id}`;
+                const tDone = isRevised(tKey);
+                return sa + st.questions.filter((q) => tDone || isQuestionRevised(q.id)).length;
+              }, 0);
+
+              return (
+                <div key={category.id} className="sidebar-category">
+                  <button
+                    type="button"
+                    className={`sidebar-category-btn ${hasActiveTopic ? "has-active" : ""}`}
+                    onClick={() => toggleCategory(category.id)}
+                  >
+                    <span className="sidebar-category-icon-svg">
+                      {cIdx % 2 === 0 ? <FiBookOpen size={15} /> : <FiCode size={15} />}
+                    </span>
+                    <span className="sidebar-category-label">{category.title}</span>
+                    <span className="sidebar-category-count">
+                      {catDone}/{getTotalQuestionsForCategory(category)}
+                    </span>
+                    <span className="sidebar-category-chevron-icon">
+                      {isCatExpanded ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
+                    </span>
+                  </button>
+
+                  {isCatExpanded && (
+                    <div className="sidebar-tree-children">
+                      {visibleSubs.map(({ st: subTopic, qs }) => {
+                        const topicKey = `${subject.slug}/${category.id}/${subTopic.id}`;
+                        const allInTopicDone =
+                          subTopic.questions.length > 0 &&
+                          subTopic.questions.every((q) => isQuestionRevised(q.id));
+                        const revised = isRevised(topicKey) || allInTopicDone;
+                        const isTopicActive = activeSubTopicId === subTopic.id;
+                        const isSubTopicExpanded = isFiltering
+                          ? true
+                          : (subOverrides[subTopic.id] ?? isTopicActive);
+                        const hasQuestions = qs.length > 0;
+                        const subDone = subTopic.questions.filter(
+                          (q) => revised || isQuestionRevised(q.id)
+                        ).length;
+
+                        return (
+                          <div
+                            key={subTopic.id}
+                            className={`sidebar-tree-node ${isTopicActive ? "active-node" : ""}`}
+                          >
+                            <div
+                              className={`sidebar-subtopic-row ${isTopicActive ? "active" : ""}`}
+                              onClick={() => {
+                                setSubOverrides((prev) => ({
+                                  ...prev,
+                                  [subTopic.id]: true,
+                                }));
+                                onSelectSubTopic(category.id, subTopic.id);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  setSubOverrides((prev) => ({
+                                    ...prev,
+                                    [subTopic.id]: true,
+                                  }));
+                                  onSelectSubTopic(category.id, subTopic.id);
+                                }
+                              }}
+                              role="button"
+                              tabIndex={0}
+                              aria-expanded={isSubTopicExpanded}
+                            >
+                              <span className="sidebar-subtopic-doc-icon">
+                                <FiFileText size={14} />
+                              </span>
+                              <span className="sidebar-subtopic-title">{subTopic.title}</span>
+                              {revised && (
+                                <span className="sidebar-subtopic-revised-badge" title="Completed">
+                                  <FiCheck size={11} />
+                                </span>
+                              )}
+                              <span className="sidebar-subtopic-count">
+                                {subDone}/{subTopic.questions.length}
+                              </span>
+                              {hasQuestions && (
+                                <span
+                                  className="sidebar-subtopic-caret"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleSubTopic(subTopic.id);
+                                  }}
+                                  title={isSubTopicExpanded ? "Collapse questions" : "Expand questions"}
+                                >
+                                  {isSubTopicExpanded ? (
+                                    <FiChevronUp size={13} />
+                                  ) : (
+                                    <FiChevronDown size={13} />
+                                  )}
+                                </span>
+                              )}
+                            </div>
+
+                            {isSubTopicExpanded && hasQuestions && (
+                              <div className="sidebar-questions-tree">
+                                {qs.map((question, qIdx) => {
+                                  const isQActive =
+                                    activeSubTopicId === subTopic.id &&
+                                    activeQuestionId === question.id;
+                                  const bookmarked = isBookmarked(question.id);
+                                  const qRevised = revised || isQuestionRevised(question.id);
+                                  const nd = normDiff(question.difficulty);
+
+                                  return (
+                                    <div
+                                      key={question.id}
+                                      className={`sidebar-question-branch ${
+                                        isQActive ? "active-branch" : ""
+                                      }`}
+                                    >
+                                      <button
+                                        type="button"
+                                        className={`sidebar-question-btn ${
+                                          isQActive ? "active" : ""
+                                        }`}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          if (onSelectQuestion) {
+                                            onSelectQuestion(category.id, subTopic.id, question.id);
+                                          } else {
+                                            onSelectSubTopic(category.id, subTopic.id);
+                                          }
+                                          onClose();
+                                        }}
+                                        title={stripMarkdownInline(question.question)}
+                                      >
+                                        <span
+                                          className={`sidebar-question-num ${
+                                            qRevised ? "revised" : ""
+                                          }`}
+                                        >
+                                          {qRevised ? "✓" : qIdx + 1}
+                                        </span>
+                                        <span className="sidebar-question-title">
+                                          {stripMarkdownInline(question.question)}
+                                        </span>
+                                        {question.frequency >= 5 && (
+                                          <span className="sidebar-hot-dot" title="Most Asked Interview Question" />
+                                        )}
+                                        {bookmarked && (
+                                          <span className="sidebar-question-bookmark" title="Bookmarked">
+                                            <FiBookmark size={11} />
+                                          </span>
+                                        )}
+                                        <span
+                                          className={`sidebar-question-diff ${nd.toLowerCase()}`}
+                                          title={question.difficulty}
+                                        >
+                                          {nd[0]}
+                                        </span>
+                                      </button>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            };
+
+            if (!hasMultipleModules) {
+              return visibleCategories.map(({ cat, visibleSubTopics }, cIdx) =>
+                renderCategory(cat, cIdx, visibleSubTopics)
+              );
+            }
 
             return (
-              <div key={category.id} className="sidebar-category">
+              <div key={mod.id} className="corecs-sidebar-module">
                 <button
                   type="button"
-                  className={`sidebar-category-btn ${hasActiveTopic ? "has-active" : ""}`}
-                  onClick={() => toggleCategory(category.id)}
+                  className={`corecs-sidebar-module-btn ${isModActive ? "has-active" : ""}`}
+                  onClick={() => toggleModule(mod.id)}
                 >
                   <span className="sidebar-category-icon-svg">
-                    {cIdx % 2 === 0 ? <FiBookOpen size={15} /> : <FiCode size={15} />}
+                    <FiFolder size={14} />
                   </span>
-                  <span className="sidebar-category-label">{category.title}</span>
+                  <span className="corecs-sidebar-module-label">{mod.title}</span>
                   <span className="sidebar-category-count">
-                    {getTotalQuestionsForCategory(category)}
+                    {modDone}/{modTotal}
                   </span>
                   <span className="sidebar-category-chevron-icon">
-                    {isCatExpanded ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
+                    {isModExpanded ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
                   </span>
                 </button>
 
-                {isCatExpanded && (
-                  <div className="sidebar-tree-children">
-                    {category.subTopics.map((subTopic) => {
-                      const topicKey = `${subject.slug}/${category.id}/${subTopic.id}`;
-                      const allInTopicDone =
-                        subTopic.questions.length > 0 &&
-                        subTopic.questions.every((q) => isQuestionRevised(q.id));
-                      const revised = isRevised(topicKey) || allInTopicDone;
-                      const isSubTopicExpanded = expandedSubTopics.has(subTopic.id);
-                      const isTopicActive = activeSubTopicId === subTopic.id;
-                      const hasQuestions = subTopic.questions && subTopic.questions.length > 0;
-
-                      return (
-                        <div
-                          key={subTopic.id}
-                          className={`sidebar-tree-node ${isTopicActive ? "active-node" : ""}`}
-                        >
-                          <div
-                            className={`sidebar-subtopic-row ${isTopicActive ? "active" : ""}`}
-                            onClick={() => {
-                              setExpandedSubTopics((prev) => {
-                                const next = new Set(prev);
-                                next.add(subTopic.id);
-                                return next;
-                              });
-                              onSelectSubTopic(category.id, subTopic.id);
-                            }}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                setExpandedSubTopics((prev) => {
-                                  const next = new Set(prev);
-                                  next.add(subTopic.id);
-                                  return next;
-                                });
-                                onSelectSubTopic(category.id, subTopic.id);
-                              }
-                            }}
-                            role="button"
-                            tabIndex={0}
-                            aria-expanded={isSubTopicExpanded}
-                          >
-                            <span className="sidebar-subtopic-doc-icon">
-                              <FiFileText size={14} />
-                            </span>
-                            <span className="sidebar-subtopic-title">{subTopic.title}</span>
-                            {revised && (
-                              <span className="sidebar-subtopic-revised-badge" title="Revised">
-                                <FiCheck size={11} />
-                              </span>
-                            )}
-                            <span className="sidebar-subtopic-count">
-                              {subTopic.questions.length}
-                            </span>
-                            {hasQuestions && (
-                              <span
-                                className="sidebar-subtopic-caret"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleSubTopic(subTopic.id);
-                                }}
-                                title={isSubTopicExpanded ? "Collapse questions" : "Expand questions"}
-                              >
-                                {isSubTopicExpanded ? (
-                                  <FiChevronUp size={13} />
-                                ) : (
-                                  <FiChevronDown size={13} />
-                                )}
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Nested Question Branch Tree */}
-                          {isSubTopicExpanded && hasQuestions && (
-                            <div className="sidebar-questions-tree">
-                              {subTopic.questions.map((question, qIdx) => {
-                                const isQActive =
-                                  activeSubTopicId === subTopic.id &&
-                                  activeQuestionId === question.id;
-                                const bookmarked = isBookmarked(question.id);
-                                const qRevised = revised || isQuestionRevised(question.id);
-
-                                return (
-                                  <div
-                                    key={question.id}
-                                    className={`sidebar-question-branch ${
-                                      isQActive ? "active-branch" : ""
-                                    }`}
-                                  >
-                                    <button
-                                      type="button"
-                                      className={`sidebar-question-btn ${
-                                        isQActive ? "active" : ""
-                                      }`}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        if (onSelectQuestion) {
-                                          onSelectQuestion(category.id, subTopic.id, question.id);
-                                        } else {
-                                          onSelectSubTopic(category.id, subTopic.id);
-                                        }
-                                        onClose();
-                                      }}
-                                      title={stripMarkdownInline(question.question)}
-                                    >
-                                      <span
-                                        className={`sidebar-question-num ${
-                                          qRevised ? "revised" : ""
-                                        }`}
-                                      >
-                                        {qRevised ? "✓" : qIdx + 1}
-                                      </span>
-                                      <span className="sidebar-question-title">
-                                        {stripMarkdownInline(question.question)}
-                                      </span>
-                                      {question.frequency >= 5 && (
-                                        <span className="sidebar-hot-dot" title="Most Asked Interview Question" />
-                                      )}
-                                      {bookmarked && (
-                                        <span className="sidebar-question-bookmark" title="Bookmarked">
-                                          <FiBookmark size={11} />
-                                        </span>
-                                      )}
-                                    </button>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                {isModExpanded && (
+                  <div className="corecs-sidebar-topics-wrap">
+                    {visibleCategories.map(({ cat, visibleSubTopics }, cIdx) =>
+                      renderCategory(cat, cIdx, visibleSubTopics)
+                    )}
                   </div>
                 )}
               </div>

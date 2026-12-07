@@ -40,11 +40,11 @@ export default async function DSAProblemPage({
       <div className="corecs-landing-container">
         <h1>Coding Problem Not Found</h1>
         <Link
-          href="/subjects/dsa/"
+          href="/"
           className="corecs-btn-primary"
           style={{ marginTop: "16px", display: "inline-flex" }}
         >
-          Return to DSA Dashboard
+          All Subjects
         </Link>
       </div>
     );

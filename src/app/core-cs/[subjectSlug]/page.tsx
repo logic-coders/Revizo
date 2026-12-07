@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   getAllCoreCSSubjectSlugs,
+  getCoreCSConceptPageProps,
   getCoreCSSubjectBySlug,
   getCoreCSSubjectPageProps,
 } from "@/data/core-cs";
-import CoreCSSubjectClient from "@/components/core-cs/CoreCSSubjectClient";
+import CoreCSWorkspaceClient from "@/components/core-cs/CoreCSWorkspaceClient";
 
 export function generateStaticParams() {
   return getAllCoreCSSubjectSlugs().map((subjectSlug) => ({ subjectSlug }));
@@ -34,8 +35,14 @@ export default async function CoreCSSubjectPage({
 }) {
   const { subjectSlug } = await params;
   const pageProps = getCoreCSSubjectPageProps(subjectSlug);
+  const firstTopic = pageProps?.modules[0]?.topics[0];
+  const firstConcept = firstTopic?.concepts[0];
+  const workspaceProps =
+    pageProps && firstTopic && firstConcept
+      ? getCoreCSConceptPageProps(subjectSlug, firstTopic.id, firstConcept.id)
+      : null;
 
-  if (!pageProps) {
+  if (!workspaceProps) {
     return (
       <div className="corecs-landing-container">
         <h1>Subject Not Found</h1>
@@ -50,5 +57,5 @@ export default async function CoreCSSubjectPage({
     );
   }
 
-  return <CoreCSSubjectClient {...pageProps} />;
+  return <CoreCSWorkspaceClient {...workspaceProps} />;
 }

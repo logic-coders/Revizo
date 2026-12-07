@@ -1,4 +1,4 @@
-import { Subject } from "@/types";
+import { Subject, SubjectModule } from "@/types";
 import { javaSubject } from "./java-data";
 import { springBootSubject } from "./springboot-data";
 import { microservicesSubject } from "./microservices-data";
@@ -27,6 +27,19 @@ const LEGACY_SUBJECT_ALIASES: Record<string, string> = {
   "java-17": "java",
 };
 
+export function getSubjectModules(subject: Subject): SubjectModule[] {
+  if (subject.modules && subject.modules.length > 0) {
+    return subject.modules;
+  }
+  return [
+    {
+      id: `${subject.slug}-module`,
+      title: subject.title,
+      categories: subject.categories,
+    },
+  ];
+}
+
 export function getSubjectBySlug(slug: string): Subject | undefined {
   const canonicalSlug = LEGACY_SUBJECT_ALIASES[slug] ?? slug;
   return subjects.find((s) => s.slug === canonicalSlug);
@@ -43,33 +56,40 @@ export function getAllSubjectSlugs(): string[] {
 export function getSearchableItems(): import("@/types").SearchableItem[] {
   const items: import("@/types").SearchableItem[] = [];
   for (const subject of subjects) {
-    for (const category of subject.categories) {
-      for (const subTopic of category.subTopics) {
-        items.push({
-          type: "subtopic",
-          subjectSlug: subject.slug,
-          subjectTitle: subject.title,
-          categoryId: category.id,
-          categoryTitle: category.title,
-          subTopicId: subTopic.id,
-          subTopicTitle: subTopic.title,
-          questionId: subTopic.questions[0]?.id,
-          text: `${subject.title} ${category.title} ${subTopic.title}`,
-        });
-        for (const question of subTopic.questions) {
+    const modules = getSubjectModules(subject);
+    for (const mod of modules) {
+      for (const category of mod.categories) {
+        for (const subTopic of category.subTopics) {
           items.push({
-            type: "question",
+            type: "subtopic",
             subjectSlug: subject.slug,
             subjectTitle: subject.title,
+            moduleId: mod.id,
+            moduleTitle: mod.title,
             categoryId: category.id,
             categoryTitle: category.title,
             subTopicId: subTopic.id,
             subTopicTitle: subTopic.title,
-            questionId: question.id,
-            questionText: question.question,
-            difficulty: question.difficulty,
-            text: `${subject.title} ${category.title} ${subTopic.title} ${question.question}`,
+            questionId: subTopic.questions[0]?.id,
+            text: `${subject.title} ${mod.title} ${category.title} ${subTopic.title}`,
           });
+          for (const question of subTopic.questions) {
+            items.push({
+              type: "question",
+              subjectSlug: subject.slug,
+              subjectTitle: subject.title,
+              moduleId: mod.id,
+              moduleTitle: mod.title,
+              categoryId: category.id,
+              categoryTitle: category.title,
+              subTopicId: subTopic.id,
+              subTopicTitle: subTopic.title,
+              questionId: question.id,
+              questionText: question.question,
+              difficulty: question.difficulty,
+              text: `${subject.title} ${mod.title} ${category.title} ${subTopic.title} ${question.question}`,
+            });
+          }
         }
       }
     }

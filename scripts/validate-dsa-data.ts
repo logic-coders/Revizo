@@ -96,13 +96,13 @@ function assertApproach(a: DSAApproach, kind: "bruteForce" | "optimized", slug: 
 async function main() {
   const batchArg = process.argv[2];
   if (!batchArg) {
-    console.error("Usage: npx tsx scripts/validate-dsa-data.ts <01..25|all>");
+    console.error("Usage: npx tsx scripts/validate-dsa-data.ts <01..24|all>");
     process.exit(1);
   }
 
   const targets =
     batchArg === "all"
-      ? Array.from({ length: 22 }, (_, i) => String(i + 4).padStart(2, "0"))
+      ? Array.from({ length: 21 }, (_, i) => String(i + 4).padStart(2, "0"))
       : [batchArg.padStart(2, "0")];
 
   let totalChecked = 0;

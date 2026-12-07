@@ -1,18 +1,12 @@
-import { Subject } from "@/types";
+import { Category, Subject, SubjectModule, SubTopic } from "@/types";
+import {
+  redisInternalsAdditions,
+  redisPersistenceHaOpsAdditions,
+} from "./redis/phase2-expansions";
+import { redisExpandedPart2 } from "./redis/phase2-part2";
+import { redisVisualFlows } from "./redis/visual-flows";
 
-export const redisSubject: Subject = {
-  id: "redis",
-  slug: "redis",
-  title: "Redis",
-  tagline: "In-memory data structure store, caching patterns, streams, and distributed clustering",
-  description:
-    "Master Redis internals from Strings, Hashes & Sorted Sets to RDB/AOF durability, Cache Stampede mitigation, Distributed Locks, Redis Streams & 16,384-slot Cluster sharding.",
-  icon: "⚡",
-  difficulty: "Beginner to Advanced",
-  totalQuestions: 12,
-  color: "#dc382d",
-  gradient: "linear-gradient(135deg, #dc382d 0%, #a12b23 100%)",
-  categories: [
+const baseRedisCategories: Category[] = [
     {
       id: "data-structures",
       title: "Data Structures",
@@ -662,5 +656,174 @@ WHERE sku_id = 'SKU-99'
         }
       ]
     }
-  ]
+  ];
+
+function extractSubTopic(catId: string, subTopicId: string): SubTopic {
+  const cat = baseRedisCategories.find((c) => c.id === catId);
+  const found = cat?.subTopics.find((st) => st.id === subTopicId);
+  if (!found) {
+    throw new Error(`Missing Redis subTopic ${catId}/${subTopicId}`);
+  }
+  return found;
+}
+
+export const redisModules: SubjectModule[] = [
+  {
+    id: "redis-mod-internals-structures",
+    title: "Redis Internals & Core Data Structures",
+    description:
+      "Single-Threaded Event Loop + Redis 6/7 I/O Threads, SDS Strings, Listpack Lists, Hashes, Sorted Sets (SkipList), HyperLogLog, Bitmaps & GEO",
+    icon: "🧱",
+    categories: [
+      {
+        id: "redis-architecture-structures",
+        title: "Event Loop, Strings, Lists, Hashes, Sorted Sets, HLL & GEO",
+        icon: "🧱",
+        subTopics: [
+          {
+            id: "redis-eventloop-probabilistic",
+            title: "Single-Threaded Event Loop, I/O Threads, HLL, Bitmaps & GEO",
+            questions: redisInternalsAdditions,
+          },
+          extractSubTopic("data-structures", "strings"),
+          extractSubTopic("data-structures", "sets-hashes"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "redis-mod-persistence-eviction",
+    title: "Persistence, Memory Management & Eviction",
+    description:
+      "RDB vs AOF Durability, Copy-on-Write (CoW) & THP Fork Latency, Memory Fragmentation, Lazy vs Active TTL Expiration & LRU/LFU Eviction",
+    icon: "💾",
+    categories: [
+      {
+        id: "redis-persistence-eviction-cat",
+        title: "RDB/AOF, CoW Fork Mechanics, Fragmentation & Caching Eviction",
+        icon: "💾",
+        subTopics: [
+          extractSubTopic("architecture", "persistence"),
+          {
+            id: "redis-cow-fragmentation-ttl",
+            title: "CoW Fork Latency, THP, Fragmentation & Eviction Policies",
+            questions: [
+              ...redisPersistenceHaOpsAdditions.filter(
+                (q) => q.id === "redis-phase2-3"
+              ),
+              ...redisExpandedPart2.filter((q) => q.id === "redis-exp-1"),
+            ],
+          },
+          extractSubTopic("architecture", "caching-eviction"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "redis-mod-ha-cluster",
+    title: "High Availability, Sentinel & Redis Cluster",
+    description:
+      "Sentinel Quorum & Split-Brain Protection, 16,384 Hash Slots, Hash Tags {id}, Resharding & Distributed Locks + Fencing Tokens",
+    icon: "🕸️",
+    categories: [
+      {
+        id: "redis-ha-cluster-cat",
+        title: "Sentinel, Cluster 16384 Hash Slots & Distributed Locks",
+        icon: "🕸️",
+        subTopics: [
+          {
+            id: "redis-sentinel-cluster-slots",
+            title: "Sentinel Split-Brain, Replication PSYNC2 & 16,384 Hash Slots",
+            questions: [
+              ...redisPersistenceHaOpsAdditions.filter(
+                (q) => q.id === "redis-phase2-4"
+              ),
+              ...redisExpandedPart2.filter((q) => q.id === "redis-exp-2"),
+            ],
+          },
+          extractSubTopic("advanced", "clustering"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "redis-mod-patterns-streams",
+    title: "Pipelining, Lua Scripting & Redis Streams",
+    description:
+      "Pipelining vs WATCH + MULTI/EXEC vs Atomic Lua Scripts (EVALSHA / Redis Functions) & Redis Streams Consumer Groups/DLQs",
+    icon: "⚡",
+    categories: [
+      {
+        id: "redis-patterns-streams-cat",
+        title: "Pipelining, Transactions, Lua Scripting & Streaming",
+        icon: "⚡",
+        subTopics: [
+          {
+            id: "redis-pipelining-lua-patterns",
+            title: "Pipelining vs MULTI/EXEC vs Lua Scripts & Rate Limiters",
+            questions: redisPersistenceHaOpsAdditions.filter(
+              (q) => q.id === "redis-phase2-5"
+            ),
+          },
+          extractSubTopic("advanced", "pub-sub"),
+        ],
+      },
+    ],
+  },
+  {
+    id: "redis-mod-prod-caching-sec",
+    title: "Production Caching, Leaderboards, ACLs & Slowlog",
+    description:
+      "Cache Stampede/Penetration/Avalanche/Hot-Key Mitigations, Tie-Broken ZSET Leaderboards, Sessions, ACL/TLS Security & Slowlog Triage",
+    icon: "🛡️",
+    categories: [
+      {
+        id: "redis-prod-caching-security-cat",
+        title: "Caching Resilience, Real-Time Blueprints & Security",
+        icon: "🛡️",
+        subTopics: [
+          {
+            id: "redis-production-patterns-security",
+            title: "Stampede/Hot-Key Fixes, ZSET Leaderboards, ACLs & Slowlog",
+            questions: redisExpandedPart2.filter((q) =>
+              ["redis-exp-3", "redis-exp-4"].includes(q.id)
+            ),
+          },
+        ],
+      },
+    ],
+  },
+];
+
+const allRedisCategories: Category[] = redisModules.flatMap((m) => m.categories);
+
+allRedisCategories.forEach((cat) =>
+  cat.subTopics.forEach((st) =>
+    st.questions.forEach((q) => {
+      if (!q.answer.flowDiagram && redisVisualFlows[q.id]) {
+        q.answer.flowDiagram = redisVisualFlows[q.id];
+      }
+    })
+  )
+);
+
+export const redisSubject: Subject = {
+  id: "redis",
+  slug: "redis",
+  title: "Redis",
+  tagline:
+    "5 Modules (21 Deep Topics): Event Loop & Structures, RDB/AOF & Eviction, PSYNC2/Sentinel/Cluster, Lua/Streams & Production Caching",
+  description:
+    "Master Redis internals across 5 structured modules — from Single-Threaded Event Loop, SkipLists, HyperLogLog, CoW fork spikes, and all 8 eviction policies to PSYNC2 replication, 16,384-slot Cluster sharding, Lua scripts, Streams, Stampede defenses, and ACLs.",
+  icon: "⚡",
+  difficulty: "Beginner to Advanced",
+  totalQuestions: allRedisCategories.reduce(
+    (sum, c) =>
+      sum + c.subTopics.reduce((stSum, st) => stSum + st.questions.length, 0),
+    0
+  ),
+  color: "#dc382d",
+  gradient: "linear-gradient(135deg, #dc382d 0%, #a12b23 100%)",
+  modules: redisModules,
+  categories: allRedisCategories,
 };

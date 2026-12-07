@@ -14,6 +14,7 @@ import {
   FiFolder,
   FiSearch,
   FiSidebar,
+  FiX,
 } from "react-icons/fi";
 
 interface DSASidebarProps {
@@ -67,9 +68,9 @@ export default function DSASidebar({
       <aside className={`sidebar ${isOpen ? "open" : ""} ${isCollapsed ? "collapsed" : ""}`}>
         <div className="sidebar-header">
           <div style={{ marginBottom: "10px" }}>
-            <Link href="/subjects/dsa/" className="corecs-sidebar-back" onClick={onClose}>
+            <Link href="/" className="corecs-sidebar-back" onClick={onClose}>
               <FiArrowLeft size={13} />
-              <span>DSA Dashboard</span>
+              <span>All Subjects</span>
             </Link>
           </div>
 
@@ -103,6 +104,15 @@ export default function DSASidebar({
                 <FiSidebar size={16} />
               </button>
             )}
+            <button
+              type="button"
+              className="sidebar-mobile-close-btn"
+              onClick={onClose}
+              title="Close navigation"
+              aria-label="Close navigation"
+            >
+              <FiX size={18} />
+            </button>
           </div>
 
           {/* Quick sidebar problem filter */}

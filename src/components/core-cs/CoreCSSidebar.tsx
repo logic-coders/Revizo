@@ -12,6 +12,7 @@ import {
   FiSidebar,
   FiArrowLeft,
   FiFolder,
+  FiX,
 } from "react-icons/fi";
 
 interface CoreCSSidebarProps {
@@ -76,13 +77,9 @@ export default function CoreCSSidebar({
     <>
       {isOpen && (
         <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0,0,0,0.55)",
-            zIndex: 80,
-          }}
+          className="sidebar-backdrop"
           onClick={onClose}
+          aria-hidden="true"
         />
       )}
 
@@ -90,9 +87,9 @@ export default function CoreCSSidebar({
         {/* Top Navigation Header */}
         <div className="sidebar-header">
           <div style={{ marginBottom: "10px" }}>
-            <Link href={`/core-cs/${subject.slug}/`} className="corecs-sidebar-back">
+            <Link href="/core-cs/" className="corecs-sidebar-back" onClick={onClose}>
               <FiArrowLeft size={13} />
-              <span>Syllabus Overview</span>
+              <span>Core CS Subjects</span>
             </Link>
           </div>
 
@@ -126,6 +123,15 @@ export default function CoreCSSidebar({
                 <FiSidebar size={16} />
               </button>
             )}
+            <button
+              type="button"
+              className="sidebar-mobile-close-btn"
+              onClick={onClose}
+              title="Close navigation"
+              aria-label="Close navigation"
+            >
+              <FiX size={18} />
+            </button>
           </div>
         </div>
 

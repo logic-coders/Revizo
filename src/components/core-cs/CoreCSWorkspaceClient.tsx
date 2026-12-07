@@ -34,7 +34,6 @@ export default function CoreCSWorkspaceClient({
   subject,
   modules,
   activeModuleId,
-  activeModuleTitle,
   activeTopicId,
   activeTopicTitle,
   concept,
@@ -78,42 +77,30 @@ export default function CoreCSWorkspaceClient({
       </button>
 
       <main className={`content-area ${sidebarCollapsed ? "sidebar-collapsed-mode" : ""}`}>
-        {/* 4-Level Hierarchical Breadcrumb */}
-        <div className="breadcrumb">
-          {sidebarCollapsed && (
-            <button
-              type="button"
-              className="desktop-expand-sidebar-btn"
-              onClick={() => setSidebarCollapsed(false)}
-              title="Open sidebar navigation"
-            >
-              <FiSidebar size={15} />
-              <span>Syllabus</span>
-            </button>
-          )}
-          <Link href="/">Home</Link>
-          <span className="breadcrumb-separator">›</span>
-          <Link href="/core-cs/">Core CS</Link>
-          <span className="breadcrumb-separator">›</span>
-          <Link href={`/core-cs/${subject.slug}/`}>{subject.shortTitle}</Link>
-          <span className="breadcrumb-separator">›</span>
-          <Link href={`/core-cs/${subject.slug}/#${activeModuleId}`}>{activeModuleTitle}</Link>
-          <span className="breadcrumb-separator">›</span>
-          <Link href={`/core-cs/${subject.slug}/#${activeTopicId}`}>{activeTopicTitle}</Link>
-          {concept.subtopic && (
-            <>
-              <span className="breadcrumb-separator">›</span>
-              <span style={{ color: "var(--text-secondary)" }}>{concept.subtopic}</span>
-            </>
-          )}
-          <span className="breadcrumb-separator">›</span>
-          <span className="breadcrumb-current">{concept.title}</span>
-        </div>
-
-        {/* Topic Progress Header Bar */}
+        {/* Topic Progress Header Bar (no top path trail) */}
         <div className="topic-header">
           <div className="topic-header-row">
             <div className="topic-header-info">
+              <button
+                type="button"
+                className="mobile-open-sidebar-btn"
+                onClick={() => setSidebarOpen(true)}
+                title="Open sidebar navigation"
+              >
+                <FiSidebar size={15} />
+                <span>Topics</span>
+              </button>
+              {sidebarCollapsed && (
+                <button
+                  type="button"
+                  className="desktop-expand-sidebar-btn"
+                  onClick={() => setSidebarCollapsed(false)}
+                  title="Open sidebar navigation"
+                >
+                  <FiSidebar size={15} />
+                  <span>Topics</span>
+                </button>
+              )}
               <span className="topic-title">{activeTopicTitle}</span>
               <span className="topic-question-count">
                 • Concept {conceptIndexInTopic + 1} of {topicConceptIds.length} (Lesson{" "}
@@ -156,12 +143,12 @@ export default function CoreCSWorkspaceClient({
             </Link>
           ) : (
             <Link
-              href={`/core-cs/${subject.slug}/`}
+              href="/core-cs/"
               className="nav-btn prev"
               style={{ textDecoration: "none" }}
             >
-              <span className="nav-btn-label">← Subject Syllabus</span>
-              <span className="nav-btn-title">{subject.title}</span>
+              <span className="nav-btn-label">← Core CS Hub</span>
+              <span className="nav-btn-title">All Core CS Subjects</span>
             </Link>
           )}
 

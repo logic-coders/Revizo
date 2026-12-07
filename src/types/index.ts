@@ -156,11 +156,20 @@ export interface Question {
   difficulty: "Easy" | "Medium" | "Hard" | "Beginner" | "Intermediate" | "Advanced";
   frequency: number; // 1-5 popularity rating
   lastVerified: string; // ISO date string
+  questionType?:
+    | "Fundamentals"
+    | "Comparison"
+    | "Internal Working"
+    | "Code-Based"
+    | "Scenario-Based"
+    | "Design-Based"
+    | "Follow-Up";
   answer: {
     quickAnswer: string;
     mentalModel: string;
     whatItIs: string;
     whyItExists: string;
+    internalWorking?: string;
     codeDemo: {
       language: string;
       code: string;
@@ -176,7 +185,9 @@ export interface Question {
     followUpQuestions?: FollowUpQuestion[];
     theyMightAskNext?: FollowUpQuestion[];
     usedInProduction: string;
-    relatedTopics: (string | {title: string, id: string})[];
+    realWorldApplication?: string;
+    importantTakeaways?: string[];
+    relatedTopics: (string | { title: string; id: string })[];
   };
 }
 
@@ -193,6 +204,14 @@ export interface Category {
   subTopics: SubTopic[];
 }
 
+export interface SubjectModule {
+  id: string;
+  title: string;
+  description?: string;
+  icon?: string;
+  categories: Category[];
+}
+
 export interface Subject {
   id: string;
   slug: string;
@@ -202,6 +221,7 @@ export interface Subject {
   icon: string; // emoji or icon identifier
   difficulty: string;
   totalQuestions: number;
+  modules?: SubjectModule[];
   categories: Category[];
   color: string; // primary accent color for the subject
   gradient: string; // gradient CSS for card
@@ -211,6 +231,8 @@ export interface SearchableItem {
   type: "question" | "subtopic" | "category" | "core-cs-concept" | "core-cs-topic";
   subjectSlug: string;
   subjectTitle: string;
+  moduleId?: string;
+  moduleTitle?: string;
   categoryId: string;
   categoryTitle: string;
   subTopicId: string;

@@ -3,8 +3,8 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getSubjectBySlug } from "@/data/subjects";
-import { Subject, Category, SubTopic, Question } from "@/types";
+import { getSubjectBySlug, getSubjectModules } from "@/data/subjects";
+import { SubTopic, Question } from "@/types";
 import Sidebar from "@/components/Sidebar";
 import QuestionCard from "@/components/QuestionCard";
 import { useBookmarks } from "@/components/BookmarkProvider";
@@ -33,6 +33,7 @@ export default function SubjectWorkspaceContent({
   const allQuestions = useMemo(() => {
     if (!subject) return [];
     const flat: {
+      moduleTitle?: string;
       categoryId: string;
       categoryTitle: string;
       subTopic: SubTopic;
@@ -40,17 +41,21 @@ export default function SubjectWorkspaceContent({
       questionIndex: number; // 0-based index within the subtopic
     }[] = [];
 
-    for (const cat of subject.categories) {
-      for (const st of cat.subTopics) {
-        st.questions.forEach((q, idx) => {
-          flat.push({
-            categoryId: cat.id,
-            categoryTitle: cat.title,
-            subTopic: st,
-            question: q,
-            questionIndex: idx,
+    const modules = getSubjectModules(subject);
+    for (const mod of modules) {
+      for (const cat of mod.categories) {
+        for (const st of cat.subTopics) {
+          st.questions.forEach((q, idx) => {
+            flat.push({
+              moduleTitle: modules.length > 1 ? mod.title : undefined,
+              categoryId: cat.id,
+              categoryTitle: cat.title,
+              subTopic: st,
+              question: q,
+              questionIndex: idx,
+            });
           });
-        });
+        }
       }
     }
     return flat;
@@ -106,6 +111,23 @@ export default function SubjectWorkspaceContent({
     const qIdx = allQuestions.findIndex((item) => item.question.id === aliasedQuestionId);
     return qIdx >= 0 ? qIdx : 0;
   }, [allQuestions, topicId, questionId]);
+
+  const resolveRelatedNavigation = useCallback(
+    (target: string) => {
+      const needle = target.toLowerCase().trim();
+      const hit =
+        allQuestions.find((item) => item.question.id.toLowerCase() === needle) ||
+        allQuestions.find((item) => item.subTopic.id.toLowerCase() === needle) ||
+        allQuestions.find((item) => item.subTopic.title.toLowerCase().includes(needle)) ||
+        allQuestions.find((item) => item.categoryTitle.toLowerCase().includes(needle)) ||
+        allQuestions.find((item) => item.question.question.toLowerCase().includes(needle));
+      if (hit) {
+        router.push(`/subjects/${subject?.slug ?? slug}/${hit.subTopic.id}/${hit.question.id}/`);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [allQuestions, router, subject, slug]
+  );
 
   const activeItem = activeItemIndex >= 0 && activeItemIndex < allQuestions.length
     ? allQuestions[activeItemIndex]
@@ -186,7 +208,7 @@ export default function SubjectWorkspaceContent({
     );
   }
 
-  // If redirecting or no questions, handle appropriately
+  // Direct workspace entry (no intermediate dashboard)
   if (!activeItem) {
     if (allQuestions.length === 0) {
       return (
@@ -238,14 +260,6 @@ export default function SubjectWorkspaceContent({
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
       />
 
-      {sidebarOpen && (
-        <div
-          className="sidebar-backdrop"
-          onClick={() => setSidebarOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
       {/* Mobile sidebar toggle */}
       <button
         className="sidebar-toggle"
@@ -267,51 +281,51 @@ export default function SubjectWorkspaceContent({
       </button>
 
       <div className={`content-area ${sidebarCollapsed ? "sidebar-collapsed-mode" : ""}`}>
-        {/* Breadcrumb */}
-        <div className="breadcrumb">
-          {sidebarCollapsed && (
-            <button
-              type="button"
-              className="desktop-expand-sidebar-btn"
-              onClick={() => setSidebarCollapsed(false)}
-              title="Open sidebar navigation"
-            >
-              <FiSidebar size={15} />
-              <span>Topics</span>
-            </button>
-          )}
-          <Link href="/">Home</Link>
-          <span className="breadcrumb-separator">›</span>
-          <Link href="/">{subject.title}</Link>
-          <span className="breadcrumb-separator">›</span>
-          <span>{activeItem.categoryTitle}</span>
-          <span className="breadcrumb-separator">›</span>
-          <span className="breadcrumb-current">{activeItem.subTopic.title}</span>
-        </div>
-
-        {/* Subtle Topic Context Bar (keeps Question Heading dominant) */}
+        {/* Subtle Topic Context Bar (keeps Question Heading dominant, no top path trail) */}
         <div className="topic-header">
           <div className="topic-header-row">
             <div className="topic-header-info">
+              <button
+                type="button"
+                className="mobile-open-sidebar-btn"
+                onClick={() => setSidebarOpen(true)}
+                title="Open playlist topics"
+              >
+                <FiSidebar size={15} />
+                <span>Topics</span>
+              </button>
+              {sidebarCollapsed && (
+                <button
+                  type="button"
+                  className="desktop-expand-sidebar-btn"
+                  onClick={() => setSidebarCollapsed(false)}
+                  title="Open sidebar navigation"
+                >
+                  <FiSidebar size={15} />
+                  <span>Topics</span>
+                </button>
+              )}
               <span className="topic-title">{activeItem.subTopic.title}</span>
               <span className="topic-question-count">
                 • Question {activeItem.questionIndex + 1} of {activeItem.subTopic.questions.length}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                const nextMark = !revised;
-                if (isRevised(topicKey) !== nextMark) {
-                  markRevised(topicKey);
-                }
-                setQuestionsRevised(subTopicQuestionIds, nextMark);
-              }}
-              className={`topic-revise-pill ${revised ? "revised" : ""}`}
-              title="Mark all questions in this topic as revised"
-            >
-              {revised ? "✓ Topic Revised" : "Mark All Revised"}
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextMark = !revised;
+                  if (isRevised(topicKey) !== nextMark) {
+                    markRevised(topicKey);
+                  }
+                  setQuestionsRevised(subTopicQuestionIds, nextMark);
+                }}
+                className={`topic-revise-pill ${revised ? "revised" : ""}`}
+                title="Mark all questions in this subtopic as completed"
+              >
+                {revised ? "✓ Subtopic Completed" : "Mark Subtopic Completed"}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -320,6 +334,7 @@ export default function SubjectWorkspaceContent({
           key={activeItem.question.id}
           question={activeItem.question}
           index={activeItem.questionIndex}
+          onNavigateToTopic={resolveRelatedNavigation}
           isTopicRevised={isRevised(topicKey)}
           onToggleRevised={() => {
             const activeQId = activeItem.question.id;

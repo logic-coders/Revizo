@@ -264,9 +264,6 @@ export default function CoreCSLandingClient({
                       <span>→</span>
                     </Link>
                   )}
-                  <Link href={`/core-cs/${subject.slug}/`} className="corecs-syllabus-pill-link">
-                    Syllabus
-                  </Link>
                 </div>
               </div>
             );

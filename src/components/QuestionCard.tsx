@@ -35,15 +35,19 @@ export default function QuestionCard({
   const [tocOpen, setTocOpen] = useState(false);
 
   const tocSections = [
-    { id: "sec-overview", label: "1. Overview & Concept" },
+    { id: "sec-overview", label: "1. Direct Answer" },
     { id: "sec-why", label: "2. Why It Matters" },
     ...(question.answer.comparisonTable ? [{ id: "sec-comparison", label: "Comparison Matrix" }] : []),
-    { id: "sec-explanation", label: "3. Deep Dive & Diagrams" },
+    { id: "sec-explanation", label: "3. Detailed Explanation & Diagrams" },
+    ...(question.answer.internalWorking ? [{ id: "sec-internal", label: "Internal Working" }] : []),
     { id: "sec-code", label: "4. Code & Blueprint" },
-    { id: "sec-tradeoffs", label: "5. Trade-offs" },
-    { id: "sec-production", label: "6. In Production" },
+    { id: "sec-tradeoffs", label: "5. Advantages, Limitations & Trade-Offs" },
+    { id: "sec-production", label: "6. Real-World Application" },
     ...(((question.answer.followUpQuestions || question.answer.theyMightAskNext) ?? []).length > 0
       ? [{ id: "sec-followups", label: "7. Follow-up Questions" }]
+      : []),
+    ...(question.answer.importantTakeaways && question.answer.importantTakeaways.length > 0
+      ? [{ id: "sec-takeaways", label: "8. Important Takeaways" }]
       : []),
   ];
 
@@ -160,7 +164,7 @@ export default function QuestionCard({
             aria-label={questionRevised ? "Marked as revised" : "Mark question as revised"}
             title={questionRevised ? "Click to unmark as revised" : "Mark this question as revised"}
           >
-            {questionRevised ? "✓ Revised" : "Mark as Revised"}
+            {questionRevised ? "✓ Completed" : "Mark Completed"}
           </button>
           <button
             type="button"
@@ -331,6 +335,18 @@ export default function QuestionCard({
           )}
         </div>
 
+        {question.answer.internalWorking && (
+          <div id="sec-internal" className="answer-section">
+            <div className="answer-section-label">
+              <span className="answer-section-icon">🔧</span>
+              Internal Working &amp; Under-the-Hood Mechanics
+            </div>
+            <div className="dsa-intuition-card dsa-depth-card">
+              <FormattedText content={question.answer.internalWorking} />
+            </div>
+          </div>
+        )}
+
         {/* 4. Code / 45-Minute Blueprint / Pen & Paper Code */}
         <div id="sec-code" className="answer-section">
           <div className="answer-section-label">
@@ -457,10 +473,12 @@ export default function QuestionCard({
         <div id="sec-production" className="answer-section answer-section-production">
           <div className="answer-section-label">
             <span className="answer-section-icon">🏭</span>
-            6. Connected to a Real System (In Production)
+            6. Real-World Application &amp; In Production
           </div>
           <div className="production-box">
-            <FormattedText content={question.answer.usedInProduction} />
+            <FormattedText
+              content={question.answer.realWorldApplication || question.answer.usedInProduction}
+            />
           </div>
         </div>
 
@@ -469,12 +487,29 @@ export default function QuestionCard({
           <div id="sec-followups" className="answer-section">
             <div className="answer-section-label">
               <span className="answer-section-icon">❓</span>
-              7. Interviewer Follow-up Questions & Curveballs
+              7. Interviewer Follow-up Questions &amp; Curveballs
             </div>
             <div className="followup-list">
-              {((question.answer.followUpQuestions || question.answer.theyMightAskNext) ?? []).map((fq: any, idx: number) => (
+              {((question.answer.followUpQuestions || question.answer.theyMightAskNext) ?? []).map((fq: { question: string; answer: string }, idx: number) => (
                 <FollowUpItem key={idx} question={fq.question} answer={fq.answer} />
               ))}
+            </div>
+          </div>
+        )}
+
+        {/* Important Takeaways */}
+        {question.answer.importantTakeaways && question.answer.importantTakeaways.length > 0 && (
+          <div id="sec-takeaways" className="answer-section">
+            <div className="answer-section-label">
+              <span className="answer-section-icon">🎓</span>
+              Important Interview Takeaways
+            </div>
+            <div className="corecs-pc-card pc-adv dsa-depth-card">
+              <ul className="corecs-bullet-list">
+                {question.answer.importantTakeaways.map((item, idx) => (
+                  <li key={idx}>{formatInlineText(item)}</li>
+                ))}
+              </ul>
             </div>
           </div>
         )}

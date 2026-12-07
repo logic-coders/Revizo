@@ -1,18 +1,14 @@
-import { Subject } from "@/types";
+import { Category, Question, Subject, SubjectModule, SubTopic } from "@/types";
+import {
+  pythonConcurrencyTestingOpsAdditions,
+  pythonCoreAdditions,
+  pythonFunctionsOopAdditions,
+} from "./python/phase2-expansions";
+import { pythonExpandedPart2B } from "./python/phase2-part2";
+import { pythonExpandedPart2A } from "./python/phase2-part3";
+import { pythonVisualFlows } from "./python/visual-flows";
 
-export const pythonSubject: Subject = {
-  id: "python",
-  slug: "python",
-  title: "Python",
-  tagline: "Language internals, memory model, concurrency (GIL / asyncio), and idiomatic patterns",
-  description:
-    "From core data structures and OOP/MRO to GIL vs multiprocessing, asyncio event loops, closures, context managers, decorators, and generators — master Python interviews.",
-  icon: "🐍",
-  difficulty: "Beginner to Advanced",
-  totalQuestions: 9,
-  color: "#3776ab",
-  gradient: "linear-gradient(135deg, #3776ab 0%, #ffd43b 100%)",
-  categories: [
+const basePythonCategories: Category[] = [
     {
       id: "py-core",
       title: "Core Python",
@@ -538,5 +534,239 @@ collected = gc.collect()   # Cyclic GC traces container graph and reclaims cycle
         }
       ]
     }
-  ]
+  ];
+
+function findPythonQuestion(catId: string, subTopicId: string, qId: string): Question {
+  const st = basePythonCategories
+    .find((c) => c.id === catId)
+    ?.subTopics.find((s) => s.id === subTopicId);
+  const found = st?.questions.find((q) => q.id === qId);
+  if (!found) throw new Error(`Missing Python question ${catId}/${subTopicId}/${qId}`);
+  return found;
+}
+
+function extractSubTopic(catId: string, subTopicId: string): SubTopic {
+  const st = basePythonCategories
+    .find((c) => c.id === catId)
+    ?.subTopics.find((s) => s.id === subTopicId);
+  if (!st) throw new Error(`Missing Python subTopic ${catId}/${subTopicId}`);
+  return st;
+}
+
+const pyCoreLangSubTopic: SubTopic = {
+  id: "python-basics",
+  title: "Execution Model, Data Structures, Dict Internals, Strings & Slicing",
+  questions: [
+    ...extractSubTopic("py-core", "python-basics").questions.filter((q) =>
+      ["py-basic-1", "py-basic-2"].includes(q.id)
+    ),
+    ...pythonCoreAdditions.filter((q) => q.id === "py-phase2-1"),
+    ...pythonExpandedPart2A.filter((q) =>
+      ["py-exp-1", "py-exp-2", "py-exp-3"].includes(q.id)
+    ),
+  ],
+};
+
+const pyMemoryScopeSubTopic: SubTopic = {
+  id: "python-memory-mutability-scope",
+  title: "Mutability, Call-by-Sharing, Memory/GC, LEGB Scope & Traps",
+  questions: [
+    findPythonQuestion("py-core", "python-basics", "py-mutability-copy"),
+    findPythonQuestion("py-advanced", "generators", "py-gc-memory-1"),
+    ...pythonCoreAdditions.filter((q) => q.id === "py-phase2-2"),
+    ...pythonExpandedPart2A.filter((q) =>
+      ["py-exp-4", "py-exp-5", "py-exp-6"].includes(q.id)
+    ),
+  ],
+};
+
+const pyFunctionsDecoratorsSubTopic: SubTopic = {
+  id: "py-functions-decorators",
+  title: "*args/**kwargs, Unpacking, Comprehensions, Closures & Decorators",
+  questions: [
+    ...pythonExpandedPart2A.filter((q) => q.id === "py-exp-7"),
+    ...extractSubTopic("py-advanced", "decorators").questions,
+    ...pythonFunctionsOopAdditions.filter((q) => q.id === "py-phase2-3"),
+  ],
+};
+
+const pyIteratorsGeneratorsSubTopic: SubTopic = {
+  id: "py-iterators-generators",
+  title: "Iterables vs Iterators, yield/yield from & itertools Pipelines",
+  questions: [
+    ...pythonExpandedPart2A.filter((q) => q.id === "py-exp-8"),
+    findPythonQuestion("py-advanced", "generators", "py-gen-1"),
+    ...pythonFunctionsOopAdditions.filter((q) => q.id === "py-phase2-4"),
+  ],
+};
+
+const pyOopSubTopic: SubTopic = {
+  ...extractSubTopic("py-core", "python-oop"),
+  title: "OOP, Protocols, __new__/__init__, MRO/C3, Dataclasses & __slots__",
+  questions: [
+    ...extractSubTopic("py-core", "python-oop").questions,
+    ...pythonExpandedPart2B.filter((q) =>
+      ["py-exp-9", "py-exp-10"].includes(q.id)
+    ),
+    ...pythonFunctionsOopAdditions.filter((q) => q.id === "py-phase2-5"),
+  ],
+};
+
+const pyExceptionsIoSubTopic: SubTopic = {
+  id: "py-exceptions-context-io",
+  title: "Exceptions (try/except/else/finally), Context Managers & pathlib I/O",
+  questions: [
+    ...pythonExpandedPart2B.filter((q) => q.id === "py-exp-11"),
+    findPythonQuestion("py-advanced", "concurrency-async", "py-context-mgr-1"),
+  ],
+};
+
+const pyConcurrencySubTopic: SubTopic = {
+  id: "concurrency-async",
+  title: "GIL & No-GIL, Multiprocessing, AsyncIO Event Loop & TaskGroup",
+  questions: [
+    findPythonQuestion("py-advanced", "concurrency-async", "py-gil-asyncio-1"),
+    ...pythonConcurrencyTestingOpsAdditions.filter((q) =>
+      ["py-phase2-6", "py-phase2-7"].includes(q.id)
+    ),
+  ],
+};
+
+const pyWebTypingTestingSubTopic: SubTopic = {
+  id: "py-web-typing-pytest-uv",
+  title: "WSGI vs ASGI (FastAPI), Protocol Typing, pytest & Production Coding",
+  questions: [
+    ...pythonExpandedPart2B.filter((q) =>
+      ["py-exp-12", "py-exp-13"].includes(q.id)
+    ),
+    ...pythonConcurrencyTestingOpsAdditions.filter((q) => q.id === "py-phase2-8"),
+  ],
+};
+
+export const pythonModules: SubjectModule[] = [
+  {
+    id: "py-mod-core-internals",
+    title: "Core Python, Strings, Lists & Compact Dict Internals",
+    description:
+      "CPython Bytecode, Lists/Tuples/Sets/Dicts, Compact Ordered Hash Tables, String Interning, O(N) join(), Slicing & collections",
+    icon: "🔤",
+    categories: [
+      {
+        id: "py-core-internals",
+        title: "Language Fundamentals, Strings & Data Structures",
+        icon: "🔤",
+        subTopics: [pyCoreLangSubTopic],
+      },
+    ],
+  },
+  {
+    id: "py-mod-memory-scope",
+    title: "Mutability, Memory/GC, LEGB Scope & Classic Traps",
+    description:
+      "Call-by-Sharing Semantics, Shallow/Deep Copy, Ref Counting & Cyclic GC, Mutable Default Trap, Late-Binding Closures & Truthiness",
+    icon: "🧠",
+    categories: [
+      {
+        id: "py-memory-scope-cat",
+        title: "Memory Model, Binding Semantics & Scope Rules",
+        icon: "🧠",
+        subTopics: [pyMemoryScopeSubTopic],
+      },
+    ],
+  },
+  {
+    id: "py-mod-functions",
+    title: "Functions, Decorators, Iterators & Generators",
+    description:
+      "*args/**kwargs, / & * Signatures, Comprehensions, Closures, Parameterized Decorators (@wraps), Iterator Protocol & yield from",
+    icon: "🎁",
+    categories: [
+      {
+        id: "py-functions-functional",
+        title: "Functions, Closures, Decorators & Lazy Streaming",
+        icon: "🎁",
+        subTopics: [pyFunctionsDecoratorsSubTopic, pyIteratorsGeneratorsSubTopic],
+      },
+    ],
+  },
+  {
+    id: "py-mod-oop-exceptions",
+    title: "OOP, MRO, Dataclasses, Exceptions & File I/O",
+    description:
+      "__new__ vs __init__, C3 MRO & super(), @dataclass(slots=True) vs Pydantic, Descriptors, Exception Chaining, with Context Managers & pathlib",
+    icon: "🧱",
+    categories: [
+      {
+        id: "py-oop-models",
+        title: "OOP Object Model, Exceptions & Resource I/O",
+        icon: "🧱",
+        subTopics: [pyOopSubTopic, pyExceptionsIoSubTopic],
+      },
+    ],
+  },
+  {
+    id: "py-mod-concurrency",
+    title: "Concurrency, GIL, Multiprocessing & AsyncIO",
+    description:
+      "GIL & Python 3.13+ No-GIL, threading vs multiprocessing, AsyncIO Event Loop internals, TaskGroup Structured Concurrency & to_thread",
+    icon: "⚡",
+    categories: [
+      {
+        id: "py-concurrency-async",
+        title: "GIL, Processes & AsyncIO Structured Concurrency",
+        icon: "⚡",
+        subTopics: [pyConcurrencySubTopic],
+      },
+    ],
+  },
+  {
+    id: "py-mod-web-testing-coding",
+    title: "FastAPI/ASGI, Typing, pytest & Coding Patterns",
+    description:
+      "WSGI vs ASGI (FastAPI), Structural Protocol Typing, pytest Fixtures/monkeypatch, uv/tracemalloc, Thread-Safe LRU Cache & heapq/bisect",
+    icon: "🧪",
+    categories: [
+      {
+        id: "py-testing-typing-ops",
+        title: "Web Backend, Type Safety, Testing & Algorithmic Idioms",
+        icon: "🧪",
+        subTopics: [pyWebTypingTestingSubTopic],
+      },
+    ],
+  },
+];
+
+const allPythonCategories: Category[] = pythonModules.flatMap(
+  (m) => m.categories
+);
+
+allPythonCategories.forEach((cat) =>
+  cat.subTopics.forEach((st) =>
+    st.questions.forEach((q) => {
+      if (!q.answer.flowDiagram && pythonVisualFlows[q.id]) {
+        q.answer.flowDiagram = pythonVisualFlows[q.id];
+      }
+    })
+  )
+);
+
+export const pythonSubject: Subject = {
+  id: "python",
+  slug: "python",
+  title: "Python",
+  tagline:
+    "6 Modules (30 Deep Topics): CPython Memory, Dict/String Internals, Decorators, MRO/Dataclasses, GIL/AsyncIO, FastAPI & pytest",
+  description:
+    "Complete Python interview mastery across 6 structured modules — covering CPython internals, compact dicts, LEGB scope, decorators/generators, MRO & __slots__, GIL/No-GIL, Structured AsyncIO, FastAPI ASGI, pytest, and LRU/concurrency coding patterns.",
+  icon: "🐍",
+  difficulty: "Beginner to Advanced",
+  totalQuestions: allPythonCategories.reduce(
+    (sum, c) =>
+      sum + c.subTopics.reduce((stSum, st) => stSum + st.questions.length, 0),
+    0
+  ),
+  color: "#3776ab",
+  gradient: "linear-gradient(135deg, #3776ab 0%, #ffd43b 100%)",
+  modules: pythonModules,
+  categories: allPythonCategories,
 };
