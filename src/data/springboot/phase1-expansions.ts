@@ -10,13 +10,15 @@ export const sbFrameworkAdditions: Question[] = [
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "**Spring Framework** provides core IoC/DI, AOP, Spring MVC, and JDBC abstractions but requires heavy manual XML/Java `@Bean` wiring, Tomcat deployment, and version alignment. **Spring Boot** sits *on top of* Spring Framework—adding curated **Starters (BOMs)**, **`@EnableAutoConfiguration`** (`@Conditional*`), embedded **Tomcat/Netty**, and Actuator observability. Inside `@Configuration`, `proxyBeanMethods = true` (**Full Mode**, default) wraps the config class in a CGLIB proxy so inter-`@Bean` calls return the shared Spring **singleton**; `proxyBeanMethods = false` (**Lite Mode**, used in Boot's own AutoConfigurations) skips CGLIB proxying for faster startup when `@Bean` methods don't invoke each other directly.",
+        "Spring Framework provides core DI, AOP, and web building blocks, while Spring Boot adds Auto-Configuration, Starters, and an embedded server. In `@Configuration`, `proxyBeanMethods = true` proxies `@Bean` calls to enforce singletons, while `false` skips proxying for faster startup.",
       whyItExists:
-        "Interviewers check whether candidates treat Boot as magic vs understanding Spring Framework's `ApplicationContext`, `BeanFactoryPostProcessor`, and `BeanPostProcessor` extension hooks.",
+        "Using Spring Framework alone requires manual XML or Java wiring, hand-matching compatible JAR versions, and deploying WAR files to external servers. Spring Boot automates that setup while exposing underlying hooks like `BeanPostProcessor` and `@Configuration` proxy modes when you need full control.",
       whatItIs:
-        "Architectural layering between core Spring Framework (`spring-context`, `spring-webmvc`) and Spring Boot's opinionated runtime wrapper + proxy modes.",
+        "Think of Spring Framework as the core engine and Spring Boot as the automated assembly layer on top:\n\n1. **Spring Framework (The Core Engine)**: Provides the IoC container (`ApplicationContext`—the registry that creates and wires beans), AOP (Aspect-Oriented Programming for cross-cutting concerns like transactions), Spring MVC, and JDBC abstractions.\n2. **Spring Boot (The Opinionated Layer)**: Sits *on top of* Spring Framework to add curated `spring-boot-starter-*` dependency bundles, `@EnableAutoConfiguration` (creates default beans based on classpath JARs), embedded Tomcat/Netty, and Actuator health metrics.\n3. **`@Configuration` Full Mode vs Lite Mode**:\n   • **Full Mode (`proxyBeanMethods = true`, default)**: Spring wraps your `@Configuration` class in a runtime CGLIB subclass (a **proxy**). If `orderFacade()` calls `this.metricsClient()` directly, the proxy intercepts it and returns the shared singleton bean.\n   • **Lite Mode (`proxyBeanMethods = false`)**: Skips CGLIB subclass generation for faster startup and lower memory. You simply inject `MetricsClient` as a method parameter (`orderFacade(MetricsClient client)`) instead of calling `this.metricsClient()`.",
       mentalModel:
-        "Spring Framework is a box of top-tier engine parts (carburetor, pistons, transmission) you bolt together manually. Spring Boot is a turnkey car delivered ready to drive—and `@Configuration(proxyBeanMethods=false)` skips heavy dynamic proxy wrapping on static factory methods to shave startup milliseconds.",
+        "Spring Framework is a crate of high-grade engine parts you assemble by hand. Spring Boot is a turnkey car delivered ready to drive—and `proxyBeanMethods = false` is a direct factory shortcut that skips wrapping config classes in extra proxy machinery when `@Bean` methods don't call each other directly.",
+      internalWorking:
+        "1. `ConfigurationClassPostProcessor` (a `BeanFactoryPostProcessor`) inspects `@Configuration` classes before beans are instantiated.\n2. In **Full Mode** (`proxyBeanMethods = true`), it generates a CGLIB subclass that intercepts direct `this.otherBean()` calls and looks up the existing singleton in `BeanFactory`.\n3. In **Lite Mode** (`proxyBeanMethods = false`), Spring skips CGLIB generation and resolves `@Bean` method parameters via standard dependency injection.\n4. Later, `BeanPostProcessor` implementations wrap created beans—for example, `AnnotationAwareAspectJAutoProxyCreator` wraps `@Transactional` beans in AOP proxies inside `postProcessAfterInitialization()`.",
       comparisonTable: {
         title: "Spring Framework vs Spring Boot",
         headers: ["Dimension", "Spring Framework", "Spring Boot"],
@@ -59,25 +61,25 @@ public class FastInfraConfig {
 record MetricsClient() {}
 record OrderFacade(MetricsClient client) {}`,
         explanation:
-          "Declaring `@Bean static BeanPostProcessor` prevents premature config class instantiation. Notice how Spring AOP proxies and `@Async` wrappers are injected inside `BeanPostProcessor.postProcessAfterInitialization`."
+          "Declaring `@Bean static BeanPostProcessor` prevents Spring from instantiating `FastInfraConfig` too early—ensuring post-processors are ready before normal application beans are created and wrapped in AOP or `@Async` proxies."
       },
       tradeoffs:
-        "Setting `proxyBeanMethods = false` speeds up startup and saves Metaspace memory (no CGLIB subclass per config class), but calling another `@Bean` method directly (`this.metricsClient()`) inside Lite Mode creates a **fresh duplicate instance** bypassing singleton scope!",
+        "**Advantages of `proxyBeanMethods = false`**:\n• Faster application startup and lower Metaspace memory because no CGLIB proxy subclass is generated per configuration class.\n**Limitations / Pitfalls**:\n• Calling another `@Bean` method directly (`this.metricsClient()`) inside Lite Mode executes a plain Java method call and creates a **duplicate unmanaged instance** instead of returning the Spring singleton.",
       usedInProduction:
-        "Every official Spring Boot `@AutoConfiguration` class sets `proxyBeanMethods = false` and uses parameter injection between `@Bean` methods.",
+        "Every built-in Spring Boot `@AutoConfiguration` class uses `proxyBeanMethods = false` and passes dependencies as `@Bean` method parameters.",
       importantTakeaways: [
-        "Spring Boot uses Spring Framework internally—`Boot` is NOT a replacement for Spring.",
-        "`BeanFactoryPostProcessor` alters BeanDefinitions *before* instantiation; `BeanPostProcessor` wraps instantiated bean objects (e.g., AOP proxies).",
-        "Setter DI handles optional/reconfigurable dependencies; Constructor DI enforces mandatory immutable dependencies and fails fast on cycles."
+        "Spring Boot builds on top of Spring Framework—it automates setup rather than replacing Spring's core IoC container.",
+        "`BeanFactoryPostProcessor` modifies `BeanDefinition` blueprints *before* beans are created; `BeanPostProcessor` wraps instantiated bean objects (such as AOP proxies).",
+        "Always use method parameter injection between `@Bean` methods when `proxyBeanMethods = false` is set."
       ],
       followUpQuestions: [
         {
           "question": "Why does Spring recommend declaring `BeanPostProcessor` or `BeanFactoryPostProcessor` `@Bean` methods as `static`?",
-          "answer": "Because BFPP/BPPs instantiate extremely early in container bootstrap; a `static @Bean` prevents instantiating the surrounding `@Configuration` class prematurely before post-processors take effect."
+          "answer": "Because post-processors must be instantiated very early in container startup. Marking the `@Bean` method `static` lets Spring create the post-processor without instantiating the surrounding `@Configuration` class prematurely."
         },
         {
           "question": "What breaks if `proxyBeanMethods = false` is set and `@Bean A` directly calls `this.beanB()`?",
-          "answer": "Without CGLIB proxying, `this.beanB()` executes as a plain Java method call creating a brand-new unmanaged second instance rather than returning the container singleton!"
+          "answer": "Without a CGLIB proxy intercepting the call, `this.beanB()` runs as an ordinary Java method call and creates a brand-new unmanaged object instead of returning the container's shared singleton."
         }
       ],
       relatedTopics: [
@@ -95,13 +97,15 @@ record OrderFacade(MetricsClient client) {}`,
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "`SpringApplication.run()` fires lifecycle events in strict order: **`ApplicationStartingEvent`** (before anything loads) -> **`ApplicationEnvironmentPreparedEvent`** (properties/profiles ready, before Context exists) -> **`ApplicationContextInitializedEvent`** -> **`ApplicationPreparedEvent`** (beans loaded, not refreshed) -> Context Refresh -> **`ApplicationStartedEvent`** -> `CommandLineRunner`/`ApplicationRunner` run -> **`ApplicationReadyEvent`** (app ready to serve live traffic!). If startup crashes, **`ApplicationFailedEvent`** fires.",
+        "`SpringApplication.run()` fires startup events in strict order from `ApplicationStartingEvent` (before anything loads) to `ApplicationReadyEvent` (once HTTP traffic is ready). `CommandLineRunner` and `ApplicationRunner` execute right after startup, while `@EventListener` reacts to events.",
       whyItExists:
-        "Running cache warmups in `@PostConstruct` slows bean creation and runs BEFORE full AOP/Security/Web readiness—whereas `ApplicationReadyEvent` guarantees the entire container is live.",
+        "Running cache warmups or external health checks inside `@PostConstruct` slows down bean creation and executes before the web server, security filters, or AOP proxies are fully ready. Using the right lifecycle event or runner ensures startup code runs only when the dependencies it needs are live.",
       whatItIs:
-        "Ordered event pipeline published by `SpringApplicationRunListener` during bootstrap.",
+        "During `SpringApplication.run()`, Spring Boot publishes an ordered chain of events and then executes startup runners:\n\n1. **`ApplicationStartingEvent`**: Fires immediately at launch before properties or the container exist.\n2. **`ApplicationEnvironmentPreparedEvent`**: Fires once `application.yml`, OS environment variables, and active profiles are loaded (still before `ApplicationContext` exists).\n3. **`ApplicationContextInitializedEvent` & `ApplicationPreparedEvent`**: The container is created and bean definitions are loaded, but beans are not instantiated yet.\n4. **`ApplicationStartedEvent`**: The container has refreshed all beans and started the embedded web server, right before runners execute.\n5. **`CommandLineRunner` vs `ApplicationRunner`**: Both run right after `ApplicationStartedEvent`. `CommandLineRunner` passes raw `String... args`, whereas `ApplicationRunner` gives you parsed `ApplicationArguments` (`--env=prod`).\n6. **`ApplicationReadyEvent` (or `ApplicationFailedEvent`)**: Fires once all runners finish and the app is ready to serve live HTTP requests (or `ApplicationFailedEvent` if startup throws an exception).",
       mentalModel:
-        "`@PostConstruct` runs while each brick is still being mortared. `ApplicationStartedEvent` means construction finished; `CommandLineRunner` sweeps the floor; `ApplicationReadyEvent` unlocks the front doors to customers.",
+        "`@PostConstruct` runs while each brick is still being mortared into the wall. `ApplicationStartedEvent` means construction is done, `CommandLineRunner` sweeps the lobby, and `ApplicationReadyEvent` unlocks the front doors for customers.",
+      internalWorking:
+        "1. `SpringApplicationRunListeners` (implemented by `EventPublishingRunListener`) holds an internal `SimpleApplicationEventMulticaster` so it can broadcast early events before `ApplicationContext` exists.\n2. Because early events fire pre-context, `@EventListener` beans don't exist yet—only listeners registered via `SpringApplication.addListeners(...)` or `META-INF/spring.factories` receive them.\n3. Once the context refreshes, `callRunners()` sorts all `ApplicationRunner` and `CommandLineRunner` beans by `@Order` and runs them synchronously before publishing `ApplicationReadyEvent`.",
       flowDiagram: {
         title: "Spring Boot Startup Event Pipeline",
         subtitle: "Exact order of lifecycle events during `SpringApplication.run(...)`",
@@ -135,24 +139,25 @@ public class StartupHooks implements ApplicationRunner {
     }
 }`,
         explanation:
-          "Throwing an unhandled exception inside `ApplicationRunner` or `CommandLineRunner` aborts Spring Boot startup immediately (`ApplicationFailedEvent`), whereas an async `@EventListener` won't."
+          "An uncaught exception inside `ApplicationRunner` or `CommandLineRunner` aborts startup and triggers `ApplicationFailedEvent`. `ApplicationReadyEvent` lets you react once the HTTP server is live."
       },
       tradeoffs:
-        "Early events (`ApplicationStartingEvent`, `ApplicationEnvironmentPreparedEvent`) happen BEFORE the `ApplicationContext` finishes loading beans—so `@EventListener` beans CANNOT catch them; register listeners in `META-INF/spring.factories` or `SpringApplication.addListeners(...)`.",
+        "**Advantages**:\n• Clean separation between early environment setup, post-wiring runners, and traffic-ready hooks.\n**Limitations / Pitfalls**:\n• `@EventListener` beans cannot catch `ApplicationStartingEvent` or `ApplicationEnvironmentPreparedEvent` because those fire *before* `ApplicationContext` is created.\n• Blocking inside a synchronous runner delays Kubernetes readiness probes and can cause pod restarts.",
       usedInProduction:
-        "Preloading static lookup tables from PostgreSQL or verifying required cloud secrets via `EnvironmentPostProcessor` before Hibernate opens pools.",
+        "Preloading static lookup tables after startup, validating required secrets via `EnvironmentPostProcessor`, or warming Redis caches asynchronously on `ApplicationReadyEvent`.",
       importantTakeaways: [
-        "`ApplicationRunner` gives structured `ApplicationArguments` (`getOptionValues`); `CommandLineRunner` receives raw `String... args`.",
-        "Use `@Order` when multiple Runners depend on sequencing."
+        "`ApplicationRunner` parses `--option=value` flags cleanly via `ApplicationArguments`, whereas `CommandLineRunner` receives raw `String... args`.",
+        "Use `@Order` when multiple runners must execute in a guaranteed sequence.",
+        "Early bootstrap events require `SpringApplication.addListeners(...)` or `META-INF/spring.factories`, not `@EventListener`."
       ],
       followUpQuestions: [
         {
           "question": "Why can't an `@EventListener` Spring bean receive `ApplicationEnvironmentPreparedEvent`?",
-          "answer": "Because that event fires BEFORE the `ApplicationContext` is created and refreshed—only listeners registered in `META-INF/spring.factories` or `SpringApplication.addListeners(...)` receive it."
+          "answer": "Because that event fires before the `ApplicationContext` is created and refreshed. Only listeners registered in `META-INF/spring.factories` or via `SpringApplication.addListeners(...)` receive it."
         },
         {
           "question": "Difference between `SmartInitializingSingleton.afterSingletonsInstantiated()` and `ApplicationReadyEvent`?",
-          "answer": "`afterSingletonsInstantiated()` runs as soon as non-lazy singletons finish creating, *before* the embedded web server starts accepting traffic; `ApplicationReadyEvent` fires *after* HTTP ports bind and Runners finish."
+          "answer": "`afterSingletonsInstantiated()` runs right after non-lazy singletons finish creating, *before* the embedded web server binds its port. `ApplicationReadyEvent` fires *after* the web server is up and all runners have finished."
         }
       ],
       relatedTopics: [
@@ -173,13 +178,13 @@ export const sbRestAdditions: Question[] = [
     questionType: "Comparison",
     answer: {
       quickAnswer:
-        "**`POST`** creates a subordinate resource and is **NOT idempotent** (calling twice creates 2 orders unless protected by an `Idempotency-Key` header). **`PUT`** performs a **full replacement** of a target URI resource and IS **idempotent** (calling 10 times leaves the exact same final state). **`PATCH`** performs a **partial update** (RFC 7396 JSON Merge Patch or JSON Patch) and is *not inherently guaranteed* idempotent unless designed with absolute assignments (`{status: 'PAID'}`) rather than relative deltas (`{delta: +5}`).",
+        "`POST` creates a new resource and is not idempotent, `PUT` replaces an entire resource at a known URI idempotently, and `PATCH` updates only the fields you send. Use `springdoc-openapi-starter-webmvc-ui` to generate OpenAPI 3 and Swagger UI docs in Spring Boot 3.",
       whyItExists:
-        "Incorrectly mixing `PUT` and `PATCH` causes accidental null-overwriting of omitted fields in production or breaks safe client retry policies.",
+        "Confusing `PUT` with `PATCH` often causes clients to overwrite omitted fields with `null` in production, while misusing non-idempotent endpoints causes API gateways to create duplicate orders when retrying timed-out requests.",
       whatItIs:
-        "HTTP RFC 9110 method semantics combined with Spring Boot 3 OpenAPI 3 documentation.",
+        "HTTP defines two key guarantees for every method—**Safe** (read-only, changes no server state) and **Idempotent** (calling it 1 time or 10 times leaves the exact same final state):\n\n1. **`POST` (Not Safe, Not Idempotent)**: Creates a new subordinate resource (e.g., `POST /api/v1/orders`). Sending the same request twice creates two orders unless you enforce an `Idempotency-Key` header.\n2. **`PUT` (Not Safe, Idempotent)**: Performs a **full replacement** of the resource at a specific URI (`PUT /api/v1/orders/42`). Omitted fields are reset or nulled, and repeating the request leaves the exact same state.\n3. **`PATCH` (Not Safe, Conditionally Idempotent)**: Applies a **partial update** (such as changing only `shippingNote`). It is idempotent if you send absolute values (`{\"status\": \"PAID\"}`), but not idempotent if you send relative changes (`{\"addPoints\": 5}`).\n4. **OpenAPI 3 / Swagger (`springdoc`)**: Adding `springdoc-openapi-starter-webmvc-ui` inspects your `@RestController`, `@Operation`, and DTO validation annotations to publish `/v3/api-docs` and interactive `/swagger-ui.html`.",
       mentalModel:
-        "`PUT` replaces the entire document in a folder cleanly (idempotent overwrite). `PATCH` edits just line #3 of the document. `POST` prints and files a brand-new folder every click.",
+        "Imagine updating a paper contract in a folder: `POST` prints and files a brand-new contract every time, `PUT` swaps out the entire contract with a new copy, and `PATCH` opens the existing contract and edits only line 3.",
       comparisonTable: {
         title: "HTTP REST Methods Matrix",
         headers: ["Method", "Purpose", "Safe?", "Idempotent?", "Typical Success Status"],
@@ -209,24 +214,25 @@ public class OrderApiController {
 }
 record PatchNoteDto(String note) {}`,
         explanation:
-          "Use `springdoc-openapi-starter-webmvc-ui` (NOT legacy unmaintained Springfox Swagger 2) for Spring Boot 3 / Jakarta EE compatibility."
+          "Use `springdoc-openapi-starter-webmvc-ui` (not the unmaintained Springfox Swagger 2 library) for Spring Boot 3 and Jakarta EE compatibility."
       },
       tradeoffs:
-        "For Java `PATCH` DTOs, distinguishing `field omitted` vs `field explicitly set to null` often requires `JsonNullable<T>` (`jackson-databind-nullable`) instead of plain `null`.",
+        "**Advantages**:\n• Clear method semantics let browsers, CDNs, and API gateways retry safe/idempotent requests automatically and generate accurate OpenAPI client SDKs.\n**Limitations / Pitfalls**:\n• In plain Java `PATCH` DTOs, a missing JSON key and an explicit `null` both deserialize to `null`—wrap nullable fields in `JsonNullable<T>` if callers need to clear fields explicitly.",
       usedInProduction:
-        "API gateways automatically retry idempotent `GET`/`PUT`/`DELETE` requests safely on 502/504 timeouts, while refusing automatic retries on `POST` unless an `Idempotency-Key` header deduplicates them.",
+        "API gateways automatically retry idempotent `GET`, `PUT`, and `DELETE` requests on 502/504 timeouts, while refusing automatic retries on `POST` unless an `Idempotency-Key` header deduplicates them.",
       importantTakeaways: [
-        "Safe methods (`GET`, `HEAD`, `OPTIONS`) never mutate server state.",
-        "Always return `201 Created` with a `Location: /api/v1/orders/{id}` header from `POST` resource creation endpoints."
+        "Safe methods (`GET`, `HEAD`, `OPTIONS`) never mutate server state; idempotent methods (`GET`, `PUT`, `DELETE`) produce the same end state across retries.",
+        "Return `201 Created` with a `Location: /api/v1/orders/{id}` header from `POST` resource creation endpoints.",
+        "Use `springdoc-openapi-starter-webmvc-ui` for OpenAPI 3 documentation in Spring Boot 3."
       ],
       followUpQuestions: [
         {
           "question": "How do you safely handle partial `PATCH` updates where a caller wants to explicitly clear a field to `null` vs leave it unchanged?",
-          "answer": "Wrap nullable DTO fields in `JsonNullable<T>` (`jackson-databind-nullable`) so `isPresent()` distinguishes 'omitted key' from 'explicitly `{ \"note\": null }`'."
+          "answer": "Wrap nullable DTO fields in `JsonNullable<T>` (`jackson-databind-nullable`). Calling `isPresent()` distinguishes an omitted key from an explicit `{\"note\": null}`."
         },
         {
           "question": "Should `PUT /orders/{id}` create a resource if `{id}` does not exist?",
-          "answer": "Per HTTP RFC 9110, `PUT` CAN upsert at a **client-supplied URI ID** (returning `201 Created` on insert, `200/204` on overwrite), whereas `POST` lets the server assign the new resource URI."
+          "answer": "Per HTTP RFC 9110, `PUT` can upsert at a client-supplied URI ID (returning `201 Created` on insert and `200`/`204` on overwrite), whereas `POST` lets the server assign the new resource ID."
         }
       ],
       relatedTopics: [
@@ -244,13 +250,13 @@ record PatchNoteDto(String note) {}`,
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "For dynamic multi-field REST filters (`?status=PAID&minTotal=50`), compose type-safe JPA `Specification<Order>` predicates via `JpaSpecificationExecutor` rather than writing N exponential derived repository methods. For pagination: **`Page<T>`** executes an expensive extra `SELECT COUNT(*)` query (avoid on multi-million row tables!); **`Slice<T>`** fetches `size + 1` rows to detect `hasNext()` without `COUNT(*)`; and **Cursor / Keyset Pagination** (`WHERE id < :lastSeenId ORDER BY id DESC LIMIT 20`) delivers constant **O(log N)** index speed even on Page 10,000 (unlike slow SQL `OFFSET 200000`).",
+        "Use `JpaSpecificationExecutor` to combine dynamic REST query filters without repository method explosion. For pagination, `Page<T>` runs an extra `COUNT(*)`, `Slice<T>` fetches `size + 1` rows to detect a next page, and keyset cursors keep deep pages fast.",
       whyItExists:
-        "Offset pagination degrades linearly (`OFFSET 500000` forces Postgres/MySQL to scan and discard 500k index entries!) and breaks under live inserts (duplicate/skipped items).",
+        "Writing a dedicated Spring Data method for every filter combination explodes exponentially as search fields grow. Meanwhile, classic `OFFSET 500000` pagination forces the database to scan and discard 500,000 rows on every request and causes duplicate or skipped items when new rows are inserted.",
       whatItIs:
-        "Composable JPA `Specification` queries paired with the three Spring pagination models (`Page`, `Slice`, Keyset Cursor).",
+        "Combining dynamic JPA filtering with the right pagination strategy keeps search endpoints fast at scale:\n\n1. **Dynamic Filtering with `JpaSpecificationExecutor`**:\n   • A `Specification<T>` is a reusable rule built on the JPA Criteria API: `(root, query, cb) -> ...`.\n   • For a request like `GET /orders?status=PAID&minTotal=50`, you chain `Specification.where(hasStatus(status)).and(minAmount(min))`. Any predicate returning `null` is cleanly ignored.\n2. **`Page<T>` vs `Slice<T>` vs Keyset Cursor**:\n   • **`Page<T>`**: Returns items *plus* total count and total pages—meaning Hibernate runs **two queries** (`SELECT ... LIMIT 20` plus `SELECT COUNT(*)`), which gets slow on multi-million-row tables.\n   • **`Slice<T>`**: Requests `size + 1` rows (e.g., 21 rows for page size 20). If row 21 exists, `hasNext()` is `true`, avoiding `COUNT(*)` completely.\n   • **Keyset / Cursor Pagination**: Passes the last seen sort value (`WHERE id < :lastSeenId ORDER BY id DESC LIMIT 20`) so the database jumps directly via the B+ Tree index in **O(log N)** time even on page 10,000.",
       mentalModel:
-        "`OFFSET 500000` walks past 500,000 houses on foot every request before reading 20. **Keyset pagination** teleports directly to `id > lastSeenId` using the B+ Tree index!",
+        "`OFFSET 500000` makes the database walk past 500,000 houses on foot before reading 20. Keyset pagination teleports directly to `id < lastSeenId` using the index, like opening a book straight to a bookmark.",
       codeDemo: {
         language: "java",
         code: `import org.springframework.data.jpa.domain.Specification;
@@ -268,24 +274,25 @@ public class OrderSpecs {
 // Specification<OrderEntity> spec = Specification.where(hasStatus(status)).and(minAmount(min));
 // Slice<OrderEntity> slice = orderRepo.findAll(spec, PageRequest.of(page, 20, Sort.by("createdAt").descending()));`,
         explanation:
-          "Returning `null` from a `Specification` lambda makes `Specification.where(...).and(...)` cleanly skip that optional filter criterion."
+          "Returning `null` from a `Specification` lambda makes `Specification.where(...).and(...)` skip that optional filter criterion, and passing `Slice` avoids the extra `COUNT(*)` query."
       },
       tradeoffs:
-        "Always whitelist allowed `Sort` properties on REST controllers (`?sort=...`)—otherwise attackers pass arbitrary deep entity association paths causing unhandled JPA errors or unindexed full-table scans!",
+        "**Advantages**:\n• Type-safe, composable filters with zero repository method explosion, and predictable query latency using `Slice` or Keyset cursors.\n**Limitations / Pitfalls**:\n• Never pass unsanitized `?sort=` fields straight from clients—whitelist allowed `Sort` properties so callers cannot trigger deep unindexed joins or runtime JPA property errors.\n• Keyset pagination cannot jump directly to arbitrary page numbers like 'Page 47'.",
       usedInProduction:
-        "Admin dashboards needing page numbers (`1..50`) use `Page` with `spring.data.web.pageable.max-page-size=100`; infinite social feeds and mobile timelines use Keyset/Cursor pagination.",
+        "Admin dashboards needing numbered pages (`1..50`) use `Page` with `spring.data.web.pageable.max-page-size=100`, while infinite social feeds and mobile timelines use Keyset/Cursor pagination.",
       importantTakeaways: [
-        "Use `Slice<T>` instead of `Page<T>` whenever 'Next Page' matters more than exact total count (eliminates slow `COUNT(*)`!).",
-        "Always enforce a hard `maxPageSize` limit so clients cannot request `?size=1000000` and crash JVM Heap with OOM."
+        "Switch from `Page<T>` to `Slice<T>` whenever 'Load More / Next' is enough—it eliminates the slow `SELECT COUNT(*)` query.",
+        "Always enforce a hard `max-page-size` cap so clients cannot request `?size=1000000` and cause an `OutOfMemoryError`.",
+        "Use Keyset pagination (`WHERE (created_at, id) < (:ts, :id)`) for deep-scrolling tables with millions of rows."
       ],
       followUpQuestions: [
         {
           "question": "Why does `SELECT ... OFFSET 500000 LIMIT 20` degrade linearly in PostgreSQL?",
-          "answer": "Because the database still fetches and sorts the first 500,020 qualifying index/heap rows only to throw away 500,000 before returning 20—use keyset cursor `WHERE (created_at, id) < (:ts, :id)`."
+          "answer": "Because the database still fetches and sorts the first 500,020 qualifying rows only to discard 500,000 before returning 20. A keyset cursor `WHERE (created_at, id) < (:ts, :id)` skips straight to the target index entry."
         },
         {
           "question": "How do you prevent `JOIN FETCH` + `Pageable` Hibernate in-memory pagination OOM (`HHH90003004`)?",
-          "answer": "Query paginated **IDs ONLY** first (`Page<Long>`), then load full aggregates via `WHERE o.id IN :ids` with `@EntityGraph` / `JOIN FETCH`!"
+          "answer": "Fetch paginated IDs only in the first query (`Page<Long>`), then load the full entity graph with `WHERE o.id IN :ids` using `@EntityGraph` or `JOIN FETCH`."
         }
       ],
       relatedTopics: [
@@ -306,13 +313,15 @@ export const sbJpaAdditions: Question[] = [
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "**JPA** is the **specification** (`jakarta.persistence.*` interfaces); **Hibernate** is the **default ORM implementation** providing EntityManager, caching, and SQL dialects. For `@Id`: **`IDENTITY`** uses DB auto-increment columns—forcing Hibernate to execute each `INSERT` *immediately* to get the generated ID, **completely silently disabling JDBC batch inserts**! **`SEQUENCE`** fetches batches of IDs ahead of time (`allocationSize = 50`) enabling full JDBC batching (**best choice for PostgreSQL/Oracle**). **`UUID`** generates IDs client-side in Java cleanly (use time-ordered **UUIDv7** so B+ Tree index inserts stay sequential instead of fragmenting random pages!).",
+        "JPA is the Java persistence specification, and Hibernate is its default implementation in Spring Boot. For `@Id`, `IDENTITY` disables JDBC batch inserts because the database assigns each ID immediately, whereas `SEQUENCE` pre-allocates IDs in memory so Hibernate can batch inserts cleanly.",
       whyItExists:
-        "Bulk import jobs configured with `hibernate.jdbc.batch_size=50` mysteriously still fire 10,000 individual `INSERT` round-trips when entities use `GenerationType.IDENTITY`!",
+        "Bulk import jobs configured with `hibernate.jdbc.batch_size=50` silently fall back to thousands of slow individual `INSERT` round-trips when entities use `GenerationType.IDENTITY`.",
       whatItIs:
-        "Specification vs provider roles plus primary-key generation mechanics affecting insert throughput and database index fragmentation.",
+        "Understanding the spec vs provider split and primary-key generation rules saves massive database round-trips:\n\n1. **JPA vs Hibernate**: **JPA** (`jakarta.persistence.*`) defines standard annotations and interfaces like `@Entity` and `EntityManager`. **Hibernate** is the engine that actually generates SQL, manages dirty checking, and talks to JDBC.\n2. **`IDENTITY` (Auto-Increment)**: The database assigns the ID only when the `INSERT` runs. Because Hibernate needs every entity's ID inside its Persistence Context right away, it cannot queue inserts—**JDBC batching is silently disabled**.\n3. **`SEQUENCE` (Best for PostgreSQL / Oracle)**: Hibernate calls `nextval` once to reserve a block of 50 IDs (`allocationSize = 50`), assigns IDs in Java memory, and sends all 50 `INSERT` statements in one JDBC batch.\n4. **`UUID`**: Generates IDs client-side in Java before any SQL runs (batching works!). Prefer time-ordered **UUIDv7** over random **UUIDv4** so database B+ Tree indexes append sequentially instead of fragmenting.\n5. **`TABLE`**: Emulates sequences using a separate table with row locks—avoid it due to lock contention.",
       mentalModel:
-        "`IDENTITY` asks the warehouse clerk for each serial number *one box at a time right at the register*. `SEQUENCE (allocationSize=50)` grabs a roll of 50 pre-reserved stickers up front and packs all 50 boxes in one batch truck!",
+        "`IDENTITY` asks the warehouse clerk for one serial number at a time at the register. `SEQUENCE` with `allocationSize = 50` grabs a roll of 50 pre-numbered stickers up front and packs all 50 boxes onto one truck.",
+      internalWorking:
+        "1. When `em.persist(entity)` is called on an `IDENTITY` entity, Hibernate detects `PostInsertIdentifierGenerator` and flushes the `INSERT` immediately to read `Statement.getGeneratedKeys()`.\n2. On a `SEQUENCE` entity with `allocationSize = 50`, Hibernate's `pooled` optimizer runs a single `SELECT nextval('invoices_seq')` (which increments by 50 in Postgres), reserves `[nextval - 49 .. nextval]` in memory, and buffers all `INSERT`s until flush.\n3. Random `UUIDv4` inserts scatter across random B+ Tree leaf pages, causing frequent page splits and buffer-pool cache misses; `UUIDv7` embeds a millisecond timestamp prefix so inserts stay monotonic.",
       comparisonTable: {
         title: "JPA @Id Generation Strategies Comparison",
         headers: ["Strategy", "JDBC Batching?", "Round-Trips (100 rows)", "Best For"],
@@ -337,24 +346,25 @@ public class InvoiceEntity {
     // Remember: Postgres CREATE SEQUENCE invoices_seq INCREMENT BY 50 must match allocationSize=50!
 }`,
         explanation:
-          "Hibernate's `pooled` optimizer reserves blocks `[1..50]` via one `nextval` call and assigns IDs in memory while batching all `INSERT`s on transaction flush."
+          "Hibernate's `pooled` optimizer reserves blocks of 50 IDs in one `nextval` database call, assigns IDs in Java memory, and batches all `INSERT`s together at transaction flush."
       },
       tradeoffs:
-        "Random UUIDv4 primary keys bloat MySQL InnoDB clustered B+ Tree indexes via random page splits (causing heavy disk I/O at scale)—use **UUIDv7 / ULID / TSID** for sortable 128/64-bit distributed keys.",
+        "**Advantages**:\n• `SEQUENCE` with `allocationSize = 50` gives 10x–50x faster bulk inserts with minimal database round-trips.\n**Limitations / Pitfalls**:\n• Your database sequence `INCREMENT BY` must match `allocationSize`—if Postgres increments by 1 while Hibernate uses `allocationSize = 50`, concurrent pods collide with duplicate key errors.\n• Random `UUIDv4` primary keys bloat MySQL InnoDB clustered indexes through random page splits; use **UUIDv7 / ULID** when distributed IDs are required.",
       usedInProduction:
-        "High-throughput PostgreSQL microservices pair `GenerationType.SEQUENCE` (`allocationSize=50`) with `spring.jpa.properties.hibernate.jdbc.batch_size=50` and `order_inserts=true`.",
+        "High-throughput PostgreSQL services pair `GenerationType.SEQUENCE` (`allocationSize = 50`) with `hibernate.jdbc.batch_size=50` and `hibernate.order_inserts=true`.",
       importantTakeaways: [
-        "`GenerationType.AUTO` on Hibernate 6 selects `SEQUENCE` on Postgres and `IDENTITY` or table on MySQL depending on dialect—declare `SEQUENCE` or `IDENTITY` explicitly.",
-        "Always check `SHOW SQL` + batch stats when bulk-inserting with Hibernate."
+        "`IDENTITY` silently disables Hibernate JDBC batch inserts; use `SEQUENCE` for high-throughput Postgres or Oracle workloads.",
+        "Always match the database `INCREMENT BY` value to `@SequenceGenerator(allocationSize = ...)`.",
+        "Prefer time-ordered `UUIDv7` over random `UUIDv4` to preserve B+ Tree index locality."
       ],
       followUpQuestions: [
         {
           "question": "Why does `allocationSize = 50` in `@SequenceGenerator` require `INCREMENT BY 50` on the DB Sequence?",
-          "answer": "Hibernate's `pooled` optimizer subtracts 49 from the sequence value to assign `[nextval-49 .. nextval]`; if Postgres increments by `1`, concurrent instances collide with Duplicate Primary Key errors!"
+          "answer": "Hibernate's `pooled` optimizer subtracts 49 from the returned sequence value to allocate `[nextval - 49 .. nextval]`. If the database increments by 1, multiple app instances assign overlapping ID ranges and fail with duplicate primary key errors."
         },
         {
           "question": "Why is time-ordered `UUIDv7` vastly better than `UUIDv4` as a MySQL/Postgres clustered Primary Key?",
-          "answer": "Random `UUIDv4` inserts scattered across B+ Tree pages trigger heavy cache misses and page splits; `UUIDv7` preserves ascending chronological B+ Tree append locality."
+          "answer": "Random `UUIDv4` inserts land on scattered B+ Tree pages, causing heavy disk I/O and page splits. `UUIDv7` starts with a chronological timestamp so new rows append sequentially to the right edge of the index."
         }
       ],
       relatedTopics: [
@@ -372,13 +382,15 @@ public class InvoiceEntity {
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "Three critical Hibernate relationship rules: (1) **`@ManyToOne` / `@OneToOne` default to `FetchType.EAGER`**—always override to `FetchType.LAZY` (note: non-owning `@OneToOne(mappedBy=...)` STILL triggers an extra SQL query unless sharing PK via `@MapsId` because Hibernate can't know if the child is null without checking the FK!). (2) **`@OneToMany` bidirectional associations**: always use `mappedBy` on the `@OneToMany` parent (otherwise Hibernate creates an unwanted extra join table!) and keep both sides synchronized via `addChild()`/`removeChild()` helpers. (3) **`@ManyToMany` with `List<>`**: removing 1 item triggers Hibernate to `DELETE` **every join row** for that parent and re-insert the remaining N-1 rows! Always use **`Set<>`** (or model an explicit `@Entity` join table).",
+        "Always switch `@ManyToOne` and `@OneToOne` from their default `EAGER` fetch to `FetchType.LAZY`, and use `mappedBy` on `@OneToMany` so Hibernate does not create an extra join table. On `@ManyToMany`, use `Set<>` instead of `List<>` to prevent delete-all-and-reinsert queries.",
       whyItExists:
-        "Hibernate defaults trap nearly every developer into EAGER join explosions, orphaned join tables, and N+1 `OneToOne` queries.",
+        "Hibernate's default fetch modes and collection mappings catch almost every team off guard—causing N+1 query storms, unexpected join tables, and accidental cascade deletions of shared records.",
       whatItIs:
-        "Production rules for JPA association mapping, fetch defaults, cascade vs orphan deletion, and join-table efficiency.",
+        "Three core rules keep JPA entity relationships fast and predictable:\n\n1. **Override `EAGER` Defaults (`@ManyToOne`, `@OneToOne`)**: JPA sets `@ManyToOne` and `@OneToOne` to `FetchType.EAGER` by default, loading parent rows even when you don't need them. Always declare `fetch = FetchType.LAZY`.\n2. **Owning Side & `mappedBy` (`@OneToMany`)**: The foreign key (`order_id`) lives on the `OrderItem` table, making `OrderItem` the **owning side**. Setting `mappedBy = \"order\"` on `OrderEntity` tells Hibernate not to generate a redundant middle join table. Always keep both sides in sync with helper methods like `addItem()`.\n3. **`CascadeType.REMOVE` vs `orphanRemoval = true`**: `CascadeType.REMOVE` deletes child rows only when you delete the parent (`repo.delete(order)`). `orphanRemoval = true` *also* deletes a child row if you merely remove it from the collection (`order.getItems().remove(0)`).\n4. **`@ManyToMany` Needs `Set<>`, Not `List<>`**: Removing 1 tag from a `List<Tag>` causes Hibernate to `DELETE` every join row for that parent and re-insert `N - 1` rows; using `Set<>` executes a single targeted `DELETE`.",
       mentalModel:
-        "Unidirectional `@OneToMany` without `mappedBy` forces Hibernate to invent a middleman join table just to avoid updating child FKs. `@MapsId` fuses a 1:1 child directly onto the parent's primary key so zero extra checks or join columns exist.",
+        "Unidirectional `@OneToMany` without `mappedBy` is like two departments refusing to talk directly and hiring a middleman join table. Meanwhile, `@MapsId` fuses a 1-to-1 child directly onto the parent's primary key so Hibernate never needs an extra query to check if the child exists.",
+      internalWorking:
+        "1. Hibernate backs a `@ManyToMany List<T>` with a `PersistentBag` that has no unique key semantics, so on element removal it issues `DELETE FROM join_table WHERE parent_id = ?` followed by `N - 1` `INSERT` statements.\n2. Using `Set<T>` (`PersistentSet`) lets Hibernate identify the exact `(parent_id, child_id)` pair and emit one `DELETE`.\n3. A non-owning `@OneToOne(mappedBy = ...)` lacks the foreign key column on the parent table, so Hibernate cannot decide whether the Java field should be `null` or a lazy proxy without querying the child table—sharing the primary key via `@MapsId` solves this.",
       codeDemo: {
         language: "java",
         code: `@Entity
@@ -405,25 +417,25 @@ class OrderItem {
     public void setOrder(OrderEntity o) { this.order = o; }
 }`,
         explanation:
-          "`CascadeType.REMOVE` deletes children ONLY when the *parent itself* is deleted (`repo.delete(order)`). `orphanRemoval = true` ALSO deletes a child when merely unlinked (`order.getItems().remove(0)`)."
+          "`CascadeType.REMOVE` deletes children only when the parent entity itself is deleted (`repo.delete(order)`). `orphanRemoval = true` also deletes a child when it is removed from the parent's list (`order.getItems().remove(0)`)."
       },
       tradeoffs:
-        "Never place `CascadeType.ALL` / `REMOVE` on `@ManyToOne` or `@ManyToMany`—deleting one `Order` must NEVER cascade-delete the shared `Customer` or shared `Product`!",
+        "**Advantages**:\n• Proper lazy loading and `mappedBy` keep queries lean and tables normalized.\n**Limitations / Pitfalls**:\n• Never put `CascadeType.ALL` or `CascadeType.REMOVE` on `@ManyToOne` or `@ManyToMany`—deleting one `Order` must never cascade-delete a shared `Customer` or `Product`.\n• Bidirectional `@OneToMany` collections load poorly at huge sizes (10,000+ items); query children directly with a paginated repository method instead.",
       usedInProduction:
-        "Senior teams prefer unidirectional `@ManyToOne(fetch = LAZY)` on child entities + targeted repository queries (`findByOrderId`) or `@MapsId` on 1:1 extensions (`UserProfile` sharing `User.id`).",
+        "Senior teams prefer unidirectional `@ManyToOne(fetch = FetchType.LAZY)` on child entities paired with repository queries (`findByOrderId`), or `@MapsId` for true 1-to-1 extensions like `UserProfile` sharing `User.id`.",
       importantTakeaways: [
-        "Always switch `@ManyToOne` and `@OneToOne` from default `EAGER` to `FetchType.LAZY`.",
-        "Use `Set<>` (or explicit intermediate `@Entity`) instead of `List<>` on `@ManyToMany` to avoid delete-all-and-reinsert.",
-        "Prefer `@MapsId` for `@OneToOne` relationships so lazy loading actually works cleanly."
+        "Always override `@ManyToOne` and `@OneToOne` from default `EAGER` to `FetchType.LAZY`.",
+        "Use `Set<>` (or an explicit join `@Entity`) instead of `List<>` on `@ManyToMany` to prevent delete-all-and-reinsert SQL.",
+        "Use `@MapsId` on `@OneToOne` associations so lazy loading works without extra lookup queries."
       ],
       followUpQuestions: [
         {
           "question": "Why does a non-owning `@OneToOne(mappedBy = ...)` trigger an extra SQL query even when marked `FetchType.LAZY`?",
-          "answer": "The FK sits on the *other* table, so Hibernate cannot tell whether to inject a proxy or `null` onto the parent field without querying the child table! `@MapsId` sharing PKs or separate lookup solves this."
+          "answer": "Because the foreign key column sits on the child table, Hibernate cannot know whether to assign `null` or a lazy proxy to the parent field without querying the child table first. Sharing the primary key with `@MapsId` eliminates this extra query."
         },
         {
           "question": "What happens when removing 1 element from a `@ManyToMany List<Tag>` in Hibernate?",
-          "answer": "Hibernate deletes **ALL** join-table rows for that parent ID and re-inserts the remaining N-1 rows—always replace `List<>` with **`Set<>`** on `@ManyToMany`!"
+          "answer": "Hibernate deletes all join-table rows for that parent ID and re-inserts the remaining `N - 1` rows. Replacing `List<>` with `Set<>` makes Hibernate delete only the single removed row."
         }
       ],
       relatedTopics: [
@@ -441,13 +453,15 @@ class OrderItem {
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "The **Persistence Context** (backed by Hibernate `Session` / 1st-Level Cache) tracks every **Managed** entity loaded within a transaction—guaranteeing repeatable reads (`findById(1) == findById(1)` returns the **same object reference**) and storing a loaded field snapshot. Before transaction commit or JPQL queries, **Dirty Checking** diffs managed entities against their original snapshots and automatically generates SQL `UPDATE`s *without calling `save()`*! `persist()` transitions a new transient entity to managed (`void`), whereas `merge()` copies detached state onto a managed copy and returns the **new managed instance** (`Entity`).",
+        "The Persistence Context is Hibernate's transaction-scoped first-level cache that tracks managed entities and their original field snapshots. At flush or commit, Dirty Checking diffs current values against those snapshots and runs `UPDATE` SQL automatically—no `save()` needed.",
       whyItExists:
-        "Explains why mutating a setter inside `@Transactional` writes to the DB even without `repo.save()`, why calling `repo.save(detached)` and ignoring the returned object drops changes, and why long transactions OOM from huge L1 snapshots.",
+        "Without understanding the Persistence Context, developers accidentally lose updates by mutating a detached object after calling `merge()`, or trigger `OutOfMemoryError` in batch jobs by accumulating 100,000 entity snapshots in memory.",
       whatItIs:
-        "Stateful session tracking (`Transient -> Managed -> Detached -> Removed`), snapshot dirty-checking, and `EntityManager` vs Spring `JpaRepository` layering.",
+        "The Persistence Context (`EntityManager` / Hibernate `Session`) manages entity state throughout a transaction:\n\n1. **First-Level (L1) Cache**: Calling `findById(42L)` twice inside the same transaction hits the database only once and returns the exact same Java object reference (`a == b`).\n2. **The 4 Entity Lifecycle States**:\n   • **Transient**: Brand-new object created with `new OrderEntity()`, not yet known to JPA.\n   • **Managed**: Tracked by the Persistence Context; setter changes persist automatically.\n   • **Detached**: Once the transaction closes (or `em.clear()` runs), the object is no longer tracked.\n   • **Removed**: Marked for `DELETE` via `em.remove()`.\n3. **Dirty Checking (Concrete Trace)**: When `orderRepo.findById(42L)` loads an order with `status = \"NEW\"`, Hibernate saves a snapshot `[\"NEW\"]`. When you call `order.setStatus(\"SHIPPED\")`, Hibernate detects the diff at flush/commit and emits `UPDATE orders SET status = 'SHIPPED' WHERE id = 42`.\n4. **`persist()` vs `merge()`, `flush()` vs `commit()`**: `persist(entity)` makes a new transient object managed (`void`). `merge(detached)` copies state onto a managed instance and *returns* that managed copy—you must mutate the returned object, not the detached input. `flush()` sends SQL to the DB (still rollback-able); `commit()` flushes and permanently commits the transaction.",
       mentalModel:
-        "Persistence Context is an accountant holding a photocopy (`snapshot`) of every file pulled during your meeting. When you wrap up (`flush`/`commit`), the accountant checks what you edited in red ink (`Dirty Checking`) and mails only those `UPDATE`s to the database.",
+        "Think of the Persistence Context as an accountant holding a photocopy of every file pulled during a meeting. When you finish (`flush` or `commit`), the accountant compares your edited pages against the photocopies in red ink (Dirty Checking) and mails only the changed lines to the database.",
+      internalWorking:
+        "1. On load, Hibernate stores the entity in `StatefulPersistenceContext` (`entitiesByKey` map) along with an `EntityEntry` containing `Object[] loadedState` (the original field snapshot).\n2. Under `FlushModeType.AUTO` (default), Hibernate runs dirty checking before transaction commit *and* right before JPQL/Criteria queries touching the same table so queries see uncommitted changes.\n3. Marking a service method `@Transactional(readOnly = true)` instructs Spring/Hibernate to switch to `FlushMode.MANUAL` and skip creating `loadedState` snapshots—cutting heap usage and flush CPU time.",
       codeDemo: {
         language: "java",
         code: `@Transactional
@@ -465,25 +479,25 @@ public OrderEntity safeMerge(EntityManager em, OrderEntity detached) {
     return managed;
 }`,
         explanation:
-          "`flush()` pushes pending SQL statements to the DB inside the active transaction (can still rollback!); `commit()` flushes first AND finalizes the database transaction permanently."
+          "`flush()` pushes pending SQL statements to the database inside the active transaction (which can still roll back), while `commit()` flushes first and permanently finalizes the transaction."
       },
       tradeoffs:
-        "Dirty checking stores a second `Object[]` snapshot per entity in Heap! Batch jobs updating 100,000 rows inside one `@Transactional` without periodic `entityManager.flush(); entityManager.clear();` will throw **`OutOfMemoryError`**—or mark read-only queries `@Transactional(readOnly = true)` so Hibernate skips snapshot creation and dirty checks!",
+        "**Advantages**:\n• Eliminates redundant database reads within a transaction and removes manual `UPDATE` boilerplate.\n**Limitations / Pitfalls**:\n• Hibernate keeps a duplicate `Object[]` snapshot per loaded entity in heap memory. Batch loops updating 100,000 rows in one transaction will throw `OutOfMemoryError` unless you periodically call `entityManager.flush(); entityManager.clear();`.\n• Read queries without `@Transactional(readOnly = true)` still allocate snapshots unnecessarily.",
       usedInProduction:
-        "`SimpleJpaRepository` (which implements `JpaRepository`) literally wraps `EntityManager` calls internally—so `save(entity)` invokes `em.persist(entity)` if new, or `em.merge(entity)` if detached.",
+        "Spring Data's `SimpleJpaRepository` delegates directly to `EntityManager`—calling `save(entity)` invokes `em.persist(entity)` when the ID is new, or `em.merge(entity)` when detached.",
       importantTakeaways: [
-        "`@Transactional(readOnly = true)` sets Hibernate `FlushMode.MANUAL` & skips dirty-check snapshots, saving RAM and CPU.",
-        "Always clear the Persistence Context (`em.flush(); em.clear();`) every chunk in batch loops.",
-        "Always use the object **returned by `merge()` / `save()`**—never assume the input detached instance became managed."
+        "`@Transactional(readOnly = true)` sets Hibernate `FlushMode.MANUAL` and skips dirty-check snapshots, saving RAM and CPU on read endpoints.",
+        "Always call `em.flush()` and `em.clear()` after each chunk in large batch update loops.",
+        "Always use the reference returned by `em.merge()` or `repo.save()`—never keep mutating the original detached object."
       ],
       followUpQuestions: [
         {
           "question": "How does `@Transactional(readOnly = true)` boost Hibernate read performance?",
-          "answer": "It switches Hibernate `FlushMode` to `MANUAL` and skips storing dirty-checking snapshot copies of loaded entities (cutting memory overhead and flush time), plus lets routing datasources target Read Replicas."
+          "answer": "It switches Hibernate's `FlushMode` to `MANUAL` and skips storing dirty-checking snapshot copies of loaded entities, reducing memory allocation and flush time. It also lets routing data sources direct queries to Read Replicas."
         },
         {
           "question": "When does Hibernate trigger automatic Dirty Checking (`flush`) before transaction commit?",
-          "answer": "Before executing a JPQL/Criteria query touching affected entity tables (`FlushModeType.AUTO`) so queries see in-memory updates consistently within the same transaction."
+          "answer": "Under `FlushModeType.AUTO`, Hibernate flushes right before executing a JPQL or Criteria query that touches affected tables so the query sees your in-memory changes consistently within the same transaction."
         }
       ],
       relatedTopics: [
@@ -501,13 +515,15 @@ public OrderEntity safeMerge(EntityManager em, OrderEntity detached) {
     questionType: "Scenario-Based",
     answer: {
       quickAnswer:
-        "By default, Spring `@Transactional` **rolls back ONLY on Unchecked exceptions (`RuntimeException` and `Error`)** and **COMMITS on Checked exceptions** (historically mirroring EJB rules)! Always specify `@Transactional(rollbackFor = Exception.class)` if checked exceptions should roll back. If you **`try/catch` and swallow** a `RuntimeException` inside the annotated method, the Spring AOP proxy never sees the exception—so the transaction **COMMITS** partial work! Worse: if an inner `REQUIRED` `@Transactional` bean threw a `RuntimeException` and an outer caller catches it, Spring ALREADY flagged the shared transaction **`rollbackOnly = true`**—causing **`UnexpectedRollbackException`** at commit!",
+        "By default, `@Transactional` rolls back only on unchecked exceptions (`RuntimeException`, `Error`) and commits on checked exceptions. Catching a `RuntimeException` from a shared `REQUIRED` inner bean still aborts at commit with `UnexpectedRollbackException`.",
       whyItExists:
-        "Two of the nastiest production bugs in Spring: accidental partial commits on checked exceptions (`IOException`) and cryptic `UnexpectedRollbackException` across `REQUIRED` nested calls.",
+        "Spring's default rollback rules lead to two notorious production bugs: partial database commits when a checked `IOException` occurs, and unexpected `UnexpectedRollbackException` crashes when an outer service catches an exception from an inner `@Transactional` bean.",
       whatItIs:
-        "Spring `TransactionInterceptor` exception-handling decision tree across rollback filters and `REQUIRED` proxy boundaries.",
+        "Spring's `TransactionInterceptor` proxy decides whether to commit or roll back based on where an exception happens and what type it is:\n\n1. **Unchecked vs Checked Rule**: Historically mirroring EJB rules, Spring rolls back automatically on `RuntimeException` and `Error`, but **commits** on checked exceptions like `IOException` or `SQLException` unless you add `@Transactional(rollbackFor = Exception.class)`.\n2. **Customizing with `rollbackFor` / `noRollbackFor`**: Use `rollbackFor = Exception.class` for full safety, and `noRollbackFor` for non-fatal business exceptions where you still want an audit row saved.\n3. **Catching Inside the Same Method**: If you `try/catch` and swallow a `RuntimeException` inside the annotated method itself, the AOP proxy never sees the exception—so the transaction **commits** partial work.\n4. **The `REQUIRED` Poisoning Trap (`UnexpectedRollbackException`)**: When `OuterService` (`REQUIRED`) calls `InnerService` (`REQUIRED`), both share one physical DB transaction. If `InnerService` throws an uncaught `RuntimeException`, the inner proxy marks the shared transaction `rollbackOnly = true` as the exception exits. Even if `OuterService` catches it and tries to finish normally, commit fails with `UnexpectedRollbackException`.",
       mentalModel:
-        "Outer `REQUIRED` + Inner `REQUIRED` share ONE shared bank vault transaction. If the inner service drops an un-caught RuntimeException grenade, Spring slaps a `CONDEMNED / ROLLBACK-ONLY` stamp on the shared vault before exiting—even if the outer caller catches the exception and says 'ignore it, commit anyway!', commit explodes with `UnexpectedRollbackException`.",
+        "An outer `REQUIRED` method and an inner `REQUIRED` method share a single bank vault transaction. If an uncaught `RuntimeException` escapes through the inner proxy door, Spring stamps `ROLLBACK ONLY` on the vault—so even if the outer caller catches the error and says 'commit anyway', the vault refuses at the end.",
+      internalWorking:
+        "1. Every external call to a `@Transactional` bean passes through Spring's `TransactionInterceptor` AOP proxy.\n2. When an exception escapes the target method, `RuleBasedTransactionAttribute.rollbackOn(ex)` checks `rollbackFor`/`noRollbackFor` rules (defaulting to `ex instanceof RuntimeException || ex instanceof Error`).\n3. If an inner `REQUIRED` proxy participates in an existing transaction (`isNewTransaction() == false`) and sees a rollback-triggering exception, `AbstractPlatformTransactionManager` sets `globalRollbackOnly = true` on the shared `TransactionStatus` before rethrowing.",
       codeDemo: {
         language: "java",
         code: `@Service
@@ -525,24 +541,25 @@ public class BillingService {
     // OR catch inside the inner method BEFORE its proxy boundary sees the RuntimeException!
 }`,
         explanation:
-          "Putting `try { nestedService.risky(); } catch (RuntimeException ignored) {}` around a `REQUIRED` bean still crashes the outer commit unless `risky()` uses `REQUIRES_NEW` or catches inside itself."
+          "Wrapping `try { nestedService.risky(); } catch (RuntimeException ignored) {}` around a `REQUIRED` bean still fails the outer commit unless `risky()` uses `REQUIRES_NEW` or catches the error inside itself before reaching its proxy."
       },
       tradeoffs:
-        "Keep external HTTP/Kafka/SMTP I/O **outside** `@Transactional` boundaries so slow network timeouts don't hold HikariCP database connections & locks open—use the **Transactional Outbox Pattern** instead.",
+        "**Advantages**:\n• Declarative rollback boundaries keep transaction plumbing out of business code.\n**Limitations / Pitfalls**:\n• Never keep slow external HTTP, Kafka, or SMTP calls inside `@Transactional`—slow network I/O holds HikariCP database connections and row locks open until timeout. Use the **Transactional Outbox Pattern** instead.",
       usedInProduction:
-        "Check `TransactionAspectSupport.currentTransactionStatus().isRollbackOnly()` during debugging whenever a commit mysteriously rolls back with `UnexpectedRollbackException`.",
+        "Teams standardize on `@Transactional(rollbackFor = Exception.class)` across service layers and inspect `TransactionAspectSupport.currentTransactionStatus().isRollbackOnly()` when diagnosing unexpected rollbacks.",
       importantTakeaways: [
-        "Default `@Transactional` commits on Checked exceptions (`Exception`), rolls back on `RuntimeException`/`Error`.",
-        "Always check whether a caught exception crossed an inner `REQUIRED` `@Transactional` proxy boundary (`rollbackOnly` poisoning!)."
+        "Default `@Transactional` rolls back on `RuntimeException`/`Error` and commits on checked exceptions (`Exception`) unless `rollbackFor = Exception.class` is set.",
+        "Catching a `RuntimeException` from an inner `REQUIRED` bean still triggers `UnexpectedRollbackException` because the shared transaction was marked `rollbackOnly`.",
+        "Use `Propagation.REQUIRES_NEW` on a separate bean (or catch inside the inner bean) when an inner failure should not abort the outer transaction."
       ],
       followUpQuestions: [
         {
           "question": "Why did an inner method throwing `RuntimeException` cause `UnexpectedRollbackException` even though the outer `@Transactional` caught it?",
-          "answer": "Because both joined the same physical transaction (`REQUIRED`), and Spring's proxy marked `globalRollbackOnly = true` as the inner exception crossed the inner proxy!"
+          "answer": "Because both methods joined the same physical transaction (`Propagation.REQUIRED`), and Spring's inner proxy marked `globalRollbackOnly = true` when the `RuntimeException` crossed the inner proxy boundary."
         },
         {
           "question": "How do you run a compensating audit log save reliably even when the main business transaction rolls back?",
-          "answer": "Call the audit repository on a separate Spring bean annotated `@Transactional(propagation = Propagation.REQUIRES_NEW)` so it commits in its own independent DB transaction."
+          "answer": "Place the audit save on a separate Spring bean annotated with `@Transactional(propagation = Propagation.REQUIRES_NEW)` so it suspends the outer transaction and commits in its own independent database transaction."
         }
       ],
       relatedTopics: [
@@ -563,13 +580,13 @@ export const sbSecurityAndOpsAdditions: Question[] = [
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "**Password Storage**: `BCryptPasswordEncoder` (or `Argon2PasswordEncoder`) automatically embeds a random per-user 128-bit **Salt** and configurable work factor (`strength=10..12`) to defeat rainbow tables and GPU brute force (never use raw SHA-256!). **OAuth2 vs OIDC**: OAuth2 handles **Authorization** (issuing an `Access Token` for APIs via scopes), whereas **OIDC** layers **Authentication** on top (issuing a signed JWT **`ID Token`** identifying *who* the user is). **Refresh Token Rotation**: Issue short-lived Access JWTs (`5–15 min`) paired with an opaque rotating Refresh Token stored hashed in Redis/DB—if a stolen refresh token is reused twice (**reuse detection**), immediately revoke the entire token family!",
+        "Spring Security hashes passwords with salted algorithms like `BCrypt` or `Argon2` to slow brute-force attacks. OAuth 2.0 issues `Access Tokens` for API authorization, OpenID Connect adds `ID Tokens` for identity, and Refresh Token Rotation catches stolen tokens.",
       whyItExists:
-        "Stateless JWTs cannot easily be revoked before expiry; interviewers expect Refresh Token Rotation + OAuth2/OIDC clarity for real production auth systems.",
+        "Fast hashes like SHA-256 can be cracked at billions of guesses per second on GPUs, and stateless JWT access tokens cannot be revoked immediately after theft without short expirations paired with rotating refresh tokens.",
       whatItIs:
-        "Adaptive password hashing (`BCrypt`), identity vs delegated authorization (`OIDC` vs `OAuth2`), and sliding session revocation mechanics.",
+        "Modern Spring Security 6 authentication combines three layers:\n\n1. **Adaptive Password Hashing (`BCrypt` / `Argon2`)**: `BCryptPasswordEncoder` generates a unique random 128-bit **Salt** per user (defeating precomputed rainbow tables) and applies a tunable cost factor (`strength = 10..12`) so each check takes ~100–250ms.\n2. **OAuth 2.0 vs OpenID Connect (OIDC)**:\n   • **OAuth 2.0** handles **Authorization** ('what can this app access?') by issuing an `Access Token` containing scopes.\n   • **OIDC** layers **Authentication** ('who is the user?') on top of OAuth 2.0 by adding a signed JWT **`ID Token`** (`sub`, `iss`, `email`) and `/userinfo`.\n3. **JWT Refresh Token Rotation**: Issue short-lived Access JWTs (`5–15 min`) paired with an opaque single-use Refresh Token stored hashed in Redis/DB. Each refresh issues a brand-new Access + Refresh pair and invalidates the old one; if a previously used Refresh Token is replayed (**reuse detection**), the server revokes the entire token family.",
       mentalModel:
-        "Access Token = 15-minute visitor badge (accepted offline at every door via public signature). Refresh Token = tracked paper voucher exchanged ONCE at the security desk for a fresh badge + fresh voucher.",
+        "An Access Token is a 15-minute visitor badge checked offline at each door by its signature. A Refresh Token is a one-time paper voucher exchanged at the security desk for a fresh badge and a new voucher—if someone tries to reuse an old voucher, security immediately revokes the whole session.",
       comparisonTable: {
         title: "OAuth2 vs OpenID Connect (OIDC)",
         headers: ["Dimension", "OAuth 2.0", "OpenID Connect (OIDC)"],
@@ -596,25 +613,25 @@ public class AuthCryptoConfig {
     }
 }`,
         explanation:
-          "`DelegatingPasswordEncoder` prefixes hashes (`{bcrypt}...`, `{argon2}...`) so you can seamlessly upgrade algorithms over time without locking out old users."
+          "`DelegatingPasswordEncoder` prefixes stored hashes with `{bcrypt}...` or `{argon2}...`, allowing your app to upgrade hashing algorithms smoothly over time without locking out existing users."
       },
       tradeoffs:
-        "Increasing BCrypt work factor past 12–13 burns CPU under login spikes (DDoS amplification risk!), whereas short JWT expiry (`5-15m`) + rotating Redis-backed refresh tokens balances zero-DB per-request reads with prompt compromise containment.",
+        "**Advantages**:\n• Short-lived JWTs allow fast stateless API verification while Refresh Token Rotation limits the blast radius of stolen tokens.\n**Limitations / Pitfalls**:\n• Setting BCrypt strength above 12–13 burns heavy CPU during login spikes, creating a denial-of-service risk.\n• Refresh tokens stored in browser `localStorage` can be stolen via XSS—keep them in `HttpOnly; Secure; SameSite=Strict` cookies or a Backend-for-Frontend (BFF).",
       usedInProduction:
-        "Keycloak / Auth0 / Cognito act as OIDC Identity Providers issuing `ID Token` + `Access Token` + rotating `Refresh Token` to BFF/SPA gateways and Spring `oauth2ResourceServer` microservices.",
+        "Keycloak, Auth0, and AWS Cognito act as OIDC Identity Providers issuing `ID Token`, `Access Token`, and rotating `Refresh Token` pairs to BFF gateways and Spring `oauth2ResourceServer` microservices.",
       importantTakeaways: [
-        "OAuth2 = Authorization (`Access Token`); OIDC = Authentication (`ID Token`).",
-        "NEVER verify Access Tokens as user proof inside client apps—clients inspect `ID Token`; backend APIs verify `Access Token` (`aud` + `scope`).",
-        "Store Refresh Tokens hashed in DB/Redis with family reuse detection, and send them via `HttpOnly; Secure; SameSite=Strict` cookies to web browsers."
+        "OAuth 2.0 = Authorization (`Access Token`); OIDC = Authentication (`ID Token`).",
+        "Client apps inspect `ID Token` for user identity; backend APIs validate `Access Token` (`aud` and `scope`).",
+        "Store hashed Refresh Tokens in Redis/DB with reuse detection, and deliver them to web browsers in `HttpOnly; Secure; SameSite=Strict` cookies."
       ],
       followUpQuestions: [
         {
           "question": "Why does `BCrypt` reject or truncate passwords past 72 bytes?",
-          "answer": "Classic `BCrypt` takes at most 72 UTF-8 bytes; modern **Argon2id** (`Argon2PasswordEncoder`) avoids this limit and resists GPU/ASIC side-channel cracking even better."
+          "answer": "Classic `BCrypt` only processes up to 72 UTF-8 bytes of input. Modern `Argon2id` (`Argon2PasswordEncoder`) removes this length limit and resists GPU and ASIC cracking even more effectively."
         },
         {
           "question": "How should Refresh Tokens be transmitted to browser SPAs vs Mobile apps?",
-          "answer": "For web SPAs, store Refresh Tokens inside **`HttpOnly; Secure; SameSite=Strict`** cookies (or isolate tokens inside a BFF Gateway) so XSS scripts can never exfiltrate them."
+          "answer": "For web SPAs, store Refresh Tokens inside `HttpOnly; Secure; SameSite=Strict` cookies (or isolate tokens inside a BFF Gateway) so JavaScript XSS attacks cannot read or exfiltrate them."
         }
       ],
       relatedTopics: [
@@ -632,13 +649,15 @@ public class AuthCryptoConfig {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Spring Batch processes massive finite datasets reliably without exhausting Heap via **Chunk-Oriented Processing**: a `Step` reads N items (`chunkSize`, e.g., 500) one by one via `ItemReader`, transforms/filters each via `ItemProcessor`, and hands the entire 500-item list to `ItemWriter` inside **one single DB transaction**—recording checkpoints in Spring Batch metadata tables (`BATCH_JOB_EXECUTION`, `BATCH_STEP_EXECUTION`) so failed jobs **restart from the last committed chunk** (`--next`) instead of re-processing millions of rows from zero!",
+        "Spring Batch processes massive datasets in fixed-size chunks (`Job -> Step -> ItemReader -> ItemProcessor -> ItemWriter`) without loading everything into memory. Each chunk commits in one transaction and records a checkpoint so crashed jobs resume right where they stopped.",
       whyItExists:
-        "Naive `@Scheduled` jobs loading 1M rows into `List<Order>` crash with OOM or re-send duplicate emails if they fail halfway; Spring Batch solves memory bounding, retry/skip, and restartability.",
+        "A naive `@Scheduled` job that loads 1 million rows into a `List<Order>` crashes with `OutOfMemoryError`, and if it fails halfway through, restarting from zero sends duplicate invoices or emails.",
       whatItIs:
-        "Transaction-bounded chunk pipeline (`JobLauncher -> Job -> Step -> Reader/Processor/Writer`) backed by persistent `JobRepository` checkpoints.",
+        "Spring Batch breaks finite bulk jobs into restartable, memory-bounded stages:\n\n1. **Core Components**: `JobLauncher` starts a `Job`, which contains one or more `Step`s. Every execution state is saved in `JobRepository` metadata tables (`BATCH_JOB_EXECUTION`, `BATCH_STEP_EXECUTION`).\n2. **Chunk-Oriented Loop (Example with `chunkSize = 500`)**:\n   • **`ItemReader`**: Streams items one by one (e.g., via a database cursor or paged query) until 500 items are collected.\n   • **`ItemProcessor` (Optional)**: Transforms or validates each item; returning `null` cleanly filters that record out.\n   • **`ItemWriter`**: Receives the entire 500-item batch and writes them in **one single database transaction**, then saves a checkpoint.\n3. **Fault Tolerance (`retry` & `skip`)**: You can automatically retry transient database errors (`retryLimit(3)`) and skip malformed CSV rows (`skipLimit(20)`) instead of failing the whole job.",
       mentalModel:
-        "Moving 100,000 bricks across a river with a wheelbarrow (`chunkSize=500`): load 500 bricks (`Reader`), paint them (`Processor`), unload all 500 onto the far dock & stamp your logbook (`Writer + commit`). If it storms mid-way, resume cleanly from load #43.",
+        "Imagine moving 100,000 bricks across a river with a 500-brick wheelbarrow (`chunkSize = 500`): you load 500 bricks (`Reader`), paint them (`Processor`), unload all 500 and stamp your logbook (`Writer + commit`). If a storm hits at trip #43, you resume from trip #43 instead of trip #1.",
+      internalWorking:
+        "1. `ChunkOrientedTasklet` executes inside a `RepeatTemplate` loop, calling `ItemReader.read()` `chunkSize` times and buffering results in a `Chunk<I>`.\n2. It passes each item through `ItemProcessor.process()` and hands the resulting `Chunk<O>` to `ItemWriter.write()` within a single `PlatformTransactionManager` transaction.\n3. After `write()` succeeds, `JobRepository` updates `ExecutionContext` with the read count/offset before committing.\n4. If `write()` throws a skippable exception, Spring Batch rolls back the chunk and switches to **scan mode**—re-running items one-by-one in separate transactions to isolate and skip only the single bad record.",
       flowDiagram: {
         title: "Spring Batch Chunk-Oriented Transaction Loop",
         subtitle: "Each chunk commits atomically and updates `BATCH_STEP_EXECUTION` checkpoints",
@@ -665,24 +684,25 @@ public Step invoiceImportStep(JobRepository jobRepo, PlatformTransactionManager 
         .build();
 }`,
         explanation:
-          "Use `JdbcCursorItemReader` (streaming forward cursor) or `RepositoryItemReader`/`JdbcPagingItemReader` (thread-safe for `TaskExecutor` parallel steps) instead of loading entire tables into Heap."
+          "Use `JdbcCursorItemReader` (streaming forward cursor) or `JdbcPagingItemReader` (thread-safe for parallel steps) instead of loading entire tables into heap memory."
       },
       tradeoffs:
-        "On a chunk failure during `ItemWriter`, Spring Batch rolls back the chunk and **re-runs items one-by-one** (`scan`) to isolate the single bad record if `skip` is configured—so `ItemWriter` / external calls must stay idempotent!",
+        "**Advantages**:\n• Constant memory usage regardless of dataset size, transactional chunk commits, and automatic crash recovery.\n**Limitations / Pitfalls**:\n• When a chunk fails during `ItemWriter` and `skip` is configured, Spring Batch rolls back and re-runs items one-by-one to isolate the bad record—meaning `ItemWriter` and external calls must be idempotent.\n• Cursor readers (`JdbcCursorItemReader`) are not thread-safe in multi-threaded steps.",
       usedInProduction:
-        "End-of-day bank settlements, monthly billing statement generation, S3 CSV ingestion pipelines, and GDPR nightly archival.",
+        "End-of-day bank settlements, monthly billing statement generation, S3 CSV ingestion pipelines, and nightly GDPR archival jobs.",
       importantTakeaways: [
-        "Set `spring.batch.job.enabled=false` when running Spring Batch as an on-demand K8s CronJob/CLI runner triggered cleanly.",
-        "Cursors (`JdbcCursorItemReader`) are NOT thread-safe across partitioned/multi-threaded steps—use Paging readers or `SynchronizedItemStreamReader`."
+        "Set `spring.batch.job.enabled=false` when running Spring Batch as an on-demand Kubernetes CronJob or CLI runner.",
+        "Use `JdbcPagingItemReader` (or `SynchronizedItemStreamReader`) instead of `JdbcCursorItemReader` for multi-threaded steps.",
+        "Make `ItemWriter` idempotent because fault-tolerant scan mode may re-process valid items from a failed chunk."
       ],
       followUpQuestions: [
         {
           "question": "What is the key difference between `JdbcCursorItemReader` and `JdbcPagingItemReader` in parallel steps?",
-          "answer": "`JdbcCursorItemReader` holds a single non-thread-safe JDBC cursor (`verifyState=false` needed or wrap); `JdbcPagingItemReader` issues stateless deterministic `ORDER BY` paged SQL queries safely across worker threads."
+          "answer": "`JdbcCursorItemReader` holds a single stateful JDBC cursor that is not thread-safe across worker threads. `JdbcPagingItemReader` executes stateless `ORDER BY` paged SQL queries safely in parallel steps."
         },
         {
           "question": "How does Spring Batch handle restartability after an unexpected Pod crash mid-job?",
-          "answer": "It reads the last committed chunk offset (`ExecutionContext`) from `BATCH_STEP_EXECUTION_CONTEXT` for matching `JobParameters` and skips cleanly ahead to the next uncommitted chunk!"
+          "answer": "When restarted with the same `JobParameters`, Spring Batch reads the last committed offset from `BATCH_STEP_EXECUTION_CONTEXT` and skips directly ahead to the next uncommitted chunk."
         }
       ],
       relatedTopics: [
@@ -700,13 +720,13 @@ public Step invoiceImportStep(JobRepository jobRepo, PlatformTransactionManager 
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Test business logic in **10–50ms pure JUnit 5 + `@ExtendWith(MockitoExtension.class)`** (ZERO Spring Context startup!) using `@Mock` for dependencies and `@InjectMocks` for the class under test (enabled cleanly by Constructor Injection!). Reserve **`@WebMvcTest`** to test HTTP routes/validation/JSON/security filters with `@MockitoBean` (Boot 3.4+), **`@DataJpaTest`** (with Testcontainers PostgreSQL—not just H2!) for custom JPQL/native queries, and **`@SpringBootTest`** sparingly for full end-to-end integration flows.",
+        "Test business logic in milliseconds with JUnit 5 and `@ExtendWith(MockitoExtension.class)` without booting Spring. Use `@WebMvcTest` for HTTP/controller slices, `@DataJpaTest` (ideally with Testcontainers) for database queries, and `@SpringBootTest` sparingly for full end-to-end tests.",
       whyItExists:
-        "Teams that slap `@SpringBootTest` on 500 unit tests suffer 15-minute CI builds; mastering test pyramid slice boundaries keeps CI fast and trustworthy.",
+        "Putting `@SpringBootTest` on hundreds of unit tests forces Spring, Hibernate, and connection pools to start repeatedly, turning a 5-second local test suite into a 15-minute CI bottleneck.",
       whatItIs:
-        "Testing pyramid mapping Mockito unit tests, Web/JPA slice tests, and full integration tests cleanly.",
+        "Following the testing pyramid keeps your Spring Boot test suite both fast and reliable:\n\n1. **Unit Tests (`@ExtendWith(MockitoExtension.class)`)**: Starts **no** Spring container at all and runs in ~10–50ms. You create `@Mock` dependencies, let `@InjectMocks` pass them into your service constructor, and verify behavior with `verify(...)` and `ArgumentCaptor`.\n2. **Web Slice Tests (`@WebMvcTest`)**: Boots only the MVC web layer (controllers, JSON serialization, `@Valid` validation, security filters)—not services or repositories. Mock service beans with `@MockitoBean` (added in Spring Boot 3.4, replacing `@MockBean`) and test endpoints via `MockMvc`.\n3. **Persistence Slice Tests (`@DataJpaTest`)**: Boots only JPA repositories and Hibernate. Pair it with `@ServiceConnection` and Testcontainers PostgreSQL so you test real SQL dialects instead of H2.\n4. **Full Integration Tests (`@SpringBootTest`)**: Boots the entire `ApplicationContext` and web server for critical end-to-end happy paths.",
       mentalModel:
-        "Don't boot a nuclear power plant (`@SpringBootTest`) just to check whether a light switch (`DiscountService`) flips on/off (`MockitoExtension`).",
+        "You don't fire up an entire power plant (`@SpringBootTest`) just to verify whether one wall light switch (`OrderService`) flips on and off (`MockitoExtension`).",
       codeDemo: {
         language: "java",
         code: `import org.junit.jupiter.api.Test;
@@ -734,24 +754,25 @@ class OrderServiceUnitTest {
     }
 }`,
         explanation:
-          "Constructor injection (`OrderService(PaymentClient, OrderRepo)`) lets plain `MockitoExtension` construct the class directly without reflection hacks—and `@Captor` inspects exact arguments passed to mocks."
+          "Constructor injection (`OrderService(PaymentClient, OrderRepo)`) lets plain `MockitoExtension` construct the class directly in ~15ms with no Spring reflection overhead, while `@Captor` inspects the exact entity passed to `save()`."
       },
       tradeoffs:
-        "Notice Spring Boot 3.4 deprecated `@MockBean`/`@SpyBean` in favor of **`@MockitoBean` / `@MockitoSpyBean`**; also testing native PostgreSQL SQL (`JSONB`, CTEs) against H2 hides SQL syntax/locking incompatibilities—pair `@DataJpaTest` with `@ServiceConnection` **Testcontainers**.",
+        "**Advantages**:\n• Sub-second feedback on unit tests while slice and Testcontainers tests catch real HTTP, JSON, and SQL bugs.\n**Limitations / Pitfalls**:\n• Spring Boot 3.4 deprecated `@MockBean` and `@SpyBean` in favor of `@MockitoBean` and `@MockitoSpyBean`.\n• Testing PostgreSQL-specific SQL (`JSONB`, CTEs, locking) against an in-memory H2 database hides real syntax and locking bugs—use `@DataJpaTest` with `@ServiceConnection` Testcontainers.",
       usedInProduction:
-        "90% pure JUnit5 + Mockito unit tests, 8% `@WebMvcTest` / `@DataJpaTest` slices, 2% `@SpringBootTest` + Testcontainers.",
+        "Healthy enterprise test suites aim for roughly 85–90% pure JUnit 5 + Mockito unit tests, 8–10% `@WebMvcTest` / `@DataJpaTest` slices, and 2–5% `@SpringBootTest` + Testcontainers end-to-end tests.",
       importantTakeaways: [
-        "Field injection (`@Autowired` on fields) makes pure Mockito unit testing painful; Constructor injection makes it effortless.",
-        "`@SpringBootTest` creates a distinct cached ApplicationContext for every different `@MockitoBean` combination—reuse mocks to keep test suites fast!"
+        "Constructor injection makes pure Mockito unit testing effortless without needing Spring or reflection hacks.",
+        "Use `@MockitoBean` / `@MockitoSpyBean` in Spring Boot 3.4+ slice and integration tests.",
+        "Keep `@MockitoBean` combinations consistent across `@SpringBootTest` classes so Spring's TestContext cache can reuse the booted context instead of restarting it."
       ],
       followUpQuestions: [
         {
           "question": "What replaced `@MockBean` and `@SpyBean` in Spring Boot 3.4+?",
-          "answer": "**`@MockitoBean` and `@MockitoSpyBean`** (`org.springframework.test.context.bean.override.mockito`), providing unified bean-override testing without deprecated runner coupling."
+          "answer": "`@MockitoBean` and `@MockitoSpyBean` (in `org.springframework.test.context.bean.override.mockito`), which provide a unified bean-override model across Spring Test."
         },
         {
           "question": "Why do too many distinct `@MockitoBean` declarations slow down `@SpringBootTest` suites?",
-          "answer": "Spring TestContext caches ApplicationContexts by configuration signature—every unique set of `@MockitoBean` classes boots a separate Spring Context + Hikari/Docker container!"
+          "answer": "Spring's TestContext caches booted `ApplicationContext` instances by configuration key. Every unique combination of `@MockitoBean` mocks forces Spring to boot a brand-new context and database pool."
         }
       ],
       relatedTopics: [

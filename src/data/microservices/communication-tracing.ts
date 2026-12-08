@@ -17,13 +17,13 @@ export const communicationTracingCategory: Category = {
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer:
-              "Use **REST (HTTP/JSON)** for public web/mobile/partner APIs because every client understands it easily. Use **gRPC (HTTP/2 + Protobuf)** for fast internal synchronous calls between your own services. Use **Apache Kafka** for asynchronous events when the caller does not need to wait right now, when multiple services must react to the same event, or when traffic spikes need buffering.",
+              "Use **REST (HTTP/JSON)** for public web and mobile APIs because every client supports it easily. Use **gRPC** for fast internal service-to-service calls, and **Kafka** for asynchronous events when callers do not need an immediate reply.",
             mentalModel:
-              "• **REST**: Postal mail in plain readable letters — slower to unpack, but anyone in the world can read it.\n• **gRPC**: A private high-speed fiber intercom between internal control rooms — compact binary messages at maximum speed.\n• **Kafka**: A durable public bulletin board — the Order team posts `OrderPlaced` and walks away immediately, while Email, Analytics, and Loyalty read it at their own speed (even after a restart!).",
+              "• **REST**: Postal mail in plain readable letters—a bit heavier to unpack, but anyone in the world can read it.\n• **gRPC**: A private high-speed fiber intercom between internal control rooms sending compact binary messages.\n• **Kafka**: A durable bulletin board where `OrderService` posts `OrderPlaced` and walks away immediately, while Email, Analytics, and Loyalty read it at their own pace.",
             whatItIs:
-              "**3-Step Decision Process for Picking Transport Protocol:**\n1. **Ask: Does the caller need an answer immediately before moving on?**\n   - If **NO** (send email receipt, update search index, audit log, analytics): choose **Kafka** (asynchronous event).\n   - If **YES** (check stock availability or validate coupon right now): go to Step 2.\n2. **Ask: Is the caller an external browser, mobile app, or partner?**\n   - If **YES**: choose **REST (HTTP + JSON)** through your API Gateway.\n3. **If it is an internal backend-to-backend synchronous call needing low latency**:\n   - Choose **gRPC (HTTP/2 + Protobuf)** — `5–10x` smaller binary payloads, strict `.proto` contracts, and built-in timeout deadlines.",
+              "Pick the right transport protocol in three clear steps:\n\n1. **Does the caller need an immediate reply before moving on?**\n   - If **no** (sending receipts, updating search indexes, audit logging): choose **Kafka** so the caller never blocks.\n   - If **yes** (checking stock availability or validating a coupon right now): go to Step 2.\n2. **Is the caller an external browser, mobile app, or third-party partner?**\n   - If **yes**: expose **REST (HTTP + JSON)** through your API Gateway for universal compatibility and easy debugging.\n3. **Is it an internal backend-to-backend call needing low latency?**\n   - Choose **gRPC (HTTP/2 + Protobuf)** for `5–10x` smaller binary payloads, strict `.proto` contracts, and built-in timeout deadlines.",
             whyItExists:
-              "Using synchronous REST chains everywhere (`A -> B -> C -> D`) hurts speed and availability; using Kafka for everything breaks simple immediate read queries. Real systems combine all three.",
+              "Chaining synchronous REST calls everywhere (`A -> B -> C -> D`) lowers availability and adds latency, while forcing Kafka onto simple real-time lookups overcomplicates read queries. Production systems combine all three purposefully.",
             flowDiagram: {
               title: "Choosing Between REST, gRPC, and Kafka",
               subtitle: "Step-by-step protocol decision based on timing and caller location",
@@ -101,19 +101,24 @@ export const communicationTracingCategory: Category = {
               explanation: "Keep synchronous calls short and strictly necessary; offload notifications, receipts, and analytics onto Kafka asynchronously."
             },
             tradeoffs:
-              "• **Availability Chain Math**: Calling 5 synchronous REST/gRPC services in a row means if each is `99.9%` available, total availability drops to `0.999^5 = 99.5%` (over 3.6 hours downtime per month). Break long chains with async Kafka events!",
+              "• **Availability Chain Math**: Calling 5 synchronous REST or gRPC services in a row means if each is `99.9%` available, combined availability drops to `0.999^5 = 99.5%` (over 3.6 hours of downtime per month). Break long chains with async Kafka events.\n• **Operational Balance**: Kafka adds eventual consistency and consumer lag monitoring, while gRPC requires proxies (`gRPC-Web` or REST Gateways) for browser clients.",
             followUpQuestions: [
               {
                 "question": "Why can't browsers call gRPC services directly without a proxy?",
-                "answer": "Standard browsers don't expose raw HTTP/2 framing control needed by native gRPC trailers. You either put REST/BFF in front at the API Gateway or translate via `gRPC-Web` (Envoy)."
+                "answer": "Standard browsers do not expose the low-level HTTP/2 framing control required by native gRPC trailers. You either put a REST/BFF layer at the API Gateway or translate via `gRPC-Web` (Envoy)."
               },
               {
-                "question": "How does HTTP/2 multiplexing make **gRPC** vastly faster than JSON/REST for tight internal microservice meshes?",
-                "answer": "gRPC transmits binary Protobuf payloads (`~5x` smaller/faster to parse than text JSON) multiplexed concurrently over single persistent HTTP/2 TCP streams (`zero handshake overhead + native streaming + strict deadlines`)."
+                "question": "How does HTTP/2 multiplexing make gRPC faster than JSON/REST for internal service calls?",
+                "answer": "gRPC sends compact binary Protobuf payloads (`~5x` smaller and faster to parse than text JSON) multiplexed concurrently over a single persistent HTTP/2 TCP connection, avoiding repeated handshakes and supporting built-in streaming and deadlines."
               }
             ],
             usedInProduction:
               "Uber uses REST at the mobile edge, internal gRPC for pricing/dispatch speed, and Kafka for real-time trip events.",
+            importantTakeaways: [
+              "Expose REST/JSON at the external edge, use gRPC for fast internal RPCs, and use Kafka for decoupled async fan-out.",
+              "Every synchronous hop multiplies failure probability—use async events to keep checkout paths short.",
+              "Keep gRPC behind an API Gateway or gRPC-Web proxy since browsers cannot call raw gRPC natively."
+            ],
             relatedTopics: ["API Gateway & BFF", "Transactional Outbox", "Async DLQ Retries"]
           }
         },
@@ -125,13 +130,13 @@ export const communicationTracingCategory: Category = {
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer:
-              "Allow teams to deploy independently without coordination freezes using four rules: **1. Make additive-only changes** (only add optional fields, never rename/remove live fields abruptly), **2. Use Tolerant Readers** (ignore unknown JSON/Protobuf fields), **3. Follow the 3-step Expand-and-Contract pattern** for breaking updates, and **4. Enforce Kafka Schema Registry (`BACKWARD` compatibility) + Pact contract tests** in CI.",
+              "Evolve microservice APIs without breaking callers by keeping updates **additive** (only adding optional fields), using **Tolerant Readers** that ignore unknown keys, and running the three-step **Expand-and-Contract** workflow for breaking renames.",
             mentalModel:
-              "• Think of changing power outlets in a hotel:\n  - You don't rip out every existing two-prong plug overnight while guests still have chargers (**Breaking Change**).\n  - You install dual adapters supporting **both** old and new plugs first (**Expand**), wait for everyone to switch, and only remove the old plug later (**Contract**).",
+              "Think of upgrading power outlets in a busy hotel. You do not rip out every two-prong outlet overnight while guests still need to charge phones. You install dual adapters supporting **both** old and new plugs first (**Expand**), wait until everyone switches over, and only remove the old plug later (**Contract**).",
             whatItIs:
-              "**3-Step Expand & Contract Pattern (For Breaking Field Changes):**\n1. **Step 1 — Expand (Dual Support)**: Update the producer API or database to emit **both** the old field (`fullName`) and the new fields (`firstName`, `lastName`) together.\n2. **Step 2 — Migrate & Verify Consumers**: Update every downstream consumer service (`billing`, `shipping`, mobile apps) to read `firstName`/`lastName`. Monitor logs until traffic using `fullName` drops to zero.\n3. **Step 3 — Contract (Safe Removal)**: Delete the deprecated `fullName` field in a final cleanup deployment.\n\n**How Schema Registry & Contract Tests Guard CI:**\n• **Confluent Schema Registry**: Checks Avro/Protobuf schemas automatically (`BACKWARD` compatibility rule: new schemas must have defaults for newly added fields and never drop required fields).\n• **Contract Testing (Pact / Spring Cloud Contract)**: Lets producer and consumer test exact JSON contracts in CI in milliseconds without spinning up 15 microservices!",
+              "Follow the three-step **Expand-and-Contract** workflow whenever you must rename or reshape an active field:\n\n1. **Expand (Dual Support)**: Update the producer API or database to emit **both** the old field (`fullName`) and the new fields (`firstName`, `lastName`) together.\n2. **Migrate & Verify Consumers**: Update each downstream consumer (`billing`, `shipping`, mobile apps) to read `firstName` and `lastName`. Monitor logs and metrics until usage of `fullName` drops to zero.\n3. **Contract (Safe Removal)**: Delete the deprecated `fullName` field in a final cleanup deployment.\n\n**Automated Guardrails in CI:**\n• **Tolerant Reader**: Configure JSON deserializers (`@JsonIgnoreProperties(ignoreUnknown = true)`) to ignore unfamiliar fields so producers can add new optional attributes anytime.\n• **Schema Registry (`BACKWARD` mode)**: Automatically blocks commits that remove required fields or add fields without defaults in Avro/Protobuf.\n• **Pact Contract Tests**: Verify exact producer/consumer compatibility in seconds without a full staging cluster.",
             whyItExists:
-              "If deploying Service A breaks Service B in production and forces both teams to deploy together at midnight, you lose the biggest benefit of microservices.",
+              "If deploying a change in `OrderService` breaks `BillingService` in production and forces both teams to coordinate midnight releases, microservices lose their primary benefit of independent deployment.",
             flowDiagram: {
               title: "3-Step Expand-and-Contract Zero-Downtime Schema Evolution",
               subtitle: "Renaming `fullName` -> `firstName + lastName` safely across live microservices",
@@ -175,19 +180,24 @@ export const communicationTracingCategory: Category = {
               explanation: "`@JsonIgnoreProperties(ignoreUnknown = true)` lets producers add fields safely; reserving Protobuf tags stops binary decoding bugs."
             },
             tradeoffs:
-              "• Keeping both old and new fields temporarily adds a bit of mapping code during transitions — mark old fields `@Deprecated`, emit `Sunset` headers, and track consumer metrics so you clean them up promptly.",
+              "• **Advantages**: Eliminates coordinated big-bang deployments across teams and lets consumers upgrade on their own schedule.\n• **Temporary Mapping Overhead**: Carrying both old and new fields briefly adds small mapping logic during transitions—mark old fields `@Deprecated`, emit `Sunset` headers, and track usage metrics so you clean them up promptly.",
             followUpQuestions: [
               {
                 "question": "When adding a new optional field to a Kafka topic (`BACKWARD` compatibility), why upgrade Consumers BEFORE Producers?",
-                "answer": "Under **BACKWARD** mode, new consumers know how to read both old and new events safely (using a default if the new field is missing). If you upgrade producers first, old consumers reading the brand-new field might reject or ignore crucial new behavior!"
+                "answer": "Under **BACKWARD** mode, new consumers can read both old and new events safely (falling back to a default if the new field is absent). Upgrading consumers first ensures no old consumer misses or rejects new event behavior once producers start sending it."
               },
               {
-                "question": "During Expand-and-Contract DB column renames (`full_name -> first_name, last_name`), how many separate zero-downtime deploys are cleanly needed?",
-                "answer": "Three decoupled steps: (1) **Expand** (`add new nullable cols + trigger/dual-write in v1.1`), (2) **Backfill + Switch Reads** cleanly in v1.2, (3) **Contract** (`drop old column only after 100% old pods shut down`)."
+                "question": "How does Expand-and-Contract apply to zero-downtime database column renames (`full_name -> first_name, last_name`)?",
+                "answer": "Run three separate deploys: (1) **Expand** by adding the new nullable columns and dual-writing in app code or a trigger, (2) **Backfill** historical rows and switch reads to the new columns, and (3) **Contract** by dropping the old column only after every old pod has shut down."
               }
             ],
             usedInProduction:
               "Stripe additive API versioning, Confluent Schema Registry governance, and Pact CI pipelines across microservices teams.",
+            importantTakeaways: [
+              "Prefer additive-only changes with Tolerant Readers (@JsonIgnoreProperties(ignoreUnknown = true)) whenever possible.",
+              "Use Expand -> Migrate -> Contract in three separate deploys for breaking field renames across APIs, events, or DB columns.",
+              "Never reuse deleted Protobuf field tag numbers—mark them reserved to prevent silent wire corruption."
+            ],
             relatedTopics: ["Zero-Downtime Deployments", "Consumer Contract Testing", "API Versioning"]
           }
         },
@@ -199,13 +209,13 @@ export const communicationTracingCategory: Category = {
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer:
-              "Never retry a failing Kafka message in an infinite loop on the main consumer — one bad message (**Poison Pill**) blocks thousands of healthy messages behind it in that partition! Instead, use **Non-Blocking Retry Topics** (`orders.retry-1m`, `orders.retry-10m`) for temporary glitches, and route permanently failing messages into a **Dead Letter Queue (DLQ / DLT)** with alerts and safe replay tooling.",
+              "Never retry a failing Kafka message in a blocking loop on the main topic—one bad message (**Poison Pill**) stalls thousands of healthy events behind it. Route transient failures to **Delayed Retry Topics** and move permanent failures to a **Dead Letter Queue (DLQ)**.",
             mentalModel:
-              "• Think of a grocery checkout belt:\n  - If one item has a damaged barcode (**Poison Pill**), you don't freeze the entire store line for 30 minutes retrying the scanner.\n  - You move that one cart aside to Customer Service (**Retry Topic / DLQ**) so the next 500 shoppers check out smoothly!",
+              "Think of a grocery checkout belt: if one item has a scratched barcode (**Poison Pill**), you do not freeze the entire store line for 30 minutes retrying the scanner. You move that one cart aside to Customer Service (**Retry Topic / DLQ**) so the next 500 shoppers check out smoothly.",
             whatItIs:
-              "**Step-by-Step Non-Blocking Event Error Handling:**\n1. **Fast Initial Processing**: Consumer reads an event from the main topic (`orders`) and validates/processes it.\n2. **Immediate Brief Retry (Milliseconds)**: For tiny transient blips, retry 1–2 times briefly in memory.\n3. **Route to Non-Blocking Retry Topics (`1m -> 5m -> 30m`)**: If the downstream DB or API is still failing, forward the failed event onto a separate retry topic with a delay and **commit the main offset** so healthy traffic keeps flowing!\n4. **Send Exhausted Events to the Dead Letter Topic (`orders.DLT`)**: If retries still fail (e.g., corrupted JSON or business violation), move the message to `.DLT` along with the original error stack trace headers.\n5. **Alert, Fix Bug & Replay Safely**:\n  - PagerDuty/Slack alerts SREs on `.DLT` spikes\n  - After deploying a fix, replay `.DLT` events back through an **idempotent** consumer.",
+              "Handle failed async events without blocking healthy partitions in five steps:\n\n1. **Process on the Main Topic (`orders`)**: The consumer reads an event and runs business logic.\n2. **Try Brief Immediate Retries (Optional)**: Retry 1–2 times over a few milliseconds for tiny network blips.\n3. **Forward Transient Failures to Non-Blocking Retry Topics**: If a downstream database or API is still timing out, publish the event to a delayed retry topic (`orders.retry-1m -> orders.retry-5m -> orders.retry-30m`) and **commit the main offset** so healthy messages keep flowing.\n4. **Send Permanent Errors to the Dead Letter Topic (`orders.DLT`)**: When retries exhaust—or immediately for unrecoverable bugs like `DeserializationException`—move the event to `.DLT` with the original payload and stack-trace headers.\n5. **Alert, Fix & Replay Safely**: Trigger SRE alerts on `.DLT` growth, deploy the bug fix, and replay `.DLT` messages back through an **idempotent** consumer.",
             whyItExists:
-              "A single malformed JSON event or bad customer ID without a DLQ crashes and restarts consumer pods forever, backing up millions of healthy events behind it.",
+              "Without a Dead Letter Queue, a single malformed JSON payload or invalid customer ID sends consumer pods into an infinite crash-restart loop and backs up millions of healthy events in the same partition.",
             flowDiagram: {
               title: "Non-Blocking Retry Topics + Dead Letter Queue (DLQ) Pipeline",
               subtitle: "Keeping main Kafka partitions moving even when bad messages arrive",
@@ -268,19 +278,24 @@ export const communicationTracingCategory: Category = {
               explanation: "`@RetryableTopic` creates delayed retry topics and a `.DLT` handler automatically in Spring Kafka, preventing Partition stalls."
             },
             tradeoffs:
-              "• **Ordering Nuance**: Moving failed event #5 to a side retry topic lets healthy event #6 process first! If strict per-key sequence matters (`OrderCancelled` after `OrderCreated` for `order-99`), check entity timestamps/version numbers inside your consumer.",
+              "• **Advantages**: Keeps main partitions moving at full speed even when downstream dependencies blip or Poison Pills arrive.\n• **Ordering Nuance**: Moving failed event `#5` to a retry topic lets healthy event `#6` process first. If strict per-key order matters (`OrderCancelled` after `OrderCreated` for `order-99`), guard state transitions using entity timestamps or version numbers inside your consumer.",
             followUpQuestions: [
               {
-                "question": "Why can blocking `Thread.sleep(60_000)` retries inside `@KafkaListener` cause Kafka Consumer Group Rebalancing storms?",
-                "answer": "Because if processing/sleeping takes longer than `max.poll.interval.ms` (default 5 minutes), the Kafka broker assumes your consumer crashed, kicks it out, and rebalances the entire consumer group repeatedly!"
+                "question": "Why can blocking `Thread.sleep(60_000)` retries inside `@KafkaListener` cause Consumer Group rebalance storms?",
+                "answer": "If sleeping and retrying takes longer than `max.poll.interval.ms` (default 5 minutes), the Kafka broker assumes the consumer died, kicks it out of the group, and triggers a cluster-wide rebalance—repeating the failure on the next pod. Delayed retry topics keep `poll()` fast and heartbeats healthy."
               },
               {
-                "question": "Why should retry consumers wait via Delayed Retry Topics (`retry-5s`, `retry-1m`, `retry-15m`) instead of `Thread.sleep()` inside Kafka pollers?",
-                "answer": "`Thread.sleep(60000)` blocks the entire partition consumer thread holding heartbeat stalls -> triggers `max.poll.interval.ms` crash-loop rebalancing! Publishing to tiered delayed retry topics frees healthy partition traffic immediately!"
+                "question": "Which exceptions should skip retry topics and jump straight to the Dead Letter Topic?",
+                "answer": "Non-transient errors like `DeserializationException`, schema validation errors, or `IllegalArgumentException` will never succeed on retry—exclude them so they move directly to `.DLT` without wasting retry cycles."
               }
             ],
             usedInProduction:
               "Uber tiered non-blocking Kafka retry/DLQ pipelines and Spring Kafka `@RetryableTopic` consumers.",
+            importantTakeaways: [
+              "Never block a Kafka partition with long Thread.sleep() retries—use non-blocking delayed retry topics instead.",
+              "Skip retries for non-transient Poison Pills (deserialization or validation errors) and route straight to the DLQ.",
+              "Always pair DLQ replay tooling with idempotent consumers so replayed events never double-apply side effects."
+            ],
             relatedTopics: ["Kafka Ordering & Rebalancing", "Idempotency Keys", "Saga Pattern"]
           }
         },
@@ -292,13 +307,13 @@ export const communicationTracingCategory: Category = {
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer:
-              "Deploying 25 microservices together into one shared staging environment to test integration breaks constantly and runs painfully slow. **Consumer-Driven Contract Testing (Pact / Spring Cloud Contract)** lets the **Consumer** write a fast local unit test verifying what JSON fields it expects, publishes that JSON **Contract** to a Pact Broker, and lets the **Provider** replay that exact contract against itself independently in `< 2 seconds` in CI!",
+              "Spinning up 25 microservices in one shared staging environment is slow and flaky. **Consumer-Driven Contract Testing (Pact)** lets each consumer publish its expected API schema to a **Pact Broker**, and each provider verifies it locally in CI in seconds.",
             mentalModel:
-              "• **Full End-to-End Staging**: Flying 25 musicians to London in one hall just to check if the violinist's sheet music matches the pianist's key!\n• **Contract Testing (Pact)**: The violinist mails a single signed sheet of expected notes (**Contract File**) to a music locker (**Pact Broker**), and the pianist checks independently in 5 seconds inside their own room whether their chords match!",
+              "**Full End-to-End Staging** is like flying 25 musicians to London in one hall just to check if the violinist's sheet music matches the pianist's key. **Contract Testing** lets the violinist mail a single signed sheet of expected notes (**Contract File**) to a locker (**Pact Broker**), and the pianist verifies in 5 seconds inside their own room that their chords match.",
             whatItIs:
-              "**4-Step Consumer-Driven Contract Testing Workflow (Pact):**\n1. **Step 1 — Consumer Writes Test & Generates Pact Contract**: `order-service` runs a JUnit test against Pact's mock HTTP server asserting `GET /users/42` returns `{ id, tier }` -> Pact generates `order-service-user-service.json`.\n2. **Step 2 — Consumer Publishes Contract to Pact Broker**: CI uploads the JSON contract tagged with `version` (`and checks can-i-deploy?`).\n3. **Step 3 — Provider Verifies Against Real Controller**: In `user-service`'s own CI pipeline (with NO real `order-service` running!), Pact replays the saved request directly against `UserController` and checks response status + fields.\n4. **Step 4 — Safe Independent Deploy Gate (`can-i-deploy`)**: Before deploying either service to Production, CI asks the Pact Broker `can-i-deploy` — catching field renames cleanly before shipping!",
+              "Run Consumer-Driven Contract Testing (Pact) in four steps:\n\n1. **Consumer Generates the Contract**: `order-service` runs a fast JUnit test against Pact's local mock server asserting `GET /users/42` returns `{ id, tier }`. Pact writes `order-service-user-service.json`.\n2. **Consumer Publishes to the Pact Broker**: CI uploads the JSON contract tagged with its commit version.\n3. **Provider Verifies Independently**: In `user-service`'s own CI pipeline (with **zero** `order-service` running), Pact replays the saved request against `UserController` and checks the status code and JSON types.\n4. **Gate Production Deploys (`can-i-deploy`)**: Before deploying either service, CI queries the Pact Broker (`can-i-deploy`) to confirm every deployed consumer and provider still agrees.",
             whyItExists:
-              "End-to-end staging environments turn into congested flaky bottlenecks when 10 teams update unrelated services at once.",
+              "Shared end-to-end staging environments turn into congested bottlenecks when ten teams deploy unrelated changes simultaneously, causing flaky test failures and slow releases.",
             flowDiagram: {
               title: "4-Step Consumer-Driven Contract Testing Flow (Pact Broker)",
               subtitle: "Catching breaking API changes in seconds without running all 25 microservices",
@@ -342,19 +357,24 @@ export const communicationTracingCategory: Category = {
               explanation: "When `user-service` tries renaming `tier` to `level`, its own CI fails automatically against this Pact contract before reaching staging!"
             },
             tradeoffs:
-              "**Wait Time for Provider Sync:**\n• Consumers publish contracts first\n• Providers must have a Pact Broker webhook or scheduled pipeline verifying new contracts smoothly. Also **never encode concrete field values (`tier == GOLD`)** — check **types/structure** cleanly (`stringType`).",
+              "• **Advantages**: Catches breaking API renames in seconds per service with zero shared staging dependencies.\n• **Discipline Required**: Test **field types and shapes** (`stringType`), never brittle hardcoded values (`tier == GOLD`), and wire Pact Broker webhooks so provider pipelines verify newly published consumer contracts promptly.",
             followUpQuestions: [
               {
-                "question": "Can Pact / Spring Cloud Contract also verify asynchronous Kafka message schemas, not just REST APIs?",
-                "answer": "Yes! Both **Pact Message** and **Spring Cloud Contract Messaging** generate and verify JSON/Avro event contracts cleanly — ensuring `order-service` publishes every event attribute `notification-service` reads without running a real Kafka broker!"
+                "question": "Can Pact or Spring Cloud Contract also verify asynchronous Kafka message schemas, not just REST APIs?",
+                "answer": "Yes. Both **Pact Message** and **Spring Cloud Contract Messaging** generate and verify JSON or Avro event contracts locally, ensuring `order-service` emits every field `notification-service` expects without needing a live Kafka broker in unit CI."
               },
               {
-                "question": "What does a **Pact Broker `can-i-deploy`** gate verify before releasing a Producer microservice update?",
-                "answer": "Verifies mathematically that the Producer's new branch satisfies *every* active Consumer Pact contract currently deployed in `Production` before Kubernetes CI approves rollout!"
+                "question": "What does a Pact Broker `can-i-deploy` check verify before releasing a microservice?",
+                "answer": "It checks the compatibility matrix in the broker to confirm that the exact version you are about to deploy is verified against every partner service version currently running in Production."
               }
             ],
             usedInProduction:
               "Atlassian, SoundCloud, GOV.UK, and enterprise financial microservices running 100+ services with zero staging bottleneck.",
+            importantTakeaways: [
+              "Contract testing replaces brittle multi-service staging suites with fast, isolated CI verification.",
+              "Check API structure and data types in contracts—keep business-logic assertions inside unit and Testcontainers tests.",
+              "Use Pact Broker can-i-deploy gates before rolling out producer or consumer updates to production."
+            ],
             relatedTopics: ["Microservices Testing Pyramid", "Schema Evolution (Expand & Contract)", "Backward Compatibility"]
           }
         }
@@ -372,13 +392,13 @@ export const communicationTracingCategory: Category = {
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer:
-              "Microservices use three distinct event communication patterns: **1. Event Notification** emits a tiny event (`OrderPlaced { orderId }`) and lets consumers query back if interested (**thin event, lowest coupling**); **2. Event-Carried State Transfer (ECST)** includes the full data snapshot (`OrderPlaced { orderId, email, total, items }`) so listeners **never need to call back**; **3. Event Sourcing** treats events as the authoritative system of record.",
+              "**Event Notification** emits a tiny ID-only event (`OrderPlaced { orderId }`) so interested services can call back for details. **Event-Carried State Transfer (ECST)** embeds the full data snapshot inside the event so consumers never need to call back.",
             mentalModel:
-              "• **Event Notification**: Leaving a sticky note saying Package #42 arrived — if you care what's inside, call Reception to check.\n• **Event-Carried State Transfer**: Sending a complete copy of the receipt right inside the envelope so Shipping, Loyalty, and Email already have everything locally and never have to call Orders back!",
+              "**Event Notification** is like leaving a sticky note saying 'Package #42 arrived'—if you need to know what is inside, you call Reception. **Event-Carried State Transfer** puts a complete copy of the invoice inside the envelope so Shipping, Loyalty, and Email already have everything locally.",
             whatItIs:
-              "**Compare the 3 Patterns Step by Step:**\n1. **Synchronous Request-Reply (`REST / gRPC`)**: Caller blocks waiting for a direct answer (`VerifyFraudScore`). Tight temporal coupling.\n2. **Event Notification (Thin Event)**: Producer announces `OrderPlaced(orderId: 99)` with minimal IDs. Any consumer needing address details calls `GET /orders/99` back.\n   - Pro: Tiny Kafka messages, avoids leaking unwanted fields.\n   - Con: Consumer callback still hits Producer DB under spikes!\n3. **Event-Carried State Transfer (Rich Event)**: Producer attaches full snapshot (`userName`, `email`, `items`, `address`) cleanly inside the Kafka event.\n   - Consumers store local read replicas and work at **100% speed even if Order Service is down**!",
+              "Compare the three communication styles by coupling and callback traffic:\n\n1. **Synchronous Request-Reply (`REST / gRPC`)**: The caller waits for a live response (for example, verifying a fraud score before charging a card). Tight runtime coupling.\n2. **Event Notification (Thin Event)**: The producer publishes `OrderPlaced(orderId: 99)` with only IDs. Downstream consumers needing email or shipping details call `GET /orders/99` back.\n   - Keeps messages tiny and avoids exposing extra fields, but still hits the producer's API during traffic spikes.\n3. **Event-Carried State Transfer (ECST — Rich Snapshot)**: The producer includes the full snapshot (`customer`, `items`, `total`) inside the Kafka event.\n   - Consumers store local read copies and keep running at full speed even if `OrderService` restarts.",
             whyItExists:
-              "Sending only thin IDs over Kafka (`orderId` only) often creates accidental DDoS callback storms when 6 downstream consumers all call `GET /orders/{id}` simultaneously!",
+              "Publishing thin ID-only events over Kafka (`orderId` only) often creates accidental DDoS callback storms when five or six downstream consumers all call `GET /orders/{id}` at the exact same moment.",
             flowDiagram: {
               title: "Thin Event Notification vs Event-Carried State Transfer (ECST)",
               subtitle: "Eliminating callback HTTP spikes when 5 downstream services react to 1 event",
@@ -441,19 +461,24 @@ export const communicationTracingCategory: Category = {
               explanation: "Including `CustomerSnapshot` and `LineItemSnapshot` eliminates 4+ HTTP callbacks during checkout spikes while keeping `Order` decoupled."
             },
             tradeoffs:
-              "• **Event Size & Data Ownership**: Avoid putting huge binary arrays or unneeded sensitive PII inside ECST Kafka events, and enforce strict schema evolution rules since more services depend on those snapshot fields.",
+              "• **Advantages of ECST**: Eliminates callback HTTP storms and keeps downstream consumers online even during producer maintenance.\n• **Payload Size & PII Governance**: Avoid embedding huge blobs or unnecessary sensitive PII in Kafka events, and enforce strict schema versioning since more consumers depend on those snapshot fields.",
             followUpQuestions: [
               {
                 "question": "When consumers maintain local snapshots via ECST, what happens if an event arrives out of order (`Updated` before `Created`)?",
-                "answer": "Include a monotonic `version` number or `updatedAt` timestamp in every ECST event! Consumers run conditional updates (`WHERE entity_version < incoming.version`) so an older delayed retry never overwrites fresher data."
+                "answer": "Include a monotonic `version` number or `updatedAt` timestamp in every ECST event. Consumers apply conditional writes (`WHERE entity_version < incoming.version`) so a delayed older event never overwrites fresher state."
               },
               {
-                "question": "What fatal flaw occurs if you publish slim **Event Notification** pings (`OrderCreated(id=42)`) under sudden massive consumer spikes?",
-                "answer": "If 1M notifications hit, all downstream consumers simultaneously callback `GET /orders/42` hammering the Orders DB—whereas **Event-Carried State Transfer** embeds full snapshot fields cleanly (`total, currency, items`) eliminating callback storms!"
+                "question": "When is thin Event Notification still better than Event-Carried State Transfer?",
+                "answer": "Choose thin **Event Notification** when payloads contain sensitive data (like bank details or health records) that only one authorized consumer is allowed to fetch over a secured API, or when snapshots are huge and rarely needed."
               }
             ],
             usedInProduction:
               "Martin Fowler's canonical Event-Driven Architecture patterns powering Netflix, Shopify, and Uber async platforms.",
+            importantTakeaways: [
+              "Use Event-Carried State Transfer (ECST) for high-fan-out topics so consumers never DDoS the producer with GET callbacks.",
+              "Keep thin Event Notifications for sensitive data where only specific consumers should fetch details via authenticated APIs.",
+              "Always include a monotonic entity version or timestamp in ECST events so out-of-order updates cannot overwrite newer state."
+            ],
             relatedTopics: ["Database-per-Service", "CQRS & Event Sourcing", "Schema Evolution"]
           }
         },
@@ -465,13 +490,15 @@ export const communicationTracingCategory: Category = {
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer:
-              "Kafka guarantees strict event ordering **only within a single partition** (not globally across an entire topic!). Always set your message key cleanly to the aggregate entity ID (`key = orderId`) so `OrderCreated -> OrderPaid -> OrderShipped` all hash into the **exact same partition** and process sequentially. Use **Cooperative Sticky Rebalancing** (`CooperativeStickyAssignor`) to prevent whole-cluster consumer pauses during Kubernetes pod deployments.",
+              "Kafka guarantees strict ordering **only within a single partition**, not across an entire topic. Set the message key to your entity ID (`key = orderId`) so related events land in one partition, and use **Cooperative Sticky Rebalancing** to avoid cluster pauses.",
             mentalModel:
-              "• **Topic Without Partition Keys**: Putting pages of Book #42 onto 6 random checkout conveyor belts — Page 3 arrives before Page 1!\n• **With Partition Key (`key = bookId`)**: Every page for Book #42 always enters Lane #2 in strict sequential order, while Book #99 moves independently in parallel down Lane #5!",
+              "Sending events without a partition key is like tossing pages of Book #42 onto six random supermarket conveyor belts—Page 3 reaches the cashier before Page 1. Keying by `bookId` puts every page of Book #42 into Lane #2 in strict order while Book #99 moves in parallel down Lane #5.",
             whatItIs:
-              "**3 Rules for Event Ordering Across Microservices:**\n1. **Step 1 — Partition by Business Key (`orderId`, `accountId`)**: Kafka computes `murmur2(key) % numPartitions`. Every event for `order-42` lands on the exact same partition in FIFO order.\n2. **Step 2 — Keep Concurrency Safe Inside Each Consumer Pod**: Notice 1 partition maps to at most **1 consumer thread** inside a consumer group! Never spin up an asynchronous multi-threaded pool *inside* a single partition listener unless tasks preserve per-key ordering (`key % queueCount`).\n3. **Step 3 — Enable Cooperative Sticky Assignment During Rollouts**: Classic eager rebalancing stops *every* pod (**Stop-The-World pause**) whenever 1 Kubernetes pod restarts. `CooperativeStickyAssignor` only moves partitions owned by the restarting pod — keeping 95% of partitions flowing uninterrupted!\n\n**4. Guard Producers Against Out-of-Order Retries:**\n• Enable `enable.idempotence=true` (default in modern Kafka 3+), ensuring producer network retries never swap sequence numbers (`max.in.flight.requests.per.connection <= 5` safely).",
+              "Protect event ordering and rollout stability across Kafka microservices with four rules:\n\n1. **Partition by Business Entity Key (`orderId`, `accountId`)**: Kafka hashes `murmur2(key) % numPartitions`, routing every event for `ord-42` into the exact same partition in FIFO order.\n2. **Keep Consumer Processing Sequential Per Partition**: Inside one consumer group, a single partition is read by at most **one** consumer thread at a time. Never hand off partition events to an unkeyed background thread pool, or `OrderCancelled` can race ahead of `OrderCreated`.\n3. **Use Cooperative Sticky Rebalancing**: Classic eager rebalancing stops *every* consumer pod (**Stop-The-World pause**) whenever one Kubernetes pod scales or restarts. `CooperativeStickyAssignor` moves only the partitions owned by the restarting pod while 95% of traffic continues uninterrupted.\n4. **Enable Idempotent Producers**: Set `enable.idempotence=true` (default in Kafka 3+) so producer network retries never duplicate or reorder in-flight batches.",
             whyItExists:
-              "Random keys or naive async consumer threads cause `OrderShipped` or `OrderCancelled` to execute *before* `OrderCreated`, corrupting microservice state.",
+              "Random partition keys or naive multi-threaded consumer pools cause `OrderShipped` or `OrderCancelled` to execute before `OrderCreated`, silently corrupting microservice state.",
+            internalWorking:
+              "Why does `CooperativeStickyAssignor` avoid global pauses? Under legacy eager rebalancing (`RangeAssignor`), every consumer revokes all partitions at once, waits for a group sync barrier, and reassigns from scratch. Cooperative rebalancing runs in two incremental rounds—keeping unaffected partition assignments active while only transferring the specific partitions moving to or from the changed pod.",
             flowDiagram: {
               title: "How Partition Keys Guarantee Per-Order Sequential Delivery",
               subtitle: "Parallelism across different orders + strict FIFO ordering for the same orderId",
@@ -533,19 +560,24 @@ export const communicationTracingCategory: Category = {
               explanation: "Keying by `orderId` preserves exact event sequence per order while `CooperativeStickyAssignor` keeps Kubernetes rolling updates smooth."
             },
             tradeoffs:
-              "• **Hot Partition Key Skew**: If 1 VIP merchant generates 40% of all site orders and you key strictly by `merchantId`, that single partition bottlenecks 1 pod! Key instead by finer-grained `orderId` or add sub-sharding keys where needed.",
+              "• **Advantages**: Combines strict per-entity FIFO ordering with horizontal scaling across partitions.\n• **Hot Partition Skew**: If one VIP merchant generates 40% of all site orders and you key strictly by `merchantId`, that single partition bottlenecks one pod—key by finer-grained `orderId` or add sub-sharding keys where needed.",
             followUpQuestions: [
               {
-                "question": "If you have a Kafka topic with 6 partitions and scale Kubernetes deployment from 6 pods to 12 pods, what happens?",
-                "answer": "In one consumer group, a single partition can ONLY be read by **one consumer thread** at a time! Pods 7 through 12 will sit **100% idle** unless you either increase partition count or push slow DB work into keyed worker pools carefully."
+                "question": "If you have a Kafka topic with 6 partitions and scale your Kubernetes deployment from 6 pods to 12 pods, what happens?",
+                "answer": "Inside one consumer group, each partition can only be assigned to **one consumer thread** at a time. Pods 7 through 12 will sit completely idle unless you increase the topic's partition count or offload slow work into keyed worker queues."
               },
               {
-                "question": "How does `CooperativeStickyAssignor` in modern Kafka prevent global consumer fleet pauses during rolling deploys?",
-                "answer": "Eager rebalancing revokes ALL partitions from ALL consumers globally (`stop-the-world pause!`), whereas Cooperative rebalancing revokes ONLY the minimal partitions shifting to new pods cleanly!"
+                "question": "How does `CooperativeStickyAssignor` prevent cluster-wide pauses during rolling Kubernetes deployments?",
+                "answer": "Instead of revoking every partition from every consumer pod simultaneously (eager stop-the-world rebalance), cooperative sticky rebalancing revokes and reassigns only the minimal partitions moving to or from the restarting pod."
               }
             ],
             usedInProduction:
               "Every fintech, e-commerce order pipeline, and CDC Debezium stream using aggregate-key partitioning.",
+            importantTakeaways: [
+              "Always key Kafka messages by aggregate ID (orderId, accountId) to guarantee per-entity FIFO ordering.",
+              "Max parallel consumer instances in a consumer group equals the number of topic partitions.",
+              "Configure CooperativeStickyAssignor so Kubernetes rolling deployments never pause healthy partitions."
+            ],
             relatedTopics: ["Async Retries & DLQ", "Transactional Outbox", "Schema Evolution"]
           }
         },
@@ -557,13 +589,15 @@ export const communicationTracingCategory: Category = {
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer:
-              "**Backpressure** stops fast upstream producers from drowning slower downstream consumers or databases in memory overflow (`OutOfMemoryError`). Instead of pushing blindly at max speed, consumers signal **how much work they can safely accept right now**: **1. Bounded Queues** + `HTTP 429 / 503` at API edges, **2. Reactive Streams Pull (`request(n)`)** in Project Reactor/WebFlux/RSocket, and **3. Kafka Consumer `pause()` / `max.poll.records`**. ",
+              "**Backpressure** stops fast upstream producers from drowning slower consumers or databases in out-of-memory crashes. Consumers regulate incoming speed using **bounded queues** (`HTTP 429/503`), **Reactive pull (`request(n)`)**, or **Kafka `pause()` / `max.poll.records`**.",
             mentalModel:
-              "• Imagine a fast cookie conveyor belt feeding a slower box-packer:\n  - **Without Backpressure**: The belt keeps dumping 500 cookies/min until cookies crash onto the floor (**JVM Heap OOM / Dropped Requests**).\n  - **With Backpressure**: The packer taps a button saying Send me **8 cookies cleanly** (**`request(8)`**), or pauses the belt briefly while catching up (**Kafka `pause()` / HTTP `429`**)!",
+              "Imagine a fast cookie conveyor belt feeding a slower box packer. Without backpressure, the belt keeps dumping 500 cookies a minute until they spill all over the floor (**JVM `OutOfMemoryError`**). With backpressure, the packer signals 'Send me **8 cookies**' (`request(8)`) or briefly pauses the belt while catching up (**Kafka `.pause()`**).",
             whatItIs:
-              "**3 Layers of Microservice Backpressure & Flow Control:**\n1. **Layer 1 — Bounded Queues + Explicit Rejection (`HTTP 503` / `CallerRuns`)**: Never use unbounded in-memory queues (`new LinkedBlockingQueue()` without capacity!). Cap queue size and shed/reject excess cleanly early.\n2. **Layer 2 — Reactive Pull Protocol (`Flux` / RSocket / gRPC Flow Control)**: Reactive consumers pull dynamically (`subscription.request(16)`), so downstream sockets apply TCP window backpressure all the way upstream automatically.\n3. **Layer 3 — Kafka Consumer Pacing (`max.poll.records` + `.pause()`)**:\n  - Reduce batch fetch size when per-message processing is heavy\n  - If downstream Postgres stalls, call `listenerContainer.pause()` to stop fetching records while keeping heartbeats alive (avoiding consumer group rebalance!).",
+              "Apply backpressure at three layers across microservices:\n\n1. **Bounded Queues + Explicit Rejection (`HTTP 429 / 503`)**: Never create unbounded in-memory queues (`new LinkedBlockingQueue()` without capacity). Cap thread-pool queues and reject excess traffic early at the edge.\n2. **Reactive Demand Pull (`Project Reactor / gRPC / RSocket`)**: Consumers pull small batches (`limitRate(32)` / `request(n)`), propagating TCP window backpressure upstream without buffering millions of objects in heap.\n3. **Kafka Consumer Pacing (`max.poll.records` & `.pause()`)**:\n   - Lower `max.poll.records` (for example, `50`) when per-event DB writes are heavy.\n   - If a downstream database stalls, call `listenerContainer.pause()` to stop fetching new records while keeping heartbeats alive—leaving excess lag safely on Kafka's disk instead of JVM RAM.",
             whyItExists:
-              "When downstream databases slow down cleanly under load, unbounded fast producers quickly blow JVM memory (`OOMKilled`) if there is no backpressure signal.",
+              "When a downstream database slows down under load, unbounded in-memory queues buffer millions of incoming requests until microservice pods crash with `OutOfMemoryError` (`OOMKilled`).",
+            internalWorking:
+              "Why is `consumer.pause()` better than `Thread.sleep()` during downstream slowdowns? Calling `Thread.sleep()` blocks the poll loop and exceeds `max.poll.interval.ms` (default 5 minutes), causing Kafka to kick the consumer out and trigger a rebalance storm. Calling `.pause(partitions)` lets the loop keep calling `poll()` cleanly (returning 0 records and preserving group membership) until the database recovers and `.resume(partitions)` runs.",
             flowDiagram: {
               title: "Reactive Pull & Kafka Consumer Backpressure Strategies",
               subtitle: "Protecting memory & database pools when consumers are slower than producers",
@@ -626,19 +660,24 @@ export const communicationTracingCategory: Category = {
               explanation: "Pairing `.limitRate(32)` + `.flatMap(..., concurrency=8)` caps both memory growth and concurrent downstream sockets simultaneously."
             },
             tradeoffs:
-              "• **Reactive vs Virtual Threads**: Don't adopt complex full-stack WebFlux Reactive streams *just* for concurrency if your team runs Java 21 Virtual Threads — use simple bounded `Semaphore` + Kafka/HTTP `429`/`503` backpressure unless doing massive streaming (`SSE`/`RSocket`).",
+              "• **Advantages**: Prevents `OutOfMemoryError` crashes and keeps tail latency bounded under traffic surges.\n• **Reactive vs Java 21 Virtual Threads**: Do not adopt full-stack WebFlux Reactive streams solely for concurrency if your team uses Java 21 Virtual Threads—bounded `Semaphore` limits plus Kafka/HTTP `429`/`503` backpressure are much simpler to debug unless you run high-volume streaming (`SSE` / `RSocket`).",
             followUpQuestions: [
               {
-                "question": "In Kafka, what happens if slow DB processing stops a consumer from calling `poll()` for 6 minutes (longer than `max.poll.interval.ms`)?",
-                "answer": "Kafka kicks the slow consumer out of the consumer group and triggers a **Rebalance**, handing the exact same uncommitted messages to another pod which also slows down! Fix this cleanly by reducing `max.poll.records` (`e.g. 50`) OR calling `consumer.pause()` while processing slows."
+                "question": "In Kafka, what happens if slow DB processing stops a consumer from calling `poll()` longer than `max.poll.interval.ms`?",
+                "answer": "Kafka assumes the consumer hung, evicts it from the consumer group, and triggers a **Rebalance**—handing the exact same uncommitted messages to another pod that also slows down. Fix this by lowering `max.poll.records` (e.g., `50`) or calling `consumer.pause()` while downstream work catches up."
               },
               {
-                "question": "In Kafka consumers (`max.poll.records`), how do you prevent memory OOM or rebalance drops when processing slow batches?",
-                "answer": "Keep `max.poll.records` tuned modestly (`e.g. 50–100`) OR use `.pause(partitions)`/`resume()` flow control whenever downstream async executor queues back up (`keeping poll() alive without losing partition ownership!`)."
+                "question": "What is load shedding and how does it complement backpressure at an API Gateway?",
+                "answer": "When backpressure signals show every downstream pod is saturated, **load shedding** drops low-priority requests immediately at the edge with `HTTP 429` or `503` + `Retry-After` so critical endpoints (like checkout) stay responsive."
               }
             ],
             usedInProduction:
               "Netflix Zuul / Project Reactor Netty streams, Spring Kafka paused consumers, and AWS SQS visibility timeouts.",
+            importantTakeaways: [
+              "Never use unbounded in-memory queues; bound every executor queue and reject excess load early.",
+              "In Reactive streams, pull bounded chunks (limitRate) and cap concurrent in-flight downstream calls.",
+              "In Kafka, tune max.poll.records and use .pause()/.resume() so slow DBs never trigger rebalance storms."
+            ],
             relatedTopics: ["Slow Service Containment", "Load Shedding & Priority", "Kafka Partition Ordering"]
           }
         },
@@ -650,13 +689,13 @@ export const communicationTracingCategory: Category = {
           lastVerified: "2026-11-28",
           answer: {
             quickAnswer:
-              "Never hold a client HTTP POST connection open for 45 seconds waiting on video encoding, PDF reports, or third-party bank clearing — gateways timeout (`HTTP 504`) and threads exhaust! Return **`HTTP 202 Accepted`** with a `jobId` immediately, process via Kafka in the background, and let clients receive results cleanly using **Status Polling** (`GET /jobs/{id}`), **Server-Sent Events (`SSE`)**, **WebSockets**, or **Signed Webhooks** (for server-to-server partners).",
+              "Never hold an HTTP POST open for 45 seconds waiting on slow reports or video jobs—gateways will time out. Return **`HTTP 202 Accepted`** with a `jobId` immediately, run the job asynchronously, and deliver updates via **Polling**, **SSE**, **WebSockets**, or **Webhooks**.",
             mentalModel:
-              "• Think of ordering custom glasses:\n  - You don't stand silently at the optician's counter for 3 days waiting (**Synchronous HTTP Timeout**).\n  - You get a receipt ticket immediately (**`HTTP 202` + `Location: /jobs/99`**) and either call back (`Polling`), get a live store tracker (`SSE`), or receive an SMS callback once ready (**Webhook**).",
+              "Ordering custom eyeglasses works the same way: you do not stand at the counter for three days waiting (**Synchronous HTTP Timeout**). You get a claim ticket right away (**`HTTP 202` + `Location: /jobs/99`**) and either check back (**Polling**), watch a live status tracker (**SSE**), or get a text message once ready (**Webhook**).",
             whatItIs:
-              "**4-Step Asynchronous Command API Flow (`HTTP 202`):**\n1. **Step 1 — Validate & Persist Job Immediately**: Endpoint saves `Job(status=PENDING)` + Outbox/Kafka event -> returns **`HTTP 202 Accepted`** in `< 30ms` along with header `Location: /api/jobs/ord-99` (`and Retry-After: 5`).\n2. **Step 2 — Background Workers Process Async**: Kafka workers generate the report / execute Saga cleanly with retries and DLQs.\n3. **Step 3 — Deliver Result Using Client-Appropriate Pattern**:\n   - **Short Polling (`GET /jobs/{id}` + `ETag`)**: Simplest for SPAs/mobile (every 2–5s with exponential backoff).\n   - **Server-Sent Events (`SSE`)**: Best lightweight one-way server->browser progress push (`Processing 60% -> Ready!`) over plain HTTP.\n   - **WebSockets**: Full two-way live bi-directional chat/trading dashboards.\n   - **Webhooks (with HMAC Signature + Retries)**: Best server-to-server push for B2B partner APIs (Stripe/Twilio style!).",
+              "Implement long-running microservice commands cleanly in three steps:\n\n1. **Accept & Persist Immediately (`HTTP 202`)**: The POST endpoint saves `Job(status = PENDING)` plus an Outbox/Kafka event in under `30ms`, then returns **`HTTP 202 Accepted`** with `Location: /api/jobs/{id}` and `Retry-After: 3`.\n2. **Process Asynchronously in Workers**: Background Kafka workers execute the slow report, video transcode, or bank transfer with retries and DLQs, then mark the job `COMPLETED`.\n3. **Deliver the Result Using the Right Channel**:\n   - **Short Polling (`GET /jobs/{id}` + `ETag`)**: Simplest and 100% stateless for web/mobile apps.\n   - **Server-Sent Events (`SSE`)**: Best lightweight one-way push (`server -> browser`) over plain HTTP for progress bars or AI streaming.\n   - **WebSockets**: Full two-way live connections for chat or collaborative editing.\n   - **Webhooks (with HMAC + Retries)**: Best server-to-server callback for B2B partner APIs.",
             whyItExists:
-              "API Gateways and Load Balancers enforce strict `30–60s` timeouts; synchronous waiting on slow workflows burns Tomcat/DB connections and breaks mobile UX.",
+              "API Gateways and load balancers enforce strict 30-to-60 second timeouts. Blocking HTTP threads on long workflows exhausts server connection pools and fails mobile requests on flaky cellular links.",
             flowDiagram: {
               title: "Asynchronous HTTP 202 Workflow & Result Delivery Options",
               subtitle: "Decoupling slow multi-second jobs cleanly from API Gateway HTTP timeouts",
@@ -727,19 +766,24 @@ export const communicationTracingCategory: Category = {
               explanation: "Returning `HTTP 202 Accepted` alongside `Location` and `Retry-After` keeps APIs fast, RESTful, and resilient against gateway timeouts."
             },
             tradeoffs:
-              "• **Stateful Socket Scaling**: Long-lived SSE and WebSocket streams tie open sockets to specific pods — scale them across pods via a shared **Redis Pub/Sub / Kafka fan-out** layer and configure generous API Gateway idle timeouts.",
+              "• **Advantages**: Frees API threads in milliseconds and eliminates `504 Gateway Timeout` errors.\n• **Stateful Socket Scaling**: Long-lived SSE and WebSocket streams pin open connections to specific pods—scale them across multiple pods using a **Redis Pub/Sub or Kafka fan-out** layer and configure generous Gateway idle timeouts.",
             followUpQuestions: [
               {
-                "question": "Why do most LLM AI apps and live progress tickers choose Server-Sent Events (SSE) over WebSockets?",
-                "answer": "Because AI streaming and job progress updates only push data **one way (server -> browser)**! SSE works over standard HTTP/2, traverses corporate firewalls easily, auto-reconnects out of the box in `EventSource`, and needs far less plumbing than WebSockets."
+                "question": "Why do most LLM AI apps and live progress trackers choose Server-Sent Events (SSE) over WebSockets?",
+                "answer": "Because AI token streaming and job progress updates only push data **one way (server -> browser)**. SSE runs over standard HTTP/2, passes through corporate proxies easily, reconnects automatically in `EventSource`, and needs far less infrastructure than WebSockets."
               },
               {
-                "question": "Why must Webhook receivers verify cryptographic HMAC signatures (`X-Signature-256`) + timestamps cleanly?",
-                "answer": "Without verifying HMAC-SHA256 payloads + tight timestamp replay checks (`< 5m`), any internet scanner discovering your callback URL can forge fake `'PAYMENT_SUCCEEDED'` webhooks crediting accounts cleanly for free!"
+                "question": "Why must Webhook receivers verify cryptographic HMAC signatures (`X-Signature-256`) and timestamps?",
+                "answer": "Without verifying an HMAC-SHA256 signature and a tight timestamp window (for example, `< 5 minutes`), anyone who discovers your webhook URL can forge fake `'PAYMENT_SUCCEEDED'` requests and credit accounts for free."
               }
             ],
             usedInProduction:
               "Stripe/Shopify Webhooks, OpenAI SSE streaming, GitHub Actions job polling, and AWS asynchronous APIs.",
+            importantTakeaways: [
+              "Return HTTP 202 Accepted with Location and Retry-After headers for any operation exceeding a few seconds.",
+              "Start with stateless Polling or one-way SSE before taking on stateful WebSocket scaling.",
+              "Always sign outbound Webhooks with HMAC-SHA256 + timestamp replay checks and retry deliveries with backoff."
+            ],
             relatedTopics: ["M2M Webhooks & HMAC", "Backpressure & Flow Control", "Async DLQ Retries"]
           }
         }

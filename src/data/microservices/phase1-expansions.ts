@@ -10,13 +10,13 @@ export const msFundamentalsAdditions: Question[] = [
     questionType: "Comparison",
     answer: {
       quickAnswer:
-        "**SOA (Service-Oriented Architecture)** broke monoliths into coarse enterprise services communicating mostly via heavy centralized **ESBs (Enterprise Service Bus)** carrying orchestration logic and often sharing one massive database ('smart pipes, dumb endpoints'). **Microservices** adopt decentralized **bounded contexts** (`smart endpoints, dumb pipes`) over lightweight HTTP/gRPC/Kafka with **strict Database-per-Service ownership** and independent CI/CD deployments. Avoid Microservices when you have a small team (< 15 devs), evolving unstabilized domain boundaries, or lack automated DevOps/observability—start with a **Modular Monolith**.",
+        "A Modular Monolith keeps one deployable unit with strict internal module walls. SOA connects coarse services via a central message bus, while Microservices own separate databases and talk over lightweight APIs. Split into microservices only when team size or scaling requires it.",
       whyItExists:
-        "Interviewers explicitly test architectural maturity ('premature distribution'): moving from 1 clean Modular Monolith to 12 premature microservices swaps simple in-process calls for network latency, distributed transactions, and 10x operational toil.",
+        "Jumping straight from a small codebase to a dozen microservices trades fast in-memory method calls for network latency, distributed failures, and heavy operational overhead. Understanding these trade-offs prevents teams from over-engineering early products into slow, fragile systems.",
       whatItIs:
-        "Evolutionary trade-off spectrum across deployment coupling, data ownership, team scale (`Conway's Law`), and network overhead.",
+        "**How the Four Architectures Compare Step-by-Step:**\n1. **Classic Monolith**: All features share one codebase, one deployment unit, and one database with unrestricted cross-module imports. Easy to start, but turns into tangled spaghetti as teams grow.\n2. **Modular Monolith (Best Starting Point)**: Still deploys as one unit, but enforces strict package boundaries (for example, `orders` can only call `inventory`'s public API or publish in-process events, never query `inventory` tables directly).\n3. **SOA (Service-Oriented Architecture)**: Splits an enterprise into large coarse-grained services connected via a central **ESB (Enterprise Service Bus)**—middleware that holds routing, XML transformation, and business rules (*smart pipes, dumb endpoints*), often still sharing one central database.\n4. **Microservices**: Autonomous services aligned to business **bounded contexts** (*smart endpoints, dumb pipes*). Each service owns its own private database, scales independently, and talks over lightweight HTTP, gRPC, or Kafka.\n\n**When NOT to Adopt Microservices (Stick to a Modular Monolith):**\n• Engineering org has fewer than ~15–20 developers (coordination overhead outweighs independence).\n• Domain boundaries are still shifting weekly (wrong service splits are 10x harder to refactor across network APIs).\n• Your team lacks automated CI/CD, centralized logging, and container orchestration.",
       mentalModel:
-        "Monolith = single busy chef's kitchen. Modular Monolith = clearly taped prep stations sharing one roof (zero shipping trucks!). SOA = regional branches wired through a central postal sorting warehouse (`ESB`) controlling business routing. Microservices = autonomous food trucks owning their own kitchens and talking via standardized walkie-talkies/Kafka.",
+        "Think of a restaurant operation. A Classic Monolith is one open kitchen where every cook grabs from any pot. A Modular Monolith keeps one roof, but tapes off dedicated prep stations so teams only pass finished plates through a window. SOA routes every order through a central head-office dispatcher (`ESB`), while Microservices are independent food trucks owning their own kitchens and talking directly over simple radio calls.",
       comparisonTable: {
         title: "Monolith vs Modular Monolith vs SOA vs Microservices",
         headers: ["Dimension", "Modular Monolith", "SOA", "Microservices"],
@@ -40,12 +40,13 @@ public interface OrderPlacedEvent { String orderId(); long cents(); }
           "Starting as a **Spring Modulith** lets you draw clean DDD module walls with zero network hops—making future extraction of a hot module into its own Microservice trivial when traffic demands it."
       },
       tradeoffs:
-        "Microservices unlock independent team autonomy, fault isolation, and polyglot scaling (e.g., Python ML + Java Payment), at the cost of eventual consistency, tail-latency amplification, and mandatory Kubernetes/OTel investment.",
+        "• **Advantages**: Microservices unlock independent deployments, isolated fault boundaries, and tailored scaling (for example, scaling a Python ML service separately from a Java payment service).\n• **Limitations & Pitfalls**: Splitting too early introduces network tail latency, eventual consistency complexity, and steep Kubernetes and observability costs.",
       usedInProduction:
-        "Amazon, Shopify (Modular Monolith at massive scale!), and Uber use strict service-vs-modulith sizing rules tied to team independence and asymmetric throughput needs.",
+        "Shopify processes massive peak checkout traffic on a disciplined Modular Monolith, while Amazon and Uber extract dedicated microservices only when team autonomy or asymmetric throughput justifies it.",
       importantTakeaways: [
-        "SOA relies on smart middleware (`ESB`) + shared data; Microservices rely on **smart endpoints, dumb pipes** + isolated DBs.",
-        "Start with a **Modular Monolith** unless you already face team-merge bottlenecks, compliance isolation (PCI), or divergent scaling profiles."
+        "SOA relies on smart middleware (`ESB`) and often shared databases; Microservices rely on smart endpoints, dumb pipes, and database-per-service.",
+        "Start with a Modular Monolith enforced by compile-time module rules unless team bottlenecks, compliance isolation (PCI), or divergent scaling demand splitting.",
+        "Splitting along unstable domain boundaries creates a Distributed Monolith—all the network cost with none of the independence."
       ],
       followUpQuestions: [
         {
@@ -75,13 +76,15 @@ export const msCommunicationAdditions: Question[] = [
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "**OpenFeign** is declarative (`@FeignClient`), integrates nicely with Resilience4j, yet wraps blocking I/O and enters maintenance mode as Spring 6 shifts to native **HTTP Interface (`@HttpExchange`)** backed by **`RestClient`** (modern fluent synchronous client—perfect with **Java 21 Virtual Threads**) or **`WebClient`** (Netty non-blocking reactive client). Crucial production rule: **NEVER leave default timeouts (`infinite`!) or unpooled HTTP connections**—configure explicit `connectTimeout`, `readTimeout` (smaller than upstream deadline = **Timeout Budgeting**), and bounded Apache HttpClient 5 / Reactor Netty connection pools.",
+        "Spring 6's `RestClient` with `@HttpExchange` is the modern default for synchronous calls (scaling easily on Java 21 Virtual Threads), while `WebClient` suits reactive streaming. Always configure connection pools and shrinking downstream timeouts so hanging sockets cannot freeze your service.",
       whyItExists:
-        "One downstream hanging socket without a `readTimeout` ties up Tomcat/Virtual-Thread pools and cascades into a site-wide 504 outage.",
+        "Default HTTP clients often ship with infinite read timeouts and no connection pooling, meaning one unresponsive partner API can hold worker threads open forever. Without strict timeout budgets across hops, a single slow dependency exhausts server pools and triggers a site-wide 504 outage.",
       whatItIs:
-        "Modern Spring Boot 3 HTTP client selection, connection pooling mechanics, and cascaded deadline propagation.",
+        "**1. Choosing the Right Spring Boot 3 HTTP Client:**\n• **`RestClient` + `@HttpExchange` (Default for Spring MVC)**: Fluent synchronous API that lets you declare clean Java interfaces (`@GetExchange`) without adding OpenFeign. Paired with Java 21 Virtual Threads, blocking calls park cheaply without tying up OS threads.\n• **`WebClient` (Reactive / Streaming)**: Non-blocking client powered by Netty's event loop. Keep it for Spring Cloud Gateway, Server-Sent Events, or high-concurrency parallel scatter-gather calls.\n• **`OpenFeign`**: Declarative Spring Cloud client now in maintenance mode; migrate new Spring 6+ services to `@HttpExchange`.\n\n**2. Why Connection Pooling Matters:**\nOpening a fresh TCP + TLS connection on every call adds ~50–150ms of handshake latency. Swap the JDK's basic `HttpURLConnection` for **Apache HttpClient 5** or **Reactor Netty** to reuse persistent keep-alive sockets and cap max connections per downstream host.\n\n**3. How Timeout Budgeting Works (Concrete Trace):**\n1. User hits API Gateway with a **`2,000ms`** overall budget.\n2. Gateway forwards to `order-service`, which spends **`200ms`** locally—leaving **`1,800ms`**.\n3. `order-service` calls `inventory-service` with a **`500ms`** read timeout (allowing 1 retry = `1,000ms` total), never `3,000ms`—so downstream never keeps burning CPU after the user has already timed out.",
       mentalModel:
-        "If Service A allows a `1500ms` user budget and waits `200ms` locally, calling Service B with a `3000ms` socket timeout is absurd—B can finish after A already aborted! Timeout Budgeting passes remaining `deadline` downstream (`grpc-timeout` / `X-Request-Deadline`).",
+        "Imagine catching a train that leaves in 15 minutes. If your cab ride takes 13 minutes, starting a 10-minute sit-down order at the station makes no sense—the train will already be gone. Timeout budgeting works the same way: each downstream service receives only the time remaining on the caller's clock.",
+      internalWorking:
+        "1. **Three Distinct Timeouts**: Set `connectionRequestTimeout` (max wait to borrow an idle socket from the local pool), `connectTimeout` (TCP handshake wait), and `socketTimeout` / `readTimeout` (max gap between response packets).\n2. **Keep-Alive Eviction**: Configure client pool idle eviction (e.g., `30–45s`) strictly shorter than AWS ALB or Envoy idle timeouts (`60s`) so the client never picks a half-closed socket.\n3. **Deadline Propagation**: Attach remaining time headers (`grpc-timeout` or `X-Request-Deadline`) so deep services abort immediately when `remaining <= 0`.",
       comparisonTable: {
         title: "Spring Boot 3 Inter-Service HTTP Clients",
         headers: ["Client", "Style & Paradigm", "Thread Model", "Recommendation (Spring Boot 3.2+)"],
@@ -120,12 +123,13 @@ record StockDto(String sku, int available) {}`,
           "JDK's simple default `HttpURLConnection` lacks fine pool eviction controls—swap in **Apache HttpClient 5** or **Netty** for keep-alive limits, stale-connection eviction, and strict timeouts."
       },
       tradeoffs:
-        "Pooled HTTP/1.1 keep-alive connections sitting behind AWS ALBs/NAT gateways reset silently after 60s idle—always set `keepAlive` shorter than proxy idle timeout (e.g., 50s) and `evictIdleConnections`.",
+        "• **Advantages**: Pooled HTTP/1.1 keep-alive sockets cut per-call TLS handshake overhead by 10x, and shrinking timeouts stop zombie work early.\n• **Limitations & Pitfalls**: If your pool's keep-alive outlives an upstream AWS ALB or NAT gateway's 60-second idle timeout, clients hit sudden `NoHttpResponseException` errors unless stale-connection eviction is enabled.",
       usedInProduction:
-        "Google & gRPC natively attach `grpc-timeout` deadlines onto every RPC frame so downstream DB queries cancel immediately once a caller disconnects or exceeds budget.",
+        "Google and gRPC propagate `grpc-timeout` deadlines natively on every RPC frame so downstream database queries cancel immediately once a caller disconnects.",
       importantTakeaways: [
-        "Set ALL three HTTP timeouts: **pool acquisition timeout**, **TCP connect timeout**, and **socket read/response timeout**.",
-        "Total downstream timeout MUST stay strictly **less than** upstream caller timeout (`A_timeout > B_timeout * retries`)."
+        "Set all three HTTP timeouts explicitly: pool acquisition timeout, TCP connect timeout, and socket read timeout.",
+        "Downstream timeout budgets (including retries) must stay strictly smaller than the upstream caller's timeout.",
+        "Evict idle pooled HTTP connections before cloud load balancers close them silently."
       ],
       followUpQuestions: [
         {
@@ -155,13 +159,15 @@ export const msDiscoveryAndResilienceAdditions: Question[] = [
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "In **Client-Side Discovery** (Netflix Eureka + Spring Cloud LoadBalancer), services register & send heartbeats every 30s to Eureka; callers cache the instance list locally and pick IPs in-process (zero extra proxy hop, survives registry blip). Under **Eureka Self-Preservation Mode**, if >15% of instances miss heartbeats simultaneously (network partition), Eureka halts eviction so transient blips don't wipe healthy routes! In **Server-Side Discovery** (Kubernetes), callers send requests to a virtual ClusterIP/Service name (`http://order-svc:8080`), and kube-proxy/eBPF (`Cilium`) load-balances across healthy Pods—zero Eureka library needed!",
+        "In client-side discovery like Eureka, apps cache pod IPs and pick one themselves; in server-side discovery like Kubernetes Services, callers hit one virtual address and `kube-proxy` routes to healthy pods. Eureka preserves routes during splits, while Kubernetes drops unready pods automatically.",
       whyItExists:
-        "Explains why legacy Spring Cloud Eureka is largely replaced by Kubernetes Services/CoreDNS—and catches the subtle **JVM DNS Caching & HTTP/2 single-connection pinning** trap inside Kubernetes!",
+        "Containers start, crash, and change IP addresses constantly, so hardcoding hostnames breaks immediately. Teams also run into silent production imbalances when JVM DNS caching or persistent HTTP/2 connections pin all traffic onto a single pod even after Kubernetes scales out.",
       whatItIs:
-        "Service registration, health eviction, and L4/L7 routing internals comparing Spring Cloud vs Kubernetes native infrastructure.",
+        "**How Both Discovery Models Work Step-by-Step:**\n1. **Client-Side Discovery (Netflix Eureka + Spring Cloud LoadBalancer)**:\n   - On startup, each microservice registers its IP and port with the **Eureka Server** and sends a heartbeat every **30 seconds**.\n   - Callers download the registry locally every 30s and pick a healthy IP in-process using round-robin.\n   - **Self-Preservation Mode**: If more than **15%** of registered instances stop sending heartbeats at once, Eureka assumes a network partition occurred rather than simultaneous crashes—so it freezes evictions to keep existing routes alive.\n2. **Server-Side Discovery (Kubernetes `Service` + CoreDNS)**:\n   - Callers send requests to one stable DNS name like `http://order-svc:8080`, which resolves to a virtual **ClusterIP**.\n   - Kubernetes runs each pod's `readinessProbe`; unready pods are pulled out of the `Endpoints` list automatically.\n   - `kube-proxy` (or eBPF like Cilium) intercepts packets to the ClusterIP and distributes new connections across healthy pod IPs—zero discovery SDK required in your Java code.\n3. **The Kubernetes gRPC / HTTP/2 Pinning Gotcha**:\n   - Because `kube-proxy` balances at the **TCP connection (L4)** level, a persistent HTTP/2 or gRPC channel opens *one* TCP socket to Pod 1 and sends 100% of RPCs there even after HPA scales to 10 pods. Fix this using a **Headless Service** (`clusterIP: None`) with client-side balancing, or an L7 service mesh like Envoy/Linkerd.",
       mentalModel:
-        "Client-Side Discovery = every driver downloads a local phonebook every 30s and picks a destination branch directly. Server-Side Discovery = everyone dials one VIP 800-number (`kube-proxy`) which silently connects you to a healthy agent.",
+        "Client-side discovery is like every driver downloading an updated branch phonebook every 30 seconds and driving straight to a store. Server-side discovery is like dialing one toll-free 800 number (`kube-proxy`), where the switchboard connects you to an available agent behind the scenes.",
+      internalWorking:
+        "1. **Eureka 3-Tier Cache**: Eureka writes registrations into a `registry` map, invalidates a `readWriteCacheMap`, and syncs a `readOnlyCacheMap` every 30s (so changes can take up to ~90s to propagate).\n2. **K8s Endpoints Loop**: `kubelet` runs each pod's `readinessProbe`; the EndpointSlice controller updates cluster nodes' `iptables`/IPVS/eBPF NAT rules whenever pod readiness flips.\n3. **JVM DNS TTL**: By default, some JVM configurations cache DNS lookups longer than pod lifetimes—set `-Dsun.net.inetaddr.ttl=5` when relying on headless DNS A-records.",
       comparisonTable: {
         title: "Client-Side (Eureka) vs Server-Side (Kubernetes)",
         headers: ["Dimension", "Client-Side (Eureka)", "Server-Side (Kubernetes Service + CoreDNS)"],
@@ -186,12 +192,13 @@ export const msDiscoveryAndResilienceAdditions: Question[] = [
           "Because L4 `kube-proxy` only routes NEW TCP connections, multiplexed HTTP/2/gRPC connections stay pinned to the first Pod unless you use L7 Envoy/Istio or a K8s Headless Service."
       },
       tradeoffs:
-        "Eureka offers Eventual Consistency by AP design (AP in CAP—returning stale IPs cleanly while surviving partitions via Self-Preservation), whereas Consul/ZooKeeper are CP and reject stale reads during quorum loss.",
+        "• **Advantages**: Eureka favors Availability (`AP` in CAP), surviving brief registry outages via local caches and Self-Preservation; Kubernetes Services work identically across Java, Go, and Python with zero client libraries.\n• **Limitations & Pitfalls**: Eureka can serve stale IPs for up to ~90s, while Kubernetes `ClusterIP` L4 balancing silently starves new pods when clients hold long-lived HTTP/2 or gRPC sockets.",
       usedInProduction:
-        "Modern K8s clusters eliminate Eureka entirely—relying on K8s `Service` + `readinessProbe` for REST and Envoy/Linkerd or headless DNS for gRPC.",
+        "Modern Kubernetes platforms replace Eureka with native `Service` + `readinessProbe` for REST, and pair Headless Services or Envoy/Linkerd L7 proxies for gRPC.",
       importantTakeaways: [
-        "Eureka **Self-Preservation Mode** prevents catastrophic self-eviction during network partitions (never disable it casually in prod).",
-        "Always check **gRPC/HTTP/2 L4 pinning** behind Kubernetes `ClusterIP` Services!"
+        "Eureka Self-Preservation halts mass eviction during network splits—keep it enabled in production.",
+        "Kubernetes `ClusterIP` only load-balances new TCP connections, not individual HTTP/2 or gRPC streams.",
+        "Keep JVM DNS caching short (`-Dsun.net.inetaddr.ttl=5`) when using Headless Services."
       ],
       followUpQuestions: [
         {
@@ -218,13 +225,15 @@ export const msDiscoveryAndResilienceAdditions: Question[] = [
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "Resilience4j tracks Circuit Breaker failure/slow-call rates using lock-free ring buffers over **Count-Based** (last N calls) or **Time-Based** (last N seconds) sliding windows. **Bulkheads** isolate failure blast radii so one slow partner API can't starve Tomcat's shared pool: **`SemaphoreBulkhead`** (default, lightweight `Semaphore.tryAcquire`) caps concurrent callers on the **caller thread** (ideal with Spring MVC/Virtual Threads & fast timeouts), while **`ThreadPoolBulkhead`** offloads work to a bounded dedicated `ThreadPoolExecutor` queue returning `CompletableFuture`. Crucially, Resilience4j chains aspects **outside-in** in order: **`Bulkhead -> TimeLimiter -> RateLimiter -> CircuitBreaker -> Retry`**!",
+        "Resilience4j tracks failure and slow-call rates using sliding windows to trip Circuit Breakers before dependencies collapse. Bulkheads isolate slow calls with either a lightweight `Semaphore` or a dedicated `ThreadPool`, and Spring AOP executes `Retry` outside `CircuitBreaker` by default.",
       whyItExists:
-        "Getting aspect order backward (`CircuitBreaker` wrapping `Retry` instead of `Retry` wrapping `CircuitBreaker`) records 3 failed retries as 1 or 3 twisted metrics—or lets retries bypass CircuitBreaker OPEN state!",
+        "One sluggish partner API can hold every shared Tomcat thread hostage, taking down unrelated healthy endpoints like login or cart. Getting the decorator order backward also skews failure metrics or lets retries keep hammering a service whose circuit is already open.",
       whatItIs:
-        "Exact ring-buffer state machines, concurrency isolation models, and Spring AOP `@Order` aspect stacking.",
+        "**How Resilience4j Internals Work Step-by-Step:**\n1. **Sliding Windows (`COUNT_BASED` vs `TIME_BASED`)**:\n   - **Count-Based** keeps a circular array of the last `N` calls (e.g., 100 calls). It stays quiet during low-traffic 3 AM hours until `minimumNumberOfCalls` finish.\n   - **Time-Based** aggregates calls into 1-second buckets over the last `N` seconds (e.g., 20s). Enabling `slowCallRateThreshold` (say, 70% over `2s`) trips the breaker on silent latency brownouts before explicit `500` errors appear.\n2. **Bulkhead Isolation (`Semaphore` vs `ThreadPool`)**:\n   - **`SemaphoreBulkhead` (Default)**: Wraps an atomic `Semaphore(25)` around calls on the **caller thread**. If 25 threads are busy calling `paymentApi`, the 26th fails fast—leaving the remaining 175 Tomcat threads free for healthy endpoints. Ideal for Spring MVC and Java 21 Virtual Threads.\n   - **`ThreadPoolBulkhead`**: Submits work to a bounded dedicated `ThreadPoolExecutor` and returns a `CompletableFuture`, letting a `TimeLimiter` cancel hung legacy blocking calls.\n3. **Aspect Decorator Order (Outer to Inner)**:\n   - By default in `resilience4j-spring-boot3`, aspects wrap outside-in as: **`Retry` -> `CircuitBreaker` -> `RateLimiter` -> `TimeLimiter` -> `Bulkhead`**.\n   - Because `Retry` is outermost, each attempt passes through `CircuitBreaker`: if attempt 1 fails, the breaker records it; if the breaker flips `OPEN`, attempt 2 immediately hits `CallNotPermittedException` instead of calling the dead server.",
       mentalModel:
-        "Bulkhead = watertight compartments inside a ship hull (Titanic didn't seal all compartments high enough, so 1 puncture flooded all). In Resilience4j, **`Retry` wraps OUTSIDE `CircuitBreaker`** so if 1st attempt fails, CB counts it; if CB trips OPEN mid-retry, Retry fails fast immediately (unless configured otherwise).",
+        "A bulkhead is a watertight wall inside a ship's hull: if one compartment floods, closing that door keeps the rest of the vessel floating. Placing `Retry` outside `CircuitBreaker` acts like a cautious assistant who checks whether the circuit lock has engaged before knocking again.",
+      internalWorking:
+        "1. **Lock-Free Ring Buffers**: `FixedSizeSlidingWindowMetrics` updates counters atomically via CAS (`AtomicReference` / bitsets) without blocking caller threads.\n2. **AOP `@Order` Precedence**: Spring executes lower `@Order` values first on entry—`Retry` sits at `Ordered.LOWEST_PRECEDENCE - 3` (outermost), while `CircuitBreaker` sits at `LOWEST_PRECEDENCE - 2`.\n3. **Context Loss**: `ThreadPoolBulkhead` switches worker threads, dropping `ThreadLocal` data (`SecurityContext`, `MDC` trace IDs) unless wrapped with Micrometer Context Propagation.",
       flowDiagram: {
         title: "Resilience4j Default Aspect Execution Order (Outer -> Inner)",
         subtitle: "Execution path in `resilience4j-spring-boot3` default precedence",
@@ -258,12 +267,13 @@ export const msDiscoveryAndResilienceAdditions: Question[] = [
           "Enabling `slowCallRateThreshold` is vital: downstream thread exhaustion shows up as 10-second hangs long before explicit HTTP 500s start firing."
       },
       tradeoffs:
-        "`ThreadPoolBulkhead` breaks Spring `ThreadLocal` context (`SecurityContext`, `MDC` trace IDs) unless you plug in `ContextPropagatingTaskDecorator` / Micrometer Context Propagation.",
+        "• **Advantages**: Ring-buffer metrics add negligible latency (< 10µs), and `SemaphoreBulkhead` isolates noisy dependencies without creating extra OS threads.\n• **Limitations & Pitfalls**: `ThreadPoolBulkhead` breaks Spring `ThreadLocal` context (`SecurityContext`, `MDC` trace IDs) unless you configure `ContextPropagatingTaskDecorator`, and un-tuned retries inside wrong aspect orders can amplify outages.",
       usedInProduction:
-        "Separating critical checkout endpoints vs non-critical recommendations using `SemaphoreBulkhead` guarantees that slow recommendation DB queries NEVER take down checkout.",
+        "E-commerce platforms wrap non-critical recommendations and third-party tax APIs in `SemaphoreBulkhead` + `CircuitBreaker` so slow partners never starve checkout threads.",
       importantTakeaways: [
-        "Always tune **`slowCallDurationThreshold`** in Circuit Breakers—silent hangs exhaust threads worse than fast 500 errors.",
-        "`SemaphoreBulkhead` works cleanly with `ThreadLocal` and Virtual Threads; `ThreadPoolBulkhead` isolates synchronous blocking timeouts."
+        "Always configure `slowCallDurationThreshold` in Circuit Breakers—silent 10-second hangs exhaust threads faster than crisp 500 errors.",
+        "Use `SemaphoreBulkhead` for MVC and Virtual Threads; reserve `ThreadPoolBulkhead` for stubborn legacy SDKs ignoring socket timeouts.",
+        "Verify Spring AOP decorator order so `Retry` wraps outside `CircuitBreaker` (or intentionally re-order if you want retries invisible to breaker metrics)."
       ],
       followUpQuestions: [
         {
@@ -293,13 +303,13 @@ export const msConsistencyKafkaObsOpsAdditions: Question[] = [
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "**2PC** locks rows across multiple services while waiting for a central coordinator's `PREPARE -> COMMIT` round-trips—killing throughput (`O(RTT)` lock hold) and blocking completely if the coordinator crashes mid-commit (**blocking protocol**, breaks Microservice autonomy across REST/SaaS APIs). **Sagas** replace distributed ACID locks with local atomic transactions + compensating rollback steps: **Choreography** (event-driven pub/sub; simple for 2–4 steps, turns into spaghetti cycles at 8+ steps) vs **Orchestration** (central Saga Coordinator/Temporal state machine invoking steps & compensations; clear visibility, easy timeouts/audit). Because Sagas drop **Isolation (`I`)** (intermediate uncommitted states are visible!), prevent dirty anomalies using **Semantic Locks** (`PENDING` flags), **Commutative Updates**, and **Pivot Transactions**.",
+        "Two-Phase Commit holds cross-service DB locks over network calls, hurting throughput and blocking if the coordinator crashes. Sagas instead chain local transactions with undo steps via Choreography or an Orchestrator, using semantic locks to manage concurrent reads.",
       whyItExists:
-        "Senior system/microservice interviews almost always probe the **lack of Isolation in Sagas** (e.g., User B cancels while Step 2 reserved inventory).",
+        "Holding distributed database locks across separate microservices and external payment APIs collapses availability and fails whenever a partner lacks XA support. Yet moving to Sagas sacrifices ACID isolation, allowing concurrent users to observe half-finished state unless you add explicit safeguards.",
       whatItIs:
-        "Distributed consistency trade-offs moving from synchronous locking (2PC) to compensating workflows (`ACD` Sagas + countermeasures).",
+        "**1. Why Microservices Avoid Two-Phase Commit (2PC):**\n• In 2PC, a coordinator asks every service to **Prepare** (locking rows across databases) and then **Commit**.\n• Locks stay held over network round-trips, cutting throughput drastically. Worse, if the coordinator crashes after `PREPARE`, participants stay stuck holding locks indefinitely (*blocking protocol*), and external SaaS APIs like Stripe do not support XA locks.\n\n**2. Saga Choreography vs Orchestration:**\n• **Choreography (Pub/Sub Events)**: `OrderService` emits `OrderCreated`, `PaymentService` listens and emits `PaymentCaptured`, `InventoryService` reserves stock. Clean for 2–3 steps, but becomes tangled and hard to trace at 8+ steps.\n• **Orchestration (Central Coordinator / Temporal)**: A dedicated Saga state machine explicitly commands Step A, then B, then C, and drives compensating rollbacks (`refundPayment`, `releaseStock`) in reverse order on failure. Ideal for complex multi-step workflows with SLA timeouts.\n\n**3. Handling Lack of Isolation (Dirty Reads & Lost Updates):**\nBecause Step 1 commits locally before Step 3 finishes, another user can read intermediate state! Fix this using:\n1. **Semantic Locks**: Mark rows as `PENDING_RESERVATION` until the Saga finalizes.\n2. **Pivot Transaction**: Structure steps as *Compensatable* (before payment capture) -> *Pivot* (payment capture) -> *Retryable* (send receipt, ship).\n3. **Commutative & Idempotent Updates**: Make `debit`/`credit` adjustments order-independent and safe on redelivery.",
       mentalModel:
-        "Booking a vacation (`Flight + Hotel + Car`): Airlines and Hotels never hold an internet-wide XA database lock (`2PC`). Travel booking runs a **Saga**—book non-final/pending (`Semantic Lock`), then confirm all (`Pivot`) or trigger cancel/refund bookings (`Compensation`).",
+        "Booking a trip (flight, hotel, rental car) never locks three companies' databases at once. Instead, a travel agent runs a Saga: each booking starts as `PENDING` (a semantic lock), and once your payment clears (the pivot step), reservations confirm—or trigger cancellation refunds if a leg fails.",
       comparisonTable: {
         title: "Saga Choreography vs Saga Orchestration",
         headers: ["Dimension", "Choreography (Kafka Events)", "Orchestration (Temporal / State Machine)"],
@@ -323,12 +333,13 @@ public void reserveWithSemanticLock(String orderId, String sku, int qty) {
           "Ordering steps intentionally (**Retryable** updates AFTER the **Pivot Transaction**, **Compensatable** steps BEFORE the Pivot) guarantees deterministic recovery—everything after Payment Capture simply retries until succeeded!"
       },
       tradeoffs:
-        "Compensating actions MUST be **idempotent and cannot easily fail cleanly** (e.g., email cannot be unsent -> delay irreversible notifications until AFTER the Pivot transaction!).",
+        "• **Advantages**: Services stay loosely coupled and highly available without cross-database locks.\n• **Limitations & Pitfalls**: Compensating steps must be idempotent and cannot easily undo external side effects—always defer irreversible actions like sending confirmation emails until after the Pivot transaction succeeds.",
       usedInProduction:
-        "Uber, Netflix, and Stripe run mission-critical Sagas on **Temporal.io** / durable workflow engines paired with Transactional Outbox.",
+        "Uber, Netflix, and Stripe orchestrate critical payment and fulfillment Sagas on durable workflow engines like **Temporal.io** paired with the Transactional Outbox.",
       importantTakeaways: [
-        "Sagas guarantee **Atomicity (eventual), Consistency, Durability**, NOT **Isolation**!",
-        "Use **Semantic Locks** (`PENDING` states), **Pivot Transactions**, and **Idempotent Compensations** to tame concurrent Saga anomalies."
+        "Sagas provide Atomicity (via compensations), Consistency, and Durability—but NOT Isolation.",
+        "Use Semantic Locks (`PENDING` states) and version re-reads to prevent dirty-read anomalies across concurrent Sagas.",
+        "Put Compensatable steps before the Pivot transaction and Retryable steps after it."
       ],
       followUpQuestions: [
         {
@@ -355,13 +366,15 @@ public void reserveWithSemanticLock(String orderId, String sku, int qty) {
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "A Kafka Topic splits into parallel ordered append-only log **Partitions**; each Partition is assigned to **at most ONE Consumer** inside a **Consumer Group** (scaling concurrency up to `N = partitionCount`). Leaders replicate writes to **In-Sync Replicas (`ISR`)** (`acks=all` + `min.insync.replicas=2` ensures zero data loss). Delivery guarantees: **At-Most-Once** (commit offset before processing -> possible drop), **At-Least-Once** (commit after processing -> duplicates on crash -> pair with **Idempotent Consumer**), **Exactly-Once (EOS)** (Idempotent Producer `enable.idempotence=true` + Kafka Transactions for consume-transform-produce). Always back payloads with **Schema Registry (Avro/Protobuf)** checking backward/forward compatibility so V2 producers never crash V1 consumers.",
+        "Kafka splits topics into ordered log partitions, assigning each partition to at most one consumer per group for parallel scaling. Setting `acks=all` and `min.insync.replicas=2` prevents data loss, while idempotent consumers and a Schema Registry guard against duplicates and breaking changes.",
       whyItExists:
-        "Solves the top real-world Kafka failures: partition imbalance, Stop-The-World rebalancing freezes, silent message loss (`acks=1`), and breaking JSON schema changes.",
+        "Misconfigured Kafka pipelines suffer silent message loss during broker restarts, stop-the-world consumer freezes during deployments, or crashes when a v2 producer changes a JSON field. Understanding partitions, replication, and delivery semantics stops dropped orders and runaway duplicates.",
       whatItIs:
-        "Kafka distributed log storage, consumer group protocol, durability tuning, and schema governance.",
+        "**How Kafka Internals Power Reliable Microservices:**\n1. **Partitions & Consumer Groups (Parallelism Limit)**:\n   - A Topic is split into `N` ordered append-only log files (**Partitions**). Events with the same key (like `orderId`) hash to the same partition, preserving per-order ordering.\n   - Inside one **Consumer Group**, each partition is owned by **at most 1 consumer thread**. If a topic has 6 partitions and you deploy 8 pods, 2 pods sit idle!\n2. **Rebalancing Without Freezes**:\n   - Legacy eager rebalances pause *all* consumers whenever 1 pod restarts. `CooperativeStickyAssignor` revokes only the partitions moving to the new pod, keeping healthy traffic flowing.\n3. **Replication & Zero-Loss Durability (`ISR`)**:\n   - Each partition has 1 Leader and Follower replicas. Followers caught up with the leader form the **In-Sync Replicas (`ISR`)**.\n   - Production zero-loss formula: `replication.factor=3`, `min.insync.replicas=2`, and producer `acks=all` (the broker acknowledges only after at least 2 replicas persist the record).\n4. **Delivery Semantics & Schema Registry**:\n   - **At-Most-Once** commits offsets before processing (risks loss on crash). **At-Least-Once** commits manually *after* DB processing (safe when paired with an **Idempotent Consumer**). **Exactly-Once (EOS)** spans Kafka-to-Kafka pipelines using `enable.idempotence=true` and `read_committed`.\n   - **Schema Registry (Avro/Protobuf)** enforces `BACKWARD` compatibility at publish time so v2 producers never break v1 consumers.",
       mentalModel:
-        "A Topic is a multi-lane highway (`Partitions`). A Consumer Group is a crew of toll-booths: you can't put two agents in the exact same lane (partition), and extra agents past the lane count sit idle!",
+        "Think of a Kafka topic as a 6-lane highway (`Partitions`), and a consumer group as toll-booth agents. Only one agent can staff each lane at a time to keep cars in strict order, so hiring 8 agents for 6 lanes leaves 2 workers standing idle.",
+      internalWorking:
+        "1. **Idempotent Producer (`enable.idempotence=true`)**: Tags every batch with a Producer ID (`PID`) and monotonic sequence number so broker retries deduplicate automatically.\n2. **High Watermark (HWM)**: Consumers can only read up to the highest offset replicated across all `ISR` nodes, preventing dirty reads if a leader crashes.\n3. **Manual Offset Commit**: Disabling `enable-auto-commit` ensures offsets commit only after your local database transaction (and idempotency check) succeeds.",
       flowDiagram: {
         title: "Kafka Producer Durability & Consumer Group Delivery",
         subtitle: "Zero-loss `acks=all` + Partition-to-Consumer 1:1 ownership",
@@ -388,13 +401,13 @@ public void reserveWithSemanticLock(String orderId, String sku, int qty) {
           "`CooperativeStickyAssignor` eliminates 'Stop-The-World' rebalancing pauses by revoking ONLY partitions moving to new pods rather than pausing every consumer."
       },
       tradeoffs:
-        "True Kafka EOS (`transactional.id`) ONLY spans Kafka-to-Kafka streams—when writing to PostgreSQL + producing/consuming, still enforce **Idempotent Consumers** + **Transactional Outbox**!",
+        "• **Advantages**: Partitioned append-only logs deliver massive throughput with strict per-key ordering and durable replayability.\n• **Limitations & Pitfalls**: Kafka's built-in Exactly-Once (`transactional.id`) only covers Kafka-to-Kafka streams—when writing to PostgreSQL, you still need an Idempotent Consumer or Transactional Outbox.",
       usedInProduction:
-        "Every high-throughput fintech/commerce pipeline sets `acks=all`, `min.insync.replicas=2` (`replication-factor=3`), `CooperativeStickyAssignor`, and Avro + Confluent Schema Registry (`BACKWARD_TRANSITIVE`).",
+        "High-throughput fintech and commerce pipelines run `replication.factor=3`, `min.insync.replicas=2`, `acks=all`, `CooperativeStickyAssignor`, and Avro with Confluent Schema Registry.",
       importantTakeaways: [
-        "Max consumers doing parallel work in 1 group = **Partition count**.",
-        "Always disable `enable.auto.commit` and commit AFTER idempotent business processing (or send poison pills to a Dead Letter Topic `DLT`).",
-        "Zero-loss formula: `replication.factor = 3`, `min.insync.replicas = 2`, producer `acks = all`."
+        "Maximum parallel consumers in one group equals the topic's partition count.",
+        "Always disable `enable-auto-commit` and commit offsets only after idempotent processing completes (or route poison pills to a Dead Letter Topic).",
+        "Zero-loss durability requires `replication.factor=3`, `min.insync.replicas=2`, and producer `acks=all`."
       ],
       followUpQuestions: [
         {
@@ -421,13 +434,13 @@ public void reserveWithSemanticLock(String orderId, String sku, int qty) {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Three complementary pillars: **(1) Metrics (Prometheus Pull + Grafana)**: Prometheus periodically scrapes `/actuator/prometheus` over HTTP storing time-series **Counters, Gauges, and Histograms**; Grafana graphs **RED metrics** (Rate, Errors, Duration P95/P99 via `histogram_quantile`) and alerts via Alertmanager. **(2) Centralized Logs (ELK: Elasticsearch + Logstash/FluentBit + Kibana)**: microservices log **structured JSON** to `stdout` stamped with `traceId`/`spanId` via Micrometer/MDC; lightweight daemon FluentBit ships logs asynchronously to Elasticsearch for full-text Kibana search. **(3) Distributed Traces (OpenTelemetry -> Tempo/Jaeger)**: stitches cross-service RPC latency waterfalls via W3C `traceparent` headers.",
+        "Prometheus scrapes numeric metrics to power Grafana dashboards and latency alerts, while ELK collects structured JSON logs for full-text error search. Pairing both with OpenTelemetry traces lets you jump directly from a P99 latency spike to the exact failing SQL span and log line.",
       whyItExists:
-        "Writing directly from Spring Boot to Elasticsearch over HTTP slows apps under log spikes; decoupled `stdout JSON -> DaemonSet agent -> Elastic` prevents app backpressure.",
+        "Sending logs straight from application threads to Elasticsearch over the network slows down user requests during traffic or error spikes. Relying on average response times also masks severe tail-latency timeouts, leaving engineers guessing which service failed during an outage.",
       whatItIs:
-        "End-to-end production telemetry architecture uniting Metrics, Logs, and Traces via shared `traceId` correlation.",
+        "**How the Three Observability Stacks Fit Together:**\n1. **Metrics (Prometheus Pull + Grafana)**:\n   - Services expose numeric Counters, Gauges, and Histograms on `/actuator/prometheus`. Prometheus scrapes pods periodically so apps never block waiting on telemetry.\n   - Grafana queries **RED metrics** (Rate, Errors, Duration via `histogram_quantile(0.99, ...)`) to trigger Alertmanager notifications the instant checkout latency or 5xx errors climb.\n2. **Centralized Logging (ELK / OpenSearch + FluentBit)**:\n   - Apps write single-line **structured JSON logs** to `stdout` stamped with `traceId` and `spanId`.\n   - A lightweight DaemonSet agent (`FluentBit` or `Vector`) ships logs asynchronously to Elasticsearch for Kibana search, keeping log spikes from slowing Java worker threads.\n3. **Distributed Tracing (OpenTelemetry -> Tempo / Jaeger)**:\n   - Services pass W3C `traceparent` headers across HTTP and Kafka hops, recording timed span waterfalls.\n   - **Exemplars** link a Prometheus histogram spike straight to a sample `traceId`, letting engineers jump from a Grafana alert to the slow SQL span and correlated Kibana logs in one click.",
       mentalModel:
-        "Metrics (**Prometheus/Grafana**) is your car dashboard warning gauge ('Engine latency P99 hit 4s!'). Traces (**OTel/Tempo**) point straight to the slow piston ('Inventory DB took 3.8s'). Logs (**ELK**) print the mechanic's exact error message with `traceId`!",
+        "Prometheus and Grafana act like your car's dashboard gauges, warning you when engine temperature spikes. OpenTelemetry traces act like a diagnostic scan pointing to the exact slow piston, while ELK logs provide the mechanic's detailed written error report stamped with the same `traceId`.",
       flowDiagram: {
         title: "Unified Telemetry Pipeline (Prometheus Pull + ELK Push + OTel Trace Correlation)",
         subtitle: "Correlating Metrics, Logs, and Traces via shared traceId without blocking app threads",
@@ -450,12 +463,13 @@ histogram_quantile(0.99,
           "Never include unbounded high-cardinality labels like `userId` or `orderId` inside Prometheus metric tags (explodes RAM with millions of time series!)—put IDs in **Logs/Traces** instead."
       },
       tradeoffs:
-        "High-cardinality Prometheus tags (`tags('userId', id)`) crash Prometheus OOM swiftly; keep metric tags strictly low-cardinality (`status`, `method`, `uri_template`) and push detailed IDs into JSON Logs + OTel Trace spans.",
+        "• **Advantages**: Decoupled metric scraping and `stdout` log shipping keep observability overhead off critical request paths while unifying debugging via `traceId`.\n• **Limitations & Pitfalls**: Adding unbounded tags like `userId` or `orderId` to Prometheus metrics creates millions of time series and crashes Prometheus OOM—keep unique IDs strictly in JSON logs and trace spans.",
       usedInProduction:
-        "Grafana LGTM stack (Loki/ELK + Grafana + Tempo + Mimir/Prometheus) enables clicking from a P99 spike directly into the exact OTel Trace and correlated logs in one click.",
+        "Teams run Grafana's LGTM stack (Loki or ELK + Grafana + Tempo + Mimir/Prometheus) to jump from a P99 latency alert straight into the offending OTel trace and correlated logs.",
       importantTakeaways: [
-        "Prometheus **pulls** (`/actuator/prometheus`); never let high-cardinality IDs leak into Prometheus metric tags.",
-        "Always log structured JSON to container `stdout` and let FluentBit/Vector forward asynchronously—never log directly over blocking TCP to Logstash from app threads!"
+        "Prometheus pulls metrics asynchronously (`/actuator/prometheus`); never put high-cardinality IDs like `userId` into metric tags.",
+        "Log structured JSON to container `stdout` and let FluentBit ship logs asynchronously—never block app threads talking directly to Logstash.",
+        "Use OpenTelemetry Exemplars and shared `traceId` fields to link Metrics, Traces, and Logs together."
       ],
       followUpQuestions: [
         {
@@ -482,13 +496,13 @@ histogram_quantile(0.99,
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "**Docker**: Use **Multi-Stage builds** (or Cloud Native Buildpacks / Jib) pairing a slim JRE Distroless/Alpine runtime (`~180MB` vs `900MB` JDK!) and Spring Boot **layered JARs** (`dependencies` cached in lower immutable layers so tiny code edits upload ~100KB, not 80MB!). **K8s HPA**: Scales Pods based on CPU/Memory utilization *or* custom metrics like Kafka consumer lag (via **KEDA**)—paired with accurate `requests`/`limits`, `minReadySeconds`, and `PreStop + graceful shutdown` (`30s` drain!). **Deployments**: **Rolling** (zero-cost gradual pod swap; requires **Expand-and-Contract** DB schemas), **Blue-Green** (2x capacity instant router cutover & instant rollback), **Canary** (route 5% -> 25% -> 100% live traffic while monitoring error/P99 budgets).",
+        "Multi-stage Docker builds with layered JARs shrink Java images and cache dependencies separately so small code edits push fast. Kubernetes HPA scales pods on CPU or Kafka lag via KEDA, while Rolling, Blue-Green, or Canary rollouts deploy safely with graceful shutdown.",
       whyItExists:
-        "Naive `FROM openjdk:17` `COPY target/app.jar` builds bloat CI, skip K8s graceful termination (`502` errors on deploys!), and ignore backward-compatible schema rollouts.",
+        "Copying a fat JAR onto a full JDK image creates bloated containers with unnecessary shell tools and slow CI pushes. Without container-aware JVM memory limits, graceful shutdown hooks, and backward-compatible database migrations, routine deploys and traffic spikes drop live requests with `502` errors.",
       whatItIs:
-        "Production cloud-native packaging, elastic pod scaling, and zero-downtime deployment patterns.",
+        "**1. Optimizing Java Docker Images (Multi-Stage + Layered JARs):**\n• **Multi-Stage + Distroless**: Compile or extract layers in a builder stage, then copy artifacts into a minimal non-root JRE runtime (`~180MB` vs `900MB` JDK) with no shell or `curl` inside production containers.\n• **Spring Boot Layered JARs**: Extract `dependencies`, `spring-boot-loader`, `snapshot-dependencies`, and `application` into separate Docker layers. Because third-party JARs rarely change, Docker reuses the cached dependency layers and pushes only ~100KB on code edits.\n• **Container Memory Sizing**: Use `-XX:MaxRAMPercentage=75.0` so the JVM adapts automatically to Kubernetes pod memory limits.\n\n**2. Kubernetes HPA & KEDA Autoscaling:**\n• **HPA** adds pods when CPU/Memory crosses target utilization (e.g., 70%). For Kafka or SQS workers whose CPU stays low while waiting on databases, **KEDA** scales pods directly from consumer queue lag.\n\n**3. Zero-Downtime Deployment Strategies:**\n• **Rolling Update**: Replaces pods gradually (`1x` cost) while `v1` and `v2` share the database—requiring backward-compatible **Expand-and-Contract** migrations.\n• **Blue-Green**: Runs two full environments (`2x` cost) for instant router cutover and rollback.\n• **Canary (`5% -> 25% -> 100%`)**: Shifts a tiny traffic slice to `v2` first, verifying error and latency budgets before full rollout—always paired with a `preStop` wait and `server.shutdown=graceful`.",
       mentalModel:
-        "Layered Docker images = changing only the car's bumper without re-manufacturing the engine block every commit. Canary deployment = sending 5% of drivers onto the newly paved lane with sensors before merging the whole highway.",
+        "A layered Docker image is like swapping only a car's bumper instead of rebuilding the engine block for every minor tweak. A Canary rollout is like letting 5% of drivers test a newly paved lane with speed sensors before opening it to the whole highway.",
       comparisonTable: {
         title: "Zero-Downtime Deployment Strategies",
         headers: ["Strategy", "Infra Cost", "Rollback Speed", "Blast Radius & DB Rule"],
@@ -517,12 +531,13 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]`,
           "Notice `-XX:MaxRAMPercentage=75.0` (never hardcode `-Xmx` blindly inside dynamic containers!) and Distroless `:nonroot` (no shell/curl inside prod containers for defense-in-depth)."
       },
       tradeoffs:
-        "Setting Kubernetes CPU `limits` too low triggers Linux CFS **CPU throttling** causing mysterious P99 latency stalls during JIT/GC—many teams omit strict CPU `limits` (keep `requests == limits` on **Memory** only to guarantee Guaranteed QoS against OOMKill!).",
+        "• **Advantages**: Layered Distroless images cut pull times and attack surface, while KEDA and Canary rollouts align scaling and releases with real traffic.\n• **Limitations & Pitfalls**: Setting strict Kubernetes CPU `limits` too low triggers Linux CFS throttling and mysterious P99 stalls during JIT/GC—many teams set `requests == limits` on Memory for OOM protection while leaving CPU limits burst-friendly.",
       usedInProduction:
-        "**KEDA** triggers HPA scale-up directly on Kafka topic lag (`lag > 1000`), while **Argo Rollouts** automates Canary traffic shifting with Prometheus SLO gates.",
+        "Platform teams combine **KEDA** to scale Kafka consumers on message lag with **Argo Rollouts** to automate Canary promotions against Prometheus SLO gates.",
       importantTakeaways: [
-        "Always pair container builds with **`-XX:MaxRAMPercentage=75.0`** and non-root minimal/distroless base images.",
-        "Rolling & Canary mean **v1 and v2 share the same database simultaneously**—always practice **Expand-and-Contract** migrations (never drop/rename a column in 1 step!)."
+        "Use multi-stage Distroless non-root images, Spring layered JARs, and `-XX:MaxRAMPercentage=75.0`.",
+        "Pair Rolling and Canary deployments with Expand-and-Contract DB migrations because `v1` and `v2` share the database concurrently.",
+        "Combine a `preStop` sleep (`5–10s`) with `server.shutdown=graceful` so load balancers drop pod IPs before Tomcat stops accepting connections."
       ],
       followUpQuestions: [
         {

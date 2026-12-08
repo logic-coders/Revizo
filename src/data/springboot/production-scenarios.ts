@@ -16,10 +16,11 @@ export const springBootScenariosCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Do not guess — profile the exact boot timeline using Actuator **`/actuator/startup`** (`BufferingApplicationStartup`), then inspect the top 3 slowest beans. Usually the culprit is a synchronous remote API/Vault call inside `@PostConstruct` timing out, slow Flyway/`ddl-auto=validate` over DB latency, or an overly wide `@ComponentScan`.",
-            mentalModel: "Think of a factory line taking 8x longer to open:\n• Don't guess which machine stalled — put a stopwatch on every station (`BufferingApplicationStartup`).\n• You immediately see Station 4 (`VaultClient` or `Hibernate` schema validation) sat stalled for 95 seconds!",
-            whatItIs: "**Step-by-Step Production Investigation:**\n1. **Profile Exact Milliseconds Per Bean**:\n   - Wire `app.setApplicationStartup(new BufferingApplicationStartup(4096))` and call `GET /actuator/startup`.\n   - Sort events by `duration` to find which single bean or step consumed 100+ seconds!\n2. **Check Network / `@PostConstruct` Blocks**:\n   - Did someone add a synchronous `RestClient` call, cache warm-up, or DNS lookup inside `@PostConstruct` or `CommandLineRunner`?\n3. **Check Database / Flyway / HikariCP**:\n   - Check `spring.jpa.hibernate.ddl-auto=validate` over cross-region DB latency or Flyway locks.\n4. **Audit Conditions & Package Scans**:\n• Boot with `--debug` to see heavy auto-configs\n• Verify `@SpringBootApplication` isn't scanning `com` root packages!\n5. **Fix Cleanly**: Move heavy warm-ups to `@Async @EventListener(ApplicationReadyEvent.class)` and enable **AppCDS**.",
-            whyItExists: "• A 2-minute boot causes Kubernetes readiness probes to kill pods mid-startup (`CrashLoopBackOff`) and slows autoscaling during traffic spikes.",
+            quickAnswer: "Profile the startup timeline with `BufferingApplicationStartup` and `/actuator/startup` to see exact milliseconds per bean. Most 2-minute boots stem from a slow network call in `@PostConstruct`, database schema validation over latency, or an overly broad `@ComponentScan`.",
+            mentalModel: "Imagine a factory assembly line suddenly taking 8 times longer to open each morning. Instead of guessing which machine jammed, you put a stopwatch on every station (`BufferingApplicationStartup`) and immediately spot Station 4 (`VaultClient` or schema validation) sitting stalled for 95 seconds.",
+            whatItIs: "**Step-by-Step Startup Investigation:**\n1. **Measure Every Bean's Boot Time**: Enable `BufferingApplicationStartup` in `main()` and query `GET /actuator/startup` (or record with `FlightRecorderApplicationStartup`), then sort events by `duration`.\n2. **Trace the Slowest Bean**: Suppose `OrdersApp` shows `VaultSecretsLoader` took 95,000 ms—that points directly to a blocking HTTP call, DNS timeout, or cache warm-up inside `@PostConstruct` or `CommandLineRunner`.\n3. **Inspect Database & Migrations**: Check whether `spring.jpa.hibernate.ddl-auto=validate` or Flyway/Liquibase is waiting on cross-region network latency or an unindexed lock.\n4. **Audit Package Scans & Auto-Config**: Run with `--debug` to see loaded auto-configurations, and verify `@SpringBootApplication` is not placed at a broad root package like `com` scanning thousands of unrelated classes.\n5. **Move Heavy Work Off the Critical Path**: Shift cache warm-ups into `@Async @EventListener(ApplicationReadyEvent.class)` and enable **AppCDS** (Class Data Sharing) to cut classloading time.",
+            whyItExists: "When a service takes two minutes to boot, Kubernetes startup and readiness probes often kill the pod before it becomes healthy, causing a `CrashLoopBackOff` loop. Slow startups also delay autoscaling during traffic spikes, leaving live requests hitting overloaded instances.",
+            internalWorking: "1. Spring Boot wraps bean creation, condition evaluation, and context refresh phases in `StartupStep` events emitted to an `ApplicationStartup` recorder.\n2. With `BufferingApplicationStartup(4096)`, those start/end timestamps are buffered in memory and exposed as JSON at `/actuator/startup`.\n3. Sorting the JSON timeline by `duration` reveals whether time went to classpath scanning (`ClassPathBeanDefinitionScanner`), database driver initialization (`HikariPool`), or blocking code inside `@PostConstruct`.",
             flowDiagram: {
               title: "How to Pinpoint a 2-Minute Spring Boot Startup Bottleneck",
               subtitle: "Data-driven diagnostic triage instead of guessing",
@@ -54,20 +55,25 @@ export const springBootScenariosCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@SpringBootApplication\npublic class OrdersApp {\n    public static void main(String[] args) {\n        SpringApplication app = new SpringApplication(OrdersApp.class);\n        // Step 1: Capture startup step durations -> inspect via /actuator/startup\n        app.setApplicationStartup(new BufferingApplicationStartup(4096));\n        app.run(args);\n    }\n\n    // Step 2: Run heavy cache warm-ups AFTER HTTP port opens asynchronously!\n    @Async\n    @EventListener(ApplicationReadyEvent.class)\n    public void warmCachesAsync() {\n        // Runs cleanly without blocking startup\n    }\n}",
-              explanation: "`BufferingApplicationStartup` records exact bean creation times with tiny overhead — inspect the JSON once in staging or via JFR (`FlightRecorderApplicationStartup`)."
+              explanation: "`BufferingApplicationStartup` records exact bean creation times with low overhead during staging or incident profiling; for continuous low-overhead tracing in production, swap to `FlightRecorderApplicationStartup`."
             },
-            tradeoffs: "• **Why NOT `lazy-initialization=true` in Prod**: Global lazy init masks startup stalls by pushing slow bean creation onto the first live customer HTTP requests — use AppCDS + async `ApplicationReadyEvent` instead!",
+            tradeoffs: "• **Targeted Profiling vs Blind Lazy Init**: Profiling with `BufferingApplicationStartup` pinpoints the exact bottleneck so you fix the root cause.\n• **Avoid `spring.main.lazy-initialization=true` in Prod**: Global lazy init only masks startup stalls by pushing slow bean creation onto the first live customer HTTP requests.",
             followUpQuestions: [
               {
                 "question": "How does FlightRecorderApplicationStartup help in Java 17+?",
-                "answer": "• It writes Spring startup events straight into **Java Flight Recorder (JFR)** recordings alongside CPU, GC, and socket I/O timelines for deep profiling!"
+                "answer": "It writes Spring startup step events directly into Java Flight Recorder (JFR) recordings alongside CPU, garbage collection, and socket I/O timelines, making it easy to spot network or disk stalls with minimal overhead."
               },
               {
-                "question": "Which 3 quick flags pinpoint slow Spring Boot bean startups cleanly in logs right away?",
-                "answer": "Enable **`SpringApplication.setApplicationStartup(new BufferingApplicationStartup(2048))`** + `/actuator/startup` timeline (`reveals slow @PostConstruct Hikari/Liquibase/ClassPathScanning hotspots cleanly down to millisecond beans!`)."
+                "question": "Which quick setup pinpoints slow Spring Boot bean startups in logs or metrics right away?",
+                "answer": "Attach `new BufferingApplicationStartup(2048)` on `SpringApplication` and inspect `/actuator/startup`, which breaks down bean instantiation, `@PostConstruct`, HikariCP, and Flyway durations down to individual milliseconds."
               }
             ],
-            usedInProduction: "• Used by platform SREs when Kubernetes `startupProbe` failures spike after adding new starters or multi-region DB clusters.",
+            usedInProduction: "Platform SRE teams use `/actuator/startup` and JFR startup profiling whenever Kubernetes `startupProbe` failures spike after adding new starters or migrating databases.",
+            importantTakeaways: [
+              "Never guess startup bottlenecks—measure bean-by-bean durations with `/actuator/startup` or JFR.",
+              "Move non-essential cache warm-ups out of `@PostConstruct` into `@Async @EventListener(ApplicationReadyEvent.class)`.",
+              "Keep `spring.main.lazy-initialization=false` in production so latency never hits the first customer request."
+            ],
             relatedTopics: ["sb-boot-run-flow", "sb-startup-optimization-cds", "sb-kubernetes-probes"]
           }
         },
@@ -78,10 +84,11 @@ export const springBootScenariosCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Fix `BeanCurrentlyInCreationException` by breaking the dependency loop `A -> B -> A`: **1. Refactor shared logic into a 3rd service `C`** (`A -> C`, `B -> C` — cleanest fix!), **2. Publish a Spring Event** (`ApplicationEventPublisher`) for side-effects instead of calling back directly, or **3. Put `@Lazy` on one constructor parameter** as an emergency hotfix.",
-            mentalModel: "Think of breaking a deadlock between two departments:\n• OrderService needs PaymentService, and PaymentService suddenly called back into OrderService.\n• Fix: Either have PaymentService broadcast a `PaymentCompletedEvent`, OR move shared helper logic into a neutral 3rd service!",
-            whatItIs: "**Step-by-Step Emergency -> Permanent Fix:**\n1. **Read the Boot Error Diagram**: Spring prints the exact loop (`OrderService <-> PaymentService`).\n2. **Hotfix (If P1 Prod Rollout Blocked)**: Put `@Lazy` on **one** constructor argument (`public OrderService(@Lazy PaymentService p)`). Spring injects a proxy shell and boots cleanly.\n3. **Proper Refactor (Best Practice)**:\n   - **Shared helper?** Extract into a 3rd service (`OrderPaymentCoordinator`).\n   - **Notification/callback?** Replace the back-call with `ApplicationEventPublisher.publishEvent(new PaymentDoneEvent(...))` + `@EventListener`.\n4. **Prevent Recurrence**: Add an **ArchUnit** cycle test (`slices().matching(...).should().beFreeOfCycles()`) in CI!",
-            whyItExists: "• Spring Boot 2.6+ sets `allow-circular-references=false` by default to prevent half-initialized beans and tangled spaghetti architecture.",
+            quickAnswer: "Break the `A -> B -> A` loop that triggers `BeanCurrentlyInCreationException`. The cleanest permanent fix is extracting shared logic into a third service `C` or publishing a Spring event (`ApplicationEventPublisher`); adding `@Lazy` on one constructor parameter works as a quick hotfix.",
+            mentalModel: "Imagine two departments stuck waiting on each other to open: `OrderService` needs `PaymentService` ready first, while `PaymentService` suddenly asks for `OrderService` too. You break the standoff either by having `PaymentService` broadcast a `PaymentCompletedEvent` or by moving shared helpers into a neutral third service.",
+            whatItIs: "**Step-by-Step Emergency to Permanent Fix:**\n1. **Read the Startup Cycle Report**: Spring Boot prints the exact dependency loop (for example, `OrderService -> PaymentService -> OrderService`) when failing with `BeanCurrentlyInCreationException`.\n2. **Emergency Hotfix (Unblock a P1 Release)**: Add `@Lazy` to one constructor parameter (`public OrderService(@Lazy PaymentService paymentService)`). Spring injects a proxy shell so both beans boot, deferring real lookup until the first method call.\n3. **Permanent Architectural Refactor**:\n   • If both services share helper logic, extract it into a third bean (`OrderPaymentCoordinator`) so both depend one-way on `C`.\n   • If `PaymentService` only needs to notify `OrderService` after a state change, publish a domain event via `ApplicationEventPublisher` and handle it with `@EventListener`.\n4. **Prevent Future Cycles in CI**: Add an ArchUnit test (`slices().matching(\"com.app.service.(*)\").should().beFreeOfCycles()`) so cycles fail the build before merge.",
+            whyItExists: "Circular dependencies create a chicken-and-egg problem where neither bean can finish constructing before the other is ready, leaving fragile or half-initialized objects in memory. Spring Boot 2.6+ disables circular references by default so tangled service graphs fail fast at startup.",
+            internalWorking: "1. During context startup, Spring's `DefaultSingletonBeanRegistry` adds each bean name to a `singletonsCurrentlyInCreation` set before resolving its constructor arguments.\n2. When `OrderService` asks for `PaymentService`, and `PaymentService`'s constructor asks back for `OrderService`, Spring finds `OrderService` already in `singletonsCurrentlyInCreation` and throws `BeanCurrentlyInCreationException`.\n3. Placing `@Lazy` on one constructor parameter tells Spring to inject a lightweight CGLIB proxy instead of waiting for the real bean instance, breaking the construction loop.",
             flowDiagram: {
               title: "Production Resolution for Circular Dependency Crash",
               subtitle: "Quick @Lazy hotfix vs permanent Event/Refactor architecture fix",
@@ -115,20 +122,25 @@ export const springBootScenariosCategory: Category = {
             codeDemo: {
               language: "java",
               code: "// ✅ Permanent Fix: Decouple via Event instead of injecting OrderService back into PaymentService\n@Service\npublic class PaymentService {\n    private final ApplicationEventPublisher publisher;\n    public PaymentService(ApplicationEventPublisher publisher) { this.publisher = publisher; }\n\n    public void completePayment(UUID orderId) {\n        publisher.publishEvent(new PaymentCompletedEvent(orderId)); // Breaks back-edge!\n    }\n}\n\n@Service\npublic class OrderService {\n    @EventListener\n    public void handlePaymentDone(PaymentCompletedEvent evt) { /* mark paid */ }\n}",
-              explanation: "Removing the constructor dependency back to `OrderService` breaks the cycle cleanly while keeping transactions/events cohesive."
+              explanation: "Removing the constructor dependency back to `OrderService` turns the cycle into a clean one-way graph while keeping event handling decoupled."
             },
-            tradeoffs: "• **Never turn on `allow-circular-references=true` permanently**: Even in legacy apps, fix cycles cleanly rather than disabling Boot's safety guardrail.",
+            tradeoffs: "• **Events / Service Extraction vs `@Lazy`**: Refactoring to events or a third service fixes the design permanently and keeps unit tests simple.\n• **Avoid `spring.main.allow-circular-references=true`**: Leaving that flag enabled disables Spring Boot's safety guardrail and lets constructor/setter cycles accumulate silently.",
             followUpQuestions: [
               {
                 "question": "How can CI catch circular dependencies before they ever reach deployment?",
-                "answer": "• Write a fast **`@SpringBootTest` contextLoads() test** AND add an **ArchUnit** `slices().should().beFreeOfCycles()` test in unit testing!"
+                "answer": "Include a `@SpringBootTest` context-loading test alongside an ArchUnit cycle check (`slices().should().beFreeOfCycles()`) in your unit test suite so any new cycle fails the pull request."
               },
               {
                 "question": "Should fixing circular dependencies rely globally on `spring.main.allow-circular-references=true`?",
-                "answer": "Treat `allow-circular-references=true` strictly as a temporary legacy emergency band-aid—always refactor cyclic `A <-> B` services cleanly via mediating Service C or Spring Domain Events!"
+                "answer": "No—treat `allow-circular-references=true` strictly as a temporary band-aid for legacy migrations, and always refactor `A <-> B` cycles using a mediating service or Spring domain events."
               }
             ],
-            usedInProduction: "• Standard remediation during feature merges when two services start cross-calling each other.",
+            usedInProduction: "Engineering teams use Spring domain events (`@TransactionalEventListener`) and ArchUnit checks during feature merges when two domain services start cross-calling each other.",
+            importantTakeaways: [
+              "Never leave `spring.main.allow-circular-references=true` enabled as a permanent fix.",
+              "Use `@Lazy` on a single constructor parameter for urgent hotfixes, then refactor to a shared Service C or `ApplicationEventPublisher`.",
+              "Enforce cycle-free packages automatically in CI with ArchUnit."
+            ],
             relatedTopics: ["sb-circular-dependencies", "sb-spring-events-applicationlistener", "sb-di-1"]
           }
         },
@@ -139,10 +151,11 @@ export const springBootScenariosCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Almost always because **`spring.jpa.open-in-view` (OSIV) was disabled (`false`) in production config** while staying enabled (`true`) locally — OR the production call ran on an `@Async` / `CompletableFuture` background thread where no HTTP Session exists. Fix it cleanly by fetching lazy associations via **`JOIN FETCH` / `@EntityGraph`** inside `@Transactional` and converting to **DTO Records** before returning to Controllers.",
-            mentalModel: "Think of checking out reference files:\n• **Local (`OSIV=true`)**: Leaves the filing room open all evening until the JSON prints.\n• **Prod (`OSIV=false`)**: Closes the filing room immediately when `@Transactional` ends — so touching `order.getItems()` inside the Controller/Jackson crashes with `no Session`!",
-            whatItIs: "**3 Exact Reasons Local Passes & Prod Fails:**\n1. **OSIV Config Difference (Most Common)**: `application-prod.yml` properly sets `spring.jpa.open-in-view=false`, exposing lazy reads happening inside the `@RestController` / Jackson!\n2. **`@Async` / `CompletableFuture` Boundary**: Prod async execution moves onto a background thread outside the HTTP OSIV filter.\n3. **Data Difference**:\n  - Locally the user had 0 child items (or was empty)\n  - In prod Jackson touched a populated `@OneToMany` proxy!\n\n**Clean Fix Checklist:**\n• Set **`spring.jpa.open-in-view=false`** locally too so bugs appear on your laptop immediately!\n• Fetch required children explicitly inside the Service with **`JOIN FETCH`** or **`@EntityGraph`**.\n• Map entities -> **DTO Records** inside `@Transactional`.",
-            whyItExists: "• Disabling OSIV in production is intentional (to protect HikariCP connection pools) — Controllers should never trigger hidden SQL queries!",
+            quickAnswer: "Production usually disables Open Session in View (`spring.jpa.open-in-view=false`), closing the Hibernate Session as soon as the service finishes—or the code moved onto an `@Async` thread with no session. Fix it by loading associations with `JOIN FETCH` or `@EntityGraph` and returning DTOs.",
+            mentalModel: "Think of checking out files from an archive room: local dev (`OSIV=true`) leaves the archive room open all evening until JSON finishes printing, whereas production (`OSIV=false`) locks the room the instant `@Transactional` returns—so touching `order.getItems()` inside the controller crashes with `no Session`.",
+            whatItIs: "**3 Exact Reasons Local Passes While Production Fails:**\n1. **OSIV Differs Between Environments (Most Common)**: Production sets `spring.jpa.open-in-view=false`, while local defaults to `true`. In production, once `OrderService.getOrder()` returns an `Order` entity, the Hibernate Session closes—so when Jackson serializes `order.getItems()` in the controller, Hibernate throws `LazyInitializationException`.\n2. **`@Async` or `CompletableFuture` Thread Hop**: Background threads do not inherit the HTTP request's Open Session in View filter, so passing a managed entity with lazy proxies into `@Async` fails even if OSIV is enabled.\n3. **Data Differences**: Local test orders may have empty child collections (`[]`) or only run single-record paths that never triggered the lazy proxy.\n\n**How to Fix It Permanently:**\n1. Set `spring.jpa.open-in-view=false` in your base `application.yml` so lazy-loading bugs fail immediately on your laptop.\n2. Fetch required children explicitly inside `@Transactional` using `JOIN FETCH` or `@EntityGraph`.\n3. Convert entities to immutable **Java Record DTOs** inside the service so no Hibernate proxy ever leaves the service boundary.",
+            whyItExists: "Disabling Open Session in View in production protects HikariCP connection pools from being held hostage while controllers serialize large JSON responses or call external APIs. Enforcing explicit service-layer fetching prevents hidden N+1 queries and unpredictable database stalls.",
+            internalWorking: "1. When `open-in-view=true`, Spring registers `OpenEntityManagerInViewInterceptor`, which opens a Hibernate `Session` at the start of the HTTP request and keeps the underlying JDBC connection bound until view rendering/JSON serialization finishes.\n2. When `open-in-view=false`, the `Session` lifecycle matches `@Transactional` boundaries strictly: it opens when the service proxy starts and closes on commit/exit.\n3. Any `@OneToMany` field is wrapped in a Hibernate `PersistentBag` proxy; accessing it after the `Session` closes finds no active database connection and throws `LazyInitializationException`.",
             flowDiagram: {
               title: "Why Local Passes While Production Throws LazyInitializationException",
               subtitle: "Always set `open-in-view=false` in local dev & return DTO Records from Services",
@@ -176,20 +189,25 @@ export const springBootScenariosCategory: Category = {
             codeDemo: {
               language: "java",
               code: "// 1. Match Prod locally in application.yml!\n// spring.jpa.open-in-view=false\n\n// 2. Repository loads association cleanly inside 1 SQL JOIN:\npublic interface OrderRepository extends JpaRepository<Order, Long> {\n    @EntityGraph(attributePaths = {\"items\"})\n    Optional<Order> findWithItemsById(Long id);\n}\n\n// 3. Service maps to DTO Record inside @Transactional (ZERO proxies leave the service!)\n@Transactional(readOnly = true)\npublic OrderDto getOrder(Long id) {\n    return orderRepo.findWithItemsById(id).map(OrderDto::from).orElseThrow();\n}",
-              explanation: "Putting `spring.jpa.open-in-view=false` in base `application.yml` (not only `prod`) catches lazy-loading bugs in local dev tests before they ever deploy!"
+              explanation: "Putting `spring.jpa.open-in-view=false` in base `application.yml`—not only in `application-prod.yml`—catches lazy-loading bugs in local integration tests before deployment."
             },
-            tradeoffs: "• **Never fix this by setting `open-in-view=true` in prod** or adding `FetchType.EAGER` on entity classes — both destroy database connection pools and scalability.",
+            tradeoffs: "• **DTO Mapping + `open-in-view=false` vs Turning OSIV Back On**: Returning DTOs keeps database connections fast and short-lived.\n• **Avoid `FetchType.EAGER` or `open-in-view=true` in Prod**: Both hide accidental N+1 queries and exhaust HikariCP pools under traffic spikes.",
             followUpQuestions: [
               {
                 "question": "How do you detect LazyInitializationException bugs automatically in tests?",
-                "answer": "• Set `spring.jpa.open-in-view=false` globally in `application.yml` and run `@SpringBootTest` / `MockMvc` end-to-end JSON serialization tests."
+                "answer": "Set `spring.jpa.open-in-view=false` globally in `application.yml` and run `@SpringBootTest` or `MockMvc` tests that exercise full controller JSON serialization."
               },
               {
-                "question": "Why can `@Async` background tasks fail silently with `LazyInitializationException` even when OSIV is left enabled on controllers?",
-                "answer": "OSIV attaches a Hibernate Session strictly to the incoming HTTP controller thread—spawning an `@Async` thread leaves Hibernate's Session completely unattached (`always pass lean Record DTOs into @Async, never detached Hibernate Entities!`)."
+                "question": "Why can `@Async` background tasks fail with `LazyInitializationException` even when OSIV is enabled on controllers?",
+                "answer": "OSIV binds the Hibernate Session to the incoming HTTP thread via `ThreadLocal`. When work moves to an `@Async` worker thread, no Session is attached—always pass plain Record DTOs or IDs into `@Async` methods instead of JPA entities."
               }
             ],
-            usedInProduction: "• Standard hardening rule in Spring Boot microservices: `open-in-view=false` across all environments + immutable Record DTOs.",
+            usedInProduction: "Spring Boot microservice teams enforce `spring.jpa.open-in-view=false` across all environments and prohibit returning `@Entity` classes from controllers.",
+            importantTakeaways: [
+              "Always set `spring.jpa.open-in-view=false` in base `application.yml` so dev matches production.",
+              "Fetch required associations inside `@Transactional` using `JOIN FETCH` or `@EntityGraph`.",
+              "Map entities to immutable Record DTOs inside the service layer so no lazy proxy ever reaches Jackson or `@Async`."
+            ],
             relatedTopics: ["sb-lazy-initialization-exception", "sb-n-plus-1-problem", "sb-jpa-projections"]
           }
         },
@@ -200,10 +218,11 @@ export const springBootScenariosCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "The 4 classic culprits for partial DB commits are: **1.** A **Checked Exception** was thrown (`rollbackFor = Exception.class` wasn't set — Spring only rolls back `RuntimeException` by default!), **2.** **Self-invocation** (`this.saveStep2()` inside the same class bypassed the `@Transactional` proxy), **3.** An exception was **swallowed in a `try-catch`** without re-throwing, or **4.** The inner method used `Propagation.REQUIRES_NEW` and committed independently.",
-            mentalModel: "Think of a bank transfer:\n• If Step 1 debits Account A and Step 2 fails with a checked `InsufficientBalanceException` without `rollbackFor`, Spring assumes it's a normal return and **commits the partial debit** — money disappears!",
-            whatItIs: "**5-Point Debug Checklist:**\n1. **Check Exception Type**: Checked `Exception`? Add `@Transactional(rollbackFor = Exception.class)`!\n2. **Check for `this.` Self-Invocation**: Calling `@Transactional methodB()` from inside the same class skips the Spring CGLIB proxy! Move to another bean or use `TransactionTemplate`.\n3. **Check `try { ... } catch (Exception e)`**: Did someone log and swallow an error instead of re-throwing (or calling `setRollbackOnly()`)?\n4. **Check Method Visibility & DB Engine**: `@Transactional` on `private`/`final` methods is ignored (and legacy MySQL `MyISAM` doesn't support transactions — ensure `InnoDB`!).\n5. **Check Propagation**: Did an inner bean use `REQUIRES_NEW` or run on an `@Async` child thread (separate thread = no shared transaction!)?",
-            whyItExists: "• Spring proxy transactions work invisibly — silent misconfigurations fail open (commit partial rows) unless developers understand all 5 rules.",
+            quickAnswer: "Partial commits usually happen when a checked `Exception` is thrown without `rollbackFor = Exception.class`, because Spring only rolls back unchecked `RuntimeException`s by default. Other common culprits are same-class self-invocation (`this.method()`), swallowed `try-catch` blocks, or `Propagation.REQUIRES_NEW`.",
+            mentalModel: "Imagine a bank transfer where Step 1 debits Account A and Step 2 throws a checked `BillingException`. Without `rollbackFor = Exception.class`, Spring assumes a checked exception is a normal business return and commits the half-finished debit anyway.",
+            whatItIs: "**5-Point Debug Checklist for Partial Commits:**\n1. **Checked Exception Without `rollbackFor`**: By default, `@Transactional` rolls back only on `RuntimeException` and `Error`. If Step 2 throws a checked exception (such as `IOException` or custom `BillingException`), Step 1 commits unless you add `@Transactional(rollbackFor = Exception.class)`.\n2. **Self-Invocation (`this.saveStep2()`)**: Calling a `@Transactional` method from inside the same class jumps straight across `this`, bypassing Spring's CGLIB proxy so no transaction starts (each repository call auto-commits immediately).\n3. **Swallowed `try-catch` Block**: Catching and logging an exception without re-throwing (or calling `setRollbackOnly()`) tells Spring's proxy the method succeeded normally.\n4. **Non-Public Method or Non-Transactional Engine**: `@Transactional` on `private` or `final` methods is silently ignored by proxies; legacy MySQL `MyISAM` tables also ignore transactions (verify `InnoDB`).\n5. **Nested `REQUIRES_NEW` or `@Async` Thread Split**: An inner method marked `Propagation.REQUIRES_NEW` commits its own independent transaction, and `@Async` child work runs on a separate thread outside the caller's `ThreadLocal` transaction.",
+            whyItExists: "Database transactions exist to guarantee all-or-nothing atomicity across multi-step writes. Because Spring manages transactions invisibly through runtime proxies, subtle configuration mistakes can fail open and leave corrupted partial records in production.",
+            internalWorking: "1. When an external bean invokes a `@Transactional` method, Spring's `TransactionInterceptor` opens a JDBC connection with `autoCommit = false` and binds it to the current `ThreadLocal`.\n2. If the method exits by throwing an exception, `RuleBasedTransactionAttribute.rollbackOn(Throwable)` checks whether the exception matches `RuntimeException`, `Error`, or any type listed in `rollbackFor`.\n3. If it matches, the interceptor calls `rollback()`; otherwise—including when a checked exception is thrown or caught inside the method—it calls `commit()`.",
             flowDiagram: {
               title: "Diagnosing Unexpected Partial DB Commits",
               subtitle: "Checking the 4 places @Transactional rollback silently fails",
@@ -237,20 +256,25 @@ export const springBootScenariosCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@Service\npublic class BillingService {\n\n    // ✅ Safe: handles checked exceptions AND re-throws cleanly inside catch\n    @Transactional(rollbackFor = Exception.class)\n    public void billOrder(Order order) throws BillingException {\n        accountRepo.debit(order.getUserId(), order.getAmount()); // Step 1\n\n        if (!inventoryClient.hasStock(order)) {\n            // Checked exception triggers full rollback ONLY because rollbackFor = Exception.class!\n            throw new BillingException(\"Out of stock\");\n        }\n    }\n}",
-              explanation: "Also check for `@Async` inside `@Transactional` — transactions are bound to a single `ThreadLocal`, so work spawned on another thread commits/fails completely separately!"
+              explanation: "Adding `rollbackFor = Exception.class` ensures checked business exceptions roll back Step 1; also watch for `@Async` inside `@Transactional`, because transactions are bound to a single `ThreadLocal`."
             },
-            tradeoffs: "• **External HTTP Calls inside `@Transactional`**: Calling Stripe inside `@Transactional` risks rolling back DB rows *after* Stripe already charged the card — use **Saga** or **Outbox Pattern** instead of tying HTTP APIs to DB commits.",
+            tradeoffs: "• **DB Rollbacks vs External Side Effects**: A database rollback never undoes an HTTP call or Kafka message sent mid-transaction.\n• **Saga / Outbox Rule**: Never wrap Stripe API calls or `kafkaTemplate.send()` inside `@Transactional` expecting rollback—use the Transactional Outbox or Saga pattern instead.",
             followUpQuestions: [
               {
                 "question": "Does a DB rollback undo a REST call or Kafka message sent inside @Transactional?",
-                "answer": "• **No!** Databases cannot roll back an HTTP charge or `kafkaTemplate.send()` already transmitted over the network — use the **Transactional Outbox Pattern** or Saga compensating actions."
+                "answer": "No—databases cannot roll back network calls that already left the JVM. For reliable messaging or payments alongside DB writes, use the Transactional Outbox pattern or Saga compensating actions."
               },
               {
                 "question": "Name the #1 silent partial commit cause when calling another `@Transactional` method in the SAME Spring class.",
-                "answer": "**Self-Invocation (`this.saveAudit()`)**: bypassing the CGLIB AOP proxy ignores `@Transactional(propagation = REQUIRES_NEW)` completely—lumping inner work back into caller transaction or running totally non-transactional!"
+                "answer": "Self-invocation (`this.saveAudit()`) bypasses the CGLIB AOP proxy completely, so `@Transactional(propagation = REQUIRES_NEW)` is ignored—either merging into the caller's transaction or running with auto-commit."
               }
             ],
-            usedInProduction: "• Financial engineering teams enforce rollback integration tests with Testcontainers for every money-moving `@Transactional` method.",
+            usedInProduction: "Financial and billing teams enforce rollback integration tests with Testcontainers on every money-moving `@Transactional` method.",
+            importantTakeaways: [
+              "Always specify `@Transactional(rollbackFor = Exception.class)` when checked exceptions can occur.",
+              "Watch for `this.` self-invocation, `private` methods, and swallowed `try-catch` blocks.",
+              "Never rely on DB rollback to undo HTTP calls or Kafka events—use the Outbox or Saga pattern."
+            ],
             relatedTopics: ["sb-transactional-1", "sb-transactional-self-invocation", "sb-transaction-propagation"]
           }
         },
@@ -261,10 +285,11 @@ export const springBootScenariosCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "First read the exact OOM sub-type (`Java heap space` vs `Metaspace` vs `Unable to create new native thread`). Always ensure pods boot with **`-XX:+HeapDumpOnOutOfMemoryError`** (plus `-XX:MaxRAMPercentage=75.0`), open the captured `.hprof` file in **Eclipse MAT**, inspect the **Dominator Tree / Leak Suspects**, and check top culprits: unpaged `findAll()`, static maps without TTL, or leaked `ThreadLocal` / connections.",
-            mentalModel: "Think of inspecting a flooded cargo ship:\n• First check *which* room flooded (**Heap** vs **Metaspace** vs **Native Threads**).\n• Open the black-box photo captured right before sinking (**`heap.hprof`**) in Eclipse MAT — the **Dominator Tree** highlights the single giant collection holding 90% of RAM!",
-            whatItIs: "**5-Step Production OOM Protocol:**\n1. **Check Exact Error Message**:\n   - `Java heap space`: Data objects filled `-Xmx`.\n   - `GC overhead limit exceeded`: >98% CPU in GC recovering <2% RAM.\n   - `Metaspace`: Dynamic proxy/classloader leak (often CGLIB / dynamic class generation on reload).\n   - `Unable to create new native thread`: Unbounded thread spawning (`Executors.newCachedThreadPool()`).\n2. **Capture Heap Dump**: Add `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps/heap.hprof` (or hit `/actuator/heapdump` safely on internal port).\n3. **Analyze in Eclipse MAT**: Open **Leak Suspects Report** -> **Histogram** (`byte[]`, `String`, `HashMap$Node`) -> **Path to GC Roots**.\n4. **Inspect Top Spring Boot Culprits**:\n   - Calling `repo.findAll()` on a 5M-row table or reading multi-GB files into memory (`byte[]`).\n   - Unbounded in-memory caches (`ConcurrentHashMap` with no eviction -> swap to **Caffeine** `maximumSize` + TTL!).\n   - Uncleaned **`ThreadLocal`** (e.g., forgetting `MDC.clear()` or custom context cleanup on pooled Tomcat threads).\n5. **Patch & Verify Under Load**: Fix pagination/streaming (`Slice` / `Stream`) or cache caps cleanly.",
-            whyItExists: "• Garbage collection cannot free objects still referenced by GC roots (static fields, ThreadLocals, open sessions) — pinpointing the exact retaining reference prevents blind heap bumping.",
+            quickAnswer: "First identify the exact OOM type (`Java heap space`, `Metaspace`, or `Unable to create new native thread`). Capture a heap dump automatically with `-XX:+HeapDumpOnOutOfMemoryError`, open it in Eclipse MAT, and inspect the Dominator Tree to find what is retaining memory.",
+            mentalModel: "Imagine inspecting a flooded cargo ship: first check which compartment flooded (`Heap`, `Metaspace`, or `Native Threads`), then open the black-box snapshot captured right before failure (`heap.hprof`) in Eclipse MAT—its Dominator Tree immediately highlights the single collection holding 90% of RAM.",
+            whatItIs: "**5-Step Production OOM Investigation Protocol:**\n1. **Read the Exact Error Variant**:\n   • `Java heap space`: Application objects filled `-Xmx`.\n   • `GC overhead limit exceeded`: Over 98% of CPU time was spent in garbage collection recovering under 2% of heap.\n   • `Metaspace`: Dynamic classloading or CGLIB proxy generation leaked class metadata.\n   • `Unable to create new native thread`: Unbounded thread creation (such as `Executors.newCachedThreadPool()`) hit OS thread limits.\n2. **Capture the Heap Dump**: Boot containers with `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/dumps/heap.hprof` (or trigger `/actuator/heapdump` on an internal-only port before a crash).\n3. **Inspect in Eclipse MAT**: Open the **Leak Suspects Report**, check the **Histogram** for oversized `byte[]`, `String`, or `HashMap$Node` counts, and trace **Path to GC Roots** to see which static field or bean holds them.\n4. **Check Top Spring Boot Culprits**:\n   • Unpaged `repo.findAll()` loading millions of rows or buffering huge export files as `byte[]`.\n   • Unbounded static `Map`/`ConcurrentHashMap` caches without eviction (replace with **Caffeine** `maximumSize` + TTL).\n   • Uncleaned `ThreadLocal` values (such as forgetting `MDC.clear()`) on reused Tomcat worker threads.\n5. **Patch & Verify Under Load**: Switch bulk exports to `Slice<T>` or `Stream<T>`, cap caches, and verify steady heap usage under a load test.",
+            whyItExists: "Blindly increasing `-Xmx` only delays the crash when objects remain anchored to a garbage-collection root. Finding the exact retaining reference eliminates recurring `OutOfMemoryError` crashes and Kubernetes `Exit 137` pod kills.",
+            internalWorking: "1. The JVM Garbage Collector reclaims objects only when they are unreachable from **GC Roots** (active thread stacks, static fields, loaded classes, and `ThreadLocal` maps).\n2. Before throwing `OutOfMemoryError`, `-XX:+HeapDumpOnOutOfMemoryError` writes a binary `.hprof` snapshot of the live object graph.\n3. In containers, total memory equals Heap (`-Xmx`) plus off-heap areas (Metaspace, Netty direct buffers, and ~1 MB per thread stack)—if off-heap grows unchecked, Linux cgroups kill the pod with `Exit Code 137` even when heap looks healthy.",
             flowDiagram: {
               title: "Systematic OutOfMemoryError Debugging Protocol",
               subtitle: "From exact OOM variant -> Eclipse MAT Dominator Tree -> Root Cause Fix",
@@ -300,20 +325,25 @@ export const springBootScenariosCategory: Category = {
             codeDemo: {
               language: "java",
               code: "// ❌ BAD: Loads 2,000,000 rows into Heap RAM at once -> OOM!\nList<Order> all = orderRepo.findAll();\n\n// ✅ GOOD: Stream rows cleanly with JdbcTemplate / JPA Scrollable Stream + read-only!\n@Transactional(readOnly = true)\npublic void exportLargeReport(Writer writer) {\n    try (Stream<OrderDto> stream = orderRepo.streamAllByStatus(\"PAID\")) {\n        stream.forEach(dto -> writeCsvRow(writer, dto));\n    }\n}\n\n// JVM Kubernetes Flags: -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:+ExitOnOutOfMemoryError",
-              explanation: "Remember `@Transactional(readOnly = true)` + try-with-resources around JPA `Stream<T>` — and in Hibernate, call `entityManager.detach()` periodically if streaming entities!"
+              explanation: "Combine `@Transactional(readOnly = true)` with try-with-resources around JPA `Stream<T>`, and call `entityManager.detach()` periodically if streaming full entities rather than DTOs."
             },
-            tradeoffs: "• **Adding `-XX:+ExitOnOutOfMemoryError`**: Always include this flag in Kubernetes! A half-dead JVM after OOM shouldn't hang around failing requests — let it dump heap, exit immediately, and let Kubernetes spin up a fresh healthy pod.",
+            tradeoffs: "• **Fail-Fast Containers (`-XX:+ExitOnOutOfMemoryError`)**: Always set this flag in Kubernetes so an OOM-damaged JVM dumps its heap and exits immediately, letting Kubernetes replace it with a healthy pod.\n• **Memory Headroom**: Keep `-XX:MaxRAMPercentage=75.0` (never 95%) so Metaspace, thread stacks, and Netty direct buffers have room inside container limits.",
             followUpQuestions: [
               {
                 "question": "Why would a pod still get OOMKilled (Exit 137) even if Java heap only used 60%?",
-                "answer": "• Non-heap memory (**Metaspace + Netty Direct ByteBuffers + 500 Thread Stacks @ 1MB each**) pushed total container RSS past Kubernetes `limits.memory`!\n• Fix by keeping `-XX:MaxRAMPercentage=75.0` and capping thread pools."
+                "answer": "Non-heap memory—Metaspace, Netty direct `ByteBuffer`s, and hundreds of thread stacks (~1 MB each)—can push total container RSS past Kubernetes `limits.memory`. Keep `-XX:MaxRAMPercentage=75.0` and cap thread pools."
               },
               {
-                "question": "Why can Java Pods STILL get **`OOMKilled (Exit Code 137)`** by Kubernetes even when `-Xmx` sits safely at `2GB` inside a `3GB` container?",
-                "answer": "`-Xmx` bounds **Heap ONLY**! Netty Direct ByteBuffers (`-XX:MaxDirectMemorySize`), thread stacks (`1MB x 300 threads = 300MB`), and Metaspace grow native off-heap RAM until Linux cgroup hits `3GB` -> always track Native Memory Tracking (`-XX:NativeMemoryTracking=summary`)."
+                "question": "Why can Java Pods still get `OOMKilled (Exit Code 137)` by Kubernetes even when `-Xmx` sits safely at `2GB` inside a `3GB` container?",
+                "answer": "`-Xmx` limits only the Java Heap. Off-heap regions like Netty Direct Memory (`-XX:MaxDirectMemorySize`), native thread stacks (300 threads × ~1 MB = 300 MB), and Metaspace grow until the Linux cgroup hits 3 GB—track them with `-XX:NativeMemoryTracking=summary`."
               }
             ],
-            usedInProduction: "• Standard SRE disaster playbook for fixing Kubernetes `OOMKilled (Exit Code 137)` pods cleanly.",
+            usedInProduction: "Platform SRE teams standardize `-XX:+HeapDumpOnOutOfMemoryError`, `-XX:+ExitOnOutOfMemoryError`, and `-XX:MaxRAMPercentage=75.0` across Kubernetes Java workloads to diagnose leaks and recover automatically from `Exit 137` kills.",
+            importantTakeaways: [
+              "Always boot containers with `-XX:+HeapDumpOnOutOfMemoryError`, `-XX:+ExitOnOutOfMemoryError`, and `-XX:MaxRAMPercentage=75.0`.",
+              "Analyze `.hprof` dumps in Eclipse MAT using the Dominator Tree and Path to GC Roots.",
+              "Watch for unpaged `findAll()`, unbounded maps, uncleaned `ThreadLocal`s, and off-heap Netty/Metaspace growth."
+            ],
             relatedTopics: ["sb-memory-cpu-troubleshooting", "sb-jpa-pagination-sorting", "sb-caching-redis"]
           }
         }
@@ -330,10 +360,10 @@ export const springBootScenariosCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Keep REST controllers thin and clean: **1.** Version routes (`/api/v1/users`), **2.** Accept/return immutable **Java 17 Records** (never expose JPA entities!), **3.** Validate inputs with **`@Valid`**, **4.** Return exact **`ResponseEntity`** status codes (`201 Created + Location`, `204 No Content`), and **5.** Handle errors cleanly in one **`@RestControllerAdvice`** returning RFC 7807 `ProblemDetail`.",
-            mentalModel: "Think of a bank teller:\n• Checks your form is valid (`@Valid Record`), hands real work to the back-office (`@Service`), returns stamped confirmation (`ResponseEntity`), and sends problems to customer support (`@RestControllerAdvice`) without crashing or leaking internal vault codes!",
-            whatItIs: "**5 Non-Negotiable Production Rules:**\n1. **DTO Isolation**: Never leak `@Entity` tables directly (stops `LazyInitializationException`, mass assignment hacks, and accidental password-hash leaks).\n2. **Input Validation (`@Valid`)**: Check `@NotBlank`, `@Email`, `@Positive` right at the border.\n3. **Idiomatic HTTP Codes**: `200 OK`, `201 Created` (+ `Location`), `204 No Content`, `400 Bad Request`, `404 Not Found`, `409 Conflict`.\n4. **Global Error Schema**: `@RestControllerAdvice` catches domain exceptions & validation failures into clean `ProblemDetail` JSON.\n5. **OpenAPI / Swagger Docs**: Document endpoints cleanly with `springdoc-openapi`.",
-            whyItExists: "• Ensures stable, self-documenting, secure APIs whose internal DB schemas can evolve without breaking mobile or frontend apps.",
+            quickAnswer: "Keep controllers thin: accept and return immutable Java Record DTOs instead of JPA entities, validate inputs with `@Valid`, return explicit `ResponseEntity` status codes (`201`, `204`), and centralize error formatting in `@RestControllerAdvice` using `ProblemDetail`.",
+            mentalModel: "Think of a bank teller at the front counter: the teller checks that your form is valid (`@Valid Record`), hands the real transaction to the back office (`@Service`), returns a stamped receipt (`ResponseEntity`), and routes any issues to customer support (`@RestControllerAdvice`) without exposing internal vault codes.",
+            whatItIs: "**5 Production Rules for REST Controllers:**\n1. **Isolate with DTO Records**: Never accept or return JPA `@Entity` objects directly (for example, `CreateUserReq` in and `UserRes` out). This prevents mass-assignment attacks, `LazyInitializationException`, and accidental password-hash leaks.\n2. **Validate at the Boundary**: Put `@NotBlank`, `@Email`, and `@Positive` on Record fields and add `@Valid` on `@RequestBody` so invalid requests fail immediately with `400 Bad Request`.\n3. **Return Accurate HTTP Codes**: Use `200 OK` for reads, `201 Created` with a `Location` header for creates, `204 No Content` for deletes, and `404`/`409` for missing or conflicting resources.\n4. **Centralize Errors with `@RestControllerAdvice`**: Catch domain exceptions (`ResourceNotFoundException`) and validation failures in one handler returning RFC 7807 `ProblemDetail` JSON, plus a catch-all `Exception.class` handler that logs stack traces server-side.\n5. **Document Contracts**: Generate live OpenAPI/Swagger specs automatically with `springdoc-openapi`.",
+            whyItExists: "Exposing raw database entities couples your public API contract to internal schema changes and creates security vulnerabilities like mass assignment. Without centralized exception handling, controllers fill with repetitive `try-catch` blocks and risk leaking raw stack traces or SQL table names.",
             flowDiagram: {
               title: "Production REST Controller & Global Exception Flow",
               subtitle: "Clean path from validated JSON DTO request to typed response or RFC 7807 ProblemDetail",
@@ -367,20 +397,25 @@ export const springBootScenariosCategory: Category = {
             codeDemo: {
               language: "java",
               code: "public record CreateUserReq(@NotBlank String name, @Email @NotBlank String email) {}\npublic record UserRes(UUID id, String name, String email) {}\n\n@RestController\n@RequestMapping(\"/api/v1/users\")\npublic class UserController {\n    private final UserService userService;\n    public UserController(UserService userService) { this.userService = userService; }\n\n    @PostMapping\n    public ResponseEntity<UserRes> create(@Valid @RequestBody CreateUserReq req) {\n        UserRes created = userService.create(req);\n        URI loc = ServletUriComponentsBuilder.fromCurrentRequest().path(\"/{id}\")\n            .buildAndExpand(created.id()).toUri();\n        return ResponseEntity.created(loc).body(created);\n    }\n}\n\n@RestControllerAdvice\npublic class ApiExceptionHandler {\n    @ExceptionHandler(ResourceNotFoundException.class)\n    public ProblemDetail handleNotFound(ResourceNotFoundException ex) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());\n    }\n}",
-              explanation: "Notice clean constructor injection, Record DTOs, automatic `@Valid` verification, RESTful `201 Created + Location` header, and unified `ProblemDetail` errors."
+              explanation: "This pattern combines constructor injection, immutable Record DTOs, `@Valid` input checks, a `201 Created` response with `Location`, and centralized `ProblemDetail` error handling."
             },
-            tradeoffs: "• **DTO Mapping Cost**: Mapping Entities <-> DTOs adds a tiny mapping step (use MapStruct or simple Record `.from(...)` factory methods) — well worth the safety and decoupling.",
+            tradeoffs: "• **DTO Mapping Boilerplate vs Safety**: Mapping between entities and DTOs adds a thin translation step (via MapStruct or static `.from(...)` factories), but it completely protects your API contract and prevents entity leaks.\n• **Filter Gap Reminder**: Exceptions thrown inside Servlet/Security filters happen before `DispatcherServlet` and require `AuthenticationEntryPoint` or forwarding to `HandlerExceptionResolver`.",
             followUpQuestions: [
               {
                 "question": "How do you prevent Mass Assignment attacks in Spring MVC controllers?",
-                "answer": "• Never bind incoming `@RequestBody` directly into a JPA `@Entity` (where an attacker could inject `\"role\": \"ADMIN\"` into JSON!) — bind strictly into explicit Request DTO Records containing only allowed input fields."
+                "answer": "Never bind `@RequestBody` directly into a JPA `@Entity`, where a client could inject extra fields like `\"role\": \"ADMIN\"` into JSON. Bind strictly into explicit Request DTO Records containing only allowed input fields."
               },
               {
-                "question": "Why wrap controller inputs strictly in Java **Record Request DTOs + `@Valid`** rather than accepting `@Entity` classes directly in `@RequestBody`?",
-                "answer": "Exposing raw JPA `@Entity` parameters creates **Mass Assignment Vulnerabilities** (`attacker sends {\"role\": \"ADMIN\", \"balance\": 99999}` bound silently straight to Hibernate columns!) plus breaks API versioning on DB edits."
+                "question": "Why wrap controller inputs in Java Record Request DTOs with `@Valid` rather than accepting `@Entity` classes directly?",
+                "answer": "Accepting raw `@Entity` parameters creates mass-assignment vulnerabilities (extra JSON fields map straight to database columns), triggers `LazyInitializationException`, and breaks API versioning whenever database tables evolve."
               }
             ],
-            usedInProduction: "• Standard REST API blueprint across public & internal Spring Boot 3 microservices.",
+            usedInProduction: "Public and internal Spring Boot 3 microservices standardize on thin controllers, Record DTOs, OpenAPI generation, and `@RestControllerAdvice` returning `ProblemDetail`.",
+            importantTakeaways: [
+              "Never expose JPA `@Entity` objects in `@RequestBody` or controller return types.",
+              "Always pair `@Valid` on Record DTOs with a single `@RestControllerAdvice` returning `ProblemDetail`.",
+              "Use accurate HTTP statuses (`201 + Location`, `204`, `404`, `409`) and never return `200 OK` with an error body."
+            ],
             relatedTopics: ["sb-rest-1", "sb-global-exception-handling", "sb-problem-details-rfc7807"]
           }
         },
@@ -391,10 +426,10 @@ export const springBootScenariosCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "**URI Path versioning** (`/api/v1/orders`) puts version right in the path — easy to test, route, and cache (best for most public REST APIs!). **Header / Accept versioning** (`X-API-Version: 2` or `Accept: application/vnd.app.v2+json`) keeps URLs pure but needs extra gateway/CDN `Vary` setup. **Query Param** (`?version=2`) is simple for testing, but pollutes filter params.",
-            mentalModel: "Think of software documentation:\n• **URI Versioning (`/v1/`, `/v2/`)**: Clear V1 and V2 signs right on the street address.\n• **Header Versioning**: Same building address, but you hand a version tag at reception.",
-            whatItIs: "**Choosing Cleanly:**\n• **URI Path Versioning (`/api/v1/products`)**: Top choice (Stripe, Twilio, AWS). Explicit in logs, curl, Swagger, and CDN caches.\n• **Accept / Media Type Versioning (`produces = \"application/vnd.revizo.v2+json\"`)**: Best when strict REST resource URLs matter (GitHub style).\n• **Custom Header (`headers = \"X-API-Version=2\"`)**: Clean for internal B2B microservices.\n\n**Concrete Versioning Recommendation:**\nPublic external REST teams overwhelmingly standardize on **URI Major Versioning** (`/api/v1/orders`, `/api/v2/orders`) because CDN caching, browser testing, and API Gateway routing stay crystal explicit—whereas header/media-type schemes (`Accept: application/vnd.orders.v2+json`) complicate curl debugging & browser GETs.",
-            whyItExists: "• Mobile clients upgrade slowly; versioning lets you ship breaking API changes in `v2` without breaking thousands of `v1` app users.",
+            quickAnswer: "URI path versioning (`/api/v1/orders`) embeds the version in the URL, making routing, browser testing, and CDN caching straightforward. Header or `Accept` media-type versioning keeps URLs clean but requires extra `Vary` header rules at gateways and caches.",
+            mentalModel: "Think of two ways to run an updated office: URI versioning (`/v1/`, `/v2/`) puts separate V1 and V2 signs right on the street address, while header versioning keeps one street address and asks visitors to hand a version badge to reception.",
+            whatItIs: "**How the 3 Strategies Compare in Practice:**\n1. **URI Path Versioning (`/api/v1/products`)**: The industry default used by Stripe, Twilio, and AWS. Every request URL in logs, curl commands, OpenAPI specs, and CDN caches is self-explanatory.\n2. **Media-Type / `Accept` Versioning (`produces = \"application/vnd.revizo.v2+json\"`)**: Keeps resource URLs constant (used by GitHub), but requires clients to set custom `Accept` headers and forces CDNs to cache by `Vary: Accept`.\n3. **Custom Header or Query Param (`X-API-Version: 2` / `?version=2`)**: Custom headers work well for internal B2B gateways; query parameters are easy to test quickly in browsers but mix version metadata with filter parameters.\n\n**Recommended Production Workflow:**\n• Keep backward-compatible changes (like adding optional JSON fields) inside `/v1/` as long as possible.\n• Only bump to `/v2/` on breaking changes, keep shared business logic in one service, and return RFC `Deprecation` and `Sunset` headers on `/v1/` before retirement.",
+            whyItExists: "Mobile clients and partner integrations cannot upgrade simultaneously whenever an API payload changes. Versioning lets teams ship breaking schema updates in `/v2/` without breaking thousands of active `/v1/` callers.",
             comparisonTable: {
               title: "API Versioning Strategies Matrix",
               headers: ["Strategy", "Syntax", "CDN / Browser Friendly?", "Real-World Examples"],
@@ -438,20 +473,25 @@ export const springBootScenariosCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@RestController\npublic class ProductVersioningController {\n    // ✅ 1. URI Path Versioning (Most widely used!)\n    @GetMapping(\"/api/v1/products/{id}\")\n    public ProductV1 getV1(@PathVariable Long id) { return service.getV1(id); }\n\n    @GetMapping(\"/api/v2/products/{id}\")\n    public ProductV2 getV2(@PathVariable Long id) { return service.getV2(id); }\n\n    // 2. Header Versioning\n    @GetMapping(value = \"/api/products/{id}\", headers = \"X-API-Version=2\")\n    public ProductV2 getHeaderV2(@PathVariable Long id) { return service.getV2(id); }\n}",
-              explanation: "Also support a clear deprecation policy (e.g., return HTTP `Deprecation: true` and `Sunset` headers on `/v1/` routes 6 months before shutdown)."
+              explanation: "Return `Deprecation: true` and `Sunset` HTTP headers on `/v1/` endpoints months before shutdown so integrators get automated warning."
             },
-            tradeoffs: "• **Avoid over-versioning**: Try keeping responses backwards-compatible first (add optional fields rather than bumping versions unnecessarily) so you don't maintain 5 dead versions.",
+            tradeoffs: "• **URI Path vs Header Purity**: URI versioning is effortless for gateways, CDNs, and curl debugging; header versioning preserves pure REST URLs at the cost of `Vary` cache complexity.\n• **Avoid Over-Versioning**: Prefer additive, backward-compatible JSON changes so you are not maintaining five parallel API versions.",
             followUpQuestions: [
               {
                 "question": "How do you avoid duplicating all Controller/Service code between /v1/ and /v2/?",
-                "answer": "• Keep core business logic in one shared `Service` using the latest internal domain model, and map cleanly into `ProductV1` vs `ProductV2` DTOs at the API adapter layer!"
+                "answer": "Keep core business logic inside one shared `Service` working on the latest internal domain model, and map into `ProductV1` versus `ProductV2` DTOs only at the controller adapter layer."
               },
               {
-                "question": "How do you sunset deprecated `/api/v1/` endpoints smoothly without angering mobile/partner integrators?",
-                "answer": "Log client `User-Agent`/`API-Key` traffic continuously, emit standard `Deprecation: true` + `Sunset: Wed, 01 Jul 2026` RFC headers in `/v1` responses, and proactively notify straggler partner owners weeks ahead of shutoff!"
+                "question": "How do you sunset deprecated `/api/v1/` endpoints smoothly without surprising mobile or partner integrators?",
+                "answer": "Track caller `User-Agent` or API-key metrics on `/v1/`, emit standard `Deprecation: true` and `Sunset` RFC headers in responses, and notify remaining high-volume callers weeks ahead of shutoff."
               }
             ],
-            usedInProduction: "• API Gateways (Spring Cloud Gateway / Kong / Envoy) route `/v1/` and `/v2/` cleanly with metrics tracking `v1` traffic drop-off before retirement.",
+            usedInProduction: "API gateways such as Spring Cloud Gateway, Kong, and Envoy route `/v1/` and `/v2/` separately while metrics dashboards track `v1` traffic decay before sunset.",
+            importantTakeaways: [
+              "Default to URI major versioning (`/api/v1/...`) for public REST APIs because it is explicit, cacheable, and easy to debug.",
+              "Avoid duplicating business logic—share one service and map to `V1` / `V2` DTOs at the API boundary.",
+              "Prefer backward-compatible additive fields before bumping to a new major version."
+            ],
             relatedTopics: ["sb-api-versioning", "sb-rest-1", "sb-spring-cloud-gateway"]
           }
         },
@@ -462,10 +502,11 @@ export const springBootScenariosCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "A **JWT** has 3 Base64-encoded parts separated by dots (`Header.Payload.Signature`). On login, your backend verifies credentials and **signs** the claims (`sub`, `roles`, `exp`) with a secret (`HS256`) or private RSA key (`RS256`). On every API call, `OncePerRequestFilter` verifies the signature mathematically and checks `exp > now` before trusting the user.",
-            mentalModel: "Think of a wax-sealed letter:\n• Anyone can read the unsealed message (`Header.Payload` are just Base64, NOT encrypted!).\n• Only the server holds the signet ring (`Secret/Private Key`) that stamps the **Signature** — if a hacker flips `\"role\":\"USER\"` to `\"ADMIN\"` by even 1 bit, the signature check instantly fails!",
-            whatItIs: "**The 3 Parts & Lifecycle of a JWT:**\n1. **Header**: Signing algorithm (`HS256` symmetric or `RS256` asymmetric).\n2. **Payload (Claims)**: Identity + expiry (`sub`, `roles`, `iat`, `exp`). **Never put passwords/secrets here!**\n3. **Signature**: Cryptographic proof computed over `Header + \".\" + Payload`.\n\n**HS256 vs RS256 (Interview Favorite!):**\n**`HS256` (Symmetric):**\n• One shared secret key creates AND validates tokens. Simple for monoliths\n• Risky if shared across 30 services.\n**`RS256` (Asymmetric — Microservices Gold Standard):**\n• Auth server signs with a **Private Key**\n• All other microservices verify safely using the **Public Key (`JWKS`)**!",
-            whyItExists: "• Lets distributed microservices verify user identity & roles mathematically in <1ms without querying a central session table on every API call.",
+            quickAnswer: "A JWT has three Base64Url parts (`Header.Payload.Signature`) signed with a shared secret (`HS256`) or private RSA key (`RS256`). On login the server signs claims (`sub`, `roles`, `exp`); on each API request a filter verifies the signature and expiry before authenticating the caller.",
+            mentalModel: "Think of a wax-sealed postcard: anyone can read the message (`Header` and `Payload` are only Base64-encoded, not encrypted), but only the server holds the signet ring (`Secret` or `Private Key`) that stamps the `Signature`—so changing even one character in `\"role\":\"USER\"` immediately breaks verification.",
+            whatItIs: "**The 3 JWT Parts & Verification Steps:**\n1. **Header**: Specifies token type (`JWT`) and signing algorithm (`HS256` symmetric or `RS256` asymmetric).\n2. **Payload (Claims)**: Carries user identity and metadata such as `sub` (subject/user ID), `roles`, `iat` (issued at), and `exp` (expiration). Never place passwords or secrets here.\n3. **Signature**: Cryptographic hash computed over `base64Url(Header) + \".\" + base64Url(Payload)` using the signing key.\n\n**Choosing `HS256` vs `RS256`:**\n• **`HS256` (Symmetric)**: One shared secret both signs and verifies tokens—simple for a single service, risky to distribute across dozens of microservices.\n• **`RS256` (Asymmetric)**: The Auth server signs with a Private Key, and downstream microservices verify safely using the Public Key fetched from a `JWKS` endpoint.",
+            whyItExists: "Stateful session cookies require every microservice to query a central database or Redis session store on every API request. Signed JWTs let distributed services verify identity, roles, and expiration locally in under a millisecond without a network hop.",
+            internalWorking: "1. During login (`POST /login`), `AuthenticationManager` validates credentials and `JwtTokenService` builds claims with a short `exp` (10–15 minutes) and signs the compact `Header.Payload.Signature` string.\n2. On subsequent calls with `Authorization: Bearer <token>`, a Spring Security `OncePerRequestFilter` extracts the token, recomputes/verifies the signature via `SecretKey` or `PublicKey`, and checks `exp > now`.\n3. If valid, the filter creates a `UsernamePasswordAuthenticationToken` (or `JwtAuthenticationToken` in Spring OAuth2 Resource Server) and stores it in `SecurityContextHolder` for the duration of the request.",
             comparisonTable: {
               title: "HS256 vs RS256 JWT Signing",
               headers: ["Algorithm", "Keys Used", "Who Can Verify?", "Best For"],
@@ -509,20 +550,25 @@ export const springBootScenariosCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@Service\npublic class JwtTokenService {\n    // Store base64 256+ bit secret safely in Env Var / Vault!\n    private final SecretKey key = Keys.hmacShaKeyFor(secretString.getBytes(StandardCharsets.UTF_8));\n\n    // 1. GENERATE & SIGN (Login)\n    public String generateAccessToken(String username, List<String> roles) {\n        Instant now = Instant.now();\n        return Jwts.builder()\n            .subject(username)\n            .claim(\"roles\", roles)\n            .issuedAt(Date.from(now))\n            .expiration(Date.from(now.plus(15, ChronoUnit.MINUTES)))\n            .signWith(key)\n            .compact();\n    }\n\n    // 2. VERIFY & PARSE (Every Request in Filter)\n    public Claims parseAndVerify(String token) {\n        return Jwts.parser().verifyWith(key).build()\n            .parseSignedClaims(token).getPayload(); // Throws JwtException if expired or tampered!\n    }\n}",
-              explanation: "Notice modern JJWT 0.12+ uses `Jwts.parser().verifyWith(key).build().parseSignedClaims(token)` (clean non-deprecated API) and sets a short 15-minute expiration."
+              explanation: "JJWT 0.12+ uses `Jwts.parser().verifyWith(key).build().parseSignedClaims(token)` and pairs short 15-minute access tokens with refresh tokens for safety."
             },
-            tradeoffs: "• **Logout / Ban Limitation**: Keep access tokens short-lived (10–15 min) + use Refresh Tokens stored in DB/Redis so compromised sessions cannot stay valid indefinitely.",
+            tradeoffs: "• **Stateless Verification vs Instant Revocation**: JWTs avoid session lookups on every request, **but** cannot be invalidated early without extra state.\n• **Mitigation**: Keep access tokens short-lived (10–15 minutes) and pair them with revocable Refresh Tokens stored in Redis or a database.",
             followUpQuestions: [
               {
                 "question": "Can a user read what is inside a JWT payload without knowing the secret key?",
-                "answer": "• **Yes!** Header and Payload are merely Base64Url-encoded (not encrypted!).\n• Anyone can decode a JWT at `jwt.io` — **NEVER store passwords, SSNs, or secrets inside a JWT payload**!"
+                "answer": "Yes—both the Header and Payload are only Base64Url-encoded, not encrypted. Anyone can decode them with a standard Base64 decoder, so never store passwords, SSNs, or secrets inside JWT claims."
               },
               {
-                "question": "How do you revoke a compromised stateless JWT token immediately (`logout / banned user`) before its 15-minute expiry?",
-                "answer": "Either store compromised `jti` token IDs briefly inside a fast **`15m`-TTL Redis Blacklist** (`checked only on sensitive endpoints / logout`), OR rotate user's `token_version` integer inside Redis Session Cache cleanly!"
+                "question": "How do you revoke a compromised stateless JWT token immediately (`logout` or banned user) before its 15-minute expiry?",
+                "answer": "Store revoked `jti` token IDs in a short-TTL Redis blocklist matching the 15-minute expiry window, or track a per-user `tokenVersion` integer in Redis so bumping it invalidates older tokens immediately."
               }
             ],
-            usedInProduction: "• Standard stateless auth mechanism paired with Spring Security 6 `OncePerRequestFilter` or OAuth2 Resource Server (`RS256` + JWKS).",
+            usedInProduction: "Stateless Spring Security 6 APIs pair short-lived JWTs with `OncePerRequestFilter` or Spring OAuth2 Resource Server using `RS256` and public `JWKS` endpoints.",
+            importantTakeaways: [
+              "JWT payloads are Base64Url-encoded (readable by anyone), not encrypted—never put secrets in claims.",
+              "Prefer `RS256` (private sign, public JWKS verify) across microservices so downstream services never hold signing keys.",
+              "Keep access tokens short-lived (10–15 min) and use refresh tokens or a Redis `jti` blocklist for revocation."
+            ],
             relatedTopics: ["sb-jwt-authentication-flow", "sb-oauth2-resource-server", "sb-session-management-stateless"]
           }
         }

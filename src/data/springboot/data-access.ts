@@ -16,27 +16,32 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Spring Data JPA builds a layer over JPA/Hibernate so you don't have to write boilerplate DAO code. You only declare an interface extending `JpaRepository<Entity, ID>` (plus method names like `findByEmail()`), and Spring generates the actual implementation and SQL queries automatically at startup.",
-            mentalModel: "Think of an executive assistant:\n• Instead of writing 50 lines of `EntityManager` / JDBC code for every table, you simply write `findByDepartment(\"IT\")` on an interface.\n• Spring reads the method name at startup, generates the SQL behind the scenes, and runs it safely.",
-            whatItIs: "**What Spring Data JPA Gives You Out of the Box:**\n• **Zero DAO Boilerplate**: Extending `JpaRepository<User, Long>` instantly gives you `save()`, `findById()`, `findAll()`, `delete()`, `count()`.\n• **Derived Queries**: Parse method names into SQL automatically (`findByStatusAndActiveTrue`).\n• **`@Query` (JPQL & Native SQL)**: Write custom queries right on the interface method.\n• **Built-in Pagination & Sorting**: Pass a `Pageable` object to slice results cleanly.\n• **Auditing**: Auto-fill `@CreatedDate`, `@LastModifiedDate`, `@CreatedBy`.",
-            whyItExists: "• Plain JDBC and manual `EntityManager` DAOs forced developers to repeat connection handling, `PreparedStatement` binding, transaction logic, and pagination queries across every entity.",
+            quickAnswer: "Spring Data JPA eliminates boilerplate JDBC and `EntityManager` DAO code by generating repository implementations at startup. You simply declare an interface extending `JpaRepository<Entity, ID>` with method names like `findByDepartment()`, and Spring builds and executes the SQL automatically.",
+            mentalModel: "Think of an executive assistant: instead of writing 50 lines of manual `PreparedStatement` and connection cleanup code for every table, you simply declare `findByDepartment(\"Engineering\", pageable)` on an interface, and Spring derives the SQL and manages transactions automatically.",
+            whatItIs: "**What Spring Data JPA Gives You Automatically:**\n1. **Zero DAO Boilerplate**: Extending `JpaRepository<Employee, Long>` provides `save()`, `findById()`, `findAll()`, `deleteById()`, and `count()` out of the box via Spring's generated `SimpleJpaRepository` proxy.\n2. **Derived Query Methods**: Spring parses method names like `findByStatusAndActiveTrue` at startup into validated JPQL queries.\n3. **Custom `@Query` Support**: Write portable JPQL or vendor-specific Native SQL directly on interface methods.\n4. **Built-In Pagination & Sorting**: Pass a `Pageable` argument (such as `PageRequest.of(0, 20)`) to slice large datasets cleanly.\n5. **Entity Auditing**: Automatically populate `@CreatedDate`, `@LastModifiedDate`, and `@CreatedBy` fields on inserts and updates.",
+            whyItExists: "Plain JDBC and raw Hibernate `EntityManager` DAOs forced developers to repeat connection acquisition, parameter binding, `ResultSet` mapping, and pagination boilerplate for every database table. Spring Data JPA removes that repetition while keeping Hibernate's power accessible.",
             codeDemo: {
               language: "java",
               code: "// 1. Define JPA Entity\n@Entity\n@Table(name = \"employees\")\npublic class Employee {\n    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n    private String name;\n    private String department;\n}\n\n// 2. Declare Interface ONLY — Spring generates implementation at startup!\npublic interface EmployeeRepo extends JpaRepository<Employee, Long> {\n    // Auto-generated SQL: SELECT * FROM employees WHERE department = ?\n    Page<Employee> findByDepartment(String department, Pageable pageable);\n}\n\n// 3. Call from Service\n// Page<Employee> page = repo.findByDepartment(\"Engineering\", PageRequest.of(0, 20));",
-              explanation: "Spring generates a runtime proxy implementation (`SimpleJpaRepository`) for `EmployeeRepo` and validates derived method property names at app startup."
+              explanation: "Spring creates a runtime JDK dynamic proxy backed by `SimpleJpaRepository` for `EmployeeRepo` and validates derived property names (`department`) when the application boots."
             },
-            tradeoffs: "• **Hidden SQL Trap**: Developers forget what SQL JPA emits — enable `spring.jpa.show-sql=true` (in dev) and watch for **N+1 queries**.\n• **Complex Bulk/Analytics**: For massive multi-million row batch inserts or heavy analytical SQL, `JdbcTemplate` / jOOQ / Native Queries often outperform JPA.",
+            tradeoffs: "• **Productivity vs Hidden SQL**: Spring Data JPA speeds up CRUD development dramatically, **but** developers can miss expensive SQL like N+1 queries—enable `show-sql` in dev and assert query counts in tests.\n• **Bulk & Analytics Limits**: For multi-million-row batch ETL or heavy analytical SQL, `JdbcTemplate`, jOOQ, or Native Queries outperform ORM entity tracking.",
             followUpQuestions: [
               {
                 question: "What is the difference between save() and saveAll() in Spring Data JPA?",
-                answer: "• Calling `save()` inside a loop makes separate repository proxy calls each time.\n• `saveAll()` wraps all entities in one transaction and allows Hibernate JDBC batching (`hibernate.jdbc.batch_size=50`) if ID strategy isn't `IDENTITY`."
+                answer: "Calling `save()` inside a loop enters the repository proxy and transaction boundary on every iteration. Calling `saveAll()` wraps the entire list in one transaction and lets Hibernate group inserts with JDBC batching (`hibernate.jdbc.batch_size=50`) when using `SEQUENCE` IDs."
               },
               {
                 question: "Why does GenerationType.IDENTITY disable Hibernate JDBC insert batching?",
-                answer: "• Because Hibernate needs each entity's database-generated primary key immediately after insert.\n• Use `GenerationType.SEQUENCE` (Postgres/Oracle) so Hibernate can pre-fetch IDs in batches and batch `INSERT` statements together."
+                answer: "With `IDENTITY`, the database assigns the primary key only when each `INSERT` executes, so Hibernate must flush rows one by one to read each generated ID. Switch to `GenerationType.SEQUENCE` on PostgreSQL or Oracle so Hibernate can pre-allocate IDs and batch `INSERT` statements together."
               }
             ],
-            usedInProduction: "• At DoorDash and SaaS enterprises, Spring Data JPA handles standard CRUD + specifications while heavy analytics use native queries or read replicas.",
+            usedInProduction: "SaaS and delivery platforms use Spring Data JPA for core domain CRUD and `Specification` filters while offloading heavy analytical reporting to native SQL or read replicas.",
+            importantTakeaways: [
+              "Spring Data JPA generates `SimpleJpaRepository` proxies at startup and validates derived method names immediately.",
+              "Always watch generated SQL—convenience methods can hide N+1 queries or unindexed scans.",
+              "Use `GenerationType.SEQUENCE` instead of `IDENTITY` when you need Hibernate JDBC insert batching."
+            ],
             relatedTopics: ["sb-crud-vs-jpa-repo", "sb-n-plus-1-problem", "sb-jpa-entity-lifecycle"]
           }
         },
@@ -47,10 +52,10 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`Repository` is an empty marker interface. **`CrudRepository`** adds save/find/delete. **`PagingAndSortingRepository`** adds `Pageable`/`Sort` pagination. **`JpaRepository`** combines everything and adds JPA-specific features like `flush()`, `saveAndFlush()`, and batch deletes.",
-            mentalModel: "Think of driver's licenses:\n• `Repository` = Learner permit (identifies interface).\n• `CrudRepository` = Car license (basic CRUD).\n• `PagingAndSortingRepository` = Van license (+ sorting/pages).\n• `JpaRepository` = Commercial license (full JPA batching, `flush()`, entity references).",
-            whatItIs: "**Exact Hierarchy & Spring Data 3.x Upgrade:**\n• **`Repository<T, ID>`**: Base marker interface (lets you expose ONLY safe methods like `findById` and `save`, hiding `deleteAll()`!).\n• **`CrudRepository<T, ID>`**: Basic CRUD (`save`, `findById`, `delete`). Returns `Iterable<T>` for `findAll()`.\n• **`ListCrudRepository<T, ID>` (Boot 3+ New!)**: Same CRUD, but returns clean **`List<T>`** instead of `Iterable<T>`.\n• **`PagingAndSortingRepository<T, ID>`**: Adds `findAll(Pageable)` and `findAll(Sort)`.\n• **`JpaRepository<T, ID>`**: Extends `ListCrudRepository` + `ListPagingAndSortingRepository` + JPA extras (`flush()`, `saveAndFlush()`, `getReferenceById()`, `deleteAllInBatch()`).",
-            whyItExists: "• Lets you choose the exact capability level needed — e.g., preventing accidental `deleteAllInBatch()` or `findAll()` calls on sensitive audit tables.",
+            quickAnswer: "`Repository` is an empty marker interface. `CrudRepository` adds basic save/find/delete, `PagingAndSortingRepository` adds `Pageable`/`Sort`, and `JpaRepository` combines them all (returning `List<T>` in Boot 3+) plus JPA extras like `flush()` and batch deletes.",
+            mentalModel: "Think of tiered driver's licenses: `Repository` is a learner permit (marks the interface for Spring), `CrudRepository` adds basic CRUD, `PagingAndSortingRepository` adds sorting and paging, and `JpaRepository` is the commercial license unlocking `flush()`, `getReferenceById()`, and batch operations.",
+            whatItIs: "**Exact Hierarchy & Spring Data 3.x Changes:**\n1. **`Repository<T, ID>`**: Empty base marker interface. Extending it directly lets you expose strictly two safe methods (`findById`, `save`) while blocking `deleteAll()` at compile time.\n2. **`CrudRepository<T, ID>`**: Provides standard CRUD (`save`, `findById`, `delete`), returning `Iterable<T>` from `findAll()`.\n3. **`ListCrudRepository<T, ID>` (Spring Boot 3+)**: Same CRUD contract as `CrudRepository`, but returns `List<T>` instead of `Iterable<T>`.\n4. **`PagingAndSortingRepository<T, ID>`**: Adds `findAll(Sort)` and `findAll(Pageable)`.\n5. **`JpaRepository<T, ID>`**: Combines `ListCrudRepository`, `ListPagingAndSortingRepository`, and JPA-specific features (`flush()`, `saveAndFlush()`, `getReferenceById()`, `deleteAllInBatch()`).",
+            whyItExists: "Exposing every destructive or unpaged method like `deleteAll()` or `findAll()` on sensitive tables is risky. Tiered repository interfaces let teams choose either full JPA convenience or a locked-down contract.",
             comparisonTable: {
               title: "Spring Data Repository Hierarchy",
               headers: ["Interface", "Extra Methods Added", "`findAll()` Return Type", "When to Use"],
@@ -65,20 +70,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "// 1. Default Choice: Full JPA features + List<T> return type\npublic interface OrderRepository extends JpaRepository<Order, UUID> {\n    // Includes save, saveAll, findById, flush, Page<Order> findAll(Pageable)...\n}\n\n// 2. Safety Pattern: Custom read-only / limited repository extending Repository<T, ID>\npublic interface ReadOnlyAuditRepository extends Repository<AuditLog, Long> {\n    Optional<AuditLog> findById(Long id);\n    Slice<AuditLog> findByActorId(String actorId, Pageable pageable);\n    // Notice: NO deleteAll() or unpaged findAll() exists at compile time!\n}",
-              explanation: "Extending `Repository<T, ID>` directly is a clean DDD trick to lock out dangerous methods like `deleteAll()` or unpaged `findAll()`."
+              explanation: "Extending `Repository<T, ID>` directly is a practical Domain-Driven Design pattern to hide destructive methods like `deleteAll()` or unpaged `findAll()` at compile time."
             },
-            tradeoffs: "• **Dangerous method in `JpaRepository`**: `deleteAllInBatch()` runs raw `DELETE FROM table` SQL — it skips JPA `@PreRemove` callbacks and cascade rules.\n• **`findAll()` trap**: Never call `findAll()` on a table with millions of rows without `Pageable`.",
+            tradeoffs: "• **`deleteAllInBatch()` Caveat**: Unlike `deleteAll()`, `deleteAllInBatch()` executes a single `DELETE FROM table` SQL statement and skips JPA `@PreRemove` callbacks and `CascadeType.REMOVE` rules.\n• **Unpaged `findAll()` Danger**: Never call unpaged `findAll()` on production tables with millions of rows—always pass `Pageable`.",
             followUpQuestions: [
               {
                 "question": "What is the difference between save() and saveAndFlush()?",
-                "answer": "• **`save()`** holds changes in Hibernate's memory until transaction commit (or flush).\n• **`saveAndFlush()`** pushes the `INSERT`/`UPDATE` SQL to the database immediately so subsequent native queries or triggers inside the same transaction see the update."
+                "answer": "`save()` keeps pending changes in Hibernate's Persistence Context until transaction commit or an automatic flush. `saveAndFlush()` sends the `INSERT` or `UPDATE` SQL immediately so later native queries or DB triggers in the same transaction see the change."
               },
               {
-                "question": "Why avoid extending bloated `JpaRepository` blindly inside strict hexagonal domain services (`ListCrudRepository` alternative)?",
-                "answer": "Spring Data 3 added `ListCrudRepository` returning clean `List<T>` instead of `Iterable<T>` without tying domain contracts to Hibernate-specific `flush()` / `getReferenceById()` leaks!"
+                "question": "Why avoid extending `JpaRepository` inside strict hexagonal domain contracts when `ListCrudRepository` is available?",
+                "answer": "Spring Data 3 added `ListCrudRepository` so domain repositories get clean `List<T>` return types without leaking Hibernate-specific methods like `flush()` or `getReferenceById()`."
               }
             ],
-            usedInProduction: "• Default choice is `JpaRepository`\n• High-security audit repositories extend `Repository<T, ID>` to restrict deletions.",
+            usedInProduction: "Most CRUD services default to `JpaRepository`, while compliance and audit domains extend `Repository<T, ID>` directly to forbid bulk deletions.",
+            importantTakeaways: [
+              "Default to `JpaRepository<T, ID>` for standard JPA services, or `Repository<T, ID>` to restrict dangerous methods.",
+              "Spring Boot 3 added `ListCrudRepository` and `ListPagingAndSortingRepository` returning `List<T>` instead of `Iterable<T>`.",
+              "Remember `deleteAllInBatch()` bypasses JPA cascades and lifecycle callbacks."
+            ],
             relatedTopics: ["sb-jpa-1", "sb-jpa-pagination-sorting", "sb-derived-queries-jpql"]
           }
         },
@@ -89,10 +99,11 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "A JPA entity moves through 4 states: **1. Transient** (plain `new` object, not in DB), **2. Managed/Persistent** (tracked by Hibernate inside an active transaction — changes auto-save via dirty checking!), **3. Detached** (transaction closed, no longer tracked), and **4. Removed** (scheduled for `DELETE`). `CascadeType` propagates saves/deletes to children, while `orphanRemoval = true` deletes children removed from a parent collection.",
-            mentalModel: "Think of editing a file in Google Drive:\n• **Transient**: Draft note in your notepad (Drive doesn't know it exists).\n• **Managed**: Open Google Doc with live auto-save (`Dirty Checking` saves changes automatically).\n• **Detached**: You closed the browser tab (changes aren't tracked until you call `save()`/`merge()`).\n• **Removed**: Moved to Trash (deleted when transaction commits).",
-            whatItIs: "**The 4 Entity States Explained Simply:**\n1. **Transient**: Created via `new Order()`. Has no DB row and is NOT tracked by Hibernate.\n2. **Managed (Persistent)**: Loaded via `findById()` or saved via `save()` inside `@Transactional`. Hibernate tracks every setter (`order.setStatus(\"PAID\")`) and auto-updates SQL at commit (**Dirty Checking**) without calling `save()` again!\n3. **Detached**: Transaction/Session closed (e.g., returned to Controller). Further setter calls do nothing unless re-attached via `save()` (`entityManager.merge()`).\n4. **Removed**: Marked via `delete(order)`. SQL `DELETE` executes on flush/commit.\n\n**`CascadeType.REMOVE` vs `orphanRemoval = true`:**\n• **`CascadeType.ALL` / `REMOVE`**: Deletes child rows when the **parent** (`Order`) itself is deleted.\n• **`orphanRemoval = true`**: ALSO deletes a child (`OrderItem`) if you remove it from `order.getItems().remove(item)` while the parent `Order` stays alive!",
-            whyItExists: "• Understanding Managed vs Detached explains why Hibernate sometimes auto-saves edits without `repo.save()`, and why `LazyInitializationException` happens in Detached state.",
+            quickAnswer: "A JPA entity moves through four states: Transient (`new` object), Managed (tracked in an active Session with auto-saved dirty checking), Detached (Session closed), and Removed (queued for `DELETE`). `CascadeType` propagates operations to children, while `orphanRemoval` deletes children dropped from a parent list.",
+            mentalModel: "Think of editing a document: Transient is a local draft in Notepad, Managed is an open Google Doc with live auto-save (`Dirty Checking`), Detached is closing the browser tab so edits stop syncing until you reopen/merge, and Removed is moving the file to Trash.",
+            whatItIs: "**The 4 Entity Lifecycle States (Tracing an `Order`):**\n1. **Transient**: Created via `new Order()`. No database row exists and Hibernate does not track it.\n2. **Managed (Persistent)**: Loaded by `orderRepo.findById(id)` or saved via `save()` inside `@Transactional`. Calling `order.setStatus(\"PAID\")` is tracked automatically (**Dirty Checking**) and emits SQL `UPDATE` at commit without another `save()`.\n3. **Detached**: Once `@Transactional` ends and the Hibernate Session closes, the `Order` is detached—setter calls do nothing unless re-attached via `save()` (`entityManager.merge()`), and untouched lazy associations fail.\n4. **Removed**: Marked via `orderRepo.delete(order)`, issuing `DELETE` on flush/commit.\n\n**`CascadeType.REMOVE` vs `orphanRemoval = true`:**\n• **`CascadeType.REMOVE` (or `ALL`)**: Deletes child `OrderItem` rows only when the parent `Order` itself is deleted.\n• **`orphanRemoval = true`**: Also deletes an `OrderItem` when you remove it from `order.getItems().remove(0)` while keeping the parent `Order` alive.",
+            whyItExists: "Understanding Managed versus Detached states explains why Hibernate saves entity modifications automatically inside `@Transactional` without calling `save()`, and why touching lazy fields after a transaction closes throws `LazyInitializationException`.",
+            internalWorking: "1. When Hibernate loads a Managed entity into the Persistence Context (First-Level Cache), it stores an initial field-by-field snapshot array (`loadedState`) alongside the entity instance.\n2. At transaction flush/commit, Hibernate compares current getter/field values against that `loadedState` snapshot (**Dirty Checking**) and generates minimal `UPDATE` SQL for modified entities.\n3. If `orphanRemoval = true` is set on a `@OneToMany` collection, removing an element from the `PersistentBag` marks that child entity as `Removed` and emits a `DELETE` statement on flush.",
             comparisonTable: {
               title: "4 JPA Entity Lifecycle States",
               headers: ["State", "Row in DB?", "Tracked by Hibernate?", "How to Enter"],
@@ -138,20 +149,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@Entity\npublic class Order {\n    @Id @GeneratedValue private Long id;\n    private String status;\n\n    // Cascade ALL + orphanRemoval deletes an OrderItem if removed from this list!\n    @OneToMany(mappedBy = \"order\", cascade = CascadeType.ALL, orphanRemoval = true)\n    private List<OrderItem> items = new ArrayList<>();\n}\n\n@Transactional\npublic void markPaid(Long orderId) {\n    Order order = orderRepo.findById(orderId).orElseThrow(); // 1. Now MANAGED!\n    order.setStatus(\"PAID\");                                  // 2. Dirty Checking tracks this!\n    order.getItems().remove(0);                               // 3. orphanRemoval deletes child row!\n    // Notice: NO extra orderRepo.save(order) needed — SQL UPDATE & DELETE run on commit!\n}",
-              explanation: "Inside `@Transactional`, you don't need to call `orderRepo.save(order)` after modifying a fetched entity — Hibernate's dirty checking flushes updates automatically at commit."
+              explanation: "Inside `@Transactional`, you do not need to call `orderRepo.save(order)` after modifying a loaded entity—Hibernate dirty checking flushes the `UPDATE` and orphan `DELETE` automatically at commit."
             },
-            tradeoffs: "• **Cascade trap**: Never put `CascadeType.REMOVE` or `CascadeType.ALL` on `@ManyToOne` or `@ManyToMany` — deleting one child Order could accidentally cascade-delete a shared Customer or Product!",
+            tradeoffs: "• **Cascade Safety Rule**: Never put `CascadeType.REMOVE` or `CascadeType.ALL` on `@ManyToOne` or `@ManyToMany` links—deleting one `Order` could accidentally cascade-delete a shared `Customer` or `Product`!",
             followUpQuestions: [
               {
                 "question": "Why does repo.save(entity) execute an extra SELECT when given a Detached entity with a manually assigned ID?",
-                "answer": "• `SimpleJpaRepository.save()` checks if the ID is `null`.\n• For a new entity with an already-set UUID/String ID, Hibernate thinks it might exist and runs `SELECT` first (`merge()`), unless you implement `Persistable<ID>` with `isNew()`."
+                "answer": "`SimpleJpaRepository.save()` treats an entity as new only when its ID is `null` (by default). When you manually assign a UUID or String ID before saving, Spring calls `entityManager.merge()`, which executes a `SELECT` first to check if the row exists unless the entity implements `Persistable<ID>` with `isNew()`."
               },
               {
-                "question": "Compare `CascadeType.REMOVE` vs `orphanRemoval = true` cleanly on `@OneToMany` parent-child collections.",
-                "answer": "`CascadeType.REMOVE` deletes children ONLY when deleting the entire `Parent` entity; `orphanRemoval = true` ALSO deletes a child automatically if simply **removed from the collection list (`parent.getItems().remove(child)`)**!"
+                "question": "Compare `CascadeType.REMOVE` vs `orphanRemoval = true` on `@OneToMany` parent-child collections.",
+                "answer": "`CascadeType.REMOVE` deletes child rows only when the parent entity itself is deleted. `orphanRemoval = true` also deletes any child automatically when it is removed from the parent's collection (`parent.getItems().remove(child)`)."
               }
             ],
-            usedInProduction: "• Parent-child aggregates (`Order` -> `OrderItem`) use `CascadeType.ALL` + `orphanRemoval = true`, while `@ManyToOne` links keep cascades disabled for safety.",
+            usedInProduction: "Aggregate roots like `Order` -> `OrderItem` enable `CascadeType.ALL` and `orphanRemoval = true` on `@OneToMany`, while `@ManyToOne` links keep cascades disabled.",
+            importantTakeaways: [
+              "Managed entities auto-persist field edits at commit via dirty checking—no extra `repo.save()` is needed.",
+              "Use `orphanRemoval = true` when child rows cannot exist outside the parent collection.",
+              "Never put `CascadeType.REMOVE` on `@ManyToOne` or `@ManyToMany` associations."
+            ],
             relatedTopics: ["sb-jpa-1", "sb-lazy-initialization-exception", "sb-transaction-readonly"]
           }
         },
@@ -162,10 +178,10 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Use **Derived Query Methods** (`findByEmail`) for simple 1–2 column lookups, **`@Query` (JPQL)** for joins, DTO projections, and portable queries on Entity fields, and **Native SQL** (`nativeQuery = true`) only for database-specific features (PostgreSQL JSONB, Window Functions, CTEs) or complex performance tuning.",
-            mentalModel: "Think of ordering food:\n• **Derived query**: Pointing to a 2-word item on the menu (`findByEmail`).\n• **JPQL**: Customizing ingredients using standard kitchen language (works on any database).\n• **Native SQL**: Using a specialized Postgres-only brick oven directly.",
-            whatItIs: "**Decision Guide for Clean Repositories:**\n• **Derived Methods**: Great for short queries (`existsByEmail`, `findByStatus`). Stop using them once names grow past 2 conditions (`findByAAndBOrCOrderByD` becomes unreadable!).\n• **JPQL (`@Query`)**: Queries Java `@Entity` class/field names, not SQL table names. Checked at startup for typos, works across Postgres/MySQL/Oracle, supports `JOIN FETCH` and `SELECT new Dto(...)`.\n• **Native SQL (`nativeQuery = true`)**: Queries actual table/column names directly. Necessary for `JSONB`, CTEs (`WITH`), `INSERT ... ON CONFLICT` upserts, or `RANK() OVER (...)` window functions.",
-            whyItExists: "• Balances zero-code convenience on simple lookups with full raw SQL power when queries get complex.",
+            quickAnswer: "Use Derived Query Methods (`findByEmail`) for simple 1–2 field lookups, `@Query` JPQL for joins, DTO projections, and portable updates, and Native SQL (`nativeQuery = true`) for database-specific features like PostgreSQL `JSONB`, window functions, or CTEs.",
+            mentalModel: "Think of ordering at a restaurant: Derived methods are pointing to a two-word menu combo (`findByEmail`), JPQL is customizing ingredients in a standard kitchen language that works on any database, and Native SQL is using a specialized brick oven built only in Postgres.",
+            whatItIs: "**Decision Guide for Clean Repositories:**\n1. **Derived Query Methods**: Ideal for short lookups like `existsByEmail` or `findByCustomerIdAndStatus`. Stop using them once a method name grows past 2–3 conditions (`findByAAndBOrCOrderByD` hurts readability and couples method names to schema refactoring).\n2. **`@Query` (JPQL)**: Queries Java `@Entity` class and field names rather than SQL tables. Spring validates JPQL syntax at startup, keeps queries portable across Postgres/MySQL/Oracle, and supports `JOIN FETCH` and `SELECT new Dto(...)` projections.\n3. **Native SQL (`nativeQuery = true`)**: Queries raw table and column names directly. Choose it for Postgres `JSONB` operators (`->>`), `INSERT ... ON CONFLICT` upserts, CTEs (`WITH`), or window functions (`RANK() OVER (...)`).",
+            whyItExists: "Data access spans simple key lookups, multi-entity joins, and vendor-specific SQL tuning. Offering Derived queries, JPQL, and Native SQL lets teams match complexity without abandoning one repository interface.",
             comparisonTable: {
               title: "Derived Queries vs JPQL vs Native SQL",
               headers: ["Approach", "Queries Against", "Validated at Startup?", "DB Portable?", "Ideal Use Case"],
@@ -178,20 +194,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "public interface OrderRepository extends JpaRepository<Order, UUID> {\n    // 1. Derived: clean & short\n    List<Order> findByCustomerIdAndStatus(UUID customerId, OrderStatus status);\n\n    // 2. JPQL: clean JOIN FETCH avoiding N+1 queries\n    @Query(\"SELECT o FROM Order o JOIN FETCH o.items WHERE o.id = :id\")\n    Optional<Order> findWithItems(@Param(\"id\") UUID id);\n\n    // 3. Bulk Update: requires @Modifying(clearAutomatically = true) + @Transactional\n    @Modifying(clearAutomatically = true)\n    @Query(\"UPDATE Order o SET o.status = :status WHERE o.createdAt < :cutoff\")\n    int expireOldOrders(@Param(\"status\") OrderStatus status, @Param(\"cutoff\") Instant cutoff);\n\n    // 4. Native SQL: vendor-specific Postgres JSONB query\n    @Query(value = \"SELECT * FROM orders WHERE metadata->>'channel' = :ch\", nativeQuery = true)\n    List<Order> findByChannel(@Param(\"ch\") String channel);\n}",
-              explanation: "Always add `@Modifying(clearAutomatically = true)` on bulk `UPDATE`/`DELETE` JPQL queries so Hibernate clears stale cached entities from the Session."
+              explanation: "Always add `@Modifying(clearAutomatically = true)` on bulk `UPDATE` or `DELETE` JPQL queries so Hibernate clears stale cached entities from the Persistence Context."
             },
-            tradeoffs: "• **Native SQL Limitation**: Dynamic Spring `Sort` / `Pageable` needs an extra `countQuery = \"SELECT count(*) ...\"` on complex native queries.\n• **SQL Injection note**: Always use `:namedParam` binding — **never** concatenate user input strings inside `@Query`!",
+            tradeoffs: "• **Native SQL Pagination**: Using `Pageable` with complex native queries requires supplying an explicit `countQuery = \"SELECT count(*) ...\"`.\n• **SQL Injection Prevention**: Always bind inputs with `:namedParam`—never concatenate user strings into `@Query` strings.",
             followUpQuestions: [
               {
                 "question": "Why does @Modifying need clearAutomatically = true?",
-                "answer": "• Bulk `UPDATE`/`DELETE` bypasses Hibernate's First-Level Cache and hits the DB directly.\n• Without `clearAutomatically = true`, calling `findById()` right after inside the same transaction returns stale old values from memory!"
+                "answer": "Bulk `UPDATE` and `DELETE` queries bypass Hibernate's First-Level Cache and run straight against the database. Without `clearAutomatically = true`, calling `findById()` later in the same transaction returns stale entity values from memory."
               },
               {
-                "question": "When does a complex `findByStatusAndCreatedAtAfterAndCustomerTierInOrderByIdDesc(...)` Derived Query become an anti-pattern?",
-                "answer": "Past 3+ conditions, giant method names ruin readability and tie DB indexing directly to Java refactorings—replace cleanly with explicit `@Query` JPQL + `@Param` (or Specification/QueryDSL for dynamic search UI filters!)."
+                "question": "When does a long Derived Query like `findByStatusAndCreatedAtAfterAndCustomerTierInOrderByIdDesc` become an anti-pattern?",
+                "answer": "Beyond 2–3 conditions, long derived method names become hard to read and tie callers to every field rename—replace them with an explicit `@Query` JPQL method (or `Specification` / QueryDSL for dynamic filter UIs)."
               }
             ],
-            usedInProduction: "• Rule of thumb: ~70% JPQL & short derived queries for business logic\n• ~30% native SQL or `JdbcTemplate` for reporting and Postgres JSONB/window queries.",
+            usedInProduction: "Teams typically use Derived queries and JPQL for ~70% of domain logic and Native SQL or `JdbcTemplate` for reporting, Postgres `JSONB`, and window queries.",
+            importantTakeaways: [
+              "Keep derived query names short (1–2 fields); switch to `@Query` JPQL for joins and longer conditions.",
+              "Always pair bulk `@Modifying` queries with `clearAutomatically = true` (and `flushAutomatically = true` if needed).",
+              "Reserve `nativeQuery = true` for vendor-specific SQL like `JSONB`, CTEs, or `ON CONFLICT` upserts."
+            ],
             relatedTopics: ["sb-jpa-1", "sb-jpa-projections", "sb-n-plus-1-problem"]
           }
         },
@@ -202,10 +223,10 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Projections tell Hibernate to `SELECT` only the 2 or 3 columns you actually need (e.g., `id`, `name`, `email`) instead of loading all 40 columns of a heavy `@Entity`. Using Java 17 Record/DTO projections avoids Hibernate memory snapshots (dirty checking), slashes RAM & network I/O, and prevents `LazyInitializationException`.",
-            mentalModel: "Think of airport security:\n• You only need a passenger's Name + Boarding Pass (`DTO Projection`).\n• Fetching a full `@Entity` is like forcing every passenger to carry their entire home filing cabinet and childhood photo album through the gate!",
-            whatItIs: "**The 3 Projection Types:**\n1. **Java 17 Record / Class Projection (Best & Recommended)**: Write `SELECT new com.app.UserSummary(u.id, u.name)` in JPQL. Zero proxy overhead, immutable, and fast.\n2. **Closed Interface Projection**: Define an interface with exact getters (`String getName()`, `String getEmail()`). Spring selects ONLY those columns and generates a proxy.\n3. **Open Interface Projection (Avoid for perf)**: Uses SpEL `@Value(\"#{target.first + ' ' + target.last}\")` — forces Hibernate to fetch the **entire heavy Entity** anyway!\n\n**Why Projections Beat Full Entities on Read APIs:**\n• Smaller SQL `SELECT` payload (no huge JSON/text blobs).\n• Hibernate skips storing dirty-checking snapshot copies in RAM.\n• Safe to return straight from `@RestController`.",
-            whyItExists: "• Reading 5,000 rows of 40-column entities just to populate a UI summary list wastes heap RAM and causes GC pauses.",
+            quickAnswer: "Projections tell Hibernate to `SELECT` only the columns your endpoint actually needs (such as `id`, `username`, and `email`) instead of loading an entire `@Entity`. Record and closed-interface projections skip dirty-checking snapshots, reduce memory and network I/O, and prevent `LazyInitializationException`.",
+            mentalModel: "Think of checking in at airport security: you only need a passenger's name and boarding pass (`DTO Projection`). Fetching a full `@Entity` is like forcing every traveler to haul their entire home filing cabinet through the checkpoint.",
+            whatItIs: "**Comparing the 3 Projection Types:**\n1. **Java Record / Class DTO (`SELECT new ...`) — Best Default**: Hibernate queries strictly the constructor fields (`SELECT u.id, u.username, u.email`) and instantiates immutable Records with zero proxy or snapshot overhead.\n2. **Closed Interface Projection**: Declare an interface with matching getters (`String getEmail()`). Spring selects only those columns and backs it with a lightweight proxy—great for derived query methods.\n3. **Open Interface Projection (Avoid on Large Queries)**: Uses SpEL expressions like `@Value(\"#{target.first + ' ' + target.last}\")`, which forces Hibernate to select **all entity columns** into memory anyway.\n\n**Why Projections Beat Full Entities on Read APIs:**\n• Transfers smaller SQL rows (skipping heavy `TEXT` or `JSONB` blobs).\n• Skips Hibernate's `loadedState` dirty-checking snapshot arrays in heap.\n• Safe to serialize directly in `@RestController`.",
+            whyItExists: "Loading 5,000 rows of 40-column entities just to render a three-column table wastes database I/O, fills JVM heap with dirty-checking snapshots, and triggers garbage-collection pauses.",
             comparisonTable: {
               title: "Entity Query vs Closed Interface vs Record DTO Projection",
               headers: ["Type", "SQL Columns Selected", "Dirty Checking Overhead", "Recommendation"],
@@ -219,20 +240,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "// 1. Immutable Java 17 Record Projection\npublic record UserSummaryDto(Long id, String username, String email) {}\n\npublic interface UserRepository extends JpaRepository<User, Long> {\n\n    // ✅ Record Projection via JPQL: selects ONLY 3 columns!\n    @Query(\"\"\"\n        SELECT new com.company.dto.UserSummaryDto(u.id, u.username, u.email)\n        FROM User u WHERE u.active = true\n    \"\"\")\n    List<UserSummaryDto> findActiveSummaries();\n\n    // ✅ Closed Interface Projection (works with derived method names too!)\n    interface EmailOnly { String getEmail(); }\n    List<EmailOnly> findByDepartment(String department);\n}",
-              explanation: "In Record projections, Hibernate runs `SELECT u.id, u.username, u.email FROM users ...` and never tracks those rows in the persistence context."
+              explanation: "In Record projections, Hibernate runs `SELECT u.id, u.username, u.email FROM users ...` and never tracks those rows in the Persistence Context."
             },
-            tradeoffs: "• **Read-Only**: Objects returned via projections are NOT managed entities — modifying fields won't save to the database.\n• **Boilerplate check**: In JPQL, you must specify the full package path (`com.company.dto.UserSummaryDto`) in `SELECT new ...` (unless using Hibernate 6 automatic short names).",
+            tradeoffs: "• **Read-Only Contract**: Projected Records and interfaces are not managed entities—you cannot mutate and auto-save them via dirty checking.\n• **Package Name Requirement**: JPQL `SELECT new ...` requires the fully qualified DTO class name (`com.company.dto.UserSummaryDto`) in most setups.",
             followUpQuestions: [
               {
                 "question": "Can you pass dynamic projection types into one repository method?",
-                "answer": "• Yes! Add a `<T> List<T> findByActiveTrue(Class<T> type);` parameter and pass `UserSummaryDto.class` or `EmailOnly.class` dynamically at call time."
+                "answer": "Yes—declare `<T> List<T> findByActiveTrue(Class<T> type);` on your repository and pass `UserSummaryDto.class` or `EmailOnly.class` at call time."
               },
               {
-                "question": "Why do **Open Projections** (`#{target.first + ' ' + target.last}` SpEL) defeat SQL column pruning completely?",
-                "answer": "Closed interface/Record DTO projections translate cleanly into exact `SELECT col1, col2`, whereas SpEL **Open Projections** force Hibernate silently back into fetching ALL entity columns (`SELECT *`) into memory!"
+                "question": "Why do Open Projections (`#{target.first + ' ' + target.last}` SpEL) defeat SQL column pruning?",
+                "answer": "Closed interface and Record projections compile down to `SELECT col1, col2`, whereas SpEL Open Projections can reference any field dynamically, forcing Hibernate to select the full entity (`SELECT *`) into memory."
               }
             ],
-            usedInProduction: "• Standard rule in read-heavy search/list endpoints (can cut endpoint memory allocation and latency by 50–80%).",
+            usedInProduction: "High-throughput read, search, and dashboard endpoints standardize on Record or closed-interface projections to cut heap allocation and latency by 50–80%.",
+            importantTakeaways: [
+              "Use Record or closed-interface projections on read-only endpoints instead of fetching full `@Entity` objects.",
+              "Projections avoid Hibernate dirty-checking snapshots and prevent `LazyInitializationException`.",
+              "Avoid SpEL Open Projections on large tables because they fall back to loading every entity column."
+            ],
             relatedTopics: ["sb-derived-queries-jpql", "sb-jpa-pagination-sorting", "sb-l1-vs-l2-cache"]
           }
         },
@@ -243,27 +269,32 @@ export const springBootDataCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Enable auditing via **`@EnableJpaAuditing`**, put **`@EntityListeners(AuditingEntityListener.class)`** on a `@MappedSuperclass` base entity holding `@CreatedDate` / `@LastModifiedDate` / `@CreatedBy`, and register an **`AuditorAware<String>`** bean reading the logged-in user from `SecurityContextHolder`.",
-            mentalModel: "Think of a building security badge scanner:\n• Whenever anyone creates or updates a database row, `AuditingEntityListener` silently reads the wall clock and the user's badge (`AuditorAware`) and stamps `createdAt`, `updatedAt`, and `updatedBy` automatically.",
-            whatItIs: "**4-Step Auditing Setup:**\n1. **Enable JPA Auditing**: Add `@EnableJpaAuditing` on your `@Configuration` class.\n2. **Create `@MappedSuperclass` Base Entity**: Holds `createdAt` (`updatable = false`), `updatedAt`, `createdBy`, `lastModifiedBy`.\n3. **Add `@EntityListeners(AuditingEntityListener.class)`**: Hooks into JPA `@PrePersist` and `@PreUpdate` callbacks.\n4. **Implement `AuditorAware<String>`**: Extracts username from Spring Security (with fallback like `\"SYSTEM\"` for cron jobs/Kafka).",
-            whyItExists: "• Compliance standards (SOC2, PCI-DSS, HIPAA) require knowing *who* changed a record and *when*, without manually setting timestamps in 50 services.",
+            quickAnswer: "Enable JPA auditing with `@EnableJpaAuditing`, place `@EntityListeners(AuditingEntityListener.class)` on a `@MappedSuperclass` base entity holding `@CreatedDate`, `@LastModifiedDate`, and `@CreatedBy`, and expose an `AuditorAware<String>` bean reading the user from `SecurityContextHolder`.",
+            mentalModel: "Think of a building badge scanner: whenever any service creates or updates a database row, `AuditingEntityListener` checks the wall clock and reads the actor's badge from `AuditorAware` to stamp `createdAt`, `updatedAt`, and `createdBy` automatically.",
+            whatItIs: "**4-Step Auditing Setup:**\n1. **Enable Auditing in a Dedicated Config**: Put `@EnableJpaAuditing` on a `@Configuration` class such as `JpaConfig` (not on your `@SpringBootApplication` main class, or `@WebMvcTest` slices will fail).\n2. **Create a `@MappedSuperclass` Base Entity**: Declare `@CreatedDate` (`updatable = false`), `@LastModifiedDate`, `@CreatedBy`, and `@LastModifiedBy` once so domain entities inherit them cleanly.\n3. **Attach `AuditingEntityListener`**: Add `@EntityListeners(AuditingEntityListener.class)` so JPA hooks `@PrePersist` and `@PreUpdate` populate the audit columns before SQL runs.\n4. **Provide an `AuditorAware<String>` Bean**: Return the authenticated principal from `SecurityContextHolder`, with a fallback like `\"SYSTEM\"` for `@Scheduled` jobs or Kafka consumers.",
+            whyItExists: "Compliance frameworks such as SOC 2, PCI-DSS, and HIPAA require reliable creation and modification timestamps and actor tracking. Centralizing auditing prevents developers from manually setting timestamps across dozens of service methods.",
             codeDemo: {
               language: "java",
               code: "@MappedSuperclass\n@EntityListeners(AuditingEntityListener.class)\npublic abstract class BaseAuditableEntity {\n    @CreatedDate\n    @Column(nullable = false, updatable = false)\n    private Instant createdAt;\n\n    @LastModifiedDate\n    @Column(nullable = false)\n    private Instant updatedAt;\n\n    @CreatedBy\n    @Column(updatable = false)\n    private String createdBy;\n}\n\n@Configuration\n@EnableJpaAuditing\npublic class AuditConfig {\n    @Bean\n    public AuditorAware<String> auditorProvider() {\n        return () -> Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())\n            .filter(Authentication::isAuthenticated)\n            .map(Authentication::getName)\n            .or(() -> Optional.of(\"SYSTEM\")); // Safe fallback for cron/Kafka jobs!\n    }\n}",
-              explanation: "Putting a `.or(() -> Optional.of(\"SYSTEM\"))` fallback avoids null `created_by` columns when `@Scheduled` jobs or Kafka consumers save entities."
+              explanation: "Returning a fallback like `Optional.of(\"SYSTEM\")` avoids null `created_by` columns when `@Scheduled` tasks or Kafka consumers persist entities outside an HTTP request."
             },
-            tradeoffs: "• **`@WebMvcTest` Trap**: Never put `@EnableJpaAuditing` directly on your `@SpringBootApplication` main class! `@WebMvcTest` loads your main class without JPA beans, causing slice tests to crash (`JPA metamodel must not be empty`).\n• **Fix**: Always place `@EnableJpaAuditing` on a separate `@Configuration class JpaConfig`!",
+            tradeoffs: "• **`@WebMvcTest` Slice Trap**: Placing `@EnableJpaAuditing` directly on `@SpringBootApplication` breaks `@WebMvcTest` (`JPA metamodel must not be empty`) because web slice tests do not load JPA beans—always place `@EnableJpaAuditing` on a separate `JpaConfig` class.\n• **Last-Write-Only Scope**: Spring Data JPA auditing stores only the latest modifier on the row itself, not full change history.",
             followUpQuestions: [
               {
                 "question": "How is Hibernate Envers different from Spring Data JPA Auditing?",
-                "answer": "• **Spring Data JPA Auditing** only tracks the **last** change on the row itself (`updatedAt`, `updatedBy`).\n• **Hibernate Envers** keeps full separate history tables (`orders_aud`) storing every historical version/diff of the row over time."
+                "answer": "Spring Data JPA Auditing tracks only the latest timestamps and user directly on the entity row (`updatedAt`, `updatedBy`). Hibernate Envers maintains separate revision audit tables (`orders_aud`) storing every historical snapshot and field diff over time."
               },
               {
-                "question": "How does `AuditorAware<String>` resolve the current logged-in username cleanly inside async `@Async` or Kafka threads?",
-                "answer": "`SecurityContextHolder` stays ThreadLocal cleanly per HTTP request—for Kafka/background threads without HTTP context, return clean system defaults (`Optional.of(\"SYSTEM_WORKER\")`) or propagate trace user headers safely!"
+                "question": "How does `AuditorAware<String>` resolve the current actor inside `@Async` or Kafka threads?",
+                "answer": "`SecurityContextHolder` is `ThreadLocal` to the HTTP request by default. For background Kafka consumers or scheduled workers without an HTTP security context, `AuditorAware` should fall back cleanly to a system identifier such as `\"SYSTEM_WORKER\"` or read a propagated user header."
               }
             ],
-            usedInProduction: "• Nearly every enterprise fintech, healthcare, and SaaS app extends a shared `BaseAuditableEntity` across all domain tables.",
+            usedInProduction: "Enterprise fintech, healthcare, and SaaS microservices extend a shared `BaseAuditableEntity` across core tables and keep `@EnableJpaAuditing` isolated in `JpaConfig`.",
+            importantTakeaways: [
+              "Always put `@EnableJpaAuditing` on a separate `@Configuration` class, never on `@SpringBootApplication`.",
+              "Include a safe fallback such as `\"SYSTEM\"` in `AuditorAware` for non-HTTP background jobs.",
+              "Use Hibernate Envers instead if you need full row version history rather than just the latest `updatedAt`/`updatedBy`."
+            ],
             relatedTopics: ["sb-jpa-1", "sb-authentication-vs-authorization", "sb-springboottest-vs-webmvctest"]
           }
         },
@@ -274,10 +305,10 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`Page<T>` runs **2 SQL queries** (your data query + a heavy `SELECT COUNT(*)` across matching rows) to tell you total pages. `Slice<T>` runs only **1 query** asking for `size + 1` rows just to check `hasNext()`, avoiding `COUNT(*)` completely. On multi-million-row tables, switch to **Keyset (Cursor) Pagination** (`WHERE id > :lastId`) so deep pages stay O(1) fast.",
-            mentalModel: "Think of flipping through a catalog:\n• **`Page<T>`**: Counts every single item in the entire warehouse just to print Page 2 of 48,120.\n• **`Slice<T>`**: Peeks 1 item ahead to show Next / Load More without counting the warehouse.\n• **Keyset Cursor**: Bookmarks your exact spot (`id > 50000`) instead of walking from row #1 every time!",
-            whatItIs: "**Why `Page<T>` + `OFFSET` Slows Down at Scale:**\n1. **Expensive `COUNT(*)`**: `Page<T>` runs a second SQL count query that scans indexes/tables even if the user just wanted page 1.\n2. **Deep `OFFSET` Scan**: `LIMIT 20 OFFSET 1,000,000` still forces Postgres/MySQL to scan and throw away 1,000,000 rows!\n\n**When to Pick Which Strategy:**\n• **`Page<T>`**: Small/medium admin tables that truly need numbered pages (`1, 2, 3... 50`).\n• **`Slice<T>`**: Mobile Load More / infinite scroll feeds (skips `COUNT(*)`, gives `hasNext()`).\n• **Keyset / Cursor Pagination**: Millions of rows (`WHERE created_at < :cursor ORDER BY created_at DESC LIMIT 20`). Always constant fast speed regardless of page depth!",
-            whyItExists: "• An unoptimized `Page<Order>` on a 50-million-row `orders` table can lock DB CPU at 100% due to repeated `COUNT(*)` + high `OFFSET` scans.",
+            quickAnswer: "`Page<T>` runs two SQL queries—your data query plus a `SELECT COUNT(*)`—to compute total pages, whereas `Slice<T>` runs one query asking for `size + 1` rows to detect `hasNext()`. On multi-million-row tables, Keyset (Cursor) pagination (`WHERE id < :lastId`) keeps deep pages fast in O(1) index seeks.",
+            mentalModel: "Think of browsing a warehouse catalog: `Page<T>` counts every item in the building just to print 'Page 2 of 48,120', `Slice<T>` peeks one item ahead to see if 'Load More' is needed, and Keyset pagination bookmarks your exact shelf (`id < 50000`) instead of walking from aisle 1 every time.",
+            whatItIs: "**Why `Page<T>` and Deep `OFFSET` Slow Down at Scale:**\n1. **Double Query (`SELECT COUNT(*)`)**: Calling `Page<Transaction> findByAccountId(...)` runs Query 1 (`LIMIT 20`) and Query 2 (`SELECT COUNT(*)`)—which scans millions of MVCC rows in Postgres even if the user only checks page 1.\n2. **Expensive Deep `OFFSET`**: `LIMIT 20 OFFSET 1,000,000` still forces the database to scan and discard the first million rows before returning 20.\n\n**Choosing the Right Strategy:**\n• **`Page<T>`**: Use on small/medium admin tables that truly require numbered page links (`1, 2, 3 ... 50`).\n• **`Slice<T>`**: Use for infinite scroll or 'Next / Load More' feeds—it fetches `limit + 1` rows in 1 query and drops `COUNT(*)`.\n• **Keyset / Cursor Pagination**: Use on tables with millions of rows (`WHERE t.id < :lastId ORDER BY t.id DESC` + `PageRequest.of(0, 20)`). Every page seeks directly via B-Tree index in a few milliseconds.",
+            whyItExists: "Running repeated `SELECT COUNT(*)` and high-`OFFSET` queries on 50-million-row order or ledger tables can peg database CPU at 100% and cause severe tail latency.",
             comparisonTable: {
               title: "Page<T> vs Slice<T> vs Keyset (Cursor) Pagination",
               headers: ["Strategy", "SQL Queries", "`COUNT(*)` Cost", "Deep Page Speed", "Best For"],
@@ -290,20 +321,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "public interface TransactionRepo extends JpaRepository<Transaction, Long> {\n\n    // ✅ 1. Slice: 1 SQL query only (fetches size + 1 to detect hasNext())\n    Slice<TransactionDto> findByAccountId(UUID accountId, Pageable pageable);\n\n    // ✅ 2. Keyset Cursor: O(1) index seek even at row #10,000,000!\n    @Query(\"\"\"\n        SELECT t FROM Transaction t\n        WHERE t.accountId = :accId AND t.id < :lastId\n        ORDER BY t.id DESC\n    \"\"\")\n    List<Transaction> findNextCursorPage(@Param(\"accId\") UUID accId,\n                                         @Param(\"lastId\") Long lastId,\n                                         Pageable pageable); // Pass PageRequest.of(0, 20)!\n}",
-              explanation: "Pass `PageRequest.of(0, 20)` with the Keyset query — `OFFSET` stays `0`, while `t.id < :lastId` uses the B-Tree index directly."
+              explanation: "Pass `PageRequest.of(0, 20)` alongside the Keyset cursor query so SQL `OFFSET` stays `0` while `t.id < :lastId` seeks straight into the B-Tree index."
             },
-            tradeoffs: "• **Keyset Limitation**: Cannot jump straight from Page 1 to Page 73 — only supports Next / Previous / Load More.\n• **`Page<T>` Bug with `JOIN FETCH`**: Never combine `Pageable` with `JOIN FETCH` on a `@OneToMany` collection — Hibernate logs `HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory!` and loads the **entire table into RAM**! Fetch paginated IDs first, then fetch children.",
+            tradeoffs: "• **Cursor Navigation Limit**: Keyset pagination cannot jump straight from Page 1 to Page 73—it only supports Next, Previous, or Load More.\n• **`JOIN FETCH` + `Pageable` Crash Risk**: Never pair `Pageable` with a `@OneToMany JOIN FETCH`—Hibernate emits `HHH90003004` (`applying in memory!`), drops SQL `LIMIT`, and loads the entire table into JVM RAM. Fetch paginated parent IDs first, then load children with `WHERE id IN :ids`.",
             followUpQuestions: [
               {
                 "question": "Why does JOIN FETCH on a @OneToMany break Pageable pagination in Hibernate?",
-                "answer": "• SQL joins multiply rows (1 parent with 5 children = 5 SQL rows), so SQL `LIMIT 10` would slice children incorrectly.\n• To cope, Hibernate fetches ALL rows into JVM RAM and slices in memory! Fix by paging IDs first, then `WHERE id IN :ids`."
+                "answer": "A SQL join duplicates parent rows for every child (1 parent with 5 children produces 5 SQL rows), so SQL `LIMIT 10` would cut off children mid-parent. To avoid that, Hibernate drops `LIMIT`, pulls all matching rows into JVM heap, and paginates in memory—fix it by paging parent IDs first, then fetching children with `WHERE id IN :ids`."
               },
               {
-                "question": "When returning `Page<Order>` on a 50M-row Postgres table, how does Hibernate run TWO queries (`and why does Query #2 crawl`)?",
-                "answer": "Query 1 grabs fast top `LIMIT 20` rows; Query 2 runs `SELECT COUNT(*) FROM orders` scanning millions of MVCC tuples slowly! Switching `'Load More'` feeds cleanly to **`Slice<T>` (`requests limit + 1`)** or **Keyset Cursor Pagination** skips `COUNT(*)` 100%!"
+                "question": "When returning `Page<Order>` on a 50M-row Postgres table, how does Hibernate run two queries and why does the second query crawl?",
+                "answer": "Query 1 fetches the fast `LIMIT 20` page, while Query 2 runs `SELECT COUNT(*) FROM orders` scanning millions of MVCC tuples. Switching 'Load More' feeds to `Slice<T>` (which requests `limit + 1` rows) or Keyset Cursor pagination eliminates `COUNT(*)` completely."
               }
             ],
-            usedInProduction: "• Social feeds, activity logs, and bank transaction histories use `Slice<T>` or Keyset cursor pagination on tables exceeding 1M+ rows.",
+            usedInProduction: "Social timelines, bank transaction histories, and activity feeds switch from `Page<T>` to `Slice<T>` or Keyset Cursor pagination once tables pass a million rows.",
+            importantTakeaways: [
+              "Use `Slice<T>` instead of `Page<T>` whenever the UI only needs 'Load More' or 'Next' rather than total page counts.",
+              "Use Keyset Cursor pagination (`WHERE id < :lastId`) on multi-million-row tables to eliminate slow `OFFSET` scans.",
+              "Never combine `Pageable` with `@OneToMany JOIN FETCH`—page parent IDs first, then fetch child associations."
+            ],
             relatedTopics: ["sb-jpa-1", "sb-jpa-projections", "sb-n-plus-1-problem"]
           }
         }
@@ -320,10 +356,11 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "By default, Spring `@Transactional` ONLY rolls back on unchecked exceptions (`RuntimeException` / `Error`) — checked exceptions (`IOException`, custom `Exception`) **commit** unless you add `rollbackFor = Exception.class`. Rollback also silently fails on same-class self-invocation (`this.method()`), `private` methods, or swallowed `try-catch` blocks.",
-            mentalModel: "Think of an escrow guard at the building front door (`AOP Proxy`):\n• If an outside caller walks through the door, the guard opens and manages the transaction.\n• If you jump out a back hallway (`this.method()` self-invocation) or swallow the alarm inside a `try-catch`, the guard thinks everything succeeded and commits!",
-            whatItIs: "**5 Classic Reasons `@Transactional` Fails to Roll Back:**\n1. **Checked Exception Thrown**: Default rule only rolls back `RuntimeException` and `Error`. Add `@Transactional(rollbackFor = Exception.class)`.\n2. **Self-Invocation (`this.save()`)**: Calling another `@Transactional` method inside the same class skips the Spring proxy completely.\n3. **Swallowed Exception in `try-catch`**: Catching and logging an exception without re-throwing tells Spring the method succeeded -> commits!\n4. **Non-Public Methods**: `@Transactional` on `private` or `final` methods is silently ignored because CGLIB proxies override public methods.\n5. **`REQUIRES_NEW` Inner Commit**: An inner method with `Propagation.REQUIRES_NEW` uses its own independent transaction and commits even if the outer fails later.",
-            whyItExists: "• Spring follows historic Java EJB convention (checked exceptions are treated as recoverable business outcomes rather than fatal errors).",
+            quickAnswer: "By default, Spring `@Transactional` rolls back only on unchecked `RuntimeException` and `Error`—checked exceptions commit unless you add `rollbackFor = Exception.class`. Rollback also fails silently on `this.` self-invocation, `private` methods, or swallowed `try-catch` blocks.",
+            mentalModel: "Think of an escrow guard at a building entrance (`AOP Proxy`): external callers pass the guard, who opens and watches the transaction; if you slip down an internal hallway (`this.method()`) or silence the alarm inside a `try-catch`, the guard thinks everything succeeded and commits.",
+            whatItIs: "**5 Classic Reasons `@Transactional` Commits Instead of Rolling Back:**\n1. **Checked Exception Thrown**: Spring treats checked exceptions (`IOException`, `InsufficientFundsException`) as recoverable—so `accountRepo.debit(...)` commits unless you declare `@Transactional(rollbackFor = Exception.class)`.\n2. **Same-Class Self-Invocation (`this.method()`)**: Calling a `@Transactional` method from another method in the same class skips the Spring CGLIB proxy, so no transaction starts.\n3. **Swallowed Exception in `try-catch`**: Catching and logging an exception without re-throwing lets the method return normally, instructing Spring to commit.\n4. **Non-Public / `final` Methods**: Spring CGLIB proxies cannot intercept `private` or `final` methods, silently ignoring `@Transactional`.\n5. **Inner `Propagation.REQUIRES_NEW`**: An inner method using `REQUIRES_NEW` runs in its own independent transaction and commits even if the outer method later fails.",
+            whyItExists: "Spring inherited the Java EJB convention where unchecked exceptions signal unexpected failures (rollback) and checked exceptions signal expected business conditions (commit). Developers unaware of that default or proxy boundaries can accidentally save partial writes.",
+            internalWorking: "1. On an external bean call, Spring's `TransactionInterceptor` obtains a `TransactionStatus` from `PlatformTransactionManager` (`JpaTransactionManager`) and binds the JDBC connection (`autoCommit = false`) to `ThreadLocal`.\n2. If the target method exits by throwing `Throwable`, `RuleBasedTransactionAttribute.rollbackOn(ex)` checks your `rollbackFor` rules—defaulting to `ex instanceof RuntimeException || ex instanceof Error`.\n3. When `rollbackOn()` returns `false` (checked exception without `rollbackFor`), `TransactionInterceptor` calls `commitTransactionAfterReturning()`, saving all SQL statements already flushed.",
             flowDiagram: {
               title: "How @Transactional AOP Proxy Decides Commit vs Rollback",
               subtitle: "What happens when a method throws Checked vs RuntimeException",
@@ -358,20 +395,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@Service\npublic class PaymentService {\n\n    // ✅ FIX 1: Always add rollbackFor = Exception.class on critical writes\n    @Transactional(rollbackFor = Exception.class)\n    public void transfer(Long fromId, Long toId, BigDecimal amount) throws InsufficientFundsException {\n        accountRepo.debit(fromId, amount);  // Executed\n        if (!hasBalance(fromId)) {\n            throw new InsufficientFundsException(); // Checked ex -> Now safely ROLLS BACK debit!\n        }\n        accountRepo.credit(toId, amount);\n    }\n\n    // ❌ TRAP: If you catch an error cleanly and still want rollback, mark rollbackOnly:\n    // catch (Exception e) { TransactionAspectSupport.currentTransactionStatus().setRollbackOnly(); }\n}",
-              explanation: "Adding `rollbackFor = Exception.class` ensures even checked business exceptions trigger a full database rollback instead of partial commits."
+              explanation: "Adding `rollbackFor = Exception.class` guarantees checked business exceptions trigger a full database rollback instead of committing partial writes."
             },
-            tradeoffs: "• **Golden rule in financial apps**: Always write `@Transactional(rollbackFor = Exception.class)` and test actual rollback paths with `@SpringBootTest` + Testcontainers.",
+            tradeoffs: "• **Explicit Rollback Rules**: Always declare `@Transactional(rollbackFor = Exception.class)` on write workflows and verify rollback paths with Testcontainers integration tests—never assume all exceptions roll back automatically.",
             followUpQuestions: [
               {
                 "question": "What causes UnexpectedRollbackException in Spring?",
-                "answer": "• An inner method sharing the outer transaction fails and marks it `rollbackOnly`, then the **outer** method catches that exception and tries to commit cleanly.\n• Spring stops the commit and throws `UnexpectedRollbackException`."
+                "answer": "An inner `@Transactional` method sharing the outer `REQUIRED` transaction throws a `RuntimeException`, which marks the shared transaction `rollbackOnly`. If the outer method catches that exception and tries to return normally, Spring cannot commit a `rollbackOnly` transaction and throws `UnexpectedRollbackException`."
               },
               {
-                "question": "How does swallowing an exception inside a `try-catch` block inside a `@Transactional` service affect Hibernate flush/rollback?",
-                "answer": "Catching and ignoring a `RuntimeException` inside `@Transactional` stops Spring's TransactionInterceptor from ever seeing the exception -> **`Transaction silently COMMITS partial DB writes cleanly!`**. Re-throw or call `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()`!"
+                "question": "How does swallowing an exception inside a `try-catch` block inside a `@Transactional` service affect rollback?",
+                "answer": "Catching and ignoring a `RuntimeException` prevents `TransactionInterceptor` from seeing the failure, so Spring commits partial SQL writes. Always re-throw the exception or explicitly call `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()`."
               }
             ],
-            usedInProduction: "• Standard ArchUnit / SonarQube rule across payment and order services: prohibit `@Transactional` on private methods and enforce `rollbackFor = Exception.class`.",
+            usedInProduction: "Payment and order services enforce SonarQube/ArchUnit checks forbidding `@Transactional` on private methods and requiring `rollbackFor = Exception.class` on critical writes.",
+            importantTakeaways: [
+              "Default `@Transactional` only rolls back `RuntimeException` and `Error`—add `rollbackFor = Exception.class` for checked exceptions.",
+              "Never swallow exceptions inside `@Transactional` unless you call `setRollbackOnly()` or re-throw.",
+              "Keep `@Transactional` on `public` methods called from external beans (no `this.` self-invocation)."
+            ],
             relatedTopics: ["sb-transaction-propagation", "sb-transactional-self-invocation", "sb-scn-4"]
           }
         },
@@ -382,10 +424,11 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`REQUIRED` (default: joins or creates new), `REQUIRES_NEW` (suspends outer, opens independent transaction), `NESTED` (uses JDBC savepoint inside same transaction), `MANDATORY` (must have active transaction), `SUPPORTS` (uses if present), `NOT_SUPPORTED` (suspends & runs without transaction), and `NEVER` (throws if transaction active).",
-            mentalModel: "Think of joining a team meeting:\n• **`REQUIRED`**: Join the room if open, or book a new one.\n• **`REQUIRES_NEW`**: Step outside into a separate private call (even if the big meeting fails, your call commits!).\n• **`NESTED`**: Put a checkpoint bookmark on the whiteboard so you can erase back to it.\n• **`NEVER`**: Refuses to talk if a meeting is already happening.",
-            whatItIs: "**The 7 Propagation Modes Grouped by Usage:**\n1. **`REQUIRED` (Default — 95% of methods)**: Joins caller's transaction, or starts a new one if none exists.\n2. **`REQUIRES_NEW`**: Pauses caller's transaction and opens a **completely separate DB connection/transaction** (Great for audit logs that MUST save even when main order rolls back!).\n3. **`NESTED`**: Uses a single transaction with a JDBC **savepoint** — child fails back to savepoint without killing outer transaction.\n4. **`MANDATORY`**: Fails (`IllegalTransactionStateException`) if called outside an active transaction.\n5. **`SUPPORTS`**: Runs inside transaction if caller has one, otherwise runs without one.\n6. **`NOT_SUPPORTED`**: Suspends current transaction while running (e.g., slow external API call inside a helper).\n7. **`NEVER`**: Throws an exception if an active transaction already exists.",
-            whyItExists: "• Real workflows need sub-operations (like failed login counters or payment failure audit logs) to save permanently even when the parent business transaction rolls back.",
+            quickAnswer: "`REQUIRED` (default) joins or opens a transaction, `REQUIRES_NEW` suspends the outer one to run independently, `NESTED` uses a JDBC savepoint, `MANDATORY` requires an active transaction, `SUPPORTS` uses one if present, `NOT_SUPPORTED` suspends it, and `NEVER` forbids one.",
+            mentalModel: "Think of joining a team meeting: `REQUIRED` joins the active room or books a new one, `REQUIRES_NEW` steps into a separate private call whose decisions stand even if the main meeting is cancelled, `NESTED` sets a whiteboard checkpoint, and `NEVER` refuses to speak if a meeting is open.",
+            whatItIs: "**The 7 Propagation Modes in Practice:**\n1. **`REQUIRED` (Default)**: Joins the caller's existing transaction, or opens a new one if none exists.\n2. **`REQUIRES_NEW`**: Pauses the caller's transaction and opens a completely separate JDBC connection and transaction. Even if `OrderService.checkout()` rolls back, `AuditService.recordFailure()` commits permanently.\n3. **`NESTED`**: Runs inside the same connection using a JDBC savepoint so child failure rolls back only to the savepoint.\n4. **`MANDATORY`**: Joins an active transaction and throws `IllegalTransactionStateException` if called without one.\n5. **`SUPPORTS`**: Participates if a transaction exists; otherwise runs non-transactionally.\n6. **`NOT_SUPPORTED`**: Suspends any active transaction while running (useful for non-DB work).\n7. **`NEVER`**: Throws an exception if an active transaction already exists.",
+            whyItExists: "Complex workflows often need side tasks—like recording failed payment attempts or security audits—to persist permanently even when the parent business transaction rolls back.",
+            internalWorking: "1. When entering a method with `Propagation.REQUIRES_NEW`, `AbstractPlatformTransactionManager` suspends the current `TransactionSynchronizationManager` resources (storing the outer JDBC connection in a `SuspendedResourcesHolder`).\n2. It requests a second physical JDBC connection from HikariCP, binds it to `ThreadLocal`, runs the inner method, and commits or rolls back that second connection.\n3. Finally, it restores the outer `SuspendedResourcesHolder` so `OrderService` resumes on Connection #1.",
             comparisonTable: {
               title: "All 7 @Transactional Propagation Types",
               headers: ["Propagation", "When Tx Exists", "When No Tx", "Real Use Case"],
@@ -402,20 +445,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@Service\npublic class OrderService {\n    private final AuditService auditService;\n\n    @Transactional(rollbackFor = Exception.class) // REQUIRED\n    public void checkout(Order order) {\n        try {\n            orderRepo.save(order);\n            paymentClient.charge(order); // Suppose this throws RuntimeException\n        } catch (Exception ex) {\n            // Audit log commits permanently in its own REQUIRES_NEW tx!\n            auditService.recordFailure(order.getId(), ex.getMessage());\n            throw ex; // Order insert rolls back cleanly!\n        }\n    }\n}\n\n@Service\npublic class AuditService {\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void recordFailure(UUID orderId, String reason) {\n        auditRepo.save(new AuditLog(orderId, reason)); // Commits independently!\n    }\n}",
-              explanation: "Remember: `recordFailure()` MUST live in a separate `@Service` (`AuditService`), NOT inside `OrderService` — otherwise self-invocation skips `REQUIRES_NEW`!"
+              explanation: "`recordFailure()` must live in a separate Spring bean (`AuditService`) rather than inside `OrderService`, otherwise `this.` self-invocation skips `REQUIRES_NEW`."
             },
-            tradeoffs: "• **Pool Starvation Danger (`REQUIRES_NEW`)**: Holding the outer connection paused while borrowing a second connection requires **2 simultaneous HikariCP connections** per thread — if HikariCP pool is small (10 connections) and 10 threads wait simultaneously, your app **deadlocks on the connection pool**!",
+            tradeoffs: "• **`REQUIRES_NEW` Connection-Pool Deadlock**: Because the outer transaction holds Connection #1 open while `REQUIRES_NEW` borrows Connection #2, each thread consumes **2 simultaneous HikariCP connections**—under burst load when `poolSize` equals active request threads, every thread holding Connection #1 can block forever waiting for Connection #2!",
             followUpQuestions: [
               {
                 "question": "When should you prefer NESTED over REQUIRES_NEW?",
-                "answer": "• When using plain JDBC (`JdbcTemplate`) on one connection and you want partial savepoint rollback without risking 2-connection HikariCP deadlocks.\n• **Note**: Standard JPA/Hibernate `JpaTransactionManager` does NOT support `NESTED` savepoints out of the box."
+                "answer": "Prefer `NESTED` with plain JDBC (`JdbcTemplate`) when you want savepoint rollback inside a single connection without risking two-connection HikariCP pool deadlocks. Note that standard `JpaTransactionManager` with Hibernate does not support `NESTED` savepoints out of the box."
               },
               {
-                "question": "What deadly connection-pool deadlock happens when calling `Propagation.REQUIRES_NEW` inside an active `@Transactional` caller?",
-                "answer": "The outer transaction STILL HOLDS Connection #1 open paused while `REQUIRES_NEW` demands Connection #2 from `HikariCP` simultaneously! Under peak load when `poolSize = 20`, 20 outer threads waiting on 20 inner connections **`DEADLOCKS THE ENTIRE POOL PERMANENTLY`** (`keep Hikari size > threads cleanly or decouple via events!`)."
+                "question": "What connection-pool deadlock happens when calling `Propagation.REQUIRES_NEW` inside an active `@Transactional` caller?",
+                "answer": "The outer transaction keeps Connection #1 checked out while `REQUIRES_NEW` requests Connection #2 from HikariCP. If 20 concurrent threads fill a 20-connection pool with Connection #1, none can acquire Connection #2 and the pool deadlocks until `connection-timeout`."
               }
             ],
-            usedInProduction: "• Payment gateways isolate failed transaction audit records using `REQUIRES_NEW` in a dedicated `AuditService`.",
+            usedInProduction: "Payment gateways isolate failure audit logs in a dedicated `AuditService` with `REQUIRES_NEW`—or decouple them onto async events/queues to avoid holding two DB connections.",
+            importantTakeaways: [
+              "`REQUIRED` is the default; use `REQUIRES_NEW` sparingly in a separate bean when an audit log must commit despite outer rollback.",
+              "Every active `REQUIRES_NEW` call inside an outer transaction holds two HikariCP connections at once—watch out for pool deadlock.",
+              "`NESTED` uses JDBC savepoints on one connection (`JdbcTemplate`), not supported by standard `JpaTransactionManager`."
+            ],
             relatedTopics: ["sb-transactional-1", "sb-transactional-self-invocation", "sb-hikaricp-connection-pool"]
           }
         },
@@ -426,10 +474,10 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "SQL defines 4 isolation levels trading speed for strictness: **`READ_UNCOMMITTED`** (allows dirty reads), **`READ_COMMITTED`** (stops dirty reads — Postgres/Oracle default), **`REPEATABLE_READ`** (stops non-repeatable reads — MySQL InnoDB default), and **`SERIALIZABLE`** (stops phantom reads too, slowest).",
-            mentalModel: "Think of reading a shared Google Doc while coworkers type:\n• **`READ_UNCOMMITTED`**: See half-typed words before they save (**Dirty Read**).\n• **`READ_COMMITTED`**: Only see saved changes (**Non-Repeatable Read** possible if they save again mid-read).\n• **`REPEATABLE_READ`**: Your snapshot freezes when you open the doc.\n• **`SERIALIZABLE`**: Lock the whole folder — one person at a time.",
-            whatItIs: "**The 3 Concurrency Anomalies in Plain English:**\n• **Dirty Read**: Transaction A reads changes written by Transaction B that B hasn't committed yet (and B might roll back!).\n• **Non-Repeatable Read**: Transaction A reads row `balance = 100`. Transaction B updates it to `50` and commits. A reads the same row again and sees `50`.\n• **Phantom Read**: Transaction A runs `WHERE amount > 100` (gets 5 rows). Transaction B inserts a new matching row and commits. A re-runs the query and gets **6 rows**.\n\n**Choosing the Level in Spring:**\n• Pass `@Transactional(isolation = Isolation.REPEATABLE_READ)`.\n• Leave default (`Isolation.DEFAULT`, which uses Postgres `READ_COMMITTED` / MySQL `REPEATABLE_READ`) unless writing sensitive financial reports or ledgers.",
-            whyItExists: "• Controls how databases protect read consistency when thousands of concurrent transactions modify rows at the same time.",
+            quickAnswer: "SQL defines four isolation levels balancing consistency against concurrency: `READ_UNCOMMITTED` (allows dirty reads), `READ_COMMITTED` (Postgres/Oracle default), `REPEATABLE_READ` (MySQL InnoDB default), and `SERIALIZABLE` (strictest, prevents phantom reads too).",
+            mentalModel: "Think of reading a shared Google Doc while teammates edit it: `READ_UNCOMMITTED` shows half-typed sentences before they save (Dirty Read), `READ_COMMITTED` shows only saved versions (though re-reading later can show new saves), `REPEATABLE_READ` freezes your view when you start, and `SERIALIZABLE` locks the document for one editor at a time.",
+            whatItIs: "**The 3 Concurrency Anomalies Explained Simply:**\n1. **Dirty Read**: Transaction A reads uncommitted changes written by Transaction B—and Transaction B later rolls back, leaving A acting on data that never existed.\n2. **Non-Repeatable Read**: Transaction A reads `balance = 100`. Transaction B updates `balance = 50` and commits. When A reads the same row again inside the same transaction, it sees `50`.\n3. **Phantom Read**: Transaction A queries `WHERE amount > 100` and gets 5 rows. Transaction B inserts a 6th matching row and commits. When A re-runs the same query, a new 'phantom' row appears.\n\n**Configuring Isolation in Spring:**\n• Keep `Isolation.DEFAULT` (Postgres `READ_COMMITTED`, MySQL `REPEATABLE_READ`) for standard OLTP endpoints.\n• Use `@Transactional(isolation = Isolation.REPEATABLE_READ, readOnly = true)` when a financial report runs multiple queries that must see one consistent point-in-time snapshot.",
+            whyItExists: "Databases must isolate concurrent transactions so thousands of simultaneous readers and writers do not corrupt balances, trigger double-spending, or observe inconsistent report totals.",
             comparisonTable: {
               title: "4 Isolation Levels vs Prevented Anomalies",
               headers: ["Isolation Level", "Dirty Read", "Non-Repeatable Read", "Phantom Read", "DB Default & Note"],
@@ -443,20 +491,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@Service\npublic class LedgerReportService {\n\n    // Consistent point-in-time snapshot across multiple queries inside 1 transaction\n    @Transactional(isolation = Isolation.REPEATABLE_READ, readOnly = true)\n    public BalanceReport calculateQuarterlyBalance(int quarter) {\n        BigDecimal opening = accountRepo.sumOpeningBalances(quarter);\n        BigDecimal closing = accountRepo.sumClosingBalances(quarter);\n        // Both queries see the exact same frozen snapshot even if concurrent trades commit!\n        return new BalanceReport(opening, closing);\n    }\n}",
-              explanation: "Setting `isolation = Isolation.REPEATABLE_READ` guarantees `opening` and `closing` queries read the exact same consistent snapshot inside one transaction."
+              explanation: "Setting `isolation = Isolation.REPEATABLE_READ` ensures both `sumOpeningBalances` and `sumClosingBalances` read from the exact same frozen snapshot even if new trades commit in between."
             },
-            tradeoffs: "• **Throughput cost**: `SERIALIZABLE` often causes database serialization failures (`CannotAcquireLockException`) under load, forcing app retry loops.\n• **Better alternative for inventory/money**: Keep default `READ_COMMITTED` + use **`@Version` Optimistic Locking** or **`SELECT ... FOR UPDATE`** on specific target rows.",
+            tradeoffs: "• **`SERIALIZABLE` Contention Overhead**: `SERIALIZABLE` prevents every anomaly, **but** frequently triggers serialization conflict errors (`CannotAcquireLockException`) requiring app retry loops.\n• **Selective Locking Alternative**: For inventory or balances, keep default `READ_COMMITTED` and guard hot rows with Optimistic `@Version` or `SELECT ... FOR UPDATE`.",
             followUpQuestions: [
               {
                 "question": "How does PostgreSQL/MySQL implement isolation without blocking every reader?",
-                "answer": "• Using **MVCC (Multi-Version Concurrency Control)**: readers read an older timestamped snapshot of rows while writers create new row versions — so readers never block writers and writers never block readers!"
+                "answer": "They use MVCC (Multi-Version Concurrency Control): readers read an immutable snapshot version of rows while writers create new row versions, so readers never block writers and writers never block readers."
               },
               {
-                "question": "Why does `Read Committed` remain PostgreSQL/Spring's safe default over `Serializable` for high-throughput OLTP?",
-                "answer": "`Serializable` acquires SSI predicate locks and throws `40001 SerializationFailure` forcing application retries under concurrent key access—`Read Committed` + selective `Optimistic @Version` / `SELECT FOR UPDATE` scales 10x smoother!"
+                "question": "Why does `Read Committed` remain PostgreSQL and Spring's default over `Serializable` for high-throughput OLTP?",
+                "answer": "`Serializable` tracks predicate locks (SSI) and throws `40001 SerializationFailure` under concurrent writes, forcing expensive retries. `Read Committed` paired with `@Version` or `SELECT FOR UPDATE` scales much more smoothly."
               }
             ],
-            usedInProduction: "• Payment platforms run default `READ_COMMITTED` for normal APIs and `REPEATABLE_READ` + Optimistic/Pessimistic locks on balance & settlement tables.",
+            usedInProduction: "Payment platforms run `READ_COMMITTED` for normal API traffic and `REPEATABLE_READ` or row-level locks on settlement reports and account ledgers.",
+            importantTakeaways: [
+              "Postgres defaults to `READ_COMMITTED`; MySQL InnoDB defaults to `REPEATABLE_READ`.",
+              "Use `REPEATABLE_READ` when multiple queries in one transaction need a consistent point-in-time snapshot.",
+              "Avoid global `SERIALIZABLE` on busy tables—use `READ_COMMITTED` plus `@Version` or `SELECT FOR UPDATE`."
+            ],
             relatedTopics: ["sb-optimistic-vs-pessimistic-locking", "sb-transaction-readonly", "sb-transactional-1"]
           }
         },
@@ -467,10 +520,11 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Spring `@Transactional` runs inside an AOP **proxy wrapper** outside your bean. When a method calls `this.otherMethod()` inside the **same class**, it jumps straight across `this` and completely skips the proxy — so `@Transactional` (and `@Async`, `@Cacheable`, `@Retryable`) is ignored! Fix it by moving the method to another `@Service` or using `TransactionTemplate`.",
-            mentalModel: "Think of a security desk at the front entrance:\n• Visitors coming from another building (`Controller -> Service`) pass the security desk (`Spring Proxy`), which opens the transaction.\n• Walking from Room A to Room B inside the same building (`this.saveOrder()`) **never passes the front desk** — no transaction opens!",
-            whatItIs: "**Exact Why & 3 Proven Fixes:**\n• **Why it happens**: Standard Spring AOP uses **CGLIB subclass proxies** created at startup. Calls on `this.` stay inside the raw target instance instead of calling the proxy.\n\n**3 Ways to Fix It:**\n1. **Move Method to Another `@Service` (Best & Cleanest)**: Separate `OrderService` and `OrderPersistenceService` — clean Single Responsibility + clean proxy boundary.\n2. **Use `TransactionTemplate` (Best for Same-Class Fine Control)**: Inject `TransactionTemplate` and execute `txTemplate.execute(status -> ...)` programmatically with zero proxy magic.\n3. **Self-Injection with `@Lazy` (Quick Workaround)**: Inject `@Lazy private final OrderService self;` and call `self.saveOrder()`. Avoid if refactoring is easy!",
-            whyItExists: "• Dynamic proxy AOP only intercepts external method invocations entering through the Spring bean reference.",
+            quickAnswer: "Spring `@Transactional` works through an AOP proxy wrapped around your bean. Calling `this.saveOrder()` from inside the same class skips that proxy completely, so `@Transactional` (and `@Async`, `@Cacheable`, or `@Retryable`) is ignored—fix it by extracting another bean or using `TransactionTemplate`.",
+            mentalModel: "Think of a security desk at the front entrance of a building: visitors coming from outside (`OrderController -> OrderService`) pass the desk (`Spring Proxy`), which opens the transaction; walking from Room A to Room B inside the same building (`this.saveOrder()`) never passes the front desk, so no transaction opens.",
+            whatItIs: "**Why Self-Invocation Fails & 3 Ways to Fix It:**\n• **Trace of the Bug**: `OrderController` calls `orderService.processOrder()` (which has no `@Transactional`). Inside `processOrder()`, `this.saveOrder()` calls the raw `OrderService` object directly rather than the proxy wrapper—so `@Transactional` on `saveOrder()` never runs.\n\n**3 Proven Solutions:**\n1. **Extract to Another `@Service` (Cleanest)**: Move `saveOrder()` into `OrderPersistenceService` and inject it into `OrderService`. Calling `persistenceService.saveOrder()` crosses a real Spring bean proxy boundary.\n2. **Use `TransactionTemplate` (Best for Same-Class Control)**: Inject Spring's `TransactionTemplate` and wrap only the DB step in `txTemplate.executeWithoutResult(...)`. No proxy magic is involved, and slow HTTP fraud checks stay outside the transaction.\n3. **Self-Injection via `@Lazy` (Quick Workaround)**: Inject `@Lazy private final OrderService self;` and call `self.saveOrder()`. Use only when refactoring is impractical.",
+            whyItExists: "Spring uses dynamic proxies by default rather than modifying `.class` bytecode at compile time. Proxy-based AOP intercepts only calls entering through the Spring bean reference, making self-invocation a classic trap.",
+            internalWorking: "1. At startup, Spring's `BeanPostProcessor` wraps `OrderService` in a CGLIB subclass proxy (`OrderService$$SpringCGLIB$$0`) that holds a reference to the real target instance and a `TransactionInterceptor`.\n2. External callers receive the proxy reference, so `proxy.method()` runs `TransactionInterceptor` first and then delegates to `target.method()`.\n3. Inside `target.processOrder()`, `this` points directly to the unwrapped `target` object, so `this.saveOrder()` jumps straight to the method body without entering `TransactionInterceptor`.",
             flowDiagram: {
               title: "Why `this.method()` Bypasses @Transactional",
               subtitle: "Comparing external call (through AOP Proxy) vs internal self-invocation",
@@ -504,20 +558,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@Service\npublic class OrderService {\n    private final OrderPersistenceService persistenceService; // ✅ Fix 1: Separate bean\n    private final TransactionTemplate transactionTemplate;      // ✅ Fix 2: Programmatic\n\n    public void processOrder(Order order) {\n        // Step 1: Do slow non-DB API validation OUTSIDE any DB transaction!\n        fraudClient.verify(order);\n\n        // Step 2: Open short, fast transaction ONLY for the DB save:\n        transactionTemplate.executeWithoutResult(status -> orderRepo.save(order));\n        // OR: persistenceService.saveWithTransaction(order);\n    }\n}",
-              explanation: "Using `TransactionTemplate` (or a separate service) not only fixes self-invocation — it lets you keep slow HTTP calls *outside* the DB transaction so DB connections aren't held idle!"
+              explanation: "Using `TransactionTemplate` or a collaborator service both fixes self-invocation and keeps slow external API calls (`fraudClient.verify`) outside the database transaction."
             },
-            tradeoffs: "• **Watch out**: This exact same self-invocation bug also breaks **`@Async`**, **`@Cacheable`**, **`@PreAuthorize`**, and **`@Retryable`**.\n• **Best practice bonus**: Even inside one class, keeping slow HTTP calls out of `@Transactional` via `TransactionTemplate` prevents HikariCP pool exhaustion.",
+            tradeoffs: "• **Same Trap Across Spring AOP**: Self-invocation also silently breaks `@Async`, `@Cacheable`, `@PreAuthorize`, and `@Retryable`.\n• **Bonus Win with `TransactionTemplate`**: Keeping HTTP calls outside `TransactionTemplate` stops slow network APIs from holding HikariCP connections open.",
             followUpQuestions: [
               {
                 "question": "Can AspectJ compile-time weaving solve self-invocation?",
-                "answer": "• Yes, full **AspectJ bytecode weaving** injects transaction code straight into `.class` bytecode, so `this.method()` works too — though most teams prefer `TransactionTemplate` or separate services over AspectJ build complexity."
+                "answer": "Yes—full AspectJ compile-time or load-time weaving injects transaction bytecode directly into `.class` files so `this.method()` works too, though most teams prefer `TransactionTemplate` or a separate `@Service` to avoid AspectJ build complexity."
               },
               {
                 "question": "Why does injecting the bean into itself (`@Lazy self`) work yet hurt clean architecture compared to extracting a second `@Service`?",
-                "answer": "Injecting `self` hides cyclic coupling just to trick CGLIB proxies—extracting granular collaborating classes (`OrderPersistenceService`) preserves Single Responsibility AND makes unit tests clean!"
+                "answer": "Self-injection introduces circular wiring solely to trick the CGLIB proxy, whereas extracting a dedicated class like `OrderPersistenceService` improves Single Responsibility and keeps unit tests clean."
               }
             ],
-            usedInProduction: "• One of the top 3 hidden bugs in Spring codebases\n• Teams catch it via SonarQube / ArchUnit rules and `TransactionTemplate` for HTTP + DB workflows.",
+            usedInProduction: "One of the top Spring production pitfalls; engineering teams catch it with SonarQube/ArchUnit rules and prefer `TransactionTemplate` for workflows mixing HTTP calls and DB writes.",
+            importantTakeaways: [
+              "Calling `this.method()` inside the same bean bypasses Spring's AOP proxy, silently ignoring `@Transactional`, `@Async`, and `@Cacheable`.",
+              "Fix cleanly by extracting a collaborator `@Service` or using `TransactionTemplate`.",
+              "Keep external HTTP calls outside `TransactionTemplate` so DB connections are held for milliseconds, not seconds."
+            ],
             relatedTopics: ["sb-transactional-1", "sb-aop-internals", "sb-scn-4"]
           }
         },
@@ -528,27 +587,33 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`@Transactional(readOnly = true)` delivers 3 big performance wins: **1.** Hibernate stops taking in-memory snapshots (**disables dirty checking** & saves heap RAM), **2.** Sets `FlushMode.MANUAL` (skips auto-flush checks), and **3.** Signals JDBC (`connection.setReadOnly(true)`) so drivers/routers can send queries to a **Read Replica database**.",
-            mentalModel: "Think of visiting a museum with an Observer Only pass:\n• Because guards know you cannot touch or move paintings, they don't bother inspecting every wall after each room (`no dirty-checking memory snapshots`), saving huge time and memory.",
-            whatItIs: "**What Changes Under the Hood:**\n1. **Zero Dirty-Checking Snapshots (Hibernate)**: Normally, every entity Hibernate loads gets a second hidden copy in memory so Hibernate can compare fields on commit. `readOnly = true` skips creating those snapshots!\n2. **`FlushMode.MANUAL`**: Hibernate skips flushing pending SQL checks before running queries.\n3. **Read-Replica Routing**: `TransactionSynchronizationManager.isCurrentTransactionReadOnly()` returns `true` — enabling `AbstractRoutingDataSource` (or MySQL driver) to route reads to a standby Read Replica and writes to Primary DB.\n4. **Postgres Hint**: Postgres sets `SET TRANSACTION READ ONLY` so accidental SQL mutations throw a safety error.",
-            whyItExists: "• APIs do ~80–90% reads. Disabling dirty-checking snapshots on list/search endpoints slashes CPU and JVM Garbage Collection pressure.",
+            quickAnswer: "`@Transactional(readOnly = true)` skips Hibernate dirty-checking snapshots to save heap RAM, sets `FlushMode.MANUAL` to skip unnecessary flushes, and marks the JDBC connection read-only so routers can direct queries to a Read Replica database.",
+            mentalModel: "Think of an 'Observer Only' museum pass: because security knows you cannot touch or rearrange any painting, guards do not waste time taking before-and-after inspection photos of every room (`no dirty-checking memory snapshots`), cutting memory and CPU overhead dramatically.",
+            whatItIs: "**What Changes Under the Hood with `readOnly = true`:**\n1. **Skips Dirty-Checking Snapshots**: Normally, Hibernate stores an extra in-memory copy of every loaded entity's fields so it can detect edits at commit. `readOnly = true` turns off those snapshots, slashing heap allocation on large queries.\n2. **Sets `FlushMode.MANUAL`**: Hibernate skips scanning managed entities for changes before running queries or committing.\n3. **Enables Read-Replica Routing**: `TransactionSynchronizationManager.isCurrentTransactionReadOnly()` becomes `true`, allowing `AbstractRoutingDataSource` (wrapped in `LazyConnectionDataSourceProxy`) to route read queries to a standby Read Replica.\n4. **Database Driver Optimization**: JDBC calls `connection.setReadOnly(true)`, letting Postgres (`SET TRANSACTION READ ONLY`) or MySQL drivers optimize or guard against accidental writes.",
+            whyItExists: "Typical microservices execute 80–90% read queries. Skipping Hibernate dirty-checking snapshots and routing reads to replicas cuts JVM garbage collection pressure and protects the primary database.",
+            internalWorking: "1. Spring's `TransactionInterceptor` sets `TransactionSynchronizationManager.setCurrentTransactionReadOnly(true)` before obtaining a connection—crucial when paired with `LazyConnectionDataSourceProxy`, which waits until the first SQL query to ask `AbstractRoutingDataSource` for the `READ` vs `WRITE` DataSource.\n2. `JpaTransactionManager` instructs Hibernate's `Session` to use `FlushMode.MANUAL` and `defaultReadOnly = true`.\n3. When entities load into the Persistence Context, Hibernate skips copying `loadedState` snapshots and omits dirty checks on commit.",
             codeDemo: {
               language: "java",
               code: "@Service\n@Transactional(readOnly = true) // ✅ Put readOnly = true at class level by default!\npublic class CatalogService {\n    private final ProductRepository productRepo;\n    public CatalogService(ProductRepository productRepo) { this.productRepo = productRepo; }\n\n    // Inherits readOnly = true: no snapshots, routed to Read Replica\n    public List<ProductDto> search(String keyword) {\n        return productRepo.search(keyword).stream().map(ProductDto::from).toList();\n    }\n\n    // Override ONLY on write methods!\n    @Transactional(rollbackFor = Exception.class)\n    public void updatePrice(Long id, BigDecimal price) {\n        Product p = productRepo.findById(id).orElseThrow();\n        p.setPrice(price); // Dirty checking is ACTIVE here\n    }\n}",
-              explanation: "Putting `@Transactional(readOnly = true)` at the class level and adding plain `@Transactional` only on write methods is one of the cleanest Spring Boot habits."
+              explanation: "Placing `@Transactional(readOnly = true)` at the class level and overriding only write methods with `@Transactional(rollbackFor = Exception.class)` is a clean, high-performance Spring Boot default."
             },
-            tradeoffs: "• **Silent Bug Risk**: If you accidentally modify an entity inside a `readOnly = true` method, Hibernate won't auto-save your changes (it never flushes).\n• **Best Pairing**: Combine `@Transactional(readOnly = true)` with **DTO/Record Projections** for maximum read speed.",
+            tradeoffs: "• **Silent Missed-Update Risk**: Mutating a loaded entity inside a `readOnly = true` method will not flush automatically to the database.\n• **Maximum Read Performance**: Pair `@Transactional(readOnly = true)` with Record/DTO projections so Hibernate does not even instantiate managed entities.",
             followUpQuestions: [
               {
                 "question": "How do you route readOnly = true transactions automatically to a Read Replica DB?",
-                "answer": "• Extend Spring's `AbstractRoutingDataSource` and inspect `TransactionSynchronizationManager.isCurrentTransactionReadOnly()` to return `\"READ\"` vs `\"WRITE\"` DataSource keys."
+                "answer": "Extend `AbstractRoutingDataSource` to inspect `TransactionSynchronizationManager.isCurrentTransactionReadOnly()` and return `\"READ\"` or `\"WRITE\"` keys, and wrap it in `LazyConnectionDataSourceProxy` so Spring acquires the physical connection only after the transaction metadata is set."
               },
               {
-                "question": "Why does pairing **`@Transactional(readOnly = true)`** + read/write DataSource Routing let microservices offload queries cleanly onto Read Replicas?",
-                "answer": "Spring's `LazyConnectionDataSourceProxy` + `AbstractRoutingDataSource` inspects `TransactionSynchronizationManager.isCurrentTransactionReadOnly()` before leasing JDBC connections—routing read traffic seamlessly straight onto read replicas!"
+                "question": "Why does pairing `@Transactional(readOnly = true)` with DataSource routing let microservices offload queries onto Read Replicas?",
+                "answer": "Wrapping `AbstractRoutingDataSource` in `LazyConnectionDataSourceProxy` delays physical connection lookup until the first SQL statement, after `TransactionSynchronizationManager.isCurrentTransactionReadOnly()` is already `true`—routing reads straight to replicas."
               }
             ],
-            usedInProduction: "• Standard architecture pattern across e-commerce product catalogs and reporting services using Primary + Read Replica databases.",
+            usedInProduction: "E-commerce catalogs and reporting services use class-level `@Transactional(readOnly = true)` paired with Primary/Read-Replica routing.",
+            importantTakeaways: [
+              "Set `@Transactional(readOnly = true)` at the service class level and override only write methods.",
+              "`readOnly = true` disables Hibernate dirty-checking snapshots (`FlushMode.MANUAL`), saving CPU and heap memory.",
+              "Combine `LazyConnectionDataSourceProxy` + `AbstractRoutingDataSource` to route `readOnly = true` calls to Read Replicas."
+            ],
             relatedTopics: ["sb-transactional-1", "sb-jpa-projections", "sb-hikaricp-connection-pool"]
           }
         },
@@ -559,10 +624,10 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "**Two-Phase Commit (2PC)** locks databases across multiple microservices at the exact same time — if one service is slow or crashes, **everything freezes**. The **Saga Pattern** breaks one big distributed action into a chain of **local transactions**; if step 2 fails, it runs a **Compensating Transaction** (like issuing a refund or releasing reserved stock) to undo step 1 cleanly.",
-            mentalModel: "Think of booking a trip:\n• **2PC**: Hold the Airline, Hotel, and Car Rental agents on a 3-way phone call locking seats until everyone confirms — if the Car agent's line drops, nobody can hang up!\n• **Saga**: Book Flight -> Book Hotel -> Book Car one by one. If Car fails, simply call Airline & Hotel back to **cancel** (**Compensating Action**).",
-            whatItIs: "**The 2 Styles of Saga:**\n1. **Choreography (Event-Driven / Kafka)**:\n  - No central manager. `OrderService` publishes `OrderCreated` -> `InventoryService` reserves stock & emits `StockReserved` -> `PaymentService` charges card.\n  - If payment fails -> emits `PaymentFailed` -> `InventoryService` releases stock.\n  - **Best for**: Simple 2–4 service flows.\n2. **Orchestration (Central Coordinator)**:\n  - A dedicated `OrderSagaOrchestrator` sends commands step-by-step and decides when to trigger compensating rollbacks.\n  - **Best for**: Complex multi-step workflows (5+ steps, timeouts, retries).",
-            whyItExists: "• Each microservice owns its private database (`Order DB`, `Payment DB`, `Inventory DB`). Classic single-DB ACID transactions cannot span across independent microservices without sacrificing availability.",
+            quickAnswer: "Two-Phase Commit (2PC) locks rows across multiple microservice databases simultaneously, so one slow or crashed service stalls everything. The Saga pattern avoids distributed locks by chaining local transactions—if a later step fails, compensating actions (such as releasing reserved stock) undo earlier commits.",
+            mentalModel: "Think of booking a trip: 2PC puts the Airline, Hotel, and Car Rental agents on one three-way call holding seats locked until all three agree—if the Car agent drops, nobody can hang up. A Saga books Flight, then Hotel, then Car one by one; if Car fails, you simply call Airline and Hotel to cancel (`Compensating Action`).",
+            whatItIs: "**The 2 Ways to Coordinate a Saga:**\n1. **Choreography (Event-Driven, e.g. Kafka)**:\n   • No central coordinator: `OrderService` saves a `PENDING` order and emits `OrderCreated` -> `InventoryService` reserves stock and emits `StockReserved` -> `PaymentService` charges the card.\n   • If payment fails, `PaymentService` emits `PaymentFailed`, and `InventoryService` listens and releases the reserved stock.\n   • Best for simple 2–4 step flows.\n2. **Orchestration (Central Coordinator)**:\n   • A dedicated orchestrator (`OrderSagaOrchestrator` or Temporal workflow) invokes each service step by step and explicitly triggers compensating rollbacks on failure.\n   • Best for complex 5+ step workflows with timeouts, retries, and clear visibility.",
+            whyItExists: "Each microservice owns its private database (`Order DB`, `Inventory DB`, `Payment DB`). Classic ACID locks cannot span independent services over a network without destroying availability and latency.",
             comparisonTable: {
               title: "2PC vs Saga Choreography vs Saga Orchestration",
               headers: ["Approach", "Locking / Availability", "Consistency Model", "Best For"],
@@ -607,20 +672,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "@Service\npublic class OrderSagaOrchestrator {\n    public void checkout(OrderRequest req) {\n        UUID orderId = orderClient.createPendingOrder(req);\n        try {\n            inventoryClient.reserveStock(orderId, req.items()); // Local Tx 1\n            paymentClient.charge(orderId, req.amount());        // Local Tx 2 (Suppose fails!)\n            orderClient.confirmOrder(orderId);                  // Complete\n        } catch (PaymentFailedException ex) {\n            // Compensating transactions MUST be idempotent!\n            inventoryClient.releaseStock(orderId, req.items()); // Undo Tx 1\n            orderClient.cancelOrder(orderId, ex.getMessage());\n        }\n    }\n}",
-              explanation: "In a Saga, every step and compensating rollback (`releaseStock`) must be **idempotent** so network retries never double-refund or double-release stock."
+              explanation: "In a Saga, both forward steps and compensating rollbacks (`releaseStock`) must be idempotent so duplicate Kafka events or HTTP retries never double-release inventory or double-refund."
             },
-            tradeoffs: "• **Lack of Isolation**: While a Saga is mid-flight, another reader might temporarily see an `Order` in `PENDING` status (**Eventual Consistency**).\n• **Fix**: Use semantic states (`PENDING`, `RESERVING`, `CONFIRMED`, `CANCELLED`) so users and downstream services never assume incomplete states are final.",
+            tradeoffs: "• **Eventual Consistency (No Dirty-Read Isolation)**: While a Saga is in progress, readers can briefly see an order in `PENDING` state before it becomes `CONFIRMED` or `CANCELLED`.\n• **Design Fix**: Model explicit intermediate statuses (`PENDING`, `RESERVING`, `CONFIRMED`, `CANCELLED`) so downstream consumers treat uncommitted Saga states safely.",
             followUpQuestions: [
               {
                 "question": "Why is idempotency mandatory in Saga compensating transactions?",
-                "answer": "• Kafka and HTTP retries guarantee **at-least-once** delivery — if `releaseStock(orderId)` arrives twice, you must NOT add stock back twice!"
+                "answer": "Message brokers and HTTP retries provide at-least-once delivery. If `releaseStock(orderId)` is delivered twice, idempotency ensures the inventory is credited back only once."
               },
               {
-                "question": "How do Spring Boot teams manage compensating Saga timeouts cleanly without writing brittle homegrown retry daemons?",
-                "answer": "Pair Spring Boot workers cleanly with **Temporal.io** (durable workflow state replay + timers) or Transactional Outbox + Kafka consumer groups with explicit `FAILED_COMPENSATED` audit state!"
+                "question": "How do Spring Boot teams manage compensating Saga timeouts without writing brittle homegrown retry daemons?",
+                "answer": "Teams pair Spring Boot services with durable workflow engines like Temporal.io (which handles state replay and timers automatically) or use the Transactional Outbox pattern with Kafka and explicit `FAILED_COMPENSATED` audit states."
               }
             ],
-            usedInProduction: "• Powers multi-service checkout, ride dispatch, and booking systems at Uber, Airbnb, and Amazon (often paired with the Outbox Pattern + Temporal/Kafka).",
+            usedInProduction: "Multi-service checkout, ride dispatch, and travel booking platforms at Uber, Airbnb, and Amazon use Sagas paired with the Outbox pattern, Kafka, or Temporal.",
+            importantTakeaways: [
+              "Avoid 2PC across microservices—use Sagas composed of independent local transactions and compensating actions.",
+              "Use Choreography for simple 2–4 step event chains and Orchestration for complex multi-step workflows.",
+              "Every forward and compensating Saga step must be idempotent and use explicit intermediate states like `PENDING`."
+            ],
             relatedTopics: ["sb-outbox-pattern", "sb-kafka-idempotent-consumer", "sb-transactional-1"]
           }
         }
@@ -637,10 +707,11 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "The N+1 problem happens when **1 query** loads `N` parent records (e.g., 50 Authors), and then looping through their lazy children fires **N extra SQL queries** (50 separate `SELECT * FROM books WHERE author_id = ?`) = 51 queries! Fix it with **`JOIN FETCH`**, **`@EntityGraph`**, or **`@BatchSize`** (and NEVER switch to `FetchType.EAGER`).",
-            mentalModel: "Think of grocery shopping for 20 recipes:\n• **N+1 Problem**: Make 1 trip to grab the recipe cards, then make 20 separate car trips back to the store for 1 ingredient each!\n• **JOIN FETCH**: Print one combined shopping list and buy everything in **1 single trip**.",
-            whatItIs: "**The 3 Clean Ways to Fix N+1:**\n1. **JPQL `JOIN FETCH` (1 SQL `JOIN`)**:\n   - Loads parent AND child collection together in **1 single query**.\n2. **`@EntityGraph(attributePaths = {\"books\"})` (Declarative)**:\n   - Same SQL `LEFT JOIN` under the hood without writing custom JPQL strings.\n3. **`@BatchSize(size = 50)` (Clean Chunking)**:\n   - Turns 50 separate queries into **1 chunked `WHERE author_id IN (?, ?, ...)`** query — great when `Pageable` is needed!\n\n• **Also Great**: Use a **DTO Projection** if you only need counts or summary columns.",
-            whyItExists: "• `@OneToMany` defaults to `FetchType.LAZY`, so Hibernate waits until your loop calls `author.getBooks()` and silently fires one SQL query per loop iteration.",
+            quickAnswer: "The N+1 problem happens when one query loads N parent entities (such as 3 Orders or 50 Authors) and looping over a lazy child collection triggers N extra `SELECT` queries—N+1 queries total. Fix it with `JOIN FETCH`, `@EntityGraph`, or `@BatchSize`, and never use `FetchType.EAGER`.",
+            mentalModel: "Think of cooking 3 recipes: instead of making 1 trip to grab all 3 recipe cards and then 3 separate car trips back to the grocery store for each recipe's ingredients (`1 + 3 = 4 trips`), `JOIN FETCH` brings everything home in a single trip.",
+            whatItIs: "**Concrete 3-Order / 3-Author Trace:**\n• Suppose `findAll()` loads **3 Authors** (1 SQL query: `SELECT * FROM authors`).\n• Your loop then calls `author.getBooks().size()` for Author 1, Author 2, and Author 3. Because `books` is lazy (`FetchType.LAZY`), Hibernate fires **3 separate extra queries** (`SELECT * FROM books WHERE author_id = 1`, `= 2`, `= 3`).\n• With 3 parents that is 4 queries; with 500 orders on a list endpoint, it becomes **501 roundtrips**.\n\n**The 3 Clean Fixes:**\n1. **JPQL `JOIN FETCH`**: `SELECT DISTINCT a FROM Author a LEFT JOIN FETCH a.books` loads parents and children together in **1 SQL `JOIN`**.\n2. **`@EntityGraph(attributePaths = {\"books\"})`**: Generates the same `LEFT JOIN` declaratively on Spring Data repository methods without writing custom JPQL.\n3. **`@BatchSize(size = 50)` (or `hibernate.default_batch_fetch_size=50`)**: Batches child lookups into `WHERE author_id IN (1, 2, 3, ... 50)`—safe to combine with `Pageable` pagination.",
+            whyItExists: "JPA defaults `@OneToMany` collections to `FetchType.LAZY` so loading a parent does not always pull thousands of child rows—but iterating over those collections inside a service or mapper quietly explodes into hundreds of SQL roundtrips.",
+            internalWorking: "1. When Hibernate loads `Author` rows, it initializes each `@OneToMany List<Book> books` field with an uninitialized `PersistentBag` proxy instead of querying the `books` table.\n2. The first time code calls `author.getBooks().size()` or iterates over `books`, `PersistentBag.initialize()` checks the current `Session` and runs `SELECT ... FROM books WHERE author_id = ?` for that single parent.\n3. Adding `@BatchSize(size = 50)` tells Hibernate's `BatchFetchQueue` to remember up to 50 uninitialized parent keys loaded in the Session and fetch all their children together in one `IN (?, ?, ...)` SQL query.",
             comparisonTable: {
               title: "3 Ways to Fix N+1 Queries",
               headers: ["Fix", "Queries Fired", "Works with `Pageable`?", "Best Use Case"],
@@ -683,20 +754,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "public interface AuthorRepository extends JpaRepository<Author, Long> {\n\n    // ✅ Fix 1: JPQL JOIN FETCH (1 SQL query!)\n    @Query(\"SELECT DISTINCT a FROM Author a LEFT JOIN FETCH a.books\")\n    List<Author> findAllWithBooks();\n\n    // ✅ Fix 2: Declarative @EntityGraph (works on standard method names)\n    @EntityGraph(attributePaths = {\"books\"})\n    List<Author> findAll();\n}\n\n// ✅ Fix 3: Put @BatchSize on child field -> 1 query per 50 authors using `IN (?, ?, ...)`\n// @OneToMany(mappedBy = \"author\") @BatchSize(size = 50) private List<Book> books;",
-              explanation: "Never use `FetchType.EAGER` on `@OneToMany`/@ManyToOne associations as a fix — EAGER loads unwanted child tables on EVERY query everywhere."
+              explanation: "Never switch associations to `FetchType.EAGER` to hide N+1—`EAGER` forces Hibernate to load unwanted child tables on every query across the entire application."
             },
-            tradeoffs: "• **`MultipleBagFetchException` Trap**: Hibernate crashes if you `JOIN FETCH` two `List<>` collections at once! Fix by using `Set<>`, running two separate queries, or `@BatchSize`.\n• **`Pageable` Trap**: Never combine `@OneToMany JOIN FETCH` with `Pageable` — use `@BatchSize` + `hibernate.default_batch_fetch_size: 50` instead!",
+            tradeoffs: "• **`MultipleBagFetchException` Limit**: Hibernate throws `MultipleBagFetchException` if you `JOIN FETCH` two `List<>` bags in one query—use `Set<>`, split into two queries in one transaction, or use `@BatchSize`.\n• **`JOIN FETCH` + `Pageable` Trap**: Never combine `@OneToMany JOIN FETCH` with `Pageable`—use `@BatchSize` or 2-step ID pagination instead.",
             followUpQuestions: [
               {
                 "question": "Why should you NEVER set FetchType.EAGER on @OneToMany to solve N+1?",
-                "answer": "• `FetchType.EAGER` affects **every** query globally across the whole app (even queries that never touch books!) and triggers `MultipleBagFetchException` or huge Cartesian joins."
+                "answer": "`FetchType.EAGER` affects every query globally across the application—even endpoints that never need children—and still triggers N+1 on JPQL queries or huge Cartesian joins and `MultipleBagFetchException`."
               },
               {
-                "question": "What fatal Postgres OOM crash triggers if you combine Hibernate **`JOIN FETCH`** collection queries WITH `Pageable` pagination?",
-                "answer": "`HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory!` Hibernate silently **drops SQL `LIMIT`**, downloads ALL 1,000,000 parent+child rows straight into JVM RAM, and slices Page 1 in memory! Fix using 2-step ID pagination or `@BatchSize`!"
+                "question": "What OOM risk triggers if you combine Hibernate `JOIN FETCH` collection queries with `Pageable` pagination?",
+                "answer": "Hibernate logs `HHH90003004: firstResult/maxResults specified with collection fetch; applying in memory!`, drops SQL `LIMIT`, pulls all matching parent and child rows into JVM RAM, and slices the page in memory. Fix it using 2-step ID pagination or `@BatchSize`."
               }
             ],
-            usedInProduction: "• CI pipelines run SQL query count assertions (or `spring.jpa.properties.hibernate.generate_statistics=true`) to fail builds that emit N+1 queries.",
+            usedInProduction: "CI test suites run SQL query-count assertions (via Datasource-Proxy or Hibernate statistics) to fail pull requests that introduce N+1 queries.",
+            importantTakeaways: [
+              "N+1 turns 1 parent query + N lazy-child queries into severe latency under list endpoints.",
+              "Fix non-paginated fetches with `JOIN FETCH` or `@EntityGraph`, and paginated fetches with `@BatchSize` or 2-step ID queries.",
+              "Never use `FetchType.EAGER` on collections—and never mix `@OneToMany JOIN FETCH` with `Pageable`."
+            ],
             relatedTopics: ["sb-lazy-initialization-exception", "sb-jpa-pagination-sorting", "sb-jpa-projections"]
           }
         },
@@ -707,10 +783,11 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "`LazyInitializationException` happens when code touches a `FetchType.LAZY` relationship **after** the `@Transactional` method finished and closed the Hibernate Session (often during JSON serialization in a `@RestController`). Spring Boot defaults **OSIV** (`spring.jpa.open-in-view=true`) to hide this error, **but OSIV holds DB connections hostage until the entire HTTP response finishes** — disable it (`false`) and fetch data cleanly inside the Service.",
-            mentalModel: "Think of a library reference book:\n• **Inside `@Transactional`**: You're inside the open library, so fetching lazy chapters works.\n• **Outside `@Transactional`**: You went home and the library closed — asking a lazy proxy to fetch chapters fails!\n• **OSIV (`true`)**: Keeps the librarian standing around waiting until you finish mailing the whole report to a slow client!",
-            whatItIs: "**Why It Breaks & How to Fix Properly:**\n1. **Why Error Happens**: Service fetches `Order` (with lazy `items`), `@Transactional` commits and closes the Session, then Controller / Jackson serializes `order.getItems()` -> **Boom (`no Session`)**!\n2. **Why OSIV (`open-in-view=true`) Hurts Production**:\n   - Keeps a real **HikariCP DB connection** open throughout the whole HTTP request (even while calling external Stripe APIs or streaming JSON to a slow 3G mobile client!).\n   - Under modest load, HikariCP runs out of connections and the app stalls!\n3. **The 3 Clean Production Fixes**:\n   - Set **`spring.jpa.open-in-view=false`** in `application.yml`.\n   - Load needed relations inside `@Transactional` using **`JOIN FETCH`** or **`@EntityGraph`**.\n   - Map Entities -> **DTO Records** inside the Service before returning to the Controller!",
-            whyItExists: "• OSIV was turned on by default for beginner convenience (rendering server-side Thymeleaf views), causing nasty production DB pool exhaustion if left on.",
+            quickAnswer: "`LazyInitializationException` occurs when code accesses a `LAZY` association after `@Transactional` closes the Hibernate Session (often during JSON serialization). Spring Boot enables Open Session in View (`OSIV`) by default to mask it, but OSIV holds DB connections hostage—disable it (`false`) and return DTOs.",
+            mentalModel: "Think of a library reference desk: inside `@Transactional`, you are inside the open library so requesting lazy chapters works; once you go home (`Detached`), requesting a lazy chapter fails. Keeping OSIV `true` is like forcing the librarian to stand idle waiting while you mail your entire report to a slow client.",
+            whatItIs: "**Why It Fails & Why OSIV Hurts Production:**\n1. **How the Exception Happens**: `OrderService` loads an `Order` inside `@Transactional` and returns the entity. `@Transactional` commits and closes the Hibernate `Session`. When `@RestController` or Jackson later calls `order.getItems()`, Hibernate has no open Session and throws `LazyInitializationException: could not initialize proxy - no Session`.\n2. **Why Default `open-in-view=true` Is Dangerous**: OSIV keeps the Hibernate `Session` and its borrowed HikariCP JDBC connection tied to the HTTP thread until the entire request finishes—even while calling slow external APIs or streaming JSON to a 3G mobile client. Under moderate concurrency, the connection pool starves.\n3. **The 3 Clean Production Fixes**:\n   • Set `spring.jpa.open-in-view=false` in `application.yml`.\n   • Eagerly fetch needed associations per query inside `@Transactional` using `JOIN FETCH` or `@EntityGraph`.\n   • Map entities to immutable **Java Record DTOs** inside the service before returning.",
+            whyItExists: "Open Session in View was enabled by default years ago to simplify server-side Thymeleaf template rendering. In modern JSON REST APIs, leaving it enabled hides controller-layer N+1 queries and exhausts HikariCP connection pools under load.",
+            internalWorking: "1. With `open-in-view=true`, `OpenEntityManagerInViewInterceptor` opens an `EntityManager` before `DispatcherServlet` invokes the controller and keeps it bound to `TransactionSynchronizationManager` until view/JSON rendering finishes.\n2. With `open-in-view=false`, `JpaTransactionManager` closes the `Session` and returns the JDBC connection to HikariCP immediately when `@Transactional` exits.\n3. Accessing an uninitialized `PersistentBag` or Hibernate proxy (`ByteBuddyInterceptor`) afterward sees `session == null` and throws `LazyInitializationException`.",
             flowDiagram: {
               title: "Why OSIV Exhausts Connection Pools vs Clean DTO Boundary",
               subtitle: "Always set `spring.jpa.open-in-view=false` in Spring Boot APIs",
@@ -744,20 +821,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "// 1. Disable OSIV in application.yml!\n// spring:\n//   jpa:\n//     open-in-view: false\n\n@Service\n@Transactional(readOnly = true)\npublic class OrderQueryService {\n    private final OrderRepository orderRepo;\n    public OrderQueryService(OrderRepository orderRepo) { this.orderRepo = orderRepo; }\n\n    public OrderDto getOrderDetails(Long id) {\n        // ✅ Load lazy items inside the transaction via JOIN FETCH, then map to DTO!\n        Order order = orderRepo.findByIdWithItems(id).orElseThrow();\n        return OrderDto.from(order);\n    }\n}",
-              explanation: "Disabling OSIV forces clean boundaries: all required data is loaded via `JOIN FETCH` / DTO projection inside `@Transactional`, freeing HikariCP connections immediately."
+              explanation: "Disabling OSIV enforces a clean architectural boundary: all required relations are fetched via `JOIN FETCH` or DTO projections inside `@Transactional`, returning the HikariCP connection immediately."
             },
-            tradeoffs: "• **Watch out**: Turning `open-in-view=false` on an old codebase can expose hidden lazy accesses in Controllers — fix each one by switching controllers to Service DTOs and adding `JOIN FETCH`.",
+            tradeoffs: "• **Legacy Migration Note**: Turning `open-in-view=false` on an existing codebase may surface hidden lazy accesses in controllers—fix each endpoint by moving mapping into `@Transactional` services with `JOIN FETCH` or `@EntityGraph`.",
             followUpQuestions: [
               {
                 "question": "Why does returning a DTO Record instead of an Entity from the Service prevent LazyInitializationException forever?",
-                "answer": "• A Record DTO contains plain values (`String`, `List<ItemDto>`) with **zero Hibernate proxies** attached — Jackson can serialize it anywhere safely with the DB closed."
+                "answer": "A Record DTO holds plain values (`String`, `List<ItemDto>`) with no Hibernate proxy wrappers attached, so Jackson or `@Async` workers can read it safely long after the database Session closes."
               },
               {
-                "question": "What performance disaster happens quietly in production when **`spring.jpa.open-in-view=true`** (Spring's default!) runs unchecked?",
-                "answer": "Keeping JDBC database connections pinned open across slow Jackson view rendering & downstream HTTP calls exhausts `HikariCP` connection pools under load AND masks accidental Controller N+1 lazy queries! ALWAYS set **`spring.jpa.open-in-view=false`** explicitly!"
+                "question": "What performance failure occurs in production when `spring.jpa.open-in-view=true` stays enabled unchecked?",
+                "answer": "Holding JDBC connections open during slow downstream HTTP calls and JSON streaming exhausts `HikariCP` pools under load while hiding accidental controller-layer N+1 lazy queries—always set `spring.jpa.open-in-view=false`."
               }
             ],
-            usedInProduction: "• Mandatory checklist item #1 in Spring Boot production hardening guides (`spring.jpa.open-in-view=false`).",
+            usedInProduction: "Setting `spring.jpa.open-in-view=false` in base `application.yml` and returning Record DTOs is the #1 Spring Boot database hardening rule.",
+            importantTakeaways: [
+              "Always disable Open Session in View (`spring.jpa.open-in-view=false`) across all environments.",
+              "Fetch lazy associations inside `@Transactional` using `JOIN FETCH` or `@EntityGraph`.",
+              "Return Record DTOs—never JPA entities—from service methods so no proxy escapes the transaction."
+            ],
             relatedTopics: ["sb-n-plus-1-problem", "sb-hikaricp-connection-pool", "sb-scn-3"]
           }
         },
@@ -768,10 +850,11 @@ export const springBootDataCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "**First-Level Cache (L1)** is Hibernate's built-in cache tied to **one single Session / `@Transactional` call** (cannot be turned off). **Second-Level Cache (L2)** is optional and shared **across all requests and users** via Ehcache, Hazelcast, or Redis for static lookup data.",
-            mentalModel: "Think of an office:\n• **L1 Cache**: Notes sitting on your desk during one task — super fast while working, thrown away the second you finish.\n• **L2 Cache**: Shared reference manual cabinet in the hallway — every coworker reuses it across different requests.",
-            whatItIs: "**Key Differences Clearly:**\n• **First-Level Cache (L1 — Mandatory)**:\n  - Exists per `EntityManager` / Hibernate `Session` (destroyed when transaction finishes).\n  - If you call `userRepo.findById(5)` twice inside **one** `@Transactional` method, Hibernate hits the DB only **once** and returns the exact same Java object (`a == b`).\n• **Second-Level Cache (L2 — Optional)**:\n  - Disabled by default (`hibernate.cache.use_second_level_cache=true`).\n  - Shared across all threads & requests (and across pods if backed by **Redis**).\n  - Best only for rarely-changing lookup tables (`Countries`, `TaxRates`, `Currencies`).",
-            whyItExists: "• L1 avoids duplicate SQL inside a single request.\n• L2 (or Spring `@Cacheable` + Redis) avoids hitting the database thousands of times a minute for static lookup tables.",
+            quickAnswer: "Hibernate's First-Level Cache (L1) is built into every `Session` and lives only for one `@Transactional` call. Second-Level Cache (L2) is optional and shared across all requests and threads (via Ehcache, Hazelcast, or Redis) for rarely changing lookup data.",
+            mentalModel: "Think of an office: L1 Cache is the scratchpad on your desk for one task—fast while you work, thrown away when you finish. L2 Cache is the shared reference binder in the hallway that every teammate reuses across separate requests.",
+            whatItIs: "**How L1 and L2 Cache Differ in Practice:**\n1. **First-Level Cache (L1 — Always On)**:\n   • Scoped to a single `EntityManager` / Hibernate `Session` (destroyed when the transaction ends).\n   • Calling `countryRepo.findById(\"US\")` twice inside the same `@Transactional` method hits the database only once and returns the exact same Java object (`c1 == c2`).\n2. **Second-Level Cache (L2 — Opt-In)**:\n   • Disabled by default (`hibernate.cache.use_second_level_cache=true`).\n   • Shared across all requests and threads (or across pods when backed by Redis/Hazelcast).\n   • Suitable only for static reference entities such as `Country`, `Currency`, or `TaxBracket`.",
+            whyItExists: "L1 prevents duplicate primary-key SQL queries within a single request and ensures object identity inside a transaction. L2 (or Spring `@Cacheable` with Redis) prevents thousands of requests per minute from repeatedly querying static lookup tables.",
+            internalWorking: "1. When `findById(42)` runs, Hibernate checks the current `Session`'s `PersistenceContext` map (`EntityKey(Country, 42)`)—an L1 hit returns the managed instance with zero SQL.\n2. On an L1 miss, if L2 is enabled for that entity, Hibernate checks the shared `RegionFactory` (Ehcache/Redis) using `Country#42` and hydrates the cached field array into a fresh L1 entity.\n3. On an L2 miss, Hibernate executes `SELECT ... WHERE code = ?` and populates both L1 and L2.",
             comparisonTable: {
               title: "Hibernate L1 vs L2 Cache",
               headers: ["Aspect", "First-Level Cache (L1)", "Second-Level Cache (L2)"],
@@ -817,20 +900,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "// Enable L2 Cache on a read-mostly lookup Entity:\n@Entity\n@Cacheable // Standard Jakarta annotation\n@org.hibernate.annotations.Cache(usage = CacheConcurrencyStrategy.READ_ONLY)\npublic class Country {\n    @Id private String code; // e.g., \"US\", \"IN\"\n    private String name;\n}\n\n// In application.yml:\n// spring.jpa.properties.hibernate.cache.use_second_level_cache: true",
-              explanation: "For microservices, many engineers prefer Spring's `@Cacheable` + Redis on DTOs in the Service layer over Hibernate L2 Cache, because DTO caching works cleanly across services and avoids complex Hibernate entity cache invalidation."
+              explanation: "In microservices, most teams prefer Spring's `@Cacheable` with Redis on DTOs in the service layer over Hibernate L2 Cache, because DTO caching avoids Hibernate entity cache-invalidation edge cases."
             },
-            tradeoffs: "• **Stale Data Risk**: If another service or manual SQL script updates a DB row directly, Hibernate L2 Cache will serve stale values until TTL expires!\n• **Simpler Alternative**: Use **Spring Cache (`@Cacheable` + Redis)** on DTOs instead of Hibernate L2 Cache for microservices.",
+            tradeoffs: "• **Shared-DB Stale Data Risk**: If another microservice, batch job, or DBA updates a table directly via SQL, Hibernate's L2 cache will keep serving stale entities until TTL expires.\n• **Spring `@Cacheable` Alternative**: Prefer `@Cacheable` + Redis on DTOs for explicit TTL and `@CacheEvict` control across services.",
             followUpQuestions: [
               {
                 "question": "Why does Spring @Cacheable + Redis often beat Hibernate L2 Cache in microservices?",
-                "answer": "• `@Cacheable` caches lightweight JSON DTOs, keeps explicit control over TTL & invalidation keys (`@CacheEvict`), and works cleanly with native/JPQL queries."
+                "answer": "`@Cacheable` caches lightweight JSON DTOs rather than Hibernate entity state, gives explicit per-key TTL and `@CacheEvict` control, and works cleanly with JPQL or native queries."
               },
               {
-                "question": "Why can enabling Hibernate L2 Cache (`EhCache/Redis`) actually produce stale reads in SQL-shared microservices?",
-                "answer": "If another microservice, Flyway script, or DBA modifies Postgres rows outside Hibernate's L2 cache invalidator, L2 keeps serving stale cached entities cleanly until TTL expiry (`use short TTLs strictly on rarely mutated static reference tables like Countries`)."
+                "question": "Why can enabling Hibernate L2 Cache (`EhCache/Redis`) produce stale reads in shared-database microservices?",
+                "answer": "Any external service, Flyway script, or DBA script modifying rows outside that app's Hibernate SessionFactory bypasses L2 invalidation, so L2 serves stale cached rows until TTL expiry—restrict L2 to rarely mutated static tables."
               }
             ],
-            usedInProduction: "• L1 works invisibly in every JPA transaction\n• Static tables use either L2 Cache or Spring `@Cacheable` with Redis.",
+            usedInProduction: "L1 operates automatically in every JPA transaction, while cross-request caching relies mostly on Spring `@Cacheable` with Redis (or Hibernate L2 strictly for static reference tables).",
+            importantTakeaways: [
+              "L1 cache is always on per Hibernate `Session`/`@Transactional` call and guarantees single-transaction identity.",
+              "L2 cache is opt-in across requests, best limited to read-only static lookup data like countries or currencies.",
+              "Prefer Spring `@Cacheable` + Redis on DTOs in microservices for simpler invalidation and TTL control."
+            ],
             relatedTopics: ["sb-caching-redis", "sb-jpa-entity-lifecycle", "sb-jpa-projections"]
           }
         },
@@ -841,10 +929,11 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "**Optimistic Locking** assumes two users rarely edit the exact same row at once — it adds a **`@Version`** column, lets everyone read freely without DB locks, and rejects stale writes with `OptimisticLockException`. **Pessimistic Locking** assumes frequent conflicts and physically **locks the DB row** (`SELECT ... FOR UPDATE`) until the transaction commits.",
-            mentalModel: "Think of editing a file vs booking the last concert ticket:\n• **Optimistic Locking**: Two editors open the same profile (`version = 1`). Editor A saves first (`version = 2`). Editor B tries to save with stale `version = 1` -> rejected cleanly!\n• **Pessimistic Locking**: Checking out the **last** concert ticket — lock the seat row so nobody else can touch it until payment finishes.",
-            whatItIs: "**How Each One Works in SQL:**\n• **Optimistic (`@Version`)**:\n  - Hibernate adds `WHERE id = ? AND version = ?` and sets `version = version + 1`.\n  - If updated row count == `0` -> throws `ObjectOptimisticLockingFailureException` (zero DB locks held during read!).\n• **Pessimistic (`@Lock(LockModeType.PESSIMISTIC_WRITE)`)**:\n  - Emits `SELECT * FROM seats WHERE id = ? FOR UPDATE`.\n  - Other transactions wanting that exact row **wait in line** until you commit (or fail on lock timeout).",
-            whyItExists: "• Prevents the **Lost Update** bug where User A deposits \$50 and User B deposits \$50 concurrently, overwriting each other so \$50 vanishes.",
+            quickAnswer: "Optimistic locking adds a `@Version` column, lets readers proceed with zero DB locks, and rejects stale writes at commit with `OptimisticLockException`. Pessimistic locking physically locks the row (`SELECT ... FOR UPDATE`) so concurrent writers wait in line until the lock is released.",
+            mentalModel: "Think of editing a wiki versus claiming the last concert seat: Optimistic locking lets two editors open `version = 1` freely—the first saves `version = 2`, and the second gets rejected cleanly for holding stale `version = 1`. Pessimistic locking puts an exclusive hold on the last seat row until checkout completes.",
+            whatItIs: "**How Both Strategies Work in SQL:**\n1. **Optimistic Locking (`@Version`)**:\n   • Hibernate reads `Account #10` (`balance = 100, version = 1`) with zero DB locks.\n   • On commit, Hibernate executes `UPDATE accounts SET balance = 150, version = 2 WHERE id = 10 AND version = 1`.\n   • If Transaction 1 already bumped `version` to `2`, Transaction 2's `UPDATE` matches `0` rows and Spring throws `ObjectOptimisticLockingFailureException`.\n2. **Pessimistic Locking (`@Lock(LockModeType.PESSIMISTIC_WRITE)`)**:\n   • Hibernate emits `SELECT * FROM seats WHERE id = ? FOR UPDATE`.\n   • Concurrent transactions trying to lock that same row block at the database until Transaction 1 commits (or hit a lock timeout).",
+            whyItExists: "Without concurrency control, two simultaneous updates suffer the Lost Update anomaly: Transaction A reads \$100 and writes \$150, while Transaction B also read \$100 and overwrites it with \$120—erasing A's \$50 deposit.",
+            internalWorking: "1. For `@Version`, Hibernate appends `AND version = ?` to every generated `UPDATE` and `DELETE` statement and checks the JDBC `executeUpdate()` affected row count—`0` rows triggers `StaleObjectStateException` / `ObjectOptimisticLockingFailureException`.\n2. For `PESSIMISTIC_WRITE`, Hibernate appends `FOR UPDATE` (and optional `WAIT 3` / `NOWAIT` via `jakarta.persistence.lock.timeout`), acquiring an exclusive database row-level write lock held until transaction commit or rollback.",
             comparisonTable: {
               title: "Optimistic vs Pessimistic Locking",
               headers: ["Aspect", "Optimistic Locking (`@Version`)", "Pessimistic Locking (`FOR UPDATE`)"],
@@ -890,20 +979,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "java",
               code: "// 1. Optimistic Locking: Just add @Version to your entity!\n@Entity\npublic class Account {\n    @Id private Long id;\n    private BigDecimal balance;\n    @Version private Long version; // Hibernate auto-checks and increments!\n}\n\n// 2. Pessimistic Locking: Lock specific hot row in Repository\npublic interface SeatRepository extends JpaRepository<Seat, Long> {\n    @Lock(LockModeType.PESSIMISTIC_WRITE) // Executes: SELECT ... FOR UPDATE\n    @QueryHints(@QueryHint(name = \"jakarta.persistence.lock.timeout\", value = \"3000\"))\n    @Query(\"SELECT s FROM Seat s WHERE s.id = :id\")\n    Optional<Seat> findByIdWithLock(@Param(\"id\") Long id);\n}",
-              explanation: "Always add a `lock.timeout` hint with `PESSIMISTIC_WRITE` so waiting transactions fail gracefully after 3 seconds instead of piling up forever."
+              explanation: "Always pair `PESSIMISTIC_WRITE` with a `jakarta.persistence.lock.timeout` query hint so blocked transactions fail cleanly after 3 seconds instead of queuing indefinitely."
             },
-            tradeoffs: "• **Optimistic Retry**: Under moderate contention, combine `@Version` with Spring Retry (`@Retryable(retryFor = ObjectOptimisticLockingFailureException.class, maxAttempts = 3)`).\n• **Deadlock Warning**: With Pessimistic locking, always lock rows in consistent order (e.g., sort account IDs ascending before locking 2 accounts for a transfer).",
+            tradeoffs: "• **Optimistic Retry Loops**: Under low-to-moderate contention, combine `@Version` with `@Retryable` placed outside `@Transactional` so stale writes retry transparently.\n• **Pessimistic Deadlock Risk**: Always acquire pessimistic locks in a deterministic order (such as sorting account IDs ascending before locking both accounts in a transfer) to prevent AB-BA database deadlocks.",
             followUpQuestions: [
               {
                 "question": "How would you choose between Optimistic vs Pessimistic locking for a flash-sale inventory system?",
-                "answer": "• Under high flash-sale contention (1,000 buyers wanting 5 items), Optimistic Locking triggers 995 failing retries.\n• Either use **Pessimistic Locking** (with short lock timeout), atomic DB conditional SQL (`UPDATE stock SET qty = qty - 1 WHERE id = ? AND qty >= 1`), or **Redis atomic `DECR`**!"
+                "answer": "During an intense flash sale where 1,000 users chase 5 items, Optimistic Locking causes 995 failed retries. Prefer Pessimistic Locking with a short lock timeout, an atomic conditional SQL update (`UPDATE stock SET qty = qty - 1 WHERE id = ? AND qty >= 1`), or Redis atomic `DECR`."
               },
               {
-                "question": "What exact HTTP response status code should Global Exception Handlers return on `ObjectOptimisticLockingFailureException` (`409` vs `500`)?",
-                "answer": "Always map Optimistic Lock conflicts cleanly to **`409 Conflict`** (or trigger transparent `@Retryable(maxAttempts = 3)` cleanly *outside* `@Transactional` boundaries!), never ugly `500 Internal Server Error`."
+                "question": "What HTTP response status code should Global Exception Handlers return on `ObjectOptimisticLockingFailureException`?",
+                "answer": "Map `ObjectOptimisticLockingFailureException` to HTTP `409 Conflict` (or retry transparently with `@Retryable(maxAttempts = 3)` outside the `@Transactional` boundary), never a raw `500 Internal Server Error`."
               }
             ],
-            usedInProduction: "• Optimistic `@Version` protects customer updates/orders\n• Pessimistic / Atomic SQL / Redis protects concert tickets and bank balance transfers.",
+            usedInProduction: "Optimistic `@Version` guards user profiles and order updates, while Pessimistic locking, atomic SQL updates, or Redis locks guard ticket seats and wallet balances.",
+            importantTakeaways: [
+              "Default to Optimistic `@Version` locking for most entities—it holds zero DB locks during reads.",
+              "Use Pessimistic `FOR UPDATE` (always with a lock timeout and consistent lock ordering) for high-contention hot rows.",
+              "Map unhandled `ObjectOptimisticLockingFailureException` to HTTP `409 Conflict`, or retry outside `@Transactional`."
+            ],
             relatedTopics: ["sb-transaction-isolation", "sb-transactional-1"]
           }
         },
@@ -914,27 +1008,33 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "**HikariCP** is Spring Boot's ultra-fast default JDBC connection pool. Tune **`maximum-pool-size`** modestly (often `10–25` per pod using `(CPU cores * 2) + disks` — huge pools hurt DB performance!), set `max-lifetime` slightly shorter than DB wait timeout, and turn on **`leak-detection-threshold: 2000`** in staging to print exact stack traces of leaked connections.",
-            mentalModel: "Think of airport security lanes:\n• Having 500 taxis jam into a 4-lane terminal (`maximum-pool-size=500`) slows everyone down.\n• Keeping a lean, fast pool of 15–20 warm connections moving rapidly gets 10x higher database throughput.",
-            whatItIs: "**5 Key HikariCP Production Settings:**\n1. **`maximum-pool-size`** (Default: `10`): Don't crank it to 200! If you run 10 Kubernetes pods x 15 connections = 150 connections on Postgres already.\n2. **`connection-timeout`** (Default: `30000ms`): Fail fast (e.g., `5000ms`–`10000ms`) so requests don't hang silently for 30s if DB is overloaded.\n3. **`max-lifetime`** (Default: `30m`): Set 1–2 minutes **shorter** than DB/firewall idle kill timeout so dead connections aren't handed to queries.\n4. **`leak-detection-threshold`** (e.g., `2000ms`): Logs a `WARN` stack trace whenever code holds a connection longer than 2 seconds (catches unclosed connections & long `@Transactional` HTTP calls!).\n5. **Disable OSIV (`open-in-view=false`)**: The single biggest win for HikariCP health!",
-            whyItExists: "• Creating a fresh TCP + TLS + Postgres auth handshake costs 20–50ms per query; pooling keeps connections open and ready for <0.1ms acquisition.",
+            quickAnswer: "HikariCP is Spring Boot's default JDBC connection pool. Keep `maximum-pool-size` modest (typically `10–25` per pod), set `max-lifetime` shorter than your DB idle timeout, and enable `leak-detection-threshold: 2000` in staging to log stack traces whenever a connection is held too long.",
+            mentalModel: "Think of a 4-lane airport drop-off curb: cramming 500 taxis into the terminal at once (`maximum-pool-size=500`) gridlocks everyone, whereas keeping 15–20 active slots cycling smoothly moves far more passengers per minute.",
+            whatItIs: "**How Connection Leaks Happen & 5 Essential HikariCP Settings:**\n• **How Leaks & Exhaustion Happen**: Suppose `OrderService` opens `@Transactional`, borrows 1 of 20 HikariCP connections, and then calls a slow external HTTP payment API taking 4 seconds—or manual `DataSource.getConnection()` code forgets `try-with-resources`, or OSIV (`open-in-view=true`) keeps the connection pinned during JSON serialization. With 20 concurrent requests, the pool hits 0 idle connections and new requests time out.\n1. **`maximum-pool-size` (Default: `10`)**: Keep per-pod pools small (`10–25`). Remember 10 Kubernetes pods × 20 connections already equals 200 connections on Postgres.\n2. **`connection-timeout` (Default: `30000ms`)**: Lower to `5000ms` so requests fail fast instead of stalling for 30 seconds.\n3. **`max-lifetime` (Default: `30m`)**: Set 2–5 minutes shorter than the database/firewall idle kill timeout so HikariCP retires connections cleanly before they go stale.\n4. **`leak-detection-threshold` (e.g. `2000ms`)**: Prints a warning stack trace whenever code holds a borrowed connection longer than 2 seconds.\n5. **Disable OSIV (`spring.jpa.open-in-view=false`)**: Returns connections immediately after `@Transactional` exits.",
+            whyItExists: "Opening a new TCP + TLS + database authentication session takes 20–50 ms per query. Connection pooling reuses warm persistent connections in under 0.1 ms while bounding concurrent database load.",
+            internalWorking: "1. HikariCP tracks active connections in a lock-free `ConcurrentBag` (`ThreadLocal` fast path + shared list) and hands out a `ProxyConnection` wrapper on `getConnection()`.\n2. When `leak-detection-threshold` is set, borrowing a connection schedules a one-shot `ProxyLeakTask` on a background `ScheduledExecutorService`.\n3. If `proxyConnection.close()` (returning it to the pool at transaction commit) has not been called within 2,000 ms, `ProxyLeakTask` logs the exact `Exception` stack trace captured when the connection was borrowed.",
             codeDemo: {
               language: "yaml",
               code: "# application.yml — Safe Production HikariCP Config\nspring:\n  datasource:\n    hikari:\n      pool-name: OrderServicePool\n      maximum-pool-size: 20         # Total across K8s pods must fit DB max_connections!\n      minimum-idle: 10\n      connection-timeout: 5000      # Fail after 5s instead of hanging 30s\n      max-lifetime: 1500000         # 25 min (< DB 30m idle timeout)\n      leak-detection-threshold: 2000 # Logs stack trace if connection held > 2s!",
-              explanation: "If you see `HikariPool-1 - Connection is not available, request timed out after 5000ms`, check for slow SQL, OSIV (`open-in-view=true`), or `@Transactional` wrapping slow external API calls!"
+              explanation: "If logs show `HikariPool-1 - Connection is not available, request timed out after 5000ms`, inspect `leak-detection-threshold` traces, OSIV settings, slow SQL queries, or external HTTP calls wrapped inside `@Transactional`."
             },
-            tradeoffs: "• **Over-Sizing Trap**: Setting `maximum-pool-size=100` across 20 pods opens 2,000 Postgres connections, crashing database RAM and slowing context switches.\n• **Always measure**: Expose HikariCP metrics (`hikaricp.connections.active`, `.pending`) via Actuator/Prometheus.",
+            tradeoffs: "• **Over-Sizing Pool Trap**: Setting `maximum-pool-size=100` across 20 pods opens 2,000 Postgres connections, exhausting DB RAM and degrading throughput via context switching.\n• **Observability**: Expose HikariCP Micrometer metrics (`hikaricp.connections.active` and `.pending`) via Actuator/Prometheus and alert whenever pending threads exceed zero.",
             followUpQuestions: [
               {
                 "question": "What causes HikariPool-1 - Connection is not available, request timed out in production?",
-                "answer": "• All pool connections are busy or leaked: most commonly caused by **OSIV = true**, **slow HTTP calls inside `@Transactional`**, **nested `REQUIRES_NEW` deadlocking the pool**, or **missing DB indexes**."
+                "answer": "All pool connections are busy or leaked—typically caused by `open-in-view=true`, slow HTTP calls wrapped inside `@Transactional`, nested `REQUIRES_NEW` deadlocking the pool, unclosed manual `Connection` objects, or missing DB indexes."
               },
               {
-                "question": "Why does PostgreSQL/HikariCP team famously recommend sizing pools around `(Core_Count * 2) + Effective_Spindles` (~`10–30`) rather than `500` connections?",
-                "answer": "Past ~20–30 active queries on an 8-core DB server, PostgreSQL spends far more CPU thrashing OS context switches & lock contention than scanning disks—keeping HikariCP small (`15–25`) queues excess cleanly in RAM and maximizes total DB TPS!"
+                "question": "Why does PostgreSQL/HikariCP recommend sizing pools around `(Core_Count * 2) + Effective_Spindles` (~10–30) rather than 500 connections?",
+                "answer": "Beyond ~20–30 active queries on an 8-core DB server, PostgreSQL wastes CPU on OS context switches and lock contention instead of executing queries. Keeping the pool small queues excess work cleanly in app memory and maximizes total DB throughput."
               }
             ],
-            usedInProduction: "• Netflix, DoorDash, and financial services keep per-pod HikariCP pools small (`10–25`), disable OSIV, and alert on `hikaricp_connections_pending > 0`.",
+            usedInProduction: "High-scale teams keep per-pod HikariCP pools small (`10–25`), disable OSIV, keep HTTP calls outside transactions, and alert on `hikaricp_connections_pending > 0`.",
+            importantTakeaways: [
+              "Keep `maximum-pool-size` modest (`10–25` per pod) and ensure `pods × poolSize` stays safely below DB `max_connections`.",
+              "Enable `leak-detection-threshold` in staging/QA to catch unclosed JDBC connections and slow `@Transactional` HTTP calls.",
+              "Disable OSIV (`open-in-view=false`) and set `max-lifetime` a few minutes below your DB/network idle timeout."
+            ],
             relatedTopics: ["sb-lazy-initialization-exception", "sb-transaction-propagation", "sb-micrometer-prometheus"]
           }
         },
@@ -945,10 +1045,10 @@ export const springBootDataCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-28",
           answer: {
-            quickAnswer: "Add **`flyway-core`** (plus Postgres/MySQL module in modern DBs) and store versioned SQL scripts in `src/main/resources/db/migration/` named `V1__init.sql`, `V2__add_index.sql`. On startup, Flyway runs before Hibernate, executes only unapplied scripts in order, records checksums in `flyway_schema_history`, and ensures safe, repeatable deployments.",
-            mentalModel: "Think of **Git commits for your database tables**:\n• Instead of manually running `ALTER TABLE` on prod by hand, every schema change is a versioned `.sql` commit (`V1__`, `V2__`).\n• At startup, Flyway compares `flyway_schema_history` like `git log` and applies only the missing migrations in exact order.",
-            whatItIs: "**5 Golden Rules for Production Migrations:**\n1. **Never use `hibernate.ddl-auto=update` in production!** Set it to `validate` (or `none`) and let Flyway/Liquibase own schema changes.\n2. **Strict Naming (`V<num>__<desc>.sql`)**: Notice the **double underscore `__`**! Example: `V1__create_orders_table.sql`.\n3. **Never Edit Applied Migrations**: Flyway stores a SHA checksum of every script. Editing an already-deployed `V1` file crashes startup (`Checksum mismatch`) — always add a new `V3__fix.sql`!\n4. **Zero-Downtime Expand-Contract**: Never drop/rename a column while old app pods still read it — add new column first (`V2`), migrate code, drop old column in `V3`.\n5. **Non-Blocking Indexes**: On huge Postgres tables, use `CREATE INDEX CONCURRENTLY` so writes aren't locked!",
-            whyItExists: "• Manual SQL runs lead to dev/stage/prod schema drift and outages; Hibernate `ddl-auto=update` cannot rename columns, drop unused tables, or safely create concurrent indexes.",
+            quickAnswer: "Add `flyway-core` (plus its DB module like `flyway-database-postgresql`) and place versioned scripts (`V1__init.sql`, `V2__add_index.sql`) in `src/main/resources/db/migration/`. At startup, Flyway executes unapplied scripts in order before Hibernate boots and tracks checksums in `flyway_schema_history`.",
+            mentalModel: "Think of Git commits for your database schema: instead of running `ALTER TABLE` by hand across staging and production, every change is a numbered `.sql` commit (`V1__`, `V2__`), and Flyway checks `flyway_schema_history` like `git log` to apply only missing migrations in order.",
+            whatItIs: "**5 Golden Rules for Production Database Migrations:**\n1. **Disable `ddl-auto=update` in Production**: Always set `spring.jpa.hibernate.ddl-auto=validate` so Flyway or Liquibase owns schema changes and Hibernate verifies `@Entity` mappings match.\n2. **Use Strict Naming (`V<version>__<desc>.sql`)**: Notice the double underscore (`__`), as in `V1__create_orders.sql` and `V2__add_customer_idx.sql`.\n3. **Never Edit Deployed Migrations**: Flyway stores a SHA checksum of every applied file in `flyway_schema_history`; editing an already-applied `V1` script breaks startup with a checksum mismatch—always create a new `V3__fix.sql`.\n4. **Zero-Downtime Expand-Contract**: During rolling deploys, old pods still read old columns. Add new columns first (`V2`), deploy new code, backfill data, and drop old columns only in a later release (`V3`).\n5. **Avoid Table Locks on Indexes**: On large Postgres tables, use `CREATE INDEX CONCURRENTLY` (with `-- flyway:executeInTransaction=false`) so writes keep flowing.",
+            whyItExists: "Manual SQL scripts cause dev, staging, and production schemas to drift silently, while Hibernate's `ddl-auto=update` cannot safely rename columns, drop obsolete constraints, or build non-blocking concurrent indexes.",
             flowDiagram: {
               title: "How Flyway Runs During Spring Boot Startup",
               subtitle: "Executes BEFORE Hibernate validates @Entity tables",
@@ -962,20 +1062,25 @@ export const springBootDataCategory: Category = {
             codeDemo: {
               language: "sql",
               code: "-- 1. src/main/resources/db/migration/V1__create_orders.sql\nCREATE TABLE orders (\n    id UUID PRIMARY KEY,\n    customer_id UUID NOT NULL,\n    amount NUMERIC(12,2) NOT NULL,\n    created_at TIMESTAMP WITH TIME ZONE NOT NULL\n);\n\n-- 2. src/main/resources/db/migration/V2__add_customer_idx.sql\nCREATE INDEX idx_orders_customer_id ON orders(customer_id);\n\n-- application.yml:\n-- spring.jpa.hibernate.ddl-auto: validate\n-- spring.flyway.enabled: true",
-              explanation: "Pairing Flyway with `spring.jpa.hibernate.ddl-auto=validate` catches any mismatch between Java `@Entity` fields and SQL tables immediately at boot."
+              explanation: "Pairing Flyway with `spring.jpa.hibernate.ddl-auto=validate` catches any drift between Java `@Entity` mappings and actual SQL tables immediately at startup."
             },
-            tradeoffs: "• **Flyway vs Liquibase**: **Flyway** uses clean plain SQL files (fast, simple, preferred by most SQL-comfortable devs). **Liquibase** supports XML/YAML/JSON changelogs with automated rollback tags (popular when DB-agnostic support is needed).\n• **Multi-pod Boot Race**: Flyway takes an advisory lock on `flyway_schema_history` so 5 Kubernetes pods booting together don't collide.",
+            tradeoffs: "• **Flyway vs Liquibase**: Flyway uses clean plain SQL files (fast and intuitive for SQL-fluent teams), while Liquibase supports XML/YAML/JSON changelogs with built-in rollback tags and database-agnostic abstractions.\n• **Concurrent Pod Boots**: Flyway acquires a database lock on `flyway_schema_history` so multiple Kubernetes pods starting simultaneously do not run the same migration twice.",
             followUpQuestions: [
               {
                 "question": "What is the difference between Versioned (V__) and Repeatable (R__) migrations in Flyway?",
-                "answer": "• **`V__` (Versioned)**: Runs strictly once in version order (tables, `ALTER`, data fixes).\n• **`R__` (Repeatable)**: Has no version number — automatically re-runs whenever its file content changes (perfect for SQL Views, Functions, or Triggers)."
+                "answer": "Versioned (`V__`) migrations run strictly once in numerical order for tables, `ALTER` statements, and data backfills. Repeatable (`R__`) migrations have no version number and re-run automatically whenever their file checksum changes—ideal for SQL views, functions, or triggers."
               },
               {
-                "question": "How do you stop **`ALTER TABLE orders ADD COLUMN ...`** from locking a 100M-row table cleanly in Flyway PostgreSQL migrations?",
-                "answer": "In Postgres 11+, `ADD COLUMN nullable` or constant `DEFAULT` runs instantaneously (`ms` metadata update!). Conversely creating indexes ALWAYS requires **`CREATE INDEX CONCURRENTLY`** (executed in a non-transactional Flyway migration file `-- flyway:executeInTransaction=false`)!"
+                "question": "How do you stop `ALTER TABLE orders ADD COLUMN ...` or index creation from locking a 100M-row table in Flyway Postgres migrations?",
+                "answer": "In PostgreSQL 11+, adding a nullable column or a column with a constant `DEFAULT` completes as an instant metadata update. Creating indexes on huge tables, however, must use `CREATE INDEX CONCURRENTLY` inside a non-transactional migration (`-- flyway:executeInTransaction=false`)."
               }
             ],
-            usedInProduction: "• Standard across 100% of production Java microservice CI/CD pipelines alongside `ddl-auto=validate`.",
+            usedInProduction: "Production Java microservice pipelines pair Flyway or Liquibase with `ddl-auto=validate` and Testcontainers migration tests in CI.",
+            importantTakeaways: [
+              "Always use `ddl-auto=validate` in production and let Flyway or Liquibase manage all schema changes.",
+              "Never modify an already-applied `V__` migration file—create a new versioned script instead.",
+              "Follow Expand-Contract for column renames/drops and use `CREATE INDEX CONCURRENTLY` on large Postgres tables."
+            ],
             relatedTopics: ["sb-jpa-1", "sb-hikaricp-connection-pool", "sb-testcontainers-integration"]
           }
         }
