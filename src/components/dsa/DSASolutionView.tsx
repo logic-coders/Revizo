@@ -329,14 +329,6 @@ export default function DSASolutionView({
 
             <button
               type="button"
-              className={`revise-btn ${completed ? "revised" : ""}`}
-              onClick={() => toggleDSAProblemCompleted(problem.id)}
-            >
-              {completed ? "✓ Completed" : "Mark Completed"}
-            </button>
-
-            <button
-              type="button"
               className={`bookmark-btn ${bookmarked ? "bookmarked" : ""}`}
               onClick={() => toggleBookmark(problem.id)}
               aria-label={bookmarked ? "Remove bookmark" : "Bookmark question"}

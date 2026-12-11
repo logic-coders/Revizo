@@ -16,10 +16,16 @@ export const sqlFundamentalsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-15",
           answer: {
-            quickAnswer: "SQL is processed declaratively from data source to output: FROM & JOINs → WHERE → GROUP BY → HAVING → SELECT & Expressions → DISTINCT → ORDER BY → LIMIT/OFFSET.",
-            mentalModel: "Think of an SQL query like an assembly line: you first fetch materials from warehouse shelves (FROM/JOIN), toss out defective raw parts (WHERE), pack items into boxes (GROUP BY), discard underfilled boxes (HAVING), print invoices (SELECT), remove duplicate invoices (DISTINCT), sort them alphabetically (ORDER BY), and hand over only the top 10 (LIMIT).",
-            whatItIs: "Unlike imperative code where lines execute top-to-bottom, SQL is a declarative set-based language. Even though the developer writes SELECT ... FROM ... WHERE ... GROUP BY ..., the relational query engine parses, plans, and optimizes execution according to logical relational algebra stages.\n\n**Concrete Worked Query Trace:**\nSuppose `employees` holds 100k rows across 10 departments. Running `FROM employees -> WHERE status='ACTIVE'` shrinks rows down first, `GROUP BY dept` collapses them into 10 buckets, `HAVING COUNT(*) >= 5` drops small teams, and only at Step 5 does `SELECT ROUND(AVG(salary)) AS avg_sal` create the alias `avg_sal`—explaining cleanly why `WHERE avg_sal > 50000` errors while `ORDER BY avg_sal DESC` succeeds!",
-            whyItExists: "Understanding the logical execution order prevents common interview traps — such as attempting to filter on a SELECT alias inside the WHERE clause (which fails because WHERE executes before SELECT evaluates aliases) or putting aggregate filters in WHERE instead of HAVING.",
+            quickAnswer:
+              "Although you write `SELECT` first, SQL logically processes a query in this order: `FROM` & `JOIN` -> `WHERE` -> `GROUP BY` -> `HAVING` -> `SELECT` (and window functions) -> `DISTINCT` -> `ORDER BY` -> `LIMIT/OFFSET`.",
+            mentalModel:
+              "Think of a SQL query like an assembly line in a warehouse. You first pull raw items from the shelves (`FROM`/`JOIN`), toss out damaged ones (`WHERE`), pack the rest into boxes (`GROUP BY`), remove underfilled boxes (`HAVING`), print labels (`SELECT`), remove duplicate labels (`DISTINCT`), sort the boxes (`ORDER BY`), and ship only the top few (`LIMIT`).",
+            whatItIs:
+              "SQL is a declarative language: you describe *what* result you want, and the database follows a fixed logical order of phases so every clause sees a well-defined dataset.\n\n**Step-by-Step Pipeline:**\n1. **FROM & JOIN:** Load the base tables and combine matching rows into one working set.\n2. **WHERE:** Filter out individual rows that do not match the condition.\n3. **GROUP BY:** Collapse rows with the same grouping keys into summary buckets.\n4. **HAVING:** Filter out entire buckets based on aggregate values like `COUNT(*)` or `SUM(salary)`.\n5. **SELECT & Window Functions:** Compute column expressions, window functions (`OVER()`), and column aliases.\n6. **DISTINCT:** Remove duplicate output rows.\n7. **ORDER BY:** Sort the final rows (aliases created in step 5 are now visible).\n8. **LIMIT / OFFSET:** Slice and return the requested page of rows.\n\n**Concrete Example (`employees` with 4 rows):**\n• Rows: `(Eng, 90k)`, `(Eng, 110k)`, `(HR, 60k)`, `(Sales, 40k, INACTIVE)`\n• `WHERE status = 'ACTIVE'` drops `(Sales, 40k)` first.\n• `GROUP BY dept` creates 2 buckets: `Eng` (avg `100k`) and `HR` (avg `60k`).\n• `HAVING COUNT(*) >= 2` drops `HR`, leaving only `Eng`.\n• Only at step 5 does `SELECT AVG(salary) AS avg_sal` create the alias `avg_sal`—which is why `WHERE avg_sal > 50000` throws an error, while `ORDER BY avg_sal DESC` works.",
+            whyItExists:
+              "Knowing the execution order explains why you cannot filter on a `SELECT` alias inside `WHERE` or put aggregate functions like `SUM()` in `WHERE`. Without this mental pipeline, developers write invalid queries or accidentally put row filters in `HAVING`, forcing the database to group millions of rows before discarding them.",
+            internalWorking:
+              "1. **Logical vs Physical Plan:** The logical order defines *correctness* (which aliases and aggregates exist at each step), not the exact physical sequence on disk.\n2. **Cost-Based Optimizer (CBO):** Parsers convert your SQL into an AST, and the planner rewrites it into a physical tree of scans, hash joins, and sorts.\n3. **Predicate Pushdown:** Even though `WHERE` logically runs after `JOIN`, the optimizer pushes single-table `WHERE` filters *below* the `JOIN` into B-Tree index scans to shrink intermediate memory usage early.",
             comparisonTable: {
               title: "SQL Written Syntax Order vs Logical Execution Pipeline",
               headers: ["Phase #", "Clause", "Purpose in Pipeline", "Why Aliases Are / Aren't Accessible"],
@@ -36,20 +42,29 @@ export const sqlFundamentalsCategory: Category = {
             },
             codeDemo: {
               language: "sql",
-              code: "-- Why this FAILS:\n-- SELECT department_id, AVG(salary) AS avg_sal\n-- FROM employees\n-- WHERE avg_sal > 50000        -- ERROR: column \"avg_sal\" does not exist (WHERE runs before SELECT!)\n-- GROUP BY department_id;\n\n-- Correct Logical Pipeline Implementation:\nSELECT \n    department_id,\n    COUNT(employee_id) AS total_employees,\n    ROUND(AVG(salary), 2) AS avg_salary\nFROM employees\nWHERE status = 'ACTIVE'                -- 1 & 2: Filter active rows first\nGROUP BY department_id                 -- 3: Group by department\nHAVING COUNT(employee_id) >= 5         -- 4: Filter departments with >= 5 active staff\nORDER BY avg_salary DESC               -- 5 & 7: Aliases ARE allowed in ORDER BY!\nLIMIT 3;                               -- 8: Return only top 3 highest paying depts"
+              code: "-- Why this FAILS:\n-- SELECT department_id, AVG(salary) AS avg_sal\n-- FROM employees\n-- WHERE avg_sal > 50000        -- ERROR: column \"avg_sal\" does not exist (WHERE runs before SELECT!)\n-- GROUP BY department_id;\n\n-- Correct Logical Pipeline Implementation:\nSELECT \n    department_id,\n    COUNT(employee_id) AS total_employees,\n    ROUND(AVG(salary), 2) AS avg_salary\nFROM employees\nWHERE status = 'ACTIVE'                -- 1 & 2: Filter active rows first\nGROUP BY department_id                 -- 3: Group by department\nHAVING COUNT(employee_id) >= 5         -- 4: Filter departments with >= 5 active staff\nORDER BY avg_salary DESC               -- 5 & 7: Aliases ARE allowed in ORDER BY!\nLIMIT 3;                               -- 8: Return only top 3 highest paying depts",
+              explanation:
+                "Notice how `WHERE status = 'ACTIVE'` trims rows before `GROUP BY`, `HAVING` filters the grouped departments, and `ORDER BY avg_salary DESC` safely reuses the alias created in `SELECT`."
             },
-            tradeoffs: "Writing correlated subqueries inside the SELECT clause forces the engine to evaluate the subquery once per output row, creating an O(N) nested loop unless rewritten as a JOIN or CTE. Similarly, applying functions to indexed columns in WHERE prevents index seek (non-SARGable).",
+            tradeoffs:
+              "• **Advantage:** Declarative separation lets the optimizer reorder joins and push filters into indexes automatically.\n• **Limitation:** Wrapping expressions in `SELECT` aliases forces you to use a CTE or subquery if you want to filter on those computed values (unless the engine supports `QUALIFY` for window functions).\n• **Pitfall:** Putting correlated subqueries in `SELECT` can execute once per surviving row instead of once per table.",
+            importantTakeaways: [
+              "Memorize the pipeline: `FROM/JOIN` -> `WHERE` -> `GROUP BY` -> `HAVING` -> `SELECT` -> `DISTINCT` -> `ORDER BY` -> `LIMIT`.",
+              "`WHERE` cannot see `SELECT` aliases or aggregates because it runs before `SELECT` and `GROUP BY`.",
+              "`ORDER BY` *can* see `SELECT` aliases because sorting happens after `SELECT`."
+            ],
             followUpQuestions: [
               {
                 question: "Can you use a column alias defined in SELECT inside the WHERE clause?",
-                answer: "No. The WHERE clause is evaluated in phase 2, long before the SELECT clause calculates projections and column aliases in phase 5. To filter on an alias, wrap the query in a CTE or subquery, or repeat the expression."
+                answer: "No. `WHERE` runs in phase 2 before `SELECT` computes aliases in phase 5. Repeat the raw expression in `WHERE` or wrap the query in a CTE and filter in the outer query."
               },
               {
                 question: "Why can the ORDER BY clause use SELECT column aliases?",
-                answer: "Because ORDER BY executes in phase 7, which is after phase 5 (SELECT) has already computed and named all projected columns."
+                answer: "Because `ORDER BY` executes in phase 7, after `SELECT` has already computed and named all output columns in phase 5."
               }
             ],
-            usedInProduction: "Query planners in PostgreSQL and MySQL optimize logical order into an execution tree using cost-based metrics (CBO), pushing predicates down into indexes (Predicate Pushdown) to minimize intermediate row sets before JOINs.",
+            usedInProduction:
+              "PostgreSQL and MySQL query planners use this logical pipeline as a correctness contract while physically pushing `WHERE` predicates down into B-Tree index scans to minimize intermediate row sets before `JOIN` and `GROUP BY`.",
             relatedTopics: ["WHERE vs HAVING", "Query Optimization", "Window Functions"]
           }
         },
@@ -60,10 +75,14 @@ export const sqlFundamentalsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-15",
           answer: {
-            quickAnswer: "A Primary Key uniquely identifies each row and strictly disallows NULLs (only 1 per table); a Unique Key enforces uniqueness but permits NULL values (multiple allowed per table).",
-            mentalModel: "A Primary Key is like a Government Citizen ID / SSN — every citizen must have exactly one, and it can never be blank. A Unique Key is like a Driver's License or Passport number — you can have both, neither, or one, but if you do have one, no two citizens can share the same number.",
-            whatItIs: "Primary Key (PK) and Unique Key (UK) are relational constraints that enforce entity and domain integrity by disallowing duplicate values in designated columns.\n\n**Concrete Table Design Example (`users`):**\n• `user_id BIGINT PRIMARY KEY` clusters physical InnoDB table data cleanly (`NOT NULL`, 1 per table)\n• `email VARCHAR(255) UNIQUE` + `ssn CHAR(11) UNIQUE` enforce uniqueness on secondary lookup columns while letting `ssn` remain `NULL` until KYC verification completes",
-            whyItExists: "Relational models require a singular canonical identifier for each tuple to establish foreign key relationships and index clustering, while also needing to prevent duplicate attributes like emails or phone numbers.",
+            quickAnswer:
+              "A Primary Key uniquely identifies every row in a table, never allows `NULL`, and is limited to one per table. A Unique Key also prevents duplicate values, but you can have multiple Unique Keys per table and they typically allow `NULL` values.",
+            mentalModel:
+              "A Primary Key is like a citizen's national ID number: everyone must have exactly one, and it can never be blank. A Unique Key is like a passport or driver's license number: you might not have one (`NULL`), or you might have both, but no two people can ever share the same number.",
+            whatItIs:
+              "Both Primary Keys and Unique Keys enforce entity uniqueness using database indexes, but they serve different structural roles in a table.\n\n**Key Differences Step-by-Step:**\n1. **Row Identity (Primary Key):** Every table should have one Primary Key (`user_id`). It cannot be `NULL`, and in engines like MySQL InnoDB and SQL Server it physically orders the table rows on disk (clustered index).\n2. **Business Uniqueness (Unique Key):** Secondary identifiers like `email`, `phone_number`, or `passport_no` use Unique Keys (`UNIQUE`). A table can have as many Unique Keys as needed.\n3. **Handling Missing Values (`NULL`):** Primary Keys reject `NULL` immediately. Unique Keys allow missing values—for example, two users can both have `phone_number = NULL` in PostgreSQL and MySQL without conflict.\n\n**Concrete Example (`users` table):**\n• Row 1: `user_id = 1` (PK), `email = 'ada@co.com'` (Unique), `phone = '555-0101'` (Unique)\n• Row 2: `user_id = 2` (PK), `email = 'bob@co.com'` (Unique), `phone = NULL` (allowed!)\n• Row 3: `user_id = 3` (PK), `email = 'ada@co.com'` -> **Rejected** by Unique Key.",
+            whyItExists:
+              "Tables need one guaranteed, non-null identifier so foreign keys can reliably reference any row without ambiguity. At the same time, real applications have optional or changeable business fields (like email or phone) that must still stay unique whenever present.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Primary Key vs Unique Key",
               headers: ["Feature / Dimension", "Primary Key (PK)", "Unique Key (UK)"],
@@ -77,20 +96,29 @@ export const sqlFundamentalsCategory: Category = {
             },
             codeDemo: {
               language: "sql",
-              code: "CREATE TABLE users (\n    user_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, -- Exactly 1 PK, never null\n    email VARCHAR(255) NOT NULL UNIQUE,                      -- Unique Key 1\n    phone_number VARCHAR(20) UNIQUE,                         -- Unique Key 2 (allows NULL for users without phone)\n    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()\n);"
+              code: "CREATE TABLE users (\n    user_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, -- Exactly 1 PK, never null\n    email VARCHAR(255) NOT NULL UNIQUE,                      -- Unique Key 1\n    phone_number VARCHAR(20) UNIQUE,                         -- Unique Key 2 (allows NULL for users without phone)\n    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()\n);",
+              explanation:
+                "`user_id` serves as the immutable Primary Key, while `email` and `phone_number` use Unique Keys—allowing optional phone numbers (`NULL`) while still blocking duplicates."
             },
-            tradeoffs: "Using a UUID v4 as a clustered Primary Key causes severe index fragmentation and page splits in B-Trees due to random insertion order. Prefer sequential keys (UUID v7 or BIGINT IDENTITY) for PKs, placing Unique Keys on business identifiers.",
+            tradeoffs:
+              "• **Advantage:** Separating a surrogate Primary Key (`BIGINT` or `UUIDv7`) from Unique business keys (`email`) lets users change their email without updating millions of foreign-key rows.\n• **Pitfall:** Using random `UUIDv4` as a clustered Primary Key causes frequent B-Tree page splits and cache churn; sequential keys (`IDENTITY` or `UUIDv7`) append cleanly.\n• **Write Cost:** Each extra Unique Key adds another B-Tree index that must be checked and updated on every `INSERT` or `UPDATE`.",
+            importantTakeaways: [
+              "1 Primary Key per table (`NOT NULL`); multiple Unique Keys allowed per table (`NULL` usually permitted).",
+              "Keep Primary Keys immutable and sequential (`BIGINT` or `UUIDv7`), and enforce business rules (`email`, `slug`) with Unique Keys.",
+              "In MySQL InnoDB and SQL Server, the Primary Key automatically becomes the physical clustered index."
+            ],
             followUpQuestions: [
               {
-                "question": "Can a table exist without a Primary Key in MySQL InnoDB?",
-                "answer": "Yes, but InnoDB will automatically choose the first NOT NULL UNIQUE key as the clustered index. If none exists, it generates a hidden 6-byte row ID (DB_ROW_ID) as the clustered index."
+                question: "Can a table exist without a Primary Key in MySQL InnoDB?",
+                answer: "Yes, though it is bad practice. InnoDB automatically promotes the first `NOT NULL UNIQUE` index to be the clustered index, or creates a hidden 6-byte `DB_ROW_ID` if none exists."
               },
               {
-                "question": "How do PostgreSQL 15+ and SQL Server handle multiple `NULL` values inside a Unique constraint differently?",
-                "answer": "Standard PostgreSQL treats distinct `NULL` rows as never equal (`allowing multiple NULLs unless CREATE UNIQUE INDEX ... NULLS NOT DISTINCT` is set), whereas SQL Server's standard `UNIQUE` allows strictly ONE `NULL` unless paired with a filtered `WHERE col IS NOT NULL` index."
+                question: "How do PostgreSQL 15+ and SQL Server handle multiple NULL values inside a Unique constraint differently?",
+                answer: "PostgreSQL treats `NULL`s as distinct by default (allowing multiple `NULL`s unless you add `NULLS NOT DISTINCT` in Postgres 15+). SQL Server treats `NULL`s as equal in a standard `UNIQUE` constraint, allowing at most one `NULL` unless you use a filtered unique index (`WHERE col IS NOT NULL`)."
               }
             ],
-            usedInProduction: "SaaS multi-tenant architectures use compound primary keys (tenant_id, id) for partition isolation while placing unique constraints on (tenant_id, email).",
+            usedInProduction:
+              "Multi-tenant SaaS platforms use composite primary keys `(tenant_id, id)` for partition locality alongside scoped unique constraints like `UNIQUE (tenant_id, email)` so different tenants can independently register the same user email.",
             relatedTopics: ["Clustered vs Non-Clustered Indexes", "Database Normalization"]
           }
         },
@@ -101,10 +129,14 @@ export const sqlFundamentalsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-16",
           answer: {
-            quickAnswer: "SQL implements Three-Valued Logic with truth states: TRUE, FALSE, and UNKNOWN. NULL represents missing or unknown value. Comparing anything to NULL using = or != results in UNKNOWN, which WHERE clauses treat as FALSE.",
-            mentalModel: "Zero is having $0 in your wallet (a known value: empty). Empty string is an empty text box on a form that someone explicitly cleared. NULL is not knowing whether the person even owns a wallet or has a name.",
-            whatItIs: "In standard mathematics logic is binary (TRUE or FALSE). E.F. Codd designed SQL with ternary logic (TRUE, FALSE, UNKNOWN) because databases must represent missing, uncollected, or inapplicable real-world data.\n\n**Concrete Worked Surprise (`WHERE age != 25`):**\nSuppose row Alice has `age = 30`, Bob has `age = 25`, and Charlie has `age = NULL`. Evaluating `age != 25` returns `TRUE` (Alice), `FALSE` (Bob), and **`UNKNOWN`** (Charlie)—so SQL silently EXCLUDES Charlie unless you explicitly write `WHERE age != 25 OR age IS NULL` (or `age IS DISTINCT FROM 25`)!",
-            whyItExists: "Without NULL semantics, applications would be forced to use sentinel values like -1, 9999-12-31, or N/A, which corrupt mathematical aggregations (e.g., AVG(salary) would include -1).",
+            quickAnswer:
+              "SQL uses three truth values—`TRUE`, `FALSE`, and `UNKNOWN`—because `NULL` means a value is missing or unknown. Comparing anything to `NULL` with `=` or `!=` produces `UNKNOWN`, which `WHERE` filters treat as false.",
+            mentalModel:
+              "Zero (`0`) means you checked someone's wallet and it holds $0. Empty string (`''`) means they filled out a form field and left it blank. `NULL` means you never asked them—you simply don't know.",
+            whatItIs:
+              "In normal programming, `x == y` is always `true` or `false`. In SQL, `NULL` represents missing data, so any comparison against `NULL` yields a third state: `UNKNOWN`.\n\n**How Three-Valued Logic Evaluates:**\n1. **Equality fails on `NULL`:** `NULL = NULL` is `UNKNOWN`, and `NULL != 25` is also `UNKNOWN`.\n2. **WHERE keeps only `TRUE`:** `WHERE` drops both `FALSE` and `UNKNOWN` rows.\n3. **`NOT UNKNOWN` is still `UNKNOWN`:** Negating an unknown fact does not make it true.\n4. **Use `IS NULL` or `IS DISTINCT FROM`:** Only `IS NULL`, `IS NOT NULL`, or `IS DISTINCT FROM` reliably test for missing values.\n\n**Concrete Example (`users` table with 3 rows):**\n• `Alice (age = 30)` -> `age != 25` is `TRUE` -> **Returned**\n• `Bob (age = 25)` -> `age != 25` is `FALSE` -> **Dropped**\n• `Charlie (age = NULL)` -> `age != 25` is `UNKNOWN` -> **Silently Dropped!**\nTo include Charlie, you must write `WHERE age != 25 OR age IS NULL` (or `WHERE age IS DISTINCT FROM 25`).",
+            whyItExists:
+              "Real-world records frequently have uncollected or inapplicable fields (such as a cancel date on an active subscription). Without `NULL`, engineers would have to invent fake placeholder values like `-1` or `'N/A'`, which silently corrupt `AVG()`, `MIN()`, and `SUM()` calculations.",
             comparisonTable: {
               title: "Head-to-Head Comparison: NULL vs Empty String ('') vs Zero (0)",
               headers: ["Attribute / Behavior", "NULL", "Empty String ('')", "Numeric Zero (0)"],
@@ -120,20 +152,29 @@ export const sqlFundamentalsCategory: Category = {
             },
             codeDemo: {
               language: "sql",
-              code: "-- 1. Three-Valued Logic Truth Table Trap:\nSELECT \n    CASE WHEN NULL = NULL THEN 'TRUE' ELSE 'NOT TRUE' END AS test1,        -- 'NOT TRUE' (evaluates to UNKNOWN)\n    CASE WHEN NULL IS NULL THEN 'TRUE' ELSE 'NOT TRUE' END AS test2,       -- 'TRUE'\n    CASE WHEN NOT (NULL = 5) THEN 'TRUE' ELSE 'NOT TRUE' END AS test3;    -- 'NOT TRUE' (NOT UNKNOWN is still UNKNOWN!)\n\n-- 2. Trap in WHERE Clause:\n-- If status has values: 'ACTIVE', 'INACTIVE', and NULL:\nSELECT COUNT(*) FROM users WHERE status <> 'ACTIVE';\n-- SURPRISE: This will NOT return users with status NULL!\n-- Fix with NULL check or COALESCE:\nSELECT COUNT(*) FROM users WHERE status <> 'ACTIVE' OR status IS NULL;"
+              code: "-- 1. Three-Valued Logic Truth Table Trap:\nSELECT \n    CASE WHEN NULL = NULL THEN 'TRUE' ELSE 'NOT TRUE' END AS test1,        -- 'NOT TRUE' (evaluates to UNKNOWN)\n    CASE WHEN NULL IS NULL THEN 'TRUE' ELSE 'NOT TRUE' END AS test2,       -- 'TRUE'\n    CASE WHEN NOT (NULL = 5) THEN 'TRUE' ELSE 'NOT TRUE' END AS test3;    -- 'NOT TRUE' (NOT UNKNOWN is still UNKNOWN!)\n\n-- 2. Trap in WHERE Clause:\n-- If status has values: 'ACTIVE', 'INACTIVE', and NULL:\nSELECT COUNT(*) FROM users WHERE status <> 'ACTIVE';\n-- SURPRISE: This will NOT return users with status NULL!\n-- Fix with NULL check or COALESCE:\nSELECT COUNT(*) FROM users WHERE status <> 'ACTIVE' OR status IS NULL;",
+              explanation:
+                "`NULL = NULL` and `NOT (NULL = 5)` both resolve to `UNKNOWN`, falling into the `ELSE` branch. When filtering out `'ACTIVE'` rows, explicitly add `OR status IS NULL` so rows with missing status are not silently lost."
             },
-            tradeoffs: "Every nullable column requires a bit in the null bitmap of the table row header. Nullable columns can also prevent certain index optimizations and make join cardinality estimations less predictable for query planners.",
+            tradeoffs:
+              "• **Advantage:** `NULL` cleanly separates \"unknown\" from valid values like `0`, so `AVG(rating)` ignores unrated items instead of dragging averages down.\n• **Pitfall:** `!=`, `<>`, and `NOT IN` silently drop `NULL` rows unless you explicitly handle them with `IS NULL`, `COALESCE()`, or `IS DISTINCT FROM`.\n• **Storage Note:** Oracle treats an empty string `''` as `NULL`, whereas PostgreSQL, MySQL, and SQL Server treat `''` and `NULL` as completely separate values.",
+            importantTakeaways: [
+              "Any comparison (`=`, `!=`, `<`, `>`) with `NULL` returns `UNKNOWN`, and `WHERE` drops `UNKNOWN` rows.",
+              "`COUNT(*)` counts all rows including `NULL`s, while `COUNT(col)` skips `NULL`s.",
+              "Use `IS NULL`, `IS DISTINCT FROM`, `COALESCE()`, and `NULLIF()` to write null-safe queries."
+            ],
             followUpQuestions: [
               {
-                "question": "What is the difference between COALESCE and NULLIF?",
-                "answer": "COALESCE(val1, val2, ...) returns the first non-null argument in the list. NULLIF(val1, val2) returns NULL if val1 equals val2, otherwise returns val1. NULLIF is commonly used to prevent division by zero: amount / NULLIF(total, 0)."
+                question: "What is the difference between COALESCE and NULLIF?",
+                answer: "`COALESCE(val1, val2, ...)` returns the first non-null argument, which is great for defaults like `COALESCE(discount, 0)`. `NULLIF(val1, val2)` returns `NULL` if both values are equal—most commonly used to prevent division-by-zero errors via `total / NULLIF(count, 0)`."
               },
               {
-                "question": "How does `COALESCE(discount, 0)` differ from `NULLIF(divisor, 0)`?",
-                "answer": "`COALESCE` replaces missing `NULL`s with a safe fallback (`0`), while `NULLIF(x, 0)` converts dangerous zero denominators into `NULL` so division `total / NULLIF(count, 0)` returns `NULL` cleanly instead of crashing with Division-by-Zero!"
+                question: "How does COUNT(*) differ from COUNT(column_name) when NULL values are present?",
+                answer: "`COUNT(*)` counts every row in the group even if all columns are `NULL`. `COUNT(column_name)` ignores rows where that specific column is `NULL`."
               }
             ],
-            usedInProduction: "Fintech payment ledgers enforce strict NOT NULL constraints with DEFAULT values on financial amount columns to mathematically avoid UNKNOWN propagation during accounting reconciliations.",
+            usedInProduction:
+              "Fintech payment ledgers enforce `NOT NULL DEFAULT 0` on monetary amounts to avoid `UNKNOWN` propagation during balance checks, while keeping optional fields like `settled_at` nullable so unsettled transactions stay excluded from settlement averages.",
             relatedTopics: ["WHERE vs HAVING", "COUNT(*) vs COUNT(column)", "NOT IN vs NOT EXISTS"]
           }
         },
@@ -144,10 +185,16 @@ export const sqlFundamentalsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-16",
           answer: {
-            quickAnswer: "If a subquery contains even a single NULL value, NOT IN returns zero rows (empty result set) due to 3-valued logic. NOT EXISTS evaluates row existence and safely handles NULLs without returning empty sets.",
-            mentalModel: "NOT IN asks: Is X different from EVERY value in this list?. If the list has a NULL, SQL says: I don't know what that NULL is, so I can't be sure X is different from it! (UNKNOWN, so rejected). NOT EXISTS simply asks: Did the subquery find any matching row? (TRUE or FALSE, never UNKNOWN).",
-            whatItIs: "Both are SQL constructs used to write anti-joins (finding records in table A that have no counterpart in table B). However, their handling of NULLs and query execution strategies differ drastically.\n\n**Concrete Trap Trace (`orders NOT IN banned_users`):**\nIf `banned_users` contains rows `[10, 20, NULL]`, `user_id NOT IN (10, 20, NULL)` expands to `user_id != 10 AND user_id != 20 AND user_id != NULL`. Because `!= NULL` yields **`UNKNOWN`**, the entire `AND` expression evaluates to `UNKNOWN`—returning **ZERO ROWS** silently! `NOT EXISTS` returns boolean false per missing match and stays 100% immune.",
-            whyItExists: "Understanding this difference is one of the most common senior SQL interview tests because a single NULL in a lookup table can silently cause a production query with NOT IN to return 0 records instead of thousands.",
+            quickAnswer:
+              "If a `NOT IN` subquery returns even a single `NULL`, the entire query silently returns zero rows due to three-valued logic. `NOT EXISTS` checks only whether a matching row exists, so `NULL` values never break it.",
+            mentalModel:
+              "`NOT IN` asks: \"Is my ID different from every single item in this box?\" If one slip of paper in the box says `UNKNOWN` (`NULL`), SQL says \"I can't prove you're different from that unknown slip\" and rejects every row. `NOT EXISTS` simply checks if a matching row is found—yes or no.",
+            whatItIs:
+              "Both `NOT IN` and `NOT EXISTS` are used to write anti-joins (finding rows in Table A that have no match in Table B), but they evaluate `NULL` values completely differently.\n\n**Step-by-Step Trace (`departments` vs `employees`):**\nSuppose `departments` has IDs `[1, 2, 3]` and `employees.department_id` has `[1, NULL]`.\n1. **`NOT IN` expands into an `AND` chain:** `WHERE d.id NOT IN (1, NULL)` becomes `d.id != 1 AND d.id != NULL`.\n2. **The `NULL` poisons the whole condition:** For department `2`, `2 != 1` is `TRUE`, but `2 != NULL` is `UNKNOWN`. `TRUE AND UNKNOWN` evaluates to `UNKNOWN`, so department `2` is rejected.\n3. **Every row fails:** The query returns **0 rows** instead of `[2, 3]`.\n4. **`NOT EXISTS` stays immune:** For department `2`, `WHERE e.department_id = 2` finds no matching rows (`FALSE`), so `NOT EXISTS` returns `TRUE`—safely outputting departments `2` and `3`.",
+            whyItExists:
+              "A single nullable foreign key or bad data row in a lookup table can cause a `NOT IN` report or cleanup job to return zero records without throwing any error. Using `NOT EXISTS` (or `LEFT JOIN ... WHERE right.id IS NULL`) eliminates this silent production failure.",
+            internalWorking:
+              "1. **Why `NOT IN` is hard to optimize:** Unless the subquery column has a `NOT NULL` constraint, the planner cannot blindly turn `NOT IN` into a standard Hash Anti-Join because one `NULL` must flip the output to empty.\n2. **Hash / Merge Anti-Join:** With `NOT EXISTS`, PostgreSQL and MySQL 8+ unnest the correlated subquery into a Hash Anti-Join or Merge Anti-Join, building a hash table of non-null keys or stopping on the very first match.",
             comparisonTable: {
               title: "Head-to-Head Comparison: NOT IN vs NOT EXISTS vs LEFT JOIN / IS NULL",
               headers: ["Feature / Dimension", "NOT IN (Subquery)", "NOT EXISTS (Correlated Subquery)", "LEFT JOIN ... WHERE col IS NULL"],
@@ -161,20 +208,29 @@ export const sqlFundamentalsCategory: Category = {
             },
             codeDemo: {
               language: "sql",
-              code: "-- Table: departments (id, name)\n-- Table: employees (id, name, department_id) -- department_id contains [10, 20, NULL]\n\n-- ========================================================\n-- 1. THE NOT IN NULL TRAP (Returns 0 rows!):\n-- ========================================================\nSELECT name \nFROM departments \nWHERE id NOT IN (SELECT department_id FROM employees); \n-- Evaluates to: id <> 10 AND id <> 20 AND id <> NULL\n-- Because anything <> NULL is UNKNOWN, the entire WHERE clause becomes UNKNOWN!\n\n-- ========================================================\n-- 2. THE PRODUCTION STANDARD: NOT EXISTS (Safe & Fast!):\n-- ========================================================\nSELECT d.name \nFROM departments d\nWHERE NOT EXISTS (\n    SELECT 1 \n    FROM employees e \n    WHERE e.department_id = d.id\n);\n\n-- ========================================================\n-- 3. ALTERNATIVE: LEFT JOIN with IS NULL:\n-- ========================================================\nSELECT d.name\nFROM departments d\nLEFT JOIN employees e ON d.id = e.department_id\nWHERE e.id IS NULL;"
+              code: "-- Table: departments (id, name)\n-- Table: employees (id, name, department_id) -- department_id contains [10, 20, NULL]\n\n-- ========================================================\n-- 1. THE NOT IN NULL TRAP (Returns 0 rows!):\n-- ========================================================\nSELECT name \nFROM departments \nWHERE id NOT IN (SELECT department_id FROM employees); \n-- Evaluates to: id <> 10 AND id <> 20 AND id <> NULL\n-- Because anything <> NULL is UNKNOWN, the entire WHERE clause becomes UNKNOWN!\n\n-- ========================================================\n-- 2. THE PRODUCTION STANDARD: NOT EXISTS (Safe & Fast!):\n-- ========================================================\nSELECT d.name \nFROM departments d\nWHERE NOT EXISTS (\n    SELECT 1 \n    FROM employees e \n    WHERE e.department_id = d.id\n);\n\n-- ========================================================\n-- 3. ALTERNATIVE: LEFT JOIN with IS NULL:\n-- ========================================================\nSELECT d.name\nFROM departments d\nLEFT JOIN employees e ON d.id = e.department_id\nWHERE e.id IS NULL;",
+              explanation:
+                "`NOT IN` collapses to zero rows because `employees.department_id` contains a `NULL`. Both `NOT EXISTS` and `LEFT JOIN ... WHERE e.id IS NULL` safely ignore `NULL`s and return unmatched departments."
             },
-            tradeoffs: "If the subquery column is explicitly declared NOT NULL, the query optimizer can rewrite NOT IN as a Hash Anti-Join. But in production code, always default to NOT EXISTS for defensive programming.",
+            tradeoffs:
+              "• **Advantage of `NOT EXISTS`:** Always safe with nullable columns, stops scanning on the first match, and compiles cleanly to a Hash Anti-Join.\n• **Limitation of `NOT IN`:** Only safe for hardcoded literal lists (`NOT IN (1, 2, 3)`) or subqueries where the column is guaranteed `NOT NULL`.\n• **Pitfall:** In `LEFT JOIN ... WHERE e.id IS NULL`, always check `IS NULL` on a `NOT NULL` column (like the right table's Primary Key), not a nullable attribute.",
+            importantTakeaways: [
+              "Never use `NOT IN (SELECT ...)` on nullable columns—one `NULL` makes the entire query return 0 rows.",
+              "Default to `NOT EXISTS` or `LEFT JOIN ... WHERE right_pk IS NULL` for anti-joins.",
+              "`SELECT 1`, `SELECT *`, and `SELECT NULL` perform identically inside `EXISTS` because only row presence is checked."
+            ],
             followUpQuestions: [
               {
-                "question": "Why does SELECT 1 inside NOT EXISTS matter?",
-                "answer": "The projection inside EXISTS / NOT EXISTS is completely ignored by the query planner. Writing SELECT 1, SELECT *, or SELECT NULL has identical performance because the engine only checks for row presence."
+                question: "Why does SELECT 1 inside NOT EXISTS matter?",
+                answer: "It does not affect performance—the query planner ignores the `SELECT` list inside `EXISTS` / `NOT EXISTS` because it only checks whether at least one row matches. `SELECT 1` is simply a readable convention."
               },
               {
-                "question": "Performance-wise, does `LEFT JOIN ... WHERE right.id IS NULL` still outperform `NOT EXISTS` in modern Postgres/MySQL?",
-                "answer": "Modern cost-based optimizers rewrite both `NOT EXISTS` and `LEFT JOIN IS NULL` into identical **Hash Anti-Join / Merge Anti-Join** execution plans—yet `NOT EXISTS` reads clearer and stops probing immediately upon finding the first match."
+                question: "Performance-wise, does LEFT JOIN ... WHERE right.id IS NULL still outperform NOT EXISTS in modern Postgres/MySQL?",
+                answer: "Modern cost-based optimizers compile both `NOT EXISTS` and `LEFT JOIN ... IS NULL` into the same Hash Anti-Join or Merge Anti-Join plan. `NOT EXISTS` is often clearer because it expresses intent directly and can short-circuit on the first match."
               }
             ],
-            usedInProduction: "Re-engagement batch jobs in marketing databases use NOT EXISTS to select customers who have made purchases previously but have zero orders in the last 90 days.",
+            usedInProduction:
+              "Marketing and billing batch jobs use `NOT EXISTS` to find active customers who have zero orders in the last 90 days without risking silent empty runs when historical order records contain null references.",
             relatedTopics: ["Three-Valued Logic", "SQL Joins", "Query Optimization"]
           }
         },
@@ -185,10 +241,14 @@ export const sqlFundamentalsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-10-16",
           answer: {
-            quickAnswer: "CHAR is fixed-length and space-padded on disk; VARCHAR is variable-length with a length limit and byte prefix; TEXT is variable-length with unlimited (or multi-gigabyte) length stored inline or out-of-line (TOAST/LOB).",
-            mentalModel: "CHAR(10) is a parking spot with exactly 10 slots: if you park a bicycle in it, the remaining 9 spots remain reserved and empty. VARCHAR(10) is an expandable elastic bag that only takes up as much room as what you put inside it, up to 10 items. TEXT is a bottomless storage warehouse.",
-            whatItIs: "These are string data types in relational database engines (PostgreSQL, MySQL, SQL Server) that define how textual characters are stored, indexed, and retrieved on disk pages.\n\n**Concrete Storage Example (`'US'` stored cleanly vs poorly):**\nStoring fixed 2-letter ISO currency codes `'USD'` inside `CHAR(3)` avoids 1–2 byte length-prefix headers cleanly, whereas putting 50-char names inside `CHAR(200)` pads 150 trailing spaces per row bloating memory & disk (`use VARCHAR(200)` or `TEXT` in PostgreSQL!).",
-            whyItExists: "Fixed-length columns allow direct arithmetic offset calculation on disk pages, while variable-length types conserve disk storage and buffer pool memory when data sizes vary widely.",
+            quickAnswer:
+              "`CHAR(N)` stores fixed-length strings padded with trailing spaces to `N` characters. `VARCHAR(N)` stores variable-length strings up to `N` characters, while `TEXT` stores variable-length strings with no user-specified limit.",
+            mentalModel:
+              "`CHAR(10)` is a rigid 10-slot egg carton—even if you store 2 eggs, all 10 slots take up space. `VARCHAR(10)` is a stretchy pouch that holds up to 10 eggs and shrinks to fit what you put inside. `TEXT` is a warehouse bin with no practical cap.",
+            whatItIs:
+              "String column types control how text is validated, stored on disk pages, and indexed across relational engines.\n\n**How Each Type Works:**\n1. **`CHAR(N)`:** Reserves space for `N` characters and pads shorter strings with trailing spaces. Best only for strictly fixed-width codes like 2-letter country codes (`'US'`) or 3-letter currency codes (`'USD'`).\n2. **`VARCHAR(N)`:** Stores only the actual characters plus a 1–2 byte length header, rejecting strings longer than `N`.\n3. **`TEXT`:** Stores arbitrarily long text (up to 1 GB in PostgreSQL, 64 KB–4 GB in MySQL `TINYTEXT`/`TEXT`/`LONGTEXT`). Large values are compressed or moved out-of-line so main table pages stay compact.\n\n**Concrete Storage Example (`'US'` vs `'Albuquerque'`):**\n• Storing `'US'` in `CHAR(2)` uses 2 bytes with zero length-prefix overhead.\n• Storing `'Albuquerque'` (11 chars) in `CHAR(50)` wastes 39 trailing spaces on every row; `VARCHAR(50)` or `TEXT` stores only the 11 characters plus a tiny header.",
+            whyItExists:
+              "Fixed-width columns let storage engines calculate byte offsets directly when every value is identical in length, while variable-length types prevent wasting gigabytes of disk and RAM buffer pool space on names, URLs, and descriptions.",
             comparisonTable: {
               title: "Head-to-Head Comparison: CHAR vs VARCHAR vs TEXT",
               headers: ["Feature / Dimension", "CHAR(N)", "VARCHAR(N)", "TEXT / CLOB"],
@@ -203,20 +263,29 @@ export const sqlFundamentalsCategory: Category = {
             },
             codeDemo: {
               language: "sql",
-              code: "CREATE TABLE product_catalog (\n    product_sku CHAR(8) NOT NULL,          -- Always exactly 8 chars (e.g., 'PROD1234')\n    country_code CHAR(2) NOT NULL,         -- ISO 3166-1 alpha-2 ('US', 'CA', 'GB')\n    title VARCHAR(255) NOT NULL,           -- Variable title, max 255 characters\n    description TEXT,                      -- Large rich text description (unbounded)\n    created_at TIMESTAMP DEFAULT NOW()\n);"
+              code: "CREATE TABLE product_catalog (\n    product_sku CHAR(8) NOT NULL,          -- Always exactly 8 chars (e.g., 'PROD1234')\n    country_code CHAR(2) NOT NULL,         -- ISO 3166-1 alpha-2 ('US', 'CA', 'GB')\n    title VARCHAR(255) NOT NULL,           -- Variable title, max 255 characters\n    description TEXT,                      -- Large rich text description (unbounded)\n    created_at TIMESTAMP DEFAULT NOW()\n);",
+              explanation:
+                "Fixed-width codes (`product_sku`, `country_code`) use `CHAR`, bounded short strings (`title`) use `VARCHAR(255)`, and unbounded copy (`description`) uses `TEXT`."
             },
-            tradeoffs: "In PostgreSQL, CHAR, VARCHAR, and TEXT use the exact same underlying `varlena` storage engine, so CHAR(N) offers zero performance advantage and wastes space. In MySQL, however, fixed-length CHAR rows can improve in-memory table operations.",
+            tradeoffs:
+              "• **PostgreSQL Note:** `CHAR`, `VARCHAR`, and `TEXT` share the same `varlena` internal storage format—`TEXT` and `VARCHAR(N)` have identical speed in Postgres, while `CHAR(N)` wastes space with padding.\n• **MySQL Note:** MySQL temp tables may pre-allocate the full `N` bytes for `VARCHAR(N)` during sorts, and MySQL requires a prefix length like `INDEX (desc(100))` to index `TEXT` columns.\n• **Pitfall:** Do not put `VARCHAR(255)` blindly on everything in Postgres when `TEXT` + a `CHECK (length(col) <= 255)` constraint is easier to evolve without `ALTER TABLE` locks.",
+            importantTakeaways: [
+              "Use `CHAR(N)` only for truly fixed-length codes (`US`, `USD`); otherwise use `VARCHAR(N)` or `TEXT`.",
+              "In PostgreSQL, `TEXT` and `VARCHAR` have identical performance; in MySQL, `TEXT` cannot be fully B-Tree indexed without a prefix.",
+              "Large `TEXT` values are stored out-of-line (TOAST in Postgres, off-page LOB in MySQL) so metadata scans stay fast."
+            ],
             followUpQuestions: [
               {
-                "question": "What is TOAST in PostgreSQL?",
-                "answer": "The Oversized-Attribute Storage Technique (TOAST) automatically compresses large values (> 2KB) and splits them into chunks stored in a secondary TOAST table, keeping main data pages compact and fast for sequential scans."
+                question: "What is TOAST in PostgreSQL?",
+                answer: "TOAST (The Oversized-Attribute Storage Technique) automatically compresses values over ~2 KB and moves them into an auxiliary TOAST table, keeping a small pointer in the main row so sequential scans of `id` and `name` stay fast."
               },
               {
-                "question": "How does PostgreSQL TOAST handle multi-megabyte `TEXT` / `JSONB` columns without slowing down `SELECT id, name` table scans?",
-                "answer": "PostgreSQL moves values exceeding ~2 KB out-of-line transparently into a separate compressed TOAST table, leaving compact pointers in main heap pages so metadata scans stay compact and fast."
+                question: "Does VARCHAR(255) perform faster than TEXT in PostgreSQL?",
+                answer: "No. PostgreSQL stores both `VARCHAR(N)` and `TEXT` using the exact same `varlena` representation, so read/write speed and disk size are identical. `VARCHAR(N)` only adds a length validation check."
               }
             ],
-            usedInProduction: "Security services store bcrypt password hashes ($2a$12$...) and UUIDs in CHAR(60) or CHAR(36) because lengths are strictly uniform, while user profiles use VARCHAR(255) for email.",
+            usedInProduction:
+              "Payment and auth services use `CHAR(2)` for ISO country codes and `CHAR(60)` for fixed-width bcrypt hashes, while PostgreSQL SaaS schemas use `TEXT` with `CHECK` length constraints so max lengths can be raised without table rewrites.",
             relatedTopics: ["Storage & Indexing", "Primary Key vs Unique Key"]
           }
         },
@@ -227,10 +296,14 @@ export const sqlFundamentalsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-10-16",
           answer: {
-            quickAnswer: "1NF enforces atomic values and no repeating groups; 2NF eliminates partial dependencies on composite keys; 3NF eliminates transitive dependencies (non-key determining non-key); BCNF ensures every determinant is a candidate key. Denormalization is applied intentionally to eliminate expensive JOINs in read-heavy analytical workloads.",
-            mentalModel: "Think of an address book: 1NF means putting one phone number per line instead of comma-separated numbers in a single box. 2NF means separating customer info from order info so you don't repeat customer address on every line item. 3NF means moving Zip Code → City/State into a separate lookup table so city doesn't depend on zip. Denormalization is putting the customer's full name right on the shipping invoice so the delivery truck driver doesn't have to look up three separate binders.",
-            whatItIs: "Normalization is a formal database design technique based on relational algebra and functional dependencies that organizes tables to minimize data redundancy and prevent insertion, update, and deletion anomalies.\n\n**Concrete Step-by-Step Normalization Example (`Orders` -> 3NF):**\n• **1NF:** Split comma-packed `'laptop,mouse'` column into atomic rows\n• **2NF:** Move `product_name` out of `(order_id, product_id)` into `products(product_id)`\n• **3NF:** Remove transitive dependency `employee -> zip -> city` by putting `zip -> city` in its own lookup table (`updating city edits 1 row instead of 500k rows!`)",
-            whyItExists: "Without normalization, updating a customer's address requires updating 1,000 historical order rows. If an update fails halfway, the database becomes corrupt with conflicting addresses (Update Anomaly).",
+            quickAnswer:
+              "Normalization removes duplicate facts step by step: `1NF` makes values atomic, `2NF` ties columns to the whole primary key, `3NF` removes indirect dependencies, and `BCNF` tightens key rules. You denormalize selectively when avoiding joins beats write simplicity.",
+            mentalModel:
+              "Remember the rule: \"The key (`1NF`), the whole key (`2NF`), and nothing but the key (`3NF`).\" Normalization stores each fact in one place so updates never conflict. Denormalization is like printing the customer's name directly on a shipping label so the courier doesn't have to look up three binders.",
+            whatItIs:
+              "Normalization organizes relational tables so a single fact lives in one place, preventing update, insert, and delete anomalies.\n\n**Step-by-Step Progression on a Real `Orders` Example:**\n1. **1NF (Atomic Values):** No lists or repeating groups in one cell. Instead of storing `items = 'Laptop, Mouse'` in one row, split each item into its own row.\n2. **2NF (Whole Composite Key):** Every non-key column must depend on the *entire* primary key. In `order_items(order_id, product_id, product_name)`, `product_name` depends only on `product_id`, so move `product_name` into `products`.\n3. **3NF (No Transitive Dependencies):** Non-key columns cannot depend on other non-key columns. In `employees(emp_id, zip, city)`, `city` depends on `zip`, not `emp_id`—move `(zip, city)` to its own table.\n4. **BCNF (Every Determinant Is a Superkey):** A stricter 3NF for rare tables with overlapping composite candidate keys, ensuring no column determines part of a candidate key.\n5. **Strategic Denormalization:** Deliberately copying values like `snapshot_price` on `order_items` (so catalog price edits never rewrite old receipts) or caching `orders_count` to skip expensive joins on hot feeds.",
+            whyItExists:
+              "When the same fact (like a supplier's phone number or a city name) is copied across thousands of rows, updating half of them or deleting the last order wipes out or corrupts data. Normalization prevents those anomalies in transactional databases, while selective denormalization protects read latency at scale.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Normal Forms (1NF → 2NF → 3NF → BCNF)",
               headers: ["Normal Form", "Core Rule / Condition", "Anomaly Eliminated", "Practical Real-World Test"],
@@ -244,20 +317,29 @@ export const sqlFundamentalsCategory: Category = {
             },
             codeDemo: {
               language: "sql",
-              code: "-- 1. UNNORMALIZED (Violates 1NF with comma-separated tags):\n-- orders (order_id, customer_name, items: 'Laptop, Mouse, Keyboard')\n\n-- 2. NORMALIZED TO 3NF (Relational Architecture):\nCREATE TABLE customers (\n    customer_id BIGINT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    email VARCHAR(255) NOT NULL UNIQUE\n);\n\nCREATE TABLE orders (\n    order_id BIGINT PRIMARY KEY,\n    customer_id BIGINT REFERENCES customers(customer_id),\n    order_date TIMESTAMP NOT NULL\n);\n\nCREATE TABLE order_items (\n    order_id BIGINT REFERENCES orders(order_id),\n    product_id BIGINT REFERENCES products(product_id),\n    quantity INT NOT NULL,\n    unit_price NUMERIC(10, 2) NOT NULL,\n    PRIMARY KEY (order_id, product_id) -- Composite PK\n);\n\n-- 3. CONTROLLED DENORMALIZATION for High-Throughput Analytics:\nALTER TABLE orders ADD COLUMN cached_total_amount NUMERIC(12, 2);"
+              code: "-- 1. UNNORMALIZED (Violates 1NF with comma-separated tags):\n-- orders (order_id, customer_name, items: 'Laptop, Mouse, Keyboard')\n\n-- 2. NORMALIZED TO 3NF (Relational Architecture):\nCREATE TABLE customers (\n    customer_id BIGINT PRIMARY KEY,\n    name VARCHAR(100) NOT NULL,\n    email VARCHAR(255) NOT NULL UNIQUE\n);\n\nCREATE TABLE orders (\n    order_id BIGINT PRIMARY KEY,\n    customer_id BIGINT REFERENCES customers(customer_id),\n    order_date TIMESTAMP NOT NULL\n);\n\nCREATE TABLE order_items (\n    order_id BIGINT REFERENCES orders(order_id),\n    product_id BIGINT REFERENCES products(product_id),\n    quantity INT NOT NULL,\n    unit_price NUMERIC(10, 2) NOT NULL,\n    PRIMARY KEY (order_id, product_id) -- Composite PK\n);\n\n-- 3. CONTROLLED DENORMALIZATION for High-Throughput Analytics:\nALTER TABLE orders ADD COLUMN cached_total_amount NUMERIC(12, 2);",
+              explanation:
+                "Customer info lives once in `customers`, line items reference `products` via a composite key `(order_id, product_id)`, and `unit_price` is intentionally frozen on `order_items` as a historical purchase snapshot."
             },
-            tradeoffs: "High normalization (3NF/BCNF) optimizes write-heavy OLTP databases with fast INSERTs and zero duplicate data. However, reporting queries require 8-10 table JOINs. Read-heavy OLAP data warehouses (Snowflake, BigQuery) use Star Schemas with denormalized fact and dimension tables.",
+            tradeoffs:
+              "• **Normalized (3NF/BCNF):** Fast, clean writes with zero duplicate truth, but reporting queries may need 6–10 table joins.\n• **Denormalized (Star Schema / Cached Fields):** Eliminates costly joins for read-heavy feeds and analytics warehouses, but requires application jobs, triggers, or CDC to keep duplicated values in sync.\n• **Pitfall:** Always distinguish a *historical snapshot* (like `paid_price` at checkout—keep it!) from a *live attribute* (like `customer_email`—normalize it!).",
+            importantTakeaways: [
+              "3NF = \"The key (`1NF`), the whole key (`2NF`), and nothing but the key (`3NF`).\"",
+              "Use 3NF for OLTP transactional cores; use denormalized Star Schemas or pre-aggregated counters for OLAP analytics and hot reads.",
+              "Storing checkout `unit_price` inside `order_items` is intentional historical snapshotting, not a normalization mistake."
+            ],
             followUpQuestions: [
               {
-                "question": "What is an Update Anomaly?",
-                "answer": "An update anomaly occurs in unnormalized schemas where a piece of information (like a supplier's phone number) is duplicated across hundreds of product rows. Updating the phone number on some rows but missing others causes contradictory data."
+                question: "What is an Update Anomaly?",
+                answer: "An update anomaly happens when a fact like a supplier's phone number is duplicated across 500 product rows. If an update changes 499 rows and fails on the last one, the database holds contradictory data."
               },
               {
-                "question": "When should production backends intentionally Denormalize past 3NF?",
-                "answer": "Materialize redundant read-heavy aggregates (`orders_count`, `cached_author_name`, or `invoice_unit_price_cents`) to avoid expensive runtime multi-table JOINs—always preserving historical invoice prices immutably against future catalog edits!"
+                question: "When should production backends intentionally Denormalize past 3NF?",
+                answer: "Denormalize when read joins become a bottleneck on high-traffic endpoints (such as caching `comment_count` on posts) or when freezing historical snapshots (`invoice_price` or `shipping_address` at checkout time)."
               }
             ],
-            usedInProduction: "Amazon and Uber use 3NF relational schemas for their core transactional booking engines, while streaming CDC events into denormalized columnar data lakes for real-time dashboards.",
+            usedInProduction:
+              "E-commerce and ride-sharing backends enforce 3NF in their PostgreSQL transactional cores for order integrity, while streaming CDC events into denormalized Star Schemas in Snowflake or BigQuery for BI dashboards.",
             relatedTopics: ["Primary Key vs Unique Key", "Joins & Aggregations", "Performance & Indexing"]
           }
         },
@@ -268,10 +350,14 @@ export const sqlFundamentalsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-10-16",
           answer: {
-            quickAnswer: "ON DELETE CASCADE automatically deletes all dependent child rows when the parent row is deleted; ON DELETE SET NULL updates child foreign key columns to NULL; ON DELETE RESTRICT (or NO ACTION) halts and aborts the deletion if child rows exist.",
-            mentalModel: "Think of an employer and company laptops. CASCADE: if the company shuts down, all issued laptops are thrown in the trash. SET NULL: if the company shuts down, employees keep the laptops and they become unassigned personal laptops. RESTRICT: the company cannot shut down until every single laptop has been returned first.",
-            whatItIs: "Referential actions defined on SQL FOREIGN KEY constraints that tell the relational engine how to automatically maintain referential integrity when a referenced parent record is deleted or updated.\n\n**Concrete Production Incident Example (`ON DELETE CASCADE` Surprise):**\nSuppose deleting one test `organization` row triggers `ON DELETE CASCADE` across `users -> orders -> audit_logs` locking **5M rows** across 6 tables simultaneously! In OLTP systems prefer **`ON DELETE RESTRICT`** + `deleted_at` soft deletes cleanly, indexing every FK column.",
-            whyItExists: "Without referential actions, deleting a customer record would leave orphaned order records pointing to non-existent customer IDs, corrupting database integrity.",
+            quickAnswer:
+              "`ON DELETE CASCADE` deletes child rows automatically when the parent is deleted. `ON DELETE SET NULL` keeps child rows but clears their foreign key to `NULL`, while `ON DELETE RESTRICT` blocks the parent deletion if any child rows exist.",
+            mentalModel:
+              "Imagine a company closing down with company laptops assigned to staff. `CASCADE` shreds all the laptops with the company. `SET NULL` lets people keep the laptops as unassigned devices. `RESTRICT` refuses to close the company until every laptop is returned first.",
+            whatItIs:
+              "Referential actions tell the database what to do when a parent row referenced by a `FOREIGN KEY` is deleted, preventing broken \"orphaned\" pointers.\n\n**How Each Action Works:**\n1. **`ON DELETE CASCADE`:** Deleting one parent row automatically deletes all matching child rows (and recursively any grandchild rows). Useful for tight parent-owned data like `post -> comments`, but dangerous on large tables.\n2. **`ON DELETE SET NULL`:** Preserves child history while detaching the parent link (requires the child foreign key column to be nullable). Useful for keeping support tickets after an agent's account is deleted.\n3. **`ON DELETE RESTRICT` (or `NO ACTION`):** Fails the `DELETE` immediately if any child row still points to the parent, protecting critical data from accidental wipes.\n\n**Concrete Production Risk Example:**\nIf `organizations -> users -> orders -> order_items` all use `ON DELETE CASCADE`, deleting one test organization can silently lock and wipe millions of rows across four tables in a single transaction.",
+            whyItExists:
+              "Without foreign key delete rules, removing a customer or department leaves child rows pointing to IDs that no longer exist, breaking joins, billing totals, and audit trails.",
             comparisonTable: {
               title: "Head-to-Head Comparison: Foreign Key Referential Delete Actions",
               headers: ["Action Clause", "Child Row Behavior on Parent Delete", "Child Column Nullability Requirement", "Production Safety Level", "Common Use Case"],
@@ -285,20 +371,29 @@ export const sqlFundamentalsCategory: Category = {
             },
             codeDemo: {
               language: "sql",
-              code: "-- 1. CASCADE: Deleting an order wipes its line items\nCREATE TABLE order_items (\n    item_id BIGINT PRIMARY KEY,\n    order_id BIGINT NOT NULL,\n    product_name VARCHAR(100),\n    CONSTRAINT fk_order FOREIGN KEY (order_id) \n        REFERENCES orders(order_id) ON DELETE CASCADE\n);\n\n-- 2. SET NULL: Deleting an employee leaves support tickets unassigned\nCREATE TABLE tickets (\n    ticket_id BIGINT PRIMARY KEY,\n    assigned_to BIGINT NULL,\n    title VARCHAR(200),\n    CONSTRAINT fk_assignee FOREIGN KEY (assigned_to) \n        REFERENCES employees(id) ON DELETE SET NULL\n);\n\n-- 3. RESTRICT: Cannot delete a department if employees still work in it\nALTER TABLE employees \nADD CONSTRAINT fk_dept FOREIGN KEY (department_id) \n    REFERENCES departments(id) ON DELETE RESTRICT;"
+              code: "-- 1. CASCADE: Deleting an order wipes its line items\nCREATE TABLE order_items (\n    item_id BIGINT PRIMARY KEY,\n    order_id BIGINT NOT NULL,\n    product_name VARCHAR(100),\n    CONSTRAINT fk_order FOREIGN KEY (order_id) \n        REFERENCES orders(order_id) ON DELETE CASCADE\n);\n\n-- 2. SET NULL: Deleting an employee leaves support tickets unassigned\nCREATE TABLE tickets (\n    ticket_id BIGINT PRIMARY KEY,\n    assigned_to BIGINT NULL,\n    title VARCHAR(200),\n    CONSTRAINT fk_assignee FOREIGN KEY (assigned_to) \n        REFERENCES employees(id) ON DELETE SET NULL\n);\n\n-- 3. RESTRICT: Cannot delete a department if employees still work in it\nALTER TABLE employees \nADD CONSTRAINT fk_dept FOREIGN KEY (department_id) \n    REFERENCES departments(id) ON DELETE RESTRICT;",
+              explanation:
+                "`order_items` cascade-deletes with its parent order, `tickets` keeps historical tickets unassigned via `SET NULL`, and `departments` uses `RESTRICT` so an active department cannot be accidentally dropped."
             },
-            tradeoffs: "CASCADE deletes can trigger recursive cascading deletes down 5 levels of foreign keys, taking exclusive locks on dozens of tables and causing massive transaction timeouts or deadlocks in high-traffic OLTP systems.",
+            tradeoffs:
+              "• **Advantage:** Database-enforced rules guarantee referential integrity no matter which service or SQL console modifies data.\n• **Pitfall of `CASCADE`:** Multi-level cascades lock huge numbers of rows and can cause timeouts or deadlocks under load.\n• **Missing Index Trap:** PostgreSQL and Oracle do not automatically index child foreign-key columns; deleting a parent row forces a full table scan on the child table unless you explicitly index the FK column.",
+            importantTakeaways: [
+              "Prefer `ON DELETE RESTRICT` plus soft deletes (`deleted_at`) on financial and core business tables.",
+              "Use `ON DELETE SET NULL` when child history must survive parent deletion; use `CASCADE` cautiously for owned child items.",
+              "Always create a B-Tree index on child foreign-key columns so parent deletes don't trigger full-table scans."
+            ],
             followUpQuestions: [
               {
-                "question": "What is the difference between RESTRICT and NO ACTION in PostgreSQL?",
-                "answer": "RESTRICT enforces the check immediately. NO ACTION can be declared as DEFERRABLE INITIALLY DEFERRED, meaning the referential check is delayed until COMMIT time, allowing temporary violations within the transaction."
+                question: "What is the difference between RESTRICT and NO ACTION in PostgreSQL?",
+                answer: "`RESTRICT` checks immediately and cannot be deferred. `NO ACTION` (the default) checks at the end of the statement—or at `COMMIT` time if declared `DEFERRABLE INITIALLY DEFERRED`, letting you swap parent/child IDs temporarily inside a transaction."
               },
               {
-                "question": "Why do DBAs always require an explicit B-Tree index on Foreign Key child columns (e.g., `orders.user_id`)?",
-                "answer": "Postgres/Oracle do NOT auto-index FK child columns! Deleting 1 parent `user` triggers a full sequential table lock/scan across millions of `orders` rows unless `orders(user_id)` is indexed."
+                question: "Why do DBAs always require an explicit B-Tree index on Foreign Key child columns (e.g., orders.user_id)?",
+                answer: "PostgreSQL and Oracle automatically index parent Primary Keys, *not* child Foreign Key columns. Without an index on `orders(user_id)`, deleting one user forces a full sequential scan and lock across the entire `orders` table."
               }
             ],
-            usedInProduction: "• Enterprise platforms avoid CASCADE on critical financial tables\n• Instead, they implement soft deletes (`is_deleted = TRUE` or `deleted_at`) with RESTRICT to guarantee auditability.",
+            usedInProduction:
+              "Enterprise and fintech systems avoid `ON DELETE CASCADE` on ledgers and user accounts, pairing `ON DELETE RESTRICT` with `deleted_at` soft deletes and indexed foreign keys for safe auditing.",
             relatedTopics: ["Primary Key vs Unique Key", "ACID Transactions", "Database Normalization"]
           }
         }

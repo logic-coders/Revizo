@@ -10,13 +10,21 @@ export const pythonCoreAdditions: Question[] = [
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "`==` tests **value equality** (`__eq__()`), whereas `is` tests **object identity** (`id(a) == id(b)`, identical Heap `PyObject*` pointer!). Because CPython pre-allocates singletons for integers `-5` to `256` and interns identifier-like strings (`sys.intern`), `a = 256; b = 256; a is b` returns `True` while `a = 257` may return `False` (always check `None` with `is None`, NEVER numbers/strings!). Inside **`dict`** (Python 3.7+), CPython uses a **two-array compact open-addressing table** (`dk_indices` sparse hash array + `dk_entries` dense `[hash, key, val]` array)—preserving insertion order cleanly while saving ~20–25% RAM.",
+        "`==` checks value equality (`__eq__`), whereas `is` checks whether two names point to the exact same object in memory (`id(a) == id(b)`). CPython caches small integers (`-5` to `256`) and identifier strings, while modern `dict`s use a two-array compact layout to save RAM and preserve insertion order.",
       whyItExists:
-        "Interviewers catch subtle `is` bugs (`if x is 200:`) and check whether you understand why Python dicts became both **ordered** AND **smaller** in Python 3.6+/3.7+.",
+        "Using `is` to compare numbers or strings works accidentally in small tests due to CPython caching, then fails unpredictably on larger values in production. Understanding how Python connects `__eq__`, `__hash__`, and compact dicts also prevents unhashable-type errors.",
       whatItIs:
-        "Identity vs equality semantics, CPython object caching pools, and compact insertion-ordered hash tables.",
+        "How identity, interning, and compact dictionaries work step by step:\n\n" +
+        "1. **Identity (`is`) vs Equality (`==`):** `a is b` compares memory addresses (`id(a) == id(b)`). `a == b` invokes `a.__eq__(b)` to compare logical contents. Always use `is` for `None` or singleton sentinels, and `==` for values.\n" +
+        "2. **Small-Int & String Interning:** At startup CPython pre-allocates singletons for integers `-5` through `256` and interns identifier-like strings (`'user_id'`). Because both `x = 256` and `y = 256` point to the same cached `PyObject`, `x is y` is `True`, whereas `int('257') is int('257')` is `False`.\n" +
+        "3. **Compact Ordered `dict` (Python 3.7+):** Instead of one large sparse table, `dict` stores a tiny sparse `dk_indices` array of integer offsets pointing into a dense `dk_entries` array of `[hash, key, value]` rows appended in insertion order.\n\n" +
+        "**Concrete Trace (`dict` Insertion & RAM):**\n" +
+        "• Inserting `'z': 1, 'a': 2, 'm': 3` appends entries sequentially at slots `0, 1, 2` in `dk_entries` while `dk_indices` stores 1-byte offsets `[..., 0, ..., 1, ..., 2]`—cutting RAM by ~20–25% and guaranteeing `['z', 'a', 'm']` order.",
       mentalModel:
-        "`is` checks 'Are we holding the exact same physical house key (`id()`)?' `==` checks 'Do these two houses have identical rooms inside?' Compact `dict` keeps entries tightly packed in insertion order in `dk_entries` while `dk_indices` holds tiny 1/2/4-byte index pointers.",
+        "`is` asks 'Are we holding the exact same physical house key (`id()`)?' while `==` asks 'Do these two houses have identical rooms inside?' Compact `dict` seats entries tightly side-by-side in insertion order (`dk_entries`) while keeping a tiny index card (`dk_indices`) pointing to each seat.",
+      internalWorking:
+        "1. **Lookup Flow:** Compute `hash(key) & mask` -> probe `dk_indices` for an entry index `idx` -> read `dk_entries[idx]` and verify `entry.hash == h` and `entry.key == key`.\n" +
+        "2. **Hash Invariant:** Overriding `__eq__` without `__hash__` automatically sets `__hash__ = None` so mutable objects with custom equality cannot corrupt `dict` or `set` buckets.",
       codeDemo: {
         language: "python",
         code: `x = 256; y = 256
@@ -28,24 +36,26 @@ print(a == b)        # True (ALWAYS use == for values, 'is' ONLY for None / sent
 d = {"z": 1, "a": 2, "m": 3}
 print(list(d.keys()))  # ['z', 'a', 'm']`,
         explanation:
-          "Note: compile-time constant folding inside a single function bytecode block can coalesce two `1000` literals, whereas runtime computation (`int('1000')`) allocates distinct `PyObject`s."
+          "Compile-time constant folding inside a single function block can reuse two `1000` literals, whereas runtime values like `int('1000')` allocate separate objects."
       },
       tradeoffs:
-        "Custom `__eq__` without `__hash__` automatically sets `__hash__ = None` in Python—making mutable/custom equality classes unhashable (`TypeError` in sets/dicts) rather than silently leaking HashMap bugs!",
+        "• **Advantage:** Small-int/string interning avoids millions of tiny allocations, and compact dicts combine `O(1)` lookup with deterministic insertion order.\n" +
+        "• **Limitation:** Overriding `__eq__` disables hashing by default unless you also implement `__hash__` using immutable fields.",
       usedInProduction:
-        "Sentry/Pydantic/FastAPI check sentinels cleanly via `MISSING = object(); if val is MISSING:` rather than overloading `None`.",
+        "Libraries like Sentry, Pydantic, and FastAPI create module-level sentinel objects (`MISSING = object()`) checked via `if val is MISSING:` so callers can distinguish omitted fields from explicit `None`.",
       importantTakeaways: [
-        "Always use `is None` / `is not None`; NEVER use `is` to compare strings or numbers.",
-        "`dict` preserves insertion order guaranteed by the Python language spec since **Python 3.7**."
+        "Always use `is None` / `is not None` (or sentinel checks); never use `is` to compare numbers or strings.",
+        "CPython caches integers `-5..256` and identifier strings, which is an implementation detail, not a value-comparison rule.",
+        "`dict` preserves insertion order by language specification since Python 3.7."
       ],
       followUpQuestions: [
         {
           question: "Why does `class User` defining `__eq__` automatically lose hashability unless `__hash__` is also defined?",
-          answer: "To enforce the `a == b => hash(a) == hash(b)` invariant—Python sets `__hash__ = None` when `__eq__` is overridden so broken objects can't corrupt `dict` or `set` buckets."
+          answer: "Python enforces the rule that equal objects must share equal hashes (`a == b => hash(a) == hash(b)`). When `__eq__` is customized, Python sets `__hash__ = None` so objects cannot silently break `dict` or `set` lookups."
         },
         {
           question: "Why use `x is None` instead of `x == None`?",
-          answer: "`x is None` executes a single C pointer comparison (cannot be fooled by a custom class overriding `__eq__` to return `True` for `None`!)."
+          answer: "`x is None` performs a single C pointer comparison and cannot be tricked by a custom class overriding `__eq__` to return `True` for `None`."
         }
       ],
       relatedTopics: [
@@ -63,13 +73,22 @@ print(list(d.keys()))  # ['z', 'a', 'm']`,
     questionType: "Code-Based",
     answer: {
       quickAnswer:
-        "**Mutable Default Trap**: Default argument values (`def add(x, bag=[]):`) evaluate **ONCE at function definition (`def`) time**, NOT on each call—so mutating `bag` shares state permanently across every caller! Fix with `bag: list | None = None` (`if bag is None: bag = []`). **Late-Binding Closure Trap**: `[lambda: i for i in range(3)]` binds the *variable cell `i`*, NOT its value during iteration—so calling ANY lambda afterward prints `2`! Fix via default-arg capture `lambda i=i: i`. **`LEGB`** resolves names strictly in order: **Local -> Enclosing -> Global -> Built-in** (`nonlocal` mutates Enclosing closure variables; `global` mutates module scope).",
+        "Default arguments evaluate once when `def` runs, so mutable defaults like `bag=[]` leak across every call; use `None` instead. Loop closures look up variables lazily when called (`late binding`), and LEGB resolves names in Local -> Enclosing -> Global -> Built-in order.",
       whyItExists:
-        "The single #1 live-coding output trap across Python interviews—testing whether you know when `def` evaluates defaults and how cell closures bind names.",
+        "Misunderstanding when Python binds defaults versus closure variables causes hard-to-spot bugs: API endpoints accidentally sharing cached request lists across users, callbacks firing with the final loop index, and `UnboundLocalError` crashes when updating outer counters.",
       whatItIs:
-        "Evaluation timing (`def`-time defaults vs call-time closure resolution) and Python's lexical LEGB lookup chain.",
+        "Three scope and binding rules every Python developer needs:\n\n" +
+        "1. **Mutable Default Arguments (`def`-Time Evaluation):**\n" +
+        "   • Default values are evaluated once when the `def` statement executes and stored on `fn.__defaults__`.\n" +
+        "   • With `def add(x, bag=[])`, calling `add('a')` returns `['a']`, and the next call `add('b')` mutates the same list to `['a', 'b']`.\n" +
+        "   • **Fix:** Default to `None` and allocate a new list per call (`if bag is None: bag = []`).\n\n" +
+        "2. **Late-Binding Loop Closures (Call-Time Lookup):**\n" +
+        "   • In `[lambda: i for i in range(3)]`, every lambda shares the same closure cell pointing to `i`. Calling any lambda after the loop finishes sees `i == 2`, returning `[2, 2, 2]`.\n" +
+        "   • **Fix:** Capture `i` eagerly at definition time with a default arg: `[lambda i=i: i for i in range(3)]` -> `[0, 1, 2]`.\n\n" +
+        "3. **LEGB Name Resolution (`global` vs `nonlocal`):**\n" +
+        "   • Python searches **Local -> Enclosing -> Global -> Built-in**. Reading outer variables works automatically, but rebinding (`count += 1`) requires `nonlocal` for an enclosing function variable or `global` for a module variable.",
       mentalModel:
-        "`def add(item, items=[])` buys **one shared bucket** the day the function is declared—every guest drops into that same bucket forever unless you default to `None` and allocate a fresh `[]` per call!",
+        "`def add(item, items=[])` buys one shared bucket the day the function is declared—every caller drops items into that same bucket. Meanwhile, a loop closure holds a live window into `i`, so by the time you look through the window after the loop ends, `i` is already at its final value.",
       codeDemo: {
         language: "python",
         code: `# 1. SAFE Default Pattern (Never use [] or {} as default parameter!)
@@ -94,24 +113,26 @@ def make_counter():
         return count
     return inc`,
         explanation:
-          "Ruff/Pylint flag `B006` (`Do not use mutable data structures for argument defaults`) and `@dataclass` catches the same bug cleanly via `field(default_factory=list)`!"
+          "Linters like Ruff (`B006`) flag mutable default arguments automatically, and `@dataclass` solves the same issue with `field(default_factory=list)`."
       },
       tradeoffs:
-        "Deliberately caching with a mutable default dict (`cache={}`) exists in legacy tricks—avoid it in favor of explicit `@functools.lru_cache` / `@cache` for thread-safe clarity.",
+        "• **Advantage:** Understanding evaluation timing makes closures and factory functions predictable.\n" +
+        "• **Limitation:** Some legacy code intentionally abuses `cache={}` as a mutable default memoization hack—avoid this in favor of `@functools.lru_cache` or `@functools.cache` for readability and thread safety.",
       usedInProduction:
-        "FastAPI / Pydantic schemas enforce `Field(default_factory=list)` (`dataclasses.field(default_factory=list)`) for the exact same reason.",
+        "FastAPI and Pydantic schemas enforce `Field(default_factory=list)` (and `dataclasses.field(default_factory=list)`) specifically to prevent shared mutable defaults across requests.",
       importantTakeaways: [
-        "Always default optional list/dict args to `None` (or `field(default_factory=list)` inside `@dataclass`).",
-        "Closures look up enclosing variables at **call time** (`late binding`), whereas default parameters evaluate once at **definition time**."
+        "Always default optional list or dict parameters to `None` (or use `default_factory` in dataclasses/Pydantic).",
+        "Default parameters evaluate at definition time (`def`); closures look up enclosing variables at call time (`late binding`).",
+        "Use `nonlocal` to rebind an enclosing closure variable and `global` only when rebinding module-level state."
       ],
       followUpQuestions: [
         {
           question: "What causes `UnboundLocalError: cannot access local variable 'x'` inside a function that reads a module variable?",
-          answer: "Assigning `x += 1` ANYWHERE inside the function body makes Python treat `x` as a **Local** variable for the whole function—requiring `global x` or `nonlocal x`!"
+          answer: "If you assign to `x` (such as `x += 1`) anywhere in a function body, Python marks `x` as a local variable for the entire function at compile time. Reading `x` before assigning it then fails unless you declare `global x` or `nonlocal x`."
         },
         {
           question: "How does `functools.partial` compare to `lambda i=i:` for binding arguments?",
-          answer: "`functools.partial(fn, i)` cleanly captures arguments eagerly in an explicit immutable callable wrapper with better introspection and pickling support than lambdas."
+          answer: "`functools.partial(fn, i)` captures arguments eagerly in an explicit callable wrapper with cleaner introspection, stack traces, and pickling support than `lambda i=i:`."
         }
       ],
       relatedTopics: [
@@ -132,13 +153,20 @@ export const pythonFunctionsOopAdditions: Question[] = [
     questionType: "Code-Based",
     answer: {
       quickAnswer:
-        "`*args` packs extra positional args into a `tuple`; `**kwargs` packs extra keyword args into a `dict`. Inside signatures (`def f(a, /, b, *, flag=False):`), parameters before **`/`** are **positional-only** (API renames won't break callers!), and parameters after **`*`** are **keyword-only** (`flag` MUST be passed explicitly by name!). A **Parameterized Decorator** (`@retry(times=3)`) adds **3 nested closures**: `outer(times) -> decorator(fn) -> wrapper(*args, **kwargs)`, and MUST apply **`@functools.wraps(fn)`** on `wrapper` so `fn.__name__`, docstrings, and `inspect.signature` survive!",
+        "`*args` packs extra positional arguments into a tuple and `**kwargs` packs extra keyword arguments into a dict. Parameters before `/` are positional-only and parameters after `*` are keyword-only, while parameterized decorators use three nested functions plus `@functools.wraps(fn)`.",
       whyItExists:
-        "Without `@functools.wraps(fn)`, FastAPI/Pytest/Sphinx inspect the decorator wrapper instead of your route/function signature and break dependency injection!",
+        "Without `@functools.wraps(fn)`, frameworks like FastAPI, pytest, and Sphinx inspect the decorator wrapper's empty signature instead of your real function, breaking dependency injection and API docs. Explicit `/` and `*` boundaries also prevent callers from accidentally mis-ordering boolean flags or relying on internal parameter names.",
       whatItIs:
-        "Modern Python parameter boundary syntax (`/`, `*`, unpacking) plus 3-level decorator factory anatomy.",
+        "How modern Python signatures and parameterized decorators work:\n\n" +
+        "1. **`*args` and `**kwargs`:** `*args` collects extra positional arguments into a `tuple`; `**kwargs` collects extra named arguments into a `dict`.\n" +
+        "2. **Positional-Only (`/`) and Keyword-Only (`*`):** In `def charge(order_id, /, *, sandbox=False)`, `/` locks `order_id` so callers cannot pass `order_id='...'` by name (allowing safe future renames). `*` forces `sandbox` to be spelled explicitly as `sandbox=True`.\n" +
+        "3. **Parameterized Decorators (3 Nested Functions):** Writing `@retry(times=2)` calls `retry(2)` first, which returns `decorator(fn)`, which returns `wrapper(*args, **kwargs)`. Applying `@functools.wraps(fn)` copies `__name__`, `__doc__`, and `__wrapped__` onto `wrapper`.\n\n" +
+        "**Concrete Trace (Call Rules):**\n" +
+        "• `charge('ord-1', sandbox=True)` -> valid (`'ord-1'` is positional; `sandbox=True` is keyword).\n" +
+        "• `charge(order_id='ord-1', sandbox=True)` -> raises `TypeError` (because `order_id` is before `/`).\n" +
+        "• `charge('ord-1', True)` -> raises `TypeError` (because `sandbox` is after `*`).",
       mentalModel:
-        "`/` locks left arguments behind positional-only ('don't depend on parameter names'); `*` enforces keyword-only on the right ('spell `timeout=5` explicitly so booleans/numbers aren't mis-ordered'). `@wraps` pins the original function's ID badge onto the wrapper.",
+        "`/` puts a one-way fence on the left ('pass by position only so I can rename this parameter later'), and `*` puts a label gate on the right ('spell `sandbox=True` so nobody guesses what a bare boolean means'). `@functools.wraps` pins the original function's ID badge onto the decorator wrapper.",
       codeDemo: {
         language: "python",
         code: `import functools, time
@@ -163,24 +191,26 @@ def retry(times: int = 3) -> Callable[[F], F]:  # Level 1: Decorator Factory (ta
 def charge(order_id: str, /, *, sandbox: bool = False) -> str:
     return f"charged:{order_id}:sandbox={sandbox}"`,
         explanation:
-          "Notice `charge('ord-1', sandbox=True)` succeeds cleanly while `charge(order_id='ord-1', True)` is rejected at runtime (`positional-only` `/` and `keyword-only` `*`)."
+          "charge('ord-1', sandbox=True) succeeds, whereas passing order_id by keyword or sandbox positionally is rejected cleanly at runtime."
       },
       tradeoffs:
-        "Stacking decorators (`@A` on top of `@B` over `def fn`) applies **bottom-up** (`fn = A(B(fn))`) at import time and executes **top-down** (`A.wrapper -> B.wrapper -> fn`) at call time.",
+        "• **Advantage:** Clean, self-documenting public APIs and reusable cross-cutting wrappers.\n" +
+        "• **Limitation:** Stacking multiple decorators (`@A` over `@B`) wraps bottom-up at import time (`A(B(fn))`) and runs top-down at call time (`A -> B -> fn`), which can make stack traces deeper.",
       usedInProduction:
-        "FastAPI `@app.get`, Pytest `@pytest.mark.parametrize`, Tenacity `@retry`, and `@functools.lru_cache(maxsize=1024)`.",
+        "FastAPI `@app.get`, pytest `@pytest.mark.parametrize`, Tenacity `@retry`, and `@functools.lru_cache(maxsize=1024)` all rely on `*args`/`**kwargs` and `@functools.wraps`.",
       importantTakeaways: [
-        "Parameter order rule: `(positional_only, /, normal_or_kw, *args, keyword_only, **kwargs)`.",
-        "ALWAYS wrap decorator inner closures with `@functools.wraps(fn)` (especially when building reusable `@retry`/`@cache` libraries)."
+        "Parameter order in signatures: `(positional_only, /, normal, *args, keyword_only, **kwargs)`.",
+        "Always apply `@functools.wraps(fn)` on decorator wrappers so metadata and `inspect.signature` survive.",
+        "Use `*` before boolean or timeout flags so call sites stay readable (`timeout=5`, not a mysterious `5`)."
       ],
       followUpQuestions: [
         {
           question: "In `@decorator_a` above `@decorator_b` on `def foo()`, which wrapper runs FIRST when `foo()` is called?",
-          answer: "`decorator_b` wraps `foo` first at definition time, then `decorator_a` wraps `decorator_b`'s result—so **at runtime `decorator_a`'s wrapper executes FIRST** (outside-in)!"
+          answer: "At definition time `decorator_b` wraps `foo` first and `decorator_a` wraps the result (`foo = decorator_a(decorator_b(foo))`). At call time, `decorator_a`'s wrapper executes first (outside-in)."
         },
         {
           question: "How do you preserve async coroutine behavior when writing a single `@timer` decorator for BOTH sync and async functions?",
-          answer: "Inspect `inspect.iscoroutinefunction(fn)` inside `decorator(fn)` and return an `async def async_wrapper(...)` awaiting `await fn(...)` when True!"
+          answer: "Check `inspect.iscoroutinefunction(fn)` inside `decorator(fn)`. If true, return an `async def async_wrapper(...)` that `await fn(...)`; otherwise return a standard sync `wrapper`."
         }
       ],
       relatedTopics: [
@@ -198,13 +228,19 @@ def charge(order_id: str, /, *, sandbox: bool = False) -> str:
     questionType: "Code-Based",
     answer: {
       quickAnswer:
-        "A **Generator** suspends stack frames lazily on `yield`, yielding items one at a time in **`O(1)` memory** instead of materializing multi-GB lists in RAM. **`yield from subgen()`** delegates transparently to a nested sub-generator (forwarding `.send()`, `.throw()`, and return values cleanly—much faster and cleaner than a `for x in sub: yield x` loop). Pair generator expressions (`(x for x in stream)`) with `itertools` (`islice`, `chain`, `batched` in Python 3.12+, `groupby`—remember `groupby` requires **pre-sorted** consecutive keys!) for blazing streaming ETL pipelines.",
+        "Generators pause at `yield` and produce one value at a time in `O(1)` memory. `yield from` delegates directly to a nested generator, and `itertools` utilities like `islice`, `chain`, `batched`, and `groupby` let you compose lazy data pipelines without materializing huge lists.",
       whyItExists:
-        "Streaming 50GB log/CSV datasets inside FastAPI/Airflow containers crashes OOM instantly with list comprehensions `[...]`—generators stream gigabytes cleanly in `< 50MB` RAM.",
+        "Building intermediate lists over 50 GB log files or database exports causes immediate out-of-memory crashes in containers. Lazy generator pipelines also keep `itertools.groupby` bugs away once you know it only groups consecutive keys.",
       whatItIs:
-        "Lazy iterator protocol state machines, sub-generator delegation (`yield from`), and standard streaming combinators.",
+        "How lazy streaming pipelines work step by step:\n\n" +
+        "1. **`yield` (Lazy Suspension):** A generator yields one record per `next()` call, keeping RAM flat (~200 bytes for the frame) even across millions of lines.\n" +
+        "2. **`yield from subgen()` (Delegation):** Connects an outer generator directly to an inner generator without writing a `for x in subgen: yield x` loop, forwarding `.send()`, `.throw()`, and return values cleanly.\n" +
+        "3. **`itertools` Combinators:** `itertools.islice` slices streams without loading them; `chain` concatenates iterators lazily; `batched(stream, 500)` (Python 3.12+) emits fixed-size chunks; and `groupby` groups **adjacent** equal keys.\n\n" +
+        "**Concrete Trace (`itertools.groupby` Trap):**\n" +
+        "• Calling `itertools.groupby('AAABBA')` yields `('A', ['A','A','A'])`, `('B', ['B','B'])`, and a second `('A', ['A'])`—because it only merges consecutive runs!\n" +
+        "• Sort by key first (`sorted(...)`) if you need global grouping, or use `collections.defaultdict(list)` for one-pass unsorted grouping.",
       mentalModel:
-        "A List returns a full warehouse shelf upfront (`O(N)` RAM). A Generator is a factory conveyor belt building **one box only when `.next()` asks for it**—and `yield from` connects a feeder belt directly to the main belt!",
+        "A list loads the whole warehouse shelf into RAM upfront. A generator is a conveyor belt building one box only when the next station asks for it—and `yield from` welds a feeder conveyor directly onto the main belt.",
       codeDemo: {
         language: "python",
         code: `import itertools
@@ -222,24 +258,26 @@ def stream_errors(paths: list[str]):
 print([(k, list(g)) for k, g in itertools.groupby("AAABBA")])
 # Prints: [('A', ['A','A','A']), ('B', ['B','B']), ('A', ['A'])] — sort first if full grouping needed!`,
         explanation:
-          "Generators are **single-use exhaustible iterators**—iterating a generator a second time yields zero elements silently unless wrapped in an `Iterable` class."
+          "Generators are single-pass iterators—looping over the same generator object a second time produces zero items."
       },
       tradeoffs:
-        "`sum(x*x for x in range(10**7))` beats `sum([x*x for ...])` massively on RAM, whereas for tiny slices (`len < 1000`) list comprehensions execute slightly faster in C.",
+        "• **Advantage:** `sum(x*x for x in range(10**7))` uses virtually zero RAM compared to a list comprehension, and short-circuits immediately in `any()` / `all()`.\n" +
+        "• **Limitation:** For tiny collections (`len < 1000`), a list comprehension runs slightly faster in C, and generators cannot be indexed or reused after exhaustion.",
       usedInProduction:
-        "FastAPI `StreamingResponse`, Django `StreamingHttpResponse`, PyTorch `IterableDataset`, and LLM SSE token chunk generators.",
+        "FastAPI `StreamingResponse`, Django `StreamingHttpResponse`, PyTorch `IterableDataset` loaders, and LLM Server-Sent Events (SSE) token streams all use generator pipelines.",
       importantTakeaways: [
-        "Remember: `itertools.groupby` only groups **adjacent identical keys** (sort by key first, or use `collections.defaultdict(list)` for unsorted grouping!).",
-        "Generators exhaust permanently after 1 pass (`StopIteration`)."
+        "`itertools.groupby` only groups consecutive identical keys—sort first or use `defaultdict(list)`.",
+        "Use `yield from` to delegate cleanly to nested generators or generator expressions.",
+        "Generators exhaust permanently after one pass (`StopIteration`)."
       ],
       followUpQuestions: [
         {
           question: "How do `sum(x for x in gen)` and `any()`/`all()` short-circuit cleanly with Generators?",
-          answer: "`any(item > 100 for item in stream)` pulls lazily from the generator and **stops immediately** on the very first match without reading remaining gigabytes!"
+          answer: "`any(item > 100 for item in stream)` pulls one item at a time from the generator and stops immediately on the first match without reading the rest of the stream."
         },
         {
           question: "What happens if a generator yields inside a `with open(...)` block and the caller stops iterating early (`break`)?",
-          answer: "When the generator falls out of scope and is garbage-collected (or `.close()` called), Python raises `GeneratorExit` inside it—running the `with` context manager cleanup reliably!"
+          answer: "When the generator goes out of scope and is garbage-collected (or `.close()` is called), Python injects `GeneratorExit` at the paused `yield`, which triggers the `with` block's `__exit__` cleanup and closes the file."
         }
       ],
       relatedTopics: [
@@ -257,13 +295,23 @@ print([(k, list(g)) for k, g in itertools.groupby("AAABBA")])
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "**`__new__(cls)`** allocates & returns the actual new instance (override for Singletons or subclassing immutables like `str`/`int`); **`__init__(self)`** initializes that instance afterward (`returns None`). Python resolves multiple inheritance diamonds cleanly via **C3 Linearization (`Class.__mro__`)** guaranteeing cooperative **`super()`** walks each ancestor strictly once. Use **`@dataclass(frozen=True, slots=True)`** (Python 3.10+) for fast immutable value objects without per-instance `__dict__` overhead (`40–60%` RAM savings!), **`NamedTuple`** for lightweight tuple-unpackable records, and **`Pydantic BaseModel`** at untrusted JSON/API boundaries. **Descriptors** (`__get__`/`__set__`) power `@property`, `staticmethod`, and ORM fields (`SQLAlchemy`); **Metaclasses** (`type`) customize class creation itself.",
+        "`__new__` allocates a new object while `__init__` sets its attributes. Python resolves multiple inheritance via C3 MRO (`__mro__`), lets `@dataclass(slots=True)` cut memory by removing `__dict__`, and powers `@property` and ORMs through descriptors and metaclasses.",
       whyItExists:
-        "Distinguishes surface Python syntax from real CPython object creation (`__new__` vs `__init__`), cooperative MRO `super()`, and `__slots__` memory optimization.",
+        "Without knowing how `__new__`, cooperative `super()`, and `__slots__` work under the hood, teams hit confusing diamond-inheritance double-calls, fail when subclassing immutable types like `str`, or pick heavy `BaseModel` validation inside tight inner loops instead of lightweight dataclasses.",
       whatItIs:
-        "Complete CPython object construction, multiple-inheritance resolution, memory optimization (`__slots__`), and descriptor protocol.",
+        "Key internals of Python's object construction and data modeling:\n\n" +
+        "1. **`__new__(cls)` vs `__init__(self)`:** `__new__` runs first as a class-level allocator that creates and returns the instance (needed for singletons or subclassing immutables like `str`/`int`). `__init__` runs afterward to populate `self` and returns `None`.\n" +
+        "2. **C3 MRO & Cooperative `super()`:** `Class.__mro__` orders ancestors so children come before parents and bases stay left-to-right. `super()` delegates to the *next class in `self.__mro__`*, not necessarily your direct parent class.\n" +
+        "3. **Data Container Choice:** Use `@dataclass(frozen=True, slots=True)` for fast, compact internal objects (saving 40–60% RAM), `NamedTuple` for lightweight unpacked records, `TypedDict` for typed raw dicts, and `Pydantic BaseModel` for untrusted JSON/API validation.\n" +
+        "4. **Descriptors & Metaclasses:** Descriptors (`__get__`/`__set__`) power `@property` and ORM columns, while metaclasses (`type`) customize class creation (though `__init_subclass__` covers 95% of cases more cleanly).\n\n" +
+        "**Concrete Trace (Diamond MRO):**\n" +
+        "• Given `class D(B, C)` where `B(A)` and `C(A)` both call `super().greet()`, `D.__mro__` is `(D, B, C, A, object)`.\n" +
+        "• `D().greet()` prints `B`, then `B`'s `super()` jumps to `C` (printing `C`), then `C`'s `super()` jumps to `A`—so `A` runs **only once**.",
       mentalModel:
-        "`__new__` is the builder constructing the empty house; `__init__` is the interior decorator placing furniture inside. `__slots__` replaces each object's dynamic hash-table backpack (`__dict__`) with a fixed C array of named drawers!",
+        "`__new__` is the builder pouring the concrete foundation and returning the house; `__init__` is the decorator placing furniture inside. `__slots__` swaps each object's flexible hash-table backpack (`__dict__`) for a fixed C array of named drawers.",
+      internalWorking:
+        "1. Calling `MyClass(x)` executes `type.__call__`, which calls `MyClass.__new__(MyClass, x)` and, if it returns an instance of `MyClass`, runs `obj.__init__(x)`.\n" +
+        "2. Attribute lookup prioritizes data descriptors (`__get__` + `__set__`) on the class MRO before checking the instance's `__dict__` or slot offset.",
       comparisonTable: {
         title: "@dataclass vs NamedTuple vs TypedDict vs Pydantic BaseModel",
         headers: ["Construct", "Runtime Validation?", "Mutable / Hashable", "Memory / Speed"],
@@ -297,25 +345,26 @@ class D(B, C):
 
 # D.__mro__ == (D, B, C, A, object) -> D().greet() prints B, C, then A (A runs ONLY ONCE!)`,
         explanation:
-          "Note that `super()` in Python means **'next class in `self`'s MRO'**, NOT strictly 'my immediate parent'—that's why `B`'s `super().greet()` calls `C` before `A`!"
+          "`super()` resolves to the next class in `self`'s MRO rather than strictly the immediate parent, which is why `B`'s `super().greet()` calls `C` before `A`."
       },
       tradeoffs:
-        "Setting `slots=True` / `__slots__` forbids adding arbitrary runtime attributes (`obj.extra = 1` raises `AttributeError`) and drops `__weakref__` unless `'__weakref__'` is explicitly included—yet slashes memory for millions of small objects dramatically.",
+        "• **Advantage:** Clear separation between external validation (`Pydantic`) and zero-overhead internal models (`@dataclass(slots=True)`).\n" +
+        "• **Limitation:** `slots=True` forbids setting arbitrary dynamic attributes (`obj.extra = 1` raises `AttributeError`) and omits `__weakref__` unless `'__weakref__'` is explicitly included.",
       usedInProduction:
-        "FastAPI + Pydantic v2 for API edge validation, `@dataclass(slots=True)` for internal services, and SQLAlchemy/Django ORMs powered by Descriptors & Metaclasses.",
+        "FastAPI and Pydantic v2 validate external API and LLM outputs, `@dataclass(slots=True)` models high-volume internal events, and SQLAlchemy/Django ORMs use descriptors and metaclasses to map columns.",
       importantTakeaways: [
-        "`__new__` creates the instance (`cls`), `__init__` populates it (`self`).",
-        "Inspect `Cls.__mro__` for diamond order; always call `super()` cleanly across cooperating mixins.",
-        "Prefer **`@dataclass(slots=True)`** over heavy `BaseModel` inside tight millions-of-objects inner loops."
+        "`__new__` allocates and returns the instance (`cls`); `__init__` initializes it (`self`) and returns `None`.",
+        "Inspect `Cls.__mro__` for multiple inheritance order, and use `super()` consistently across mixins.",
+        "Use `Pydantic BaseModel` at untrusted boundaries and `@dataclass(slots=True)` inside tight internal loops."
       ],
       followUpQuestions: [
         {
           question: "When should you use a Class Decorator or `__init_subclass__` instead of a custom Metaclass?",
-          answer: "95% of the time! `__init_subclass__` (Python 3.6+) cleanly registers or validates subclasses with zero complex metaclass conflict bugs (`TypeError: metaclass conflict`)."
+          answer: "Roughly 95% of the time. `__init_subclass__` (Python 3.6+) lets a base class validate or register subclasses in a few lines without causing `TypeError: metaclass conflict` when mixing bases."
         },
         {
           question: "How does Python's `@property` work internally?",
-          answer: "`property` is literally a built-in **Data Descriptor** implementing `__get__`, `__set__`, and `__delete__` on the class dictionary!"
+          answer: "`property` is a built-in data descriptor implementing `__get__`, `__set__`, and `__delete__` on the class, so reading `obj.prop` invokes the getter method automatically."
         }
       ],
       relatedTopics: [
@@ -336,13 +385,19 @@ export const pythonConcurrencyTestingOpsAdditions: Question[] = [
     questionType: "Comparison",
     answer: {
       quickAnswer:
-        "Because CPython's **GIL** serializes bytecode execution per process, choose concurrency strictly by bottleneck type: **(1) I/O-bound** (DB, HTTP, S3 -> GIL releases cleanly during C syscalls!): use **`asyncio`** for `1,000s` of concurrent sockets OR **`ThreadPoolExecutor`** for moderate (`10–100`) blocking libraries. **(2) CPU-bound** (video encoding, AST parsing, pure Python math): use **`ProcessPoolExecutor` / `multiprocessing`** (separate OS processes + own GIL per core, paying IPC pickling cost) or C extensions (`NumPy`/`Polars` releasing GIL). **Python 3.13+ (`PEP 703`)** introduces experimental free-threaded builds (`python3.13t` / `3.14t`) disabling the GIL via per-object locking and biased reference counting!",
+        "Because CPython's GIL serializes bytecode per process, match your tool to the bottleneck: use `asyncio` or `ThreadPoolExecutor` for I/O-bound waits, and `ProcessPoolExecutor` or C/Rust extensions for CPU-bound work. Python 3.13+ (`PEP 703`) adds experimental free-threaded (`No-GIL`) builds.",
       whyItExists:
-        "Spinning up 32 `threading.Thread` workers to speed up CPU image/hash loops actually makes standard CPython *slower* due to GIL contention!",
+        "Spinning up 32 threads to speed up pure-Python image hashing or parsing actually makes standard CPython slower due to GIL lock contention. Conversely, spawning processes for simple network calls wastes RAM and pickle serialization time.",
       whatItIs:
-        "GIL concurrency selection rules across threads, processes, C-released extensions, and modern free-threaded Python.",
+        "How to choose across Python's concurrency tools:\n\n" +
+        "1. **High-Concurrency Network I/O (`asyncio`):** Handles `1k–50k` concurrent sockets on a single thread using ~KB coroutines. Only use when calling async drivers (`httpx`, `asyncpg`).\n" +
+        "2. **Moderate Blocking Sync I/O (`ThreadPoolExecutor`):** CPython releases the GIL around C-level socket and file syscalls, so 10–200 threads overlap waits cleanly when using sync SDKs like `boto3` or `psycopg2`.\n" +
+        "3. **CPU-Bound Pure Python (`ProcessPoolExecutor`):** Launches separate OS processes, each with its own Python interpreter and GIL, giving true multi-core parallelism at the cost of IPC pickling.\n" +
+        "4. **C/Rust Extensions & Free-Threading:** `NumPy`, `PyTorch`, and `Polars` release the GIL inside native loops, while experimental Python 3.13t/3.14t (`--disable-gil`, PEP 703) replaces the GIL with per-object locking and biased reference counting.\n\n" +
+        "**Concrete Trace (macOS/Windows `spawn` Guard):**\n" +
+        "• Without `if __name__ == '__main__':`, each child process spawned by `ProcessPoolExecutor` re-imports your script and tries to spawn more processes recursively until crashing with `RuntimeError`.",
       mentalModel:
-        "**`threading`** shares one kitchen (`1` chef cutting with 1 knife = GIL; great when everyone waits on ovens/`I/O`!). **`multiprocessing`** rents 8 separate kitchens (`8` knives = true parallel CPU, expensive to pass heavy groceries/`pickle` between rooms!).",
+        "`threading` puts multiple chefs in one kitchen sharing a single knife (the GIL)—great while waiting for ovens (I/O), bad for chopping. `multiprocessing` rents 8 separate kitchens with 8 knives for true parallel chopping, though passing groceries between kitchens (`pickle` IPC) takes effort.",
       comparisonTable: {
         title: "Python Concurrency Decision Matrix",
         headers: ["Workload", "Recommended Tool", "Scalability & Trade-off"],
@@ -364,24 +419,26 @@ if __name__ == "__main__": # CRITICAL guard on macOS/Windows ('spawn' start meth
     with ProcessPoolExecutor() as pool:
         results = list(pool.map(cpu_heavy, [10_000_000] * 4))`,
         explanation:
-          "Always guard `multiprocessing` / `ProcessPoolExecutor` under `if __name__ == '__main__':`—macOS/Windows use `spawn`, which re-imports the module in every worker process and crashes recursively otherwise!"
+          "Guard ProcessPoolExecutor with `if __name__ == '__main__':` so worker processes using `spawn` do not recursively re-spawn themselves on import."
       },
       tradeoffs:
-        "Linux `fork()` start method duplicates parent memory fast via CoW yet **deadlocks multi-threaded programs** safely (`fork` copies only 1 thread leaving mutexes locked forever!)—Python 3.14 switches default Linux `fork` away to `forkserver`/`spawn` safely.",
+        "• **Advantage:** `concurrent.futures` provides a unified `.submit()` / `.map()` API across both thread and process pools.\n" +
+        "• **Limitation:** Linux `fork()` copies parent memory quickly via Copy-on-Write but can deadlock if the parent already has background threads holding locks—which is why Python 3.14 moves away from `fork` by default toward `forkserver`/`spawn`.",
       usedInProduction:
-        "FastAPI + `asyncio` for web endpoints + **Celery / Dramatiq / Ray** separate worker processes for heavy CPU/ML inference.",
+        "Web backends pair FastAPI + `asyncio` for HTTP/WebSocket traffic with Celery, Dramatiq, or Ray worker processes for heavy CPU or ML inference jobs.",
       importantTakeaways: [
-        "Always check **`if __name__ == '__main__':`** before launching `ProcessPoolExecutor`.",
-        "Don't serialize huge DataFrames repeatedly over IPC pipes—use `multiprocessing.shared_memory` or Arrow zero-copy!"
+        "Always guard `ProcessPoolExecutor` / `multiprocessing` entry points with `if __name__ == '__main__':`.",
+        "Use `ThreadPoolExecutor` for blocking sync I/O SDKs and `ProcessPoolExecutor` for CPU-bound Python code.",
+        "Avoid pickling huge DataFrames over IPC pipes—use `multiprocessing.shared_memory` or Arrow zero-copy buffers."
       ],
       followUpQuestions: [
         {
           question: "Why does `multiprocessing` fail cleanly with `PicklingError` on nested `lambda` or inner functions?",
-          answer: "Default `pickle` serializes functions by module import path (`module.fn_name`); nested closures/lambdas lack top-level module paths—keep worker functions top-level!"
+          answer: "Default `pickle` serializes functions by module import path (`module.fn_name`). Nested closures and lambdas have no top-level module path, so worker functions should be defined at module top level."
         },
         {
           question: "What happens if an async endpoint runs `requests.get()` or `time.sleep(2)` directly inside `asyncio`?",
-          answer: "It **freezes the ENTIRE `asyncio` Event Loop** (`100%` of concurrent requests pause for 2s!)—use `httpx.AsyncClient` / `await asyncio.sleep()` or offload sync calls via `await asyncio.to_thread(...)`!"
+          answer: "It blocks the single `asyncio` event loop thread, stalling 100% of concurrent requests for 2 seconds. Replace with `httpx.AsyncClient` / `await asyncio.sleep()`, or offload sync calls via `await asyncio.to_thread(...)`."
         }
       ],
       relatedTopics: [
@@ -399,13 +456,23 @@ if __name__ == "__main__": # CRITICAL guard on macOS/Windows ('spawn' start meth
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "Calling an `async def` function returns an unstarted **Coroutine** object—scheduling requires `await` (yielding control to the single-threaded **Event Loop** backed by `epoll`/`kqueue` selectors) or wrapping in `asyncio.create_task()` (**SAVE a strong reference**—unreferenced tasks can be garbage-collected mid-flight!). Compare parallel fan-outs: **`asyncio.gather(*tasks)`** swallows or delays cancelling sibling tasks on errors, whereas Python 3.11+ **`async with asyncio.TaskGroup() as tg:`** gives **Structured Concurrency**—automatically cancelling remaining sibling tasks immediately if one fails and raising an **`ExceptionGroup`** (`except*`) cleanly!",
+        "Calling an `async def` function returns a coroutine object that runs only when awaited or scheduled as a task on the single-threaded event loop. Prefer Python 3.11+ `asyncio.TaskGroup` over `asyncio.gather()` so sibling tasks cancel automatically on failure, and offload blocking sync calls via `asyncio.to_thread()`.",
       whyItExists:
-        "Classic FastAPI / LLM-orchestrator bug: forgetting strong task references, blocking the single event loop with `requests.post()`, or leaking orphaned background `gather()` tasks after client timeouts.",
+        "Fire-and-forget `create_task()` calls without strong references can be garbage-collected mid-flight, raw `gather()` leaks orphaned tasks after errors or timeouts, and one accidental `requests.get()` inside `async def` stalls every user on the server.",
       whatItIs:
-        "Cooperative multitasking mechanics, dangling-task GC bug, structured cancellation (`TaskGroup`), and blocking offload (`asyncio.to_thread`).",
+        "How `asyncio` schedules and coordinates concurrent tasks:\n\n" +
+        "1. **Coroutines & Event Loop:** Calling `fetch_profile(1)` builds a coroutine object without running it. `await` yields control back to the event loop (backed by OS `epoll`/`kqueue` selectors) until I/O is ready.\n" +
+        "2. **`asyncio.create_task()` Reference Trap:** The event loop holds only a weak reference to tasks. Always keep background tasks in a `set()` (`bg.add(t); t.add_done_callback(bg.discard)`) so garbage collection does not destroy them mid-run.\n" +
+        "3. **`asyncio.gather` vs `asyncio.TaskGroup` (3.11+):** `gather()` can leave sibling tasks running or swallow exceptions if one fails; `async with asyncio.TaskGroup() as tg:` enforces structured concurrency—cancelling all siblings immediately if any task raises, and wrapping errors in an `ExceptionGroup`.\n" +
+        "4. **`asyncio.to_thread()`:** Dispatches legacy blocking SDKs (`boto3`, `PIL`) into a worker threadpool so the event loop stays free.\n\n" +
+        "**Concrete Trace (`TaskGroup` Failure):**\n" +
+        "• Suppose `tg.create_task()` spawns 5 profile fetches and task #2 raises `TimeoutError` at 30ms.\n" +
+        "• `TaskGroup` immediately cancels tasks #1, #3, #4, and #5, awaits their cleanup, and exits the `async with` block raising an `ExceptionGroup`.",
       mentalModel:
-        "`asyncio` is a single nimble chess master playing 50 games concurrently—whenever one opponent takes time thinking (`await db.fetch()`), the master walks cleanly to the next board instead of staring blankly (`time.sleep()` freezes ALL 50 boards!).",
+        "`asyncio` is a single chess grandmaster playing 50 boards at once: while opponent #1 thinks (`await db.fetch()`), the master walks to boards #2 through #50. Stopping to read a paper manual (`time.sleep()`) freezes all 50 games simultaneously.",
+      internalWorking:
+        "1. Each `await` suspends the coroutine frame and registers its file descriptor with the OS selector (`epoll` on Linux, `kqueue` on macOS).\n" +
+        "2. When the socket becomes readable, the selector wakes the event loop, which schedules the waiting task's callback on the ready queue.",
       codeDemo: {
         language: "python",
         code: `import asyncio
@@ -423,24 +490,26 @@ async def load_dashboard(uids: list[int]) -> list[dict]:
 # Offloading blocking sync SDK (e.g. boto3 / PIL image resize) safely:
 # result = await asyncio.to_thread(sync_boto3_upload, payload)`,
         explanation:
-          "Always keep `asyncio.create_task()` handles in a `set()` (`bg_tasks.add(t); t.add_done_callback(bg_tasks.discard)`) so CPython doesn't GC an active fire-and-forget task mid-flight!"
+          "Store fire-and-forget tasks from `asyncio.create_task()` in a `set()` with `add_done_callback(set.discard)` so CPython does not garbage-collect running tasks."
       },
       tradeoffs:
-        "Drop-in Cython loop replacement **`uvloop`** (built on `libuv`—default inside Uvicorn `[standard]`) runs `asyncio` 2x–4x faster than Python's default selector loop.",
+        "• **Advantage:** Structured concurrency with `TaskGroup` prevents zombie background tasks, and swapping in `uvloop` (built on `libuv`, included in `uvicorn[standard]`) speeds up the event loop 2x–4x.\n" +
+        "• **Limitation:** Cooperative multitasking cannot preempt CPU-bound Python code—any tight loop without `await` blocks the entire loop thread.",
       usedInProduction:
-        "FastAPI, LangGraph/OpenAI async orchestrators, httpx connection pools, and Discord/Telegram bots.",
+        "FastAPI, LangGraph and OpenAI async orchestrators, `httpx` connection pools, and high-concurrency Discord/Telegram bots rely on `asyncio` and `uvloop`.",
       importantTakeaways: [
-        "NEVER call blocking I/O (`requests`, `time.sleep`, sync SQLAlchemy) inside `async def`—use async clients or **`await asyncio.to_thread(...)`**.",
-        "Prefer **`asyncio.TaskGroup`** (Python 3.11+) over raw `gather()` for leak-free cancellation."
+        "Never call blocking I/O (`requests`, `time.sleep`, sync SQLAlchemy) directly inside `async def`—use async clients or `await asyncio.to_thread(...)`.",
+        "Prefer `asyncio.TaskGroup` (Python 3.11+) over raw `gather()` for automatic sibling cancellation.",
+        "Always retain a strong reference to fire-and-forget `create_task()` handles until they finish."
       ],
       followUpQuestions: [
         {
           question: "Why MUST background fire-and-forget `asyncio.create_task()` tasks be saved in a `set`?",
-          answer: "The Event Loop only keeps a **weak reference** to created tasks! Without a strong reference, GC can destroy your background task before it ever finishes!"
+          answer: "The event loop stores only weak references to tasks. Without a strong reference in user code, the garbage collector can destroy a running task mid-execution."
         },
         {
           question: "How does Python 3.11 `except* ValueError as eg:` handle multiple concurrent failures inside `TaskGroup`?",
-          answer: "`except*` handles **ExceptionGroups** cleanly—allowing distinct error handlers to match and unwrap subset failures from multiple parallel coroutines simultaneously."
+          answer: "`except*` matches subsets of exceptions inside an `ExceptionGroup`, letting you handle multiple concurrent failure types cleanly without losing sibling errors."
         }
       ],
       relatedTopics: [
@@ -458,13 +527,18 @@ async def load_dashboard(uids: list[int]) -> list[dict]:
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Python Type Hints are checked statically by **`mypy` / `pyright`** (and inspected at runtime by FastAPI/Pydantic). **`typing.Protocol`** unlocks **Structural Subtyping (Static Duck Typing)**: a class satisfies `Protocol` merely by implementing matching methods—**NO inheritance (`extends`) needed**! For testing, **`pytest`** replaces verbose `unittest` classes with composable dependency-injected **`fixtures`**, **`@pytest.mark.parametrize`**, and **`monkeypatch`** (auto-restored after every test!). Modern Python 2025/2026 projects standardize on **`pyproject.toml` (PEP 621)** + **`uv`** (10–100x faster Rust resolver/venv manager) + **`ruff`** (linter + formatter) + **`tracemalloc` / `cProfile`** for memory/CPU profiling.",
+        "Python type hints are checked statically by `mypy` or `pyright`, while `typing.Protocol` enables structural duck typing without base-class inheritance. In testing and ops, `pytest` fixtures + `monkeypatch` isolate dependencies cleanly, paired with `pyproject.toml`, `uv`, `ruff`, and `tracemalloc`.",
       whyItExists:
-        "Senior Python roles probe static typing architecture (`Protocol` decoupling!), clean `pytest` isolation (`yield` fixture teardown), and modern `uv`/`ruff` engineering fluency.",
+        "Large Python services become hard to refactor safely when type contracts rely on rigid inheritance (`ABC`), tests mutate shared environment state without cleanup, and builds drift across unpinned `pip` environments.",
       whatItIs:
-        "Modern typed Python contracts (`Protocol`, `TypeVar`), dependency-injected `pytest` fixtures, and Rust-accelerated toolchain (`uv`/`ruff`).",
+        "Modern Python typing, testing, and tooling practices:\n\n" +
+        "1. **Static Typing & `typing.Protocol`:** Standard type hints (`int | str`, `TypeVar`) are checked offline by `mypy`/`pyright` and inspected at runtime by Pydantic/FastAPI. `Protocol` checks method shapes structurally—any class with a matching `.record()` method qualifies without inheriting a base class.\n" +
+        "2. **`pytest` Fixtures, `parametrize`, and `monkeypatch`:** Fixtures inject test dependencies and run cleanup automatically after `yield`. `@pytest.mark.parametrize` tests multiple inputs without duplicating functions, and `monkeypatch` safely overrides env vars or attributes for a single test.\n" +
+        "3. **Modern Toolchain (`uv`, `pyproject.toml`, `ruff`, `tracemalloc`):** `pyproject.toml` (PEP 621) centralizes project metadata, `uv` resolves and installs lockfiles 10–100x faster than `pip`, `ruff` replaces `flake8`/`black`/`isort`, and `tracemalloc` / `memray` track memory leaks.\n\n" +
+        "**Concrete Trace (`Protocol` Decoupling):**\n" +
+        "• `test_record(store: PaymentStore)` accepts `InMemoryStore()` even though `InMemoryStore` never inherits `PaymentStore`—keeping test fakes free of production imports.",
       mentalModel:
-        "**`ABC`** (`Nominal` inheritance) says 'Show me your family tree (`class Repo(BaseRepo)`).' **`Protocol`** (`Structural` typing) says 'If you implement `.save()`, you qualify—even if you're a third-party class or lightweight test fake!'",
+        "`ABC` is a formal club that checks your family tree (`class Repo(BaseRepo)`). `Protocol` checks only whether you can do the job ('if you have `.record(tx_id)`, you are in')—which keeps production code and test fakes cleanly decoupled.",
       codeDemo: {
         language: "python",
         code: `from typing import Protocol
@@ -488,24 +562,26 @@ def test_record(temp_store: PaymentStore, tx_id: str, expected: bool):
     temp_store.record(tx_id)
     assert expected`,
         explanation:
-          "Using `Protocol` eliminates annoying ABC import coupling across microservices/libraries while keeping `mypy --strict` 100% happy."
+          "`Protocol` eliminates cross-module ABC import coupling while keeping `mypy --strict` and `pyright` completely satisfied."
       },
       tradeoffs:
-        "Remember Type Hints carry **zero runtime enforcement** in plain functions unless explicitly checked via **Pydantic** (`@validate_call`) or **Beartype**—and `from __future__ import annotations` defers string annotations (`PEP 563`) speeding imports yet requires `get_type_hints()` when reflecting cleanly.",
+        "• **Advantage:** Fast static checks, clean test isolation, and reproducible builds with `uv.lock`.\n" +
+        "• **Limitation:** Plain Python functions do not enforce type hints at runtime unless paired with Pydantic (`@validate_call`) or Beartype, and `from __future__ import annotations` defers type evaluation to strings requiring `get_type_hints()` for runtime reflection.",
       usedInProduction:
-        "Standard modern production Python stack: **`uv`** + **`pyproject.toml`** + **`ruff`** + **`pyright`/`mypy`** + **`pytest` (`pytest-asyncio`)** + **`Pydantic v2`**.",
+        "Modern Python teams standardize on `uv` + `pyproject.toml` + `ruff` + `pyright`/`mypy` + `pytest` (`pytest-asyncio`) + Pydantic v2.",
       importantTakeaways: [
-        "Prefer **`Protocol`** over rigid `ABC` inheritance whenever writing decoupled library/service boundaries.",
-        "Always lock deterministic dependencies (`uv.lock` / `poetry.lock`) in Docker CI builds so production never drifts."
+        "Prefer `typing.Protocol` over rigid `ABC` inheritance at service and storage boundaries.",
+        "Use `pytest` `yield` fixtures and `monkeypatch` so tests always tear down cleanly.",
+        "Lock dependencies (`uv.lock`) and run `ruff` + `pyright`/`mypy` in CI to catch bugs before deploy."
       ],
       followUpQuestions: [
         {
           question: "How do you diagnose a slow memory leak inside a long-running FastAPI/Celery worker?",
-          answer: "Enable Python's built-in **`tracemalloc`** (`tracemalloc.start()`), capture two snapshots across traffic (`snap2.compare_to(snap1, 'lineno')`), or use **`memray`** (Bloomberg's native C+Python profiler) to pinpoint exact leaking frames!"
+          answer: "Enable Python's built-in `tracemalloc` (`tracemalloc.start()`), compare two snapshots taken under traffic (`snap2.compare_to(snap1, 'lineno')`), or attach `memray` to pinpoint both Python and native C allocations."
         },
         {
           question: "Difference between `monkeypatch` in `pytest` vs `unittest.mock.patch`?",
-          answer: "`pytest`'s built-in `monkeypatch` cleanly mutates env vars (`setenv`), dicts, and attributes and **guarantees automatic teardown restoration** after the test finishes without nesting `@patch(...)` decorators."
+          answer: "`pytest`'s `monkeypatch` updates environment variables (`setenv`), dict keys, or attributes inline and automatically restores them when the test finishes, without nesting `@patch(...)` decorators."
         }
       ],
       relatedTopics: [

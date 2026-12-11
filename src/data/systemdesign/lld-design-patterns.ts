@@ -15,10 +15,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Single Responsibility Principle (SRP) states a class should have one clear job and only one stakeholder reason to change. Mixing SQL persistence, tax math, and email formatting inside one class creates fragile coupling that breaks unrelated features during edits.",
-            mentalModel: "A dedicated chef's knife beats an awkward multi-tool — sharpening the blade never risks breaking the corkscrew.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`InvoiceFacade ◇── InvoiceCalculator / InvoiceRepository / InvoiceNotifier`)**: `InvoiceFacade` has-a reference to three independent specialists instead of owning their logic directly.\n• **Dependency (`InvoiceCalculator --> Invoice`)**: `InvoiceCalculator` reads `Invoice` subtotal data to compute tax without persisting or emailing it.\n\n**How the Example Works Step-by-Step (Invoice Checkout):**\n\n1. **Request Enters `InvoiceFacade.process(inv)`**: Acts as a thin coordinator with zero business math or SQL inside.\n2. **Calculate Total (`InvoiceCalculator`)**: Applies the 18% tax formula cleanly and sets `inv.total`.\n3. **Persist Record (`InvoiceRepository`)**: Runs PostgreSQL insert logic independently.\n4. **Send Receipt (`InvoiceNotifier`)**:\n  - Formats and emails the receipt\n  - Future email template edits touch only this class.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Define the Rule:** Say SRP means a class should have one stakeholder reason to change—not literally one method.\n2. **Step 2 — Show Bad vs Good:** Point out an `InvoiceService` doing tax math + SQL + HTML emails forces Finance, DBAs, and Marketing to edit one risky file.\n3. **Step 3 — Draw the UML:** Sketch `InvoiceFacade` coordinating `InvoiceCalculator`, `InvoiceRepository`, and `InvoiceNotifier`.\n4. **Step 4 — Close With Impact:** Testing tax rounding takes 1ms in unit tests with zero database or SMTP mocks.",
-            whyItExists: "High cohesion makes each class effortless to unit test in isolation, reuse cleanly, and merge without constant Git conflicts.",
+            quickAnswer: "The Single Responsibility Principle (SRP) states that a class should have one clear job and only one reason to change. Keeping tax math, database saves, and email alerts separate ensures that updating one feature never accidentally breaks another.",
+            mentalModel: "Think of a restaurant kitchen: the chef cooks, the cashier handles payments, and the server delivers food. If one person tried to do all three at once, changing the menu prices would slow down cooking and cause billing mistakes.",
+            whatItIs: "A common misconception is that SRP means \"a class can only have one method.\" In reality, it means all methods in a class should serve **one stakeholder or business capability**.\n\n**Before vs. After (Invoice Checkout Example):**\n• **Before (Violation):** A single `InvoiceService` class calculates 18% tax, runs a PostgreSQL `INSERT`, and formats an HTML receipt email. Now Finance, Database Admins, and Marketing all have to edit the same file—one CSS tweak in the email template can accidentally break tax rounding or database commits.\n• **After (Clean SRP):** Split those three jobs into focused specialists coordinated by a thin `InvoiceFacade`.\n\n**How It Works Step-by-Step:**\n1. **Coordinate (`InvoiceFacade.process`):** Receives an `Invoice` and calls the three specialists in order without holding any math or SQL itself.\n2. **Calculate (`InvoiceCalculator`):** Applies the 18% tax formula to compute the total—easy to test in 1 millisecond with zero database mocks.\n3. **Persist (`InvoiceRepository`):** Saves the invoice record to PostgreSQL.\n4. **Notify (`InvoiceNotifier`):** Formats and sends the customer email receipt.\n\n**How to Spot Violations:** Watch for classes named `*Manager` or `*Helper` that import unrelated libraries (like SQL + SMTP + JSON) or trigger frequent Git merge conflicts across different teams.",
+            whyItExists: "When unrelated responsibilities share one class, a small change in one area risks breaking other features, forces heavy mocking in unit tests, and causes constant Git merge conflicts between teams.",
             comparisonTable: {
               "title": "Single Responsibility (SRP) Before vs After",
               "headers": [
@@ -47,20 +47,25 @@ export const lldDesignPatternsCategory: Category = {
             codeDemo: {
               "language": "java",
               "code": "// ✅ Clean SRP: Each class has 1 clear job matching the UML diagram\npublic class InvoiceCalculator {\n    public BigDecimal calculateTotal(Invoice inv) {\n        return inv.getSubtotal().multiply(new BigDecimal(\"1.18\")); // 18% tax rule only\n    }\n}\n\npublic class InvoiceRepository {\n    public void save(Invoice inv) {\n        System.out.println(\"Saving invoice #\" + inv.getId() + \" to PostgreSQL\");\n    }\n}\n\npublic class InvoiceNotifier {\n    public void sendNotification(Invoice inv) {\n        System.out.println(\"Emailing receipt for $\" + inv.getTotal());\n    }\n}\n\npublic class InvoiceFacade {\n    private final InvoiceCalculator calculator = new InvoiceCalculator();\n    private final InvoiceRepository repository = new InvoiceRepository();\n    private final InvoiceNotifier notifier = new InvoiceNotifier();\n\n    public void process(Invoice inv) {\n        inv.setTotal(calculator.calculateTotal(inv));\n        repository.save(inv);\n        notifier.sendNotification(inv);\n    }\n}",
-              "explanation": "Tax updates only edit InvoiceCalculator; DB switches only touch InvoiceRepository."
+              "explanation": "Each specialist owns one changing concern—tax updates touch only InvoiceCalculator, while database swaps touch only InvoiceRepository."
             },
-            tradeoffs: "• **Avoid Over-Fragmentation**: Splitting into dozens of tiny 5-line wrapper files adds indirection — keep tightly coupled steps for one actor cohesive.",
+            tradeoffs: "• **Advantages:** High cohesion, fast 1ms unit tests without heavy mocks, and clean team ownership.\n• **Pitfalls:** Over-splitting a tiny 5-line step into dozens of wrapper files adds pointless indirection—keep operations that always change together in the same class.",
             theyMightAskNext: [
               {
                 "question": "How does SRP relate to Microservices?",
-                "answer": "SRP applies at the architectural service level as well: a microservice should model a single business domain capability (e.g. Order Service vs Notification Service vs Payment Service) with one team ownership."
+                "answer": "SRP applies at the service level too: each microservice should own a single business capability (such as Order Service vs. Payment Service vs. Notification Service) so teams can deploy independently."
               },
               {
                 "question": "How do you tell when splitting a class goes too far?",
-                "answer": "If extracting helpers creates tiny 1-line passthrough classes that always change together on the exact same requirement, keep them cohesive in one class—SRP groups by *reason to change*, not method count."
+                "answer": "If extracting helpers creates tiny one-line passthrough classes that always change together for the exact same requirement, keep them together—SRP groups code by *reason to change*, not method count."
               }
             ],
-            usedInProduction: "Standard code review requirement in enterprise Java: services never contain raw database SQL, and controllers never contain business calculations.",
+            usedInProduction: "Enterprise Spring applications separate `@RestController` (HTTP handling), `@Service` (business rules), `@Repository` (database SQL), and dedicated notification clients so each layer evolves independently.",
+            importantTakeaways: [
+              "SRP means one **reason to change** (one stakeholder or business actor), not literally one method per class.",
+              "Separate business math, database persistence, and external I/O (email, HTTP) so unit tests need zero mocks.",
+              "Avoid over-fragmenting cohesive logic that always changes together."
+            ],
             relatedTopics: ["Open/Closed Principle", "Interface Segregation", "Dependency Inversion"]
           }
         },
@@ -71,27 +76,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Open/Closed Principle (OCP) states software modules should be open for extension when requirements grow, yet closed to editing battle-tested existing code. Replacing growing switch/if-else chains with Strategy interfaces lets you add behaviors purely by creating new classes.",
-            mentalModel: "Like a standard wall outlet: you plug in a lamp, toaster, or charger cleanly without tearing open drywall to rewire house circuits.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`PaymentService ◇── PaymentStrategy`)**: `PaymentService` holds a `Map<String, PaymentStrategy>` injected by Spring (`has-a`), eliminating `if/switch` checks.\n• **Implementation (`CreditCardPayment ··▷ PaymentStrategy`, `CryptoPayment ··▷ PaymentStrategy`)**: Concrete handlers implement the exact same `pay(amount)` contract independently.\n\n**How the Example Works Step-by-Step (Payment Checkout):**\n\n1. **App Startup (Spring Auto-Wiring)**: Spring registers `CreditCardPayment` under key `\"CREDIT_CARD\"` and `CryptoPayment` under `\"CRYPTO\"` inside `PaymentService`'s map.\n2. **Client Calls `execute(\"CREDIT_CARD\", 500)`**: `PaymentService` performs an `O(1)` lookup on `strategies.get(type)`.\n3. **Polymorphic Execution**: Calls `.pay(500)` directly on `CreditCardPayment`—zero conditionals needed.\n4. **Add UPI Tomorrow Safely**:\n  - Create `UpiPayment implements PaymentStrategy`\n  - `PaymentService` stays completely closed to edits.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Define the Rule:** Classes should be open to new behavior via extension, yet closed to modifying tested core code.\n2. **Step 2 — Show Bad vs Good:** Explain how a 200-line `switch(paymentType)` risks regression bugs on every new feature.\n3. **Step 3 — Draw the UML:** Draw `PaymentService ◇── PaymentStrategy` with concrete implementations branching beneath.\n4. **Step 4 — Close With Impact:** Mention Spring's `Map<String, Strategy>` injection as the real production pattern.",
-            whyItExists: "Editing a 200-line branching method risks breaking existing working flows and forces full regression re-testing.",
+            quickAnswer: "The Open/Closed Principle (OCP) says code should be open for adding new features, yet closed to modifying existing tested code. Replacing growing `switch` or `if-else` chains with a Strategy interface lets you add new behaviors simply by creating new classes.",
+            mentalModel: "Think of a standard wall outlet: you can plug in a lamp, toaster, or phone charger anytime without tearing open the drywall to rewire your house.",
+            whatItIs: "**Before vs. After (Payment Checkout Example):**\n• **Before (Violation):** `PaymentService` has a giant `if (type.equals(\"CARD\")) ... else if (type.equals(\"CRYPTO\")) ...` block. Every time the business adds Apple Pay or UPI, developers must edit `PaymentService` and risk breaking existing card payments.\n• **After (Clean OCP with Strategy):** Define a shared `PaymentStrategy` interface with a `pay(amount)` method, and let each payment method live in its own class.\n\n**How It Works Step-by-Step:**\n1. **Define the Contract:** `PaymentStrategy` declares `void pay(double amount)`.\n2. **Create Concrete Handlers:** `CreditCardPayment` (`@Component(\"CREDIT_CARD\")`) and `CryptoPayment` (`@Component(\"CRYPTO\")`) each implement `PaymentStrategy` independently.\n3. **Wire Automatically via Map:** Spring collects every `PaymentStrategy` bean into a `Map<String, PaymentStrategy>` inside `PaymentService`.\n4. **Execute in Constant Time:** Calling `execute(\"CREDIT_CARD\", 500)` looks up the handler in `O(1)` time and runs `.pay(500)` with zero `if/switch` checks.\n5. **Extend Safely Later:** Adding `UpiPayment` requires only one new class—`PaymentService` is never touched.",
+            whyItExists: "Editing a 200-line `switch` statement every time a new requirement arrives introduces regression bugs in working features and forces QA to re-test every branch.",
             codeDemo: {
               "language": "java",
               "code": "public interface PaymentStrategy {\n    void pay(double amount);\n}\n\n@Component(\"CREDIT_CARD\")\npublic class CreditCardPayment implements PaymentStrategy {\n    public void pay(double amount) { System.out.println(\"Charged card: $\" + amount); }\n}\n\n@Component(\"CRYPTO\")\npublic class CryptoPayment implements PaymentStrategy {\n    public void pay(double amount) { System.out.println(\"Sent USDC: $\" + amount); }\n}\n\n@Service\npublic class PaymentService {\n    private final Map<String, PaymentStrategy> strategies;\n    public PaymentService(Map<String, PaymentStrategy> strategies) { this.strategies = strategies; }\n\n    public void execute(String type, double amount) {\n        strategies.get(type).pay(amount); // New payment methods need ZERO edits here!\n    }\n}",
-              "explanation": "Spring injects every PaymentStrategy bean by name so new payment classes plug in cleanly."
+              "explanation": "Spring injects every PaymentStrategy bean into a map keyed by bean name, letting new payment classes plug in without editing PaymentService."
             },
-            tradeoffs: "• **YAGNI Guard**: Don't wrap trivial static 2-branch rules that never change in extra interfaces — apply OCP at true churn points.",
+            tradeoffs: "• **Advantages:** Adding new variants never risks breaking old code, and each strategy is small and easy to test.\n• **Pitfalls:** Wrapping a static two-branch rule that will never change in extra interfaces adds unnecessary boilerplate—apply OCP where requirements actually grow.",
             theyMightAskNext: [
               {
                 "question": "What design patterns naturally promote OCP?",
-                "answer": "Strategy Pattern, Factory Method, Decorator Pattern, and Observer Pattern."
+                "answer": "Strategy, Factory Method, Decorator, and Observer all allow adding new behavior through new classes instead of editing core orchestration code."
               },
               {
                 "question": "How does Spring automatically discover Strategy beans without a manual switch?",
-                "answer": "Inject `Map<String, PaymentStrategy>` or `List<PaymentStrategy>` in constructor—Spring auto-populates every `@Component` bean implementing `PaymentStrategy`, completely removing factory switch-cases."
+                "answer": "When a constructor asks for `Map<String, PaymentStrategy>` or `List<PaymentStrategy>`, Spring automatically finds every `@Component` implementing that interface and wires them in."
               }
             ],
-            usedInProduction: "Used in discount calculation engines (Black Friday discounts, VIP coupons) and shipping rate calculators across e-commerce giants.",
+            usedInProduction: "Powers e-commerce discount engines (seasonal coupons, VIP tiers), multi-provider payment gateways, and regional shipping rate calculators.",
+            importantTakeaways: [
+              "Open for extension (add new classes), closed for modification (do not edit stable core code).",
+              "Replace growing `switch(type)` chains with polymorphism and a `Map<String, Strategy>` lookup.",
+              "Apply OCP at real points of change, not on trivial rules that never vary."
+            ],
             relatedTopics: ["Strategy Pattern", "Factory Method", "Single Responsibility"]
           }
         },
@@ -102,26 +112,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Liskov Substitution Principle (LSP) requires every subclass to honor its parent type's behavioral contracts seamlessly anywhere the parent is expected. Modeling Square as a subclass of Rectangle violates LSP because setting a Square's width silently overrides height and breaks caller postconditions.",
-            mentalModel: "A wind-up rubber duck looks like a Duck, yet calling `fly()` throws `UnsupportedOperationException` — taxonomy tricks fail behavioral contracts.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Implementation (`Rectangle ··▷ Shape`, `Square ··▷ Shape`)**: Both shapes honor `getArea()` cleanly without forcing `Square extends Rectangle`.\n• **Dependency (`ShapeCalculator --> Shape`)**: `ShapeCalculator` sums areas safely across any `Shape` subtype with zero unexpected side effects.\n\n**How the Example Works Step-by-Step (Why Inheritance Broke):**\n\n1. **Classic Bug (`Square extends Rectangle`)**: A test calls `r.setWidth(5)` then `r.setHeight(4)` expecting `area == 20`, but `Square.setHeight(4)` silently overwrites width to `4` and returns `16`!\n2. **Remove Bad Inheritance**: Stop equating real-world math taxonomy (*a square is-a rectangle*) with mutable OOP subtyping.\n3. **Introduce Clean `Shape` Interface**: Keep `width`/`height` immutable inside `Rectangle(5, 4)` and `side` inside `Square(4)`.\n4. **Verify Substitution**: `ShapeCalculator.sumAreas(...)` computes `20 + 16 = 36` reliably for every subtype.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Define the Rule:** Any subtype must substitute cleanly for its parent without breaking caller assumptions, preconditions, or postconditions.\n2. **Step 2 — Walk the Famous Proof:** Quote `setWidth(5); setHeight(4); assert area == 20` failing on `Square`.\n3. **Step 3 — Draw the Fix UML:** Show `Rectangle` and `Square` siblings implementing `Shape` instead of subclassing each other.\n4. **Step 4 — Bonus Sign:** Flag `throw new UnsupportedOperationException()` in child classes as an instant LSP red flag.",
-            whyItExists: "Prevents silent polymorphic bugs when factory code passes concrete subtypes into generic business pipelines.",
+            quickAnswer: "The Liskov Substitution Principle (LSP) states that any subclass must work safely everywhere its parent class is expected without breaking caller assumptions. Making `Square` extend `Rectangle` violates LSP because changing a square's width silently alters its height too.",
+            mentalModel: "A toy rubber duck looks like a Duck, yet calling `fly()` throws an error or does nothing. Real-world similarity does not automatically mean two types behave the same in code.",
+            whatItIs: "Inheritance is not just about \"is-a\" relationships in English—it is about **behavioral contracts**. If callers rely on a parent class guarantee, every child class must keep that promise.\n\n**Why `Square extends Rectangle` Breaks (Before vs. After):**\n• **Before (Violation):** A caller writes `rect.setWidth(5); rect.setHeight(4);` and expects `rect.getArea()` to return `20`. If someone passes a `Square` disguised as a `Rectangle`, `setHeight(4)` secretly overwrites the width to `4` as well, returning `16` and breaking the caller's math.\n• **After (Clean LSP):** Drop the `Square extends Rectangle` hierarchy. Make both `Rectangle` and `Square` immutable siblings that implement a shared `Shape` interface.\n\n**How It Works Step-by-Step:**\n1. **Define a Shared Contract:** `Shape` exposes only `int getArea()`, which both shapes can honor honestly.\n2. **Keep Dimensions Independent:** `Rectangle(5, 4)` returns `20`; `Square(4)` returns `16`.\n3. **Substitute Safely:** Any method accepting `Shape` (like a total-area calculator) gets accurate results from both classes with zero surprises.\n\n**Red Flag to Watch For:** Any subclass method that throws `UnsupportedOperationException` or leaves an empty stub is usually an LSP violation.",
+            whyItExists: "When a subclass breaks its parent's behavioral promises, generic code that works on parent references fails silently with corrupted state or unexpected runtime crashes.",
             codeDemo: {
               "language": "java",
-              "code": "public interface Shape {\n    int getArea();\n}\n\npublic class Rectangle implements Shape {\n    private final int width, height;\n    public Rectangle(int width, int height) { this.width = width; this.height = height; }\n    public int getArea() { return width * height; } // 5 * 4 = 20\n}\n\npublic class Square implements Shape {\n    private final int side;\n    public Square(int side) { this.side = side; }\n    public int getArea() { return side * side; }   // 4 * 4 = 16 cleanly!\n}"
+              "code": "public interface Shape {\n    int getArea();\n}\n\npublic class Rectangle implements Shape {\n    private final int width, height;\n    public Rectangle(int width, int height) { this.width = width; this.height = height; }\n    public int getArea() { return width * height; } // 5 * 4 = 20\n}\n\npublic class Square implements Shape {\n    private final int side;\n    public Square(int side) { this.side = side; }\n    public int getArea() { return side * side; }   // 4 * 4 = 16 cleanly!\n}",
+              "explanation": "Making Rectangle and Square immutable siblings implementing Shape avoids broken setter assumptions while keeping both types interchangeable."
             },
-            tradeoffs: "• **Composition Over Inheritance**: Respecting LSP often eliminates deep inheritance trees in favor of small composed capability interfaces.",
+            tradeoffs: "• **Advantages:** Guarantees safe polymorphism so callers never need defensive `instanceof` checks.\n• **Pitfalls:** Honoring LSP often means replacing deep inheritance trees with smaller interfaces and composition, which creates a few more interfaces upfront.",
             theyMightAskNext: [
               {
                 "question": "What are the rules regarding Exceptions under LSP?",
-                "answer": "A subclass method should NOT throw checked exceptions that are broader or unhandled by the superclass method signature."
+                "answer": "A subclass method must not throw new or broader checked exceptions than the parent method declares, because callers only handle the parent's contract."
               },
               {
                 "question": "Why does Java `List<String>` vs `List<Object>` enforce invariance cleanly for LSP?",
-                "answer": "If `List<Dog>` were a subtype of `List<Animal>`, inserting a `Cat` via `List<Animal>` reference would corrupt type safety—so generics enforce invariance to protect Liskov contracts."
+                "answer": "If `List<Dog>` were treated as a `List<Animal>`, someone could insert a `Cat` through the `List<Animal>` reference and corrupt the `List<Dog>`. Java keeps generic collections invariant to protect type safety."
               }
             ],
-            usedInProduction: "Standard principle in API and SDK design: collections in the Java standard library (`List`, `Set`) must be seamlessly interchangeable.",
+            usedInProduction: "Core principle in standard library design: every `List` implementation (`ArrayList`, `LinkedList`, `CopyOnWriteArrayList`) honors the exact same `List` contract so callers can swap them freely.",
+            importantTakeaways: [
+              "Subclasses must honor the parent's behavioral promises—not just share method names.",
+              "`Square extends Rectangle` fails whenever mutable setters assume width and height vary independently.",
+              "Throwing `UnsupportedOperationException` in a subclass is a classic sign to split the hierarchy."
+            ],
             relatedTopics: ["Interface Segregation", "Open/Closed Principle", "Composition over Inheritance"]
           }
         },
@@ -132,26 +148,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Interface Segregation Principle (ISP) states no client should be forced to depend on methods it never calls. Splitting bloated fat interfaces into small role-specific ones prevents classes from writing empty stubs or throwing UnsupportedOperationException.",
-            mentalModel: "Splitting an awkward printer-scanner-coffee-maker machine into focused `Printer`, `Scanner`, and `Fax` stations so simple printers aren't forced to brew espresso.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Segregated Role Contracts (`Workable`, `Feedable`)**: Instead of one fat `Worker` interface bundling `work()` and `eat()`, capabilities sit in tiny focused contracts.\n• **Multiple Implementation (`HumanWorker ··▷ Workable` & `Feedable`)**: Humans opt into both contracts.\n• **Minimal Implementation (`RobotWorker ··▷ Workable`)**: Robots implement ONLY `Workable`—zero dummy `eat()` methods.\n\n**How the Example Works Step-by-Step (Factory Floor Shifts):**\n\n1. **Split Fat Interface**: Break bloated `Worker` into single-purpose role interfaces `Workable` and `Feedable`.\n2. **Wire Human Shift**: `HumanWorker` executes assembly inside `work()` and lunch breaks inside `eat()`.\n3. **Wire Robot Shift cleanly**: `RobotWorker` runs `work()` continuously without writing empty methods or throwing `UnsupportedOperationException`.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Define the Rule:** Never force a class to depend on methods it does not use.\n2. **Step 2 — Show Bad vs Good:** Contrast a `RobotWorker` forced to stub out `eat()` and `sleep()` vs segregated `Workable`/`Feedable` roles.\n3. **Step 3 — Draw the UML:** Draw two small interfaces on top, `HumanWorker` pointing up to both, and `RobotWorker` pointing only to `Workable`.\n4. **Step 4 — Java Examples:** Cite JDK's `Closeable`, `Comparable`, and `Runnable` as real-world ISP interfaces.",
-            whyItExists: "Decouples callers from unnecessary dependencies, preventing harmless edits on one capability from forcing recompilation across unrelated classes.",
+            quickAnswer: "The Interface Segregation Principle (ISP) states that no class should be forced to implement methods it does not use. Splitting large \"fat\" interfaces into small, role-specific ones prevents empty dummy methods and `UnsupportedOperationException` hacks.",
+            mentalModel: "Instead of forcing every employee to sign up for a giant all-in-one \"Drive, Cook, and Code\" job contract, split those duties into separate roles so a chef doesn't have to pretend to write software.",
+            whatItIs: "**Before vs. After (Factory Worker Example):**\n• **Before (Fat Interface):** A single `Worker` interface defines both `work()` and `eat()`. `HumanWorker` uses both, but `RobotWorker` does not eat—so it is forced to write an empty `eat()` stub or throw an exception.\n• **After (Segregated Interfaces):** Split `Worker` into two focused role contracts: `Workable` and `Feedable`.\n\n**How It Works Step-by-Step:**\n1. **Create Focused Roles:** Put `work()` inside `Workable` and `eat()` inside `Feedable`.\n2. **Opt Into Needed Contracts:** `HumanWorker` implements both `Workable, Feedable`, handling assembly shifts and lunch breaks.\n3. **Keep Simple Classes Clean:** `RobotWorker` implements only `Workable`, with zero dead code or fake `eat()` methods.\n\nThis also protects callers: a shift scheduler only depends on `Workable`, so changing lunch rules in `Feedable` never affects robot scheduling.",
+            whyItExists: "Bloated interfaces force classes to implement dummy methods they never need and cause unrelated clients to recompile or break whenever an unused method signature changes.",
             codeDemo: {
               "language": "java",
-              "code": "public interface Workable { void work(); }\npublic interface Feedable { void eat(); }\n\npublic class HumanWorker implements Workable, Feedable {\n    public void work() { System.out.println(\"Human assembling part\"); }\n    public void eat()  { System.out.println(\"Human taking lunch break\"); }\n}\n\npublic class RobotWorker implements Workable {\n    public void work() { System.out.println(\"Robot welding continuously\"); } // Clean! No dummy eat()\n}"
+              "code": "public interface Workable { void work(); }\npublic interface Feedable { void eat(); }\n\npublic class HumanWorker implements Workable, Feedable {\n    public void work() { System.out.println(\"Human assembling part\"); }\n    public void eat()  { System.out.println(\"Human taking lunch break\"); }\n}\n\npublic class RobotWorker implements Workable {\n    public void work() { System.out.println(\"Robot welding continuously\"); } // Clean! No dummy eat()\n}",
+              "explanation": "Splitting Worker into Workable and Feedable lets RobotWorker implement only what it actually supports."
             },
-            tradeoffs: "**Avoid 1-Method Explosion:**\n• Don't turn every getter into its own interface\n• Group cohesive operations commonly used by the same client role.",
+            tradeoffs: "• **Advantages:** Zero dummy methods, cleaner mocks in unit tests, and tighter coupling boundaries.\n• **Pitfalls:** Do not turn every single method into its own interface—group operations that the same client always uses together.",
             theyMightAskNext: [
               {
                 "question": "How does the Java Standard Library demonstrate ISP?",
-                "answer": "Interfaces like `Readable`, `Appendable`, `Closeable`, `AutoCloseable`, and `Serializable` are clean, single-purpose interfaces that can be mixed and matched."
+                "answer": "Interfaces like `Readable`, `Appendable`, `Closeable`, `AutoCloseable`, and `Comparable` each model one focused capability that classes can mix and match."
               },
               {
                 "question": "How does ISP help microservices and DTO contracts as well?",
-                "answer": "Splitting one bloated 80-field `UserDTO` or giant `UserServiceClient` into clean read/command endpoints stops downstream services from breaking whenever unrelated billing fields change."
+                "answer": "Splitting an 80-field `UserDTO` or giant `UserClient` into smaller read and command interfaces prevents downstream services from breaking when unrelated billing fields change."
               }
             ],
-            usedInProduction: "Critical in clean architecture ports-and-adapters (Hexagonal architecture) where repository interfaces only expose operations needed by specific use-cases.",
+            usedInProduction: "Used heavily in Clean / Hexagonal Architecture, where repository ports expose only the query methods required by a specific use case instead of a giant 40-method CRUD interface.",
+            importantTakeaways: [
+              "Never force a class to depend on methods it does not use.",
+              "Split fat interfaces by client role (for example, `Readable` vs. `Writable`) rather than one interface per method.",
+              "Small role interfaces make unit testing and mocking much simpler."
+            ],
             relatedTopics: ["Single Responsibility", "Liskov Substitution", "Adapter Pattern"]
           }
         },
@@ -162,10 +184,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Dependency Inversion Principle (DIP) dictates that high-level business logic must depend on abstract interfaces rather than concrete low-level drivers. Dependency Injection (DI) is the concrete technique of supplying those interface implementations via constructors at runtime.",
-            mentalModel: "• **DIP (Rule)**: Appliances plug into a standardized wall socket (interface) rather than soldering into power cables.\n• **DI (Action)**: Plugging the actual cord into the socket from outside.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`NotificationService ◇── UserRepository`)**: High-level business logic holds the `UserRepository` interface injected via constructor—never `new PostgresUserRepository()`.\n• **Inverted Implementation (`PostgresUserRepository ··▷ UserRepository`, `MockUserRepository ··▷ UserRepository`)**: Low-level database drivers depend UPWARD on the domain interface.\n\n**How the Example Works Step-by-Step (Constructor DI Swap):**\n\n1. **Domain Owns Contract**: Core package defines `UserRepository.findById(id)` with zero SQL/JDBC imports.\n2. **High-Level Service Takes Interface**: `NotificationService(UserRepository repo)` calls `userRepo.findById(id)` cleanly.\n3. **Runtime Wiring (Production)**: Spring passes `PostgresUserRepository` into constructor.\n4. **Unit Test Wiring (`< 1ms`)**: JUnit passes `MockUserRepository` without booting PostgreSQL or Docker.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Separate DIP vs DI:**\n  - DIP is the *rule* (depend on abstractions, not concretions)\n  - DI is the *technique* (passing dependencies via constructor).\n2. **Step 2 — Highlight Arrow Inversion:** Point to the UML arrow flipping UP from `PostgresUserRepository` into domain `UserRepository`.\n3. **Step 3 — Trace Testing Impact:** Show how swapping `Postgres` for `MockUserRepository` takes one constructor argument.",
-            whyItExists: "Shields critical business rules from database migrations, cloud SDK swaps, and slow integration dependencies during fast unit testing.",
+            quickAnswer: "The Dependency Inversion Principle (DIP) is a design rule stating that business logic should depend on abstract interfaces rather than concrete low-level classes. Dependency Injection (DI) is the technique of passing those concrete implementations in from the outside, usually through a constructor.",
+            mentalModel: "**DIP** is the rule that wall appliances must use a standardized plug socket instead of being soldered directly into the house wiring. **DI** is the act of plugging a specific lamp or toaster cord into that socket.",
+            whatItIs: "**Why \"Inversion\"?**\nIn traditional layered code, a high-level service directly calls `new PostgresUserRepository()`, tying your core business logic to PostgreSQL. DIP flips that arrow: the domain defines a `UserRepository` interface, and the PostgreSQL driver implements it—so low-level details depend on high-level domain contracts.\n\n**How DIP and DI Work Together (Notification Example):**\n1. **Domain Owns the Interface (DIP):** Core code defines `UserRepository.findById(id)` with zero SQL or JDBC imports.\n2. **Service Accepts the Interface (DI):** `NotificationService` takes `UserRepository` through its constructor and saves it as a `private final` field.\n3. **Production Wiring:** At runtime, Spring passes `PostgresUserRepository` into the constructor.\n4. **Fast Unit Testing:** In a JUnit test, you pass a lightweight `MockUserRepository` directly—no database container or network needed.",
+            whyItExists: "When business services instantiate concrete database or cloud SDK drivers directly, swapping vendors or writing fast offline unit tests becomes nearly impossible without rewriting core logic.",
             comparisonTable: {
               title: "Dependency Inversion Principle (DIP) vs Dependency Injection (DI) vs Inversion of Control (IoC)",
               headers: ["Concept", "Nature / Level", "Definition & Focus", "Example in Code / Framework"],
@@ -178,20 +200,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               "language": "java",
-              "code": "public interface UserRepository {\n    User findById(String id);\n}\n\n@Service\npublic class NotificationService {\n    private final UserRepository userRepo;\n\n    // Constructor DI: high-level class depends ONLY on interface\n    public NotificationService(UserRepository userRepo) {\n        this.userRepo = userRepo;\n    }\n\n    public void sendWelcome(String id) {\n        User u = userRepo.findById(id);\n        System.out.println(\"Welcome \" + u.name());\n    }\n}\n\n@Repository\npublic class PostgresUserRepository implements UserRepository {\n    public User findById(String id) { return new User(id, \"Alice\"); }\n}"
+              "code": "public interface UserRepository {\n    User findById(String id);\n}\n\n@Service\npublic class NotificationService {\n    private final UserRepository userRepo;\n\n    // Constructor DI: high-level class depends ONLY on interface\n    public NotificationService(UserRepository userRepo) {\n        this.userRepo = userRepo;\n    }\n\n    public void sendWelcome(String id) {\n        User u = userRepo.findById(id);\n        System.out.println(\"Welcome \" + u.name());\n    }\n}\n\n@Repository\npublic class PostgresUserRepository implements UserRepository {\n    public User findById(String id) { return new User(id, \"Alice\"); }\n}",
+              "explanation": "NotificationService depends only on the UserRepository interface, while PostgresUserRepository implements that contract and is injected via the constructor."
             },
-            tradeoffs: "• **Boilerplate on Trivial Code**: Adding interfaces when a helper will clearly never have a second implementation or mock adds pointless indirection.",
+            tradeoffs: "• **Advantages:** Decouples business logic from infrastructure, enables instant in-memory unit tests, and makes vendor swaps painless.\n• **Pitfalls:** Creating an interface for a simple internal helper that will never have a second implementation or mock adds unnecessary files.",
             theyMightAskNext: [
               {
                 "question": "What is Inversion of Control (IoC)?",
-                "answer": "A broader architectural concept where the framework controls the program's execution flow (Hollywood Principle: Don't call us, we'll call you), implemented via DI containers like Spring."
+                "answer": "IoC is the broader architectural idea where a framework (like Spring) creates objects and drives execution flow (\"Don't call us, we'll call you\"), rather than your code manually calling `new` everywhere."
               },
               {
                 "question": "Why is Constructor Injection preferred over Field Injection (`@Autowired`)?",
-                "answer": "Constructor injection allows `private final` immutable fields, makes missing dependencies impossible to instantiate, and works seamlessly with plain JUnit `new Service(mockRepo)` without Spring startup."
+                "answer": "Constructor injection lets you mark fields `private final` for immutability, makes missing dependencies fail loudly at startup, and lets unit tests call `new Service(mockRepo)` without booting Spring."
               }
             ],
-            usedInProduction: "Fundamental backbone of Spring Framework, NestJS, and Hexagonal / Clean Architecture across enterprise codebases.",
+            usedInProduction: "The backbone of Spring Boot, NestJS, and Clean / Hexagonal Architecture—allowing services to switch from MySQL to DynamoDB or test with fake repositories effortlessly.",
+            importantTakeaways: [
+              "**DIP** is the design principle (depend on interfaces, not concrete classes); **DI** is the wiring technique (pass dependencies in via constructor).",
+              "The domain layer owns the interface, and the infrastructure layer implements it—inverting the usual dependency arrow.",
+              "Always prefer constructor injection with `private final` fields over field injection."
+            ],
             relatedTopics: ["Dependency Injection", "Single Responsibility", "Factory Method"]
           }
         },
@@ -202,26 +230,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Law of Demeter (Principle of Least Knowledge) says a method should only invoke operations on its own fields, arguments, locally created objects, or itself—never reaching through long chains like `order.getCustomer().getAddress().getCity()`. Such train-wrecks create brittle coupling and frequent null crashes.",
-            mentalModel: "Handing cash to a delivery clerk directly instead of reaching into their coat pocket, opening their wallet, and pulling change yourself.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Dependency (`ShippingClient --> Order`)**: Client talks ONLY to its immediate friend `Order` (`order.getCustomerCity()`).\n• **Delegation (`Order ◇── Customer ◆── Address`)**: Each object encapsulates its own internal collaborator instead of exposing getter chains.\n\n**How the Example Works Step-by-Step (Shipping Label):**\n\n1. **Eliminate Train-Wreck Chaining**: Replace `order.getCustomer().getAddress().getCity()` (three null-pointer risks).\n2. **Tell, Don't Ask**: `ShippingClient` asks `order.getCustomerCity()` cleanly.\n3. **Internal Delegation**: `Order` forwards to `customer.getCity()`, which reads `address.getCity()` safely.\n4. **Refactor Shield**: If `Customer` later changes `Address` into `List<Address>`, only `Customer` changes—`ShippingClient` never breaks.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Define the Rule:** An object should only talk to immediate friends, never reach through nested getter chains (`a.getB().getC()`).\n2. **Step 2 — Show the Bug:** One null `Address` in a train-wreck crashes callers everywhere and couples 50 files to `Address`.\n3. **Step 3 — Mention Clarification:** Explicitly note Fluent Builders and Java `Stream.filter().map()` are NOT violations because they stay within one pipeline type.",
-            whyItExists: "Stops minor internal model refactors from shattering dozens of unrelated services across large codebases.",
+            quickAnswer: "The Law of Demeter says an object should only call methods on its own fields, arguments, locally created objects, or itself—never reaching through long chains like `order.getCustomer().getAddress().getCity()`. Those \"train-wreck\" chains create brittle coupling and frequent null crashes.",
+            mentalModel: "When paying a delivery driver, you hand the cash to the driver instead of reaching into their coat pocket, opening their wallet, and pulling out change yourself.",
+            whatItIs: "**Before vs. After (Shipping Label Example):**\n• **Before (Train-Wreck Violation):** `order.getCustomer().getAddress().getCity()` reaches through three separate objects. If `customer` or `address` is `null`, it throws a `NullPointerException`. Worse, if `Customer` later changes `Address` to a `List<Address>`, every caller using that chain breaks.\n• **After (Tell, Don't Ask):** Instead of pulling out nested internals, ask `Order` directly for what you need: `order.getCustomerCity()`.\n\n**How It Works Step-by-Step:**\n1. **Talk Only to Immediate Friends:** `ShippingClient` only calls `order.getCustomerCity()`.\n2. **Delegate Internally:** `Order` delegates to `customer.getCity()`, and `Customer` reads `address.getCity()` (handling any null checks safely inside).\n3. **Contain Future Changes:** If `Customer` stores multiple addresses later, only `Customer.getCity()` needs an update—`ShippingClient` never breaks.\n\n**Important Exception:** Fluent Builders (`User.builder().name(\"A\").build()`) and Java Streams (`list.stream().filter(...).map(...)`) are **not** violations because every chained call stays within the same object type or pipeline rather than digging into unrelated domain entities.",
+            whyItExists: "Reaching deep into nested getter chains couples callers to internal data structures across your entire codebase, causing widespread breakage and `NullPointerException` crashes during minor refactors.",
             codeDemo: {
               language: "java",
-              code: "// ❌ LAW OF DEMETER VIOLATION ('Train Wreck' chaining)\npublic String getCustomerCity(Order order) {\n    return order.getCustomer().getAddress().getCity(); // NullPointer risk & high coupling!\n}\n\n// ✅ FIX via Delegation ('Tell, Don't Ask'):\npublic class Order {\n    private Customer customer;\n    public String getCustomerCity() {\n        return customer.getCity(); // Order delegates to Customer\n    }\n}\npublic class Customer {\n    private Address address;\n    public String getCity() {\n        return address.getCity(); // Customer delegates to Address\n    }\n}\n\n// Client code:\nString city = order.getCustomerCity(); // Clean, encapsulated!"
+              code: "// ❌ LAW OF DEMETER VIOLATION ('Train Wreck' chaining)\npublic String getCustomerCity(Order order) {\n    return order.getCustomer().getAddress().getCity(); // NullPointer risk & high coupling!\n}\n\n// ✅ FIX via Delegation ('Tell, Don't Ask'):\npublic class Order {\n    private Customer customer;\n    public String getCustomerCity() {\n        return customer.getCity(); // Order delegates to Customer\n    }\n}\npublic class Customer {\n    private Address address;\n    public String getCity() {\n        return address.getCity(); // Customer delegates to Address\n    }\n}\n\n// Client code:\nString city = order.getCustomerCity(); // Clean, encapsulated!" ,
+              "explanation": "Replacing deep getter chains with delegation methods on Order and Customer hides internal structure and prevents callers from breaking when nested models change."
             },
-            tradeoffs: "• **Thin Wrapper Delegation Boilerplate**: Over-applying Tell, Don't Ask across DTO layers can add repetitive forwarding methods on container models.",
+            tradeoffs: "• **Advantages:** Protects callers from internal model changes and centralizes null-safety checks.\n• **Pitfalls:** Over-applying delegation on simple data-transfer objects (DTOs) can create tedious one-line wrapper methods that just forward getters.",
             theyMightAskNext: [
               {
                 "question": "What does Tell, Don't Ask mean?",
-                "answer": "Instead of querying an object's internal state and making decisions on its behalf, tell the object what you want it to do and let it manage its own internal state."
+                "answer": "Instead of pulling internal data out of an object to make decisions on its behalf, tell the object what operation to perform and let it manage its own internal state."
               },
               {
                 "question": "Why are Java Streams and Builders NOT Law of Demeter violations?",
-                "answer": "Law of Demeter forbids reaching into internal child guts of unrelated entities (`order.getCustomer().getAddress()`). Method chaining on Builders or Streams stays strictly inside the same abstraction type."
+                "answer": "Law of Demeter forbids reaching into the internal guts of distinct domain objects (`order.getCustomer().getAddress()`). Method chaining on a Builder or Stream stays within the same abstraction."
               }
             ],
-            usedInProduction: "Enforced by static analysis tools (PMD / SonarQube) to eliminate deeply nested NullPointerExceptions and refactor domain models.",
+            usedInProduction: "Flagged by static analysis rules in SonarQube and PMD (`LawOfDemeter`) to eliminate brittle nested getter chains and reduce `NullPointerException` hotspots.",
+            importantTakeaways: [
+              "Talk only to immediate collaborators; avoid `a.getB().getC().getD()` chains across different domain entities.",
+              "Use delegation (\"Tell, Don't Ask\") so internal model changes stay localized.",
+              "Fluent Builders and Java Streams are safe exceptions because they return the same pipeline/builder abstraction."
+            ],
             relatedTopics: ["Single Responsibility", "Builder Pattern", "Clean Code"]
           }
         }
@@ -238,10 +272,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Build thread-safe Java Singletons cleanly with Enum Singletons (reflection-proof and serialization-safe), Bill Pugh static holder classes (lazy with zero sync locks), or Double-Checked Locking. In Double-Checked Locking, `volatile` prevents JVM instruction reordering from exposing half-initialized instances.",
-            mentalModel: "Without `volatile`, locking the bakery kitchen stops two chefs from baking two cakes—yet instruction reordering could place a frosted hollow box onto the display counter before baking finishes.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Dependency (`ServiceConsumer --> DclSingleton / BillPughSingleton / EnumSingleton`)**: Callers invoke static `getInstance()` or `Enum.INSTANCE` because constructors stay `private`.\n• **Composition (`BillPughSingleton ◆── SingletonHolder`)**: Private static inner class loads lazily only when `getInstance()` runs.\n\n**How the Example Works Step-by-Step (`DCL` vs `Bill Pugh`):**\n\n1. **Double-Checked Locking (`volatile`)**: Checks `instance == null` outside lock (`0ms` fast path) -> locks `synchronized` once -> checks again -> `volatile` guarantees constructor completes before reference becomes visible.\n2. **Bill Pugh Static Holder**: JVM ClassLoader guarantees thread-safe lazy initialization of `SingletonHolder.INSTANCE` with zero `synchronized` keywords.\n3. **Enum Singleton**: `EnumSingleton.INSTANCE` prevents Java Reflection and Deserialization attacks automatically.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Name the Winner First:** Recommend **Enum Singleton** (bulletproof) or **Bill Pugh Holder** (lazy, lock-free), or **Spring `@Service` bean** in production.\n2. **Step 2 — Explain `volatile` Clearly:** When asked about Double-Checked Locking, draw `alloc -> ctor -> assign` vs reordered `alloc -> assign -> ctor` showing how a second thread reads an uninitialized object without `volatile`.",
-            whyItExists: "Shared registries, config caches, and pools require safe once-only initialization under heavy multi-threaded startup bursts.",
+            quickAnswer: "Build thread-safe Java Singletons with an `Enum` (reflection-proof), a Bill Pugh static holder (lazy with no locking), or Double-Checked Locking. In Double-Checked Locking, `volatile` stops CPU reordering from exposing a half-built object.",
+            mentalModel: "Without `volatile`, locking the bakery kitchen stops two chefs from baking two cakes—but instruction reordering can still place an empty frosted box onto the display counter before the cake inside is finished.",
+            whatItIs: "A Singleton guarantees that a class has only **one shared instance** in memory and provides a single global access point (`getInstance()`).\n\n**Three Thread-Safe Ways to Build It in Java:**\n1. **Double-Checked Locking (with `volatile`):** First checks `instance == null` without taking a lock for fast reads. If null, it enters a `synchronized` block, checks `instance == null` a second time, and creates the object. Making `instance` **`volatile`** is mandatory because `new DclSingleton()` actually happens in three steps: allocate memory, run constructor, and assign the reference. Without `volatile`, the JVM can reorder those steps—assigning the reference *before* the constructor finishes—causing a second thread to read a half-initialized object.\n2. **Bill Pugh Static Holder (Preferred Lazy Approach):** Places `INSTANCE` inside a `private static class SingletonHolder`. The JVM only loads that inner class the first time `getInstance()` is called, guaranteeing thread-safe lazy initialization with zero `synchronized` overhead.\n3. **Enum Singleton (Most Bulletproof):** `public enum EnumSingleton { INSTANCE; }` is guaranteed by the JVM to instantiate once, and the JVM blocks reflection and deserialization from creating a second copy.",
+            whyItExists: "Shared configuration registries, metrics counters, and thread pools must initialize safely exactly once even when dozens of threads request them at the same instant during startup.",
             comparisonTable: {
               "title": "Java Singleton Implementations Compared",
               "headers": [
@@ -279,20 +313,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               "language": "java",
-              "code": "// Approach 1: Double-Checked Locking ('volatile' prevents half-constructed object reads!)\npublic class DclSingleton {\n    private static volatile DclSingleton instance;\n    private DclSingleton() {}\n\n    public static DclSingleton getInstance() {\n        if (instance == null) {\n            synchronized (DclSingleton.class) {\n                if (instance == null) instance = new DclSingleton();\n            }\n        }\n        return instance;\n    }\n}\n\n// Approach 2: Bill Pugh Static Holder (Lazy + Thread-Safe + Zero Locks)\npublic class BillPughSingleton {\n    private BillPughSingleton() {}\n    private static class SingletonHolder {\n        private static final BillPughSingleton INSTANCE = new BillPughSingleton();\n    }\n    public static BillPughSingleton getInstance() { return SingletonHolder.INSTANCE; }\n}\n\n// Approach 3: Enum Singleton (Best protection against Reflection & Serialization)\npublic enum EnumSingleton {\n    INSTANCE;\n    public void doWork() { System.out.println(\"Running shared singleton task\"); }\n}"
+              "code": "// Approach 1: Double-Checked Locking ('volatile' prevents half-constructed object reads!)\npublic class DclSingleton {\n    private static volatile DclSingleton instance;\n    private DclSingleton() {}\n\n    public static DclSingleton getInstance() {\n        if (instance == null) {\n            synchronized (DclSingleton.class) {\n                if (instance == null) instance = new DclSingleton();\n            }\n        }\n        return instance;\n    }\n}\n\n// Approach 2: Bill Pugh Static Holder (Lazy + Thread-Safe + Zero Locks)\npublic class BillPughSingleton {\n    private BillPughSingleton() {}\n    private static class SingletonHolder {\n        private static final BillPughSingleton INSTANCE = new BillPughSingleton();\n    }\n    public static BillPughSingleton getInstance() { return SingletonHolder.INSTANCE; }\n}\n\n// Approach 3: Enum Singleton (Best protection against Reflection & Serialization)\npublic enum EnumSingleton {\n    INSTANCE;\n    public void doWork() { System.out.println(\"Running shared singleton task\"); }\n}",
+              "explanation": "Double-Checked Locking relies on volatile to prevent half-built object visibility, while Bill Pugh and Enum let the JVM guarantee thread safety natively."
             },
-            tradeoffs: "• **Global Mutable State Anti-Pattern**: Manual static Singletons hide dependencies and hurt mock testing — prefer **Spring `@Service` singletons** injected via constructors.",
+            tradeoffs: "• **Advantages:** Controls shared resource usage and avoids duplicate heavyweight initialization.\n• **Pitfalls:** Manual static Singletons act like hidden global state and are hard to mock in unit tests—in Spring applications, prefer regular `@Service` beans (singleton-scoped by default) injected via constructors.",
             theyMightAskNext: [
               {
                 "question": "How can reflection break a private constructor Singleton?",
-                "answer": "Using `constructor.setAccessible(true)` to instantiate a new instance. Defend by throwing an exception inside the constructor if an instance already exists, or use Enum singletons (the JVM prevents reflection instantiation on Enums)."
+                "answer": "Reflection can call `constructor.setAccessible(true)` and invoke the private constructor a second time. You can defend by throwing an exception inside the constructor if `instance != null`, or by using an `enum` (the JVM forbids reflective enum instantiation)."
               },
               {
                 "question": "Why is a Spring `@Service` bean better than static `Singleton.getInstance()`?",
-                "answer": "Static globals bind callers permanently to concrete instances making unit test mocking difficult. Spring manages single-instance lifecycle cleanly while still allowing normal constructor DI and mocking."
+                "answer": "Calling a static `getInstance()` method hardcodes callers to one concrete class, making unit tests painful. A Spring `@Service` gives you one shared instance per application context while still letting tests pass mocks into the constructor."
               }
             ],
-            usedInProduction: "• Enum singletons are used for shared lookup registries\n• Spring IoC singletons power 99% of business service beans.",
+            usedInProduction: "Enum singletons power shared lookup registries and hardware/driver facades, while Spring's singleton-scoped `@Service` and `@Component` beans power nearly all backend services.",
+            importantTakeaways: [
+              "In Double-Checked Locking, `volatile` prevents instruction reordering from leaking a half-constructed object.",
+              "Prefer **Bill Pugh Static Holder** for lock-free lazy loading or **Enum** for reflection and serialization safety.",
+              "In modern frameworks like Spring, let the IoC container manage singletons rather than writing static `getInstance()` globals."
+            ],
             relatedTopics: ["Java Memory Model", "Spring Bean Scopes", "Factory Method"]
           }
         },
@@ -303,26 +343,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Factory Method encapsulates object instantiation behind a creator interface or method so subclasses decide which concrete product class to build. Callers depend purely on the product interface, decoupling business logic from hardcoded `new ConcreteClass()` calls.",
-            mentalModel: "Ordering an economy rental car at the counter: you receive standard keys and drive cleanly without stepping onto the factory floor to pick Sedans vs Hybrids.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`AlertService ◇── NotificationFactory`)**: `AlertService` asks the factory for a `Notification` instead of hardcoding `new EmailNotification()`.\n• **Dependency (`NotificationFactory --> Notification`)**: Factory instantiates the matching subtype cleanly.\n• **Implementation (`EmailNotification / SmsNotification ··▷ Notification`)**: Concrete senders implement one uniform `send(message)` contract.\n\n**How the Example Works Step-by-Step (Sending an OTP Alert):**\n\n1. **Caller Triggers `AlertService.notifyUser(\"SMS\", \"OTP: 4812\")`**: Caller stays completely ignorant of Twilio vs SMTP.\n2. **Factory Resolves Type**: `NotificationFactory.createNotification(\"SMS\")` matches `\"SMS\"` and returns `new SmsNotification()`.\n3. **Uniform Execution**: `AlertService` calls `notification.send(\"OTP: 4812\")` against the interface.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Core Purpose:** Centralize `new` decisions in one factory so client business services stay decoupled from concrete classes.\n2. **Step 2 — Draw the UML:** Show `AlertService` calling `NotificationFactory`, which creates `Notification` implemented by `Email` and `SMS`.\n3. **Step 3 — Bonus Contrast:** Be ready to distinguish **Factory Method** (1 product) from **Abstract Factory** (matching families of products).",
-            whyItExists: "Scattering `new SmsClient(apiKey, region)` across 40 controllers locks code to one concrete provider.",
+            quickAnswer: "The Factory Method Pattern moves object creation behind a dedicated factory method or creator interface instead of scattering `new` calls everywhere. Callers only interact with the returned interface, keeping business logic completely independent of concrete classes.",
+            mentalModel: "When you reserve an economy rental car at a counter, the agent hands you a key to a sedan or hatchback behind the scenes—you just drive using the standard steering wheel and pedals.",
+            whatItIs: "**Before vs. After (Sending an OTP Alert):**\n• **Before:** Every service that sends an alert writes `if (type.equals(\"SMS\")) new TwilioSmsClient(apiKey).send(msg); else new SmtpEmailClient(...).send(msg);`. If you switch from Twilio to AWS SNS later, you have to hunt down and edit dozens of files.\n• **After (Factory Method):** Put creation inside `NotificationFactory.createNotification(channel)`, and have callers work strictly with the `Notification` interface.\n\n**How It Works Step-by-Step:**\n1. **Define a Product Contract:** `Notification` exposes one clean method: `void send(String message)`.\n2. **Implement Concrete Products:** `EmailNotification` (SMTP) and `SmsNotification` (Twilio) both implement `Notification`.\n3. **Centralize Creation:** `AlertService` asks `NotificationFactory.createNotification(\"SMS\")`, which picks and builds `new SmsNotification()`.\n4. **Execute Polymorphically:** `AlertService` calls `notification.send(\"OTP: 4812\")` without ever knowing which concrete class was created.",
+            whyItExists: "Scattering `new ConcreteClient(apiKey, region)` across dozens of controllers tightly couples business logic to specific third-party libraries and makes provider migrations risky.",
             codeDemo: {
               language: "java",
-              code: "// Product Interface\npublic interface Notification {\n    void send(String message);\n}\n\npublic class EmailNotification implements Notification {\n    public void send(String msg) { /* Send via SMTP */ }\n}\npublic class SmsNotification implements Notification {\n    public void send(String msg) { /* Send via Twilio */ }\n}\n\n// Factory Method Pattern\npublic class NotificationFactory {\n    public Notification createNotification(String channel) {\n        if (channel == null || channel.isEmpty()) return null;\n        return switch (channel.toUpperCase()) {\n            case \"EMAIL\" -> new EmailNotification();\n            case \"SMS\" -> new SmsNotification();\n            default -> throw new IllegalArgumentException(\"Unknown channel: \" + channel);\n        };\n    }\n}"
+              code: "// Product Interface\npublic interface Notification {\n    void send(String message);\n}\n\npublic class EmailNotification implements Notification {\n    public void send(String msg) { /* Send via SMTP */ }\n}\npublic class SmsNotification implements Notification {\n    public void send(String msg) { /* Send via Twilio */ }\n}\n\n// Factory Method Pattern\npublic class NotificationFactory {\n    public Notification createNotification(String channel) {\n        if (channel == null || channel.isEmpty()) return null;\n        return switch (channel.toUpperCase()) {\n            case \"EMAIL\" -> new EmailNotification();\n            case \"SMS\" -> new SmsNotification();\n            default -> throw new IllegalArgumentException(\"Unknown channel: \" + channel);\n        };\n    }\n}",
+              explanation: "NotificationFactory centralizes which concrete Notification class is built so callers only depend on the Notification interface."
             },
-            tradeoffs: "• **Extra Class Overhead**: Adds interfaces/subclasses overkill for stable simple objects whose constructors never vary.",
+            tradeoffs: "• **Advantages:** Centralizes constructor wiring, simplifies swapping implementations, and keeps business services clean.\n• **Pitfalls:** Adds extra interfaces and factory classes that are unnecessary for simple objects whose types never vary.",
             theyMightAskNext: [
               {
                 "question": "How does Factory Method differ from Abstract Factory?",
-                "answer": "Factory Method creates ONE product using a single method or subclass. Abstract Factory is a factory of factories: it creates FAMILIES of related products (e.g. MacButton + MacCheckbox vs WindowsButton + WindowsCheckbox) without specifying their concrete classes."
+                "answer": "Factory Method builds **one** product type through a single creation method. Abstract Factory builds **families** of matching products together (such as `MacButton` + `MacCheckbox` vs. `WinButton` + `WinCheckbox`)."
               },
               {
                 "question": "What is Static Factory Method vs GoF Factory Method?",
-                "answer": "Effective Java Static Factory Methods (`List.of()`, `Optional.of()`, `Integer.valueOf()`) are named constructors returning cached/subtyped instances directly, while GoF Factory Method delegates creation across extensible factory classes/subclasses."
+                "answer": "Effective Java Static Factory Methods (`List.of()`, `Optional.of()`, `Integer.valueOf()`) are named static constructors that can return cached or subtyped objects directly, whereas the GoF Factory Method pattern delegates creation across extensible creator classes or subclasses."
               }
             ],
-            usedInProduction: "Standard in logging frameworks (`LoggerFactory.getLogger()`), Java Collections (`List.of()`), and database connection pools.",
+            usedInProduction: "Used across Java standard libraries and frameworks (`LoggerFactory.getLogger()`, `List.of()`, `Calendar.getInstance()`) as well as payment and notification provider routers.",
+            importantTakeaways: [
+              "Centralize `new` decisions in one factory so business code depends only on interfaces.",
+              "Swapping a provider (such as Twilio to SNS) only touches the factory and new implementation class.",
+              "Use **Factory Method** for one product type and **Abstract Factory** for families of related products."
+            ],
             relatedTopics: ["Abstract Factory", "Builder Pattern", "Open/Closed Principle"]
           }
         },
@@ -333,26 +379,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The Builder Pattern constructs complex objects with many optional parameters step-by-step via readable fluent method chaining before locking an immutable instance inside `build()`. It removes error-prone telescoping constructors and centralizes cross-field validation.",
-            mentalModel: "Building a custom sandwich along a counter (`withBread().withCheese().build()`) instead of shouting 15 positional flags in one breath.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Dependency (`RegistrationController --> UserProfileBuilder`)**: Caller sets optional fields fluently on the Builder.\n• **Creation (`UserProfileBuilder --> UserProfile`)**: `build()` checks cross-field invariants once and invokes `UserProfile`'s private constructor.\n\n**How the Example Works Step-by-Step (Immutable Profile Creation):**\n\n1. **Chain Fluent Setters**: `new UserProfile.Builder().username(\"alice\").email(\"a@b.com\").age(25)` stores mutable staging values.\n2. **Centralized Validation in `build()`**: Checks `username != blank` and `age >= 18` before instantiating.\n3. **Lock Immutability**: `new UserProfile(this)` copies values into `private final` fields—completely thread-safe.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — State the Pain:** Solving telescoping 10-arg constructors (`new User(a, null, null, true, 0, ...)`) where boolean/String arguments swap easily.\n2. **Step 2 — Trace the UML:** Show mutable `UserProfileBuilder` assembling and validating state once before locking immutable `UserProfile`.\n3. **Step 3 — Mention Java Evolution:** Note `@Builder` (Lombok) or Step Builders for compile-time mandatory fields.",
-            whyItExists: "Constructors like `new User(id, name, null, null, true, 0, null)` invite subtle parameter-swap bugs across matching primitive types.",
+            quickAnswer: "The Builder Pattern constructs objects with many optional fields step-by-step using readable chained methods, then validates and locks them into an immutable instance inside `build()`. It eliminates confusing multi-argument constructors and half-configured objects.",
+            mentalModel: "Ordering a custom sandwich down a counter—`.bread(\"Sourdough\").cheese(\"Cheddar\").toasted(true).build()`—is far clearer and safer than shouting 12 positional yes/no flags in one breath.",
+            whatItIs: "**Before vs. After (User Profile Creation):**\n• **Before (Telescoping Constructor):** `new UserProfile(\"alice\", \"a@b.com\", null, true, false, 25, null)` is hard to read and easy to break—accidentally swapping two adjacent `String` or `boolean` arguments compiles fine and causes silent bugs.\n• **After (Immutable Builder):** A mutable static `Builder` gathers fields by name, validates rules once in `build()`, and passes itself to a `private` `UserProfile` constructor.\n\n**How It Works Step-by-Step:**\n1. **Chain Named Setters:** `new UserProfile.Builder().username(\"alice\").email(\"a@b.com\").age(25)` stores staging values inside the `Builder` object.\n2. **Validate in `build()`:** Before creating the final object, `build()` verifies cross-field rules (`username` is not blank and `age >= 18`), throwing an `IllegalStateException` if anything is invalid.\n3. **Lock Immutability:** `new UserProfile(this)` copies values into `private final` fields with no setters, making the resulting `UserProfile` completely thread-safe.",
+            whyItExists: "Constructors with six or more parameters—especially matching types like strings and booleans—cause subtle argument-swap bugs, while setter-based POJOs leave objects temporarily in invalid half-built states.",
             codeDemo: {
               language: "java",
-              code: "public class UserProfile {\n    private final String username; // Immutable\n    private final String email;\n    private final int age;\n\n    private UserProfile(Builder builder) {\n        this.username = builder.username;\n        this.email = builder.email;\n        this.age = builder.age;\n    }\n\n    public static class Builder {\n        private String username;\n        private String email;\n        private int age;\n\n        public Builder username(String username) { this.username = username; return this; }\n        public Builder email(String email) { this.email = email; return this; }\n        public Builder age(int age) { this.age = age; return this; }\n\n        public UserProfile build() {\n            // Centralized Validation before object instantiation\n            if (username == null || username.isBlank()) throw new IllegalStateException(\"Username required\");\n            if (age < 18) throw new IllegalStateException(\"User must be 18+\");\n            return new UserProfile(this);\n        }\n    }\n}"
+              code: "public class UserProfile {\n    private final String username; // Immutable\n    private final String email;\n    private final int age;\n\n    private UserProfile(Builder builder) {\n        this.username = builder.username;\n        this.email = builder.email;\n        this.age = builder.age;\n    }\n\n    public static class Builder {\n        private String username;\n        private String email;\n        private int age;\n\n        public Builder username(String username) { this.username = username; return this; }\n        public Builder email(String email) { this.email = email; return this; }\n        public Builder age(int age) { this.age = age; return this; }\n\n        public UserProfile build() {\n            // Centralized Validation before object instantiation\n            if (username == null || username.isBlank()) throw new IllegalStateException(\"Username required\");\n            if (age < 18) throw new IllegalStateException(\"User must be 18+\");\n            return new UserProfile(this);\n        }\n    }\n}",
+              explanation: "The Builder collects named fields step-by-step, validates invariants once in build(), and returns an immutable UserProfile."
             },
-            tradeoffs: "• **Boilerplate Cost**: Doubles class code verbally — use Lombok `@Builder` carefully (adding custom `build()` validation when invariants matter) or Java 17 Records for small aggregates.",
+            tradeoffs: "• **Advantages:** Self-documenting call sites, centralized validation, and guaranteed thread-safe immutability.\n• **Pitfalls:** Doubles the lines of boilerplate code—use Lombok `@Builder` (with custom `build()` validation when needed) or Java Records for small 2–3 field objects.",
             theyMightAskNext: [
               {
                 "question": "Can a Builder return different concrete subclasses based on configuration?",
-                "answer": "Yes, the `build()` method can inspect configured parameters and return different polymorphic implementations of an interface."
+                "answer": "Yes—`build()` can inspect the configured parameters and return different implementations of a shared interface."
               },
               {
                 "question": "How can Step Builder Pattern enforce mandatory fields at compile time?",
-                "answer": "Instead of throwing runtime `IllegalStateException` in `build()`, chain sequential interfaces (`UsernameStep -> EmailStep -> BuildStep`) so IDE autocomplete guides callers cleanly and missing required fields don't compile."
+                "answer": "By returning sequential step interfaces (`UsernameStep` -> `EmailStep` -> `BuildStep`) from each method, callers literally cannot invoke `.build()` in code until every required field has been provided."
               }
             ],
-            usedInProduction: "Standard across HTTP request builders (`HttpRequest.newBuilder()`), Spring `RestClient.builder()`, and Protocol Buffers generated classes.",
+            usedInProduction: "Standard across Java and Spring APIs including `HttpRequest.newBuilder()`, `RestClient.builder()`, `StringBuilder`, and Protocol Buffers generated objects.",
+            importantTakeaways: [
+              "Use Builder when a class has 4+ parameters, optional fields, or needs immutability with validation.",
+              "Keep the target class's constructor `private` and fields `private final` so state cannot mutate after `build()`.",
+              "Centralize multi-field validation inside `build()` so invalid objects can never exist."
+            ],
             relatedTopics: ["Factory Method", "Prototype Pattern", "Clean Code"]
           }
         },
@@ -363,10 +415,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Prototype creates new instances by copying an initialized template object rather than rebuilding from scratch. Shallow copies share nested object references (risking shared mutation side effects), while Deep copies clone the full nested graph independently.",
-            mentalModel: "• **Shallow Copy**: Photocopying a sheet containing a shared Google Doc URL—editing the linked doc changes it for everyone.\n• **Deep Copy**: Downloading and printing full offline snapshots of all linked sheets.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`CharacterSpawner ◇── GameCharacter`)**: Spawner caches pre-built prototypes and clones them fast.\n• **Composition (`GameCharacter ◆── Item`)**: Deep copy constructor creates brand-new `Item` copies for each clone's `inventory`.\n\n**How the Example Works Step-by-Step (Spawning Game Units):**\n\n1. **Pre-Load Heavy Template**: `CharacterSpawner` builds one expensive `Archer` loaded with gear once.\n2. **Shallow Trap Avoided**: Plain reference copy (`this.inventory = proto.inventory`) would make dropping `Archer #2`'s sword delete `Archer #1`'s sword!\n3. **Run Deep Copy Constructor**: `new GameCharacter(proto)` loops through items adding `new Item(item)` so each spawned clone owns isolated gear.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — When to Use:** When building objects from scratch costs heavy DB queries/XML parsing, clone a warmed template.\n2. **Step 2 — Highlight Shallow vs Deep:** Explicitly sketch nested `List<Item>` pointing to same heap address vs new duplicated `Item` instances.\n3. **Step 3 — Effective Java Tip:** Recommend Copy Constructors over Java's broken `Object.clone()`.",
-            whyItExists: "Cloning pre-initialized objects avoids slow constructor parsing or DB lookups when spawning thousands of nearly identical templates.",
+            quickAnswer: "The Prototype Pattern creates new objects by cloning an existing configured template rather than building them from scratch. A shallow copy only duplicates top-level references (sharing nested mutable objects), whereas a deep copy recursively duplicates the entire object graph independently.",
+            mentalModel: "**Shallow Copy** is photocopying a page that holds a shared Google Doc link—if someone edits the doc, everyone's link shows the change. **Deep Copy** is printing out full independent offline copies of every linked document too.",
+            whatItIs: "When constructing an object requires heavy work—such as loading a 3D mesh, parsing XML config, or running database queries—building 1,000 copies from scratch is slow. Prototype solves this by building one template once and cloning it.\n\n**How Shallow vs. Deep Copy Works (Game Unit Example):**\n1. **Pre-Load a Template:** `CharacterSpawner` builds one fully geared `Archer` prototype at startup.\n2. **Avoid the Shallow Copy Trap:** If a clone simply copies `this.inventory = proto.inventory`, both `Archer #1` and `Archer #2` point to the exact same `ArrayList<Item>` in heap memory. When `Archer #2` drops a sword, `Archer #1` loses their sword too!\n3. **Use a Deep Copy Constructor:** Inside `new GameCharacter(proto)`, loop through `proto.inventory` and create `new Item(item)` for each element. Now every clone owns completely isolated gear.\n\n**Java Tip:** Prefer an explicit **Copy Constructor** (`new GameCharacter(original)`) over `Object.clone()`, which skips normal constructors and struggles with `final` fields.",
+            whyItExists: "Re-running expensive setup steps (database lookups, file parsing, or heavy initialization) for thousands of nearly identical objects wastes CPU time and latency.",
             comparisonTable: {
               title: "Shallow Copy vs Deep Copy in Object Cloning",
               headers: ["Dimension", "Shallow Copy", "Deep Copy"],
@@ -382,20 +434,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "public class GameCharacter implements Cloneable {\n    private String name;\n    private List<Item> inventory; // Nested mutable object\n\n    // Deep Copy Constructor (Recommended over Java clone())\n    public GameCharacter(GameCharacter prototype) {\n        this.name = prototype.name;\n        // Deep copy nested list so modifying clone inventory does NOT affect original:\n        this.inventory = new ArrayList<>();\n        for (Item item : prototype.inventory) {\n            this.inventory.add(new Item(item));\n        }\n    }\n}"
+              code: "public class GameCharacter implements Cloneable {\n    private String name;\n    private List<Item> inventory; // Nested mutable object\n\n    // Deep Copy Constructor (Recommended over Java clone())\n    public GameCharacter(GameCharacter prototype) {\n        this.name = prototype.name;\n        // Deep copy nested list so modifying clone inventory does NOT affect original:\n        this.inventory = new ArrayList<>();\n        for (Item item : prototype.inventory) {\n            this.inventory.add(new Item(item));\n        }\n    }\n}",
+              explanation: "The copy constructor creates a brand-new ArrayList and new Item instances so mutating a clone's inventory never affects the original prototype."
             },
-            tradeoffs: "• **Cyclic Reference Trap**: Naive deep-copy traversal loops forever (`StackOverflowError`) on cyclic graphs unless tracked with an `IdentityHashMap`.",
+            tradeoffs: "• **Advantages:** Skips expensive setup work when spawning many similar objects.\n• **Pitfalls:** Deep copying objects with circular references (`A -> B -> A`) causes a `StackOverflowError` unless you track visited instances in an `IdentityHashMap`.",
             theyMightAskNext: [
               {
                 "question": "How do you achieve deep copying of complex cyclic object graphs?",
-                "answer": "Use JSON/Kryo serialization, or recursive copy constructors with an identity map tracking already-visited objects to prevent infinite recursion."
+                "answer": "Track already-cloned objects in an `IdentityHashMap<Object, Object>` during recursive copy constructors so repeated references reuse the already-copied instance, or use serialization libraries like Kryo that handle object graphs."
               },
               {
                 "question": "Why does Effective Java advise avoiding `Object.clone()`?",
-                "answer": "`Cloneable` is a broken marker interface with no method, `super.clone()` skips constructors silently, and handling `final` mutable fields or checked `CloneNotSupportedException` causes bugs—prefer explicit Copy Constructors."
+                "answer": "`Cloneable` has no `clone()` method of its own, `super.clone()` bypasses constructors, it breaks on `final` mutable fields, and it throws a checked `CloneNotSupportedException`. Explicit copy constructors or factory methods are safer and clearer."
               }
             ],
-            usedInProduction: "Game development (spawning thousands of NPC monsters with preset stats), and chessboard game engines simulating future move trees.",
+            usedInProduction: "Used in game engines to spawn thousands of NPC units from templates, board-game AI engines simulating future move trees, and configuration snapshot cloning.",
+            importantTakeaways: [
+              "Shallow copy shares nested mutable references; deep copy allocates independent copies all the way down.",
+              "Prefer explicit **Copy Constructors** over Java's error-prone `Object.clone()`.",
+              "Guard deep copies of cyclic graphs with an `IdentityHashMap` to avoid infinite recursion."
+            ],
             relatedTopics: ["Builder Pattern", "Factory Method", "Memory Management"]
           }
         },
@@ -406,26 +464,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Object Pool maintains a bounded cache of expensive pre-warmed resources—such as JDBC connections, Netty byte buffers, or OS threads—that clients borrow and return rather than repeatedly allocating and destroying.",
-            mentalModel: "Renting bowling shoes at the counter instead of manufacturing brand-new shoes for every bowler and throwing them in the trash 60 minutes later.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`WorkerService ◇── GenericObjectPool`)**: Worker threads borrow and return shared objects instead of allocating new TCP sockets.\n• **Composition (`GenericObjectPool ◆── PooledConnection`)**: Pool owns a fixed bounded `BlockingQueue` of pre-warmed connections.\n\n**How the Example Works Step-by-Step (Borrow & Return):**\n\n1. **Boot Pre-Warming**: `GenericObjectPool(5, creator)` opens `5` live database sockets upfront.\n2. **Acquire Handle (`pool.take()`)**:\n  - Thread 1 grabs an idle socket in microseconds (skipping `30ms` TLS handshakes)\n  - If all 5 are busy, Thread 6 waits cleanly.\n3. **Execute & Guaranteed Return (`release()`)**: Inside `try/finally`, `pool.offer(conn)` returns the healthy socket for the next caller.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — State the Resource Cost:** Creating DB connections/threads repeatedly wastes tens of milliseconds and exhausts OS sockets.\n2. **Step 2 — Contrast With Flyweight:**\n  - Object Pool lends mutable resources to ONE borrower at a time (`acquire/release`)\n  - Flyweight shares immutable objects concurrently.\n3. **Step 3 — Production Example:** Cite HikariCP's lock-free `ConcurrentBag` and `leakDetectionThreshold`.",
-            whyItExists: "Establishing a fresh TLS DB handshake costs `20–50ms` and memory spikes; borrowing warm pooled handles finishes in microseconds.",
+            quickAnswer: "The Object Pool Pattern keeps a bounded cache of expensive, ready-to-use resources—like database connections, byte buffers, or OS threads—that callers borrow and return instead of creating and destroying them on every request.",
+            mentalModel: "Bowling alleys rent out shared bowling shoes instead of manufacturing a brand-new pair for every customer and throwing them away an hour later.",
+            whatItIs: "Opening a new TCP/TLS database connection takes **20–50 milliseconds** and consumes kernel sockets. Under 1,000 requests per second, creating fresh connections per request would crush both your app and the database.\n\n**How a Pool Works Step-by-Step (`GenericObjectPool`):**\n1. **Pre-Warm at Startup:** Creating `new GenericObjectPool<>(5, creator)` opens 5 live database connections upfront and places them into a bounded `ArrayBlockingQueue`.\n2. **Borrow (`acquire()`):** A worker thread calls `pool.take()` and gets an already-warm connection in microseconds. If all 5 connections are busy, the 6th thread waits cleanly instead of overloading the database.\n3. **Return (`release()`):** Inside a `try / finally` block, the worker returns the connection with `pool.offer(conn)` so the next request can reuse it immediately.\n\n**How HikariCP Optimizes This:** HikariCP reduces lock contention with a `ConcurrentBag` (caching connections per thread when possible) and triggers `leakDetectionThreshold` alerts if a caller forgets to return a borrowed connection.",
+            whyItExists: "Repeatedly opening and closing heavyweight resources like database connections or OS threads wastes tens of milliseconds per call and quickly exhausts OS sockets and memory.",
             codeDemo: {
               language: "java",
-              code: "// Conceptual Generic Object Pool using BlockingQueue\npublic class GenericObjectPool<T> {\n    private final BlockingQueue<T> pool;\n    private final Supplier<T> creator;\n\n    public GenericObjectPool(int size, Supplier<T> creator) {\n        this.pool = new ArrayBlockingQueue<>(size);\n        this.creator = creator;\n        for (int i = 0; i < size; i++) pool.offer(creator.get());\n    }\n\n    public T acquire() throws InterruptedException {\n        return pool.take(); // Blocks if pool is empty\n    }\n\n    public void release(T object) {\n        if (object != null) pool.offer(object); // Returns to pool\n    }\n}"
+              code: "// Conceptual Generic Object Pool using BlockingQueue\npublic class GenericObjectPool<T> {\n    private final BlockingQueue<T> pool;\n    private final Supplier<T> creator;\n\n    public GenericObjectPool(int size, Supplier<T> creator) {\n        this.pool = new ArrayBlockingQueue<>(size);\n        this.creator = creator;\n        for (int i = 0; i < size; i++) pool.offer(creator.get());\n    }\n\n    public T acquire() throws InterruptedException {\n        return pool.take(); // Blocks if pool is empty\n    }\n\n    public void release(T object) {\n        if (object != null) pool.offer(object); // Returns to pool\n    }\n}",
+              explanation: "A bounded BlockingQueue hands out pre-warmed resources in microseconds and blocks safely when all slots are checked out."
             },
-            tradeoffs: "• **Leak Exhaustion Risk**: Forgetting `try-with-resources` leaks borrowed slots permanently unless `leakDetectionThreshold` reclaims zombie handles.",
+            tradeoffs: "• **Advantages:** Cuts connection latency from tens of milliseconds to microseconds and puts a hard cap on resource usage.\n• **Pitfalls:** If code forgets to return a resource (missing `finally` or `try-with-resources`), the pool gradually leaks until every thread hangs waiting—always enable leak detection and acquire timeouts.",
             theyMightAskNext: [
               {
                 "question": "How does HikariCP achieve faster connection pooling than Apache DBCP?",
-                "answer": "Using `ConcurrentBag` (lock-free thread-local caching of connections), bytecode-level micro-optimizations, and `FastList` to eliminate `ArrayList` bounds checks."
+                "answer": "HikariCP uses `ConcurrentBag` (checking thread-local cached connections first to avoid global lock contention), `FastList` without bounds-check overhead, and minimal bytecode synchronization."
               },
               {
                 "question": "What metrics should you monitor on an Object Pool like HikariCP?",
-                "answer": "Track **active connections**, **pending waiting threads** (pool exhaustion warning!), **connection acquire p99 time**, and **leak detection warnings**."
+                "answer": "Watch **active connections**, **pending waiting threads** (a spike means pool exhaustion or slow SQL), **connection acquire p99 latency**, and **leak detection warnings**."
               }
             ],
-            usedInProduction: "Core engine of HikariCP (JDBC), Netty ByteBuf pools, and Java `ThreadPoolExecutor`.",
+            usedInProduction: "Powers HikariCP (Spring Boot's default JDBC connection pool), Netty's pooled `ByteBuf` allocator, and Java's `ThreadPoolExecutor`.",
+            importantTakeaways: [
+              "Always pair `acquire()` with `release()` inside `finally` (or `try-with-resources`) so exceptions never leak slots.",
+              "Pool sizes should be bounded to protect downstream databases from connection storms.",
+              "**Object Pool** lends mutable resources to *one caller at a time*; **Flyweight** shares immutable data across *many callers simultaneously*."
+            ],
             relatedTopics: ["HikariCP Connection Pool", "Concurrency LLD", "Singleton Pattern"]
           }
         },
@@ -436,10 +500,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Use Factory Method to build one single abstract product type cleanly. Use Abstract Factory when the system needs entire matching families of co-dependent products—guaranteeing components from Windows vs Mac UI kits or AWS vs GCP cloud SDKs never accidentally mismatch.",
-            mentalModel: "Ordering an entire matching Modern Furniture Room Set (`Glass Table + Mesh Chair`) from one factory rather than mismatching a Victorian table with a neon gaming chair.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`ApplicationUI ◇── GUIFactory`)**: App talks ONLY to `GUIFactory`, `Button`, and `Checkbox` interfaces.\n• **Implementation (`MacFactory / WindowsFactory ··▷ GUIFactory`)**: Each factory creates one cohesive family of widgets.\n\n**How the Example Works Step-by-Step (Rendering Theme Family):**\n\n1. **Configure Factory Once at Startup**: Boot sets `GUIFactory factory = new MacFactory()` on macOS.\n2. **Render Screen (`ApplicationUI.renderScreen()`)**: Calls `factory.createButton()` and `factory.createCheckbox()`.\n3. **Strict Family Consistency**: Returns `MacButton` + `MacCheckbox` together—impossible to accidentally render a Windows button beside a Mac checkbox.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Key Contrast:**\n  - Factory Method makes ONE product\n  - Abstract Factory makes matching **FAMILIES** of related products.\n2. **Step 2 — Draw the Grid UML:** Top interfaces (`GUIFactory`, `Button`, `Checkbox`), two concrete family factories (`MacFactory`, `WindowsFactory`) below.\n3. **Step 3 — Trade-Off:** Note adding a brand-new product widget (`Slider`) forces adding `createSlider()` across every factory.",
-            whyItExists: "Prevents fatal runtime incompatibility when related components across storage, messaging, or UI themes must come from the same provider family.",
+            quickAnswer: "Use Factory Method when you need to create **one** product type cleanly. Use Abstract Factory when you need an entire **family of matching products** that must belong together—like Mac vs. Windows UI widgets or AWS vs. GCP cloud clients.",
+            mentalModel: "Buying a matching Modern Living Room Set (`Glass Table + Mesh Chair`) from one showroom guarantees the pieces fit together, rather than accidentally pairing a Victorian dining table with a neon gaming chair.",
+            whatItIs: "**Why One Factory Method Isn't Enough:**\nImagine building a cross-platform desktop UI with buttons and checkboxes. If `createButton()` and `createCheckbox()` live in separate unrelated factories, a bug could render a `MacButton` next to a `WinCheckbox`.\n\n**How Abstract Factory Fixes It Step-by-Step:**\n1. **Declare Product Interfaces:** `Button` and `Checkbox` define platform-neutral `render()` methods.\n2. **Bundle Creation in One Factory Interface:** `GUIFactory` declares both `createButton()` and `createCheckbox()`.\n3. **Implement Matching Families:** `MacFactory` returns `MacButton` + `MacCheckbox`; `WindowsFactory` returns `WinButton` + `WinCheckbox`.\n4. **Configure Once at Startup:** `ApplicationUI` receives a single `GUIFactory` instance at boot and builds an entire consistent UI without knowing the OS.",
+            whyItExists: "When related components must come from the same provider or theme—such as AWS S3 + SQS versus GCP Cloud Storage + Pub/Sub—mixing parts across families causes silent runtime failures.",
             comparisonTable: {
               "title": "Factory Method vs Abstract Factory",
               "headers": [
@@ -472,20 +536,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// Abstract Products\npublic interface Button { void render(); }\npublic interface Checkbox { void render(); }\n\n// Abstract Factory for Product Family\npublic interface GUIFactory {\n    Button createButton();\n    Checkbox createCheckbox();\n}\n\n// Concrete Factory 1: Mac\npublic class MacFactory implements GUIFactory {\n    public Button createButton() { return new MacButton(); }\n    public Checkbox createCheckbox() { return new MacCheckbox(); }\n}\n\n// Concrete Factory 2: Windows\npublic class WindowsFactory implements GUIFactory {\n    public Button createButton() { return new WinButton(); }\n    public Checkbox createCheckbox() { return new WinCheckbox(); }\n}"
+              code: "// Abstract Products\npublic interface Button { void render(); }\npublic interface Checkbox { void render(); }\n\n// Abstract Factory for Product Family\npublic interface GUIFactory {\n    Button createButton();\n    Checkbox createCheckbox();\n}\n\n// Concrete Factory 1: Mac\npublic class MacFactory implements GUIFactory {\n    public Button createButton() { return new MacButton(); }\n    public Checkbox createCheckbox() { return new MacCheckbox(); }\n}\n\n// Concrete Factory 2: Windows\npublic class WindowsFactory implements GUIFactory {\n    public Button createButton() { return new WinButton(); }\n    public Checkbox createCheckbox() { return new WinCheckbox(); }\n}",
+              explanation: "Each GUIFactory implementation produces a matching family of UI widgets so callers can never mix Mac and Windows components."
             },
-            tradeoffs: "• **Rigid Family Extension**: Adding a brand-new product (`CloudCache cache()`) requires updating the `AbstractFactory` interface and every concrete provider class.",
+            tradeoffs: "• **Advantages:** Enforces strict family consistency and makes swapping an entire infrastructure suite (like AWS to GCP) a single startup change.\n• **Pitfalls:** Adding a *new product type* (such as `createSlider()`) requires editing the `GUIFactory` interface and every concrete factory class.",
             theyMightAskNext: [
               {
                 "question": "How does Spring use Abstract Factory?",
-                "answer": "`BeanFactory` acts as an Abstract Factory producing beans of various types across different scopes."
+                "answer": "`BeanFactory` and `ApplicationContext` act like an Abstract Factory, creating and wiring families of collaborating beans based on active profiles (such as `dev` vs. `prod`)."
               },
               {
                 "question": "How do Factory Method, Abstract Factory, and Builder often combine cleanly?",
-                "answer": "Use **Abstract Factory** to pick an infrastructure family (AWS vs GCP), **Factory Method** inside services for dynamic message types, and **Builder** for constructing complex immutable configuration/request payloads."
+                "answer": "Use **Abstract Factory** to pick an environment suite (AWS vs. GCP), **Factory Method** for individual dynamic event types, and **Builder** to assemble complex immutable request payloads."
               }
             ],
-            usedInProduction: "Cross-platform UI toolkits (Qt, Swing), multi-cloud storage abstraction layers (supporting S3 + SQS vs GCS + PubSub).",
+            usedInProduction: "Powers cross-platform UI toolkits (Swing Look-and-Feel, Qt) and multi-cloud abstraction layers (pairing S3 + SQS + DynamoDB vs. GCS + Pub/Sub + Firestore).",
+            importantTakeaways: [
+              "**Factory Method** creates one product; **Abstract Factory** creates a coordinated family of products.",
+              "Adding a new *family* (like `LinuxFactory`) is easy; adding a new *product* (like `Slider`) requires updating every factory.",
+              "Ideal for multi-cloud providers, database dialect suites, and themed UI kits."
+            ],
             relatedTopics: ["Factory Method", "Builder Pattern", "Interface Segregation"]
           }
         }
@@ -502,10 +572,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The Adapter Pattern wraps an incompatible third-party or legacy class to match your application's clean domain interface. Unlike rewriting callers when swapping SDKs, you write one thin translation wrapper mapping requests and responses cleanly.",
-            mentalModel: "A $10 travel power adapter lets your US 2-prong laptop plug cleanly into a UK 3-pin hotel outlet without rewiring either your laptop or the hotel.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`CheckoutService ◇── PaymentGateway`)**: Business logic speaks strictly in domain `BigDecimal` amounts.\n• **Implementation (`StripePaymentAdapter ··▷ PaymentGateway`)**: Adapter implements your clean internal contract.\n• **Composition (`StripePaymentAdapter ◆── StripeApi`)**: Adapter wraps the incompatible third-party SDK privately.\n\n**How the Example Works Step-by-Step (Dollars -> Cents):**\n\n1. **Client Calls Domain Interface**: `CheckoutService` invokes `gateway.charge(\"cust_1\", new BigDecimal(\"10.50\"))`.\n2. **Adapter Translates Units**: `StripePaymentAdapter` multiplies `$10.50` by `100` -> `1050L` cents.\n3. **Delegate to Vendor SDK**: Calls `stripeApi.makePayment(\"cust_1\", 1050L)` seamlessly.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Purpose:** Bridge two incompatible interfaces without letting external vendor classes pollute domain services.\n2. **Step 2 — Draw the UML:** Draw `CheckoutService -> PaymentGateway <|.. StripePaymentAdapter ◆── StripeApi` left-to-right.\n3. **Step 3 — Why Object Over Class Adapter:** Java bans multi-class inheritance, and composition works cleanly with any `StripeApi` subclass.",
-            whyItExists: "Stops quirky external SDK signatures and vendor DTO names from leaking throughout clean domain business logic.",
+            quickAnswer: "The Adapter Pattern wraps an incompatible third-party or legacy class so it matches the interface your application already expects. Instead of rewriting callers whenever you adopt a new SDK, you write one thin translation layer between them.",
+            mentalModel: "A travel power adapter lets your two-prong US laptop charger plug cleanly into a three-pin UK wall socket without rewiring either your laptop or the hotel room.",
+            whatItIs: "**Before vs. After (Stripe Payment Example):**\n• **Before:** Your checkout code expects `PaymentGateway.charge(customerId, BigDecimal amount)` in dollars. Stripe's SDK instead provides `StripeApi.makePayment(token, long cents)`. Calling `StripeApi` directly forces Stripe's method names and cent math into every order and subscription class.\n• **After (Adapter):** Create `StripePaymentAdapter`, which implements your clean `PaymentGateway` interface while holding a private reference to `StripeApi`.\n\n**How It Works Step-by-Step:**\n1. **Caller Speaks Domain Language:** `CheckoutService` calls `gateway.charge(\"cust_1\", new BigDecimal(\"10.50\"))`.\n2. **Adapter Translates Units & Signatures:** `StripePaymentAdapter` converts `$10.50` into `1050L` cents.\n3. **Delegate to Vendor SDK:** It calls `stripeApi.makePayment(\"cust_1\", 1050L)` internally.\n\n**Object Adapter vs. Class Adapter:** Always prefer **Object Adapter** (composition, holding a `StripeApi` field) over Class Adapter (inheritance), because Java forbids multiple class inheritance and composition works seamlessly with any `StripeApi` subclass.",
+            whyItExists: "Calling quirky external SDKs directly spreads vendor-specific types, units, and error formats across your domain logic, turning any future vendor switch into a risky codebase-wide rewrite.",
             comparisonTable: {
               "title": "Structural Wrappers: Adapter vs Decorator vs Facade vs Proxy",
               "headers": [
@@ -543,20 +613,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// 1. Target interface expected by our application domain\npublic interface PaymentGateway {\n    void charge(String customerId, BigDecimal amount);\n}\n\n// 2. Incompatible 3rd-party vendor SDK class\npublic class StripeApi {\n    public void makePayment(String stripeToken, long amountInCents) { /* Stripe logic */ }\n}\n\n// 3. Adapter bridging the two\npublic class StripePaymentAdapter implements PaymentGateway {\n    private final StripeApi stripeApi;\n    public StripePaymentAdapter(StripeApi stripeApi) { this.stripeApi = stripeApi; }\n\n    @Override\n    public void charge(String customerId, BigDecimal amount) {\n        long cents = amount.multiply(BigDecimal.valueOf(100)).longValue();\n        stripeApi.makePayment(customerId, cents); // Translates dollars -> cents and method call\n    }\n}"
+              code: "// 1. Target interface expected by our application domain\npublic interface PaymentGateway {\n    void charge(String customerId, BigDecimal amount);\n}\n\n// 2. Incompatible 3rd-party vendor SDK class\npublic class StripeApi {\n    public void makePayment(String stripeToken, long amountInCents) { /* Stripe logic */ }\n}\n\n// 3. Adapter bridging the two\npublic class StripePaymentAdapter implements PaymentGateway {\n    private final StripeApi stripeApi;\n    public StripePaymentAdapter(StripeApi stripeApi) { this.stripeApi = stripeApi; }\n\n    @Override\n    public void charge(String customerId, BigDecimal amount) {\n        long cents = amount.multiply(BigDecimal.valueOf(100)).longValue();\n        stripeApi.makePayment(customerId, cents); // Translates dollars -> cents and method call\n    }\n}",
+              explanation: "StripePaymentAdapter implements the application's PaymentGateway interface and translates dollar amounts into cents for StripeApi."
             },
-            tradeoffs: "• **Indirection Overhead**: Adds wrapper mapping code — skip wrapping stable internal standard libraries that never swap.",
+            tradeoffs: "• **Advantages:** Shields core business code from external vendor breaking changes and keeps legacy libraries usable.\n• **Pitfalls:** Adds an extra wrapper layer—do not wrap stable internal APIs or standard JDK classes that already fit cleanly.",
             theyMightAskNext: [
               {
                 "question": "How does Adapter differ from Facade?",
-                "answer": "Adapter makes an existing interface WORK with an incompatible expected interface (1-to-1 translation). Facade defines a SIMPLIFIED high-level interface over a complex subsystem of many classes."
+                "answer": "Adapter translates one incompatible interface into an expected interface (1-to-1 compatibility). Facade builds a brand-new simplified entry point over an entire multi-class subsystem."
               },
               {
                 "question": "When would you use Class Adapter (inheritance) vs Object Adapter (composition)?",
-                "answer": "Always favor **Object Adapter** (composition)—Java forbids multiple class inheritance anyway, and composition lets you adapt entire adaptee subclasses cleanly without inheriting internal vendor methods."
+                "answer": "Always favor **Object Adapter** (composition). Java does not support multiple class inheritance, and composition lets you adapt any subclass of the third-party class without exposing vendor methods."
               }
             ],
-            usedInProduction: "Standard pattern in payment processing adapters, legacy SOAP-to-REST wrappers, and `Arrays.asList()` in the JDK.",
+            usedInProduction: "Used in payment gateway integrations (Stripe, Razorpay, Adyen behind one interface), legacy SOAP-to-REST wrappers, and JDK bridges like `Arrays.asList()` and `InputStreamReader`.",
+            importantTakeaways: [
+              "Adapter converts an incompatible interface into the interface your domain already expects.",
+              "Prefer **Object Adapter** (composition) over inheritance so vendor methods stay hidden.",
+              "Keeps third-party SDK quirks from leaking into business services."
+            ],
             relatedTopics: ["Facade Pattern", "Proxy Pattern", "Decorator Pattern"]
           }
         },
@@ -567,26 +643,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The Decorator Pattern attaches new responsibilities dynamically at runtime by wrapping an object inside layers sharing the same interface. It avoids combinatorial subclass explosion when stacking combinations like encryption, compression, buffering, and logging.",
-            mentalModel: "Customizing coffee dynamically: wrap `BaseEspresso` with `MilkDecorator(CaramelDecorator(BaseEspresso))` instead of baking 32 static subclasses.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Implementation (`SimpleCoffee ··▷ Coffee`, `CoffeeDecorator ··▷ Coffee`)**: Both base item and wrappers implement `Coffee`.\n• **Double Link on `CoffeeDecorator` (`implements` + `wraps ◇── Coffee`)**: The decorator *is-a* `Coffee` AND *has-a* wrapped `Coffee` inside!\n• **Inheritance (`MilkDecorator ──▷ CoffeeDecorator`)**: Concrete add-ons call `super.getCost()` + own surcharge.\n\n**How the Example Works Step-by-Step (Coffee Price Stacking):**\n\n1. **Start With Base (`SimpleCoffee`)**: `getCost()` returns `2.00`, `getDescription()` returns `\"Coffee\"`.\n2. **Wrap Runtime Layer (`new MilkDecorator(coffee)`)**: Stores base `SimpleCoffee` inside `decoratedCoffee`.\n3. **Recursive Delegation Chain**: Calling `myOrder.getCost()` executes `decoratedCoffee.getCost() + 0.50 = 2.50` (`\"Coffee, Milk\"`).\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Solve Subclass Explosion:**\n  - Stacking 5 toppings via inheritance requires `2^5 = 32` subclasses\n  - Decorators need only 5 classes.\n2. **Step 2 — Highlight the Magic Double Arrow:** In the UML diagram, point out `CoffeeDecorator` BOTH implements `Coffee` AND holds a `Coffee` reference.\n3. **Step 3 — Cite JDK Proof:** `new BufferedReader(new InputStreamReader(new FileInputStream(...)))`.",
-            whyItExists: "Combining just 5 toggleable behaviors via static inheritance requires up to `2^5 = 32` rigid subclasses.",
+            quickAnswer: "The Decorator Pattern adds new behaviors to an object dynamically at runtime by wrapping it inside layers that share the same interface. This lets you stack features like milk, caramel, logging, or compression without creating a subclass for every combination.",
+            mentalModel: "Instead of pre-printing 32 separate coffee menus for every topping combo, you start with a base espresso and layer add-ons like `new MilkDecorator(new CaramelDecorator(new SimpleCoffee()))`.",
+            whatItIs: "**Why Inheritance Fails Here (Before vs. After):**\n• **Before (Subclass Explosion):** Suppose a coffee shop has 5 optional add-ons (milk, soy, caramel, whip, espresso shot). Modeling every combination as a subclass (`MilkCaramelCoffee`, `SoyWhipCoffee`, ...) requires up to `2^5 = 32` rigid classes.\n• **After (Decorator Stacking):** Each add-on is a single wrapper class—5 add-ons mean just 5 small classes that you can combine in any order at runtime.\n\n**How It Works Step-by-Step:**\n1. **Share One Interface:** Both `SimpleCoffee` and `CoffeeDecorator` implement `Coffee` (`getCost()` and `getDescription()`).\n2. **Wrap via Composition:** `CoffeeDecorator` holds a `Coffee` reference inside it—so it both *is-a* `Coffee` and *has-a* `Coffee`.\n3. **Delegate and Enhance:** `MilkDecorator` calls `super.getCost()` (which asks the wrapped object) and adds `0.50`, returning `2.50` and `\"Coffee, Milk\"`.\n4. **Stack Freely:** Wrapping another decorator around it simply adds another layer to the call chain.",
+            whyItExists: "Using static inheritance to combine optional features creates an exponential number of subclasses (`2^N` combinations) and locks feature choices at compile time.",
             codeDemo: {
               language: "java",
-              code: "// Base Component Interface\npublic interface Coffee {\n    double getCost();\n    String getDescription();\n}\npublic class SimpleCoffee implements Coffee {\n    public double getCost() { return 2.0; }\n    public String getDescription() { return \"Coffee\"; }\n}\n\n// Abstract Decorator\npublic abstract class CoffeeDecorator implements Coffee {\n    protected final Coffee decoratedCoffee;\n    public CoffeeDecorator(Coffee coffee) { this.decoratedCoffee = coffee; }\n    public double getCost() { return decoratedCoffee.getCost(); }\n    public String getDescription() { return decoratedCoffee.getDescription(); }\n}\n\n// Concrete Decorator\npublic class MilkDecorator extends CoffeeDecorator {\n    public MilkDecorator(Coffee coffee) { super(coffee); }\n    @Override public double getCost() { return super.getCost() + 0.5; }\n    @Override public String getDescription() { return super.getDescription() + \", Milk\"; }\n}\n\n// Usage: Nesting decorators dynamically at runtime!\nCoffee myOrder = new MilkDecorator(new SimpleCoffee()); // Cost: 2.50"
+              code: "// Base Component Interface\npublic interface Coffee {\n    double getCost();\n    String getDescription();\n}\npublic class SimpleCoffee implements Coffee {\n    public double getCost() { return 2.0; }\n    public String getDescription() { return \"Coffee\"; }\n}\n\n// Abstract Decorator\npublic abstract class CoffeeDecorator implements Coffee {\n    protected final Coffee decoratedCoffee;\n    public CoffeeDecorator(Coffee coffee) { this.decoratedCoffee = coffee; }\n    public double getCost() { return decoratedCoffee.getCost(); }\n    public String getDescription() { return decoratedCoffee.getDescription(); }\n}\n\n// Concrete Decorator\npublic class MilkDecorator extends CoffeeDecorator {\n    public MilkDecorator(Coffee coffee) { super(coffee); }\n    @Override public double getCost() { return super.getCost() + 0.5; }\n    @Override public String getDescription() { return super.getDescription() + \", Milk\"; }\n}\n\n// Usage: Nesting decorators dynamically at runtime!\nCoffee myOrder = new MilkDecorator(new SimpleCoffee()); // Cost: 2.50",
+              explanation: "CoffeeDecorator implements Coffee while wrapping another Coffee instance, allowing add-ons like MilkDecorator to layer behavior dynamically."
             },
-            tradeoffs: "• **Deep Stack Debugging & Identity**: Nesting 8 wrappers obscures stack traces and breaks `instanceof` or object identity checks against inner classes.",
+            tradeoffs: "• **Advantages:** Mix and match behaviors at runtime with linear class count instead of exponential subclasses.\n• **Pitfalls:** Nesting many wrappers makes debugging stack traces noisy and breaks `instanceof` or object-identity checks against the inner concrete class.",
             theyMightAskNext: [
               {
                 "question": "Where is the Decorator Pattern used in Java standard library?",
-                "answer": "The `java.io` stream hierarchy: `new BufferedReader(new InputStreamReader(new FileInputStream(\"data.txt\")))`."
+                "answer": "In `java.io` streams: `new BufferedReader(new InputStreamReader(new FileInputStream(\"data.txt\")))` wraps buffering and character decoding around a raw file byte stream."
               },
               {
                 "question": "Why does wrapping decorators hurt object equality (`equals()`) or `instanceof` checks?",
-                "answer": "An outer `MilkDecorator` wrapper is NOT `instanceof SimpleCoffee` and hides the wrapped pointer—if identity or downstream concrete types matter, expose unwrapped capabilities carefully."
+                "answer": "An outer `MilkDecorator` wrapper is not an `instanceof SimpleCoffee`, and `equals()` fails if callers compare wrapper identity to the unwrapped object—keep callers coding strictly against the interface."
               }
             ],
-            usedInProduction: "HTTP request/response wrappers in Servlet filters (`HttpServletRequestWrapper`), Spring WebClient filters, and UI window borders.",
+            usedInProduction: "Used in `java.io` stream wrappers, Servlet `HttpServletRequestWrapper` filters, Spring WebClient filters, and gRPC client interceptors.",
+            importantTakeaways: [
+              "A Decorator both **implements** the target interface and **wraps** an instance of that same interface.",
+              "Replaces `2^N` combinatorial subclasses with `N` composable wrapper classes.",
+              "Ideal for layering logging, caching, compression, or pricing modifiers dynamically."
+            ],
             relatedTopics: ["Proxy Pattern", "Adapter Pattern", "Open/Closed Principle"]
           }
         },
@@ -597,10 +679,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Both Proxy and Decorator wrap a target object behind the same interface, yet serve opposite intents: Decorator stacks extra dynamic features onto an existing object passed in by the client, whereas Proxy intercepts and controls access (auth, lazy init, caching, remote RPC).",
-            mentalModel: "• **Decorator**: Adding whipped cream and caramel syrup onto an ice cream cone.\n• **Proxy**: VIP bodyguard checking badges at the door before letting anyone speak to the celebrity inside.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Implementation (`ProxyImage ··▷ Image`, `RealImage ··▷ Image`)**: Client sees identical `Image.display()` contract.\n• **Composition (`ProxyImage ◆── RealImage [0..1]`)**: Proxy keeps `realImage = null` initially and lazily constructs `RealImage` only on demand.\n\n**How the Example Works Step-by-Step (Lazy Image Gallery):**\n\n1. **Fast Init (`new ProxyImage(\"4k_photo.png\")`)**: Stores just a lightweight filename string (`0ms`, zero disk I/O).\n2. **User Scrolls Image Into View**: Calls `image.display()`.\n3. **Gatekeeper Intercepts & Loads Once**: Proxy sees `realImage == null`, runs `new RealImage(filename)` (`loadFromDisk()`), caches it, and delegates `realImage.display()`.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Contrast Proxy vs Decorator:** Both wrap the same interface, but **Decorator adds features** while **Proxy controls access** (lazy load, auth check, caching, remote RPC).\n2. **Step 2 — Name 4 Proxy Types:** Virtual (lazy), Protection (RBAC), Caching, and Remote (gRPC stubs).\n3. **Step 3 — Production Example:** Mention Spring `@Transactional` / Hibernate lazy proxies (and the `this.method()` self-invocation caveat!).",
-            whyItExists: "Keeps security gates, lazy fetching, caching, and transaction commits completely separate from core domain code.",
+            quickAnswer: "Both Proxy and Decorator wrap an object behind the same interface, but their goals are different. A Decorator adds extra behavior onto an object you pass in, while a Proxy acts as a gatekeeper that controls access (such as lazy loading, caching, or auth checks).",
+            mentalModel: "**Decorator** is adding whipped cream and sprinkles onto an ice cream cone you already hold. **Proxy** is a VIP bouncer checking your badge at the door before letting you reach the person inside.",
+            whatItIs: "Because both patterns implement the target interface and delegate to a wrapped object, their UML diagrams look nearly identical—the real difference is **intent and lifecycle control**.\n\n**How Proxy Works Step-by-Step (Lazy Image Loading Example):**\n1. **Fast Startup (`new ProxyImage(\"4k_photo.png\")`):** The proxy stores only the filename string—zero disk reads and zero heavy memory allocation yet.\n2. **User Scrolls to the Image:** The UI calls `image.display()`.\n3. **Gatekeeper Loads On Demand:** `ProxyImage` checks `if (realImage == null)`, constructs `new RealImage(filename)` (triggering `loadFromDisk()` once), caches it, and forwards `display()`.\n\n**4 Classic Proxy Types:**\n• **Virtual Proxy:** Delays expensive creation until first use (Hibernate lazy collections).\n• **Protection Proxy:** Verifies user roles or permissions before forwarding.\n• **Caching Proxy:** Returns a cached response when available.\n• **Remote Proxy:** Represents a service living on another server (gRPC or Feign stubs).",
+            whyItExists: "Mixing cross-cutting access rules—like permission checks, lazy initialization, caching, or transaction boundaries—directly into domain classes clutters business logic and makes code hard to maintain.",
             comparisonTable: {
               title: "Proxy Pattern vs Decorator Pattern Comparison",
               headers: ["Dimension", "Proxy Pattern", "Decorator Pattern"],
@@ -615,20 +697,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// Virtual Proxy for High-Resolution Image (Lazy Loading)\npublic interface Image { void display(); }\n\npublic class RealImage implements Image {\n    private final String filename;\n    public RealImage(String filename) { this.filename = filename; loadFromDisk(); }\n    private void loadFromDisk() { System.out.println(\"Heavy disk loading...\"); }\n    public void display() { System.out.println(\"Displaying: \" + filename); }\n}\n\npublic class ProxyImage implements Image {\n    private final String filename;\n    private RealImage realImage; // Lazy loaded!\n\n    public ProxyImage(String filename) { this.filename = filename; }\n    public void display() {\n        if (realImage == null) realImage = new RealImage(filename); // Instantiated on-demand\n        realImage.display();\n    }\n}"
+              code: "// Virtual Proxy for High-Resolution Image (Lazy Loading)\npublic interface Image { void display(); }\n\npublic class RealImage implements Image {\n    private final String filename;\n    public RealImage(String filename) { this.filename = filename; loadFromDisk(); }\n    private void loadFromDisk() { System.out.println(\"Heavy disk loading...\"); }\n    public void display() { System.out.println(\"Displaying: \" + filename); }\n}\n\npublic class ProxyImage implements Image {\n    private final String filename;\n    private RealImage realImage; // Lazy loaded!\n\n    public ProxyImage(String filename) { this.filename = filename; }\n    public void display() {\n        if (realImage == null) realImage = new RealImage(filename); // Instantiated on-demand\n        realImage.display();\n    }\n}",
+              explanation: "ProxyImage defers expensive disk loading in RealImage until display() is actually called for the first time."
             },
-            tradeoffs: "• **Self-Invocation Trap in Proxies**: With Spring/CGLIB proxies, internal `this.method()` calls bypass the outer proxy wrapper — missing `@Transactional` or `@Async` interception silently.",
+            tradeoffs: "• **Advantages:** Keeps lazy loading, security checks, and transaction handling cleanly separated from core business code.\n• **Pitfalls (Self-Invocation Trap):** In Spring AOP and CGLIB proxies, calling `this.otherMethod()` from inside the same bean bypasses the outer proxy—causing `@Transactional` or `@Async` annotations on `otherMethod()` to be silently skipped.",
             theyMightAskNext: [
               {
                 "question": "How does Spring Framework use Dynamic Proxies?",
-                "answer": "Spring wraps beans in JDK Dynamic Proxies (for interface-based beans) or CGLIB proxies (for class-based beans) to intercept method calls for `@Transactional`, `@Async`, and `@Secured`."
+                "answer": "Spring wraps beans in dynamic proxy objects at startup so annotations like `@Transactional`, `@Async`, `@Cacheable`, and `@PreAuthorize` execute automatically before and after your method runs."
               },
               {
                 "question": "How do Spring AOP JDK Dynamic Proxies vs CGLIB proxies work at runtime?",
-                "answer": "When a class implements an interface, Spring can use lightweight `java.lang.reflect.Proxy`; otherwise CGLIB generates a dynamic subclass bytecode wrapper intercepting `@Transactional` and `@Async` calls."
+                "answer": "If a bean implements an interface, Spring can use `java.lang.reflect.Proxy`; otherwise, CGLIB generates a dynamic subclass at runtime that overrides non-final methods to intercept calls."
               }
             ],
-            usedInProduction: "Hibernate lazy loading proxies (`LazyInitializationException`), Spring AOP, and gRPC generated client stubs.",
+            usedInProduction: "Powers Hibernate lazy-loaded entities, Spring `@Transactional` and `@Cacheable` proxies, and generated gRPC/Feign network client stubs.",
+            importantTakeaways: [
+              "**Decorator** adds stackable features to an existing object; **Proxy** controls access and often owns the target's lifecycle.",
+              "Know the four proxy roles: Virtual (lazy), Protection (auth), Caching, and Remote (RPC).",
+              "In Spring, internal `this.method()` calls bypass the proxy—breaking `@Transactional` and `@Async`."
+            ],
             relatedTopics: ["Decorator Pattern", "Adapter Pattern", "Spring AOP"]
           }
         },
@@ -639,26 +727,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The Facade Pattern exposes a clean, simplified high-level method over a complex multi-class subsystem. Clients make one readable call instead of coordinating initialization order, error cleanup, and wiring across a dozen internal classes.",
-            mentalModel: "Pressing Watch Movie on a universal remote turns on the projector, lowers the screen, switches HDMI, and dims lights in sequence with one button.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Dependency (`ClientApp --> VideoConverterFacade`)**: Caller interacts strictly with one clean high-level method.\n• **Orchestration (`VideoConverterFacade --> AudioCodec / VideoCodec / BitrateOptimizer`)**: Facade wires internal sequence cleanly while power callers can still call codecs directly.\n\n**How the Example Works Step-by-Step (Video Export):**\n\n1. **Caller Invokes `converter.convertVideo(\"vacation.mov\", \"mp4\")`**: One single readable line.\n2. **Facade Orchestrates Internal Plumbing**: Runs `audio.decode()` -> `video.compress()` -> `opt.optimize()` in mandatory order.\n3. **Returns Output cleanly**: Shielding callers even if codec APIs refactor later.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Distinguish From Adapter:**\n  - **Adapter** makes incompatible 1-to-1 interfaces match\n  - **Facade** puts one simplified entry API over `N` complex classes.\n2. **Step 2 — Cite Java Standard Example:** `SLF4J` logging (`logger.info(...)`) hiding Logback / Log4j2 internals.\n3. **Step 3 — Guardrail:** Warn against turning Facade into a bloated 2,000-line God Object.",
-            whyItExists: "Lowers cognitive load, removes duplicated workflow boilerplate across callers, and isolates UI/controllers from subsystem refactors.",
+            quickAnswer: "The Facade Pattern provides a single, simple method that hides a complex multi-class subsystem underneath. Instead of forcing every caller to wire ten internal classes in the exact right order, clients make one clean call.",
+            mentalModel: "Pressing \"Watch Movie\" on a universal remote turns on the projector, lowers the screen, switches HDMI inputs, and dims the lights in sequence with one button.",
+            whatItIs: "**Before vs. After (Video Conversion Example):**\n• **Before:** Every controller or batch job that exports a video must manually instantiate `AudioCodec`, `VideoCodec`, and `BitrateOptimizer`, and call `decode()`, `compress()`, and `optimize()` in the exact right order. If the codec team renames a step later, every caller breaks.\n• **After (Facade):** `VideoConverterFacade` exposes one clean method: `convertVideo(filename, format)`.\n\n**How It Works Step-by-Step:**\n1. **Simple Entry Point:** The client calls `converter.convertVideo(\"vacation.mov\", \"mp4\")`.\n2. **Internal Orchestration:** The facade creates and wires `AudioCodec`, `VideoCodec`, and `BitrateOptimizer` in the mandatory sequence.\n3. **Optional Direct Access:** Power users who need custom codec flags can still talk to the subsystem classes directly—the facade simply covers the common 90% workflow.",
+            whyItExists: "Forcing callers to orchestrate multi-step subsystem setup duplicates fragile boilerplate everywhere and tightly couples UI or API layers to internal library changes.",
             codeDemo: {
               language: "java",
-              code: "// Complex Subsystem Classes\nclass AudioCodec { void decode() {} }\nclass VideoCodec { void compress() {} }\nclass BitrateOptimizer { void optimize() {} }\n\n// Facade providing simple 1-line API for clients\npublic class VideoConverterFacade {\n    public File convertVideo(String filename, String format) {\n        AudioCodec audio = new AudioCodec();\n        VideoCodec video = new VideoCodec();\n        BitrateOptimizer opt = new BitrateOptimizer();\n        \n        audio.decode();\n        video.compress();\n        opt.optimize();\n        return new File(filename + \".\" + format);\n    }\n}\n\n// Client usage: Simple & clean\nVideoConverterFacade converter = new VideoConverterFacade();\nFile mp4 = converter.convertVideo(\"vacation.mov\", \"mp4\");"
+              code: "// Complex Subsystem Classes\nclass AudioCodec { void decode() {} }\nclass VideoCodec { void compress() {} }\nclass BitrateOptimizer { void optimize() {} }\n\n// Facade providing simple 1-line API for clients\npublic class VideoConverterFacade {\n    public File convertVideo(String filename, String format) {\n        AudioCodec audio = new AudioCodec();\n        VideoCodec video = new VideoCodec();\n        BitrateOptimizer opt = new BitrateOptimizer();\n        \n        audio.decode();\n        video.compress();\n        opt.optimize();\n        return new File(filename + \".\" + format);\n    }\n}\n\n// Client usage: Simple & clean\nVideoConverterFacade converter = new VideoConverterFacade();\nFile mp4 = converter.convertVideo(\"vacation.mov\", \"mp4\");",
+              explanation: "VideoConverterFacade hides three internal codec steps behind a single convertVideo() call for callers."
             },
-            tradeoffs: "• **Watch for God Facades**: Do not dump unrelated methods from 15 domains into one monolithic `AppFacade` — split cohesive facades per subdomain.",
+            tradeoffs: "• **Advantages:** Reduces caller boilerplate, hides subsystem complexity, and shields clients from internal refactors.\n• **Pitfalls:** Avoid turning a Facade into a 2,000-line \"God Object\" that handles unrelated domains—create focused facades per subdomain (such as `OrderFacade` vs. `BillingFacade`).",
             theyMightAskNext: [
               {
                 "question": "How does SLF4J act as a Facade?",
-                "answer": "SLF4J (Simple Logging Facade for Java) is a facade that provides a standard logging interface (`Logger.info()`), routing calls to underlying logging engines like Logback, Log4j2, or java.util.logging."
+                "answer": "SLF4J (Simple Logging Facade for Java) gives your code one clean `Logger.info()` API while routing calls underneath to Logback, Log4j2, or `java.util.logging`."
               },
               {
                 "question": "How does Facade differ from Mediator Pattern?",
-                "answer": "Facade offers a simple one-way API over a subsystem (subsystems never talk back to Facade). Mediator coordinates multi-directional peer communication (`ChatRoom`, `AirTrafficTower`) to avoid peer-to-peer mesh coupling."
+                "answer": "Facade provides a one-way simplified entry point over a subsystem (the subsystem classes do not know the facade exists). Mediator coordinates two-way communication between peer objects (like a `ChatRoom` or `AirTrafficTower`) so peers don't reference each other directly."
               }
             ],
-            usedInProduction: "Order placement facade (coordinating inventory reservation, payment charging, tax calculation, and order saving in a single `placeOrder()` call).",
+            usedInProduction: "Used in SLF4J logging, e-commerce `CheckoutFacade.placeOrder()` workflows (coordinating inventory, payments, tax, and persistence), and SDK convenience wrappers.",
+            importantTakeaways: [
+              "Facade simplifies a multi-class subsystem into one clean high-level API without blocking advanced direct access.",
+              "**Adapter** fixes a 1-to-1 interface mismatch; **Facade** simplifies an entire subsystem.",
+              "Keep facades cohesive per domain so they don't grow into God Objects."
+            ],
             relatedTopics: ["Adapter Pattern", "Single Responsibility", "Clean Architecture"]
           }
         },
@@ -669,26 +763,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The Composite Pattern organizes objects into recursive tree hierarchies so clients call the exact same operations identically on individual leaves and nested containers.",
-            mentalModel: "Right-clicking Get Folder Size on your desktop computes recursively whether the selection is one tiny text file (Leaf) or a folder holding 50 nested subfolders (Composite).",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Implementation (`FileItem ··▷ FileSystemItem`, `DirectoryItem ··▷ FileSystemItem`)**: Files and folders share one uniform `getSize()` contract.\n• **Recursive Composition (`DirectoryItem ◆── 0..* FileSystemItem`)**: Directories hold a list of `FileSystemItem`s—which can contain both `FileItem` leaves and nested `DirectoryItem` subtrees!\n\n**How the Example Works Step-by-Step (Recursive Folder Size):**\n\n1. **Leaf Call (`resume.pdf`)**: `FileItem.getSize()` returns its fixed `size` bytes (`50 KB`).\n2. **Composite Call (`docsFolder.getSize()`)**: `DirectoryItem` streams `children.mapToLong(FileSystemItem::getSize).sum()`.\n3. **Zero `instanceof` Branches**: Nested subfolders automatically recurse all the way to leaves uniformly.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Spot Tree Hierarchies:** Use Composite whenever part-whole trees (files/folders, UI React/Swing containers, org charts) need uniform client operations.\n2. **Step 2 — Point Out Recursive Loop:** Explain the double relation on `DirectoryItem` (implements `Component` AND holds `List<Component>`).",
-            whyItExists: "Essential for modeling recursive part-whole structures like directory trees, UI view hierarchies, org charts, and expression ASTs.",
+            quickAnswer: "The Composite Pattern organizes objects into a tree structure where both individual items (leaves) and containers holding nested items (composites) implement the same interface. This lets callers run one operation uniformly without `if/instanceof` checks.",
+            mentalModel: "Right-clicking \"Get Size\" on your desktop works the exact same way whether you click a single 50 KB text file or a folder containing 50 nested subfolders.",
+            whatItIs: "**Before vs. After (File System Size Calculation):**\n• **Before:** Any code computing total size has to check `if (item instanceof File) ... else if (item instanceof Directory) { loop and recurse ... }` everywhere it touches the tree.\n• **After (Composite):** Both `FileItem` (Leaf) and `DirectoryItem` (Composite) implement `FileSystemItem` with `getSize()` and `print()`.\n\n**How It Works Step-by-Step:**\n1. **Define One Uniform Interface:** `FileSystemItem` declares `long getSize()` and `void print(String indent)`.\n2. **Handle the Leaf Case:** `FileItem.getSize()` simply returns its own `size` in bytes.\n3. **Handle the Composite Case Recursively:** `DirectoryItem` holds a `List<FileSystemItem>` (which can contain files *and* nested directories) and computes `children.stream().mapToLong(FileSystemItem::getSize).sum()`.\n4. **Call Uniformly:** Callers invoke `root.getSize()` and the tree automatically sums down to every nested leaf with zero `instanceof` branching.",
+            whyItExists: "Without a shared interface for leaves and containers, any code walking tree structures—such as folders, UI views, org charts, or math expressions—becomes cluttered with manual type checks and duplicate traversal logic.",
             codeDemo: {
               language: "java",
-              code: "// Component\npublic interface FileSystemItem {\n    long getSize();\n    void print(String indent);\n}\n\n// Leaf\npublic class FileItem implements FileSystemItem {\n    private final String name;\n    private final long size;\n    public FileItem(String name, long size) { this.name = name; this.size = size; }\n    public long getSize() { return size; }\n    public void print(String indent) { System.out.println(indent + \"- File: \" + name); }\n}\n\n// Composite (Holds children)\npublic class DirectoryItem implements FileSystemItem {\n    private final String name;\n    private final List<FileSystemItem> children = new ArrayList<>();\n    public DirectoryItem(String name) { this.name = name; }\n    public void add(FileSystemItem item) { children.add(item); }\n\n    public long getSize() {\n        return children.stream().mapToLong(FileSystemItem::getSize).sum(); // Recursive calculation!\n    }\n    public void print(String indent) {\n        System.out.println(indent + \"+ Directory: \" + name);\n        children.forEach(c -> c.print(indent + \"  \"));\n    }\n}"
+              code: "// Component\npublic interface FileSystemItem {\n    long getSize();\n    void print(String indent);\n}\n\n// Leaf\npublic class FileItem implements FileSystemItem {\n    private final String name;\n    private final long size;\n    public FileItem(String name, long size) { this.name = name; this.size = size; }\n    public long getSize() { return size; }\n    public void print(String indent) { System.out.println(indent + \"- File: \" + name); }\n}\n\n// Composite (Holds children)\npublic class DirectoryItem implements FileSystemItem {\n    private final String name;\n    private final List<FileSystemItem> children = new ArrayList<>();\n    public DirectoryItem(String name) { this.name = name; }\n    public void add(FileSystemItem item) { children.add(item); }\n\n    public long getSize() {\n        return children.stream().mapToLong(FileSystemItem::getSize).sum(); // Recursive calculation!\n    }\n    public void print(String indent) {\n        System.out.println(indent + \"+ Directory: \" + name);\n        children.forEach(c -> c.print(indent + \"  \"));\n    }\n}",
+              explanation: "DirectoryItem implements FileSystemItem while containing a list of FileSystemItem children, enabling recursive size calculation without instanceof checks."
             },
-            tradeoffs: "• **Weak Compile-Time Child Restrictions**: A general `Component` list accepts any child unless runtime validation restricts leaf/container rules.",
+            tradeoffs: "• **Advantages:** Eliminates `instanceof` conditionals and makes adding new leaf or container types effortless.\n• **Pitfalls:** A generic `List<Component>` makes it harder for the compiler to enforce rules like \"folder X can only contain files, not subfolders\"—those rules require runtime checks.",
             theyMightAskNext: [
               {
                 "question": "What UI architectures rely on the Composite Pattern?",
-                "answer": "DOM tree in HTML browsers, UI component hierarchies in React/Swing/Flutter (where a `Container` can hold buttons, text, or nested containers)."
+                "answer": "Browser HTML DOM trees and UI component trees in React, Flutter, and Swing, where a `Container` or `Panel` renders nested buttons, text nodes, or sub-containers uniformly."
               },
               {
                 "question": "Should `add(child)` and `remove(child)` live on `Component` interface or only `Composite`?",
-                "answer": "Keeping `add()` strictly on `DirectoryItem` (Composite) prevents nonsensical calls on `FileItem` (Leaf) at compile time, whereas putting it on `Component` gives full uniformity with runtime Leaf checks."
+                "answer": "Putting `add()` only on `DirectoryItem` (Composite) prevents nonsensical calls like `file.add(...)` at compile time, while putting it on `Component` gives complete uniformity at the cost of throwing on leaves."
               }
             ],
-            usedInProduction: "Organization charts, file systems, graphical drawing editors, and XML/JSON DOM parsers.",
+            usedInProduction: "Powers file system trees, UI component hierarchies, company org charts, nested pricing bundles (products inside discount packs), and compiler Abstract Syntax Trees (ASTs).",
+            importantTakeaways: [
+              "Use Composite whenever you have a recursive part-whole tree (files/folders, UI widgets, org charts).",
+              "The Composite class both **implements** `Component` and **holds** a `List<Component>`.",
+              "Eliminates `if/instanceof` type checks across client traversal code."
+            ],
             relatedTopics: ["Iterator Pattern", "Decorator Pattern", "Flyweight Pattern"]
           }
         },
@@ -699,26 +799,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The Flyweight Pattern cuts massive memory footprints by sharing immutable Intrinsic State across hundreds of thousands of objects while passing lightweight varying Extrinsic State as method arguments at render or compute time.",
-            mentalModel: "Rendering 1,000,000 forest trees in a game: keep ONE shared 50MB pine texture/mesh model (Intrinsic), and pass cheap `(x, y, scale)` coordinates (Extrinsic) at draw calls.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Composition (`TreeFactory ◆── TreeType`)**: Factory caches ONE shared immutable `TreeType` (`name`, `color`, `50MB texture3D`) per species.\n• **Aggregation (`Tree ◇── TreeType`)**: Millions of lightweight `Tree(x, y, type)` objects store only coordinates and point to the shared `TreeType`.\n\n**How the Example Works Step-by-Step (Rendering 1M Trees):**\n\n1. **Split State:**\n  - Heavy immutable 3D mesh goes into `TreeType` (Intrinsic)\n  - Unique `(x, y)` goes into `Tree` (Extrinsic).\n2. **Shared Lookup:** `TreeFactory.getTreeType(\"Oak\", ...)` checks cache map and reuses the exact single `Oak` object.\n3. **Draw With Method Context:** `tree.render()` passes its lightweight `(x, y)` coordinates into `sharedType.draw(x, y)`.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Use Exact Keywords:** Clearly define **Intrinsic State** (shared, immutable) vs **Extrinsic State** (unique per instance, passed as args).\n2. **Step 2 — Show RAM Math:** `1M x 50MB = 50TB OOM crash` -> `1 x 50MB + 1M x 16B = ~66MB total`.\n3. **Step 3 — Java Core Example:** Mention `Integer.valueOf(-128..127)` cache and Java `String.intern()` pool.",
-            whyItExists: "Prevents instant `OutOfMemoryError` when rendering millions of fine-grained text glyphs, map markers, or particle effects.",
+            quickAnswer: "The Flyweight Pattern slashes memory usage when rendering hundreds of thousands of similar objects by sharing their heavy, unchanging data (intrinsic state) in one cached instance while passing unique per-object data (extrinsic state) as method arguments.",
+            mentalModel: "Rendering 1,000,000 trees in a game: keep **one** shared 50 MB pine mesh and texture in memory (`TreeType`), and pass only lightweight `(x, y)` coordinates when drawing each tree.",
+            whatItIs: "If 1,000,000 `Tree` objects each stored their own 50 MB 3D texture, the program would need 50 TB of RAM and crash instantly with `OutOfMemoryError`.\n\n**How Flyweight Fixes It Step-by-Step:**\n1. **Split State in Two:**\n  - **Intrinsic State (Shared & Immutable):** Heavy 3D mesh, species name, and color live once inside `TreeType`.\n  - **Extrinsic State (Unique & Lightweight):** Only `(x, y)` coordinates live inside each `Tree` instance.\n2. **Share via Flyweight Factory:** `TreeFactory.getTreeType(\"Oak\", ...)` caches and reuses the exact same `Oak` `TreeType` object for every oak tree on the map.\n3. **Pass Context at Call Time:** `tree.render()` calls `sharedType.draw(x, y)`—passing the coordinates in as method parameters.\n\n**Memory Math:** Instead of `1,000,000 x 50 MB`, you store `1 x 50 MB` + `1,000,000 x ~16 bytes` = **~66 MB total**.",
+            whyItExists: "Allocating duplicate copies of heavy shared assets (fonts, 3D textures, map tiles, or character glyphs) across millions of fine-grained objects quickly exhausts heap memory and triggers `OutOfMemoryError`.",
             codeDemo: {
               language: "java",
-              code: "// Intrinsic Shared State (Heavy, Immutable)\npublic record TreeType(String name, String color, byte[] texture3D) {\n    public void draw(int x, int y) {\n        // Uses intrinsic texture + extrinsic x, y coordinates\n        System.out.println(\"Drawing \" + name + \" at (\" + x + \",\" + y + \")\");\n    }\n}\n\n// Flyweight Factory ensuring instances are shared\npublic class TreeFactory {\n    private static final Map<String, TreeType> types = new HashMap<>();\n    public static TreeType getTreeType(String name, String color, byte[] texture) {\n        return types.computeIfAbsent(name, k -> new TreeType(name, color, texture));\n    }\n}\n\n// Extrinsic Context (Lightweight)\npublic class Tree {\n    private int x, y;\n    private TreeType type; // Shared reference!\n    public Tree(int x, int y, TreeType type) { this.x = x; this.y = y; this.type = type; }\n    public void render() { type.draw(x, y); }\n}"
+              code: "// Intrinsic Shared State (Heavy, Immutable)\npublic record TreeType(String name, String color, byte[] texture3D) {\n    public void draw(int x, int y) {\n        // Uses intrinsic texture + extrinsic x, y coordinates\n        System.out.println(\"Drawing \" + name + \" at (\" + x + \",\" + y + \")\");\n    }\n}\n\n// Flyweight Factory ensuring instances are shared\npublic class TreeFactory {\n    private static final Map<String, TreeType> types = new HashMap<>();\n    public static TreeType getTreeType(String name, String color, byte[] texture) {\n        return types.computeIfAbsent(name, k -> new TreeType(name, color, texture));\n    }\n}\n\n// Extrinsic Context (Lightweight)\npublic class Tree {\n    private int x, y;\n    private TreeType type; // Shared reference!\n    public Tree(int x, int y, TreeType type) { this.x = x; this.y = y; this.type = type; }\n    public void render() { type.draw(x, y); }\n}",
+              explanation: "TreeFactory caches one immutable TreeType per species while millions of lightweight Tree objects store only (x, y) coordinates and a shared reference."
             },
-            tradeoffs: "• **RAM:** Only use past `100,000+` heavy objects\n• **CPU & Complexity Trade-Off:** Computing extrinsic contexts adds CPU indirection.",
+            tradeoffs: "• **Advantages:** Cuts RAM usage by orders of magnitude when managing hundreds of thousands of similar objects.\n• **Pitfalls:** Adds indirection and slightly more CPU work to pass extrinsic state around—only use Flyweight when profiling shows massive object-count memory pressure, and keep intrinsic state strictly immutable.",
             theyMightAskNext: [
               {
                 "question": "How does Java use Flyweight in core classes?",
-                "answer": "`Integer.valueOf(int)` caches integer objects between -128 and 127; Java String Interning (`String.intern()`) shares identical string literals in the JVM String Pool."
+                "answer": "`Integer.valueOf(int)` caches and reuses `Integer` instances from `-128` to `127`, and the JVM String Pool (`String.intern()`) shares identical string literals across memory."
               },
               {
                 "question": "How does Flyweight compare with Object Pool?",
-                "answer": "**Flyweight** shares immutable read-only objects **concurrently across millions of callers at the same time**; **Object Pool** lends mutable heavy handles exclusively **one borrower at a time**."
+                "answer": "**Flyweight** shares *immutable* read-only objects concurrently across millions of callers at the same time. **Object Pool** lends *mutable* handles (like database connections) exclusively to one borrower at a time."
               }
             ],
-            usedInProduction: "Word processors (Google Docs caching character glyph fonts), 3D game engines, and map tile rendering in Google Maps.",
+            usedInProduction: "Used in document editors (Google Docs sharing character font glyphs), 3D game engines (forests, particles, bullets), and Java's `Integer.valueOf()` cache.",
+            importantTakeaways: [
+              "Separate **Intrinsic State** (shared, immutable, cached in a factory) from **Extrinsic State** (unique, passed as method args).",
+              "Intrinsic objects must be immutable—mutating a shared flyweight would corrupt every reference.",
+              "Only introduce Flyweight for large object counts (`100,000+`) where RAM is a real bottleneck."
+            ],
             relatedTopics: ["Singleton Pattern", "Object Pool Pattern", "Composite Pattern"]
           }
         }
@@ -735,10 +841,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The Strategy Pattern encapsulates a family of interchangeable algorithms behind one interface so clients can swap approaches at runtime. While structurally similar to State, Strategy lets external clients pick an independent algorithm (such as FedEx vs UPS shipping), whereas State transitions internally across lifecycle stages.",
-            mentalModel: "• **Strategy**: Picking Subway vs Bike vs Car to commute — choices stay independent.\n• **State**: Water turning dynamically into Ice -> Liquid -> Steam as temperature crosses thresholds.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`Navigator ◇── RouteStrategy`)**: `Navigator` holds a swappable `RouteStrategy` chosen dynamically at runtime via `setStrategy()`.\n• **Implementation (`Walking / Driving / Transit ··▷ RouteStrategy`)**: Independent routing algorithms stay isolated in separate classes.\n\n**How the Example Works Step-by-Step (Maps Mode Switch):**\n\n1. **User Picks Driving Mode**: Client sets `navigator.setStrategy(new DrivingRouteStrategy())` -> `calculate(A, B)` returns `\"Highway route (6 mins)\"`.\n2. **User Switches Mid-Session to Walk**: Calls `navigator.setStrategy(new WalkingRouteStrategy())` -> `calculate(A, B)` immediately returns `\"Footpath route (25 mins)\"`.\n3. **Zero Edits to `Navigator`**: Navigator simply delegates `strategy.buildRoute(a, b)`.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Compare Strategy vs State:** Both delegate to an interface via composition, yet **Client picks Strategy** deliberately (Walk vs Drive) while **State auto-transitions internally** (`Created -> Paid`).\n2. **Step 2 — Draw the UML:**\n  - Context aggregates Strategy interface\n  - Concrete strategies implement it.\n3. **Step 3 — Java 8 Bonus:** Note single-method strategies simplify directly to `@FunctionalInterface` lambdas.",
-            whyItExists: "Eliminates bloated conditional blocks inside core orchestrators and satisfies Open/Closed Principle cleanly.",
+            quickAnswer: "The Strategy Pattern puts interchangeable algorithms behind one interface so callers can swap behavior at runtime. Unlike the State Pattern—which transitions itself automatically across lifecycle stages—Strategy lets the caller explicitly pick an independent algorithm.",
+            mentalModel: "**Strategy** is choosing Subway, Bike, or Car to commute—each option is independent and chosen by you. **State** is water turning from Ice to Liquid to Steam as temperature changes.",
+            whatItIs: "**Before vs. After (Maps Navigation Example):**\n• **Before:** `Navigator.calculateRoute()` contains giant `if (mode.equals(\"WALK\")) ... else if (mode.equals(\"DRIVE\")) ...` branches. Adding Transit or Bike routing forces edits to `Navigator`.\n• **After (Strategy):** Extract each routing algorithm into its own `RouteStrategy` class (`WalkingRouteStrategy`, `DrivingRouteStrategy`).\n\n**How It Works Step-by-Step:**\n1. **Pick a Strategy:** The user taps Driving mode, so the caller passes `navigator.setStrategy(new DrivingRouteStrategy())`.\n2. **Delegate Execution:** `navigator.calculate(\"Home\", \"Airport\")` simply calls `strategy.buildRoute(a, b)`, returning the highway route (6 mins).\n3. **Swap Mid-Session:** When the user switches to Walking, `navigator.setStrategy(new WalkingRouteStrategy())` changes behavior instantly with zero edits to `Navigator`.\n\n**Java 8+ Tip:** When a Strategy interface has only one method, you can annotate it with `@FunctionalInterface` and pass a lambda directly (such as `amount -> amount * 0.9`) instead of writing small boilerplate classes.",
+            whyItExists: "Embedding multiple algorithms inside one orchestrator with `if-else` blocks bloats core classes, breaks the Open/Closed Principle, and makes testing individual algorithms harder.",
             comparisonTable: {
               "title": "Strategy vs State vs Template Method",
               "headers": [
@@ -776,20 +882,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               "language": "java",
-              "code": "public interface RouteStrategy {\n    String buildRoute(String start, String end);\n}\n\npublic class WalkingRouteStrategy implements RouteStrategy {\n    public String buildRoute(String a, String b) { return \"Footpath route: \" + a + \" -> \" + b + \" (25 mins)\"; }\n}\npublic class DrivingRouteStrategy implements RouteStrategy {\n    public String buildRoute(String a, String b) { return \"Highway route: \" + a + \" -> \" + b + \" (6 mins)\"; }\n}\n\npublic class Navigator {\n    private RouteStrategy strategy;\n    public void setStrategy(RouteStrategy strategy) { this.strategy = strategy; }\n    public String calculate(String a, String b) { return strategy.buildRoute(a, b); }\n}"
+              "code": "public interface RouteStrategy {\n    String buildRoute(String start, String end);\n}\n\npublic class WalkingRouteStrategy implements RouteStrategy {\n    public String buildRoute(String a, String b) { return \"Footpath route: \" + a + \" -> \" + b + \" (25 mins)\"; }\n}\npublic class DrivingRouteStrategy implements RouteStrategy {\n    public String buildRoute(String a, String b) { return \"Highway route: \" + a + \" -> \" + b + \" (6 mins)\"; }\n}\n\npublic class Navigator {\n    private RouteStrategy strategy;\n    public void setStrategy(RouteStrategy strategy) { this.strategy = strategy; }\n    public String calculate(String a, String b) { return strategy.buildRoute(a, b); }\n}",
+              "explanation": "Navigator delegates route building to whichever RouteStrategy is currently injected, allowing runtime algorithm swaps without conditionals."
             },
-            tradeoffs: "• **Client Must Understand Choices**: Callers must know enough about concrete strategies to choose the appropriate one.",
+            tradeoffs: "• **Advantages:** Satisfies Open/Closed Principle, isolates each algorithm for clean unit testing, and allows runtime switching.\n• **Pitfalls:** Callers must understand the available strategies well enough to select the right one—if there is only one or two static rules, a simple helper method is simpler.",
             theyMightAskNext: [
               {
                 "question": "How does Strategy compare with Template Method?",
-                "answer": "Strategy uses object COMPOSITION to swap an entire algorithm at runtime. Template Method uses INHERITANCE to let subclasses override specific steps of an algorithm while keeping the overarching skeleton fixed."
+                "answer": "Strategy uses **composition** to swap an entire algorithm at runtime. Template Method uses **inheritance** so subclasses can override individual steps while the parent class keeps the overall sequence fixed."
               },
               {
                 "question": "How can Java Lambdas replace boilerplate single-method Strategy classes?",
-                "answer": "When a Strategy interface is `@FunctionalInterface` (`PricingStrategy`), callers pass lambdas cleanly (`amount -> amount * 0.9`) eliminating dozens of tiny 5-line concrete classes."
+                "answer": "If a Strategy interface has one abstract method (`@FunctionalInterface`), callers can pass a lambda like `amount -> amount * 0.9` directly instead of creating separate one-method classes."
               }
             ],
-            usedInProduction: "Spring `PasswordEncoder`, layout managers in UI frameworks, and route navigation engines in Google Maps/Uber.",
+            usedInProduction: "Used in Spring Security's `PasswordEncoder`, Java's `Comparator` sorting strategies, discount/pricing engines, and route navigation engines in Uber and Google Maps.",
+            importantTakeaways: [
+              "**Strategy** swaps algorithms chosen by the caller; **State** transitions automatically based on internal lifecycle events.",
+              "Isolates each algorithm into its own class so adding a new option never modifies the context.",
+              "Single-method strategies can be replaced cleanly with Java lambdas."
+            ],
             relatedTopics: ["Open/Closed Principle", "State Pattern", "Template Method"]
           }
         },
@@ -800,10 +912,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The Observer Pattern builds a one-to-many publish-subscribe notification mechanism where subjects notify all registered listeners automatically on state changes. Prevent the classic Lapsed Listener memory leak using explicit unsubscribe hooks, WeakReferences (`WeakHashMap`), or managed event bus lifecycles.",
-            mentalModel: "Subscribing to a YouTube channel: creators broadcast uploads to all subscribers automatically, yet closing an app window without unsubscribing leaves zombie references pinned unless cleared.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Aggregation (`StockTicker ◇── * StockObserver`)**: Publisher keeps registered subscribers without owning their lifecycle.\n• **Implementation (`MobileAlertObserver / TradingDashboard ··▷ StockObserver`)**: Completely independent listeners react cleanly to `onPriceUpdate(stock, price)`.\n\n**How the Example Works Step-by-Step (Pub-Sub Ticker + Leak Guard):**\n\n1. **Subscribe:** Dashboard registers via `ticker.register(dashboard)` (stored in `CopyOnWriteArrayList` preventing mid-loop crashes).\n2. **Broadcast Change:** Calling `ticker.updatePrice(\"AAPL\", 215.0)` loops and invokes `o.onPriceUpdate(...)` cleanly.\n3. **Prevent Lapsed Listener Leak:** When user closes dashboard, call `ticker.unregister(dashboard)` (or store `WeakReference`s) so GC reclaims memory!\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Decoupled Pub-Sub:** Publishers push events without knowing concrete subscriber classes.\n2. **Step 2 — Always Highlight the Trap:** Interviewers love hearing about **Lapsed Listener Memory Leaks** (`unregister` / `WeakHashMap`) and **async dispatch** so slow email observers never freeze hot publishers.",
-            whyItExists: "Decouples core publishers (`OrderPlaced`) cleanly from analytics, loyalty points, inventory, and email handlers.",
+            quickAnswer: "The Observer Pattern lets one publisher (subject) notify many registered listeners automatically whenever its state changes. To prevent the classic \"Lapsed Listener\" memory leak, listeners must explicitly unregister on close, or the publisher can store them using `WeakReference` (`WeakHashMap`).",
+            mentalModel: "Subscribing to a YouTube channel notifies every subscriber when a new video drops—but if you close a dashboard screen without unsubscribing, the channel keeps holding a dead reference to that screen in memory.",
+            whatItIs: "**How It Works Step-by-Step (Stock Ticker Example):**\n1. **Subscribe:** A dashboard widget registers itself via `ticker.register(dashboard)`. `StockTicker` stores listeners in a `CopyOnWriteArrayList` so unsubscribing mid-notification never throws a `ConcurrentModificationException`.\n2. **Broadcast Changes:** When `ticker.updatePrice(\"AAPL\", 215.0)` runs, it loops through every registered `StockObserver` and calls `onPriceUpdate(\"AAPL\", 215.0)`.\n3. **Prevent the Lapsed Listener Memory Leak:** Because `StockTicker` holds a strong reference to every listener in its list, closing a UI screen without calling `ticker.unregister(dashboard)` prevents the garbage collector from freeing that screen—eventually causing an `OutOfMemoryError`.\n\n**Two Clean Fixes:**\n• Always call `unregister()` inside a lifecycle cleanup hook (`close()` or `@PreDestroy`).\n• Or store listeners in a weak-reference set (`Collections.newSetFromMap(new WeakHashMap<>())`), allowing GC to reclaim listeners once no screen holds them.",
+            whyItExists: "Without Observer, a core component like `StockTicker` or `OrderService` must hardcode direct calls to analytics, email, and mobile alerts—tightly coupling unrelated modules and risking memory leaks when listeners come and go.",
             comparisonTable: {
               "title": "Observer Pattern Pitfalls & Fixes",
               "headers": [
@@ -831,20 +943,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "public interface StockObserver {\n    void onPriceUpdate(String stock, double price);\n}\n\npublic class StockTicker {\n    // Strong reference list can cause memory leaks if listeners never unsubscribe!\n    // Set<StockObserver> observers = Collections.newSetFromMap(new WeakHashMap<>());\n    private final List<StockObserver> observers = new CopyOnWriteArrayList<>();\n\n    public void register(StockObserver o) { observers.add(o); }\n    public void unregister(StockObserver o) { observers.remove(o); }\n\n    public void updatePrice(String stock, double price) {\n        for (StockObserver o : observers) {\n            o.onPriceUpdate(stock, price); // Notify all registered observers\n        }\n    }\n}"
+              code: "public interface StockObserver {\n    void onPriceUpdate(String stock, double price);\n}\n\npublic class StockTicker {\n    // Strong reference list can cause memory leaks if listeners never unsubscribe!\n    // Set<StockObserver> observers = Collections.newSetFromMap(new WeakHashMap<>());\n    private final List<StockObserver> observers = new CopyOnWriteArrayList<>();\n\n    public void register(StockObserver o) { observers.add(o); }\n    public void unregister(StockObserver o) { observers.remove(o); }\n\n    public void updatePrice(String stock, double price) {\n        for (StockObserver o : observers) {\n            o.onPriceUpdate(stock, price); // Notify all registered observers\n        }\n    }\n}",
+              explanation: "StockTicker broadcasts price changes to all registered StockObserver instances using CopyOnWriteArrayList to allow safe concurrent iteration and unsubscription."
             },
-            tradeoffs: "• **Hidden Side-Effect Chains**: Cascading synchronous listeners make execution order unpredictable and stack debugging harder.",
+            tradeoffs: "• **Advantages:** Cleanly decouples event publishers from subscribers so new reactions plug in without changing publisher code.\n• **Pitfalls:** Synchronous listener chains hide execution order and let one slow observer (like sending an email) stall the publisher—offload slow observers to async queues or thread pools.",
             theyMightAskNext: [
               {
                 "question": "What is the difference between Push and Pull observer models?",
-                "answer": "Push passes all detailed event data directly in the callback parameters (`update(temp, humidity, pressure)`). Pull passes only a reference to the subject, letting observers fetch only the specific fields they care about."
+                "answer": "In the **Push** model, the subject passes event details directly in the callback (`onPriceUpdate(stock, price)`). In the **Pull** model, the subject passes only a reference to itself, and observers query only the fields they need."
               },
               {
                 "question": "Why should Subject notify observers using `CopyOnWriteArrayList` or defensive copies?",
-                "answer": "If an observer unregisters itself mid-notification callback, iterating a regular `ArrayList` throws `ConcurrentModificationException`! `CopyOnWriteArrayList` prevents runtime crashes cleanly."
+                "answer": "If an observer calls `ticker.unregister(this)` while `updatePrice()` is looping over a regular `ArrayList`, Java throws `ConcurrentModificationException`. `CopyOnWriteArrayList` iterates over a snapshot safely."
               }
             ],
-            usedInProduction: "Spring `ApplicationEventPublisher`, Java Swing `ActionListener`, and RxJava / Project Reactor observable streams.",
+            usedInProduction: "Powers Spring's `ApplicationEventPublisher`, UI event listeners (Swing, DOM `addEventListener`), and reactive streams in RxJava and Project Reactor.",
+            importantTakeaways: [
+              "Always prevent **Lapsed Listener** leaks via explicit `unregister()` hooks or `WeakReference` collections.",
+              "Use `CopyOnWriteArrayList` (or a snapshot copy) when listeners might unregister during callbacks.",
+              "Dispatch slow I/O observers asynchronously so they never block the core publisher."
+            ],
             relatedTopics: ["Spring Application Events", "Strategy Pattern", "Mediator Pattern"]
           }
         },
@@ -855,26 +973,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The State Pattern replaces tangled multi-hundred-line switch statements in Finite State Machines by encapsulating each distinct state—and its valid outgoing transitions—into an independent polymorphic class.",
-            mentalModel: "A smartphone power button acts completely differently depending on internal state (`ScreenOff` wakes phone; `Ringing` silences call; `Locked` turns screen dark).",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Composition (`OrderContext ◆── OrderState`)**: Context delegates every call (`pay()`, `ship()`) straight to its active `OrderState` object.\n• **Implementation (`CreatedState / PaidState / ShippedState ··▷ OrderState`)**: Each state defines legal moves and throws cleanly on illegal calls.\n• **Transition Dependency (`CreatedState --> OrderContext`)**: Concrete states advance the FSM via `ctx.setState(new PaidState())`.\n\n**How the Example Works Step-by-Step (Order Lifecycle):**\n\n1. **Start in `CreatedState`**:\n  - Calling `ship()` throws `\"Cannot ship unpaid order!\"` immediately\n  - Calling `pay()` transitions `ctx.setState(new PaidState())`.\n2. **Now in `PaidState`**:\n  - Duplicate `pay()` fails\n  - Calling `ship()` promotes state cleanly to `ShippedState`.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Motivation:** Replace brittle `if (status == PAID && !cancelled ...)` flags across 20 methods.\n2. **Step 2 — Trace State Transition in UML:** Show `OrderContext` holding `OrderState` and each concrete state calling `ctx.setState(next)`.\n3. **Step 3 — Memory Bonus:** Mention stateless State Singletons (`PaidState.INSTANCE`) avoid unnecessary GC allocation.",
-            whyItExists: "Adding a new state (like `REFUNDING` or `OUT_OF_STOCK`) stops forcing brittle edits across 20 separate `switch(state)` blocks.",
+            quickAnswer: "The State Pattern replaces huge `switch(status)` statements in state machines by turning each state into its own class. Each state class implements only the behavior and legal transitions valid for that stage.",
+            mentalModel: "A smartphone power button behaves differently based on the phone's current state: when `ScreenOff` it wakes the display, when `Ringing` it silences the call, and when `Unlocked` it locks the screen.",
+            whatItIs: "**Before vs. After (Order Lifecycle Example):**\n• **Before:** `Order.pay()`, `Order.ship()`, and `Order.cancel()` each contain sprawling `if (status == CREATED) ... else if (status == PAID) ...` blocks. Adding a new state like `REFUNDING` forces edits across every method in `Order`.\n• **After (State Pattern):** `OrderContext` holds a single `OrderState` reference and delegates `pay()`, `ship()`, and `cancel()` directly to the active state object.\n\n**How It Works Step-by-Step:**\n1. **Start in `CreatedState`:**\n  - Calling `ship(ctx)` throws `IllegalStateException(\"Cannot ship unpaid order!\")` right away.\n  - Calling `pay(ctx)` processes payment and advances the machine with `ctx.setState(new PaidState())`.\n2. **Now in `PaidState`:**\n  - Calling `pay(ctx)` again throws `\"Already paid!\"`.\n  - Calling `ship(ctx)` transitions to `ShippedState`.\n\n**Memory Optimization:** When state classes hold no per-order fields, share stateless singletons (like `PaidState.INSTANCE`) instead of allocating a new state object on every transition.",
+            whyItExists: "Managing state transitions with nested `if-else` or `switch` statements scatters transition rules across dozens of methods, making it easy to allow illegal jumps (like shipping an unpaid order) when adding new states.",
             codeDemo: {
               language: "java",
-              code: "// State Interface\npublic interface OrderState {\n    void pay(OrderContext ctx);\n    void ship(OrderContext ctx);\n    void cancel(OrderContext ctx);\n}\n\npublic class CreatedState implements OrderState {\n    public void pay(OrderContext ctx) {\n        System.out.println(\"Payment processed.\");\n        ctx.setState(new PaidState()); // Transition to next state!\n    }\n    public void ship(OrderContext ctx) { throw new IllegalStateException(\"Cannot ship unpaid order!\"); }\n    public void cancel(OrderContext ctx) { ctx.setState(new CancelledState()); }\n}\n\npublic class PaidState implements OrderState {\n    public void pay(OrderContext ctx) { throw new IllegalStateException(\"Already paid!\"); }\n    public void ship(OrderContext ctx) { ctx.setState(new ShippedState()); }\n    public void cancel(OrderContext ctx) { /* trigger refund */ ctx.setState(new RefundedState()); }\n}"
+              code: "// State Interface\npublic interface OrderState {\n    void pay(OrderContext ctx);\n    void ship(OrderContext ctx);\n    void cancel(OrderContext ctx);\n}\n\npublic class CreatedState implements OrderState {\n    public void pay(OrderContext ctx) {\n        System.out.println(\"Payment processed.\");\n        ctx.setState(new PaidState()); // Transition to next state!\n    }\n    public void ship(OrderContext ctx) { throw new IllegalStateException(\"Cannot ship unpaid order!\"); }\n    public void cancel(OrderContext ctx) { ctx.setState(new CancelledState()); }\n}\n\npublic class PaidState implements OrderState {\n    public void pay(OrderContext ctx) { throw new IllegalStateException(\"Already paid!\"); }\n    public void ship(OrderContext ctx) { ctx.setState(new ShippedState()); }\n    public void cancel(OrderContext ctx) { /* trigger refund */ ctx.setState(new RefundedState()); }\n}",
+              explanation: "Each OrderState class encapsulates what actions are legal in that stage and transitions OrderContext to the next valid state."
             },
-            tradeoffs: "• **Class Count Growth**: Don't build 6 state classes for a trivial 2-state boolean toggle — reserve State Pattern for complex multi-event transition machines.",
+            tradeoffs: "• **Advantages:** Keeps each state's rules isolated, guarantees invalid transitions fail cleanly, and satisfies the Open/Closed Principle.\n• **Pitfalls:** Overkill for a simple two-state flag (like `OPEN` vs. `CLOSED`)—reserve State Pattern for workflows with 3+ states and distinct transition rules.",
             theyMightAskNext: [
               {
                 "question": "Where should state transitions be defined: in the Context or in the Concrete States?",
-                "answer": "If transitions are fixed and sequential, states transitioning themselves promotes autonomy. If transitions are dynamic or driven by external business rules, managing transitions in the Context or an orchestrator is cleaner."
+                "answer": "If transitions are fixed and local to each stage, letting concrete states call `ctx.setState(next)` keeps rules cohesive. If transitions depend on complex external rules or lookup tables, keeping a transition table in the Context or workflow engine is cleaner."
               },
               {
                 "question": "Should Concrete States be shared Singletons (stateless) or instantiated per transition?",
-                "answer": "If Concrete States hold zero per-instance fields (`CreatedState`, `PaidState`), reuse static stateless flyweight instances (`PaidState.INSTANCE`) to avoid GC churn across millions of transitions."
+                "answer": "If state classes hold no per-instance fields, reuse stateless singleton instances (like `PaidState.INSTANCE`) to avoid unnecessary object allocation across millions of transitions."
               }
             ],
-            usedInProduction: "Vending machines, ATM controllers, e-commerce order status lifecycles, and TCP connection state machines (`LISTEN`, `SYN_SENT`, `ESTABLISHED`).",
+            usedInProduction: "Used in e-commerce order lifecycles, vending machines, ATM controllers, workflow engines, and TCP connection state machines (`LISTEN`, `SYN_SENT`, `ESTABLISHED`).",
+            importantTakeaways: [
+              "Each state class owns its valid behaviors and rejects illegal operations for that stage.",
+              "Adding a new lifecycle state means adding one new class rather than editing multiple `switch` blocks.",
+              "Reuse stateless state instances (`INSTANCE`) to avoid GC churn under high throughput."
+            ],
             relatedTopics: ["Strategy Pattern", "Command Pattern", "Open/Closed Principle"]
           }
         },
@@ -885,10 +1009,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "The Command Pattern wraps a method invocation—target receiver, method, and arguments—into an autonomous Command object with `execute()` and `undo()`. Reifying actions as objects lets systems queue tasks, log audit trails, retry failures, and power multi-level Undo/Redo stacks.",
-            mentalModel: "Waiter paper order tickets:\n• Turning a verbal dinner request into a physical slip lets the kitchen queue it, prioritize VIP slips, log it, or cancel it before plating.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Composition (`CommandManager ◆── * Command`)**: Invoker executes requests as objects and pushes them onto its LIFO `history` stack.\n• **Implementation (`BoldCommand ··▷ Command`)**: Encapsulates `execute()` and inverse `undo()`.\n• **Aggregation (`BoldCommand ◇── TextEditor`)**: Command captures `previousState` snapshot and mutates/reverts the `TextEditor` receiver.\n\n**How the Example Works Step-by-Step (`Ctrl+Z` Undo):**\n\n1. **Execute:** `CommandManager.executeCommand(new BoldCommand(editor))` saves `previousState = \"Hello\"`, updates text to `\"<b>Hello</b>\"`, and pushes command onto `history`.\n2. **Undo:** User hits `Ctrl+Z` -> `CommandManager.undo()` pops `BoldCommand` and calls `undo()`, restoring `\"Hello\"` cleanly.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Core Idea:** Turn a method action into a standalone object containing receiver + args + undo logic.\n2. **Step 2 — Show 3 Roles (`Invoker -> Command -> Receiver`):** Walk through `CommandManager -> BoldCommand -> TextEditor`.\n3. **Step 3 — Pair With Memento:** Note heavy pixel/canvas edits save full state snapshots via Memento when inverse arithmetic is impossible.",
-            whyItExists: "Decouples UI toolbars, shortcuts, and background task runners cleanly from concrete editor or transaction engines.",
+            quickAnswer: "The Command Pattern turns a method call—along with its target object and arguments—into a standalone Command object with `execute()` and `undo()` methods. Treating actions as objects lets you push them onto Undo/Redo stacks, queue them for background workers, or log audit trails.",
+            mentalModel: "A waiter's paper order ticket turns a spoken dinner request into a physical slip that the kitchen can queue, prioritize, replay if dropped, or cancel before plating.",
+            whatItIs: "**How It Works Step-by-Step (`Ctrl+Z` Text Editor Example):**\n1. **Turn an Action Into an Object:** `BoldCommand` implements `Command` (`execute()` and `undo()`) and stores a reference to the `TextEditor` receiver plus a `previousState` field.\n2. **Execute and Record History:** `CommandManager.executeCommand(new BoldCommand(editor))` saves `previousState = \"Hello\"`, updates the editor to `\"<b>Hello</b>\"`, and pushes the command onto a LIFO `history` stack.\n3. **Undo Cleanly:** When the user presses `Ctrl+Z`, `CommandManager.undo()` pops the top `BoldCommand` and calls `undo()`, restoring `\"Hello\"` without the toolbar button knowing anything about text formatting.\n\n**Command vs. Memento:** Use Command's inverse logic when changes are small and reversible (`+5` / `-5`). For complex edits like blurring pixels on a canvas, pair Command with the **Memento Pattern** to save full state snapshots.",
+            whyItExists: "When UI buttons or task schedulers invoke business logic directly, you cannot easily store actions in an undo stack, delay them in a queue, retry them after a crash, or log an audit history.",
             comparisonTable: {
               "title": "Command Pattern vs Memento Pattern (Often Paired)",
               "headers": [
@@ -921,20 +1045,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "public interface Command {\n    void execute();\n    void undo();\n}\n\npublic class BoldCommand implements Command {\n    private final TextEditor editor;\n    private String previousState;\n\n    public BoldCommand(TextEditor editor) { this.editor = editor; }\n\n    public void execute() {\n        previousState = editor.getText();\n        editor.setText(\"<b>\" + previousState + \"</b>\");\n    }\n    public void undo() {\n        editor.setText(previousState); // Reverts back to snapshot!\n    }\n}\n\n// Invoker managing Undo/Redo history stack:\npublic class CommandManager {\n    private final Deque<Command> history = new ArrayDeque<>();\n    public void executeCommand(Command c) {\n        c.execute();\n        history.push(c);\n    }\n    public void undo() {\n        if (!history.isEmpty()) history.pop().undo();\n    }\n}"
+              code: "public interface Command {\n    void execute();\n    void undo();\n}\n\npublic class BoldCommand implements Command {\n    private final TextEditor editor;\n    private String previousState;\n\n    public BoldCommand(TextEditor editor) { this.editor = editor; }\n\n    public void execute() {\n        previousState = editor.getText();\n        editor.setText(\"<b>\" + previousState + \"</b>\");\n    }\n    public void undo() {\n        editor.setText(previousState); // Reverts back to snapshot!\n    }\n}\n\n// Invoker managing Undo/Redo history stack:\npublic class CommandManager {\n    private final Deque<Command> history = new ArrayDeque<>();\n    public void executeCommand(Command c) {\n        c.execute();\n        history.push(c);\n    }\n    public void undo() {\n        if (!history.isEmpty()) history.pop().undo();\n    }\n}",
+              explanation: "BoldCommand captures the previous text before modifying TextEditor, allowing CommandManager to pop and revert actions on undo()."
             },
-            tradeoffs: "• **Memory Growth on Long History**: Unbounded undo stacks leak RAM — cap stack depth (e.g. last 100 actions) or save compact deltas rather than full object copies.",
+            tradeoffs: "• **Advantages:** Decouples who triggers an action from what executes it, enabling undo/redo, queuing, retries, and macro recording.\n• **Pitfalls:** Unbounded undo stacks will leak memory over long editing sessions—cap history depth (for example, the last 100 actions) or store compact deltas instead of full copies.",
             theyMightAskNext: [
               {
                 "question": "How does Command Pattern relate to the Memento Pattern?",
-                "answer": "The Command pattern encapsulates the action to be performed, while the Memento pattern captures and externalizes an object's internal state snapshot without violating encapsulation, often used together for undo history."
+                "answer": "Command encapsulates the **action** being executed (`execute`/`undo`), while Memento captures a **snapshot** of internal object state without exposing private fields—often stored inside a Command to make complex edits reversible."
               },
               {
                 "question": "How does Command Pattern enable Distributed Job Queues & Crash Recovery?",
-                "answer": "Serializing Command payloads into JSON inside a Kafka/DB job table lets worker clusters delay, retry, rate-limit, audit, and replay failed actions cleanly after process crashes."
+                "answer": "Serializing Command payloads (task type + arguments) as JSON into Kafka or a database outbox table allows worker clusters to delay, rate-limit, retry, and replay actions reliably after server crashes."
               }
             ],
-            usedInProduction: "GUI text editors (Ctrl+Z), database transaction commit/rollback managers, and task queues in distributed workflow engines.",
+            usedInProduction: "Powers Undo/Redo stacks in text and design editors, database transaction logs, and serialized background job queues in distributed workflow engines.",
+            importantTakeaways: [
+              "Wrap actions as objects with `execute()` and `undo()` to unlock history stacks, queuing, and retries.",
+              "Separate the three roles: **Invoker** (`CommandManager`), **Command** (`BoldCommand`), and **Receiver** (`TextEditor`).",
+              "Cap history stack size or store compact deltas to prevent memory growth."
+            ],
             relatedTopics: ["State Pattern", "Chain of Responsibility", "Transactional Outbox Pattern"]
           }
         },
@@ -945,10 +1075,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Chain of Responsibility routes a request sequentially through decoupled handler objects where each step can process, enrich, forward down the chain, or short-circuit immediately—powering HTTP middleware pipelines, Spring Security filters, and multi-level approval workflows.",
-            mentalModel: "Airport security gates: Boarding Pass Check -> Baggage X-Ray -> Passport Customs. Any checkpoint can reject immediately without bothering later stations.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Self-Aggregation (`Middleware ◇── 0..1 Middleware`)**: Abstract `Middleware` holds a `next` pointer forming a linked filter chain.\n• **Inheritance (`RateLimitMiddleware / RoleCheckMiddleware ──▷ Middleware`)**: Concrete steps run focused checks and forward via `checkNext()`.\n\n**How the Example Works Step-by-Step (Security Filter Chain):**\n\n1. **Link Pipeline:** Build `Middleware.link(new RateLimitMiddleware(), new RoleCheckMiddleware())`.\n2. **Request Enters Step 1:** `RateLimitMiddleware` checks quota—if exceeded, immediately returns `false` (short-circuit!).\n3. **Pass Downstream:** Valid callers execute `checkNext(user, role)`, advancing into `RoleCheckMiddleware` -> Controller.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Core Idea:** Pass a request sequentially along handlers where each step can transform, forward, or reject early.\n2. **Step 2 — Highlight Self-Link in UML:** Point to `Middleware -> next: Middleware` + subclasses.\n3. **Step 3 — Production Example:** Cite `Spring SecurityFilterChain` and Express middleware (reminding never to forget `chain.doFilter()`!).",
-            whyItExists: "Lets teams add, reorder, or feature-flag middleware steps (`Logging -> CORS -> RateLimit -> Auth`) without modifying business controllers.",
+            quickAnswer: "Chain of Responsibility passes a request sequentially through a linked pipeline of handlers. Each handler inspects or enriches the request and either forwards it to the next handler or stops the chain early (short-circuiting) on failure.",
+            mentalModel: "Airport security checkpoints—Boarding Pass Check, then Baggage X-Ray, then Passport Control. Any station can reject a passenger immediately without bothering the stations behind it.",
+            whatItIs: "**Before vs. After (HTTP Security Pipeline Example):**\n• **Before:** Every controller endpoint manually checks rate limits, validates JWT tokens, and verifies user roles before running business logic—duplicating security code across 50 endpoints.\n• **After (Chain of Responsibility):** Link independent `Middleware` handlers (`RateLimit` -> `JwtAuth` -> `RoleCheck` -> `Controller`) where each holds a `next` reference.\n\n**How It Works Step-by-Step:**\n1. **Build the Chain:** `Middleware.link(new RateLimitMiddleware(), new RoleCheckMiddleware())` wires each handler's `next` pointer.\n2. **Inspect & Short-Circuit:** When a request arrives, `RateLimitMiddleware.check()` verifies the user's quota. If exceeded, it returns `false` (HTTP 429) immediately without touching auth or the database.\n3. **Forward Downstream:** If valid, it calls `checkNext(user, role)`, passing execution cleanly to the next filter and finally to the controller.",
+            whyItExists: "Hardcoding cross-cutting checks like logging, CORS, rate limiting, and authentication inside controllers duplicates fragile boilerplate and makes reordering or toggling pipeline steps risky.",
             flowDiagram: {
               "title": "Chain of Responsibility Request Pipeline (Middleware / Auth)",
               "subtitle": "Sequential interception with fast short-circuiting on invalid requests",
@@ -979,20 +1109,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "public abstract class Middleware {\n    private Middleware next;\n\n    public static Middleware link(Middleware first, Middleware... chain) {\n        Middleware head = first;\n        for (Middleware nextInChain : chain) {\n            head.next = nextInChain;\n            head = nextInChain;\n        }\n        return first;\n    }\n\n    public abstract boolean check(String user, String role);\n\n    protected boolean checkNext(String user, String role) {\n        if (next == null) return true;\n        return next.check(user, role);\n    }\n}\n\npublic class RateLimitMiddleware extends Middleware {\n    public boolean check(String user, String role) {\n        if (isRateLimited(user)) return false; // Short-circuit!\n        return checkNext(user, role); // Forward down the chain\n    }\n}"
+              code: "public abstract class Middleware {\n    private Middleware next;\n\n    public static Middleware link(Middleware first, Middleware... chain) {\n        Middleware head = first;\n        for (Middleware nextInChain : chain) {\n            head.next = nextInChain;\n            head = nextInChain;\n        }\n        return first;\n    }\n\n    public abstract boolean check(String user, String role);\n\n    protected boolean checkNext(String user, String role) {\n        if (next == null) return true;\n        return next.check(user, role);\n    }\n}\n\npublic class RateLimitMiddleware extends Middleware {\n    public boolean check(String user, String role) {\n        if (isRateLimited(user)) return false; // Short-circuit!\n        return checkNext(user, role); // Forward down the chain\n    }\n}",
+              explanation: "Each Middleware checks one concern and either short-circuits on failure or calls checkNext() to pass control down the chain."
             },
-            tradeoffs: "• **Unhandled Silent Drop Risk**: Ensure a default terminal handler logs or returns `404`/`500` so requests don't silently drop off the end.",
+            tradeoffs: "• **Advantages:** Easy to add, remove, or reorder filters without touching business controllers, and isolates each cross-cutting concern.\n• **Pitfalls:** Requests can silently disappear if no terminal handler catches unhandled cases, and long chains add minor stack depth.",
             theyMightAskNext: [
               {
                 "question": "How do Spring Security Filters implement Chain of Responsibility?",
-                "answer": "Via `SecurityFilterChain`: requests flow through `CorsFilter`, `CsrfFilter`, `JwtAuthFilter`, and `AuthorizationFilter`, each invoking `filterChain.doFilter(request, response)`."
+                "answer": "Through `SecurityFilterChain`: requests travel sequentially through `CorsFilter`, `CsrfFilter`, `JwtAuthFilter`, and `AuthorizationFilter`, where each calls `filterChain.doFilter(request, response)` to continue."
               },
               {
                 "question": "What happens if an HTTP Servlet Filter forgets to call `chain.doFilter(req, res)`?",
-                "answer": "Execution short-circuits silently right at that filter—controllers never execute and callers receive a blank `200 OK` unless the filter explicitly sets `401/403` error status!"
+                "answer": "The request stops right at that filter—the controller never runs, and unless the filter explicitly writes an error status (like 401 or 403), the client receives an empty 200 OK response."
               }
             ],
-            usedInProduction: "Java Servlet `FilterChain`, Express.js middleware, Spring Security, and multi-tier corporate expense approval systems ($100 manager -> $1,000 director -> $10,000 VP).",
+            usedInProduction: "Powers Java Servlet `FilterChain`, Spring Security filters, Express.js / Netty middleware pipelines, and multi-tier expense approval workflows ($100 manager -> $1,000 director -> $10,000 VP).",
+            importantTakeaways: [
+              "Each handler focuses on one check and either **short-circuits** early or **forwards** to `next`.",
+              "Order matters: put cheap rejections (like rate limiting) before expensive ones (like database RBAC lookups).",
+              "In Servlet/Spring filters, always call `chain.doFilter()` unless intentionally rejecting the request."
+            ],
             relatedTopics: ["Spring Security Filter Chain", "Decorator Pattern", "Command Pattern"]
           }
         },
@@ -1003,10 +1139,10 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 5,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Implement a bounded Producer-Consumer queue cleanly with a `ReentrantLock` paired with two separate `Condition` queues—`notFull` for blocked producers and `notEmpty` for blocked consumers—guarding waits inside `while` loops against spurious wakeups.",
-            mentalModel: "A restaurant pass counter with 10 slots:\n• When all 10 slots are full, chefs nap on `notFull`\n• Waiters picking up a plate tap `notFull.signal()` and vice versa.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Dependencies (`ProducerWorker / ConsumerWorker --> CustomBlockingQueue`)**: Workers share one bounded buffer safely without `Thread.sleep()` or busy CPU spinning.\n• **Composition (`CustomBlockingQueue ◆── ReentrantLock`)**: Protects ring indices with ONE lock spawning TWO distinct Condition queues (`notFull`, `notEmpty`).\n\n**How the Example Works Step-by-Step (Bounded Queue Sync):**\n\n1. **Producer Calls `put(item)`:** Acquires `lock`; loops `while (count == items.length) notFull.await()` (loop guards against spurious wakeups!).\n2. **Insert & Targeted Signal:** Writes slot, increments `count`, and calls `notEmpty.signal()` waking ONE sleeping consumer.\n3. **Consumer Calls `take()`:** Loops `while (count == 0) notEmpty.await()`, removes item, signals `notFull.signal()`, and releases lock inside `finally`.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Why `ReentrantLock` > `synchronized`:**\n  - `wait()/notifyAll()` mixes producers and consumers in one queue\n  - `ReentrantLock` separates `notFull` and `notEmpty` for targeted `signal()`!\n2. **Step 2 — Mandatory Interview Trap:** Always explain **`while` (NOT `if`)** against spurious wakeups and stolen slots.",
-            whyItExists: "Coordinates producers and consumers running at mismatched speeds without busy-spinning CPU cores at 100%.",
+            quickAnswer: "Build a bounded Producer-Consumer queue using a single `ReentrantLock` paired with two separate `Condition` queues: `notFull` for waiting producers and `notEmpty` for waiting consumers. Always guard `await()` inside a `while` loop to protect against spurious wakeups.",
+            mentalModel: "A restaurant kitchen pass counter with 10 slots: when all 10 slots are full, chefs rest on the `notFull` bench until a waiter picks up a dish and taps them; when empty, waiters rest on the `notEmpty` bench.",
+            whatItIs: "**Why `ReentrantLock` + `Condition` Beats `synchronized`:**\nWith `synchronized`, `wait()` and `notifyAll()` share a single wait-set—waking up *all* waiting threads even when a producer only needs to wake *one* consumer. `ReentrantLock` lets you create two targeted queues (`notFull` and `notEmpty`).\n\n**How It Works Step-by-Step (`CustomBlockingQueue`):**\n1. **Producer Calls `put(item)`:** Acquires `lock`, then runs `while (count == items.length) notFull.await()`. Checking inside a `while` loop (never `if`!) is mandatory because a thread can wake up spuriously or another producer can steal the free slot before it re-acquires the lock.\n2. **Write & Signal Consumers:** Inserts `item` into the circular ring buffer, increments `count`, and calls `notEmpty.signal()` to wake exactly **one** waiting consumer.\n3. **Consumer Calls `take()`:** Acquires `lock`, waits via `while (count == 0) notEmpty.await()`, reads the oldest item, calls `notFull.signal()` to wake one waiting producer, and always unlocks inside `finally`.",
+            whyItExists: "Without bounded blocking coordination, fast producers overwhelm slow consumers (causing `OutOfMemoryError`), while naive polling loops burn 100% CPU checking an empty queue.",
             flowDiagram: {
               "title": "ReentrantLock Dual-Condition Producer-Consumer Queue",
               "subtitle": "Zero busy-waiting synchronization inside ArrayBlockingQueue",
@@ -1037,20 +1173,26 @@ export const lldDesignPatternsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "public class CustomBlockingQueue<T> {\n    private final Object[] items;\n    private int count, putIndex, takeIndex;\n    private final ReentrantLock lock = new ReentrantLock();\n    private final Condition notEmpty = lock.newCondition();\n    private final Condition notFull = lock.newCondition();\n\n    public CustomBlockingQueue(int capacity) { this.items = new Object[capacity]; }\n\n    public void put(T item) throws InterruptedException {\n        lock.lock();\n        try {\n            while (count == items.length) {\n                notFull.await(); // Buffer full: wait for consumers\n            }\n            items[putIndex] = item;\n            if (++putIndex == items.length) putIndex = 0;\n            count++;\n            notEmpty.signal(); // Notify waiting consumers\n        } finally { lock.unlock(); }\n    }\n\n    @SuppressWarnings(\"unchecked\")\n    public T take() throws InterruptedException {\n        lock.lock();\n        try {\n            while (count == 0) {\n                notEmpty.await(); // Buffer empty: wait for producers\n            }\n            T item = (T) items[takeIndex];\n            if (++takeIndex == items.length) takeIndex = 0;\n            count--;\n            notFull.signal(); // Notify waiting producers\n            return item;\n        } finally { lock.unlock(); }\n    }\n}"
+              code: "public class CustomBlockingQueue<T> {\n    private final Object[] items;\n    private int count, putIndex, takeIndex;\n    private final ReentrantLock lock = new ReentrantLock();\n    private final Condition notEmpty = lock.newCondition();\n    private final Condition notFull = lock.newCondition();\n\n    public CustomBlockingQueue(int capacity) { this.items = new Object[capacity]; }\n\n    public void put(T item) throws InterruptedException {\n        lock.lock();\n        try {\n            while (count == items.length) {\n                notFull.await(); // Buffer full: wait for consumers\n            }\n            items[putIndex] = item;\n            if (++putIndex == items.length) putIndex = 0;\n            count++;\n            notEmpty.signal(); // Notify waiting consumers\n        } finally { lock.unlock(); }\n    }\n\n    @SuppressWarnings(\"unchecked\")\n    public T take() throws InterruptedException {\n        lock.lock();\n        try {\n            while (count == 0) {\n                notEmpty.await(); // Buffer empty: wait for producers\n            }\n            T item = (T) items[takeIndex];\n            if (++takeIndex == items.length) takeIndex = 0;\n            count--;\n            notFull.signal(); // Notify waiting producers\n            return item;\n        } finally { lock.unlock(); }\n    }\n}",
+              explanation: "CustomBlockingQueue uses one ReentrantLock and two Condition queues (notFull, notEmpty) inside while loops to coordinate bounded buffer access without busy-waiting."
             },
-            tradeoffs: "• **Single Lock:** One `ReentrantLock` is clean and sufficient up to medium contention\n• **Split Lock:** `LinkedBlockingQueue` splits `putLock` and `takeLock` to let producers and consumers operate concurrently.",
+            tradeoffs: "• **Advantages:** Zero CPU busy-waiting, bounded memory backpressure, and targeted wakeups via separate `Condition` queues.\n• **Pitfalls:** Sharing one lock between `put` and `take` creates contention at very high concurrency—`LinkedBlockingQueue` solves this by splitting `putLock` and `takeLock` so producers and consumers run concurrently.",
             theyMightAskNext: [
               {
                 "question": "Why is signal() preferred over signalAll() in this blocking queue?",
-                "answer": "Because adding 1 item only creates capacity for 1 waiting consumer; `signalAll()` wakes up 50 threads only for 49 of them to immediately re-enter sleep, causing wasteful context-switching thundering herd overhead."
+                "answer": "Adding 1 item only creates work for 1 consumer. Calling `signalAll()` wakes up 50 sleeping threads only for 49 of them to immediately go back to sleep, wasting CPU on context switches (thundering herd)."
               },
               {
                 "question": "Why did `ArrayBlockingQueue` historically have lower peak throughput than `LinkedBlockingQueue`?",
-                "answer": "`ArrayBlockingQueue` shares one single lock between `put` and `take` (Waiters block each other), whereas `LinkedBlockingQueue` uses independent `putLock` and `takeLock` so producers and consumers advance concurrently."
+                "answer": "`ArrayBlockingQueue` uses a single lock shared by both `put` and `take`, whereas `LinkedBlockingQueue` separates `putLock` and `takeLock` so producers and consumers can make progress at the same time."
               }
             ],
-            usedInProduction: "Core engine of Java's `ArrayBlockingQueue`, thread pool work queues, and event dispatchers.",
+            usedInProduction: "This exact pattern powers Java's `ArrayBlockingQueue`, `ThreadPoolExecutor` task queues, and internal bounded event buffers.",
+            importantTakeaways: [
+              "Always check the buffer condition inside a **`while` loop** (never `if`) to guard against spurious wakeups and stolen slots.",
+              "Separate `notFull` and `notEmpty` `Condition` queues allow targeted `signal()` instead of waking all threads.",
+              "Always call `lock.unlock()` inside a `finally` block so exceptions never deadlock the queue."
+            ],
             relatedTopics: ["ReentrantLock vs Synchronized", "Object Pool Pattern", "Observer Pattern"]
           }
         },
@@ -1061,26 +1203,32 @@ export const lldDesignPatternsCategory: Category = {
           frequency: 4,
           lastVerified: "2026-11-29",
           answer: {
-            quickAnswer: "Template Method locks the fixed skeleton sequence of an algorithm inside a `final` base-class method while deferring variable steps to subclass overrides—enforcing the Hollywood Principle (don't call us, the framework calls your hooks).",
-            mentalModel: "A master cake recipe: `preheat() -> mixCustomBatter() -> bake30Min() -> addCustomFrosting()` keeps timing locked while letting bakers swap Chocolate vs Vanilla.",
-            whatItIs: "**UML Relationships Explained (Diagram Below):**\n• **Final Skeleton Parent (`DataParserTemplate`)**: Declares `public final void processData()` so subclasses can NEVER reorder read -> parse -> validate -> save.\n• **Inheritance (`CsvParser / JsonParser ──▷ DataParserTemplate`)**: Subclasses override ONLY the `abstract parse()` hook.\n\n**How the Example Works Step-by-Step (ETL Ingestion):**\n\n1. **Caller Invokes `parser.processData()`**: Parent runs `readRawData()` first.\n2. **Framework Calls Child Hook:** Parent invokes `CsvParser.parse()` or `JsonParser.parse()` (**Hollywood Principle**: don't call us, we'll call your override!).\n3. **Shared Cleanup Guaranteed:** Parent finishes `validate()` and `saveToDatabase()` consistently for every file format.\n\n**How to Explain This in an Interview:**\n1. **Step 1 — Core Purpose:** Share fixed algorithm boilerplate safely across workflows while deferring custom middle steps.\n2. **Step 2 — Crucial Detail:** Emphasize marking the template method **`final`** so subclasses cannot break step ordering.\n3. **Step 3 — Compare With Strategy:** Template Method uses **inheritance** (compile-time fixed skeleton), whereas Strategy uses **composition** (swaps whole algorithms dynamically at runtime).",
-            whyItExists: "Eliminates copied try-catch-finally resource plumbing across dozens of similar ETL importers, parsers, or report generators.",
+            quickAnswer: "The Template Method Pattern locks the fixed step-by-step skeleton of an algorithm inside a `final` base-class method while letting subclasses override specific variable steps. This enforces the Hollywood Principle: your subclass does not drive the flow—the parent framework calls your hooks.",
+            mentalModel: "A master cake recipe keeps the sequence locked—preheat, mix custom batter, bake 30 minutes, add custom frosting—while letting bakers plug in Chocolate or Vanilla batter.",
+            whatItIs: "**Before vs. After (ETL Data Parser Example):**\n• **Before:** `CsvImporter` and `JsonImporter` each duplicate identical code to open a file, validate schema, and commit records to PostgreSQL, differing only in how they parse raw lines.\n• **After (Template Method):** Move the shared workflow into an abstract `DataParserTemplate` class and mark `processData()` as `final`.\n\n**How It Works Step-by-Step:**\n1. **Lock the Skeleton (`final processData()`):** The parent enforces the exact sequence: `readRawData()` -> `parse()` -> `validate()` -> `saveToDatabase()`. Marking it `final` guarantees no subclass can reorder or skip validation.\n2. **Defer Only Variable Steps:** `protected abstract void parse()` is left abstract so `CsvParser` parses CSV columns and `JsonParser` parses JSON nodes.\n3. **Hollywood Principle in Action:** Callers invoke `parser.processData()` on the parent, and the parent calls down into the subclass's `parse()` hook when ready.\n\n**Template Method vs. Strategy:** Template Method uses **inheritance** (fixed skeleton chosen at compile time), while Strategy uses **composition** (swapping whole algorithms at runtime).",
+            whyItExists: "Without a shared template skeleton, multiple importers or workflows copy-paste identical resource-opening, validation, and cleanup plumbing—leading to drift and missed error handling.",
             codeDemo: {
               language: "java",
-              code: "public abstract class DataParserTemplate {\n    // Template method: Marked final to preserve invariant step ordering!\n    public final void processData() {\n        readRawData();\n        parse();       // Hook overridden by subclasses\n        validate();\n        saveToDatabase();\n    }\n\n    protected abstract void parse(); // Subclass provides concrete parsing\n    private void readRawData() { System.out.println(\"Reading file from disk\"); }\n    private void validate() { System.out.println(\"Validating schema\"); }\n    private void saveToDatabase() { System.out.println(\"Saving records to DB\"); }\n}\n\npublic class CsvParser extends DataParserTemplate {\n    @Override protected void parse() { System.out.println(\"Parsing CSV columns\"); }\n}\npublic class JsonParser extends DataParserTemplate {\n    @Override protected void parse() { System.out.println(\"Parsing JSON nodes\"); }\n}"
+              code: "public abstract class DataParserTemplate {\n    // Template method: Marked final to preserve invariant step ordering!\n    public final void processData() {\n        readRawData();\n        parse();       // Hook overridden by subclasses\n        validate();\n        saveToDatabase();\n    }\n\n    protected abstract void parse(); // Subclass provides concrete parsing\n    private void readRawData() { System.out.println(\"Reading file from disk\"); }\n    private void validate() { System.out.println(\"Validating schema\"); }\n    private void saveToDatabase() { System.out.println(\"Saving records to DB\"); }\n}\n\npublic class CsvParser extends DataParserTemplate {\n    @Override protected void parse() { System.out.println(\"Parsing CSV columns\"); }\n}\npublic class JsonParser extends DataParserTemplate {\n    @Override protected void parse() { System.out.println(\"Parsing JSON nodes\"); }\n}",
+              explanation: "DataParserTemplate locks the 4-step workflow in a final method while delegating the parse() step to CsvParser and JsonParser subclasses."
             },
-            tradeoffs: "**Compile-Time Inheritance Rigidity:**\n• Binds classes via inheritance\n• When runtime dynamic strategy swapping is needed, swap inheritance for **Strategy Pattern** composition.",
+            tradeoffs: "• **Advantages:** Eliminates duplicated boilerplate and guarantees invariant step ordering and cleanup.\n• **Pitfalls:** Relies on inheritance, which binds behavior at compile time—when you need runtime flexibility without subclassing, combine a template method with lambda callbacks (like Spring's `JdbcTemplate`).",
             theyMightAskNext: [
               {
                 "question": "How does Spring Framework use Template Method?",
-                "answer": "`JdbcTemplate`, `RestTemplate`, and `TransactionTemplate`: they handle connection acquisition, transaction commit/rollback, and cleanup, letting you supply only the query or row mapper callback."
+                "answer": "`JdbcTemplate`, `RestTemplate`, and `TransactionTemplate` manage opening connections, committing/rolling back transactions, and closing resources—letting your code supply only the query or callback."
               },
               {
                 "question": "How do Spring's `JdbcTemplate` and `TransactionTemplate` eliminate Template Method inheritance?",
-                "answer": "Instead of making your DAO subclass `AbstractJdbcOperation` to override `doInSql()`, Spring mixes **Template Method + Strategy Callback** (`jdbcTemplate.query(sql, rowMapperLambda)`), giving clean flow guarantees with lambda ergonomics!"
+                "answer": "Instead of forcing every DAO to subclass an abstract base class, Spring combines Template Method's fixed resource-handling skeleton with Strategy-style lambda callbacks (`jdbcTemplate.query(sql, rowMapper)`)."
               }
             ],
-            usedInProduction: "ETL pipelines, data import processors, and Spring `AbstractController` lifecycles.",
+            usedInProduction: "Used in ETL data ingestion pipelines, report generators, Java's `AbstractList` / `HttpServlet` (`doGet`/`doPost`), and Spring's `JdbcTemplate`.",
+            importantTakeaways: [
+              "Mark the template method **`final`** so subclasses cannot break the required step sequence.",
+              "Subclasses only fill in abstract or hook steps—the parent drives the workflow (Hollywood Principle).",
+              "Prefer **Strategy callbacks** (lambdas) over Template Method inheritance when callers need runtime flexibility."
+            ],
             relatedTopics: ["Strategy Pattern", "Factory Method", "Open/Closed Principle"]
           }
         }

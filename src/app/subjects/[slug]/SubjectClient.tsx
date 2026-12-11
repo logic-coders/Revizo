@@ -310,22 +310,6 @@ export default function SubjectWorkspaceContent({
                 • Question {activeItem.questionIndex + 1} of {activeItem.subTopic.questions.length}
               </span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                onClick={() => {
-                  const nextMark = !revised;
-                  if (isRevised(topicKey) !== nextMark) {
-                    markRevised(topicKey);
-                  }
-                  setQuestionsRevised(subTopicQuestionIds, nextMark);
-                }}
-                className={`topic-revise-pill ${revised ? "revised" : ""}`}
-                title="Mark all questions in this subtopic as completed"
-              >
-                {revised ? "✓ Subtopic Completed" : "Mark Subtopic Completed"}
-              </button>
-            </div>
           </div>
         </div>
 
@@ -335,24 +319,62 @@ export default function SubjectWorkspaceContent({
           question={activeItem.question}
           index={activeItem.questionIndex}
           onNavigateToTopic={resolveRelatedNavigation}
-          isTopicRevised={isRevised(topicKey)}
-          onToggleRevised={() => {
-            const activeQId = activeItem.question.id;
-            if (isRevised(topicKey)) {
-              // Convert legacy/topic-level flag into per-question tracking excluding the toggled question
-              markRevised(topicKey);
-              setQuestionsRevised(
-                subTopicQuestionIds.filter((id) => id !== activeQId),
-                true
-              );
-              if (isQuestionRevised(activeQId)) {
-                toggleQuestionRevised(activeQId);
-              }
-            } else {
-              toggleQuestionRevised(activeQId);
-            }
-          }}
         />
+
+        {/* Bottom Completion Bar (Read -> Understand -> Practise -> Mark as Complete) */}
+        {(() => {
+          const activeQId = activeItem.question.id;
+          const questionDone = isRevised(topicKey) || isQuestionRevised(activeQId);
+          return (
+            <div className="bottom-completion-bar">
+              <div className="bottom-completion-meta">
+                <span className="bottom-completion-title">
+                  {questionDone ? "Completed!" : "Finished reading & practicing?"}
+                </span>
+                <span className="bottom-completion-sub">
+                  {activeItem.subTopic.title} · Question {activeItem.questionIndex + 1} of{" "}
+                  {activeItem.subTopic.questions.length}
+                </span>
+              </div>
+              <div className="bottom-completion-actions">
+                <button
+                  type="button"
+                  className={`bottom-complete-btn ${questionDone ? "completed" : ""}`}
+                  onClick={() => {
+                    if (isRevised(topicKey)) {
+                      markRevised(topicKey);
+                      setQuestionsRevised(
+                        subTopicQuestionIds.filter((id) => id !== activeQId),
+                        true
+                      );
+                      if (isQuestionRevised(activeQId)) {
+                        toggleQuestionRevised(activeQId);
+                      }
+                    } else {
+                      toggleQuestionRevised(activeQId);
+                    }
+                  }}
+                >
+                  {questionDone ? "✓ Marked as Complete" : "Mark as Complete"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextMark = !revised;
+                    if (isRevised(topicKey) !== nextMark) {
+                      markRevised(topicKey);
+                    }
+                    setQuestionsRevised(subTopicQuestionIds, nextMark);
+                  }}
+                  className={`topic-revise-pill ${revised ? "revised" : ""}`}
+                  title="Mark all questions in this subtopic as completed"
+                >
+                  {revised ? "✓ Subtopic Completed" : "Mark Subtopic Complete"}
+                </button>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Next/Previous Navigation (Between Questions) */}
         {(prevItem || nextItem) && (

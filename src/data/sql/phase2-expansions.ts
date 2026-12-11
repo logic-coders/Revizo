@@ -10,13 +10,13 @@ export const sqlModelingAdditions: Question[] = [
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "**Normalization** eliminates update, insert, and delete anomalies by isolating single facts in one table (`1NF`: atomic columns, no repeating arrays; `2NF`: no partial dependency on composite PK; `3NF`: no transitive non-key -> non-key dependencies; `BCNF`: every determinant is a candidate key). **OLTP** databases target **3NF/BCNF** for write integrity; **OLAP** warehouses intentionally **denormalize** into Star Schemas (wide `fact_orders` joined cleanly to shallow `dim_product`/`dim_customer`) or duplicate hot display columns (`author_name` on `posts`) to eliminate cross-shard joins on read-heavy workloads.",
+        "Normalization splits tables so each fact lives in one place (`1NF` through `BCNF`), protecting OLTP databases from conflicting updates. Denormalization deliberately duplicates read-heavy fields—such as Star Schemas in OLAP warehouses—to eliminate expensive joins.",
       whyItExists:
-        "Storing `customer_city` on every `order` row in an OLTP database causes partial updates when a customer moves; conversely, normalizing 12 joins across sharded tables ruins feed/analytics read P99.",
-      whatItIs:
-        "Normal Form progression (`1NF -> BCNF`) alongside OLTP vs OLAP dimensional modeling trade-offs.",
+        "Storing `customer_city` on every row of an `orders` table forces thousands of updates when a customer moves and leaves conflicting records if an update fails halfway. Conversely, normalizing analytics warehouses across 12 tables forces costly multi-way joins on billion-row scans.",
       mentalModel:
-        "**3NF** follows `'The key, the whole key (2NF), and nothing but the key (3NF)'`. Storing a snapshot copy of `unit_price` inside `order_items` isn't bad normalization—it's intentional **historical snapshot denormalization** so later catalog edits never rewrite past receipts!",
+        "Remember 3NF as: \"The key (`1NF`), the whole key (`2NF`), and nothing but the key (`3NF`).\" Copying `unit_price` onto `order_items` is not a normalization mistake—it is a frozen historical snapshot so future catalog price changes never rewrite old receipts.",
+      whatItIs:
+        "Relational schema design balances write integrity against read speed by moving up normal forms for transactional cores (OLTP) and selectively denormalizing for analytics (OLAP).\n\n**Step-by-Step Normalization (`Orders` Example):**\n1. **1NF (Atomic Cells):** Every cell holds a single value—no comma-separated lists like `items = 'Laptop, Mouse'`.\n2. **2NF (Whole Composite Key):** Every non-key column must depend on the *entire* primary key. In `order_items(order_id, product_id, product_name)`, `product_name` depends only on `product_id`, so move it to `products`.\n3. **3NF (No Transitive Dependencies):** Non-key columns cannot depend on other non-key columns. In `employees(emp_id, dept_id, dept_name)`, `dept_name` depends on `dept_id`, not `emp_id`—move `dept_name` to `departments`.\n4. **BCNF (Every Determinant Is a Superkey):** Tightens 3NF for rare multi-key tables so no column determines only *part* of a candidate key.\n\n**Strategic Denormalization (`OLTP` vs `OLAP`):**\n• **OLTP Snapshots & Hot Counters:** Keep `snapshot_price_cents` on `order_items` (immutable history) or cache `orders_count` when avoiding joins matters.\n• **OLAP Star vs Snowflake Schema:** Warehouses like Snowflake and BigQuery flatten dimensions into a **Star Schema** (one wide `fact_orders` table joined to shallow `dim_customer` and `dim_product` tables), whereas a **Snowflake Schema** normalizes dimensions further (`dim_product -> dim_category`) at the cost of extra joins.",
       comparisonTable: {
         title: "Normal Forms Quick Reference (1NF through BCNF)",
         headers: ["Form", "Rule Enforced", "Violation Example"],
@@ -44,24 +44,25 @@ CREATE TABLE order_items (
     PRIMARY KEY (order_id, product_id)
 );`,
         explanation:
-          "Keeping `snapshot_price_cents` on `order_items` captures what the buyer actually paid at checkout—unlike duplicating mutable `products.name`, which belongs in `products`."
+          "`products.name` stays normalized in `products`, while `snapshot_price_cents` is intentionally captured on `order_items` so past receipts remain accurate after future catalog price updates."
       },
       tradeoffs:
-        "Denormalization cuts `JOIN` CPU and allows zero-join reads, yet shifts consistency burden onto application code or Debezium CDC whenever source fields change.",
+        "• **Normalization (3NF/BCNF):** Fast, anomaly-free writes with minimal storage duplication, yet reporting queries require more joins.\n• **Denormalization (Star Schema / Cached Fields):** Eliminates cross-table joins for fast reads and analytics, yet pushes sync responsibility onto application code, triggers, or CDC pipelines whenever source attributes change.",
       usedInProduction:
-        "Production FinTech/ERP OLTP cores enforce strict **3NF** in PostgreSQL; Snowflake/BigQuery/ClickHouse analytical marts denormalize into **Star Schema / One-Big-Table (OBT)** layouts.",
+        "FinTech and ERP OLTP databases enforce 3NF in PostgreSQL for write integrity, while streaming CDC pipelines land data into Star Schema or One-Big-Table (OBT) marts in Snowflake, BigQuery, and ClickHouse.",
       importantTakeaways: [
-        "Remember the phrase: **1NF (atomic), 2NF (whole key), 3NF (nothing but the key)**.",
-        "Always check whether a duplicated field is a **frozen historical snapshot** (`paid_price` -> keep!) vs a **live synced attribute** (`user_avatar` -> join or sync via CDC!)."
+        "3NF = \"The key (`1NF`), the whole key (`2NF`), and nothing but the key (`3NF`).\"",
+        "Separate **frozen historical snapshots** (`snapshot_price_cents` -> store on `order_items`) from **live attributes** (`product_name` -> keep normalized).",
+        "Use 3NF for OLTP cores and denormalized Star Schemas for read-heavy OLAP warehouses."
       ],
       followUpQuestions: [
         {
           question: "Why do OLAP warehouses like BigQuery/Snowflake prefer Denormalized Star Schemas over 3NF?",
-          answer: "Columnar OLAP engines read contiguous columns rapidly at petabyte scale and avoid expensive multi-way shuffle joins across worker nodes when attributes sit flat in Star dimension tables or OBT."
+          answer: "Columnar OLAP engines scan contiguous columns at high speed and avoid expensive cross-node shuffle joins when descriptive attributes sit flat inside Star dimension tables or One-Big-Table layouts."
         },
         {
           question: "When does JSONB in PostgreSQL break 1NF—and when is it justified?",
-          answer: "JSONB blurs strict 1NF atomic columns, yet shines for truly sparse dynamic metadata (custom SaaS form fields, audit snapshots) indexed via `GIN`, avoiding 50 mostly-NULL columns."
+          answer: "Storing structured sub-fields inside `JSONB` relaxes 1NF atomicity, which is justified for sparse, dynamic user metadata (such as custom SaaS form fields) indexed with `GIN`—saving you from adding dozens of mostly-`NULL` columns."
         }
       ],
       relatedTopics: [
@@ -79,13 +80,13 @@ CREATE TABLE order_items (
     questionType: "Comparison",
     answer: {
       quickAnswer:
-        "A standard **SQL View** is a virtual saved query executing dynamically every time it's read (zero extra storage, zero staleness, same underlying query cost). A **Materialized View** persists computed query results physically on disk—allowing B-Tree **indexes** and sub-millisecond reads on complex aggregations at the cost of periodic staleness until `REFRESH MATERIALIZED VIEW CONCURRENTLY`. **Stored Procedures** execute multi-step SQL transactions inside the DB engine (great for bulk set-based ELT, harmful when scattering core domain logic across untestable SQL scripts). **Triggers** fire automatically on `INSERT`/`UPDATE`/`DELETE`—useful for low-level audit trails, dangerous when hiding cascading writes invisibly.",
+        "A View is a saved virtual query that runs live on every read. A Materialized View caches query results physically on disk for fast, indexable reads until refreshed, while Stored Procedures run multi-step transactional SQL blocks and Triggers fire automatically on table writes.",
       whyItExists:
-        "Dashboard pages running slow `12-table JOIN GROUP BY` queries on every page reload crash primary Postgres CPUs unless cached in Redis or **Materialized Views**.",
-      whatItIs:
-        "Virtual vs persisted relational abstractions and server-side procedural DB extensions.",
+        "Re-running heavy 10-table `GROUP BY` dashboard queries on every page load saturates primary database CPUs unless cached in Materialized Views. Meanwhile, teams need to know when server-side Stored Procedures or Triggers help—and when they create hidden bugs.",
       mentalModel:
-        "A **View** is a saved recipe you still have to cook fresh every time someone orders. A **Materialized View** pre-bakes a tray of cookies every 15 minutes so customers grab one instantly!",
+        "A View is a saved recipe you cook fresh on every order. A Materialized View pre-bakes a tray of cookies every 15 minutes so readers grab one instantly, while a Trigger is an automatic tripwire attached to `INSERT`/`UPDATE`/`DELETE`.",
+      whatItIs:
+        "These four database objects encapsulate query and write logic directly inside the database server, each with distinct performance and maintainability traits.\n\n**How Each Object Works:**\n1. **Standard View (`CREATE VIEW`):** Stores only SQL text (`0` extra row storage). Always 100% real-time, great for hiding sensitive columns (`ssn`, `password_hash`) and simplifying repeated joins—but provides zero speedup.\n2. **Materialized View (`CREATE MATERIALIZED VIEW`):** Persists computed rows on disk and supports B-Tree indexes (`< 5 ms` reads). Data stays frozen until refreshed; pairing a `UNIQUE INDEX` with `REFRESH MATERIALIZED VIEW CONCURRENTLY` refreshes rows without blocking live readers.\n3. **Stored Procedures (`CALL proc()`):** Execute multi-statement SQL blocks inside the DB with `COMMIT`/`ROLLBACK` support—handy for bulk set-based backfills, risky when core domain rules get buried outside Git-tested application services.\n4. **Triggers (`BEFORE`/`AFTER INSERT|UPDATE|DELETE`):** Automatically run on every row or statement change—great for lightweight `updated_at` timestamps or audit logs, dangerous when cascading triggers hide slow unexpected writes.",
       comparisonTable: {
         title: "SQL View vs Materialized View vs Table",
         headers: ["Feature", "Standard View", "Materialized View (Postgres)", "Base Table"],
@@ -110,24 +111,25 @@ CREATE UNIQUE INDEX idx_mv_daily_rev_pk ON mv_daily_revenue (day, merchant_id);
 -- Refresh cleanly in background cron without acquiring an ACCESS EXCLUSIVE read lock!
 REFRESH MATERIALIZED VIEW CONCURRENTLY mv_daily_revenue;`,
         explanation:
-          "Calling `REFRESH MATERIALIZED VIEW` WITHOUT `CONCURRENTLY` locks out ALL reads until the refresh finishes! Always define a `UNIQUE INDEX` and pass `CONCURRENTLY`."
+          "Without `CONCURRENTLY`, `REFRESH MATERIALIZED VIEW` locks out every reader until the refresh finishes. Adding `idx_mv_daily_rev_pk` lets Postgres diff old and new rows online with `CONCURRENTLY`."
       },
       tradeoffs:
-        "Avoid putting complex application business logic inside Database Triggers or Stored Procedures: they are hard to version-control, unit-test, debug, and horizontally scale outside the single primary database node.",
+        "• **Views & Materialized Views:** Views keep data live with zero storage, while Materialized Views trade minor staleness and refresh CPU for sub-millisecond reads.\n• **Stored Procedures & Triggers:** Eliminate network round-trips for bulk batch work or `updated_at` stamps, yet hiding core business rules in triggers or procedures makes unit testing, debugging, and horizontal scaling harder.",
       usedInProduction:
-        "SaaS analytics dashboards use PostgreSQL **Materialized Views (`CONCURRENTLY`)** for hourly rollups, and `updated_at` triggers strictly for lightweight timestamp/audit safety.",
+        "SaaS analytics dashboards use PostgreSQL Materialized Views refreshed with `CONCURRENTLY` for hourly rollups, while keeping lightweight `updated_at` triggers and putting domain logic in backend microservices.",
       importantTakeaways: [
-        "Always pair Postgres Materialized Views with a **`UNIQUE INDEX`** so you can run **`REFRESH MATERIALIZED VIEW CONCURRENTLY`** lock-free for readers.",
-        "Keep business domain rules in application microservices (Java/Python), not hidden inside SQL Triggers."
+        "Always add a `UNIQUE INDEX` to a PostgreSQL Materialized View so you can run `REFRESH MATERIALIZED VIEW CONCURRENTLY` without blocking readers.",
+        "Views simplify SQL and column security, but never speed up slow underlying joins.",
+        "Keep core business workflows in version-controlled application services rather than hidden inside database Triggers or Stored Procedures."
       ],
       followUpQuestions: [
         {
-          question: "Can you execute `INSERT`/`UPDATE` through a standard SQL View?",
-          answer: "Only simple single-table views without aggregates, `DISTINCT`, `GROUP BY`, or `UNION`; complex multi-join views are read-only unless backed by `INSTEAD OF` triggers."
+          question: "Can you execute INSERT/UPDATE through a standard SQL View?",
+          answer: "Only simple single-table views without aggregates, `DISTINCT`, `GROUP BY`, or `UNION` are directly updatable. Complex multi-join views are read-only unless backed by `INSTEAD OF` triggers."
         },
         {
-          question: "When is a CTE (`WITH`) strictly better than creating a persistent View?",
-          answer: "When the projection is specific to one report or recursive tree query (`WITH RECURSIVE`) without polluting shared database catalog schemas."
+          question: "When is a CTE (WITH) strictly better than creating a persistent View?",
+          answer: "Use a CTE when a sub-query is specific to one statement or needs `WITH RECURSIVE` traversal, avoiding unnecessary persistent views cluttering shared database schemas."
         }
       ],
       relatedTopics: [
@@ -135,7 +137,7 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY mv_daily_revenue;`,
         { title: "Covering Indexes & Execution Plans", id: "sql-covering-index-include" }
       ]
     }
-  }
+  },
 ];
 
 export const sqlPerformanceSchemaAdditions: Question[] = [
@@ -148,13 +150,15 @@ export const sqlPerformanceSchemaAdditions: Question[] = [
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "**Partitioning** splits ONE huge logical table into smaller physical sub-tables **within the same database server** (`orders_2026_11`, `orders_2026_12` by `RANGE(created_at)`). When queries include `WHERE created_at >= '2026-12-01'`, PostgreSQL's planner performs **Partition Pruning**—scanning ONLY the December partition and skipping 11 months of older indexes (`VACUUM` and `DROP PARTITION` archiving become instant `O(1)` vs painful slow `DELETE`s!). **Sharding** distributes partitions across **multiple independent database servers** once single-node CPU, IOPS, or write throughput hits physical hardware limits.",
+        "Partitioning splits one massive table into smaller physical sub-tables on the *same* server, allowing Partition Pruning to skip irrelevant chunks and enabling instant `DROP` archival. Sharding distributes data across *multiple independent* database servers once a single node hits hardware limits.",
       whyItExists:
-        "Deleting 50M old log rows from an unpartitioned 500M-row table causes massive WAL bloat and dead-tuple `VACUUM` stalls—whereas `DROP TABLE logs_2025_01` frees 200GB in 5 milliseconds!",
-      whatItIs:
-        "Single-node storage segmentation (`RANGE`/`LIST`/`HASH` partitioning) vs multi-node horizontal distribution (`Sharding`).",
+        "Deleting 50 million expired rows from an unpartitioned 500M-row table generates massive WAL logs, locks, and `VACUUM` bloat. Monthly partitioning replaces slow `DELETE`s with a 5-millisecond `DROP TABLE`, while sharding scales writes beyond one machine.",
       mentalModel:
-        "**Partitioning** splits one giant filing cabinet into monthly drawers inside ONE office room (`orders_dec`). **Sharding** opens 8 branch offices in different cities so 8 clerks handle writes simultaneously.",
+        "Partitioning splits one huge filing cabinet into monthly drawers inside a single office (`audit_events_2026_12`). Sharding opens eight branch offices in different cities so eight separate servers handle writes at once.",
+      whatItIs:
+        "Both techniques break huge datasets into manageable chunks, operating at single-node vs multi-node scale.\n\n**Step-by-Step How Partitioning Works:**\n1. **Choose a Partition Strategy:**\n   • **`RANGE`:** Continuous bounds like monthly `created_at` timestamps or ID ranges.\n   • **`LIST`:** Discrete categories like `region IN ('US', 'EU', 'APAC')`.\n   • **`HASH`:** Even spread (`hash(tenant_id) % 16`) when no natural date or region boundary fits.\n2. **Partition Pruning in Action:** When a query includes `WHERE created_at >= '2026-12-01'`, the query planner inspects child partition bounds and opens *only* `audit_events_2026_12`—skipping 11 older monthly indexes completely.\n3. **Instant Retention Cleanup:** Instead of `DELETE FROM audit_events WHERE created_at < ...`, dropping `audit_events_2026_08` unlinks the disk file immediately with zero `VACUUM` overhead.\n4. **When to Shard:** Move to multi-server Sharding (via Vitess, Citus, or app-level routing) only after partitioning, read replicas, and vertical scaling can no longer absorb write IOPS or total storage.",
+      internalWorking:
+        "1. **Plan-Time & Execution-Time Pruning:** Static constants in `WHERE` prune partitions during query planning; prepared-statement parameters (`$1`) prune partitions dynamically right as execution begins.\n2. **Global Constraint Rule:** Because each partition has its own local B-Tree index, PostgreSQL requires every `PRIMARY KEY` and `UNIQUE` index on a partitioned table to include the partition key (`(event_id, created_at)`).",
       codeDemo: {
         language: "sql",
         code: `-- Declarative Monthly RANGE Partitioning in PostgreSQL:
@@ -172,24 +176,25 @@ CREATE TABLE audit_events_2026_12 PARTITION OF audit_events
 -- Dropping expired 90-day partitions runs instantly without VACUUM/WAL bloat:
 -- DROP TABLE audit_events_2026_08;`,
         explanation:
-          "Crucial rule: every `PRIMARY KEY` / `UNIQUE` index on a PostgreSQL partitioned table MUST include the partition key (`PRIMARY KEY (event_id, created_at)`)."
+          "Any query filtering `created_at` within December scans only `audit_events_2026_12`. Remember that any `PRIMARY KEY` or `UNIQUE` constraint on `audit_events` must include `created_at`."
       },
       tradeoffs:
-        "Queries omitting the partition key in `WHERE` must fan out across ALL partitions (`scatter-gather`), becoming slower than a single unpartitioned index! Also avoid creating 10,000 tiny partitions (hurts query planner memory).",
+        "• **Partitioning:** Keeps single-node ACID joins and fast `DROP` archival, yet queries missing the partition key scan *every* partition (`scatter-gather`), and having 10,000+ tiny partitions slows planning memory.\n• **Sharding:** Breaks past single-machine CPU and write-IOPS walls, yet makes cross-shard joins, global unique constraints, and shard rebalancing complex.",
       usedInProduction:
-        "PostgreSQL native partitioning + **pg_partman** (or **TimescaleDB** hypertables) powers time-series telemetry, audit logs, and billing ledgers.",
+        "PostgreSQL native partitioning paired with `pg_partman` or TimescaleDB manages multi-billion-row telemetry, billing ledgers, and audit tables cleanly.",
       importantTakeaways: [
-        "**Partition** when your working-set B-Tree index exceeds RAM or you drop old time windows cleanly; **Shard** when writes exceed 1 machine.",
-        "Always include the partition key inside `WHERE` clauses and `UNIQUE` constraints."
+        "**Partition** when hot B-Tree indexes outgrow RAM or you need instant `DROP` retention; **Shard** when write throughput exceeds one machine.",
+        "Always include the partition key in `WHERE` filters (for pruning) and in `PRIMARY KEY` / `UNIQUE` constraints.",
+        "Size partitions sensibly (e.g., monthly or weekly)—avoid creating thousands of tiny partitions."
       ],
       followUpQuestions: [
         {
-          question: "Why does `DELETE FROM logs WHERE created_at < now() - interval '90 days'` hurt PostgreSQL far more than dropping an old partition?",
-          answer: "`DELETE` marks millions of dead tuples requiring heavy WAL writes, index cleanup, and expensive `VACUUM` passes (`bloat`), whereas `DROP TABLE old_partition` unlinks disk files immediately!"
+          question: "Why does DELETE FROM logs WHERE created_at < now() - interval '90 days' hurt PostgreSQL far more than dropping an old partition?",
+          answer: "`DELETE` marks millions of dead tuples, writes gigabytes of WAL logs, bloats indexes, and triggers heavy `AUTOVACUUM` passes—whereas `DROP TABLE old_partition` releases disk space in milliseconds with zero bloat."
         },
         {
-          question: "Difference between `RANGE`, `LIST`, and `HASH` partitioning?",
-          answer: "`RANGE` = continuous dates/IDs; `LIST` = discrete regions/tenants (`'US'`, `'EU'`); `HASH` = even spread when no natural range exists (e.g., `hash(user_id) % 16`)."
+          question: "Difference between RANGE, LIST, and HASH partitioning?",
+          answer: "`RANGE` splits continuous intervals (dates or IDs); `LIST` splits discrete values (`'US'`, `'EU'`); `HASH` spreads rows evenly across `N` buckets (`hash(user_id) % 16`) when there is no natural range or category."
         }
       ],
       relatedTopics: [
@@ -207,13 +212,13 @@ CREATE TABLE audit_events_2026_12 PARTITION OF audit_events
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Database-level **Constraints** (`NOT NULL`, `CHECK`, `UNIQUE`, `FOREIGN KEY`) enforce unbreakable invariants regardless of which script or microservice touches the table. A **Partial Index** (`WHERE deleted_at IS NULL` or `WHERE status = 'PENDING'`) dramatically shrinks index size by indexing ONLY active/rare rows—AND lets you enforce unique active emails while allowing soft-deleted historical rows (`CREATE UNIQUE INDEX uniq_active_email ON users(email) WHERE deleted_at IS NULL`)! Prevent **SQL Injection** strictly via **Parameterized Prepared Statements** (`$1`, `?`), never string interpolation—especially for dynamic `ORDER BY` columns via strict allowlists!",
+        "Partial Indexes add a `WHERE` filter so the B-Tree indexes only hot rows (such as `status = 'PENDING'`). `CHECK` and `FOREIGN KEY` constraints enforce data rules at the DB layer, while parameterized queries plus identifier allowlists prevent SQL Injection.",
       whyItExists:
-        "Soft-delete tables (`deleted_at`) fail on naive `UNIQUE(email)` when users re-register after deleting an account; Partial Unique Indexes solve it cleanly at the DB layer!",
-      whatItIs:
-        "Storage-efficient filtered indexing (`Partial Index`), relational integrity rules, and parameterized dynamic query safety.",
+        "Tables using soft deletes (`deleted_at`) break a plain `UNIQUE(email)` constraint whenever a deleted user tries to re-register, and indexing 100M finished orders just to poll 5,000 pending jobs wastes gigabytes of RAM. Meanwhile, string concatenation—especially in dynamic `ORDER BY` clauses—opens SQL injection holes.",
       mentalModel:
-        "Indexing 100M historical `DELIVERED` orders just to query the 5,000 `PENDING` orders wastes gigabytes of SSD/RAM. A **Partial Index (`WHERE status = 'PENDING'`)** builds a tiny pocket notebook containing ONLY those 5,000 active tickets!",
+        "Think of a Partial Index as carrying a pocket notebook with just the 5,000 open tasks instead of hauling around a 100-million-page archive of finished jobs.",
+      whatItIs:
+        "Combining smart indexes, table constraints, and safe query binding keeps schemas fast, consistent, and secure.\n\n**1. Partial Indexes (`WHERE ...`):**\n• **Tiny Footprint:** `CREATE INDEX idx_jobs_pending ON jobs(run_at) WHERE status = 'PENDING'` indexes only active jobs, keeping the B-Tree small enough to stay pinned in RAM.\n• **Soft-Delete Uniqueness:** `CREATE UNIQUE INDEX idx_users_active_email ON users(LOWER(email)) WHERE deleted_at IS NULL` enforces case-insensitive uniqueness among active users while letting deleted rows stay in history.\n\n**2. Database Constraints (`CHECK` & `FOREIGN KEY`):**\n• `CHECK (balance_cents >= 0)` blocks negative wallet bugs from *any* microservice or ad-hoc SQL script.\n• Prefer `ON DELETE RESTRICT` over deep `ON DELETE CASCADE` chains on core tables so deleting one parent can't silently lock and wipe millions of child rows—and always index child foreign-key columns manually in PostgreSQL.\n\n**3. SQL Injection Defense:**\n• Always pass user values via Parameterized Prepared Statements (`$1`, `?`), never string interpolation.\n• Because placeholders cannot bind column names or `ASC`/`DESC` keywords, map dynamic sort/filter parameters through a strict server-side allowlist `Map`.",
       codeDemo: {
         language: "sql",
         code: `-- 1. Soft-delete-friendly Unique Partial Index (keeps index tiny & allows re-signup!):
@@ -229,24 +234,25 @@ WHERE status = 'PENDING';
 -- 3. Domain Check Constraint (zero buggy negative balances from any client!):
 ALTER TABLE wallets ADD CONSTRAINT chk_non_negative CHECK (balance_cents >= 0);`,
         explanation:
-          "Notice `lower(email)` makes email uniqueness **case-insensitive** directly inside the index (`Expression Index`), and `WHERE deleted_at IS NULL` keeps deleted archives safely untouched."
+          "`idx_users_active_email` combines an expression (`lower(email)`) with a partial filter (`WHERE deleted_at IS NULL`) for case-insensitive active uniqueness, while `idx_jobs_pending` keeps worker queue scans tiny."
       },
       tradeoffs:
-        "`ON DELETE CASCADE` foreign keys look convenient yet can accidentally lock and wipe millions of child rows silently on one parent delete; many large OLTP schemas prefer explicit application-managed archival/soft-delete over deep `ON DELETE CASCADE` chains.",
+        "• **Partial Indexes:** Cut index RAM and write cost sharply, yet the query planner can only use a partial index if your `SELECT` includes a matching `WHERE` condition (`WHERE status = 'PENDING'`).\n• **Constraints & Cascades:** `CHECK` and `FOREIGN KEY` constraints guarantee data invariants at the lowest layer, though deep `ON DELETE CASCADE` trees risk surprise multi-table locks—prefer explicit soft deletes or `RESTRICT` on critical tables.",
       usedInProduction:
-        "Postgres job queues (`Graphile Worker`, `Oban`), multi-tenant soft-deletes, and FinTech ledger `CHECK` constraints.",
+        "PostgreSQL job runners (Graphile Worker, Oban, River) rely on partial indexes (`WHERE state = 'available'`), soft-deleted SaaS user tables use partial unique indexes, and fintech ledgers enforce `CHECK` balance invariants.",
       importantTakeaways: [
-        "Remember: `PreparedStatement` placeholders (`?`/`$1`) bind **values only**—column names and `ORDER BY` directions still require strict **whitelist `switch` mapping** to prevent SQL Injection!",
-        "Use **Partial Indexes** whenever 95%+ of rows are inactive/historical (`WHERE status = 'PENDING'`)."
+        "Use **Partial Indexes** (`WHERE status = 'PENDING'` or `WHERE deleted_at IS NULL`) whenever 95%+ of rows are inactive or archived.",
+        "`PreparedStatement` placeholders (`$1`, `?`) bind **values only**—dynamic table names, column names, and `ORDER BY` directions still require strict server-side allowlists.",
+        "Index child Foreign Key columns explicitly in PostgreSQL so parent deletes don't scan the child table."
       ],
       followUpQuestions: [
         {
-          question: "Why don't SQL `PreparedStatement` parameters protect dynamic `ORDER BY :sortColumn` clauses?",
-          answer: "Placeholders only escape literal values, NOT SQL identifiers (table/column names) or keywords (`ASC`/`DESC`). Map client sort params through a fixed server-side allowlist Map!"
+          question: "Why don't SQL PreparedStatement parameters protect dynamic ORDER BY :sortColumn clauses?",
+          answer: "Bind placeholders only escape literal values, not SQL identifiers (table/column names) or keywords (`ASC`/`DESC`). Always map user-chosen sort keys through a fixed server-side allowlist before building the query."
         },
         {
           question: "Do Foreign Keys automatically create indexes in PostgreSQL?",
-          answer: "**No!** PostgreSQL enforces uniqueness on the referenced parent PK, NOT on the child's FK column—forgetting `CREATE INDEX ON orders(customer_id)` causes slow full-table scans whenever deleting a customer!"
+          answer: "No. PostgreSQL enforces uniqueness on the parent Primary Key, not on the child's Foreign Key column—forgetting `CREATE INDEX ON orders(customer_id)` causes slow full-table scans when deleting a customer."
         }
       ],
       relatedTopics: [
@@ -264,13 +270,13 @@ ALTER TABLE wallets ADD CONSTRAINT chk_non_negative CHECK (balance_cents >= 0);`
     questionType: "Code-Based",
     answer: {
       quickAnswer:
-        "Three canonical analytical SQL queries interviewers love testing on whiteboards: **(1) Pivoting rows to columns** cleanly using `COUNT(*) FILTER (WHERE ...)` (Postgres) or `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` (cross-DB); **(2) Cohort / Next-Day Retention** using CTE `FIRST_VALUE` / `MIN(activity_date) OVER (PARTITION BY user_id)` self-joined cleanly at `signup_date + INTERVAL '1 day'`; **(3) Islands & Consecutive Streaks** via **`date - ROW_NUMBER()` grouping invariant** (identical difference `grp` groups unbroken consecutive sequences cleanly!).",
+        "Three core analytical SQL patterns handle most business reporting: `SUM(CASE WHEN ...)` or `FILTER` pivots rows into columns in one scan; window frames (`ROWS`/`RANGE`) compute 7-day rolling metrics and retention; and `dt - ROW_NUMBER()` groups unbroken consecutive streaks.",
       whyItExists:
-        "Tests real SQL fluency (`CTEs`, `Window Functions`, `Date Arithmetic`, `Conditional Aggregation`) rather than memorizing textbook definitions.",
-      whatItIs:
-        "Annotated production-ready SQL solutions for cohort retention, row-to-column pivoting, and consecutive streak detection.",
+        "Product dashboards, cohort retention funnels, and streak features require transforming flat event logs into structured cohorts, pivoted KPI columns, and consecutive date runs in a single fast database pass.",
       mentalModel:
-        "The **Islands & Gaps `ROW_NUMBER` trick**: if consecutive days `[Dec 1, Dec 2, Dec 3]` have row numbers `[1, 2, 3]`, subtracting `(date - rn)` produces the **exact same constant anchor date** (`Nov 30`) for the entire unbroken streak—a gap jumps the anchor forward!",
+        "For consecutive streaks, subtract `[1, 2, 3]` from `[Dec 1, Dec 2, Dec 3]`: every day in an unbroken streak lands on the same anchor date (`Nov 30`), while any missed day jumps the anchor forward.",
+      whatItIs:
+        "These three reusable patterns cover conditional pivoting, rolling/cohort retention, and streak detection.\n\n**1. Conditional Pivoting (`SUM(CASE ...)` / `FILTER`):**\n• Turn row categories (`status = 'PAID'`, `'REFUNDED'`) into side-by-side summary columns in one scan.\n• Example (`orders`: `PAID $100`, `REFUNDED $30`): `SUM(CASE WHEN status = 'PAID' THEN amount ELSE 0 END)` yields `paid_rev = 100`, `refund_amt = 30` cleanly across all SQL dialects (`FILTER (WHERE ...)` in Postgres).\n\n**2. 7-Day Rolling Window & Cohort Retention:**\n• For retention, find each user's first day via `MIN(activity_date) OVER (PARTITION BY user_id) AS cohort_day` (or a `signups` CTE) and check activity at `cohort_day + INTERVAL '1 day'` or `'7 days'`.\n• For 7-day rolling sums when some days have zero events, `LEFT JOIN` a `generate_series` calendar spine first (`COALESCE(rev, 0)`), then run `SUM(rev) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`.\n\n**3. Consecutive Streaks (`Islands & Gaps`):**\n• **Step 1:** Deduplicate same-day events (`SELECT DISTINCT user_id, activity_date::date AS dt`) so two logins on Dec 2 don't shift `ROW_NUMBER()`.\n• **Step 2:** Compute `dt - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY dt)::int AS streak_anchor`.\n• **Step 3:** Group by `(user_id, streak_anchor)` to get `MIN(dt)`, `MAX(dt)`, and `COUNT(*) AS streak_days`.",
       codeDemo: {
         language: "sql",
         code: `-- Pattern 1: Cross-DB Conditional Pivoting (Monthly Revenue by Status)
@@ -293,24 +299,25 @@ FROM grouped
 GROUP BY user_id, streak_anchor
 ORDER BY streak_days DESC;`,
         explanation:
-          "Deduplicating `(user_id, activity_date)` FIRST inside `distinct_days` is vital—otherwise two logins on the same calendar day shift `ROW_NUMBER()` and break the streak math!"
+          "Pattern 1 pivots `PAID` and `REFUNDED` totals into columns in one scan. Pattern 2 deduplicates `(user_id, dt)` first so `dt - ROW_NUMBER()` produces a constant anchor per unbroken streak."
       },
       tradeoffs:
-        "In analytical window queries over millions of rows, ensure an index exists matching `(partition_col, order_col)` (`CREATE INDEX ON logins(user_id, activity_date)`) so PostgreSQL avoids expensive disk external-merge sorts.",
+        "• **Advantage:** All three patterns execute in a single linear or `O(N log N)` pass without slow quadratic self-joins.\n• **Scale Consideration:** Window functions over millions of rows sort by `(user_id, activity_date)`—add an index on `(user_id, activity_date)` so PostgreSQL streams partitions in memory instead of spilling external merge sorts to disk.",
       usedInProduction:
-        "Product analytics funnels, Duolingo streak badges, SaaS D1/D7 retention KPIs, and financial monthly summary exports.",
+        "Product analytics teams power Duolingo-style streak counters, SaaS D1/D7 retention funnels, and automated monthly financial CSV exports with these patterns.",
       importantTakeaways: [
-        "Always deduplicate same-day events (`SELECT DISTINCT user_id, dt`) BEFORE applying the `dt - ROW_NUMBER()` Islands trick.",
-        "Prefer `SUM(CASE WHEN ...)` over proprietary `PIVOT` syntax for portable SQL across PostgreSQL, MySQL, Snowflake, and BigQuery."
+        "Always deduplicate `(user_id, dt)` with `DISTINCT` before subtracting `ROW_NUMBER()` in Islands & Gaps streak queries.",
+        "Prefer `SUM(CASE WHEN ...)` for portable cross-database pivoting, or `FILTER (WHERE ...)` in PostgreSQL/SQLite.",
+        "Fill missing calendar dates with a `generate_series` spine before applying `ROWS BETWEEN 6 PRECEDING` rolling averages."
       ],
       followUpQuestions: [
         {
           question: "How do you compute a 7-day rolling revenue sum per day cleanly even when some days have 0 orders?",
-          answer: "Generate a continuous calendar spine via `generate_series(min_dt, max_dt, '1 day')`, `LEFT JOIN` daily totals (`COALESCE(rev, 0)`), then run `SUM(rev) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`!"
+          answer: "Generate a continuous calendar spine via `generate_series(min_dt, max_dt, '1 day')`, `LEFT JOIN` daily totals with `COALESCE(rev, 0)`, and then run `SUM(rev) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`."
         },
         {
-          question: "Why choose `ROWS BETWEEN 6 PRECEDING` vs `RANGE BETWEEN`?",
-          answer: "`ROWS` counts exact physical preceding rows (reliable with unique dates); `RANGE` groups ties or interprets interval offsets (`INTERVAL '6 days' PRECEDING`) safely even when calendar gaps exist!"
+          question: "Why choose ROWS BETWEEN 6 PRECEDING vs RANGE BETWEEN?",
+          answer: "`ROWS` counts exact preceding rows (ideal once dates are unique via a calendar spine); `RANGE` groups ties and supports time-interval offsets like `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW` in PostgreSQL 11+ even when calendar gaps exist."
         }
       ],
       relatedTopics: [

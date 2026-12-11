@@ -22,12 +22,9 @@ export default function QuestionCard({
   question,
   index,
   onNavigateToTopic,
-  isTopicRevised = false,
-  onToggleRevised,
 }: QuestionCardProps) {
-  const { toggleBookmark, isBookmarked, toggleQuestionRevised, isQuestionRevised } = useBookmarks();
+  const { toggleBookmark, isBookmarked } = useBookmarks();
   const bookmarked = isBookmarked(question.id);
-  const questionRevised = isTopicRevised || isQuestionRevised(question.id);
 
   const [lldViewTab, setLldViewTab] = useState<"both" | "class" | "flow">("both");
   const [hldViewTab, setHldViewTab] = useState<"both" | "network" | "flow">("both");
@@ -150,22 +147,6 @@ export default function QuestionCard({
               </div>
             )}
           </div>
-          <button
-            type="button"
-            className={`revise-btn ${questionRevised ? "revised" : ""}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (onToggleRevised) {
-                onToggleRevised();
-              } else {
-                toggleQuestionRevised(question.id);
-              }
-            }}
-            aria-label={questionRevised ? "Marked as revised" : "Mark question as revised"}
-            title={questionRevised ? "Click to unmark as revised" : "Mark this question as revised"}
-          >
-            {questionRevised ? "✓ Completed" : "Mark Completed"}
-          </button>
           <button
             type="button"
             className={`bookmark-btn ${bookmarked ? "bookmarked" : ""}`}

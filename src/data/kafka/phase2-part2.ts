@@ -10,13 +10,27 @@ export const kafkaExpandedPart2: Question[] = [
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "Normal `delete` retention drops entire old `.log` segments once `retention.ms` (default 7 days) expires. **Log Compaction (`cleanup.policy=compact`)** runs a background Cleaner Thread ensuring Kafka retains at least the **latest known value for every unique Record Key forever**—turning a Kafka topic into a replayable durable Key-Value table (`__consumer_offsets`, `user-profiles`, `KTable` state!). To actually remove a deleted entity permanently from a compacted topic, producers publish a **Tombstone Record (`key, value=null`)**, which survives for `delete.retention.ms` (default 24h) so consumers observe deletion before the Cleaner strips the key completely.",
+        "Log Compaction (`cleanup.policy=compact`) keeps at least the latest value for every unique message key forever instead of deleting segments after 7 days. To permanently delete a key, publish a Tombstone record (`value=null`), which stays visible for `delete.retention.ms` before the cleaner removes it.",
       whyItExists:
-        "Explains how `__consumer_offsets`, Kafka Connect configs, and stateful microservices reconstruct full local snapshots from Kafka cleanly without infinite disk growth.",
+        "Time-based deletion (`delete`) eventually erases old state, making it impossible to rebuild a user profile table or consumer offset map from scratch after a service restart; keeping every historical update forever would fill up broker disks.",
       whatItIs:
-        "Key-based deduplication background cleaner over closed log segments plus tombstone deletion windows.",
+        "How Log Compaction deduplicates keys on disk and handles deletions:\n\n" +
+        "1. **How Compaction Works on Closed Segments**:\n" +
+        "   • Normal `delete` retention drops entire `.log` files older than `retention.ms` (7 days by default).\n" +
+        "   • With `cleanup.policy=compact`, a background **Log Cleaner** thread reads closed older segments (never the active segment receiving live writes) and keeps only the newest record for each key.\n" +
+        "   • For example, if `user_42` receives updates `v1`, `v2`, and `v3` over a month, compaction rewrites the closed segments to store only `v3`.\n\n" +
+        "2. **Deleting Keys With Tombstones (`value = null`)**:\n" +
+        "   • Because Kafka logs are append-only, you cannot erase a key in place—instead, publish a record with `key=\"user_42\"` and `value=null` (a **Tombstone**).\n" +
+        "   • The cleaner preserves that tombstone for `delete.retention.ms` (default 24 hours) so offline consumers still observe the deletion before the key is stripped completely.\n\n" +
+        "3. **When to Combine `cleanup.policy=compact,delete`**:\n" +
+        "   • Use `compact,delete` when you want only the latest value per key *plus* an upper age limit (say 90 days) so abandoned accounts or idle sessions still expire automatically.",
       mentalModel:
-        "`delete` retention shreds every old newspaper after 7 days. `compact` retention keeps ONLY the most recent edition of every customer's profile page in the binder indefinitely—unless you file a blank page (`Tombstone value=null`) erasing that customer after 24 hours.",
+        "`delete` retention shreds every newspaper after 7 days. `compact` retention keeps a binder holding only the latest edition of each customer's profile page forever—unless you insert a blank removal slip (`value=null`) that stays for 24 hours so everyone sees the customer left.",
+      internalWorking:
+        "1. The Log Cleaner monitors the dirty ratio (`dirty bytes / total bytes`); once it crosses `min.cleanable.dirty.ratio` (default 0.5, or tuned to 0.3), compaction runs.\n" +
+        "2. It builds an in-memory hash map (`OffsetMap`) mapping each key's hash to its highest offset in the dirty tail.\n" +
+        "3. It copies closed segments forward, dropping older offsets for any key whose hash points to a newer offset.\n" +
+        "4. Records inside the active head segment are never compacted until the segment rolls.",
       codeDemo: {
         language: "text",
         code: `# Create compacted + time-bounded changelog topic cleanly:
@@ -29,24 +43,26 @@ kafka-topics.sh --create --topic user-state-changelog \\
 # Tombstone deletion from Java producer:
 # producer.send(new ProducerRecord<>("user-state-changelog", "user_42", null));`,
         explanation:
-          "Compaction NEVER modifies the active head `.log` segment receiving live writes—only closed older segments get rewritten by the Cleaner thread."
+          "Configures compaction to run once 30% of the log is dirty and retains tombstones for 24 hours (`86400000ms`). Compaction only rewrites closed segments, leaving the active write segment untouched."
       },
       tradeoffs:
-        "Note that sending null-key messages to a `compact` topic crashes broker validation! Also combining `cleanup.policy=compact,delete` keeps latest keys up to `retention.ms` while still auto-pruning inactive records older than e.g. 90 days.",
+        "• **Advantages:** Turns a Kafka topic into a durable, replayable key-value changelog (`__consumer_offsets`, `KTable` state) without unbounded disk growth.\n" +
+        "• **Limitations & Pitfalls:** Every record in a compacted topic must have a non-null key (null keys crash the cleaner thread), and consumers reading from offset `0` may temporarily see multiple versions of a key from the uncompacted tail before seeing the latest one.",
       usedInProduction:
-        "Kafka internal `__consumer_offsets`, Kafka Streams RocksDB changelogs, and user-profile state distribution across microservices.",
+        "Kafka's internal `__consumer_offsets` topic, Kafka Streams RocksDB changelogs, Kafka Connect config topics, and microservice reference-data snapshots all rely on `cleanup.policy=compact`.",
       importantTakeaways: [
-        "Every record in a `cleanup.policy=compact` topic MUST have a non-null **Key**.",
-        "Delete keys using **Tombstones (`value = null`)** and allow consumers `delete.retention.ms` (24h default) to observe the delete!"
+        "Every message sent to a `cleanup.policy=compact` topic must carry a non-null key.",
+        "Delete entries with tombstones (`value=null`) and ensure consumers reconnect within `delete.retention.ms` (24h default) to see deletes.",
+        "Use `compact,delete` to keep only the latest value per key while still auto-pruning inactive keys past `retention.ms`."
       ],
       followUpQuestions: [
         {
           question: "Does a newly restarted consumer reading a compacted topic still temporarily see multiple older values for the same key?",
-          answer: "Yes—records sitting inside the active head segment or uncompacted tail haven't been compacted yet, so consumers replay chronologically and apply the last value idempotently!"
+          answer: "Yes. Records in the active segment or uncompacted tail haven't been cleaned yet, so a consumer reading from the beginning receives updates chronologically and applies the last value idempotently."
         },
         {
           question: "What causes Log Cleaner threads to crash and fill up broker disks silently?",
-          answer: "Sending oversized keys or unkeyed records (`null` key) to compacted topics stalls the cleaner thread unless broker monitoring alerts on `kafka-log-cleaner` thread death!"
+          answer: "Publishing unkeyed records (`key=null`) or oversized records to a compacted topic, or running out of cleaner dedupe buffer memory, can halt the cleaner thread—always alert on Log Cleaner thread health and uncleanable partitions."
         }
       ],
       relatedTopics: [
@@ -64,13 +80,22 @@ kafka-topics.sh --create --topic user-state-changelog \\
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "If `record.key() != null`, Kafka's default partitioner hashes **`Utils.toPositive(Utils.murmur2(keyBytes)) % numPartitions`**—guaranteeing all events sharing `orderId` hit the same partition in strict chronological order. If `record.key() == null`, modern Kafka uses the **Adaptive StickyPartitioner** (accumulating messages onto ONE sticky partition until `batch.size` fills or `linger.ms` fires, rather than old Round-Robin's wasteful 1-message micro-batches!). When one viral customer (`tenant=mega`) causes a **Hot Partition**, apply **Key Salting (`mega#0..#3`)** if strict global ordering across all `mega` events isn't needed—or isolate VIP tenants onto dedicated topics.",
+        "Keyed records route deterministically via `murmur2(key) % numPartitions` to keep per-key order, while null-key records use the Sticky Partitioner to fill full batches on one partition before rotating. Fix hot-partition skew with key salting (`tenant#0..3`) or custom partitioners.",
       whyItExists:
-        "Directly links producer partitioning math to Partition Skew consumer lag and throughput batching efficiency.",
+        "Poor partition routing either scatters unkeyed events into tiny inefficient 1-message batches or funnels a mega-tenant's entire traffic onto one overloaded partition while the rest of the cluster sits idle.",
       whatItIs:
-        "Deterministic key routing (`murmur2`), batch-friendly null-key stickiness, and hot-partition skew remediation.",
+        "How Kafka chooses a partition for each record and how to handle skew:\n\n" +
+        "1. **Keyed Records (`murmur2(key) % numPartitions`)**:\n" +
+        "   • When you pass a key (such as `orderId`), Kafka hashes the key bytes with `murmur2` modulo `numPartitions`.\n" +
+        "   • Every update for `order_101` lands in the exact same partition in strict chronological order.\n\n" +
+        "2. **Null-Key Records (`StickyPartitioner`)**:\n" +
+        "   • Older Kafka rotated null-key records round-robin one message at a time, producing tiny batches and weak compression.\n" +
+        "   • Since Kafka 2.4+, the **Sticky Partitioner** sends null-key records to a single partition until the batch fills (`batch.size`) or `linger.ms` expires, then picks a new partition—boosting throughput and compression.\n\n" +
+        "3. **Custom Partitioners & Hot-Partition Fixes**:\n" +
+        "   • If one VIP customer (`TENANT-AMAZON`) generates 60% of topic traffic, hashing by `tenantId` overloads one partition.\n" +
+        "   • Fix this with **Key Salting** (`TENANT-AMAZON#0..3` when global tenant order isn't needed), by keying on a finer entity (`tenantId:orderId`), or by writing a custom `Partitioner` that gives VIP keys dedicated lanes.",
       mentalModel:
-        "Old Round-Robin dealt 1 card to each of 12 tables endlessly (sending 12 half-empty trucks!). StickyPartitioner fills Table #1's entire box before switching cleanly to Table #2!",
+        "Old round-robin dealt 1 card to each of 12 tables endlessly, dispatching 12 nearly empty delivery trucks. StickyPartitioner fills Table 1's entire shipping box before switching cleanly to Table 2.",
       codeDemo: {
         language: "java",
         code: `// Custom Partitioner Isolating VIP Tenants onto Dedicated Partitions [0..1]
@@ -86,24 +111,26 @@ public class TenantTierPartitioner implements Partitioner {
     @Override public void configure(Map<String, ?> configs) {}
 }`,
         explanation:
-          "Never use Java's `String.hashCode()` across heterogeneous languages (Python/Go clients compute different hashes!)—standardize on `murmur2` cross-language if non-JVM producers publish to the same keyed topic."
+          "Routes `VIP:` keys to partitions `0–1` and standard keys across `2..N`. Note: avoid Java's `String.hashCode()` if Python or Go producers also write to the same keyed topic—use `murmur2` consistently across languages."
       },
       tradeoffs:
-        "Adding more partitions (`6 -> 24`) increases parallelism ceiling, yet shrinks per-partition batch sizes, increases KRaft metadata & open `.log` file handles, and alters `murmur2(key) % N` mappings!",
+        "• **Advantages:** Keyed hashing preserves entity ordering, StickyPartitioner maximizes batch compression, and custom partitioners isolate noisy tenants.\n" +
+        "• **Limitations & Pitfalls:** Increasing partition counts later (`6 -> 24`) changes `murmur2(key) % N` (temporarily scrambling per-key routing) and adds broker metadata and open file overhead.",
       usedInProduction:
-        "Multi-tenant SaaS event buses isolate noisy enterprise customers (`TenantPartitioner`) and salt high-throughput IoT keys (`deviceId#bucket`).",
+        "Multi-tenant SaaS platforms use custom `TenantPartitioner` classes to isolate noisy enterprise accounts, and IoT pipelines salt heavy keys (`deviceId#bucket`) across partitions.",
       importantTakeaways: [
-        "Null-key Kafka producers automatically use **Sticky Partitioning** since Kafka 2.4+ (`3x+` lower CPU/latency!).",
-        "Always check **Partition Skew** (`consumer lag concentrated on 1 partition out of 12`) whenever keying by `tenantId` or `countryCode`!"
+        "Null-key producers automatically use the Sticky Partitioner in Kafka 2.4+ for much better batching and lower CPU.",
+        "Always check for hot-partition skew whenever you key by coarse attributes like `tenantId` or `countryCode`.",
+        "Use the same hash algorithm (`murmur2`) across polyglot producers if they share a keyed topic."
       ],
       followUpQuestions: [
         {
           question: "Why does increasing partitions on an existing topic break relative ordering for keyed messages?",
-          answer: "`hash(key) % 6` vs `hash(key) % 12` routes the same `user_42` key to a different partition—new V2 updates might be consumed concurrently BEFORE old V1 messages still sitting in the original partition!"
+          answer: "Changing `numPartitions` from 6 to 12 changes `hash(key) % N`, so new events for `user_42` route to a new partition and can be processed concurrently before older events still sitting in the original partition."
         },
         {
           question: "How many partitions should you pick when creating a new Kafka topic?",
-          answer: "Estimate `max(TargetThroughput / SinglePartitionConsumerRate, ExpectedMaxParallelConsumerPods)`—typically 6–24 partitions for medium microservices (avoid 1,000 tiny idle partitions per service!)."
+          answer: "Start with `max(targetThroughput / singlePartitionRate, maxExpectedConsumerPods)`—typically 6–24 partitions for medium microservices, avoiding hundreds of tiny idle partitions."
         }
       ],
       relatedTopics: [
@@ -121,13 +148,29 @@ public class TenantTierPartitioner implements Partitioner {
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "**LEO (Log End Offset)** is the next offset to be written on a replica's local log (`Leader LEO = 105`, lagging `Follower LEO = 102`). **HW (High Watermark)** is the minimum LEO across ALL **ISR replicas** (`HW = 102`)—Kafka strictly forbids Consumers from reading past `HW` so consumers NEVER observe uncommitted messages that could vanish during a sudden Leader crash! Modern Kafka replaces naive HW truncation with **Leader Epoch checkpoints** (preventing silent divergence if old Leader and Follower restart in rapid succession).",
+        "Log End Offset (LEO) is the next offset to be written on a replica, while High Watermark (HW) is the lowest LEO across all In-Sync Replicas (ISR). Consumers can only read up to HW so they never see uncommitted records, and Leader Epoch checkpoints keep logs consistent across crashes.",
       whyItExists:
-        "Senior distributed systems probe understanding *why* consumers don't see `acks=all` messages until followers fetch AND report back cleanly.",
+        "If consumers could read a leader's latest offset before followers replicated it, a sudden leader crash would make already-consumed events vanish from history. Naive watermark truncation also risked data loss during simultaneous broker restarts.",
       whatItIs:
-        "Distributed log replication cursor mechanics (`LEO` vs `HW` vs `LeaderEpoch`).",
+        "How Kafka tracks replication progress and prevents log divergence:\n\n" +
+        "1. **Log End Offset (`LEO`) vs High Watermark (`HW`)**:\n" +
+        "   • Every replica (Leader and each Follower) maintains its own **LEO**, which is `last_written_offset + 1`.\n" +
+        "   • Suppose Broker 1 (Leader) has offsets `0..104` (`LEO=105`), Broker 2 has `0..103` (`LEO=104`), and Broker 3 has `0..101` (`LEO=102`).\n" +
+        "   • The **High Watermark** is the minimum LEO across all ISR members: `min(105, 104, 102) = 102`.\n" +
+        "   • Consumers can only read offsets `0..101` (`< HW`) until Broker 3 catches up and the Leader propagates the new HW.\n\n" +
+        "2. **Two-Round Replication Visibility**:\n" +
+        "   • Follower pulls offsets `102..104` on Fetch #1, and reports its new LEO (`105`) on Fetch #2.\n" +
+        "   • Only after Fetch #2 does the Leader raise `HW` to `105` and inform followers so consumers can read `102..104`.\n\n" +
+        "3. **Leader Epoch Truncation (Preventing Divergence)**:\n" +
+        "   • In old Kafka, if a follower restarted before receiving the latest HW bump, it truncated blindly back to its stale local HW, risking lost writes or diverging logs.\n" +
+        "   • Modern Kafka stores `(leaderEpoch, startOffset)` pairs in a `leader-epoch-checkpoint` file so followers query the exact epoch boundary from the new leader before truncating only truly uncommitted records.",
       mentalModel:
-        "`LEO` is how far each typist (`Leader`, `Follower 1`, `Follower 2`) has typed on their sheet. **`High Watermark (HW)`** is the last sentence that ALL ISR typists have safely typed—readers only see up to `HW`!",
+        "`LEO` is the last line each typist (Leader and Followers) has typed on their page. The **High Watermark** is the last sentence that *every* ISR typist has finished copying—readers are only handed pages up to that line.",
+      internalWorking:
+        "1. Leader appends records locally -> Leader `LEO` advances.\n" +
+        "2. Followers issue `FetchRequest(fetchOffset=followerLEO)` continuously -> Leader updates each follower's tracked `LEO` and recomputes `HW = min(ISR LEOs)`.\n" +
+        "3. Leader includes the updated `HW` in the next `FetchResponse` to followers.\n" +
+        "4. On leader change, a returning follower sends `OffsetsForLeaderEpoch` to the new leader to truncate only offsets beyond the agreed epoch boundary.",
       codeDemo: {
         language: "text",
         code: `# Partition Replication State Example (RF = 3, ISR = {B1, B2, B3}):
@@ -137,24 +180,26 @@ public class TenantTierPartitioner implements Partitioner {
 # High Watermark (HW) = min(105, 104, 102) = 102!
 # Consumer poll() ONLY receives offsets [0..101] until B3 fetches 102..104 cleanly!`,
         explanation:
-          "Because Followers must pull AND advance HW across a second fetch round-trip, a completely healthy synchronous replication adds 1 extra follower fetch cycle (`~2–5ms`) before consumers see the newly committed event."
+          "Even though offsets `102–104` are on the Leader and Follower B2, consumers stay blocked at `101` until B3 fetches them and reports back on its next fetch cycle (typically `2–5ms`)."
       },
       tradeoffs:
-        "Setting `replica.fetch.max.bytes` smaller than `message.max.bytes` causes Followers to freeze catching up cleanly (`stuck out of ISR!`)—always verify Follower fetch limits exceed topic max message size.",
+        "• **Advantages:** Guarantees consumers never read dirty leader-only writes and prevents log divergence across rapid broker failovers.\n" +
+        "• **Limitations & Pitfalls:** Two-step HW propagation adds one extra follower fetch round-trip before new records become visible to consumers; also, setting `replica.fetch.max.bytes` smaller than `message.max.bytes` prevents followers from fetching large records, stalling HW and dropping them out of the ISR.",
       usedInProduction:
-        "Apache Kafka replication engine + **KIP-392 Fetch From Closest Replica** (consumers read from same-AZ ISR follower instead of cross-AZ Leader, cutting AWS cross-AZ data transfer bills 66%!).",
+        "Kafka's replication engine pairs HW/Leader Epoch tracking with **KIP-392 Follower Fetching (`client.rack`)**, letting consumers read committed records (`< HW`) from a same-AZ follower to cut cross-AZ AWS transfer costs by up to 66%.",
       importantTakeaways: [
-        "**`LEO`** = local write tip; **`High Watermark (HW)`** = lowest LEO across ISR (consumer visibility boundary).",
-        "Kafka 2.4+ supports **Follower Fetching (`client.rack`)** so consumers in `us-east-1b` read from the local `1b` replica saving huge cross-AZ egress costs!"
+        "`LEO` is a replica's local write tip; `High Watermark (HW)` is the minimum `LEO` across the ISR and caps what consumers can read.",
+        "Leader Epoch checkpoints replaced naive HW truncation to prevent silent data loss on simultaneous broker restarts.",
+        "Use `client.rack` (Follower Fetching) to read committed data from local-AZ replicas and reduce cross-AZ network fees."
       ],
       followUpQuestions: [
         {
           question: "How does **KIP-392 Follower Fetching** work without violating `High Watermark` safety?",
-          answer: "Followers stay updated with `HW` propagated continuously by the Leader, so local-AZ replicas know safely which offsets are committed (`< HW`) and serve read-heavy consumers locally!"
+          answer: "The partition Leader continuously propagates the current `HW` to followers, so a follower in the same Availability Zone (`client.rack`) knows exactly which offsets are safely committed (`< HW`) and serves read-only consumers locally."
         },
         {
           question: "Why did legacy pre-KIP-101 High Watermark truncation risk data loss on simultaneous broker restarts?",
-          answer: "If Leader wrote offset 2 and Follower pulled offset 2 *before* receiving the HW bump, then Follower crashed and rebooted first as Leader, it truncated back to old `HW = 1`—**Leader Epoch** compares exact `(epoch, endOffset)` fences to keep committed records intact!"
+          answer: "If a follower pulled offset 2 before receiving the HW update from the leader, and both restarted with the follower elected first, the follower truncated back to its old `HW=1` and discarded offset 2. Leader Epoch checks compare exact `(epoch, endOffset)` boundaries so committed records stay intact."
         }
       ],
       relatedTopics: [
@@ -172,13 +217,21 @@ public class TenantTierPartitioner implements Partitioner {
     questionType: "Code-Based",
     answer: {
       quickAnswer:
-        "Kafka persists each Consumer Group's progress into a compacted 50-partition internal topic named **`__consumer_offsets`** (`key = (group, topic, partition) -> committedOffset`). Always disable `enable.auto.commit=false` in critical services (otherwise background timer commits offsets every 5s *before* downstream processing finishes -> **message loss on crash!**). Commit with **`commitAsync()` inside normal loops** (non-blocking high throughput) followed by **`commitSync()` inside `finally`** on graceful shutdown so the final offset never drops before exit!",
+        "Kafka stores consumer group offsets in a 50-partition compacted topic called `__consumer_offsets`. Disable `enable.auto.commit=false` so crashes don't skip unprocessed work, and combine fast `commitAsync()` inside your poll loop with a final `commitSync()` during graceful shutdown.",
       whyItExists:
-        "Explains why `enable.auto.commit=true` silently skips events on crashes and why `commitAsync()` alone risks dropping final shutdown offsets.",
+        "With `enable.auto.commit=true`, a background timer commits offsets every 5 seconds regardless of whether your database write finished—meaning a crash right after that timer permanently skips unprocessed messages.",
       whatItIs:
-        "Offset persistence internals, initial-offset bootstrap flags, and hybrid `Async + Sync-on-Shutdown` commit pattern.",
+        "How Kafka persists consumer progress and how to commit offsets safely:\n\n" +
+        "1. **Where Offsets Live (`__consumer_offsets`)**:\n" +
+        "   • Kafka stores each group's progress as `(group.id, topic, partition) -> committedOffset` inside the compacted internal `__consumer_offsets` topic.\n\n" +
+        "2. **When `auto.offset.reset` (`earliest` vs `latest`) Applies**:\n" +
+        "   • This setting only runs when Kafka has **no saved offset** for the group (brand-new group, or a quiet group whose offsets expired after `offsets.retention.minutes`, default 7 days).\n" +
+        "   • An existing group with a valid committed offset always ignores `auto.offset.reset` and resumes from its saved offset.\n\n" +
+        "3. **The Hybrid `commitAsync()` + `commitSync()` Pattern**:\n" +
+        "   • Calling `commitSync()` after every batch pauses your loop waiting for a broker ACK, while calling `commitAsync()` keeps throughput high without blocking.\n" +
+        "   • Because `commitAsync()` isn't guaranteed to finish before a pod exits, call `commitSync()` inside a `finally` block (and in `onPartitionsRevoked`) so the final offset always persists cleanly.",
       mentalModel:
-        "`auto.commit=true` stamps your homework sheet `'COMPLETED'` on a blind 5-second kitchen timer—even if you crash halfway through problem #3! Combining `commitAsync()` in the loop + `commitSync()` in `finally` keeps speed high and shutdown losses zero.",
+        "`enable.auto.commit=true` stamps your checklist 'DONE' on a blind 5-second kitchen timer—even if you tripped halfway through task #3. Using `commitAsync()` while running and `commitSync()` in `finally` keeps full speed without losing your bookmark on shutdown.",
       codeDemo: {
         language: "java",
         code: `try {
@@ -198,24 +251,26 @@ public class TenantTierPartitioner implements Partitioner {
     }
 }`,
         explanation:
-          "Never retry a failed `commitAsync()` blindly out-of-order—if async commit #1 failed temporarily while async commit #2 succeeded, retrying #1 would roll the committed offset **backward**!"
+          "Uses non-blocking `commitAsync()` after each processed batch and guarantees a final blocking `commitSync()` before closing. Never blindly retry a failed `commitAsync()`—if batch #1 fails while batch #2 succeeds, retrying #1 would move the offset backward!"
       },
       tradeoffs:
-        "Remember `offsets.retention.minutes` (default **7 days** in modern Kafka): if a quiet Consumer Group goes offline or receives 0 events for >7 days, its committed offsets expire and vanish—and next restart falls back to `auto.offset.reset` (`latest` skips everything, `earliest` replays 7 days!).",
+        "• **Advantages:** Avoids both message loss from `auto.commit=true` and round-trip stalls from `commitSync()` on every single batch.\n" +
+        "• **Limitations & Pitfalls:** For low-traffic topics that sit idle for more than `offsets.retention.minutes` (7 days default), committed offsets expire and disappear, causing the group to fall back to `auto.offset.reset` on its next poll.",
       usedInProduction:
-        "Every Spring Kafka `AckMode.MANUAL_IMMEDIATE` / `BATCH` listener and custom JVM/Go consumer loop.",
+        "Spring Kafka `AckMode.MANUAL_IMMEDIATE` / `BATCH` listeners and custom Go, Rust, and Java consumers pair manual post-DB commits with `ConsumerRebalanceListener.onPartitionsRevoked()`.",
       importantTakeaways: [
-        "Combine **`commitAsync()`** during live polling with **`commitSync()` inside `finally`** + `RebalanceListener.onPartitionsRevoked`!",
-        "Check `offsets.retention.minutes` for low-traffic topics so inactive groups don't lose committed offsets!"
+        "Set `enable.auto.commit=false` for any service that cannot afford silent message loss.",
+        "Pair `commitAsync()` in the main poll loop with `commitSync()` in `finally` and `onPartitionsRevoked()`.",
+        "Monitor `offsets.retention.minutes` on quiet topics so inactive consumer groups never lose their saved offsets."
       ],
       followUpQuestions: [
         {
           question: "Why should `ConsumerRebalanceListener.onPartitionsRevoked()` run `commitSync()` cleanly?",
-          answer: "Right before a partition moves away from this Pod during scaling, committing processed offsets synchronously prevents the incoming new Pod from re-consuming the entire last batch!"
+          answer: "Right before a rebalance moves a partition to another pod, committing processed offsets synchronously prevents the new pod from re-consuming the entire last batch you already finished."
         },
         {
           question: "How do you manually rewind a Consumer Group back to a specific timestamp after fixing a bug?",
-          answer: "Stop all group consumers cleanly, then run `kafka-consumer-groups.sh --group billing --topic orders --reset-offsets --to-datetime 2026-12-07T10:00:00.000 --execute` (uses `.timeindex`!)."
+          answer: "Stop every consumer in the group, then run `kafka-consumer-groups.sh --group billing --topic orders --reset-offsets --to-datetime 2026-12-07T10:00:00.000 --execute`, which uses `.timeindex` files to seek to the right offsets."
         }
       ],
       relatedTopics: [
@@ -233,13 +288,23 @@ public class TenantTierPartitioner implements Partitioner {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Securing multi-tenant Kafka spans 3 layers: **(1) Encryption in Transit (`SSL / TLS 1.3`)**: protects payloads between Clients <-> Brokers and inter-broker replication (remember TLS disables pure `sendfile` zero-copy!); **(2) Authentication (`SASL` or **mTLS client certificates**)**: `SASL/SCRAM-SHA-512` (salted challenge-response), `SASL/OAUTHBEARER` (JWT/OIDC tokens / AWS IAM MSK Auth), or **mTLS** (`principal = CN=service-a`); **(3) Authorization (`ACLs`)**: topic/group-level permissions restricting `Read`/`Write`/`Create` per service principal so Payment Service cannot read HR topics or forge Billing events!",
+        "Production Kafka security relies on three layers: TLS to encrypt traffic in transit, SASL or mTLS client certificates to authenticate services, and ACLs to enforce least-privilege read/write permissions per topic and consumer group.",
       whyItExists:
-        "Production clusters run strictly authenticated multi-team meshes—default plaintext port `9092` allows ANY pod inside the VPC to read PII topics or delete topics!",
+        "By default, plaintext port `9092` lets any pod inside the same network read sensitive PII topics, publish forged payment events, or delete topics—making multi-layer authentication and authorization essential in multi-team clusters.",
       whatItIs:
-        "Transport encryption, identity authentication protocols, and least-privilege resource ACL enforcement on Kafka Brokers.",
+        "The three security layers in a production Kafka cluster:\n\n" +
+        "1. **Encryption in Transit (`TLS 1.3 / SSL`)**:\n" +
+        "   • Encrypts bytes between Producers/Consumers and Brokers, as well as inter-broker replication traffic.\n" +
+        "   • Trade-off: TLS disables OS zero-copy `sendfile()` because the JVM must encrypt bytes in user space, increasing broker CPU usage slightly.\n\n" +
+        "2. **Authentication (`SASL` or `mTLS`)**:\n" +
+        "   • **`SASL/SCRAM-SHA-512`**: Salted challenge-response credentials stored in KRaft metadata so passwords can rotate without restarts (unlike `PLAIN`).\n" +
+        "   • **`SASL/OAUTHBEARER`**: Uses short-lived JWT/OIDC tokens or cloud IAM roles (such as AWS MSK IAM Auth), avoiding static passwords.\n" +
+        "   • **`mTLS`**: Both client and broker present X.509 certificates, and the client's certificate subject (`CN=billing-svc`) becomes its Kafka principal.\n\n" +
+        "3. **Authorization (`ACLs` + Secure Broker Defaults)**:\n" +
+        "   • Grant each service only what it needs—for example, `checkout-svc` gets `Write` on `orders.events`, while `billing-svc` gets `Read` on `orders.events` and `Read` on its own `billing-group`.\n" +
+        "   • Always set `allow.everyone.if.no.acl.found=false` and `auto.create.topics.enable=false` so clusters fail closed.",
       mentalModel:
-        "`TLS` locks the envelope against eavesdroppers; `SASL/mTLS` checks your passport (`who are you?`); `ACLs` check your clearance badge (`can Billing-Svc READ payments and WRITE refunds?`).",
+        "`TLS` seals the envelope so nobody on the wire can read it; `SASL` or `mTLS` checks your passport (`who are you?`); and `ACLs` check your clearance badge (`can billing-svc read orders.events under billing-group?`).",
       codeDemo: {
         language: "text",
         code: `# Least-Privilege Kafka Topic & Group ACLs Example:
@@ -252,24 +317,26 @@ kafka-acls.sh --bootstrap-server broker:9093 \\
   --add --allow-principal User:billing-svc \\
   --operation Read --topic orders.events --group billing-group`,
         explanation:
-          "Always disable `auto.create.topics.enable=false` and `allow.everyone.if.no.acl.found=false` in production so unconfigured services fail closed rather than defaulting open!"
+          "Grants `checkout-svc` write-only access and `billing-svc` read access scoped to `billing-group`. Pair with `allow.everyone.if.no.acl.found=false` so unconfigured topics default to denied."
       },
       tradeoffs:
-        "SASL/SCRAM stores salted credentials cleanly in KRaft metadata allowing live credential rotation; mTLS + AWS IAM (`OAUTHBEARER`) eliminates long-lived passwords entirely via automated Vault/cert-manager/STS rotation.",
+        "• **Advantages:** Isolates multi-team topics, prevents rogue consumers from hijacking another team's `group.id`, and satisfies compliance audits.\n" +
+        "• **Limitations & Pitfalls:** TLS removes zero-copy `sendfile()` acceleration, and managing long-lived mTLS certificates without automation (like `cert-manager` or Vault) causes sudden outage expirations.",
       usedInProduction:
-        "Confluent Cloud (`SASL_SSL`), Amazon MSK (`AWS_MSK_IAM`), and Zero-Trust Kubernetes clusters (`Strimzi` mTLS certs per microservice).",
+        "Confluent Cloud uses `SASL_SSL`, Amazon MSK clusters use `AWS_MSK_IAM` (`OAUTHBEARER`), and Kubernetes Strimzi operators issue automated short-lived mTLS certificates per service.",
       importantTakeaways: [
         "Set `allow.everyone.if.no.acl.found=false` and `auto.create.topics.enable=false` in production.",
-        "Restrict `Group` ACLs per microservice so rogue apps can't hijack another team's `group.id` and steal partitions!"
+        "Scope consumer ACLs to both the specific topic and the service's own `group.id`.",
+        "Prefer `OAUTHBEARER` (IAM/OIDC) or automated mTLS over static `SASL/PLAIN` passwords."
       ],
       followUpQuestions: [
         {
           question: "Why disable `auto.create.topics.enable=true` in production clusters?",
-          answer: "A single typo in a topic name (`order.evnts`) silently creates an unpartitioned single-replica topic (`RF=1`!) with default retention—losing data or breaking ACL policies silently."
+          answer: "A single typo in a topic name (like `order.evnts`) silently creates a 1-partition, 1-replica topic with default retention, risking data loss and bypassing your intended ACL and replication policies."
         },
         {
           question: "Can Kafka encrypt messages **At Rest** beyond disk volume encryption?",
-          answer: "Brokers rely on cloud disk/EBS KMS encryption (`storage-level`); for true **End-to-End Field-Level Encryption** where not even Kafka admins read PII (`SSN`/`Card`), encrypt fields client-side using Envelope KMS keys before publishing!"
+          answer: "Brokers rely on disk/EBS KMS encryption at the storage layer. If you need end-to-end field-level encryption where even Kafka admins cannot read PII (`SSN` or card numbers), encrypt sensitive fields client-side with envelope KMS keys before publishing."
         }
       ],
       relatedTopics: [

@@ -45,6 +45,11 @@ import { DBMS_SQL_VIEWS_PROC_TRIG_OPT_TOPICS } from "./dbms-sql-views-proc-trig-
 import { SEC_ACCESS_CRYPTO_TOPICS } from "./sec-access-crypto";
 import { SEC_DEFENSE_ATTACKS_OPS_TOPICS } from "./sec-defense-attacks-ops";
 
+// ── Cloud Computing ──────────────────────────────────────────────────────────
+import { CLOUD_FOUNDATIONS_TOPICS } from "./cloud-foundations";
+import { CLOUD_INFRA_NET_DB_TOPICS } from "./cloud-infra-net-db";
+import { CLOUD_SECURITY_OPS_TOPICS } from "./cloud-security-ops";
+
 // =============================================================================
 // 1. DATA STRUCTURES & ALGORITHMS
 // =============================================================================
@@ -210,7 +215,30 @@ export const catalogSecuritySubject: CoreCSSubject = {
 };
 
 // =============================================================================
-// All 7 assembled subjects (in display order)
+// 8. CLOUD COMPUTING & ARCHITECTURE
+// =============================================================================
+export const catalogCloudSubject: CoreCSSubject = {
+  id: "core-cs-cloud",
+  slug: "cloud",
+  title: "Cloud Computing & Architecture (AWS / Azure / GCP)",
+  shortTitle: "Cloud Computing",
+  icon: "☁️",
+  color: "#0ea5e9",
+  gradient: "linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)",
+  tagline:
+    "Cloud fundamentals, IaaS/PaaS/SaaS, virtualization & hypervisors, containers, VPC networking, IAM, HA/DR, CI/CD, IaC & Kubernetes.",
+  description:
+    "Master cloud engineering from first principles to production architecture: NIST cloud characteristics, IaaS/PaaS/SaaS/FaaS, deployment models, Type 1/2 hypervisors, full vs paravirtualization, Docker containers, VPC networking, load balancing, managed databases, IAM & KMS encryption, RPO/RTO disaster recovery, FinOps, Terraform, Kubernetes, and AWS vs Azure vs GCP comparisons.",
+  examWeightage: null,
+  topics: [
+    ...CLOUD_FOUNDATIONS_TOPICS,
+    ...CLOUD_INFRA_NET_DB_TOPICS,
+    ...CLOUD_SECURITY_OPS_TOPICS,
+  ],
+};
+
+// =============================================================================
+// All 8 assembled subjects (in display order)
 // =============================================================================
 export const catalogCoreCSSubjects: CoreCSSubject[] = [
   catalogDSASubject,
@@ -220,4 +248,5 @@ export const catalogCoreCSSubjects: CoreCSSubject[] = [
   catalogCNSubject,
   catalogDBMSSubject,
   catalogSecuritySubject,
+  catalogCloudSubject,
 ];

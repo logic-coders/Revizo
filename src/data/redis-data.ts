@@ -24,18 +24,26 @@ const baseRedisCategories: Category[] = [
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "Redis Strings are binary-safe Simple Dynamic Strings (`SDS`) storing explicit length & free capacity up to 512MB, backing atomic single-command operations like `INCR` rate counters and `SET key val NX EX` leases.",
+                  "Redis stores strings using a binary-safe struct called Simple Dynamic String (SDS) that tracks length and free space in O(1) time. Use `SET NX EX` to acquire locks atomically in one command, and `INCR` for race-free counters.",
                 mentalModel:
-                  "Unlike C strings that walk every character until `\0`, an SDS carries its exact length badge right on its cover (`O(1)` length check) and reserves spare growth room to avoid constant reallocations.",
+                  "Unlike standard C strings that scan every character to find the end (`\\0`), an SDS carries its exact length badge on the front cover and keeps spare buffer room so appending doesn't reallocate memory every time.",
                 whatItIs:
-                  "Redis Strings support raw UTF-8 text, serialized protobuf/JSON bytes, images, and 64-bit integers identically.\n\n" +
-                  "**Core Atomic String Operations:**\n" +
-                  "• **Counter Mutation (`INCR`, `DECRBY`):** Parses integer representations directly in RAM—atomic without multi-step client read-modify-write races\n" +
-                  "• **Atomic Compare-and-Set (`SET lock:order_9 uuid NX PX 10000`):** Sets key ONLY if absent (`NX`) with millisecond expiration (`PX`) in ONE single-threaded command!\n\n" +
-                  "**Worked Example (API Rate Limiter Counter):**\n" +
-                  "Suppose user `usr_42` hits `/login` at `12:04:10`: executing `INCR rl:usr_42:1204` returns `1` on first call -> client sets `EXPIRE 120` -> subsequent calls increment atomically cleanly up to threshold `10`.",
+                  "How SDS stores strings under the hood and why atomic string commands matter:\n\n" +
+                  "1. **Simple Dynamic String (`SDS`) Internals**:\n" +
+                  "   • An `SDS` header stores `len` (used bytes), `alloc` (allocated buffer), and `flags`, followed by the raw byte array—making `STRLEN` an `O(1)` lookup and allowing binary data like Protobuf or images containing `\\0` bytes.\n" +
+                  "   • Redis dynamically picks the most compact encoding: `int` (64-bit integer with no extra string buffer), `embstr` (strings <= 44 bytes packed in one contiguous allocation), or `raw` (separate SDS buffer up to 512 MB).\n\n" +
+                  "2. **Atomic `INCR` Counters**:\n" +
+                  "   • Running `GET` + `+ 1` + `SET` from two app servers causes lost increments under concurrency.\n" +
+                  "   • `INCR rl:usr_42:1204` parses and increments the integer directly inside Redis's single-threaded loop in one atomic step.\n\n" +
+                  "3. **Atomic Leases (`SET key value NX PX ttl`)**:\n" +
+                  "   • `NX` creates the key only if it does not exist, and `PX 10000` attaches a 10-second expiration in the same command.\n" +
+                  "   • **Example**: `SET lock:seat:A12 \"req_991a\" NX PX 30000` ensures only one checkout request grabs seat `A12` and auto-expires if that pod crashes.",
                 whyItExists:
-                  "Separating `GET` + check + `SET` across two network round-trips leaks race conditions cleanly under concurrent API traffic.",
+                  "Splitting a read-check-write or lock-and-expire sequence across separate network commands creates race conditions and permanent deadlocks when an app server crashes halfway through.",
+                internalWorking:
+                  "1. `SET \"12345\"` detects a 64-bit integer and stores it directly inside the `redisObject` pointer (`encoding=int`), saving an extra heap allocation.\n" +
+                  "2. `SET \"hello\"` (<= 44 bytes) allocates `redisObject` + `sdshdr8` together in one CPU-cache-friendly `embstr` block.\n" +
+                  "3. Longer strings use `encoding=raw`, pre-allocating extra `free` space on `APPEND` (doubling up to 1 MB) to avoid repeated `realloc()` calls.",
                 codeDemo: {
                   language: "bash",
                   code: `# 1. Atomic distributed lease (only 1 caller acquires!)
@@ -43,22 +51,28 @@ SET lock:seat:A12 "req_991a" NX PX 30000
 
 # 2. Safe release via Lua checking caller ownership first
 EVAL "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) else return 0 end" 1 lock:seat:A12 "req_991a"`,
-                  explanation: "Releasing locks via Lua prevents Worker A (whose lease expired during GC pause) from accidentally deleting Worker B's newer lock."
+                  explanation: "Releasing the lock with a Lua script checks that the caller's unique token (`req_991a`) still matches before calling `DEL`, preventing a paused worker whose lease expired from deleting another worker's newer lock."
                 },
                 tradeoffs:
-                  "• **Single String Bloat vs Hashes:** Storing 10 separate serialized profile attributes as giant 50KB strings forces downloading and deserializing all 50KB even to bump 1 timestamp; prefer **Redis Hash** (`HGET / HINCRBY`) for partial field updates!",
+                  "• **Advantages:** `O(1)` length checks, binary safety, zero-race single-command counters/locks, and tiny memory overhead for integers and short strings.\n" +
+                  "• **Limitations & Pitfalls:** Serializing an entire 50 KB user profile JSON into one String forces you to fetch and rewrite all 50 KB just to update one field—use a Redis Hash (`HGET`/`HINCRBY`) when updating partial attributes.",
                 followUpQuestions: [
                   {
                     question: "Why does `SET key val NX EX` beat running `SETNX` followed by `EXPIRE` in two commands?",
-                    answer: "If the process crashes right between `SETNX` and `EXPIRE`, that key lives forever with zero TTL—causing a permanent distributed deadlock!"
+                    answer: "If the application crashes right between `SETNX` and `EXPIRE`, the key is created with no TTL and stays locked forever. Combining `NX` and `EX` (or `PX`) in one `SET` command makes acquisition and expiration atomic."
                   },
                   {
                     question: "What are the 3 internal encodings Redis swaps dynamically for Strings?",
-                    answer: "Redis stores tiny integers up to 64 bits cleanly as `int` (`zero extra buffer`), short strings up to 44 bytes inside one contiguous memory block (`embstr`), and longer blobs as `raw` SDS structures."
+                    answer: "Redis uses `int` for 64-bit integers (no extra string buffer), `embstr` for short strings up to 44 bytes packed into one memory block, and `raw` SDS for longer strings up to 512 MB."
                   }
                 ],
                 usedInProduction:
-                  "• GitHub, Cloudflare, and Stripe use atomic Redis `INCR` / Lua String keys to track edge rate limits and distributed payment idempotency states cleanly.",
+                  "GitHub, Cloudflare, and Stripe use atomic Redis `INCR` counters for API rate limiting and `SET NX EX` with Lua release scripts for short-lived distributed leases and idempotency keys.",
+                importantTakeaways: [
+                  "SDS tracks string length in `O(1)` and safely stores arbitrary binary bytes up to 512 MB.",
+                  "Always use `SET key token NX PX ttl` instead of separate `SETNX` + `EXPIRE` calls.",
+                  "Check ownership tokens with Lua before calling `DEL` on a distributed lock."
+                ],
                 relatedTopics: ["Sets, Hashes & Sorted Sets", "Caching Patterns & Eviction", "Single-Threaded Event Loop"]
               }
             },
@@ -70,39 +84,49 @@ EVAL "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEY
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "Redis Lists are doubly-linked quicklists of compact memory `listpacks` providing `O(1)` head/tail pushes (`LPUSH`/`RPUSH`) and blocking worker consumption (`BLPOP`)—ideal for fast lightweight job queues and capped timeline buffers.",
+                  "Redis Lists store ordered elements as a doubly linked list of compact memory blocks (quicklist + listpack), giving `O(1)` pushes and pops at both ends. With blocking commands like `BRPOP` or `BLMOVE`, they power lightweight job queues and capped activity timelines.",
                 mentalModel:
-                  "Think of a spring-loaded card tray where workers insert cards at either end instantaneously (`O(1)`) while idle consumers nap silently (`BLPOP`) until a card slides in.",
+                  "Think of a spring-loaded card tray where producers slide cards into either end in `O(1)` time while idle workers sleep quietly (`BRPOP`) until a new card arrives—no busy polling required.",
                 whatItIs:
-                  "**Key List Mechanics & Operations:**\n" +
-                  "• **`LPUSH` + `LTRIM key 0 499`:** Pushes newest notification ID to front and trims list past top 500 cleanly in microseconds (`capped activity feeds!`)\n" +
-                  "• **`BRPOP queue:emails 0`:** Blocks worker sockets cleanly inside Redis `epoll` without wasting CPU busy-polling empty loops\n\n" +
-                  "**Worked Example (Social Timeline Buffer):**\n" +
-                  "When Bob tweets (`post_881`), worker runs `LPUSH timeline:alice post_881` followed by `LTRIM timeline:alice 0 799`, maintaining Alice's newest `800` feed IDs inside ~`6 KB` of RAM!",
+                  "How Redis Lists store items compactly and power queues and feeds:\n\n" +
+                  "1. **Quicklist + Listpack Storage**:\n" +
+                  "   • A plain doubly linked list wastes 16+ bytes of `prev`/`next` pointers on every small item.\n" +
+                  "   • Redis packs many items contiguously into compact byte arrays called **listpacks**, then chains those listpacks into a **quicklist**—keeping `O(1)` head/tail operations while slashing memory overhead.\n\n" +
+                  "2. **Capped Timeline Feeds (`LPUSH` + `LTRIM`)**:\n" +
+                  "   • Push a new activity ID with `LPUSH timeline:alice post_881`, then trim with `LTRIM timeline:alice 0 799` to keep only Alice's 800 newest items in ~6 KB of RAM.\n\n" +
+                  "3. **Blocking Worker Queues (`BRPOP` / `BLMOVE`)**:\n" +
+                  "   • `BRPOP queue:emails 0` parks an idle worker inside Redis's `epoll` event loop until a job arrives, eliminating wasteful polling loops.\n" +
+                  "   • For crash safety, `BLMOVE queue:pending queue:processing LEFT RIGHT 5` pops a job and places it onto a backup processing list atomically so it isn't lost if the worker crashes mid-job.",
                 whyItExists:
-                  "Gives instant `O(1)` deque semantics over memory arrays without spinning up a full Kafka broker for small ephemeral worker queues.",
+                  "Many workloads need fast `O(1)` FIFO queues or capped recent-item lists without provisioning a full Kafka cluster, while naive polling loops waste CPU and network bandwidth.",
                 codeDemo: {
                   language: "bash",
                   code: `# Reliable Queue Pattern: atomically move popped job into a processing backup list!
 BLMOVE queue:pending queue:processing LEFT RIGHT 5
 # Worker acknowledges completion:
 LREM queue:processing 1 "job_payload_json"`,
-                  explanation: "BLMOVE (replacing deprecated BRPOPLPUSH) guarantees jobs aren't lost in thin air if a worker crashes mid-processing."
+                  explanation: "`BLMOVE` (replacing deprecated `BRPOPLPUSH`) atomically moves the job into `queue:processing` before returning it, so a crashed worker doesn't lose the job; a sweeper can requeue stale items."
                 },
                 tradeoffs:
-                  "• **No Offset / Random Middle Read Efficiency:** Accessing middle element `LINDEX key 50000` walks linearly `O(N)`. Furthermore, Lists lack consumer group multi-replay cursors—use **Redis Streams** (`XREADGROUP`) when reliable fan-out delivery guarantees matter!",
+                  "• **Advantages:** `O(1)` head/tail push and pop, blocking sleep with zero busy-polling, and low memory overhead via listpacks.\n" +
+                  "• **Limitations & Pitfalls:** Accessing the middle (`LINDEX key 50000`) is `O(N)`, and popping an item removes it permanently—there are no consumer groups, offsets, or fan-out replay (use Redis Streams or Kafka when you need those).",
                 followUpQuestions: [
                   {
                     question: "When should you switch from a Redis List (`BLPOP`) to Redis Streams (`XADD`/`XREADGROUP`) or Kafka?",
-                    answer: "Lists destroy messages the instant a consumer pops them (zero fan-out history). Switch to **Redis Streams** when multiple consumer groups need independent offsets, pending ACKs, and replay recovery."
+                    answer: "Lists delete messages as soon as a worker pops them and offer no multi-group fan-out or history replay. Switch to Redis Streams (or Kafka at higher scale) when you need consumer groups, explicit ACKs, pending-message recovery, or replay."
                   },
                   {
                     question: "Why did Redis replace raw Doubly Linked Lists with Quicklist + Listpack?",
-                    answer: "Storing `prev`/`next` pointers (`16+ bytes`) on every tiny 8-byte item wastes 2x–3x RAM! Packing contiguous entries cleanly into compact Listpack nodes slashed pointer overhead drastically."
+                    answer: "Storing `prev` and `next` pointers (16+ bytes) on every small 8-byte element doubled or tripled memory usage. Packing contiguous items into listpack nodes cut pointer overhead while preserving `O(1)` end operations."
                   }
                 ],
                 usedInProduction:
-                  "• Sidekiq (Ruby), Celery (Python), and BullMQ (Node.js) use Redis Lists paired with Lua scripts cleanly to orchestrate billions of background webhook/email jobs.",
+                  "Sidekiq (Ruby), Celery (Python), and BullMQ (Node.js) pair Redis Lists with Lua scripts to orchestrate billions of background email, webhook, and image-processing jobs.",
+                importantTakeaways: [
+                  "Redis Lists deliver `O(1)` pushes/pops at both ends via quicklist + listpack storage.",
+                  "Use `BLMOVE` instead of `BRPOP` if you cannot afford to lose a job when a worker pod crashes mid-task.",
+                  "Upgrade to Redis Streams (`XREADGROUP`) when you need consumer groups, ACKs, or message replay."
+                ],
                 relatedTopics: ["Pub/Sub & Streams", "Caching Patterns & Eviction", "Sets, Hashes & Sorted Sets"]
               }
             }
@@ -120,17 +144,25 @@ LREM queue:processing 1 "job_payload_json"`,
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "A Redis `ZSET` pairs a **Hash Table** (for `O(1)` member score lookup) alongside a probabilistic **Skip List** (for `O(log N)` sorted range queries), powering real-time leaderboards, priority queues, and sliding-window rate limiters; Hashes group object fields cleanly saving RAM.",
+                  "A Redis Sorted Set (`ZSET`) combines a Hash Table for `O(1)` score lookups with a Skip List for `O(log N)` sorted ranges, making it ideal for leaderboards and sliding-window rate limiters. Hashes pack object fields compactly so you can read or update single fields in `O(1)`.",
                 mentalModel:
-                  "A Skip List is a multi-story express subway: express tracks leap cleanly over 100 players at once while local rails step precisely into exact leaderboard ranks without complex balanced Red-Black Tree rotations.",
+                  "A Skip List works like a multi-story express subway: top-level express tracks leap across hundreds of players at once, then drop down to local tracks to pinpoint an exact rank in `O(log N)` steps without tree rebalancing.",
                 whatItIs:
-                  "**Why Two Structures Back Every `ZSET`:**\n" +
-                  "• **Hash Dictionary (`dict`):** Maps `member -> score` in **`O(1)`** (`ZSCORE`)\n" +
-                  "• **Skip List (`zskiplist`):** Keeps `(score, member)` ordered cleanly across probabilistic log-layers supporting `ZRANGEBYSCORE`, `ZREVRANK`, and sliding-window trimming in **`O(log N + M)`**\n\n" +
-                  "**Worked Example (Sliding Window Log Rate Limiter):**\n" +
-                  "Store each incoming request timestamp `now_ms` inside `ZSET rl:user_77`. Every new API hit removes expired timestamps `ZREMRANGEBYSCORE rl:user_77 0 (now_ms - 60000)`, counts active entries `ZCARD`, and adds current timestamp cleanly inside ONE atomic Lua script!",
+                  "How `ZSET` and `Hash` structures work and when each one wins:\n\n" +
+                  "1. **Dual Structure Inside a `ZSET`**:\n" +
+                  "   • **Hash Table (`dict`)**: Maps `member -> score` so `ZSCORE match:season4 player_alice` runs in `O(1)`.\n" +
+                  "   • **Skip List (`zskiplist`)**: Keeps `(score, member)` entries sorted across layered forward pointers so `ZREVRANK`, `ZREVRANGE`, and `ZRANGEBYSCORE` run in `O(log N + M)`.\n" +
+                  "   • Note: Small `ZSET`s (<= 128 items, <= 64 bytes each) start in a compact `listpack` and promote automatically as they grow.\n\n" +
+                  "2. **Worked Example — Sliding-Window Rate Limiter**:\n" +
+                  "   • Store each request timestamp in `ZSET rl:user_77`. On a new request at `now_ms`, run `ZREMRANGEBYSCORE rl:user_77 0 (now_ms - 60000)` to drop old timestamps, check `ZCARD`, and `ZADD` the new timestamp inside one atomic Lua script.\n\n" +
+                  "3. **When Hashes Win (`HSET` / `HGET` / `HINCRBY`)**:\n" +
+                  "   • Use a **Hash** for structured objects like user sessions (`user:42 -> {name, plan, loginCount}`): you can update `loginCount` with `HINCRBY` in `O(1)` without downloading or re-serializing the whole object, and small Hashes use compact `listpack` encoding to save RAM.",
                 whyItExists:
-                  "Running `SELECT ... ORDER BY score DESC LIMIT 10` continuously across 10M live gamers melts SQL tables; Redis ZSET maintains exact sorted rank continuously in sub-millisecond memory.",
+                  "Running `SELECT ... ORDER BY score DESC LIMIT 10` across millions of live players overloads relational databases, while storing structured objects as giant JSON strings forces expensive full-blob rewrites on every field update.",
+                internalWorking:
+                  "1. Every Skip List node holds a `score` (64-bit float), member pointer, backward pointer (for reverse scans), and a randomized tower of forward pointers (`level 1..32`, probability 0.25 per extra level).\n" +
+                  "2. On `ZADD`, Redis updates the Hash Table (`dict`) and inserts or repositions the node in the Skip List in `O(log N)`.\n" +
+                  "3. Range queries like `ZREVRANGE 0 9` jump straight to the offset using span counts stored on each Skip List level, then walk 10 contiguous pointers.",
                 comparisonTable: {
                   title: "Redis Set vs Hash vs Sorted Set (ZSET)",
                   headers: ["Type", "Core Lookup", "Memory / Ordering", "Killer Production Use Case"],
@@ -147,22 +179,28 @@ ZADD match:season4 2850 "player_alice" 3120 "player_bob"
 ZINCRBY match:season4 150 "player_alice"   # Atomic score increment -> 3000
 ZREVRANGE match:season4 0 9 WITHSCORES     # Top 10 descending cleanly
 ZREVRANK match:season4 "player_alice"      # Instant 0-based rank in O(log N)`,
-                  explanation: "Wait zero seconds for leaderboard recalculation—scores stay continuously ordered on every update."
+                  explanation: "Maintains continuous sorted rank on every `ZADD` or `ZINCRBY` so Top-10 and player-rank queries return in sub-millisecond time without batch recalculation."
                 },
                 tradeoffs:
-                  "• **Memory Footprint Overhead:** Storing TWO structures (`dict` + `skiplist`) consumes noticeably more RAM per member than a plain Set (`~64–80+` bytes metadata overhead per member past Listpack thresholds).",
+                  "• **Advantages:** Combines `O(1)` score lookup with `O(log N)` range queries and rank lookup in one atomic structure.\n" +
+                  "• **Limitations & Pitfalls:** Keeping both a Hash Table and a Skip List uses noticeably more RAM per item (~64–80+ bytes of metadata overhead once past listpack thresholds) than a plain Set or Hash, and 64-bit `float64` scores only stay exact for integers up to `2^53`.",
                 followUpQuestions: [
                   {
                     question: "Why did Salvatore Sanfilippo choose a Skip List over a Red-Black Tree for Redis ZSET?",
-                    answer: "Skip Lists execute `ZRANGE` sequential linked-list forward scans effortlessly without parent pointer backtracking, stay far simpler to debug/lock-free extend, and hit identical `O(log N)` balanced bounds probabilistically."
+                    answer: "Skip Lists execute `ZRANGE` sequential scans by simply following level-0 pointers without complex parent-pointer backtracking, are simpler to implement and debug, and provide the same `O(log N)` search complexity probabilistically."
                   },
                   {
                     question: "How does Redis `HyperLogLog` count 100M unique visitors using strictly 12 KB of RAM?",
-                    answer: "HyperLogLog hashes user IDs and tracks max leading zero bit runs across buckets—estimating distinct cardinality within ~`0.81%` standard error using a fixed **`12 KB`** structure instead of gigabytes of Sets!"
+                    answer: "HyperLogLog hashes each visitor ID and records the longest run of leading zeros across 16,384 registers—estimating unique cardinality within ~0.81% standard error in a fixed 12 KB structure instead of gigabytes of Sets."
                   }
                 ],
                 usedInProduction:
-                  "• Gaming leaderboards (Twitch/Roblox), delayed task schedulers (`score = execute_at_unix_ts`), and Redis Geospatial `GEOADD` (internally stores 52-bit Geohashes straight inside ZSETs!).",
+                  "Twitch and Roblox power real-time leaderboards with `ZSET`s, delayed job schedulers store `execute_at_timestamp` as scores, and Redis `GEOADD` stores 52-bit Geohashes directly inside `ZSET`s.",
+                importantTakeaways: [
+                  "A `ZSET` pairs a Hash Table (`O(1)` `ZSCORE`) with a Skip List (`O(log N)` `ZRANGE`/`ZREVRANK`).",
+                  "Prefer Hashes over large JSON Strings when you frequently read or increment individual fields.",
+                  "Keep integer scores (or bit-packed score + timestamp ties) within 53 bits (`2^53`) for exact precision."
+                ],
                 relatedTopics: ["Strings & Lists", "Caching Patterns & Eviction", "Clustering & Replication"]
               }
             },
@@ -174,18 +212,20 @@ ZREVRANK match:season4 "player_alice"      # Instant 0-based rank in O(log N)`,
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "Because Redis executes commands on one main `epoll` event-loop thread, running slow `O(N)` commands (`KEYS *`, `HGETALL` on a 500k-field Hash, or synchronous `DEL` of a 5M-item Set) stalls every concurrent microservice—prevent via `SCAN`, key sharding, and async `UNLINK`.",
+                  "A Big Key is a single key holding a huge value (like a 50 MB string or a 1-million-item Hash/Set) whose `O(N)` read or synchronous `DEL` stalls Redis's single-threaded command loop. Avoid stalls by using cursor `SCAN`, splitting large keys into shards, and deleting with async `UNLINK`.",
                 mentalModel:
-                  "Imagine one ultra-fast toll booth clearing 100,000 sports cars per second (`< 1ms` each); suddenly pulling an 18-wheeler across the single booth (`KEYS *` or `50MB HGETALL`) gridlocks every car behind it completely!",
+                  "Picture one express toll booth clearing 100,000 sports cars per second in under a millisecond each. Pulling an 18-wheeler across that single booth (`KEYS *` or a 50 MB `HGETALL`) gridlocks every car behind it until timeouts cascade.",
                 whatItIs:
-                  "**Classic Single-Thread Stalls & Fixes:**\n\n" +
-                  "• **`KEYS *` Ban:** Scans the ENTIRE keyspace hash table (`O(N)`) blocking all reads/writes -> Use cursor-based **`SCAN 0 MATCH user:* COUNT 100`** incrementally!\n" +
-                  "• **Huge Aggregate `DEL` Stall:** Calling `DEL giant_set` frees millions of memory pointers synchronously on the main thread -> Use **`UNLINK giant_set`**, which removes only the key reference in `O(1)` and frees RAM on a background thread!\n" +
-                  "• **Big Key Serialization:** Never stuff `500k` fields into one Hash (`HGETALL` freezes network + main thread); shard across numbered buckets (`hash:{user % 64}`)\n\n" +
-                  "**Worked Example:**\n" +
-                  "If a company stores `1,000,000` active coupons inside one Hash `coupons:global` and a cron calls `HGETALL`, Redis stalls `400ms+` dropping Kubernetes health checks cleanly -> moving to `HSCAN` or sharded buckets restores `< 1ms` p99.",
+                  "Why Big Keys and `O(N)` commands freeze Redis and how to prevent them:\n\n" +
+                  "1. **Why One Slow Command Freezes Every Client**:\n" +
+                  "   • Redis executes commands sequentially on one main thread using an `epoll`/`kqueue` event loop.\n" +
+                  "   • Fast `O(1)` commands (`GET`, `HGET`, `INCR`) finish in microseconds, but any slow `O(N)` command keeps every other microservice waiting in line behind it.\n\n" +
+                  "2. **Three Classic Stalls & Their Fixes**:\n" +
+                  "   • **`KEYS *` -> `SCAN`**: `KEYS *` walks the entire keyspace in one blocking call. Use `SCAN 0 MATCH \"user:*\" COUNT 200` to iterate in tiny non-blocking batches.\n" +
+                  "   • **Giant `HGETALL` / `SMEMBERS` -> Shard or Paginate**: Storing 1,000,000 coupons in one Hash `coupons:global` and calling `HGETALL` freezes Redis for 400ms+ and saturates the network. Paginate with `HSCAN` or shard across buckets (`coupons:{id % 64}`).\n" +
+                  "   • **Synchronous `DEL` -> `UNLINK`**: Calling `DEL` on a 5M-item Set frees millions of heap allocations on the main thread. Calling `UNLINK` removes the key reference in `O(1)` and frees memory asynchronously on a background thread.",
                 whyItExists:
-                  "Redis's single-threaded command loop gives effortless atomicity and lock-free speed—with zero forgiveness for `O(N)` unpaged commands.",
+                  "Redis's single-threaded execution model gives lock-free atomicity and sub-millisecond speed, but leaves zero isolation if one client runs a heavy `O(N)` scan or loads a multi-megabyte Big Key.",
                 codeDemo: {
                   language: "bash",
                   code: `# BAD: Freezes Redis single main thread cleanly in production!
@@ -195,22 +235,28 @@ DEL huge_10M_entry_set
 # GOOD: Non-blocking incremental scan & async background reclaim!
 SCAN 0 MATCH "user:session:*" COUNT 200
 UNLINK huge_10M_entry_set`,
-                  explanation: "UNLINK unlinks the dict entry immediately in O(1) and defers allocator deallocation cleanly onto lazy-free background threads."
+                  explanation: "`SCAN` yields between small cursor batches so live traffic keeps flowing, and `UNLINK` detaches the key in `O(1)` while deferring memory deallocation to background lazy-free threads."
                 },
                 tradeoffs:
-                  "• **Redis 6+ I/O Threads Nuance:** Multi-threaded I/O helps *socket parsing & TLS encryption*, yet **command execution itself still runs strictly single-threaded**—big `O(N)` loops still freeze the cluster!",
+                  "• **Advantages:** Replacing `KEYS`/`DEL`/unbounded `HGETALL` with `SCAN`/`UNLINK`/bucketed keys restores predictable sub-millisecond p99 latency.\n" +
+                  "• **Limitations & Pitfalls:** Even with Redis 6+ multi-threaded I/O (`io-threads`), only socket parsing and network writes are parallelized—actual command execution remains strictly single-threaded, so Big Keys still block the event loop.",
                 followUpQuestions: [
                   {
                     question: "How do you identify hidden Big Keys safely in a live production Redis without impacting latency?",
-                    answer: "Run `redis-cli --bigkeys` (which internally uses safe `SCAN` bursts) against a **Standby Replica** rather than primary—or monitor `MEMORY USAGE key` samples cleanly."
+                    answer: "Run `redis-cli --bigkeys` (which uses throttled `SCAN` calls under the hood) against a **Read Replica** instead of the Primary, or sample individual keys with `MEMORY USAGE key`."
                   },
                   {
                     question: "What causes a Hot Key bottleneck even if the key holds just 100 bytes?",
-                    answer: "A celebrity profile key queried `200,000 req/sec` hashes strictly to ONE Redis Cluster slot/node—fix by L1 local Caffeine caching in app pods (`5s` TTL) or salting read copies (`key#0..key#9`)."
+                    answer: "A viral key queried 200,000 times/sec hashes to a single Redis Cluster shard and saturates one CPU core or NIC. Mitigate it with a short L1 local in-process cache (like Caffeine with a 5s TTL) or read replicas/key salting (`key#0..9`)."
                   }
                 ],
                 usedInProduction:
-                  "• Cloud providers (`AWS ElastiCache`, `Redis Enterprise`) disable dangerous `KEYS` / `FLUSHALL` commands natively via ACL rename-command rules in production.",
+                  "Managed Redis providers (AWS ElastiCache, Redis Cloud) disable or restrict `KEYS` and `FLUSHALL` via ACLs, and teams enable `lazyfree-lazy-eviction` and `lazyfree-lazy-expire` alongside `UNLINK`.",
+                importantTakeaways: [
+                  "Never run `KEYS *`, `FLUSHALL`, or unbounded `HGETALL`/`SMEMBERS` on large production datasets.",
+                  "Use `UNLINK` instead of `DEL` whenever removing large Sets, Hashes, Lists, or Sorted Sets.",
+                  "Redis 6/7 `io-threads` only parallelize network I/O; command execution is still single-threaded."
+                ],
                 relatedTopics: ["Clustering & Replication", "Caching Patterns & Eviction", "Single-Threaded Event Loop"]
               }
             }
@@ -235,21 +281,27 @@ UNLINK huge_10M_entry_set`,
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "RDB captures compact periodic point-in-time binary forks ideal for fast restarts & S3 backups (risks losing recent minutes on crash), AOF logs every write sequentially (`appendfsync everysec` losing <= 1s), and Modern Redis combines both via Hybrid AOF+RDB preambles.",
+                  "RDB takes compact point-in-time binary snapshots for fast restarts (risking minutes of data loss on crash), while AOF logs every write command (`appendfsync everysec` limits loss to 1 second). Hybrid persistence combines an RDB base with an AOF tail for both fast restarts and low data loss.",
                 mentalModel:
-                  "RDB takes an hourly instant polaroid of the whole store (`fast reload, misses changes since last photo`); AOF writes every receipt line into a ledger notebook (`tiny data loss window, huge book unless compacted`).",
+                  "RDB is an hourly Polaroid snapshot of the whole store (fast to inspect, misses changes since the last photo); AOF is a receipt book recording every write line by line (at most 1 second lost, slower to replay unless compacted with an RDB preamble).",
                 whatItIs:
-                  "**How Copy-on-Write (`fork()`) Protects Live Latency:**\n" +
-                  "• When triggering `BGSAVE` or `BGREWRITEAOF`, Redis calls OS **`fork()`** creating a child process sharing read-only memory pages\n" +
-                  "• Only pages mutated during saving trigger Linux **Copy-on-Write (CoW)** duplication—letting primary keep serving `< 1ms` reads/writes!\n\n" +
-                  "**3 `appendfsync` Durability Policies:**\n" +
-                  "1. `always`: `fsync()` every single command (`slowest, zero loss`)\n" +
-                  "2. `everysec` (**Production Default**): Flushes async every 1s (`fast, max 1s window loss on sudden power cut`)\n" +
-                  "3. `no`: Let OS kernel flush whenever (`risky`)\n\n" +
-                  "**Worked Recovery Example:**\n" +
-                  "Enabling `aof-use-rdb-preamble yes` writes compacted RDB snapshots cleanly at the top of the AOF file + trailing incremental commands—restarting a `40GB` cluster in `25s` instead of replaying billions of slow AOF text lines!",
+                  "How Redis persists in-memory data to disk without halting reads and writes:\n\n" +
+                  "1. **RDB Snapshots (`BGSAVE`)**:\n" +
+                  "   • Redis calls OS `fork()` to create a child process that shares memory pages via **Copy-on-Write (CoW)** and writes a compact binary `.rdb` file while the main process keeps serving `< 1ms` requests.\n" +
+                  "   • **Pros/Cons**: Fastest startup and S3 backups, but a crash loses everything written since the last snapshot.\n\n" +
+                  "2. **AOF (Append-Only File) & `appendfsync` Modes**:\n" +
+                  "   • Logs every mutating command sequentially and syncs to disk based on `appendfsync`:\n" +
+                  "     - `always`: `fsync()` after every write (safest, slowest).\n" +
+                  "     - `everysec` (default): `fsync()` once per second on a background thread (fast, loses <= 1 second on power loss).\n" +
+                  "     - `no`: lets the OS flush whenever (risky).\n\n" +
+                  "3. **Hybrid Persistence (`aof-use-rdb-preamble yes`)**:\n" +
+                  "   • On `BGREWRITEAOF` (and in Redis 7's multi-part AOF), Redis writes a compact binary RDB snapshot as the base file and appends only recent incremental commands after it—restarting a 40 GB dataset in ~25 seconds instead of replaying billions of text commands.",
                 whyItExists:
-                  "Pure in-memory caches lose warm data on OS reboots causing catastrophic DB thundering herds—structured persistence protects warm working sets & durable queues cleanly.",
+                  "Without persistence, an unexpected reboot wipes a warm Redis instance completely—sending a massive thundering herd of cache misses straight into your primary database.",
+                internalWorking:
+                  "1. On `BGSAVE` or `BGREWRITEAOF`, Redis calls `fork()` so the child sees a frozen point-in-time snapshot of virtual memory.\n" +
+                  "2. While the child writes to disk, any memory page mutated by the parent triggers Linux **Copy-on-Write**, duplicating only that 4 KB page.\n" +
+                  "3. On restart, Redis loads the RDB base preamble directly into memory and replays only the tiny trailing AOF delta.",
                 comparisonTable: {
                   title: "RDB vs AOF vs Hybrid Persistence",
                   headers: ["Mode", "Max Crash Loss", "Restart Speed", "Extra Disk / RAM Overhead"],
@@ -266,22 +318,28 @@ save 900 1
 appendonly yes
 appendfsync everysec
 aof-use-rdb-preamble yes   # Compact RDB base + incremental AOF delta tail`,
-                  explanation: "Modern Redis 7+ splits multi-part AOF into base RDB + incremental delta + manifest eliminating old rewrite CoW double-memory bugs."
+                  explanation: "Enables periodic RDB snapshots alongside Hybrid AOF (`appendfsync everysec` + `aof-use-rdb-preamble yes`). Redis 7+ stores a clean RDB base file plus incremental AOF segments so rewrites no longer buffer huge diffs in memory."
                 },
                 tradeoffs:
-                  "• **Copy-on-Write OOM Trap:** Under heavy write bursts during a `BGSAVE`, OS CoW duplicates mutated pages—ALWAYS keep maxmemory <= 50–65% of physical host RAM so forks never trigger Linux OOM killer!",
+                  "• **Advantages:** Hybrid AOF limits crash data loss to ~1 second while keeping recovery fast and RDB files easy to back up to S3.\n" +
+                  "• **Limitations & Pitfalls:** Heavy write bursts during a `fork()` trigger Copy-on-Write page duplication that can double RAM usage—always keep `maxmemory <= 50–65%` of host RAM and disable Linux Transparent Huge Pages (THP).",
                 followUpQuestions: [
                   {
                     question: "How does Linux Copy-on-Write (`fork()`) trigger unexpected latency spikes in Redis?",
-                    answer: "With Transparent Huge Pages (**THP**) enabled in Linux (`2MB` pages instead of `4KB`), modifying even ONE 10-byte key forces copying an entire `2MB` page—ALWAYS disable THP cleanly (`echo never > transparent_hugepage/enabled`)!"
+                    answer: "With Transparent Huge Pages (THP) enabled, Linux uses 2 MB pages instead of 4 KB pages. Modifying a single 10-byte key during `BGSAVE` forces the kernel to copy an entire 2 MB page, spiking latency and RAM—always disable THP (`echo never > transparent_hugepage/enabled`)."
                   },
                   {
                     question: "If you use Redis strictly as an ephemeral LRU cache backed cleanly by PostgreSQL, should persistence stay enabled?",
-                    answer: "Often **No**—disabling RDB & AOF eliminates `fork()` latency pauses and SSD wear completely; simply keep multi-AZ Replicas warm for fast zero-reboot failover."
+                    answer: "Often no. For a pure rebuildable cache, disabling RDB and AOF removes `fork()` latency spikes and disk I/O completely—rely on multi-AZ read replicas for fast failover instead."
                   }
                 ],
                 usedInProduction:
-                  "• AWS ElastiCache / Azure Cache / Redis Cloud run Multi-AZ Replicas + periodic RDB S3 snapshots + Hybrid AOF (`everysec`) for stateful sessions & rate counters.",
+                  "AWS ElastiCache, Azure Managed Redis, and Redis Cloud pair Multi-AZ replicas with Hybrid AOF (`everysec`) for stateful sessions and rate limiters, while pure caches often disable disk persistence.",
+                importantTakeaways: [
+                  "Use Hybrid AOF (`appendfsync everysec` + `aof-use-rdb-preamble yes`) when you need both <= 1s loss and fast restarts.",
+                  "Reserve 35–50% spare host RAM for `fork()` Copy-on-Write headroom and disable Linux Transparent Huge Pages.",
+                  "Pure ephemeral caches can turn off persistence and rely on Multi-AZ replicas to avoid fork overhead."
+                ],
                 relatedTopics: ["Clustering & Replication", "Caching Patterns & Eviction", "Big Keys & Event Loop"]
               }
             },
@@ -293,40 +351,53 @@ aof-use-rdb-preamble yes   # Compact RDB base + incremental AOF delta tail`,
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "Redis uses asynchronous leader-follower replication backed by an in-memory **Replication Backlog Ring Buffer** for fast partial `PSYNC` reconnects without costly full RDB transfers, plus optional `WAIT` barriers against silent async loss on failovers.",
+                  "Redis replicates asynchronously from Primary to Replicas using an in-memory circular replication backlog (`PSYNC`) so brief disconnects only stream missed offsets instead of a full RDB dump. Protect against split-brain write loss using `min-replicas-to-write` and `WAIT`.",
                 mentalModel:
-                  "Instead of shipping an entire 50GB encyclopedia whenever a follower drops Wi-Fi for 10 seconds, Primary reads its rolling clipboard backlog (`repl-backlog-size`) and mails ONLY the missed offsets!",
+                  "Instead of mailing a full 50 GB encyclopedia every time a follower's Wi-Fi drops for 10 seconds, the Primary checks its rolling clipboard (`repl-backlog-size`) and sends only the missed lines since the follower's last offset.",
                 whatItIs:
-                  "**Replication Lifecycle & Edge Traps:**\n\n" +
-                  "• **1. Initial / Full Sync:** Replica connects -> Primary forks `BGSAVE` RDB -> streams RDB + buffered live writes cleanly to Replica\n" +
-                  "• **2. Partial Resync (`PSYNC replid offset`):** Short network blips resume cleanly from offset using Primary's cyclic **Replication Backlog** (`default only 1MB—bump to 128MB–1GB in production!`)\n\n" +
-                  "**Worked Async Failover Data-Loss Scenario:**\n" +
-                  "Client writes `flash_winner_12` -> Primary ACKs `OK` -> Primary crashes 2ms later BEFORE streaming delta to Replica -> Sentinel promotes Replica -> **`flash_winner_12` vanishes permanently!**\n" +
-                  "Fix critical paths cleanly using `min-replicas-to-write 1` (refuses writes if isolated Primary loses replicas) + `WAIT numreplicas timeout`.",
+                  "How Redis keeps replicas in sync and where async replication can lose writes:\n\n" +
+                  "1. **Full Sync vs Partial Resync (`PSYNC`)**:\n" +
+                  "   • **Full Sync**: A brand-new replica forces the Primary to fork a `BGSAVE` RDB snapshot, transfer the whole dataset, and replay writes buffered during transfer.\n" +
+                  "   • **Partial Resync**: After a short blip, the replica sends `PSYNC <replid> <offset>`. If that offset is still inside the Primary's ring buffer (`repl-backlog-size`), Redis sends only the missed delta bytes.\n\n" +
+                  "2. **The Default 1 MB Backlog Trap**:\n" +
+                  "   • Redis defaults `repl-backlog-size` to just `1mb`, which wraps around in under a second under heavy writes—turning brief network hiccups into repeated full-RDB resync storms. Always size it to `256mb–1gb`.\n\n" +
+                  "3. **Async Failover Loss & Split-Brain Protection**:\n" +
+                  "   • Suppose a client writes `flash_winner_12`, the Primary replies `OK`, and then crashes 2ms later before replicating to a follower. Sentinel promotes the follower, and `flash_winner_12` disappears.\n" +
+                  "   • Set `min-replicas-to-write 1` and `min-replicas-max-lag 10` so an isolated Old Primary refuses new writes once cut off from replicas, and use `WAIT 1 100` on critical paths to block until at least 1 replica confirms receipt.",
                 whyItExists:
-                  "Default `1MB` replication backlogs wrap around in 2 seconds under heavy writes, triggering repeated full `BGSAVE` storms across the cluster during minor AZ network blips.",
+                  "Tiny replication backlogs wrap quickly during minor network blips and trigger cluster-wide full-RDB resync storms, while unguarded asynchronous primaries continue accepting phantom writes during a network partition.",
+                internalWorking:
+                  "1. Primary assigns every write a monotonically increasing byte `master_repl_offset` and appends the command to its circular `repl-backlog` buffer.\n" +
+                  "2. Replicas maintain a persistent TCP stream, apply incoming commands, and ACK their `offset` every second via `REPLCONF ACK`.\n" +
+                  "3. With **PSYNC2**, replicas also store `replid2` and `second_repl_offset` so after a failover, sibling replicas can partial-resync from the newly promoted Primary without a full dump.",
                 codeDemo: {
                   language: "bash",
                   code: `# Guard critical flash-sale / lock writes cleanly against isolated split-brain Primary!
 min-replicas-to-write 1
 min-replicas-max-lag 10
 repl-backlog-size 256mb`,
-                  explanation: "min-replicas-to-write stops a partitioned old Master from accepting phantom writes cleanly after losing cluster contact."
+                  explanation: "Forces an isolated Primary with zero healthy replicas reporting within 10s to reject writes, and enlarges the circular backlog to 256 MB so brief reconnects use fast partial `PSYNC`."
                 },
                 tradeoffs:
-                  "• **`WAIT` Blocking Trade-off:** Calling `WAIT 1 100` blocks the issuing client until 1 replica confirms receipt (`safe durability`), sacrificing sub-millisecond fire-and-forget latency (`still not full Paxos/Raft consensus!`).",
+                  "• **Advantages:** Asynchronous replication keeps write latency sub-millisecond, and a properly sized `repl-backlog-size` prevents expensive full-sync storms.\n" +
+                  "• **Limitations & Pitfalls:** Calling `WAIT 1 100` narrows the async loss window by blocking until 1 replica receives the write, but increases latency and still does not provide Raft/Paxos consensus if both nodes fail before `fsync`.",
                 followUpQuestions: [
                   {
                     question: "Does Redis Sentinel or Redis Cluster prevent 100% of split-brain lost writes compared to Raft (`etcd`)?",
-                    answer: "No—Redis replication remains fundamentally asynchronous by default (`AP-biased`). Only systems running consensus quorums like `etcd`/`ZooKeeper` guarantee strict CP linearizable locks."
+                    answer: "No. Redis replication is asynchronous by default (favoring availability and speed). Systems requiring strict linearizable consensus across network partitions should use Raft/Paxos stores like `etcd` or ZooKeeper."
                   },
                   {
                     question: "When should you enable Diskless Replication (`repl-diskless-sync yes`)?",
-                    answer: "On slow cloud EBS disks with fast `10+ Gbps` NICs—streaming RDB sockets straight over network skips slow primary disk I/O completely."
+                    answer: "Enable it on cloud instances with slow EBS disks and fast 10+ Gbps networking: the Primary streams the RDB snapshot straight over the socket to replicas without writing it to local disk first."
                   }
                 ],
                 usedInProduction:
-                  "• Financial/Flash-sale caches combine `repl-backlog-size 256mb` + `min-replicas-to-write` + `WAIT` or reconcile via persistent Postgres ledgers.",
+                  "High-throughput AWS ElastiCache and self-managed Redis clusters configure `repl-backlog-size 256mb+`, `min-replicas-to-write 1`, and `repl-diskless-sync yes`, while backing critical ledgers in PostgreSQL.",
+                importantTakeaways: [
+                  "Increase `repl-backlog-size` from the tiny 1 MB default to 256 MB–1 GB to avoid full-resync storms.",
+                  "Enable `min-replicas-to-write 1` + `min-replicas-max-lag 10` so a partitioned old Primary stops accepting writes.",
+                  "`WAIT` reduces async data-loss risk on critical writes, but Redis replication is still not Raft consensus."
+                ],
                 relatedTopics: ["Persistence (RDB / AOF)", "Clustering & Replication", "CAP & Consensus"]
               }
             }
@@ -344,19 +415,27 @@ repl-backlog-size 256mb`,
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "When RAM hits `maxmemory`, `allkeys-lru` evicts least recently accessed keys globally (using low-RAM 5-key random sampling rather than exact doubly linked lists), `allkeys-lfu` drops lowest-frequency keys cleanly with decay, and `noeviction` returns OOM errors.",
+                  "When Redis reaches `maxmemory`, `allkeys-lru` evicts least-recently-used keys globally via lightweight random sampling, `allkeys-lfu` drops least-frequently-used keys with time decay, `volatile-ttl` evicts only keys with an expiry, and `noeviction` rejects writes with an OOM error.",
                 mentalModel:
-                  "Instead of tagging every single book in a 10M-book library onto an expensive moving conveyor belt, a librarian simply glances at 5 random books, grabs the oldest untouched one, and repeats (`~99% accuracy with 0 extra pointers!`).",
+                  "Instead of wiring 10 million library books onto a giant moving conveyor belt, a librarian glances at 5 random books, removes the dustiest one, and repeats—achieving nearly exact eviction with zero extra pointer memory.",
                 whatItIs:
-                  "**8 Policies Divided Into Two Rules (`allkeys-*` vs `volatile-*`):**\n\n" +
-                  "• **`allkeys-lru` (General Cache Default):** Evicts any key approximating oldest access timestamp (`24-bit clock stored in every RedisObject header!`)\n" +
-                  "• **`allkeys-lfu`:** Tracks logarithmic Morris counter hits + decay minutes cleanly—beats LRU whenever Zipfian hot items stay hot alongside noisy one-off bulk scans!\n" +
-                  "• **`volatile-lru / volatile-ttl`:** ONLY evicts keys carrying an explicit `EXPIRE` TTL, sparing permanent lookup tables cleanly\n" +
-                  "• **`noeviction` (DB / Queue Store Default):** Rejects writes (`-OOM command not allowed`) instead of silently dropping financial/queue state!\n\n" +
-                  "**Worked Example:**\n" +
-                  "If you store BOTH job queues (no TTL) and cached product pages (TTL 1h) inside ONE Redis set to `allkeys-lru`, a traffic spike evicts your permanent job queues! Never mix cache & durable state on `allkeys-lru` (or use **`noeviction`** for queues).",
+                  "How Redis chooses which keys to drop when memory fills up:\n\n" +
+                  "1. **Four Core Policies (`allkeys-*` vs `volatile-*` vs `noeviction`)**:\n" +
+                  "   • **`allkeys-lru`**: Evicts the least recently accessed key across *every* key in Redis. Best default for a dedicated read-through cache.\n" +
+                  "   • **`allkeys-lfu`**: Tracks frequency using an 8-bit logarithmic Morris counter plus time decay—protects genuinely hot items from being flushed out by a one-off bulk scan.\n" +
+                  "   • **`volatile-lru` / `volatile-ttl`**: Only evicts keys that have an explicit `EXPIRE` TTL set, leaving permanent config keys untouched (watch out: if no keys have a TTL, this behaves like `noeviction`).\n" +
+                  "   • **`noeviction`**: Refuses memory-allocating writes with `-OOM` errors instead of dropping data—essential for queues, rate limiters, and locks.\n\n" +
+                  "2. **Why Approximated LRU/LFU Saves Gigabytes**:\n" +
+                  "   • A true exact LRU list needs 16 bytes of `prev`/`next` pointers per key (~1.6 GB wasted per 100M keys).\n" +
+                  "   • Instead, every `redisObject` stores a 24-bit clock/frequency field. When `maxmemory` is reached, Redis samples `maxmemory-samples` (default 5, or 10 for near-exact curves) random keys into a small 16-entry eviction pool and drops the coldest candidate.\n\n" +
+                  "3. **Worked Example**:\n" +
+                  "   • Never mix job queues (no TTL) and cached product pages (1h TTL) in one Redis set to `allkeys-lru`: a traffic spike will silently evict your permanent job queues!",
                 whyItExists:
-                  "Picking the wrong `maxmemory-policy` causes catastrophic silent queue data drops OR unexpected production crashes.",
+                  "Choosing the wrong `maxmemory-policy` either causes a cache to reject all new writes once full (`noeviction`) or causes a mixed queue/lock instance to silently delete active locks and jobs (`allkeys-lru`).",
+                internalWorking:
+                  "1. Every `redisObject` header reserves a 24-bit `lru` field.\n" +
+                  "2. In LRU mode, those 24 bits store a coarse last-access timestamp; in LFU mode, 16 bits track last-decrement minutes and 8 bits store a probabilistic Morris frequency counter (`0..255`, initialized at 5 for new keys).\n" +
+                  "3. On eviction, Redis draws `maxmemory-samples` keys, ranks them against a 16-slot candidate pool, and removes the single oldest or lowest-frequency entry.",
                 comparisonTable: {
                   title: "Redis Eviction Policies Guide",
                   headers: ["Policy", "Scope", "Best Use Case", "Dangerous Trap"],
@@ -373,22 +452,28 @@ repl-backlog-size 256mb`,
 maxmemory 16gb
 maxmemory-policy allkeys-lfu
 maxmemory-samples 10   # Default is 5; bumping to 10 closely matches true exact LRU/LFU!`,
-                  explanation: "Increasing maxmemory-samples from 5 -> 10 approaches mathematical exactness at negligible extra CPU."
+                  explanation: "Configures a 16 GB cache with `allkeys-lfu` and `maxmemory-samples 10`, matching theoretical LFU accuracy closely at negligible extra CPU cost."
                 },
                 tradeoffs:
-                  "• **Exact Linked List RAM Waste Saved:** Sampling `5–10` keys directly saves `16 bytes` of `prev`/`next` pointers on EVERY key—saving ~`1.6 GB` pure overhead across `100M` keys!",
+                  "• **Advantages:** Approximated sampling saves ~1.6 GB of pointer overhead per 100M keys while staying within ~1% of exact LRU/LFU behavior.\n" +
+                  "• **Limitations & Pitfalls:** Under `volatile-*`, if all TTL keys are evicted or none have TTLs, writes start failing with OOM; conversely, `allkeys-*` will drop persistent keys if you share caches with queues.",
                 followUpQuestions: [
                   {
                     question: "How does Redis LFU prevent a 6-month-old stale superstar key from camping inside RAM forever?",
-                    answer: "Redis stores a 16-bit last-decrement timestamp alongside the 8-bit logarithmic Morris frequency counter and decays frequency every `lfu-decay-time` minutes untouched cleanly!"
+                    answer: "Redis splits the 24-bit header into 16 bits for the last-decrement timestamp and 8 bits for the logarithmic Morris counter, decaying a key's frequency score every `lfu-decay-time` minutes it goes unaccessed."
                   },
                   {
                     question: "How does Redis actually delete expired TTL keys even when nobody queries them?",
-                    answer: "Two mechanisms: **Passive Lazy Expiration** deletes stale keys immediately on `GET`, AND **Active Background Sweep** samples 20 random TTL keys 10x/sec (looping harder whenever `> 25%` sampled keys are expired!)."
+                    answer: "Redis combines **Lazy Expiration** (deletes an expired key immediately if a client reads it) with **Active Expiration** (10 times per second, samples 20 random TTL keys, deletes expired ones, and repeats immediately if more than 25% were expired)."
                   }
                 ],
                 usedInProduction:
-                  "• Shopify & Twitter run `allkeys-lfu` for hot product/timeline shards (`immune to noisy crawler scans`), while running separate isolated Redis instances on `noeviction` for Celery/BullMQ queues.",
+                  "Shopify and X (Twitter) run `allkeys-lfu` for hot product and timeline caches (resisting one-off crawler scan pollution) while isolating Celery/BullMQ queues and locks onto separate `noeviction` instances.",
+                importantTakeaways: [
+                  "Use `allkeys-lfu` or `allkeys-lru` for dedicated caches, and `noeviction` for queues, locks, and rate limiters.",
+                  "Never mix durable queues/locks and evictable cache keys on the same `allkeys-*` Redis instance.",
+                  "Approximated eviction (`maxmemory-samples 5–10`) avoids 16 bytes of doubly-linked-list pointers per key."
+                ],
                 relatedTopics: ["Cache Penetration, Breakdown & Stampede", "Strings & Lists", "System Design Distributed Cache"]
               }
             },
@@ -400,21 +485,22 @@ maxmemory-samples 10   # Default is 5; bumping to 10 closely matches true exact 
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "Guard against Cache Penetration (missing ID attacks) with Bloom Filters or short-TTL `NULL` stubs, stop Hot-Key Stampede via `SingleFlight` per-key mutex locks or Probabilistic Early Refresh, and stop Mass Avalanche using randomized `TTL + jitter`.",
+                  "Stop Cache Penetration (non-existent IDs) using a Bloom Filter or short-TTL `NULL` markers, prevent Cache Stampede (one expired hot key) with `SingleFlight` coalescing or early refresh, and prevent Cache Avalanche (mass expiry) by adding random jitter to every TTL.",
                 mentalModel:
-                  "100,000 fans refreshing an expired championship scoreboard at the exact same millisecond create a Stampede hitting Postgres—put **1 elected scout (`SingleFlight`)** inside to refill the cache cleanly while everyone else waits 5ms!",
+                  "When 100,000 fans refresh an expired scoreboard at the exact same millisecond, they stampede the database. Put one elected scout (`SingleFlight`) through the door to refill the cache while the other 99,999 wait 5 milliseconds for the fresh value.",
                 whatItIs:
-                  "**Three Distinct Cache Disasters & Exact Fixes:**\n\n" +
-                  "• **1. Cache Penetration (Non-Existent IDs Hit DB Every Time):** Attacker floods `GET /users/-999` skipping Redis straight to Postgres\n" +
-                  "  - **Fix:** Place an in-memory/Redis **Bloom Filter** at gateway OR cache `NULL` markers briefly (`TTL = 60s`)\n" +
-                  "• **2. Cache Breakdown / Hot-Key Stampede (1 Viral Key Expires):** 50k concurrent threads miss ONE expired viral key simultaneously and stampede DB\n" +
-                  "  - **Fix (`SingleFlight` Lock):** Acquire per-key distributed/process lock so **ONE** thread queries DB & populates Redis while 49,999 peers wait cleanly\n" +
-                  "• **3. Cache Avalanche (Cluster Restarts or Synchronized TTL Expiry):** All `1M` product keys loaded at midnight with `TTL = 86400s` expire together next midnight!\n" +
-                  "  - **Fix:** Always add **`+ random_jitter(0..300s)`** to every bulk TTL write!\n\n" +
-                  "**Worked Example:**\n" +
-                  "Bulk warming `500,000` catalog SKUs? Never run `SETEX sku:i 3600`! Run `SETEX sku:i (3600 + rand(0, 600))` spreading expirations smoothly over a 10-minute slope.",
+                  "Three distinct cache failure modes and how to stop each one:\n\n" +
+                  "1. **Cache Penetration (Requests for Non-Existent Keys)**:\n" +
+                  "   • *What happens*: Attackers or broken clients flood `GET /users/-999`. Every request misses Redis, misses Postgres, and nothing gets cached—hammering the DB continuously.\n" +
+                  "   • *Fix*: Check a compact **Bloom Filter** (`RedisBloom`) before hitting DB, or cache a short-lived `\"__NULL__\"` sentinel (`TTL = 60s`) for missing IDs.\n\n" +
+                  "2. **Cache Stampede / Breakdown (One Viral Key Expires)**:\n" +
+                  "   • *What happens*: A celebrity profile or flash-sale SKU expires while 50,000 concurrent requests arrive, sending 50,000 identical SQL queries to Postgres.\n" +
+                  "   • *Fix*: Coalesce concurrent misses per key with in-process **`SingleFlight`** (or a short distributed mutex `SET lock:key 1 NX PX 2000`) so only one worker queries Postgres and refills Redis.\n\n" +
+                  "3. **Cache Avalanche (Mass Simultaneous Expiry or Reboot)**:\n" +
+                  "   • *What happens*: Pre-warming 500,000 SKUs at midnight with `TTL = 3600s` makes all 500,000 expire at 1:00 AM sharp, slamming the database.\n" +
+                  "   • *Fix*: Add random jitter (`SETEX sku:i (3600 + rand(0, 600))`) so expirations spread smoothly over a 10-minute window.",
                 whyItExists:
-                  "Caching masks underlying database capacity cleanly—so any failure exposing Postgres directly to raw read scale causes instant cascading outage.",
+                  "Redis normally absorbs 95%+ of read traffic, so a cache miss storm that exposes the underlying database to raw read scale causes immediate connection-pool exhaustion and cascading outages.",
                 codeDemo: {
                   language: "python",
                   code: `import random
@@ -422,22 +508,28 @@ maxmemory-samples 10   # Default is 5; bumping to 10 closely matches true exact 
 def set_with_jitter(key: str, val: str, base_ttl: int = 3600) -> None:
     jitter = random.randint(0, int(base_ttl * 0.15))   # +0..15% spread prevents Avalanche!
     redis_client.setex(key, base_ttl + jitter, val)`,
-                  explanation: "Spreading TTL across a 15% jitter window eliminates midnight simultaneous mass-expiration spikes completely."
+                  explanation: "Spreads key expirations across a +0–15% jitter window so bulk-warmed keys never expire in one synchronized midnight spike."
                 },
                 tradeoffs:
-                  "• **Bloom Filter `NULL` Trade-off:** Caching `\\\"NULL\\\"` rows wastes RAM under randomized attacker scans, whereas Bloom Filters absorb unlimited fake IDs in megabytes (`~0.1–1%` tunable false positive requiring periodic rebuild on hard deletes!).",
+                  "• **Advantages:** Bloom Filters stop invalid-ID floods in megabytes of RAM, `SingleFlight` collapses thousands of duplicate DB hits into one, and TTL jitter eliminates synchronized expiry spikes.\n" +
+                  "• **Limitations & Pitfalls:** Caching `NULL` rows can waste RAM if attackers invent millions of random fake IDs (prefer Bloom Filters there), and standard Bloom Filters don't support deletions—requiring periodic rebuilds or Counting/Cuckoo filters.",
                 followUpQuestions: [
                   {
                     question: "How does Probabilistic Early Recomputation (`XFetch`) eliminate Stampede locks cleanly?",
-                    answer: "As a hot key nears expiry (`remaining_ttl < beta * compute_time * -log(rand())`), ONE lucky reading worker proactively recomputes and refreshes the TTL *early* in background before true expiration ever happens—zero lock contention!"
+                    answer: "As a hot key approaches expiration (`remaining_ttl < beta * compute_time * -log(rand())`), one lucky reader proactively recomputes the value in the background and extends the TTL before the key actually expires—preventing stampedes with zero locks."
                   },
                   {
                     question: "How do you maintain Read-After-Write consistency with Cache-Aside?",
-                    answer: "Always update the primary database **first**, then **DELETE** (don't `SET`!) the Redis key—preventing out-of-order stale overwrites—and consider a quick `500ms` delayed double-delete cleanly on replica lag paths."
+                    answer: "Update the primary database first, then `DEL` (do not `SET`) the Redis key so concurrent readers can't overwrite newer state with stale values. In read-replica setups, pair this with a short TTL or CDC invalidation (Debezium)."
                   }
                 ],
                 usedInProduction:
-                  "• Go `golang.org/x/sync/singleflight`, Twitter Redis caches, and e-commerce flash gateways use randomized TTL jitter + Bloom Filters + SingleFlight locks systematically.",
+                  "Go `golang.org/x/sync/singleflight`, Java Caffeine coalescing, Twitter caches, and large e-commerce gateways combine Bloom Filters, `SingleFlight`, and randomized TTL jitter.",
+                importantTakeaways: [
+                  "Penetration (missing IDs) -> Bloom Filter or short-TTL `NULL` marker.",
+                  "Stampede (one hot key expires) -> `SingleFlight` coalescing, mutex lease, or early refresh (`XFetch`).",
+                  "Avalanche (many keys expire together) -> Always add random jitter to bulk TTLs."
+                ],
                 relatedTopics: ["Cache Eviction Policies", "Clustering & Replication", "System Design Caching"]
               }
             }
@@ -462,18 +554,21 @@ def set_with_jitter(key: str, val: str, base_ttl: int = 3600) -> None:
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "Redis Pub/Sub is fire-and-forget broadcast radio—if a subscriber disconnects for 1 millisecond, missed messages vanish forever; Redis Streams persist an append-only durable log supporting Consumer Groups, ACKs, and crash replay.",
+                  "Redis Pub/Sub is a fire-and-forget broadcast that drops messages for any offline subscriber. Redis Streams stores an append-only log (`XADD`) with consumer groups, explicit acknowledgments (`XACK`), and crash recovery via the Pending Entries List.",
                 mentalModel:
-                  "Pub/Sub is a live AM radio station (`miss the broadcast, miss the song forever`); Redis Streams acts like a DVR/Spotify queue saving every message cleanly with consumer group bookmarks (`PEL` + `XACK`).",
+                  "Pub/Sub is live AM radio—if your car enters a tunnel for two seconds, that part of the song is gone forever. Redis Streams works like a shared DVR queue that keeps every message and remembers which worker still hasn't finished each task.",
                 whatItIs:
-                  "**Fire-and-Forget vs Durable Consumer Groups:**\n\n" +
-                  "• **Redis Pub/Sub (`PUBLISH / SUBSCRIBE`):** Zero persistence, zero delivery guarantees, fan-out to ALL currently connected subscribers (`great for ephemeral WebSocket routing!`)\n" +
-                  "• **Redis Streams (`XADD / XREADGROUP / XACK`):** Durable time-ordered log (`ID = ms-seq`) supporting multiple independent **Consumer Groups** cleanly tracking unacknowledged in-flight events inside Pending Entries List (**PEL**)\n\n" +
-                  "**Worked Example (Chat Socket Routing vs Order Events):**\n" +
-                  "1. Use **Pub/Sub** to push live `'Alice is typing...'` indicator pings across stateless WebSocket servers (dropping if offline is totally fine!)\n" +
-                  "2. Use **Redis Streams** (`XREADGROUP`) for `'Send Receipt Email'` workers—if Worker 2 dies before `XACK`, `XAUTOCLAIM` hands the stuck receipt cleanly to Worker 1!",
+                  "When to use Pub/Sub versus Redis Streams:\n\n" +
+                  "1. **Redis Pub/Sub (`PUBLISH` / `SUBSCRIBE` — Ephemeral Fan-Out)**:\n" +
+                  "   • Redis keeps no history at all—a `PUBLISH` simply pushes bytes to sockets connected at that exact instant.\n" +
+                  "   • Great for ephemeral real-time signals like `'Alice is typing...'` across WebSocket pods where missing one ping during a pod restart doesn't matter.\n\n" +
+                  "2. **Redis Streams (`XADD` / `XREADGROUP` / `XACK` — Durable Log)**:\n" +
+                  "   • Appends entries with monotonic `<ms>-<seq>` IDs into memory (persisted via RDB/AOF if enabled) and supports independent **Consumer Groups**.\n" +
+                  "   • Every message delivered via `XREADGROUP ... >` stays tracked in that consumer's **Pending Entries List (PEL)** until the worker calls `XACK`.\n\n" +
+                  "3. **Worked Example (Order Receipt Worker Crash)**:\n" +
+                  "   • Suppose Worker 2 pulls `order_55` from `orders:stream` and crashes before sending the receipt email. Because `XACK` was never called, `order_55` remains in the PEL, and Worker 1 steals and completes it via `XAUTOCLAIM`.",
                 whyItExists:
-                  "Engineering teams frequently misuse Pub/Sub for billing or notification tasks, suffering silent unrecoverable event losses on every Kubernetes pod rolling deploy.",
+                  "Teams frequently use Redis Pub/Sub for emails, webhooks, or billing events and then suffer silent, unrecoverable message loss every time a container restarts or a network socket blips.",
                 comparisonTable: {
                   title: "Redis Pub/Sub vs Redis Streams vs Kafka",
                   headers: ["Feature", "Redis Pub/Sub", "Redis Streams", "Apache Kafka"],
@@ -491,22 +586,28 @@ XADD orders:stream MAXLEN ~ 100000 * order_id "ORD-55" amount_cents 4900
 # Worker consumes inside durable Consumer Group & explicitly ACKs
 XREADGROUP GROUP workers worker_1 COUNT 10 BLOCK 2000 STREAMS orders:stream >
 XACK orders:stream workers 173289-0`,
-                  explanation: "Using MAXLEN ~ (tilde) performs ultra-fast approximate node trimming cleanly without walking listpack internals exact count every insert."
+                  explanation: "`MAXLEN ~ 100000` trims old stream nodes approximately in `O(1)` without counting every entry, while `XREADGROUP` + `XACK` guarantees crashed workers don't lose in-flight events."
                 },
                 tradeoffs:
-                  "• **Pub/Sub Broadcast Storm in Cluster Mode:** Classic `PUBLISH` broadcasts to *every* shard node across an entire Redis Cluster even if 0 listeners live there (`fixed in Redis 7+ Sharded Pub/Sub SPUBLISH / SSUBSCRIBE`)!",
+                  "• **Advantages:** Pub/Sub delivers ultra-low-latency broadcast with zero storage cost; Streams adds reliable consumer groups, ACKs, and replay inside Redis without operating Kafka.\n" +
+                  "• **Limitations & Pitfalls:** Classic `PUBLISH` broadcasts to every node in a Redis Cluster (use Redis 7 `SPUBLISH`/`SSUBSCRIBE` Sharded Pub/Sub to scale), and Streams are bounded by RAM—use Kafka for multi-day terabyte retention.",
                 followUpQuestions: [
                   {
                     question: "How does `XAUTOCLAIM` prevent Poison Pill events or dead-worker hangs inside Redis Streams?",
-                    answer: "Workers inspect idle entries untouched in the PEL past e.g. `60s` using `XAUTOCLAIM`—if `delivery_count > 3`, divert the poison event to a Dead-Letter Stream cleanly and `XACK` it out of active queue!"
+                    answer: "Workers scan for PEL items idle longer than a threshold (for example, 60 seconds) using `XAUTOCLAIM`. If an entry's delivery counter exceeds a limit (such as `> 3`), move it to a dead-letter stream and `XACK` it out of the active queue."
                   },
                   {
                     question: "How did Redis 7 Sharded Pub/Sub (`SSUBSCRIBE`) improve Cluster fan-out scalability?",
-                    answer: "Instead of broadcasting every classic `PUBLISH` across the entire cluster gossip bus, `SPUBLISH` routes strictly to the owning hash slot shard—scaling Pub/Sub throughput horizontally cleanly!"
+                    answer: "Classic `PUBLISH` broadcasts every message across the entire cluster gossip bus even to nodes with zero subscribers. `SPUBLISH` routes messages strictly to the single shard owning that channel's hash slot, scaling throughput linearly."
                   }
                 ],
                 usedInProduction:
-                  "• Discord & Slack WebSocket edges use Pub/Sub / Sharded Pub/Sub for real-time presence routing, while lightweight microservice pipelines use Redis Streams cleanly inside `< 100k msg/s` RAM footprints.",
+                  "Discord and Slack WebSocket tiers use Pub/Sub / Sharded Pub/Sub for live typing and presence broadcasts, while lightweight microservice pipelines use Redis Streams for reliable `< 100k msg/s` event queues.",
+                importantTakeaways: [
+                  "Never use Redis Pub/Sub for work that cannot be lost during a disconnect or pod deploy.",
+                  "Use Redis Streams (`XREADGROUP` + `XACK` + `MAXLEN ~`) when you need durable consumer groups in RAM.",
+                  "In Redis Cluster 7+, prefer Sharded Pub/Sub (`SPUBLISH`/`SSUBSCRIBE`) to avoid cluster-wide broadcast storms."
+                ],
                 relatedTopics: ["Strings & Lists", "Persistence (RDB / AOF)", "Clustering & Replication"]
               }
             },
@@ -518,18 +619,22 @@ XACK orders:stream workers 173289-0`,
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "Every Redis Streams message delivered via `XREADGROUP >` enters that consumer's **Pending Entries List (PEL)** incrementing delivery counters until explicitly `XACK`'d; stalled jobs recover via `XAUTOCLAIM`, while `MAXLEN ~` caps RAM safely.",
+                  "When a worker reads a message with `XREADGROUP >`, Redis places its ID in that consumer's Pending Entries List (PEL) until `XACK` arrives. Crashed workers' orphaned tasks are reclaimed with `XAUTOCLAIM`, while `MAXLEN ~` caps stream memory.",
                 mentalModel:
-                  "Think of a restaurant order wheel: taking a ticket moves it onto Chef 2's `'In Progress'` clipboard (`PEL`). If Chef 2 goes home mid-shift, Head Chef inspects unclaimed old tickets (`XAUTOCLAIM`) and hands them cleanly to Chef 1!",
+                  "Think of a restaurant kitchen rail: pulling a ticket moves it onto Chef 2's 'In Progress' clipboard (`PEL`). If Chef 2 leaves mid-shift, the head chef grabs any ticket sitting untouched past 60 seconds (`XAUTOCLAIM`) and hands it to Chef 1.",
                 whatItIs:
-                  "**PEL State Transition Lifecycle:**\n\n" +
-                  "1. `XREADGROUP ... STREAMS key >`: Pulls brand-new undelivered entries AND appends IDs to consumer's `PEL`\n" +
-                  "2. Consumer restarts? Calling `XREADGROUP ... 0` replays *that consumer's own unfinished PEL items* automatically first!\n" +
-                  "3. Dead Pod? Sibling runs `XAUTOCLAIM key grp worker2 60000 0-0` stealing stuck items idle `> 60s`\n\n" +
-                  "**Worked Example:**\n" +
-                  "Suppose an image resizer consumes corrupt `image.heic` triggering 3 OOM crashes. On `deliveryCount >= 3` inside `XPENDING`, recovery code copies payload to `stream:dlt` + calls `XACK` cleanly stopping endless OOM loops.",
+                  "How Redis Streams handles in-flight tracking, crash recovery, and memory backpressure:\n\n" +
+                  "1. **Pending Entries List (`PEL`) Lifecycle**:\n" +
+                  "   • Calling `XREADGROUP GROUP workers pod_1 ... STREAMS jobs:stream >` reads brand-new entries and records their IDs (plus delivery timestamp and count) inside `pod_1`'s PEL.\n" +
+                  "   • Calling `XACK` removes the ID from the PEL once work finishes.\n\n" +
+                  "2. **Crash Recovery (`0` Replay vs `XAUTOCLAIM`)**:\n" +
+                  "   • If `pod_1` restarts with the same consumer name, calling `XREADGROUP ... 0` replays `pod_1`'s own unacknowledged PEL entries first before reading new `>` messages.\n" +
+                  "   • If `pod_1` is gone permanently (autoscaled down or spot-terminated), healthy `pod_9` runs `XAUTOCLAIM jobs:stream workers pod_9 60000 0-0` to claim entries idle longer than 60 seconds.\n\n" +
+                  "3. **Poison Pills & Memory Trimming**:\n" +
+                  "   • Check `delivery_count` via `XPENDING`: if a corrupt job crashes 3 workers in a row, copy it to `jobs:dlq` and `XACK` it.\n" +
+                  "   • Cap stream RAM with `XADD ... MAXLEN ~ 100000` (approximate trimming), and remember to `XACK` old items—unacknowledged PEL references stay in RAM even if stream entries are trimmed.",
                 whyItExists:
-                  "Without `PEL` tracking and `XAUTOCLAIM` ownership transfers, Kubernetes autoscaling scale-in terminations silently leave half-finished user requests orphaned forever.",
+                  "Without explicit PEL tracking and `XAUTOCLAIM` ownership handoff, Kubernetes scale-ins and container crashes silently leave half-finished background jobs stranded forever.",
                 codeDemo: {
                   language: "python",
                   code: `# Reclaim tasks orphaned > 60s on crashed consumer pods cleanly
@@ -537,22 +642,28 @@ next_start, claimed, _ = r.xautoclaim("jobs:stream", "workers", "pod_9", min_idl
 for msg_id, fields in claimed:
     process_or_route_to_dlq(msg_id, fields)
     r.xack("jobs:stream", "workers", msg_id)`,
-                  explanation: "Reclaiming orphaned PEL items keeps background pipelines reliable even under spot-instance Spot/Fargate preemptions."
+                  explanation: "Reclaims any PEL task untouched for over 60 seconds onto `pod_9`, processes it (or sends repeat failures to a DLQ), and calls `XACK` so it doesn't leak in the PEL."
                 },
                 tradeoffs:
-                  "• **Unbounded PEL Memory Growth:** Forgetting `XACK` leaves millions of ID references pinned inside RAM's PEL tree even AFTER `XADD MAXLEN ~` trims old stream entries!",
+                  "• **Advantages:** Provides reliable at-least-once consumer groups, delivery counters, and fast in-memory crash recovery without running a separate message broker.\n" +
+                  "• **Limitations & Pitfalls:** Forgetting to call `XACK` leaks PEL entries in RAM indefinitely even after `MAXLEN ~` trims old stream entries, and overly aggressive `MAXLEN` can trim messages before slow consumers read them.",
                 followUpQuestions: [
                   {
                     question: "What happens if `XTRIM` evicts an entry before slow consumers read it?",
-                    answer: "Those consumers silently skip past trimmed IDs cleanly (`gap` in stream)—size `MAXLEN ~` generously (`e.g. peak_rate * 24h`) and alert on consumer lag (`XPENDING` / `XLEN`)!"
+                    answer: "Slow consumers simply skip over the trimmed gap and resume from the oldest remaining entry. Size `MAXLEN ~` generously (for example, peak rate × 24 hours) and alert on `XLEN` and `XPENDING` lag."
                   },
                   {
                     question: "Why use `Streams` + Redis over Postgres `SELECT ... FOR UPDATE SKIP LOCKED` for medium queues?",
-                    answer: "Redis Streams sustain `100k+ ops/sec` sub-millisecond in RAM cleanly without Postgres VACUUM bloat—whereas Postgres `SKIP LOCKED` wins when transactions must share ACID joins cleanly with business tables."
+                    answer: "Redis Streams handles 100k+ ops/sec in memory without Postgres dead-tuple `VACUUM` overhead, whereas Postgres `SKIP LOCKED` is better when queue jobs must commit atomically inside the same SQL transaction as business tables."
                   }
                 ],
                 usedInProduction:
-                  "• Distributed Python/Node workers, AI agent SSE replay buffers (like `run_events:{run_id}`), and IoT ingestion telemetry buffers.",
+                  "Python/Node background workers, AI agent SSE replay buffers (`run_events:{run_id}`), and IoT telemetry ingestion buffers use `XREADGROUP` + `XAUTOCLAIM` + `MAXLEN ~`.",
+                importantTakeaways: [
+                  "Always call `XACK` (even after diverting a poison pill to a DLQ) so the PEL does not leak RAM.",
+                  "Run a periodic `XAUTOCLAIM` loop to rescue tasks orphaned by crashed or scaled-in pods.",
+                  "Use `XPENDING` delivery counts to break infinite retry loops on corrupt payloads."
+                ],
                 relatedTopics: ["Pub/Sub vs Streams", "Strings & Lists", "Clustering & Replication"]
               }
             }
@@ -570,39 +681,53 @@ for msg_id, fields in claimed:
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "Redis Cluster maps every key deterministically via `CRC16(key) % 16384` onto one of `16,384` Hash Slots distributed across Primary nodes, using `{hash_tag}` braces to colocate multi-key Lua/MGET calls on one slot and Gossip majority voting for automatic failover.",
+                  "Redis Cluster divides the keyspace into 16,384 Hash Slots (`CRC16(key) % 16384`) distributed across Primary nodes, uses `{hash_tag}` braces to keep multi-key commands on the same shard, and handles failover via cluster gossip majority voting.",
                 mentalModel:
-                  "Instead of dynamic naive `hash(k) % N` (which scrambles 90% of keys when adding 1 box), all nodes permanently partition 16,384 numbered mailboxes (`Master A: 0–5460`, `Master B: 5461–10922`, `Master C: 10923–16383`)—adding Master D simply transfers a slice cleanly!",
+                  "Instead of `hash(k) % N` (which scrambles almost every key whenever you add one server), Redis permanently divides the keyspace into 16,384 numbered mailboxes (`Master A: 0–5460`, `Master B: 5461–10922`, `Master C: 10923–16383`)—adding a fourth master simply transfers a slice of mailboxes.",
                 whatItIs:
-                  "**Slot Routing & Resharding Mechanics:**\n\n" +
-                  "• **1. Smart Client Routing:** Clients (`Lettuce`, `redis-py Cluster`, `ioredis`) cache the `slot -> node_ip` map locally and talk directly in **1 hop** (`MOVED slot ip` updates client map if resharded; `ASK` handles live migration mid-flight)\n" +
-                  "• **2. Colocating Multi-Key Ops (`{Hash Tag}`):** Redis Cluster forbids `MGET` or Lua scripts touching keys on DIFFERENT shards (`CROSSSLOT Keys in request don't hash to the same slot`!). Wrapping a shared prefix in curly braces (`user:{usr_42}:profile`, `user:{usr_42}:cart`) hashes **solely `usr_42`** guaranteeing co-location!\n\n" +
-                  "**Worked Example:**\n" +
-                  "Running an atomic flash-sale Lua script touching `stock:sku99` and `buyers:sku99` fails in Redis Cluster unless written as **`stock:{sku99}` and `buyers:{sku99}`** so both hit the identical `CRC16(sku99) % 16384` slot!",
+                  "How Redis Cluster routes keys, supports multi-key commands, and recovers from node crashes:\n\n" +
+                  "1. **16,384 Hash Slots & Smart Clients**:\n" +
+                  "   • Every key maps to `CRC16(key) % 16384`. Cluster clients (`Lettuce`, `redis-py`, `ioredis`) cache the `slot -> primary_ip` table locally for direct 1-hop calls.\n" +
+                  "   • If slots migrate during resharding, the node replies `-MOVED` (update your cached slot map) or `-ASK` (redirect this one in-flight request while migration finishes).\n\n" +
+                  "2. **Co-Locating Multi-Key Commands With `{Hash Tags}`**:\n" +
+                  "   • Redis Cluster rejects `MGET`, `MULTI/EXEC`, or Lua scripts touching keys on different shards (`CROSSSLOT` error).\n" +
+                  "   • When a key contains `{...}`, Redis hashes **only the substring inside the first curly braces**—so `user:{1001}:profile` and `user:{1001}:roles` both compute `CRC16(\"1001\") % 16384` and land on the same shard.\n\n" +
+                  "3. **Gossip & Automatic Failover**:\n" +
+                  "   • Nodes exchange gossip pings on port `busPort` (`10000 + clientPort`) carrying a 2 KB slot bitmap (`16,384 bits`). If a Primary goes unreachable, a majority of surviving Primaries mark it `FAIL` and promote its Replica automatically.",
                 whyItExists:
-                  "Single Redis instances top out on single-core CPU (~100k–200k ops/sec) and single-machine RAM limits—horizontal slot sharding scales linearly past `1M+ ops/sec` and terabytes of RAM.",
+                  "A single Redis process is limited to one CPU core for command execution and one machine's RAM. Partitioning across 16,384 slots lets Redis scale past 1M+ ops/sec and terabytes of memory across many nodes.",
+                internalWorking:
+                  "1. Client computes `slot = CRC16(tagOrKey) & 16383` and sends the command directly to the Primary owning `slot`.\n" +
+                  "2. If a reshard moved `slot` to another node, the old Primary returns `-MOVED <slot> <new_ip:port>`, prompting the client to refresh `CLUSTER SLOTS`.\n" +
+                  "3. Choosing 16,384 (`2^14`) slots instead of 65,536 keeps the slot-ownership bitmap inside every gossip heartbeat packet at 2 KB instead of 8 KB, since clusters rarely exceed ~1,000 primaries.",
                 codeDemo: {
                   language: "bash",
                   code: `# Both keys hash ONLY inside {...} -> guaranteed identical shard slot for atomic Lua / MGET!
 SET "user:{1001}:profile" "{name:'Alice'}"
 SADD "user:{1001}:roles" "ADMIN"
 MGET "user:{1001}:profile" "user:{1001}:roles"   # Succeeds cleanly with zero CROSSSLOT error!`,
-                  explanation: "Wait: never wrap fixed constant braces like `{all}:user:1001`—that funnels 100% of keys onto a single hot shard!"
+                  explanation: "Forces `user:{1001}:profile` and `user:{1001}:roles` onto the same hash slot by hashing only `1001`. Never use a global constant tag like `{all}` or every key in your app will pile onto one shard."
                 },
                 tradeoffs:
-                  "• **Why `16,384` Slots Instead of `65,536`?** Redis cluster nodes exchange heartbeat gossip packets carrying a bitmap of owned slots: `16,384 bits = 2 KB` per heartbeat, whereas `65,536 bits = 8 KB` bloating gossip bandwidth 4x (`and Redis clusters rarely run > 1,000 masters`)!",
+                  "• **Advantages:** Scales memory and write throughput horizontally without a central proxy bottleneck, and handles shard failovers automatically.\n" +
+                  "• **Limitations & Pitfalls:** Cross-slot `MGET`, `RENAME`, and Lua scripts fail with `CROSSSLOT` unless keys share a `{hash_tag}`, and careless broad hash tags create hot shards.",
                 followUpQuestions: [
                   {
                     question: "What happens if Master Node A crashes in a 3-Master + 3-Replica Cluster?",
-                    answer: "Surviving Masters (`B`, `C` — majority quorum!) mark Node A `FAIL` via cluster gossip and vote Master A's standby Replica up to Primary automatically within seconds, reassigning slots cleanly without manual ops."
+                    answer: "The surviving Masters (B and C—a majority quorum) mark Node A as `FAIL` over gossip and elect Node A's standby Replica to take over Node A's slots automatically within seconds."
                   },
                   {
                     question: "Compare Redis Sentinel vs Redis Cluster — when choose Sentinel?",
-                    answer: "Use **Redis Sentinel** for High Availability failover when all data fits cleanly on ONE machine's RAM (`< 64GB`) and you want unrestricted multi-key transactions (`Lua` / `MGET`) everywhere; upgrade to **Redis Cluster** once memory or single-core CPU throughput outgrows one box."
+                    answer: "Choose **Redis Sentinel** when your dataset fits comfortably in one machine's RAM and single-core CPU throughput, because it gives HA failover while allowing unrestricted multi-key `MGET` and Lua scripts across all keys. Upgrade to **Redis Cluster** when RAM or write QPS outgrows one primary."
                   }
                 ],
                 usedInProduction:
-                  "• Uber, Twitter, DoorDash, and large AWS ElastiCache clusters run Multi-AZ Redis Cluster shards paired with `{hash_tag}` tenant keys cleanly.",
+                  "Uber, DoorDash, X (Twitter), and AWS ElastiCache Cluster Mode Enabled deployments shard high-QPS workloads across multi-AZ Redis Cluster nodes using `{tenantId}` or `{userId}` hash tags.",
+                importantTakeaways: [
+                  "Redis Cluster maps every key to `CRC16(key) % 16384` across 16,384 fixed slots.",
+                  "Use granular `{hash_tag}` prefixes whenever `MGET`, `MULTI`, or Lua scripts touch multiple keys.",
+                  "16,384 slots keeps every gossip heartbeat slot-bitmap compact at 2 KB."
+                ],
                 relatedTopics: ["Replication & PSYNC", "Consistent Hashing", "System Design Distributed Cache"]
               }
             },
@@ -614,17 +739,20 @@ MGET "user:{1001}:profile" "user:{1001}:roles"   # Succeeds cleanly with zero CR
               lastVerified: "2026-11-29",
               answer: {
                 quickAnswer:
-                  "Single-node Redis locks (`SET key token NX PX 10000` + Lua release) work cleanly for efficiency deduplication, while Redlock queries `N/2 + 1` of 5 independent masters—yet still relies on wall-clock expiration unless downstream DBs validate monotonic **Fencing Tokens**.",
+                  "Single-node `SET key token NX PX` locks with Lua release work well for avoiding duplicate effort, while Redlock tries to acquire a majority across 5 independent Redis masters. Martin Kleppmann points out that any TTL-based lock still fails under long GC pauses unless paired with monotonic fencing tokens.",
                 mentalModel:
-                  "Even with a lock timer, if Worker 1 freezes inside a 15-second JVM Stop-The-World GC pause, its 10-second lease expires; Worker 2 acquires the new lock, then Worker 1 wakes up still thinking it holds the key—unless the database checks stamped sequential ticket numbers (`Fencing Tokens`)!",
+                  "If Worker 1 freezes in a 15-second JVM GC pause, its 10-second lock expires and Worker 2 gets the lock. When Worker 1 wakes up thinking it still owns the lock, only a numbered ticket (`fencing token`) checked by the database stops Worker 1 from overwriting Worker 2's work.",
                 whatItIs:
-                  "**Correctness vs Efficiency Locks:**\n\n" +
-                  "• **1. Efficiency Lock (`Okay if occasional duplicate runs`):** Prevent duplicate cache rebuilds (`SingleFlight`) or double cron reminders -> Simple Single Primary Redis + Replica (`Redisson Watchdog`) is fast & ideal!\n" +
-                  "• **2. Strict Correctness Lock (`Never corrupt money/inventory`):** Relying purely on wall-clock leases (`SET NX PX` or `Redlock` across 5 nodes) fails under extreme GC pauses or NTP clock jumps -> Pair locks with **Monotonic Fencing Tokens** (`epoch_seq = 42` checked via SQL `WHERE version < 42`) OR use CP consensus (`ZooKeeper / etcd`)!\n\n" +
-                  "**Worked Example:**\n" +
-                  "Redis issues Fence `#33` to Worker 1 -> GC pause -> Lease expires -> Fence `#34` issued to Worker 2 -> Worker 2 writes Postgres (`last_fence = 34`). When stale Worker 1 wakes up presenting `#33`, Postgres rejects `33 < 34` cleanly!",
+                  "How Redis distributed locks work and when TTL-based locks aren't enough:\n\n" +
+                  "1. **Efficiency Locks (`SET NX PX` + Lua Release)**:\n" +
+                  "   • When a duplicate run is harmless (like preventing two pods from rebuilding the same cache or firing the same email reminder twice), a single Redis Primary with `SET lock:k token NX PX 10000` and an ownership-checked Lua `DEL` script is fast and sufficient.\n\n" +
+                  "2. **How Redlock Works Across 5 Independent Masters**:\n" +
+                  "   • To avoid a single-node failover dropping a lock during async replication, Redlock runs `SET NX PX` against 5 independent non-replicated Redis masters and succeeds only if at least 3 (`N/2 + 1`) accept within a fraction of the TTL.\n\n" +
+                  "3. **Martin Kleppmann's Critique & Monotonic Fencing Tokens**:\n" +
+                  "   • Redlock still depends on wall-clock time (`TTL` expiry + NTP clock jumps). If Worker 1 pauses for 15s (GC, swap, or network stall), its lock expires and Worker 2 acquires a fresh lock.\n" +
+                  "   • **The Fix**: For strict correctness (money, inventory), issue an incrementing **Fencing Token** (`#33` to Worker 1, `#34` to Worker 2) and enforce `WHERE last_fence_token < :token` in PostgreSQL—or use a CP consensus store like `etcd` or ZooKeeper.",
                 whyItExists:
-                  "Interviewers ask Redlock specifically to test whether you recognize the subtle boundary between time-bounded distributed leases vs true consensus + fencing storage.",
+                  "Teams often assume a distributed lock in Redis guarantees mutually exclusive database writes, only to discover that GC pauses, clock skew, and async failovers allow two zombie workers to write at once.",
                 codeDemo: {
                   language: "sql",
                   code: `-- Downstream Storage Guarding Against GC-Paused Zombie Lock Holders!
@@ -633,22 +761,28 @@ SET balance = balance - 1,
     last_fence_token = :token
 WHERE sku_id = 'SKU-99'
   AND last_fence_token < :token;  -- Monotonic guard rejects stale Worker 1 (#33 < #34)!`,
-                  explanation: "Without downstream fencing checks (or optimistic @Version), no Redis lock on earth guarantees exclusive storage writes across arbitrary process pauses."
+                  explanation: "Enforces monotonic fencing tokens in PostgreSQL so even if Worker 1 wakes up from a long GC pause with stale token `#33`, the database rejects it after Worker 2 committed `#34`."
                 },
                 tradeoffs:
-                  "• **Watchdog Auto-Renewal Risk:** Redisson's background Watchdog extends TTL cleanly while alive—if a container hangs inside an infinite loop holding the watchdog thread alive, the lock stays held indefinitely until pod kill!",
+                  "• **Advantages:** Single-instance Redis locks (or Redisson Watchdog leases) add sub-millisecond coordination for deduplicating cron jobs and cache rebuilds.\n" +
+                  "• **Limitations & Pitfalls:** Redlock adds 5-node operational complexity without solving long process pauses or clock jumps; also, Redisson's auto-renewing Watchdog thread can hold a lock forever if a worker hangs in an infinite loop while the watchdog stays alive.",
                 followUpQuestions: [
                   {
                     question: "What are the exact 5 steps of the Redlock algorithm across 5 independent Redis Masters?",
-                    answer: "1. Read `t_start`. 2. Attempt `SET NX PX` sequentially across all 5 independent masters with tight socket timeouts (`~5–50ms`). 3. Succeed ONLY if `>= 3` masters confirm AND total elapsed `t_elapsed < ttl`. 4. Remaining lock validity `= ttl - t_elapsed - clock_drift`. 5. On fail, unlock ALL 5 instances cleanly."
+                    answer: "1) Record `t_start`. 2) Run `SET NX PX` sequentially across all 5 masters with short timeouts (`5–50ms`). 3) Succeed only if `>= 3` masters accept and `t_elapsed < ttl`. 4) Use `ttl - t_elapsed - clock_drift` as the valid window. 5) On failure, run Lua unlock across all 5 masters."
                   },
                   {
                     question: "Why does Redlock require 5 completely independent masters rather than 1 master + 4 async replicas?",
-                    answer: "Async replicas drop newly confirmed locks immediately upon Primary crash—defeating quorum majority! Only independent non-replicated masters preserve independent votes."
+                    answer: "Because async replicas can miss a newly granted lock if the single master crashes before replicating it, causing a promoted replica to grant the exact same lock to a second client simultaneously."
                   }
                 ],
                 usedInProduction:
-                  "• Redisson Java clients use Watchdog single-cluster locks widely for distributed spring schedulers, while Stripe/banking cores add SQL optimistic versions / fencing tokens on top.",
+                  "Java teams use Redisson single-cluster locks for scheduled job deduplication, while payment and inventory systems add optimistic SQL version checks (`@Version`) or fencing tokens at the storage layer.",
+                importantTakeaways: [
+                  "Use single-node `SET NX PX` + Lua token release for efficiency locks where rare duplicates are tolerable.",
+                  "Redlock does not protect against long GC pauses or clock jumps on its own.",
+                  "For strict correctness on money or inventory, enforce monotonic fencing tokens (or optimistic locking) in the database."
+                ],
                 relatedTopics: ["Clustering & Hash Slots", "Replication & PSYNC", "Distributed Locks & Consensus"]
               }
             }

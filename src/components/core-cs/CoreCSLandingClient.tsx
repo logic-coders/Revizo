@@ -81,8 +81,9 @@ export default function CoreCSLandingClient({
         </h1>
         <p className="hero-subtitle">
           Every topic across DSA, Algorithms, Operating Systems, COA, Computer Networks, DBMS &amp;
-          SQL, and Cyber Security decomposed into individual dedicated concept pages—complete with
-          worked examples, concept-specific diagrams, walkthroughs, exam notes &amp; quick checks.
+          SQL, Cyber Security, and Cloud Computing decomposed into individual dedicated concept
+          pages—complete with worked examples, concept-specific diagrams, walkthroughs, exam notes
+          &amp; quick checks.
         </p>
 
         <div className="hero-stats" style={{ marginTop: "26px" }}>

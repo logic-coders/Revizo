@@ -10,13 +10,13 @@ export const sdFundamentalsAdditions: Question[] = [
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "**HLD (High-Level Design)** defines macro distributed architecture—services, databases, caches, queues, load balancers, sharding, and data flows to satisfy scale & **Non-Functional Requirements (NFRs: Availability 99.99%, P99 Latency, QPS Throughput, Consistency, Durability)**. **LLD (Low-Level Design)** models micro code—SOLID classes, interfaces, design patterns, DB table columns, and concurrency locks fulfilling **Functional Requirements (FRs: 'what features the user invokes')**. For capacity estimation, remember: `1 day ≈ 86,400 sec ≈ 10^5 sec` (divide daily volume by `10^5` for average QPS, multiply by **3x–5x** for Peak QPS!), `1M req/day ≈ 12 QPS`, and read-heavy ratios (`100:1`) dictate aggressive caching.",
+        "High-Level Design (HLD) maps distributed services, databases, and caches to meet scale and reliability goals, while Low-Level Design (LLD) models classes and locks for product features. Capacity estimation turns daily traffic into QPS, storage, and RAM targets.",
       whyItExists:
-        "Every senior System Design interview begins by pinning FRs, NFRs (read/write QPS, consistency vs availability), and rough sizing so your DB choice (e.g., 1 Postgres node vs 20 Cassandra nodes) is mathematically justified.",
+        "Jumping into picking databases or writing code without defining requirements and rough traffic numbers leads to over-engineered systems or surprise bottlenecks. Estimating peak QPS and 5-year storage tells you upfront whether one primary database suffices or if you need caching, replicas, and sharding.",
       whatItIs:
-        "Architectural scoping framework bridging product behavior (FR), scale constraints (NFR), and order-of-magnitude storage/bandwidth estimation.",
+        "1. **Separate Features from Scale Goals**: Capture **Functional Requirements (FRs)**—the actions users take like posting or viewing a feed—and **Non-Functional Requirements (NFRs)** like 99.99% availability, under-200ms P99 latency, and read-to-write ratios.\n2. **Split HLD and LLD Scope**: **HLD** chooses macro building blocks (API gateways, load balancers, Redis caches, sharded databases, Kafka queues) to satisfy NFRs. **LLD** designs clean SOLID classes, design patterns, table schemas, and thread-safe locks to implement FRs.\n3. **Convert Daily Traffic to QPS**: Approximate `1 day = 86,400 sec ≈ 10^5 sec` so you can divide daily counts mentally (`1M req/day ≈ 12 QPS`). Multiply average QPS by **3x–5x** for Peak QPS during traffic spikes.\n4. **Trace a Concrete Example (100M DAU Feed)**:\n• **Writes**: 2 posts/user/day = 200M writes/day -> `200M / 10^5 = ~2,000 avg QPS` (~6,000 peak QPS).\n• **Reads**: 50 timeline views/day = 5B reads/day -> `5B / 10^5 = ~50,000 avg QPS` (~150,000 peak QPS, a 25:1 read-heavy workload).\n• **Storage & Cache**: 200M posts × 1 KB = `200 GB/day` (`~365 TB` over 5 years); caching the hot 20% of daily reads needs only `~40 GB` of RAM in Redis.",
       mentalModel:
-        "HLD is the city urban master plan (highways, power grid, reservoirs for 10M residents). LLD is the structural plumbing/wiring blueprint inside one apartment building.",
+        "HLD is a city's urban master plan—highways, power grids, and water reservoirs sized for 10 million residents. LLD is the detailed plumbing and electrical blueprint inside a single apartment building.",
       comparisonTable: {
         title: "HLD vs LLD Comparison & Latency Cheat Sheet",
         headers: ["Dimension", "High-Level Design (HLD)", "Low-Level Design (LLD)"],
@@ -41,7 +41,7 @@ RAM Cache (80/20 rule - hot 20% of 1 day reads = ~40 GB metadata): fits cleanly 
           "Approximating `86,400 sec/day ≈ 100,000 (10^5)` lets you divide massive daily numbers in your head cleanly during whiteboard rounds."
       },
       tradeoffs:
-        "Never spend 15 minutes over-calculating bytes to 3 decimals—use estimation purely to uncover bottlenecks (e.g., 150k read QPS exceeds single Postgres -> needs Redis + Read Replicas; 365 TB needs sharding/object storage).",
+        "• **Speed vs Precision**: Use order-of-magnitude rounding (`86,400 ≈ 10^5`) to spot bottlenecks quickly—never spend 15 minutes calculating exact bytes to three decimals.\n• **Workload-Driven Pivots**: Read-heavy ratios (`150k` read QPS) justify Redis caches and CDNs, whereas write-heavy ratios justify LSM-Tree databases and Kafka write buffering.",
       usedInProduction:
         "Availability math: `99.9%` = ~8.7 hrs downtime/yr; `99.99%` = ~52 min/yr; `99.999%` = ~5 min/yr—each additional 'nine' multiplies multi-region infra complexity and cost.",
       importantTakeaways: [
@@ -73,13 +73,13 @@ RAM Cache (80/20 rule - hot 20% of 1 day reads = ~40 GB metadata): fits cleanly 
     questionType: "Fundamentals",
     answer: {
       quickAnswer:
-        "**Latency** is the duration to process *one* request (`P99 = 45ms`); **Throughput** is the total requests completed per unit time (`50,000 RPS`). Note **Little's Law (`L = λ * W`)**: concurrency rises linearly with latency! **Vertical Scaling** upgrades CPU/RAM on one machine (zero distributed complexity, hits hardware ceiling & SPOF); **Horizontal Scaling** adds stateless nodes behind a Load Balancer (infinite elastic ceiling, introduces consensus/sharding complexity). **PACELC** extends CAP: **If Partitioned (`P`), choose Availability (`A`) vs Consistency (`C`); ELSE (`E`, normal healthy network!), choose Latency (`L`) vs Consistency (`C`)**.",
+        "Latency is the time to process one request, while throughput is how many requests complete per second. Vertical scaling upgrades a single server, whereas horizontal scaling adds more nodes—introducing trade-offs between consistency, availability, and normal-case latency (PACELC).",
       whyItExists:
-        "CAP only describes rare network partition failures; **PACELC** captures the everyday decision (why DynamoDB/Cassandra stay fast `PA/EL` while Spanner/CockroachDB pay cross-datacenter Paxos latency `PC/EC`).",
+        "CAP theorem only describes rare network partition failures, ignoring how distributed databases behave every second under healthy networks. Without understanding Little's Law and PACELC, teams suffer thread-pool collapse during latency spikes or pick databases whose cross-region consensus breaks latency SLAs.",
       whatItIs:
-        "Foundational scaling physics, queuing bottlenecks (`Little's Law`), and normal-operation latency vs consistency guarantees.",
+        "1. **Latency vs Throughput & Little's Law (`L = λ × W`)**: Latency (`W`) is single-request duration (measured at P95/P99, never averages); throughput (`λ`) is total requests per second. Concurrency (`L`) scales linearly with latency: serving `5,000 RPS` at `200ms` needs `1,000` active threads, but if a slow DB pushes latency to `2.0s`, you suddenly need `10,000` threads and exhaust your pool.\n2. **Vertical vs Horizontal Scaling**: Vertical scaling adds CPU/RAM to one machine (zero distributed complexity, but hits a hardware ceiling and remains a single point of failure). Horizontal scaling adds stateless nodes behind a load balancer for elastic scale, at the cost of network consensus and data partitioning.\n3. **PACELC & ACID vs BASE**: PACELC extends CAP: if a **Partition (`P`)** occurs, pick **Availability (`A`)** or **Consistency (`C`)**; **Else (`E`)** during normal operation, pick **Latency (`L`)** or **Consistency (`C`)**. Relational **ACID** databases (`Spanner`, `CockroachDB`) pay cross-node sync latency for strong consistency (`PC/EC`), while **BASE** NoSQL stores (`DynamoDB`, `Cassandra`) stay fast locally and resolve conflicts asynchronously (`PA/EL`).\n4. **Tail-at-Scale Amplification**: If one page fans out synchronously to 20 microservices and each has a 1% chance of hitting a slow P99 response, `1 - 0.99^20 ≈ 18%` of user page loads become slow.",
       mentalModel:
-        "Latency = how fast ONE sports car finishes a highway lap. Throughput = how many cars per hour cross the toll plaza across 10 lanes. Adding lanes boosts throughput without changing one car's top speed!",
+        "Latency is how fast one sports car finishes a lap; throughput is how many cars per hour cross a 10-lane toll plaza. Adding lanes raises throughput without increasing a single car's top speed.",
       comparisonTable: {
         title: "ACID (Relational OLTP) vs BASE (Eventually Consistent NoSQL)",
         headers: ["Property", "ACID", "BASE"],
@@ -100,7 +100,7 @@ RAM Cache (80/20 rule - hot 20% of 1 day reads = ~40 GB metadata): fits cleanly 
           "Reducing P99 downstream latency doesn't just make pages faster—it directly prevents thread/connection pool exhaustion under high RPS."
       },
       tradeoffs:
-        "Tail latency (`P99` / `P99.9`) dominates distributed architectures: if a page fans out synchronously to 20 microservices each with 1% slow probability, `1 - 0.99^20 ≈ 18%` of user page loads hit P99 tail latency (**tail-at-scale amplification**)! Mitigate with **Hedged Requests** and **Request Coalescing**.",
+        "• **Tail Latency Mitigation**: Hedged Requests (firing a backup read if the first exceeds P95) and Request Coalescing slash P99 fan-out spikes by 80%+ while adding only ~2–5% extra read load.\n• **Strong vs Eventual Consistency**: Synchronous multi-region consensus (`PC/EC`) guarantees zero stale reads but bakes speed-of-light RTT (~50–150ms) into every write.",
       usedInProduction:
         "Databases classify cleanly on PACELC: Spanner (`PC/EC`), DynamoDB/Cassandra (`PA/EL`), MongoDB (`PC/EC` default or configurable write/read concerns).",
       importantTakeaways: [
@@ -143,13 +143,15 @@ export const sdNetworkingCategory: Category = {
           questionType: "Internal Working",
           answer: {
             quickAnswer:
-              "When resolving `api.revizo.dev`, the browser checks Browser/OS Cache -> Recursive Resolver (ISP/1.1.1.1) -> Root Nameserver (`.`) -> TLD Nameserver (`.dev`) -> Authoritative Nameserver—returning an IP with a **TTL**. CDNs leverage **GeoDNS / BGP Anycast** (multiple global PoPs announce the *exact same IP*, and BGP routes users to the topologically closest edge node!). **Pull CDN** fetches & caches assets lazily on first origin miss (zero waste on unviewed content; default for web/API assets); **Push CDN** proactively uploads content to edge PoPs (great for huge static video libraries / OS updates where first-user latency must be zero, higher storage cost).",
+              "DNS translates a domain name into an IP address through cached hierarchical lookups, while BGP Anycast routes users to the nearest edge server. Pull CDNs fetch and cache files lazily on first miss, whereas Push CDNs pre-upload content to edge servers ahead of traffic.",
             whyItExists:
-              "Understanding DNS TTL prevents 'why did our failover DNS flip take 45 minutes?' and CDN Push vs Pull dictates video/image bandwidth cost.",
+              "Misconfigured DNS Time-to-Live (TTL) values can trap users on a dead server for 45+ minutes during an outage, and picking the wrong CDN model wastes either origin bandwidth or edge SSD budget.",
             whatItIs:
-              "Hierarchical DNS lookup mechanics paired with edge CDN distribution and origin shielding.",
+              "1. **Hierarchical DNS Lookup**: When a browser resolves `api.revizo.dev`, it checks the Browser cache and OS stub resolver first. On a miss, your ISP or public Recursive Resolver (`1.1.1.1`) walks the hierarchy: **Root Nameserver (`.`) -> TLD Nameserver (`.dev`) -> Authoritative Nameserver**, returning an IP with a caching **TTL**.\n2. **Anycast & GeoDNS Edge Routing**: Instead of routing everyone to one origin datacenter, global CDNs use **BGP Anycast**—dozens of edge Points of Presence (PoPs) announce the exact same IP address, and internet routers automatically send each user to the topologically closest PoP.\n3. **Pull CDN vs Push CDN**:\n• **Pull CDN** (Cloudflare, CloudFront) fetches an asset from your origin only on the first cache miss, then caches it locally until TTL expiry. It wastes zero storage on unviewed files.\n• **Push CDN** pre-uploads large static assets (like Netflix video libraries or OS updates) to edge PoPs overnight so even the very first viewer gets an instant cache hit.\n4. **Origin Shield & Cache Busting**: Adding a mid-tier **Origin Shield** collapses concurrent misses from 200 edge PoPs into 1 origin fetch. Using content-hashed filenames (`app.8f9c2a.js`) with `immutable` headers removes the need for global cache purges on deploy.",
+            internalWorking:
+              "1. **Recursive Walk & Negative Caching**: Recursive resolvers cache both valid `A/AAAA` records for `TTL` seconds and `NXDOMAIN` misses; legacy clients and default JVMs often ignore short TTLs.\n2. **Origin Shield Coalescing**: When a popular asset expires across 200 edge PoPs simultaneously, each edge forwards its miss to 1–2 regional Origin Shield nodes, which deduplicate concurrent requests into a single S3/origin read.",
             mentalModel:
-              "**Pull CDN** is a local neighborhood bookstore ordering a book from the publisher ONLY when the first customer asks for it, then keeping extra copies on the shelf. **Push CDN** ships boxes of a blockbuster Harry Potter release to every local store *before* launch day.",
+              "A Pull CDN is a neighborhood bookstore that orders a book from the publisher only when the first customer asks for it, then keeps copies on the shelf. A Push CDN ships boxes of a blockbuster release to every store before launch day.",
             flowDiagram: {
               title: "DNS Resolution & CDN Origin Shield Path",
               subtitle: "From browser URL lookup to Edge PoP hit or Origin Shield pull",
@@ -182,7 +184,7 @@ Cache-Control: s-maxage=60, stale-while-revalidate=30 # Serve slightly stale 30s
                 "Content-hash filenames (`bundle.9a1c.js`) eliminate expensive global CDN purge storms—new deploys simply reference a new URL hash!"
             },
             tradeoffs:
-              "Relying purely on DNS for instant failover fails because corporate resolvers and legacy JVMs ignore short 10s TTLs—BGP Anycast or AWS Global Accelerator routes cleanly at L3/L4 without DNS delay.",
+              "• **DNS Failover Lag**: Lowering DNS TTL to `30s` helps, but corporate resolvers and legacy JVMs still cache IPs longer—pair DNS with BGP Anycast or AWS Global Accelerator for instant sub-second failover.\n• **Pull vs Push Cost**: Pull CDNs save edge storage on long-tail files but add one origin round-trip on cold misses; Push CDNs guarantee instant hits but pay storage for unviewed items.",
             usedInProduction:
               "Netflix Open Connect uses **Push CDN** overnight inside ISP datacenters (`95%+` offloaded video traffic); Cloudflare/CloudFront default to **Pull CDN** with **Origin Shield** (tiered caching collapsing duplicate origin misses).",
             importantTakeaways: [
@@ -214,13 +216,13 @@ Cache-Control: s-maxage=60, stale-while-revalidate=30 # Serve slightly stale 30s
           questionType: "Comparison",
           answer: {
             quickAnswer:
-              "A **Forward Proxy** sits in front of **clients** on their behalf (hiding client identity, corporate firewall filtering, outbound Squid proxy). A **Reverse Proxy** sits in front of **origin servers** (Nginx, Envoy, ALB)—handling **TLS Termination**, L7 path routing (`/orders` -> OrderSvc), WAF, compression, and caching so backends see clean internal requests. **L4 Load Balancers** (NLB/IPVS) inspect only IP+TCP port (`100Gbps+`, passes encrypted TLS packets blindly), whereas **L7 Load Balancers** (ALB/Envoy) decrypt HTTP headers/cookies/URIs for smart routing and sticky sessions.",
+              "A forward proxy sits in front of clients to filter or hide outbound traffic, while a reverse proxy sits in front of servers to terminate TLS, cache, and route requests. L4 load balancers route fast by IP and port, whereas L7 load balancers inspect HTTP headers and paths.",
             whyItExists:
-              "Choosing L4 vs L7 directly determines raw PPS capacity vs smart canary/path routing and WebSocket/gRPC behavior.",
+              "Placing the wrong proxy or load balancer in front of your services either bottlenecks raw packet throughput or breaks smart path routing, canary splits, and gRPC balancing. Knowing where to terminate TLS also offloads heavy cryptographic CPU work from application pods.",
             whatItIs:
-              "Traffic proxy topologies across client-side protection, server-side ingress, and OSI Layer 4 vs Layer 7 packet inspection.",
+              "1. **Forward Proxy (Client-Side)**: Sits between internal clients and the open internet (for example, a corporate Squid proxy). It hides client IPs, enforces outbound firewall rules, and caches shared external downloads.\n2. **Reverse Proxy (Server-Side)**: Sits in front of your backend fleet (Nginx, Envoy, AWS ALB). Clients talk only to the proxy, which handles **TLS termination**, WAF security filtering, compression, and routing (`/orders` -> Order Service).\n3. **L4 vs L7 Load Balancing**:\n• **L4 Load Balancer (AWS NLB, IPVS)**: Inspects only IP addresses and TCP/UDP ports, forwarding encrypted packets straight through at millions of packets per second.\n• **L7 Load Balancer (Envoy, ALB)**: Decrypts HTTP/gRPC traffic to inspect URLs, headers, cookies, and JWTs—enabling canary traffic splits (`5%` to v2) and per-request gRPC balancing.\n4. **Where TLS Terminates**: Standard production chains terminate public TLS at the L7 Gateway/ALB to inspect headers and reuse warm backend connections, then optionally re-encrypt inside the VPC using **mTLS** for zero-trust security.",
             mentalModel:
-              "**Forward Proxy** = your personal lawyer mailing letters with their return address so the recipient doesn't know yours. **Reverse Proxy** = a corporate mailroom receptionist who opens every envelope, scans for malware (`WAF`), removes the security seal (`TLS Termination`), and delivers each letter to the right department (`/billing` vs `/auth`).",
+              "A Forward Proxy is a personal assistant mailing letters with their own return address so recipients never see yours. A Reverse Proxy is a building receptionist who opens every envelope, scans for threats (WAF), removes the security seal (TLS termination), and routes each letter to the right department.",
             comparisonTable: {
               title: "L4 Load Balancer vs L7 Load Balancer",
               headers: ["Dimension", "L4 Load Balancer (TCP/UDP — AWS NLB)", "L7 Load Balancer (HTTP/gRPC — Envoy/ALB)"],
@@ -242,7 +244,7 @@ Internet Client --[HTTPS/TLS 1.3]--> Cloudflare/WAF (DDoS + Bot Filter)
                 "Terminating public internet TLS at the L7 Gateway/ALB offloads expensive RSA/ECDSA CPU math from app pods and unlocks HTTP header inspection, while optional internal **mTLS** preserves zero-trust security inside the cluster."
             },
             tradeoffs:
-              "If terminating TLS at the Reverse Proxy, always forward `X-Forwarded-For` / `Forwarded` headers (strictly stripped/overwritten from untrusted clients!) so backend services see the real client IP and `https` scheme.",
+              "• **L4 Throughput vs L7 Intelligence**: L4 balancers handle extreme TCP throughput with microsecond overhead, but pin a persistent HTTP/2 or gRPC TCP connection to a single backend pod—always use L7 balancing for gRPC.\n• **Header Spoofing Risk**: When terminating TLS at a reverse proxy, strip any client-supplied `X-Forwarded-For` header at the outermost edge before appending the true client IP.",
             usedInProduction:
               "High-frequency financial ingestion or WebSocket gateways front clusters with an L4 NLB for raw TCP fan-out, then route HTTP traffic via L7 Envoy/ALB.",
             importantTakeaways: [
@@ -274,13 +276,15 @@ Internet Client --[HTTPS/TLS 1.3]--> Cloudflare/WAF (DDoS + Bot Filter)
           questionType: "Internal Working",
           answer: {
             quickAnswer:
-              "**HTTP/1.1** suffered from HTTP **Head-of-Line (HoL) Blocking** (1 request at a time per TCP connection -> browsers opened 6 connections/domain), verbose text headers, and repeated 3-way TCP + TLS handshakes without `Keep-Alive`. **HTTP/2** introduces **binary framing + single-TCP stream multiplexing** (many parallel requests/responses over 1 socket) + **HPACK header compression**—yet remains vulnerable to **TCP-level HoL Blocking** (1 lost IP packet stalls ALL HTTP/2 streams!). **HTTP/3** replaces TCP with **QUIC over UDP**, giving independent per-stream recovery (`0-RTT` reconnects) so one lost packet only stalls that single stream! Backends MUST enable **Connection Pooling & Keep-Alive** so microservices reuse warm sockets instead of hitting `TIME_WAIT` ephemeral port exhaustion (`65k` ports!).",
+              "HTTP/1.1 processes one request at a time per TCP connection, while HTTP/2 multiplexes streams over one connection but stalls all of them if a TCP packet drops. HTTP/3 uses QUIC over UDP for independent stream recovery, and connection pooling reuses sockets to prevent port exhaustion.",
             whyItExists:
-              "Microservices opening a fresh `HttpClient` per request exhaust Linux ephemeral ports (`TIME_WAIT` holds sockets 60s!) and add 3–4 RTTs of TCP+TLS overhead to every internal call.",
+              "Opening a fresh HTTP client per microservice call wastes 3–4 network round trips on TCP and TLS handshakes and quickly exhausts the OS's ~65,000 ephemeral ports due to 60-second `TIME_WAIT` sockets. Understanding Head-of-Line blocking across HTTP/2 and QUIC also prevents hidden tail-latency stalls on lossy mobile networks.",
             whatItIs:
-              "Evolution of HTTP transport framing from HTTP/1.1 -> HTTP/2 -> HTTP/3 QUIC plus OS socket lifecycle management.",
+              "1. **HTTP/1.1 Limitations**: Sends verbose plain-text headers and handles one response at a time per TCP socket (**HTTP Head-of-Line blocking**), forcing browsers to open up to 6 parallel connections per domain.\n2. **HTTP/2 Multiplexing (and TCP HoL Trap)**: Introduces binary framing, **HPACK** header compression, and multiple parallel streams over one TCP connection. However, because TCP orders bytes strictly, losing 1 IP packet stalls **every** multiplexed stream until TCP retransmits (**TCP Head-of-Line blocking**).\n3. **HTTP/3 (QUIC over UDP)**: Replaces TCP with QUIC on top of UDP, giving each stream independent packet recovery (`0-RTT` reconnects and seamless Wi-Fi-to-5G handoffs via a 64-bit **Connection ID**).\n4. **Why Connection Pooling & Keep-Alive Matter**: Making `1,000` unpooled HTTP calls/sec leaves `60,000` closed sockets stuck in Linux `TIME_WAIT` for 60 seconds, exhausting ephemeral ports and crashing with `BindException`. Sharing a singleton pooled client reuses warm sockets cleanly.",
+            internalWorking:
+              "1. **Linux Ephemeral Port Exhaustion**: Each outbound socket uses a 4-tuple `(client_ip, ephemeral_port, server_ip, server_port)` where ephemeral ports span ~28k–60k. Closing sockets after every request keeps them in `TIME_WAIT` for 2×MSL (~60s) to catch stray packets.\n2. **QUIC Connection Migration**: Instead of binding a session to `(ClientIP, Port)`, QUIC tags packets with a cryptographic 64-bit Connection ID so switching from home Wi-Fi to cellular 5G preserves the active session without a handshake.",
             mentalModel:
-              "HTTP/1.1 = single-lane drive-thru window where slow order #1 blocks every car behind it. HTTP/2 = multi-cashier counter sharing one delivery conveyor belt (if the belt jams, everyone waits -> TCP HoL). HTTP/3 QUIC = independent courier scooters—one flat tire never delays other orders!",
+              "HTTP/1.1 is a single-lane drive-thru where one slow order blocks every car behind it. HTTP/2 is a multi-cashier counter sharing one conveyor belt (if the belt jams, everyone waits). HTTP/3 QUIC is a fleet of independent courier scooters—one flat tire never delays the other orders.",
             comparisonTable: {
               title: "HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)",
               headers: ["Feature", "HTTP/1.1", "HTTP/2", "HTTP/3 (QUIC)"],
@@ -301,7 +305,7 @@ Internet Client --[HTTPS/TLS 1.3]--> Cloudflare/WAF (DDoS + Bot Filter)
                 "Wait also for the **HTTP/2 Single-Socket Concurrency Cap** (`MAX_CONCURRENT_STREAMS = 100`) vs L4 Load Balancers: pair HTTP/2 internal gRPC with L7 Envoy or multi-connection client pools."
             },
             tradeoffs:
-              "QUIC encrypts transport headers (`UDP port 443`) making some corporate firewalls throttle UDP—always support graceful fallback `HTTP/3 -> HTTP/2` via `Alt-Svc` header.",
+              "• **UDP Throttling in Networks**: Some strict corporate firewalls throttle or block UDP port 443, so advertise HTTP/3 via the `Alt-Svc` header and fall back gracefully to HTTP/2 over TCP.\n• **HTTP/2 Stream Cap**: A single TCP socket caps `MAX_CONCURRENT_STREAMS` (often 100), so high-QPS internal clients should pool a small set of parallel HTTP/2 channels.",
             usedInProduction:
               "Mobile apps (Instagram, YouTube, Uber) drop P95 latencies dramatically on lossy 3G/4G networks via **HTTP/3 QUIC**; internal backend-to-backend meshes rely on **HTTP/2 + Connection Pools**.",
             importantTakeaways: [
@@ -333,13 +337,13 @@ Internet Client --[HTTPS/TLS 1.3]--> Cloudflare/WAF (DDoS + Bot Filter)
           questionType: "Comparison",
           answer: {
             quickAnswer:
-              "**APIs**: **REST (HTTP + JSON)** wins for public/external browser APIs (cacheable, universal, human-readable); **gRPC (HTTP/2 + Protobuf)** wins for internal service-to-service traffic (~5x smaller binary payloads, strict schema evolution, bidirectional streaming); **GraphQL** solves mobile over/under-fetching across nested aggregates (at the cost of complex N+1 batching with DataLoader and no simple HTTP GET CDN caching). **Real-Time Push**: **Short/Long Polling** wastes bandwidth/headers on quiet intervals; **SSE** (`text/event-stream`) gives super-simple automatic-reconnect **server -> client** HTTP push (stock tickers, AI ChatGPT streaming!); **WebSockets** maintain full **bidirectional** persistent TCP frames (chat apps, multiplayer games, live location).",
+              "REST fits public cacheable APIs, gRPC gives fast binary contracts for internal microservices, and GraphQL lets clients fetch nested data in one call. For real-time updates, use Server-Sent Events (SSE) for one-way server push and WebSockets for two-way interactive streams.",
             whyItExists:
-              "Choosing WebSockets for a one-way live Cricket scoreboard or notifications when SSE works cleanly over standard HTTP/2 load balancers wastes connection management complexity!",
+              "Maintaining stateful WebSockets for one-way notifications or live scores adds sticky-connection and fan-out complexity when standard HTTP-based SSE works natively behind load balancers. Likewise, exposing internal gRPC directly to browsers or leaving GraphQL unguarded triggers caching misses and N+1 database meltdowns.",
             whatItIs:
-              "Protocol selection matrix across request/response RPC paradigms and real-time server push models.",
+              "1. **Request-Response API Styles**:\n• **REST (HTTP + JSON)**: Universal, human-readable, and easy to cache at CDNs—best for public developer and web APIs.\n• **gRPC (HTTP/2 + Protobuf)**: Sends ~5x smaller binary payloads with strict `.proto` contracts and streaming—ideal for high-QPS internal microservices.\n• **GraphQL**: Lets mobile/web clients request exact nested fields in a single query, solving over-fetching (paired with **DataLoader** batching to prevent N+1 queries).\n2. **Real-Time Server Push Protocols**:\n• **Long Polling**: Client opens an HTTP `GET` that hangs until new data arrives, then immediately reconnects (high header/reconnect overhead).\n• **Server-Sent Events (SSE)**: Streams one-way `text/event-stream` updates from server to client over standard HTTP/1.1 or HTTP/2 with built-in automatic reconnect (`Last-Event-ID`). Perfect for AI token streaming and live feeds.\n• **WebSockets**: Upgrades HTTP to a full-duplex persistent TCP socket (`wss://`) for low-latency two-way communication like chat apps, multiplayer games, and collaborative cursors.",
             mentalModel:
-              "Long Polling = calling the pizza shop and waiting silently on hold until baked. **SSE** = tuning into a radio broadcast (server pushes updates one-way automatically; reconnects with `Last-Event-ID`). **WebSockets** = keeping an open two-way phone call for live back-and-forth talk.",
+              "Long Polling is calling a pizza shop and staying on hold until your pie is ready. SSE is tuning into a radio broadcast where updates arrive one-way automatically. WebSockets are an open two-way phone call where both sides talk freely.",
             comparisonTable: {
               title: "Real-Time Push: Long Polling vs SSE vs WebSockets",
               headers: ["Protocol", "Direction", "Transport / Browser", "Best Use Case"],
@@ -361,7 +365,7 @@ Internet Client --[HTTPS/TLS 1.3]--> Cloudflare/WAF (DDoS + Bot Filter)
                 "Crucial WebSocket HLD rule: WebSockets are **stateful TCP connections**—horizontal scaling requires Redis Pub/Sub or Kafka fan-out between Gateway nodes (never rely on sticky sessions alone cleanly across reconnects!)."
             },
             tradeoffs:
-              "GraphQL makes HTTP rate-limiting and CDN edge caching harder (every query hits `POST /graphql`), requiring Query Complexity Depth Limits (`maxDepth=7`) to prevent malicious nested DoS queries.",
+              "• **GraphQL Caching & Abuse**: Because GraphQL uses `POST /graphql`, standard HTTP GET CDN caching and URL rate limits do not work out of the box, requiring query depth limits (`maxDepth=7`) to stop DoS queries.\n• **Stateful WebSockets**: WebSocket connections pin clients to specific gateway pods, requiring Redis Pub/Sub or Kafka to route messages across pods.",
             usedInProduction:
               "OpenAI ChatGPT / Gemini stream tokens via **SSE**; WhatsApp, Slack, and Figma maintain edge **WebSocket Gateways** decoupled via Redis Pub/Sub / Kafka.",
             importantTakeaways: [
@@ -393,13 +397,13 @@ Internet Client --[HTTPS/TLS 1.3]--> Cloudflare/WAF (DDoS + Bot Filter)
           questionType: "Design-Based",
           answer: {
             quickAnswer:
-              "**API Gateway** sits at the **North-South Edge** (handling TLS termination, JWT auth, rate limiting, request transformation, and BFF aggregation for external clients). **Service Discovery** (`CoreDNS`, `Eureka`, `Consul`) maps logical names (`payment-svc`) to dynamic ephemeral container IPs (**East-West traffic**). **Service Mesh (Istio/Linkerd + Envoy Sidecar)** injects an out-of-process proxy beside every pod—handling **East-West mTLS rotation, L7 gRPC load balancing, retries, timeouts, and OTel tracing** transparently without embedding bloated SDKs inside polyglot apps!",
+              "An API Gateway guards external north-south traffic with TLS, auth, and rate limiting. Inside the cluster, Service Discovery maps service names to live pod IPs, while a Service Mesh uses sidecar proxies to handle mTLS, retries, and tracing for internal east-west calls.",
             whyItExists:
-              "Explains North-South vs East-West architecture clearly so you don't route internal service-to-service traffic awkwardly back out through the public API Gateway.",
+              "Routing internal microservice calls back out through the public API Gateway adds unnecessary latency hops and turns the gateway into a cluster-wide bottleneck. Without decoupled discovery and local token verification, an Auth Service or control-plane outage can bring down every service at once.",
             whatItIs:
-              "Control-plane vs Data-plane separation across ingress Gateways, dynamic Registries, and Sidecar Meshes.",
+              "1. **North-South Edge (API Gateway)**: Terminates public TLS, validates JWT signatures locally using cached JWKS public keys, enforces edge rate limits, and routes external requests (`/v1/orders`) to backend services.\n2. **East-West Addressing (Service Discovery)**: Registries like `CoreDNS`, `Consul`, or `Eureka` track ephemeral container IPs so `OrderService` can call `payment-svc` by logical name as pods autoscale or restart.\n3. **East-West Traffic Management (Service Mesh)**: Tools like Istio or Linkerd run an out-of-process **Envoy sidecar** beside each pod to handle internal **mTLS** certificate rotation, L7 gRPC load balancing, retries, circuit breaking, and distributed tracing across polyglot services.\n4. **Control Plane vs Data Plane Resilience**: If the Istio or Discovery control plane briefly goes offline, Envoy sidecars keep routing traffic normally using their cached endpoint snapshots—preventing a single point of failure.",
             mentalModel:
-              "API Gateway = airport customs & border security (North-South). Service Discovery = air-traffic directory tracking which runway each plane is on. Service Mesh = a dedicated security & telemetry co-pilot riding right next to every pilot (East-West).",
+              "The API Gateway is airport customs handling external arrivals (North-South). Service Discovery is the air-traffic directory tracking which runway each plane occupies. A Service Mesh is a dedicated co-pilot riding alongside every service to handle encryption, retries, and telemetry (East-West).",
             flowDiagram: {
               title: "North-South API Gateway vs East-West Service Mesh Boundaries",
               subtitle: "Keeping internal RPCs fast and mTLS-encrypted inside the cluster",
@@ -420,7 +424,7 @@ Service A -> [Envoy Sidecar A] ==(mTLS + L7 gRPC LB + Retry)==> [Envoy Sidecar B
                 "Notice: if a Service Discovery control plane or Istio Control Plane goes briefly offline, existing data-plane Envoy sidecars **continue routing cleanly using cached endpoint snapshots**!"
             },
             tradeoffs:
-              "Sidecar Service Meshes consume extra RAM/CPU per pod (~50–100MB Envoy sidecar × 500 pods) and add ~1–2ms proxy hop—for small clusters (< 20 services), Kubernetes Services + Resilience4j suffices cleanly (or newer **Sidecar-less Istio Ambient Mesh**).",
+              "• **Sidecar Resource Tax**: Running an Envoy sidecar adds ~50–100 MB of RAM and a ~1–2 ms proxy hop per pod—small clusters (< 20 services) often do fine with Kubernetes Services and app-level Resilience4j.\n• **Ambient Mesh Alternative**: Sidecar-less meshes like Istio Ambient Mesh move mTLS into a shared per-node `ztunnel` daemon to cut per-pod memory overhead.",
             usedInProduction:
               "Lyft invented Envoy; Uber, Airbnb, and Google Cloud rely on API Gateway edges + Envoy/gRPC-xDS East-West meshes.",
             importantTakeaways: [
@@ -458,13 +462,15 @@ export const sdDeepTechExpansions: Question[] = [
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "**B+ Trees** (PostgreSQL, MySQL InnoDB) update balanced sorted disk pages **in-place** (`O(log N)` read via ~3–4 hops since internal nodes cache high branching factors; writes require random 16KB page updates + WAL). **LSM-Trees** (Cassandra, RocksDB, ScyllaDB) append writes sequentially into an in-memory **MemTable** (+ WAL) and flush immutable sorted **SSTables** merged later by background **Compaction**—turning random writes into **sequential disk speed (10x write throughput!)** at the cost of checking MemTable + **Bloom Filters** across multiple SSTables on reads (**Read/Space Amplification**). For SQL indexes `(tenant_id, status, created_at)`, queries MUST follow the **Leftmost Prefix Rule** (filtering `status` alone without `tenant_id` bypasses the composite B+ Tree!).",
+        "B+ Trees update balanced disk pages in place for fast, predictable reads, while LSM-Trees buffer writes sequentially in memory and merge sorted files later for high write throughput. Composite SQL indexes follow the leftmost prefix rule, so equality columns must come before range filters.",
       whyItExists:
-        "Justifies **why** Cassandra/ScyllaDB crush write-heavy telemetry/messaging workloads (`Discord`, `WhatsApp` chat logs) while PostgreSQL/InnoDB excel on balanced OLTP reads & range scans.",
+        "Write-heavy workloads like chat logs or telemetry stall on B+ Tree random page rewrites, whereas read-heavy relational queries suffer tail-latency spikes if an LSM-Tree must scan uncompacted disk files. Misordering columns in a composite SQL index also silently triggers full table scans.",
       whatItIs:
-        "Disk I/O data structures underlying modern relational vs NoSQL databases plus composite index selectivity & safe denormalization.",
+        "1. **B+ Tree Storage Engine (PostgreSQL, MySQL InnoDB)**: Stores sorted keys in fixed 8KB–16KB disk pages inside a shallow balanced tree (usually 3–4 hops for millions of rows). Reads are fast and predictable, while writes update pages in place plus a Write-Ahead Log (WAL), creating random disk I/O.\n2. **LSM-Tree Storage Engine (Cassandra, RocksDB, ScyllaDB)**: Appends writes sequentially to a WAL and an in-memory sorted **MemTable**. Once full, the MemTable flushes as an immutable sorted **SSTable** file, and background **Compaction** merges SSTables later—converting random writes into sequential disk speed.\n3. **Composite Index Leftmost Prefix Rule**: For an index on `(tenant_id, status, created_at)`, B+ Tree pages sort first by `tenant_id`, then `status`, then `created_at`. Always put **Equality (`=`)** columns before **Range (`>`, `BETWEEN`)** columns; filtering only on `status = 'PAID'` skips the leftmost `tenant_id` prefix and falls back to a full scan.\n4. **Strategic Denormalization**: Duplicating fields like `author_name` inside `posts` eliminates slow cross-shard `JOIN`s on reads, trading write-time async updates (via Outbox/Kafka) when a user renames their profile.",
+      internalWorking:
+        "1. **How Bloom Filters Save LSM Reads**: Reading an LSM-Tree checks the MemTable and then SSTables from newest to oldest. Each SSTable keeps a compact in-memory **Bloom Filter** bitset that answers 'this key is definitely NOT in this file' in `O(1)` RAM, skipping unnecessary SSD seeks.\n2. **Covering Indexes (`INCLUDE`)**: Including selected columns inside the index leaf (`CREATE INDEX ... ON orders(user_id) INCLUDE (total)`) lets Postgres satisfy queries via an **Index-Only Scan** without touching table heap pages.",
       mentalModel:
-        "**B+ Tree** = neatly alphabetically filed library shelves—super fast to look up a book, slower if inserting randomly forces shifting heavy shelves. **LSM-Tree** = tossing new receipts instantly onto a desk inbox (`MemTable`) and sorting them into clean yearly binders every night (`Compaction`).",
+        "A B+ Tree is a neatly alphabetized library shelf—fast to find any book, slower when random inserts force shifting heavy shelves. An LSM-Tree drops new receipts onto a desk inbox (MemTable) instantly and sorts them into clean yearly binders every night (Compaction).",
       comparisonTable: {
         title: "B+ Tree (OLTP RDBMS) vs LSM-Tree (Write-Heavy NoSQL)",
         headers: ["Metric", "B+ Tree (Postgres / InnoDB)", "LSM-Tree (Cassandra / RocksDB)"],
@@ -489,7 +495,7 @@ SELECT id, total FROM orders WHERE status = 'PAID';`,
           "Putting a range column (`created_at > ...`) BEFORE an equality column (`status = 'PAID'`) stops B+ Tree narrow seeking right at the range column! Always order **Equality -> Sort/Range** (and add `INCLUDE (total)` for **Index-Only Covering Scans**)."
       },
       tradeoffs:
-        "**Denormalization** duplicates read fields (`author_name` inside `posts`) to kill expensive runtime `JOIN`s across sharded databases—paying write-time async fan-out complexity (via Outbox/Kafka) whenever a user edits their display name.",
+        "• **B+ Tree vs LSM Amplification**: B+ Trees pay higher **Write Amplification** rewriting 16KB pages, while LSM-Trees pay higher **Read & Space Amplification** and compaction CPU spikes.\n• **Denormalization Cost**: Copying `author_name` speeds up feed reads, but requires reliable async CDC/Kafka fan-out when the source record changes.",
       usedInProduction:
         "Discord migrated trillions of chat messages onto ScyllaDB (LSM-Tree C++) while keeping core billing/users on PostgreSQL (B+ Tree).",
       importantTakeaways: [
@@ -521,13 +527,15 @@ SELECT id, total FROM orders WHERE status = 'PAID';`,
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "**5 Strategies**: (1) **Cache-Aside (Lazy Loading)**: app reads Cache -> on miss loads DB & populates Cache (most common with Redis). (2) **Read-Through**: cache library itself loads DB transparently. (3) **Write-Through**: write updates Cache + DB synchronously (stronger read consistency, slower writes). (4) **Write-Back (Write-Behind)**: write updates Cache only & acks immediately; background worker flushes batched writes to DB asynchronously (**fastest writes, risks data loss on cache node crash!**). (5) **Write-Around**: write bypasses Cache straight to DB; subsequent reads fill Cache (avoids polluting cache with write-once cold logs). **4 Failure Modes**: **Stampede (Thundering Herd)** -> fix with **Singleflight / Distributed Mutex Lease**; **Penetration (missing fake IDs hammering DB)** -> fix with **Bloom Filter + Null-Value short TTL caching**; **Avalanche (mass simultaneous TTL expiry)** -> fix with **Randomized Jitter TTL**; **Hot Key (celebrity item melting 1 Redis shard)** -> fix with **L1 Local In-Process Cache (Caffeine) + Key Salting (`key#0..N`)**.",
+        "Caching strategies trade read freshness for write speed: Cache-Aside loads lazily on misses, Write-Through updates cache and DB together, and Write-Back batches DB writes asynchronously. Production caches must also defend against Stampedes, Penetration, Avalanches, and Hot Keys.",
       whyItExists:
-        "Virtually every HLD interview fails candidates who casually say 'add Redis' without handling Cache Stampedes, Hot Keys (Taylor Swift effect), or DB-vs-Cache race inconsistencies.",
+        "Simply placing Redis in front of a database fails under production load when a popular key expires and thousands of requests stampede the database at once, or when bots query nonexistent IDs. Updating the cache in the wrong order also creates stale data races that linger until keys expire.",
       whatItIs:
-        "Complete taxonomy of read/write caching topologies and production resilience countermeasures.",
+        "1. **The 5 Read/Write Caching Patterns**:\n• **Cache-Aside (Lazy Loading)**: Application checks cache first; on a miss it reads the DB and populates cache (standard Redis pattern).\n• **Read-Through**: The cache library itself fetches from the DB on a miss, keeping application code simple.\n• **Write-Through**: Every write updates cache and DB synchronously together—stronger read consistency, slower writes.\n• **Write-Back (Write-Behind)**: Writes update cache only and acknowledge immediately while a worker flushes batched updates to the DB asynchronously (blazing fast writes, risks data loss if the cache node crashes).\n• **Write-Around**: Writes go straight to the DB, bypassing cache so one-off cold logs do not evict hot items.\n2. **Safe Invalidation Order**: Always **update the DB first, then delete the cache key** after commit (or invalidate via Debezium CDC binlogs). Updating cache before DB or overwriting cache values can let slower concurrent threads write stale v1 data over fresh v2 data.\n3. **The 4 Production Failure Defenses**:\n• **Cache Stampede**: When a hot key expires and 10,000 callers hit the DB together, coalesce requests with **Singleflight**, a distributed mutex lease, or **XFetch** early probabilistic refresh.\n• **Cache Penetration**: When requests query missing IDs (`id = -999`), block nonexistent keys with a **Bloom Filter** and cache `NULL` placeholders with a short 60s TTL.\n• **Cache Avalanche**: Prevent mass simultaneous expiry by adding **Random Jitter** (`TTL + random(0..300s)`).\n• **Hot Key**: Protect a single Redis shard from celebrity traffic spikes using a 2-tier **L1 local Caffeine cache** (short 5s TTL) or key salting (`key#0..N`).",
+      internalWorking:
+        "1. **Why Overwriting Cache Races**: If Thread A writes DB `v1`, pauses before `cache.set(v1)`, and Thread B writes DB `v2` + `cache.set(v2)`, Thread A wakes up and overwrites the cache with stale `v1`. Deleting the cache key after DB commit eliminates that overwrite.\n2. **Singleflight / Request Coalescing**: Only the first goroutine/thread on a cache miss queries the database; the other 9,999 concurrent callers await the same in-flight future and share the result.",
       mentalModel:
-        "Cache-Aside = chef checking pantry first, then grocery store. Write-Back = writing orders on a sticky pad (`RAM`) and updating the main ledger book every 5 minutes (blazing fast, risky if pad burns!). **Stampede** = 10,000 fans rushing the exact same store aisle when the 12:00 PM TTL expires simultaneously.",
+        "Cache-Aside is a chef checking the pantry before running to the grocery store. Write-Back is jotting orders on a notepad and updating the main ledger every five minutes—super fast, unless the notepad catches fire. A Stampede is 10,000 shoppers rushing the same empty aisle the exact second a coupon expires.",
       comparisonTable: {
         title: "Caching Failure Modes & Exact Engineering Fixes",
         headers: ["Failure Mode", "Root Cause", "Exact Production Defense"],
@@ -550,7 +558,7 @@ SELECT id, total FROM orders WHERE status = 'PAID';`,
           "Updating DB first and **deleting** (rather than updating) the cache key—paired with CDC/Debezium binlog invalidation for mission-critical views—eliminates out-of-order concurrent write races."
       },
       tradeoffs:
-        "`Write-Back` turns random micro-updates (like viral video view counts) into high-efficiency batched DB writes, yet should NEVER be used for financial balances unless backed by persistent WAL.",
+        "• **Write-Back Durability Risk**: `Write-Back` excels for high-volume counters like video views, but should never hold financial balances unless backed by a persistent WAL.\n• **L1 Local Cache Staleness**: Adding an in-process L1 Caffeine tier solves Redis Hot Keys cleanly, at the cost of a few seconds of inconsistency across pods until the short L1 TTL expires.",
       usedInProduction:
         "Meta `TAO` / Memcache uses **Lease tokens** against Cache Stampedes; Netflix **EVCache** and DoorDash add **L1 Caffeine + L2 Redis** with randomized TTL jitter.",
       importantTakeaways: [
@@ -582,13 +590,15 @@ SELECT id, total FROM orders WHERE status = 'PAID';`,
     questionType: "Comparison",
     answer: {
       quickAnswer:
-        "**Traditional Message Queues (RabbitMQ / SQS)** push/pop discrete tasks routed via exchanges—deleting messages immediately upon consumer `ACK` (best for background job queues, priority queues, complex per-message routing). **Distributed Event Logs (Kafka / Pulsar)** persist immutable append-only partitioned logs retained for days/months allowing **multiple independent Consumer Groups** to read and **replay** events at arbitrary offsets (**best for event streaming, CDC, analytics, microservices choreography**). Guarantee **Ordering** per entity using partition keys (`partitionKey = orderId`), isolate poison messages after bounded retries via **Exponential Retry Topics + Dead Letter Queue (DLQ)**, and make consumers **Idempotent** via unique `eventId` deduplication tables or Redis `SETNX`.",
+        "Task queues like RabbitMQ and SQS route individual jobs to competing workers and delete messages after acknowledgment. Distributed event logs like Kafka store ordered, partitioned streams for days so multiple consumer groups can read independently and replay history.",
       whyItExists:
-        "Interviewers push back hard if you drop Kafka everywhere ('why not SQS for simple email worker tasks?') or ignore how one poisoned JSON payload blocks a Kafka partition forever.",
+        "Deploying Kafka for simple background email jobs adds unnecessary partition overhead, while a basic task queue prevents downstream analytics or fraud services from replaying historical events. Without partition keys, non-blocking retries, and idempotent consumers, a single bad message or duplicate delivery breaks processing.",
       whatItIs:
-        "Architectural selection criteria between ephemeral task queues (`RabbitMQ/SQS`) and replayable partitioned event logs (`Kafka`).",
+        "1. **Point-to-Point Task Queues (RabbitMQ, AWS SQS)**: Producers push discrete tasks, competing consumers pull and process them, and each message is deleted once acknowledged (`ACK`). Best for elastic worker jobs, per-message delays, and flexible routing.\n2. **Distributed Event Logs (Kafka, Pulsar)**: Appends events to immutable, disk-backed **Partitions** retained for days or months. Multiple independent **Consumer Groups** (Billing, Analytics, Fraud) track their own read `offset` and can rewind to replay history.\n3. **Ordering via Partition Keys**: Kafka guarantees strict FIFO order only **within a single partition**. Passing `partitionKey = orderId` hashes all events for `order-42` into the same partition while other orders run in parallel across other partitions.\n4. **Non-Blocking Retries & Dead Letter Queue (DLQ)**: Never call `Thread.sleep()` inside a consumer loop—blocking exceeds `max.poll.interval.ms` and stalls the partition. Instead, publish transient failures to a delayed retry topic (`orders.retry.10s`) and route poison messages after bounded retries to `orders.DLQ`.\n5. **Idempotent Consumers**: Because networks deliver messages **At-Least-Once**, deduplicate retries using a unique `eventId` in a DB (`INSERT INTO processed_events(id) ON CONFLICT DO NOTHING`) or Redis `SETNX`.",
+      internalWorking:
+        "1. **Partition-to-Consumer Mapping**: Inside a single Kafka Consumer Group, at most one consumer reads a given partition at a time—meaning max parallelism equals the topic's partition count.\n2. **Why Inline Retries Cause Rebalances**: If a consumer pauses too long retrying a failing message inline, the broker assumes the consumer died (`max.poll.interval.ms`), triggers a Consumer Group rebalance, and redelivers the poison message to another pod.",
       mentalModel:
-        "**RabbitMQ/SQS** is an office inbox tray: once a worker picks up a task slip and marks it done (`ACK`), it goes in the shredder. **Kafka** is a public security-camera tape retained 7 days: Order Service, Analytics, and Fraud Team all watch the same tape independently at their own timestamp (`offset`).",
+        "RabbitMQ/SQS is an office inbox tray: once a worker completes a slip and marks it done, it goes in the shredder. Kafka is a 7-day security-camera tape: Order Service, Analytics, and Fraud can all watch the exact same tape independently at their own timestamp.",
       comparisonTable: {
         title: "RabbitMQ / SQS vs Apache Kafka",
         headers: ["Dimension", "Task Queue (RabbitMQ / AWS SQS)", "Distributed Log (Apache Kafka)"],
@@ -609,7 +619,7 @@ SELECT id, total FROM orders WHERE status = 'PAID';`,
           "Never block a Kafka consumer thread longer than `max.poll.interval.ms` (default 5 min) retrying inline—push transient failures to staged delay/retry topics so healthy events on that partition keep flowing."
       },
       tradeoffs:
-        "Sharding by `entityId` guarantees per-entity order, yet a viral celebrity user creates a **Hot Partition** lag spike—mitigate with priority lanes or relaxed causal timestamps if strict ordering isn't required.",
+        "• **Hot Partition Bottleneck**: Keying by `tenantId` preserves order, but one viral enterprise tenant can saturate Partition #3 while others sit idle—mitigate with sub-key salting (`tenant#0..3`) or isolated VIP topics.\n• **Operational Weight**: SQS/RabbitMQ scale competing workers effortlessly without pre-sizing partition counts, whereas Kafka shines for high-throughput replayable event streams.",
       usedInProduction:
         "Uber uses Kafka for real-time trip/surge telemetry + tiered non-blocking retry topics (`uForwarder`); background transactional webhooks and thumbnail jobs fit cleanly on AWS SQS.",
       importantTakeaways: [
@@ -641,13 +651,15 @@ SELECT id, total FROM orders WHERE status = 'PAID';`,
     questionType: "Internal Working",
     answer: {
       quickAnswer:
-        "Physical wall clocks drift asymmetrically over NTP (even jumping **backward** on leap seconds/step resets—never order distributed events by `System.currentTimeMillis()`!). **Lamport Clocks** assign monotonic logical counters tracking partial causal order (`A -> B => L(A) < L(B)`), while **Vector Clocks** (`[node1:2, node2:1]`) explicitly detect **concurrent conflicting writes** for Dynamo-style conflict resolution. Google Spanner uses GPS + Atomic Clocks (**TrueTime**) bounding clock uncertainty `ε < 7ms` (`commit-wait`) for global **External Consistency**. In quorum replication (`N` replicas, write quorum `W`, read quorum `R`), **`R + W > N`** guarantees overlap so reads see the latest write (e.g., `N=3, W=2, R=2`). Prevent **Split-Brain** (two nodes both acting Primary) using **Odd-Node Quorum Consensus (`Raft`) + Fencing Tokens**!",
+        "Physical clocks drift and can jump backward, so distributed systems use Lamport clocks, Vector Clocks, or bounded TrueTime to establish event order. Quorum replication sets `R + W > N` so reads overlap the latest write, while Raft terms and fencing tokens prevent split-brain.",
       whyItExists:
-        "Understanding why `last-write-wins` (`LWW`) silently loses user updates under NTP clock skew separates senior distributed engineers from beginners.",
+        "Ordering distributed writes using `System.currentTimeMillis()` under Last-Write-Wins silently drops user updates whenever server clocks skew over NTP. Likewise, a leader frozen during a long garbage-collection pause can wake up and overwrite newer data unless storage enforces monotonic fencing tokens.",
       whatItIs:
-        "Logical & physical causality ordering models (`Lamport`, `Vector`, `TrueTime`), tunable quorum math, and dual-primary Split-Brain mitigation.",
+        "1. **Why Physical Wall Clocks Fail**: NTP clocks drift by 10–250ms and can step backward on leap seconds or clock resets—never trust wall-clock timestamps to order distributed concurrency.\n2. **Logical & Bounded Time Models**:\n• **Lamport Clocks**: Monotonic logical counters proving causal order (`A -> B` implies `L(A) < L(B)`), though they cannot tell if two events were truly concurrent.\n• **Vector Clocks**: Maintain a counter per node (`[node1:2, node2:1]`) so incomparable vectors explicitly detect **concurrent conflicting writes** (Dynamo shopping carts).\n• **Google TrueTime**: Pairs GPS and atomic clocks to bound uncertainty `ε < 7ms`, waiting out `commit-wait` to guarantee global external consistency in Spanner.\n3. **Dynamo Quorum Math (`R + W > N`)**: Across `N` replicas, requiring write quorum `W` plus read quorum `R` to exceed `N` (such as `N=3, W=2, R=2`) ensures at least one read node holds the latest write. Background **Read Repair** and **Merkle Trees** sync any stale replicas.\n4. **Split-Brain & Fencing Tokens**: Run consensus clusters with odd sizes (`2F + 1`, like 3 or 5 nodes) so only one majority partition can elect a leader. Pass a monotonically increasing **Fencing Token** (like a Raft Term) on every storage write so slow stale leaders are rejected.",
+      internalWorking:
+        "1. **Fencing Token Trace**: Client A acquires Lock Token `#33`, then stalls for 15 seconds in a JVM Stop-the-World GC pause. The lease expires and Client B acquires Token `#34` and writes to storage. When Client A wakes up and sends its write with Token `#33`, the storage layer rejects it because `33 < highestSeenToken (34)`.\n2. **Merkle Tree Anti-Entropy**: Replicas exchange compact hash trees of key ranges rather than full datasets, pinpointing and repairing only divergent keys.",
       mentalModel:
-        "**NTP wall clocks** are cheap wristwatches that run fast or slow—don't judge who shot first by timestamps! **Vector Clocks** keep an independent tally sheet per node so if Alice edited offline while Bob edited offline, neither update silently erases the other (`sibling conflict`). **Quorum `R + W > N`** means if 2 of 3 judges sign a ruling (`W=2`) and you poll any 2 judges (`R=2`), at least 1 judge was in the winning room!",
+        "NTP wall clocks are cheap wristwatches running slightly fast or slow—don't judge who finished first by looking at them. Vector Clocks give each node its own tally sheet so offline edits never silently erase each other. Quorum `R + W > N` means if 2 of 3 judges sign a ruling (`W=2`) and you ask any 2 judges (`R=2`), at least 1 was in the room.",
       comparisonTable: {
         title: "Distributed Time & Ordering Models",
         headers: ["Mechanism", "What It Proves", "Detects Concurrent Conflicts?", "Real-World User"],
@@ -668,7 +680,7 @@ SELECT id, total FROM orders WHERE status = 'PAID';`,
           "Pair quorum reads with **Read Repair** (coordinator fixes stale responder asynchronously) and background **Merkle Tree Anti-Entropy** to sync quiet replicas."
       },
       tradeoffs:
-        "**Fencing Tokens** are essential after Leader Lease pauses (e.g., long GC pause on Old Leader): storage layer rejects writes carrying an older epoch token `< highestSeenToken` even if Old Leader wakes up thinking it still owns the lock!",
+        "• **Quorum Latency vs Availability**: Strong quorum (`W=2, R=2` on `N=3`) survives 1 dead node safely, whereas `W=1` boosts write speed during partitions at the cost of temporary stale reads resolved via Hinted Handoff and Read Repair.\n• **Fencing Storage Requirement**: Distributed locks (even Redlock) cannot guarantee mutual exclusion unless the downstream storage engine actually validates monotonic Fencing Tokens.",
       usedInProduction:
         "Kafka KRaft, etcd, Consul, and CockroachDB use **Raft** (`2F + 1` nodes tolerating `F` crashes) + monotonically increasing Raft **Terms** as Fencing Tokens to prevent Split-Brain permanently.",
       importantTakeaways: [
@@ -711,13 +723,13 @@ export const sdSecurityReliabilityCategory: Category = {
           questionType: "Design-Based",
           answer: {
             quickAnswer:
-              "Defense-in-depth stacks security across 4 rings: **(1) Edge L3/L4/L7**: BGP Anycast + SYN Cookies absorb volumetric L3/L4 DDoS floods, **WAF** blocks SQLi/XSS payloads, and **Redis/Envoy Token-Bucket Rate Limiting** stops L7 credential stuffing & API scraping. **(2) AuthN / AuthZ**: Short-lived signed **JWTs** (validated offline at Gateway via asymmetric `RS256`/`EdDSA` JWKS public keys) + **OAuth2 Scopes / RBAC / ABAC** inside services. **(3) Encryption**: **TLS 1.3** in transit (plus **mTLS** inside zero-trust clusters) and **AES-256 Envelope Encryption** via **KMS** at rest (never store raw encryption keys beside ciphertext!). **(4) Secrets Management**: Dynamic short-lived credentials leased from **HashiCorp Vault / AWS Secrets Manager**—never commit keys in Git or plaintext `application.yml`!",
+              "Defense-in-depth protects APIs across four layers: edge DDoS and rate limiting, short-lived JWT and OAuth2 identity checks, TLS 1.3 and envelope encryption for data, and dynamic secrets rotation via Vault or KMS.",
             whyItExists:
-              "System Design HLD rubrics specifically expect a concrete Security section covering edge DDoS mitigation, PII encryption, and auth flow—not hand-wavy 'use HTTPS'.",
+              "Relying solely on HTTPS leaves systems vulnerable to L7 credential stuffing, SQL injection, leaked database backups, and hardcoded secrets in repositories. Stacking edge filtering, local token verification, and KMS envelope encryption ensures no single failure exposes user data.",
             whatItIs:
-              "Layered network, identity, cryptographic, and secret-lifecycle security architecture for Internet-scale platforms.",
+              "1. **Ring 1 — Edge L3/L4/L7 Protection**: BGP Anycast and SYN cookies absorb volumetric L3/L4 floods, a **WAF** blocks SQLi/XSS payloads, and Redis/Envoy Token-Bucket rate limiters stop L7 scraping and credential stuffing.\n2. **Ring 2 — Identity (AuthN & AuthZ)**: Issue short-lived asymmetric **JWTs** (`RS256` or `EdDSA`) so the API Gateway validates signatures locally against cached JWKS public keys without hitting Auth Service on every call, enforcing OAuth2 scopes and RBAC/ABAC downstream.\n3. **Ring 3 — Data In Transit & At Rest**: Encrypt client traffic with **TLS 1.3** and internal service calls with **mTLS**. At rest, use **Envelope Encryption**: encrypt payloads locally with a fast random 256-bit Data Encryption Key (**DEK**), wrap only that 32-byte DEK with a **KMS** Master Key, and store `[Ciphertext + EncryptedDEK]` together.\n4. **Ring 4 — Secrets Rotation**: Lease dynamic short-lived database credentials from HashiCorp Vault or AWS Secrets Manager rather than storing static secrets in Git or config files.",
             mentalModel:
-              "Castle defense: Moat & drawbridge (`Cloudflare Anycast + WAF`) absorb cannon volleys before they reach the gate; Passports (`JWT/OIDC`) check visitor clearance; Sealed armored trucks (`TLS 1.3 + mTLS`) guard corridors; Safety deposit boxes use dual-key **Envelope Encryption** (`KMS` Master Key unlocking per-tenant DEKs).",
+              "Think of a layered fortress: a moat and drawbridge (Anycast + WAF) stop attacks before they reach the gate, passports (JWTs) verify clearance, armored trucks (TLS 1.3 + mTLS) protect corridors, and safety deposit boxes use dual-key Envelope Encryption (KMS unlocking per-record DEKs).",
             flowDiagram: {
               title: "4-Ring API Security, DDoS Mitigation & Envelope Encryption Flow",
               subtitle: "Defense-in-depth from internet edge down to KMS-encrypted storage",
@@ -739,7 +751,7 @@ export const sdSecurityReliabilityCategory: Category = {
                 "Envelope encryption keeps PII safe even if a `.bak` database snapshot leaks onto S3—without KMS IAM authorization to decrypt `EncryptedDEK`, the backup bytes are unreadable."
             },
             tradeoffs:
-              "Stateless JWTs prevent immediate logout revocation cleanly without checking state—mitigate by keeping Access JWTs short (`5–15 min`), storing a compact Redis revocation JTI list for high-risk logouts, or terminating browser sessions in a **BFF (Backend-for-Frontend)** holding `HttpOnly` encrypted cookies!",
+              "• **JWT Revocation vs Statelessness**: Stateless JWTs cannot be revoked instantly on logout—mitigate with short 5–15 minute Access JWTs, a compact Redis `jti` revocation list, or a BFF holding `HttpOnly` encrypted cookies.\n• **Envelope Encryption Speed**: Wrapping only a 32-byte DEK via KMS avoids sending megabytes over the network and lets you rotate a Master Key in seconds.",
             usedInProduction:
               "Stripe, FinTech systems, and AWS S3 Server-Side Encryption (`SSE-KMS`) rely on **Envelope Encryption**, WAF + Anycast DDoS shields, and **Vault dynamic DB leases**.",
             importantTakeaways: [
@@ -771,13 +783,13 @@ export const sdSecurityReliabilityCategory: Category = {
           questionType: "Design-Based",
           answer: {
             quickAnswer:
-              "**`RPO` (Recovery Point Objective)** is the **maximum tolerable data loss** measured in time (`RPO = 0` means zero lost committed writes via synchronous replication; `RPO = 15m` via async log shipping). **`RTO` (Recovery Time Objective)** is the **maximum tolerable downtime** until service returns (`RTO < 30s` Active-Active vs `RTO = 4h` Backup & Restore). **Multi-AZ** survives datacenter power/rack failures with synchronous `< 2ms` replication. **Multi-Region** survives full regional outages: **Active-Active** (every region serves live writes—lowest RTO `< 10s`, requires CRDTs/conflict resolution or regional user home-sharding), **Warm Standby / Active-Passive** (scaled-down replica promoted in minutes), and **Backup & Restore** (cheapest, hours of RTO—and REMEMBER: an untested backup is NOT a backup!).",
+              "RPO defines the maximum data loss you can tolerate in time, while RTO defines how quickly the system must recover after an outage. Multi-AZ protects against single-datacenter failures with zero data loss, whereas Multi-Region setups survive full regional blackouts.",
             whyItExists:
-              "Senior interviews test concrete numbers (`99.99%` uptime, `RPO/RTO`, cross-region replication lag vs write latency) and **Chaos / GameDay** verification.",
+              "Treating replication as a complete disaster plan leaves teams exposed when a cloud region goes dark, a bad `DROP TABLE` replicates across every availability zone in milliseconds, or misconfigured Kubernetes liveness probes restart healthy pods into a cascading outage during a brief DB blip.",
             whatItIs:
-              "Architectural resilience blueprint balancing data-loss tolerance (`RPO`), recovery speed (`RTO`), and multi-region CAP costs.",
+              "1. **Core Metrics (`RPO` vs `RTO`)**:\n• **RPO (Recovery Point Objective)**: Maximum tolerable data loss measured in time (`RPO = 0` means zero lost committed writes via sync replication; `RPO = 15m` via async log shipping).\n• **RTO (Recovery Time Objective)**: Maximum tolerable downtime until service returns (`RTO < 30s` for Active-Active vs hours for Backup & Restore).\n2. **Multi-AZ vs Multi-Region Tiers**:\n• **Multi-AZ (Sync `< 2ms` replication across 3+ zones)**: Protects against rack, power, or single-datacenter failures with `RPO = 0`.\n• **Backup & Restore**: Cheapest regional option, hours of RTO.\n• **Pilot Light / Warm Standby**: Async WAL shipping keeps a scaled-down replica ready to promote in 5–20 minutes.\n• **Multi-Region Active-Active**: Every region serves live traffic (`RTO < 10s`), using geo-pinned Home Regions or CRDTs to resolve concurrent writes.\n3. **Operational Guardrails**: Check DB connectivity only in Kubernetes **Readiness** probes (never **Liveness** probes, or a brief DB failover restarts every pod), maintain immutable air-gapped **WORM backups** against ransomware or accidental drops, and run regular DR GameDays.",
             mentalModel:
-              "**RPO** = how many minutes since you hit `Ctrl+S` (Data Loss tolerance). **RTO** = how long until your replacement laptop finishes booting (`Downtime tolerance`).",
+              "RPO is how many minutes have passed since you last hit Ctrl+S (how much work you lose). RTO is how long it takes a replacement laptop to boot up and get you back online.",
             comparisonTable: {
               title: "Disaster Recovery & Multi-Region Topologies",
               headers: ["Topology", "Target RPO", "Target RTO", "Cost & Engineering Complexity"],
@@ -800,7 +812,7 @@ export const sdSecurityReliabilityCategory: Category = {
                 "Checking Postgres connectivity inside a Kubernetes `livenessProbe` turns a 5-second DB failover into a catastrophic cascading reboot storm across every app pod!"
             },
             tradeoffs:
-              "Achieving `RPO = 0` across distant continents (`us-east` <-> `eu-west`) forces synchronous cross-ocean Paxos consensus (`~80–150ms` added to EVERY write)—most global apps instead home-shard users to their nearest continent (`Home Region Routing`) or use async cross-region replication (`RPO < 5s`) with synchronous **Multi-AZ (`RPO = 0`)** inside the region.",
+              "• **Cross-Ocean `RPO = 0` Latency**: Synchronous consensus across continents (`us-east` <-> `eu-west`) adds ~80–150ms to every write—most global apps instead keep `RPO = 0` inside Multi-AZ and use async cross-region replication (`RPO < 5s`) or User Home-Region pinning.\n• **Active-Active Complexity**: Instant regional failover comes at ~2x infrastructure cost and requires careful conflict resolution.",
             usedInProduction:
               "Netflix **Chaos Kong** routinely evacuates live traffic out of an entire AWS Region (`us-east-1`) in minutes without user disruption; financial cores use **CockroachDB / Spanner** or **3-AZ Synchronous + Cross-Region Async DR**.",
             importantTakeaways: [

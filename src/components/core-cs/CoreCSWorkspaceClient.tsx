@@ -47,7 +47,8 @@ export default function CoreCSWorkspaceClient({
 }: CoreCSWorkspaceClientProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const { isConceptCompleted, setConceptsCompleted } = useBookmarks();
+  const { isConceptCompleted, toggleConceptCompleted, setConceptsCompleted } = useBookmarks();
+  const conceptDone = isConceptCompleted(concept.id);
 
   const allTopicLearned =
     topicConceptIds.length > 0 && topicConceptIds.every((id) => isConceptCompleted(id));
@@ -107,14 +108,6 @@ export default function CoreCSWorkspaceClient({
                 {flatIndex + 1}/{totalSubjectConcepts})
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setConceptsCompleted(topicConceptIds, !allTopicLearned)}
-              className={`topic-revise-pill ${allTopicLearned ? "revised" : ""}`}
-              title="Mark all concepts in this topic as learned"
-            >
-              {allTopicLearned ? "✓ Topic Learned" : "Mark Topic Learned"}
-            </button>
           </div>
         </div>
 
@@ -124,6 +117,35 @@ export default function CoreCSWorkspaceClient({
           conceptNumber={flatIndex + 1}
           relatedConcepts={relatedConcepts}
         />
+
+        {/* Bottom Completion Bar (Read -> Understand -> Practise -> Mark as Complete) */}
+        <div className="bottom-completion-bar">
+          <div className="bottom-completion-meta">
+            <span className="bottom-completion-title">
+              {conceptDone ? "Completed!" : "Finished reading & checking your understanding?"}
+            </span>
+            <span className="bottom-completion-sub">
+              {activeTopicTitle} · Concept {conceptIndexInTopic + 1} of {topicConceptIds.length}
+            </span>
+          </div>
+          <div className="bottom-completion-actions">
+            <button
+              type="button"
+              className={`bottom-complete-btn ${conceptDone ? "completed" : ""}`}
+              onClick={() => toggleConceptCompleted(concept.id)}
+            >
+              {conceptDone ? "✓ Marked as Complete" : "Mark as Complete"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConceptsCompleted(topicConceptIds, !allTopicLearned)}
+              className={`topic-revise-pill ${allTopicLearned ? "revised" : ""}`}
+              title="Mark all concepts in this topic as completed"
+            >
+              {allTopicLearned ? "✓ Topic Completed" : "Mark Topic Complete"}
+            </button>
+          </div>
+        </div>
 
         {/* Sequential Prev / Next Concept Footer */}
         <div className="nav-footer">

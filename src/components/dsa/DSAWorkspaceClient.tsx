@@ -86,22 +86,33 @@ export default function DSAWorkspaceClient({
                 {flatIndex + 1}/{summaries.length})
               </span>
             </div>
-
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                onClick={() => setDSAProblemsCompleted(topicProblemIds, !allTopicDone)}
-                className={`topic-revise-pill ${allTopicDone ? "revised" : ""}`}
-                title="Mark all questions in this topic as completed"
-              >
-                {allTopicDone ? "✓ Topic Solved" : "Mark Topic Solved"}
-              </button>
-            </div>
           </div>
         </div>
 
         {/* Full 5-Section Solution View */}
         <DSASolutionView problem={problem} relatedProblems={relatedSummaries} />
+
+        {/* Bottom Topic Completion Bar */}
+        <div className="bottom-completion-bar">
+          <div className="bottom-completion-meta">
+            <span className="bottom-completion-title">
+              {allTopicDone ? "Topic Solved!" : "Completed all problems in this topic?"}
+            </span>
+            <span className="bottom-completion-sub">
+              {activeTopic.title} · Question {indexInTopic + 1} of {topicProblemIds.length}
+            </span>
+          </div>
+          <div className="bottom-completion-actions">
+            <button
+              type="button"
+              onClick={() => setDSAProblemsCompleted(topicProblemIds, !allTopicDone)}
+              className={`topic-revise-pill ${allTopicDone ? "revised" : ""}`}
+              title="Mark all questions in this topic as completed"
+            >
+              {allTopicDone ? "✓ Topic Solved" : "Mark Topic as Complete"}
+            </button>
+          </div>
+        </div>
 
         {/* Sequential Previous / Next Question Footer */}
         <div className="nav-footer">

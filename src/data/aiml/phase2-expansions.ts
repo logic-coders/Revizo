@@ -11,13 +11,21 @@ export const aimlPhase2Additions: Record<string, Question[]> = {
       questionType: "Fundamentals",
       answer: {
         quickAnswer:
-          "**MLE** picks model parameters $\\theta$ maximizing $P(\\text{Data} \\mid \\theta)$ (minimizing Cross-Entropy/MSE without priors—risks overfitting on small datasets!). **MAP** maximizes $P(\\theta \\mid \\text{Data}) \\propto P(\\text{Data} \\mid \\theta) P(\\theta)$—adding a **Gaussian prior** mathematically turns into **L2 Ridge Regularization**, while a **Laplace prior** turns into **L1 Lasso Sparsity**! For matrices, **PCA** finds orthogonal variance axes by computing Eigenvectors of Covariance (`X^T X`)—achieved numerically stably in practice via **SVD ($X = U \\Sigma V^T$)**.",
+          "MLE chooses model parameters that best fit your observed data alone, while MAP blends that data fit with a prior belief to prevent overfitting. For dimensionality reduction, PCA finds top variance axes via SVD without squaring numerical errors.",
         whyItExists:
-          "Bridges pure statistics to everyday ML code: proving *why* L2 weight decay equals Gaussian MAP regularization and why SVD avoids squaring condition numbers in `X^T X`.",
+          "Pure data-fitting memorizes noise whenever datasets are small, and naive covariance matrix multiplication loses floating-point precision on correlated features. Understanding MAP and SVD explains why L2 regularization works and how Scikit-Learn keeps PCA numerically stable.",
         whatItIs:
-          "Probabilistic parameter estimation foundations (`MLE` vs `MAP`) and linear-algebraic matrix factorization (`SVD`).",
+          "Here is how probabilistic estimation and matrix compression connect in practice:\n\n" +
+          "1. **Maximum Likelihood Estimation (MLE):** Finds parameters $\\theta$ that maximize $P(\\text{Data} \\mid \\theta)$. Maximizing log-likelihood gives standard **MSE** (under Gaussian noise) or **Cross-Entropy** (under Bernoulli labels)—with zero guardrails against extreme weights on small datasets.\n" +
+          "2. **Maximum A Posteriori (MAP):** Applies Bayes' Theorem to maximize $P(\\theta \\mid \\text{Data}) \\propto P(\\text{Data} \\mid \\theta) P(\\theta)$. Adding a **Gaussian prior** (assuming weights stay near zero) turns mathematically into **L2 Ridge weight decay**, while a **Laplace prior** turns into **L1 Lasso sparsity**.\n" +
+          "3. **Bayes' Theorem for Rare Events:** $P(A \\mid B) = \\frac{P(B \\mid A)P(A)}{P(B)}$ prevents the base-rate fallacy by weighing test accuracy against how rare the event actually is.\n" +
+          "4. **PCA via SVD ($X = U \\Sigma V^T$):** Principal Component Analysis looks for orthogonal directions of maximum variance. Instead of computing the covariance matrix $X^T X$ explicitly, libraries factor centered data $X$ directly with Singular Value Decomposition so the right singular vectors $V^T$ give the exact principal axes without squaring the condition number.\n\n" +
+          "**Concrete Trace:** Suppose a fraud detector has 99% accuracy, but only 1 in 1,000 transactions is fraudulent. Out of 100,000 transactions, it catches 99 true frauds and triggers ~999 false alarms on legitimate purchases—so a flagged alert has only a ~9% chance of actual fraud.",
         mentalModel:
-          "Flip a coin 3 times and get 3 Heads (`HHH`): **MLE** concludes $P(\\text{Heads}) = 100\\%$ blindly; **MAP** combines those 3 flips with your **prior** ('normal coins center around 50%') to estimate a realistic ~65%!",
+          "If you flip a coin 3 times and get 3 Heads, MLE blindly concludes the coin lands Heads 100% of the time. MAP starts with your prior belief that normal coins are near 50/50 and nudges the estimate to a sensible ~65%.",
+        internalWorking:
+          "• **Why Gaussian Prior = L2:** Taking the negative log of a zero-mean Gaussian prior $\\exp(-\\frac{w^2}{2\\sigma^2})$ adds $\\frac{w^2}{2\\sigma^2}$ directly to the loss function—which is exact L2 weight decay.\n" +
+          "• **Why SVD beats Eigendecomposition of $X^T X$:** Forming $X^T X$ squares the ratio between the largest and smallest singular values (the condition number), wiping out small eigenvalues in 32-bit or 64-bit floats.",
         codeDemo: {
           language: "python",
           code: `import numpy as np
@@ -29,24 +37,26 @@ U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
 top_10_components = Vt[:10]          # Top 10 orthogonal directions!
 projected = X_centered @ top_10_components.T`,
           explanation:
-            "Scikit-Learn's `PCA` calls truncated `SVD` internally rather than forming `X.T @ X` because computing `X^T X` squares the matrix condition number and destroys float precision!"
+            "Scikit-Learn's PCA uses truncated SVD on centered data rather than forming X.T @ X because squaring the matrix magnifies floating-point rounding errors on nearly collinear features."
         },
         tradeoffs:
-          "Full `SVD` costs `O(min(N D^2, N^2 D))`; on huge sparse matrices (1M × 100k), use `TruncatedSVD` (`Randomized SVD`).",
+          "• **Advantages:** MAP regularizes small-sample models naturally, and SVD guarantees numerical stability even when features outnumber rows.\n" +
+          "• **Limitations:** Full SVD costs $O(\\min(ND^2, N^2D))$ time and memory; on huge sparse matrices (1M × 100k), switch to `TruncatedSVD` (randomized SVD) instead.",
         usedInProduction:
-          "Bayesian A/B conversion shrinkage, LoRA rank decomposition (`W = A B` initialized near low-rank SVD), and embedding dimensionality compression.",
+          "Bayesian A/B conversion shrinkage on low-traffic pages, LoRA adapter initialization via low-rank SVD, and compressing 1536-dimensional embeddings down to 256 dimensions.",
         importantTakeaways: [
-          "**MLE** = data fit alone; **MAP** = MLE + Prior (`Gaussian prior` = **L2**, `Laplace prior` = **L1**).",
-          "In Bayes' Theorem: $P(A \\mid B) = \\frac{P(B \\mid A)P(A)}{P(B)}$—crucial for rare-disease / 0.1% fraud base-rate traps!"
+          "MLE fits the training data alone; MAP adds a prior (Gaussian prior = L2 Ridge, Laplace prior = L1 Lasso).",
+          "Always factor centered data with SVD for PCA instead of forming $X^T X$ to preserve floating-point precision.",
+          "In Bayes' Theorem, low base rates (like 0.1% fraud) make false positives dominate even when a detector is 99% accurate."
         ],
         followUpQuestions: [
           {
             question: "Solve the classic Fraud Base-Rate Bayes interview puzzle: Fraud is 0.1%, detector has 99% TPR and 1% FPR. If it flags a transaction, what is `P(Actual Fraud | Flag)`?",
-            answer: "Out of 100,000 txs: ~100 true frauds (`99` caught!) and ~99,900 legit (`~999` false alarms!). So $P(\\text{Fraud} \\mid \\text{Flag}) = 99 / (99 + 999) \\approx \\mathbf{9.0\\%}$, NOT 99%!"
+            answer: "Out of 100,000 transactions, there are 100 true frauds (99 caught) and 99,900 legitimate ones (~999 false alarms). Therefore, $P(\\text{Fraud} \\mid \\text{Flag}) = 99 / (99 + 999) \\approx 9.0\\%$, not 99%."
           },
           {
             question: "How is Cross-Entropy Loss directly derived from MLE?",
-            answer: "Maximizing the Bernoulli log-likelihood $\\sum [y \\log \\hat{y} + (1-y)\\log(1-\\hat{y})]$ and flipping the sign gives exact Binary Cross-Entropy!"
+            answer: "Each binary label follows a Bernoulli likelihood $\\hat{y}^y (1 - \\hat{y})^{1-y}$. Taking the log across all samples and flipping the sign to minimize gives Binary Cross-Entropy: $-\\sum [y \\log \\hat{y} + (1-y)\\log(1-\\hat{y})]$."
           }
         ],
         relatedTopics: [
@@ -66,13 +76,23 @@ projected = X_centered @ top_10_components.T`,
       questionType: "Code-Based",
       answer: {
         quickAnswer:
-          "A production PyTorch training step runs strictly in order: (1) **`optimizer.zero_grad(set_to_none=True)`** (clears previous step's accumulated `.grad` buffers!), (2) **`with torch.autocast('cuda', dtype=torch.bfloat16):`** forward pass + compute `loss`, (3) **`loss.backward()`** (autograd walks backward graph), (4) **`clip_grad_norm_(params, 1.0)`** (prevents exploding spikes), and (5) **`optimizer.step()`** (updates weights). For validation/inference, ALWAYS combine **`model.eval()`** (freezes `Dropout` & switches `BatchNorm` to running stats) AND **`with torch.inference_mode():`** (skips autograd graph memory!).",
+          "A PyTorch training step clears old gradients, runs a mixed-precision forward pass, backpropagates the loss, clips gradient spikes, and updates weights. During evaluation, switch to model.eval() and torch.inference_mode() to freeze Dropout/BatchNorm and skip graph tracking.",
         whyItExists:
-          "Forgetting `optimizer.zero_grad()`, using `model.eval()` without `torch.no_grad()`, or passing raw logits vs probabilities into `CrossEntropyLoss` are the top practical PyTorch interview catches.",
+          "PyTorch accumulates gradients by default and tracks tensor operations in an autograd graph for backpropagation. Without explicit resets, mixed-precision settings, and evaluation guards, training mixes gradients across batches, overflows FP16, or runs out of GPU memory during validation.",
         whatItIs:
-          "Canonical PyTorch autograd + BF16 mixed-precision training & zero-overhead inference template.",
+          "Every PyTorch training iteration follows five strict steps, followed by a separate evaluation mode:\n\n" +
+          "1. **Clear Old Gradients (`optimizer.zero_grad(set_to_none=True)`):** Resets `.grad` pointers before the new batch so gradients from the previous batch do not leak into the current update.\n" +
+          "2. **Mixed-Precision Forward Pass (`torch.autocast('cuda', dtype=torch.bfloat16)`):** Runs matrix multiplications in fast 16-bit `bfloat16` while keeping numerically sensitive reductions (like softmax and loss) in `float32`.\n" +
+          "3. **Backpropagation (`loss.backward()`):** Walks the computation graph backward and populates `param.grad` for every trainable weight.\n" +
+          "4. **Gradient Clipping (`clip_grad_norm_(params, 1.0)`):** Caps the total gradient vector norm at `1.0` so a single noisy batch cannot cause exploding weight updates.\n" +
+          "5. **Optimizer Step (`optimizer.step()`):** Applies the update rule (such as AdamW) using the clipped gradients.\n" +
+          "6. **Validation & Inference (`model.eval()` + `torch.inference_mode()`):** `model.eval()` disables Dropout and switches BatchNorm to stored running averages, while `inference_mode()` stops building the autograd graph to save VRAM.\n\n" +
+          "**Concrete Trace:** On an H100 or A100 GPU, `nn.CrossEntropyLoss()` expects raw unnormalized logits (for example `[-1.2, 3.4, 0.5]`), because it fuses `log_softmax` and negative log-likelihood in CUDA for numerical stability.",
         mentalModel:
-          "PyTorch **accumulates** gradients by default into `.grad` (helpful for multi-step Gradient Accumulation!). Calling `zero_grad(set_to_none=True)` resets the slate cleanly before each logical step.",
+          "Think of `.grad` as a chalkboard that adds new numbers on top of old ones unless you wipe it clean with `zero_grad()`. That addition behavior is intentional so you can accumulate gradients across tiny micro-batches, and `eval()` + `inference_mode()` is locking the classroom door for an exam.",
+        internalWorking:
+          "• **Why `bfloat16` beats `float16`:** `FP16` uses only 5 exponent bits (max value 65,504), so small gradients underflow to zero unless wrapped in a `GradScaler`. `BF16` keeps the full 8-bit exponent range of `FP32`, preventing overflow/underflow without a scaler.\n" +
+          "• **Why `set_to_none=True` is faster:** Instead of launching a CUDA `memset(0)` kernel across gigabytes of gradient buffers, it releases the pointer (`None`) and lets `.backward()` allocate and write once.",
         codeDemo: {
           language: "python",
           code: `import torch, torch.nn as nn
@@ -92,24 +112,26 @@ for x, y in train_loader:
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)  # 4. Clip spikes
     optimizer.step()                               # 5. Update weights`,
           explanation:
-            "Wait on **FP16 vs BF16**: `FP16` (5 exponent bits) underflows easily and requires `GradScaler` loss scaling; `BF16` matches `FP32`'s 8-bit exponent range so no `GradScaler` is needed!"
+            "BF16 matches FP32's 8-bit exponent range, eliminating the GradScaler boilerplate required by FP16 while still cutting memory and doubling tensor core throughput."
         },
         tradeoffs:
-          "`torch.inference_mode()` runs slightly faster and uses even less overhead than `torch.no_grad()` by disabling version counters cleanly (just don't mutate output tensors in-place under autograd later).",
+          "• **Advantages:** `torch.inference_mode()` disables both autograd and tensor version counters, running faster and using less memory than `torch.no_grad()`.\n" +
+          "• **Limitations:** Tensors created inside `inference_mode()` cannot be mutated in-place later if passed back into autograd-tracked operations; also, older GPUs (like T4/V100) lack native `BF16` hardware and must fall back to `FP16` + `GradScaler`.",
         usedInProduction:
-          "PyTorch Lightning, HuggingFace `Trainer` / `Accelerate`, DeepSpeed, and LLM pretraining pipelines.",
+          "PyTorch Lightning, Hugging Face Trainer and Accelerate, DeepSpeed, and large-scale LLM pretraining pipelines.",
         importantTakeaways: [
-          "Always use **`model.eval()` AND `torch.inference_mode()`** during evaluation (`eval()` changes Dropout/BatchNorm; `inference_mode()` stops building the autograd graph!).",
-          "Pass **raw logits** directly to `nn.CrossEntropyLoss()` (it computes fused numerically stable `log_softmax` + NLL inside C++/CUDA)."
+          "Always pair `model.eval()` (behavior of Dropout/BatchNorm) with `torch.inference_mode()` (disables autograd graph memory) during evaluation.",
+          "Pass raw logits directly to `nn.CrossEntropyLoss()`—applying `softmax` beforehand breaks the fused log-softmax math.",
+          "Prefer `bfloat16` over `float16` on Ampere/Hopper GPUs to avoid gradient underflow and `GradScaler` complexity."
         ],
         followUpQuestions: [
           {
             question: "How do you simulate Batch Size 64 on a single GPU that fits only Batch Size 8 cleanly?",
-            answer: "Use **Gradient Accumulation**: run `8` micro-batches accumulating `loss = loss / 8; loss.backward()`, calling `optimizer.step()` + `zero_grad()` ONLY once every 8 micro-steps!"
+            answer: "Use Gradient Accumulation: run 8 micro-batches, divide each loss by 8 (`(loss / 8).backward()`), and call `optimizer.step()` plus `optimizer.zero_grad(set_to_none=True)` only once every 8 micro-steps."
           },
           {
             question: "Why does `set_to_none=True` in `zero_grad` improve speed?",
-            answer: "Instead of running a CUDA `memset(0)` across gigabytes of `.grad` tensors, setting `.grad = None` lets the next `.backward()` write directly on first accumulation!"
+            answer: "Zeroing gradients launches a CUDA memset across every parameter gradient tensor. Setting `.grad = None` skips that memset and lets the next `.backward()` write directly into fresh buffers."
           }
         ],
         relatedTopics: [
@@ -129,13 +151,23 @@ for x, y in train_loader:
       questionType: "Design-Based",
       answer: {
         quickAnswer:
-          "Standard LLM weights shrink dramatically cleanly without heavy accuracy loss: **BF16** (16-bit, 8-bit exponent matching FP32 dynamic range -> **training & baseline serving standard**, `2 bytes/param`: `70B = 140 GB`). **FP8** (`H100/B200` Tensor Cores -> **2x compute FLOPS & 50% VRAM**: `70B = 70 GB`, `< 0.5%` perplexity drop!). **4-bit Weight-Only Quantization (`AWQ`, `GPTQ`, `NF4`)** shrinks memory **4x** (`70B = ~35 GB`, fits on 1 single 48GB/80GB GPU!): **`AWQ`** preserves ~1% salient activation weight channels un-clipped so quality beats naive round-to-nearest; **`GGUF`** packs quantized layers cleanly for Apple Silicon / CPU + GPU hybrid inference (`llama.cpp`).",
+          "Lower-precision formats shrink LLM weights from 4 bytes per parameter (FP32) down to 2 bytes (BF16), 1 byte (FP8), or 0.5 bytes (INT4 AWQ/GPTQ). Because token generation is memory-bandwidth bound, cutting weight size 2x–4x directly boosts tokens/sec and cuts GPU server costs.",
         whyItExists:
-          "Single-node LLM serving is **memory-bandwidth bound** during autoregressive token decode—cutting weights from 16-bit to 4-bit directly speeds up tokens/sec **~3x** while cutting GPU server bills 2x–4x!",
+          "A 70B parameter model takes 280 GB in FP32 and 140 GB in BF16—too large for a single 80 GB GPU. During autoregressive decoding, the GPU spends most of its time reading weights from HBM memory rather than doing math, so smaller weights mean both cheaper hardware and faster token streaming.",
         whatItIs:
-          "Floating-point vs integer weight compression taxonomy across NVIDIA Data Center GPUs and Edge devices.",
+          "LLM numerical formats trade minor decimal precision for dramatic VRAM and memory-bandwidth gains:\n\n" +
+          "1. **FP32 (4 bytes/param):** Full single precision (`70B = 280 GB`). Used only for master optimizer states during training, never for serving.\n" +
+          "2. **BF16 (2 bytes/param):** Standard for pretraining and max-quality serving (`70B = 140 GB`). Keeps FP32's 8-bit exponent so gradients never overflow.\n" +
+          "3. **FP8 E4M3 (1 byte/param):** Native on NVIDIA H100/B200 Tensor Cores (`70B = 70 GB`). Delivers ~2x compute throughput and 50% VRAM reduction with `< 0.5%` perplexity change.\n" +
+          "4. **INT4 Weight-Only (`AWQ`, `GPTQ`, `NF4` — 0.5 bytes/param):** Shrinks a 70B model to ~35–40 GB so it fits on a single 48 GB or 80 GB GPU. Weights stay 4-bit in memory and are dequantized on the fly to FP16 during matrix multiplies.\n" +
+          "5. **GGUF (`llama.cpp`):** Packs 4-bit/5-bit/8-bit quantized layers (`Q4_K_M`) into a single portable file optimized for Apple Silicon unified memory and CPU+GPU hybrid laptops.\n\n" +
+          "**Concrete Sizing Trace:** Serving Llama-3-70B in BF16 requires 140 GB for weights alone (at least two 80 GB H100s). Switching to FP8 cuts weights to 70 GB (fits on a single H200 with plenty of room for KV cache), and AWQ INT4 drops weights to ~38 GB so a single 80 GB A100 still has ~40 GB free for concurrent user KV caches.",
         mentalModel:
-          "`BF16` keeps wide range (`no overflow during training`) with slightly coarser decimals. `AWQ` keeps the tiny 1% VIP weight channels scaled cleanly in high precision while compressing the 99% ordinary weights down to 4 bits (`0.5 bytes/param`)!",
+          "Think of AWQ as packing a suitcase for a flight: 99% of your clothes can be vacuum-sealed tightly into 4-bit bricks, while the 1% fragile items (high-salience activation channels) get extra padding in higher precision so nothing breaks.",
+        internalWorking:
+          "• **Why AWQ beats naive INT4 rounding:** A tiny ~0.1%–1% subset of weight channels multiplies huge activation outliers. AWQ runs a small calibration dataset, identifies those salient channels, and scales them up before quantization (and down afterward) so rounding error on critical paths stays minimal.\n" +
+          "• **GPTQ vs AWQ:** GPTQ quantizes columns sequentially and updates remaining weights using approximate inverse Hessian math to compensate for rounding error; AWQ relies purely on activation statistics, making it faster to calibrate and less likely to overfit the calibration set.\n" +
+          "• **KV Cache Quantization:** Beyond weights, vLLM (`--kv-cache-dtype fp8`) quantizes stored attention Keys and Values from 16-bit to 8-bit, doubling the number of concurrent long-context sessions a GPU can hold.",
         comparisonTable: {
           title: "LLM Numerical Precision & Quantization Matrix",
           headers: ["Format", "Bytes / Param", "70B Model VRAM (Weights)", "Best For"],
@@ -153,24 +185,26 @@ for x, y in train_loader:
 # Llama-3-70B in FP8  =  70 GB weights + ~10 GB KV Cache -> fits on 1x H200 or 2x A100(80GB)!
 # Llama-3-70B in AWQ  =  38 GB weights -> fits cleanly on 1x A100-80GB with 40GB left for KV Cache!`,
           explanation:
-            "Don't forget **KV Cache Quantization (`FP8 KV Cache`)** in vLLM (`--kv-cache-dtype fp8`)—doubles concurrent long-context request capacity cleanly!"
+            "Combining INT4/FP8 weight quantization with FP8 KV cache quantization (--kv-cache-dtype fp8 in vLLM) maximizes both single-request decode speed and total batch concurrency."
         },
         tradeoffs:
-          "Extremely aggressive 2-bit/3-bit quantization (`IQ2`) hurts multi-step coding/math reasoning sharply even if casual chat looks fluent; always evaluate quantized checkpoints against your target reasoning benchmark (**not just generic WikiText perplexity**!).",
+          "• **Advantages:** Cuts GPU fleet bills 2x–4x and accelerates memory-bound single-user token generation by up to ~3x.\n" +
+          "• **Limitations:** Pushing down to 2-bit or 3-bit quantization (`IQ2`) noticeably degrades multi-step math, coding, and strict JSON tool calling even if casual chat looks fluent; always benchmark quantized checkpoints on your actual reasoning eval suite, not just WikiText perplexity.",
         usedInProduction:
-          "Production vLLM/SGLang clusters serve **FP8** on H100/B200 or **AWQ INT4** on L40S/A10G; local developer laptops run **GGUF Q4_K_M** via Ollama/`llama.cpp`.",
+          "Production vLLM and SGLang clusters serve FP8 on H100/B200 or AWQ INT4 on L40S/A10G GPUs, while developer laptops run GGUF `Q4_K_M` via Ollama and `llama.cpp`.",
         importantTakeaways: [
-          "**`BF16`** dominates training (matches FP32 range without FP16 underflow!).",
-          "**`FP8` (H100+)** and **`AWQ INT4`** dominate cost-effective production inference (`2x–4x` smaller VRAM & faster memory-bound decode)."
+          "Use `BF16` for training (matches FP32 exponent range without FP16 underflow).",
+          "Use `FP8` on Hopper/Blackwell GPUs for near-lossless 2x throughput, and `AWQ INT4` when fitting large models onto fewer GPUs.",
+          "Don't forget KV cache memory—quantizing KV caches to `FP8` doubles concurrent long-context capacity."
         ],
         followUpQuestions: [
           {
             question: "Why does **AWQ (Activation-Aware Weight Quantization)** outperform naive RTN INT4?",
-            answer: "Not all weights matter equally—AWQ inspects a tiny calibration pass's activation magnitudes to scale and protect the top ~0.1–1% high-salience weight channels before rounding to 4 bits!"
+            answer: "Not all weights contribute equally to output accuracy. AWQ runs a tiny calibration pass to find the top ~0.1%–1% weights paired with large input activations, scaling them so they suffer minimal rounding error when compressed to 4 bits."
           },
           {
             question: "What happens inside **QLoRA** (`NF4` + Double Quantization)?",
-            answer: "QLoRA freezes base model weights in 4-bit NormalFloat (`NF4`), adds trainable 16-bit LoRA adapters (`W + AB`), and uses unified paged optimizers so a single 48GB GPU fine-tunes a 65B–70B LLM cleanly!"
+            answer: "QLoRA freezes base model weights in 4-bit NormalFloat (`NF4`), quantizes the quantization scaling constants themselves (Double Quantization), adds trainable 16-bit LoRA adapters (`W + AB`), and uses paged CPU-GPU optimizer states so a single 48 GB GPU can fine-tune a 70B model."
           }
         ],
         relatedTopics: [
@@ -190,13 +224,22 @@ for x, y in train_loader:
       questionType: "Internal Working",
       answer: {
         quickAnswer:
-          "Dense embeddings capture **semantic meaning** ('automobile' matches 'car'), yet fail catastrophically on **exact rare IDs, error codes (`ERR_504_GATEWAY`), SKU part numbers, and proper nouns**! **TF-IDF** weights rare terms higher (`log(N/df)`) yet scales linearly unbounded with term repetition (`keyword stuffing` breaks it!). **BM25** fixes TF-IDF cleanly via **Term-Frequency Saturation (`k1`, diminishing returns after ~3 occurrences)** AND **Document-Length Normalization (`b`)**—making combining **BM25 + Dense Vector Embeddings** via Reciprocal Rank Fusion (`RRF`) essential for production RAG!",
+          "Dense embeddings capture semantic meaning but miss exact SKU codes, error strings, and proper nouns. BM25 upgrades TF-IDF with term-frequency saturation and document-length normalization, and fusing BM25 with vector search via Reciprocal Rank Fusion (RRF) boosts RAG recall.",
         whyItExists:
-          "Explains *why* pure Pinecone/pgvector RAG misses exact product IDs or legal clause numbers like `'Section 4.2(b)'` unless paired with BM25.",
+          "Pure vector databases like Pinecone or pgvector often fail when users search for exact identifiers like `ERR_504_GATEWAY` or `Section 4.2(b)` because embeddings smooth words into broad concepts. Meanwhile, older TF-IDF search lets long or keyword-stuffed pages dominate results.",
         whatItIs:
-          "Lexical keyword scoring evolution (`TF-IDF` -> `Okapi BM25` saturation & length normalization) complementing dense vector recall.",
+          "Production RAG pairs lexical keyword precision with dense semantic recall in three steps:\n\n" +
+          "1. **TF-IDF (Baseline Keyword Scoring):** Multiplies Term Frequency (how often a word appears in a document) by Inverse Document Frequency ($\\log(N / df)$, rewarding rare words). Its flaw: TF grows linearly forever, so repeating a keyword 500 times gives a 500x boost.\n" +
+          "2. **Okapi BM25 (Production Lexical Standard):** Fixes TF-IDF in two ways:\n" +
+          "   • **Term-Frequency Saturation (`k1`, typically 1.2–1.5):** Gives diminishing returns after ~3–5 mentions so keyword stuffing stops working.\n" +
+          "   • **Document-Length Normalization (`b`, typically 0.75):** Penalizes bloated 50-page documents compared to short, focused paragraphs.\n" +
+          "3. **Hybrid Search + RRF Merge:** Runs BM25 and Dense Vector search in parallel, then merges the two ranked lists using Reciprocal Rank Fusion (`1 / (60 + rank)`), bypassing the problem of incompatible raw scores (e.g., cosine `0.81` vs BM25 `19.4`).\n\n" +
+          "**Concrete Trace:** A user searches `'Fix ERR_504_GATEWAY on SKU-9920'`. Dense vector search finds general gateway timeout guides (`Rank 1`), while BM25 hits the exact `SKU-9920` patch note (`Rank 1` lexically). RRF promotes that exact patch note to the top before the Cross-Encoder reranks.",
         mentalModel:
-          "If a 10-page document repeats `'Kubernetes'` 500 times, naive **TF-IDF** boosts its score 500x. **BM25** says 'after 4–5 mentions, we already know this doc is about Kubernetes (`k1` saturation ceiling!), and short focused docs beat sprawling noisy books (`b` length norm)!'",
+          "If a 10-page document repeats `'Kubernetes'` 500 times, naive TF-IDF boosts its score 500x. BM25 says 'after 4–5 mentions, we already know this doc is about Kubernetes' (`k1` saturation ceiling) and gives shorter, focused documents a fair edge over sprawling manuals (`b` length normalization).",
+        internalWorking:
+          "• **Why `k = 60` in RRF:** Adding a constant offset of 60 smooths out top-rank sensitivity—being Rank 1 in BM25 (`1/61 = 0.0164`) and Rank 3 in Vector (`1/63 = 0.0159`) sums to `0.0323`, beating a document ranked #1 in only one list (`0.0164`).\n" +
+          "• **Inverted Index Lookup:** BM25 evaluates queries in milliseconds using inverted posting lists (`term -> [doc_ids]`), while dense vectors traverse HNSW graphs.",
         codeDemo: {
           language: "text",
           code: `# Okapi BM25 Core Formula Intuition:
@@ -206,24 +249,26 @@ for x, y in train_loader:
 # Standard Production Hyperparameters: k1 ≈ 1.2–1.5 (saturation cap), b ≈ 0.75 (length penalty)
 # Hybrid Merge (RRF): score = 1/(60 + rank_bm25) + 1/(60 + rank_vector)`,
           explanation:
-            "Notice **RRF (Reciprocal Rank Fusion)** merges BM25 and Dense Vector lists seamlessly without calibrating incompatible raw cosine (`0.78`) vs BM25 (`18.4`) scales!"
+            "Reciprocal Rank Fusion (RRF) merges BM25 and dense vector rankings cleanly using only rank positions, avoiding fragile score calibration between cosine similarity and unbounded BM25 scores."
         },
         tradeoffs:
-          "Maintaining both inverted BM25 indexes (Elasticsearch / Postgres `tsvector`) and HNSW dense vectors adds ~20–30% index storage yet improves top-10 RAG retrieval recall dramatically (`+15–25%` on enterprise docs!).",
+          "• **Advantages:** Hybrid search consistently improves top-10 enterprise RAG retrieval recall by 15%–25% across mixed conceptual and exact-ID queries.\n" +
+          "• **Limitations:** Maintaining both an inverted BM25 index (Elasticsearch or Postgres `tsvector`) and an HNSW vector index adds ~20%–30% storage overhead and requires keeping both indexes synchronized on document deletes.",
         usedInProduction:
-          "Elasticsearch / OpenSearch, Weaviate, Qdrant Hybrid, and **pgvector + PostgreSQL `tsvector` (`GIN`)** production RAG architectures.",
+          "Elasticsearch and OpenSearch, Weaviate, Qdrant Hybrid, and PostgreSQL (`pgvector` + `tsvector` GIN index) production RAG stacks.",
         importantTakeaways: [
-          "BM25 adds **TF Saturation (`k1`)** + **Document Length Normalization (`b`)** on top of IDF.",
-          "Always run **Hybrid Search (BM25 + Dense Vector + RRF)** in production RAG—embeddings alone fail exact SKUs/codes/names!"
+          "BM25 improves TF-IDF with TF saturation (`k1`) to stop keyword stuffing and length normalization (`b`) to avoid favoring long documents.",
+          "Dense embeddings miss exact SKUs, error codes, and names—always pair them with BM25 in production RAG.",
+          "Use RRF (`1 / (60 + rank)`) to combine BM25 and vector rankings without normalizing incompatible raw scores."
         ],
         followUpQuestions: [
           {
             question: "What is **SPLADE** (`Learned Sparse Retrieval`) vs traditional BM25?",
-            answer: "SPLADE uses BERT MLMs to expand documents with weighted learned synonyms into sparse vocab vectors—capturing synonyms cleanly alongside exact lexical matching inside standard inverted indexes!"
+            answer: "SPLADE uses a BERT masked language model to expand documents with weighted learned synonyms into sparse vocabulary vectors. It captures synonyms (like 'car' and 'automobile') while still running inside fast inverted indexes with exact lexical matching."
           },
           {
             question: "Where does a **Cross-Encoder Reranker** sit relative to BM25 + Vector Hybrid Search?",
-            answer: "Hybrid RRF fast-retrieves top `50–100` candidates cleanly in ~20ms; a slow high-precision **Cross-Encoder (`BGE-Reranker` / `Cohere Rerank`)** reads `(query, chunk)` jointly with full cross-attention to surface the final top `5–8` chunks!"
+            answer: "Hybrid RRF acts as Stage 1, retrieving the top 50–100 candidates in ~20ms. Stage 2 passes those `(query, chunk)` pairs through a Cross-Encoder (`BGE-Reranker` or `Cohere Rerank`) using full cross-attention to select the final top 5–8 chunks."
           }
         ],
         relatedTopics: [

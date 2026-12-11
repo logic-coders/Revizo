@@ -170,15 +170,6 @@ export default function CoreCSConceptView({
               </div>
             )}
           </div>
-
-          <button
-            type="button"
-            className={`revise-btn ${completed ? "revised" : ""}`}
-            onClick={() => toggleConceptCompleted(concept.id)}
-            title={completed ? "Click to unmark as learned" : "Mark this concept as learned"}
-          >
-            {completed ? "✓ Learned" : "Mark as Learned"}
-          </button>
         </div>
       </div>
 

@@ -10,13 +10,13 @@ export const sdLldPatternAdditions: Question[] = [
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "The **Bridge Pattern** splits a monolithic class hierarchy with two orthogonal axes of variation (e.g., `NotificationType` × `ChannelProvider`, or `Shape` × `Renderer`) into **Abstraction** (`Notification`) holding a **composition bridge reference** (`HAS-A`) to **Implementor** (`MessageChannel`). Instead of `M × N` concrete subclasses (`UrgentEmail`, `UrgentSms`, `DigestEmail`, `DigestSms`...), you maintain `M + N` cleanly independent hierarchies connected via dependency injection.",
+        "The Bridge pattern splits a class that varies along two independent dimensions into two separate hierarchies connected by composition. Instead of creating M x N combined subclasses, you maintain M + N classes joined by an interface reference.",
       whyItExists:
-        "Interviewers ask how to eliminate Cartesian-product class explosions (`RemoteControl × Device` or `PaymentFlow × Gateway`) cleanly using UML Composition.",
+        "Using inheritance to combine two independent axes—like notification types and delivery channels—triggers a Cartesian-product subclass explosion (`UrgentEmail`, `UrgentSms`, `DigestEmail`, `DigestSms`). Every new channel or alert type forces multiplying subclasses across the codebase.",
       whatItIs:
-        "Structural pattern decoupling abstraction hierarchy from implementation hierarchy via composition.",
+        "1. **Identify Orthogonal Dimensions**: Spot when a domain has two axes that evolve independently—for example, **Abstraction** (`Notification`: `UrgentAlert`, `WeeklyDigest`) and **Implementor** (`DeliveryChannel`: `EmailChannel`, `SmsChannel`, `SlackChannel`).\n2. **Replace Inheritance with a Composition Bridge**: Instead of extending both dimensions, give the abstract `Notification` class a `protected final DeliveryChannel channel` field passed via its constructor.\n3. **Trace Concrete Extensibility**:\n• Without Bridge: 4 notification types × 5 channels = **20** rigid subclasses.\n• With Bridge: 4 + 5 = **9** classes. Adding `SlackChannel` requires just 1 class, and adding `SecurityAlert` requires just 1 class.\n4. **Bridge vs Adapter**: Apply Bridge **upfront** when designing two growing hierarchies; apply Adapter **retroactively** to wrap an incompatible third-party SDK behind your interface.",
       mentalModel:
-        "Bridge is separating **what remote control** you hold (BasicRemote, VoiceRemote) from **which TV brand** sits on the wall (Sony, LG)—any remote pairs with any TV via one `Device` interface plug.",
+        "Think of separating a TV remote (BasicRemote, VoiceRemote) from the TV brand on the wall (Sony, LG). Any remote works with any TV because both talk through one shared `Device` plug.",
       classDiagram: {
         title: "Bridge Pattern UML (Notification × Channel)",
         subtitle: "Decoupling two orthogonal dimensions with Composition",
@@ -80,7 +80,7 @@ class UrgentAlert extends Notification {
           "Adding `SlackChannel` requires 1 new class (not `M` new alert subclasses); adding `WeeklyDigest` requires 1 new class (not `N` channel subclasses)."
       },
       tradeoffs:
-        "Adds an interface indirection layer; don't introduce Bridge upfront when only one implementation axis is ever expected.",
+        "• **Flexibility vs Indirection**: Bridge adds an interface delegation layer—avoid introducing it upfront if a class only has one dimension of variation.\n• **Clean Composition**: Follows 'favor composition over inheritance', making runtime swapping of implementations trivial.",
       usedInProduction:
         "**SLF4J** (`Logger` abstraction bridged to `Logback`/`Log4j2` bindings) and **JDBC** (`DriverManager` bridged to MySQL/Postgres vendor drivers) are textbook Bridges.",
       importantTakeaways: [
@@ -111,13 +111,15 @@ class UrgentAlert extends Notification {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "The **Iterator Pattern** decouples sequential traversal logic from a container's internal data layout (Array, Linked List, B-Tree, Cursor API pagination) behind a uniform cursor (`hasNext()`, `next()`). This allows multiple concurrent traversals at independent positions and enables lazy streaming over paginated DB/API cursors without exposing internal structures.",
+        "The Iterator pattern separates traversal logic from a collection's internal storage behind a uniform `hasNext()` and `next()` cursor. This lets multiple callers traverse the same data independently without exposing arrays, trees, or paginated APIs.",
       whyItExists:
-        "Crucial for LLD problems with paginated feeds, playlist cursors (Shuffle vs Sequential Iterator), and tree/graph DFS/BFS iterators.",
+        "Exposing raw internal `List` or tree pointers forces callers to know how data is stored and breaks encapsulation when multiple readers iterate concurrently. Without isolated cursor state, paginated feeds, playlists, and concurrent loops either collide on shared indices or throw `ConcurrentModificationException`.",
       whatItIs:
-        "Behavioral cursor abstraction isolating traversal state outside the aggregate collection.",
+        "1. **Core Entities & Contract**: Define an `Iterable` aggregate (`PaginatedPlaylist`) that creates fresh `Iterator<T>` cursor objects holding their own position (`idx`) instead of storing iteration state on the collection itself.\n2. **Multiple Traversal Strategies**: The same playlist can return a sequential iterator, a shuffled iterator, or a lazy paginated iterator over S3/DB pages while callers simply write a `for-each` loop.\n3. **Concurrency Modes (`Snapshot` vs `Fail-Fast`)**:\n• **Snapshot Iterator (`List.copyOf`)**: Captures an immutable snapshot when `iterator()` is called, so concurrent writes never throw `ConcurrentModificationException`.\n• **Fail-Fast Iterator (`expectedModCount`)**: Checks a modification counter on every `.next()` call and fails immediately if a list is mutated mid-loop.\n4. **Lazy Memory Example (BST Iterator)**: Instead of flattening an N-node binary search tree into an `O(N)` list, push only the left spine onto an internal `Deque<TreeNode>` (`O(H)` memory) and expand right subtrees lazily on `.next()`.",
+      internalWorking:
+        "1. **Fail-Fast Detection**: Collections like `ArrayList` increment a `modCount` field on every structural add/remove; the iterator saves `expectedModCount` at creation and throws `ConcurrentModificationException` on mismatch.\n2. **Copy-on-Write / Snapshot Trade-Off**: Snapshotting avoids locking during traversal, trading `O(N)` copy memory on writes or iterator construction for lock-free reads.",
       mentalModel:
-        "A bookmark inside a book: 3 readers can keep 3 independent bookmarks (`Iterator` instances) inside the exact same book without mutating the book pages.",
+        "An Iterator works like a bookmark inside a book: three readers can place three independent bookmarks in the exact same book and turn pages at their own pace without changing the book itself.",
       classDiagram: {
         title: "Iterator Pattern UML Class Diagram",
         subtitle: "Decoupling sequential traversal state from underlying storage structures",
@@ -183,7 +185,7 @@ public class PaginatedPlaylist implements Iterable<String> {
           "Storing a defensive `List.copyOf` snapshot inside the iterator prevents `ConcurrentModificationException` while iterating concurrently."
       },
       tradeoffs:
-        "Snapshot iterators consume O(N) memory copy on write/construction; Fail-Fast (`modCount`) avoids copying cost while failing loudly on single-thread mutation bugs.",
+        "• **Snapshot Memory vs Lock Safety**: Snapshot iterators consume `O(N)` copy memory on write or creation, whereas Fail-Fast iterators avoid copying while catching accidental single-thread mutations immediately.\n• **Lazy Pagination**: Cursor iterators fetch DB/API pages on demand, keeping peak RAM bounded.",
       usedInProduction:
         "Java's `Iterable<T>` / `Iterator<T>`, Spring Data `Streamable<T>`, and AWS SDK v2 `SdkIterable` auto-paginators.",
       importantTakeaways: [
@@ -217,13 +219,13 @@ export const sdLldMissingCaseStudies: Question[] = [
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Model clear separation between **`Book` (bibliographic metadata: ISBN, title, author)** and **`BookItem` (physical barcoded copy on a `Rack` with `BookStatus`: AVAILABLE, LOANED, RESERVED)** so multiple copies track independent loan lifecycles. Expose O(1) catalog search indexes (`Map<Title, List<BookItem>>`, `Author`, `Subject`), enforce member max-checkout limits (`MAX_BOOKS = 5`), schedule reservation holds, and plug in a Strategy-based **`FineCalculator`** on return.",
+        "Design a library system by separating `Book` metadata (ISBN, title, author) from physical barcoded `BookItem` copies, backing fast search with indexed maps, and enforcing thread-safe per-copy checkouts with Strategy-based late fines.",
       whyItExists:
-        "Tests Book-vs-BookItem domain separation (the #1 rookie LLD mistake!) plus multi-index search, reservation handoff, and concurrency on last available copy.",
+        "Combining catalog metadata and loan status into a single `Book` class makes it impossible to track five physical copies of the same ISBN independently. Without per-copy locking, reservation queues, and inverted search indexes, two clerks can lend the last copy simultaneously or scan thousands of books linearly.",
       whatItIs:
-        "Modular Object-Oriented Design combining Index Catalog Lookup, Reservation Queues, Loan Lifecycle, and Fine Strategy.",
+        "1. **Core Requirements & Entities**: Support multi-copy book tracking, catalog search by title/author/subject, member checkout quotas (`MAX_BOOKS = 5`), reservation waitlists, and overdue fines. Key classes are `Book` (bibliographic metadata), `BookItem` (physical barcoded copy on a `Rack` with `BookStatus`), `Catalog`, `Member`, `Reservation`, and `FineCalculator`.\n2. **Why Book vs BookItem Matters**: One `Book` ISBN ('Clean Code') can have 10 physical `BookItem`s (`#BC-101`..`#BC-110`), each independently `AVAILABLE`, `LOANED`, or `RESERVED` with its own due date.\n3. **Design Patterns & Search Indexing**:\n• **Inverted Index Maps (`Catalog`)**: Store `Map<String, List<BookItem>>` by title, author, and subject for `O(1)` exact lookup (or a prefix Trie for substring autocomplete).\n• **Strategy Pattern (`FineCalculator`)**: Plugs in daily late fees, flat caps, or student waivers without changing checkout code.\n• **Observer / FIFO Queue (`Reservation`)**: Attaches a waitlist per ISBN so returning the last copy flips it to `RESERVED` and notifies the next waiting member with a 48h pickup window.\n4. **Concurrency & Locking Decisions**: Synchronize `tryCheckout()` on the **individual `BookItem` barcode** rather than the whole `Library` singleton—letting thousands of members borrow different books in parallel while blocking two clerks from issuing the exact same barcode.\n5. **Step-by-Step Request Flow**:\n• Search `Catalog.byTitle(\"Clean Code\")` -> locate an `AVAILABLE` `BookItem(#BC-104)` -> verify member holds `< 5` books -> `tryCheckout()` flips status to `LOANED` atomically.\n• On return, `returnCopy()` computes overdue days via `FineCalculator` and hands the copy to the reservation queue if non-empty.",
       mentalModel:
-        "`Book` = ISBN metadata card ('Clean Code'). `BookItem` = barcode `#BC-104` sitting on `Rack A-3` currently checked out by `Member #9`.",
+        "`Book` is the catalog card sharing an ISBN ('Clean Code'), while `BookItem` is physical barcode `#BC-104` sitting on Rack A-3 that one member checks out at a time.",
       classDiagram: {
         title: "Library Management System UML",
         subtitle: "Book vs Physical BookItem + Search Index + Loan & Fine Strategy",
@@ -317,7 +319,7 @@ class BookItem {
           "Synchronizing at the **individual `BookItem` barcode granularity** lets thousands of concurrent checkouts proceed in parallel while blocking two clerks from issuing the exact same copy twice."
       },
       tradeoffs:
-        "Maintaining separate in-memory HashMaps per search dimension (`title`, `author`, `subject`) gives O(1) exact lookup cleanly; for substring/fuzzy searches, back `Catalog` with a Trie or inverted token index.",
+        "• **Exact HashMap vs Trie / Inverted Index**: Separate HashMaps per attribute (`title`, `author`, `subject`) give `O(1)` exact lookup with low complexity, whereas substring or fuzzy queries require pairing with a prefix Trie or token index.\n• **Per-Barcode Locking**: Locking on `BookItem` maximizes checkout concurrency while keeping member-quota checks synchronized per member.",
       usedInProduction:
         "Library & inventory asset trackers (barcode SKU vs item instance model used across retail/rental warehouses).",
       importantTakeaways: [
@@ -349,13 +351,13 @@ class BookItem {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Use **Template/Strategy Polymorphism** on an abstract `Piece` hierarchy (`King`, `Queen`, `Rook`, `Bishop`, `Knight`, `Pawn`) where each subclass defines `canMove(Board, from, to)`. A **`Game` Orchestrator** enforces alternating `Color` turns, simulates candidate moves on a board snapshot to verify the player's **own King is NOT left in Check**, checks Checkmate/Stalemate (`0` legal moves left), and logs rich **`Move` Command objects** (storing captured piece + previous castling/en-passant flags) to support full **`undo()`**.",
+        "Design an 8 x 8 Chess engine using an abstract `Piece` hierarchy where each piece defines its own `canMove()` rules, a `Game` controller that simulates moves to prevent self-check, and a `Move` command stack for O(1) undo.",
       whyItExists:
-        "Gold-standard OOD test evaluating polymorphism (`Piece.canMove`), Command undo history, and self-check simulation invariants without messy giant `switch(pieceType)` blocks.",
+        "Stuffing movement logic for all six piece types into one massive `switch` block turns special rules like knight jumps, blocked sliding paths, castling, and en passant into unmaintainable code. Without simulating King safety before committing moves, pinned pieces could illegally expose their own King.",
       whatItIs:
-        "Extensible 2-player turn-based engine combining Polymorphic Piece rules, Command undo history, and Check-safety simulation.",
+        "1. **Core Requirements & Entities**: Model an 8×8 `Board` of `Cell`s, alternating `WHITE`/`BLACK` turns, polymorphic movement for 6 piece types (`King`, `Queen`, `Rook`, `Bishop`, `Knight`, `Pawn`), special rules (Castling, En Passant, Promotion), Check/Checkmate/Stalemate detection, and `undo()`. Core classes include `Piece`, `Board`, `Cell`, `Move`, `Player`, and `Game`.\n2. **Why These Patterns Were Chosen**:\n• **Polymorphism / Strategy (`Piece.canMove`)**: Each subclass encapsulates its own geometry (`Knight` checks `dr * dc == 2`; `Bishop`/`Rook` verify unobstructed paths), keeping `Board` and `Game` free of piece-type `if/else` trees.\n• **Command / Memento (`Deque<Move>`)**: Recording `from`, `to`, `movedPiece`, `killedPiece`, and special flags (`wasFirstMove`, `castlingRookMove`) lets `undoLastMove()` restore state in `O(1)` without deep-cloning the 8×8 board every turn.\n3. **Concurrency & Turn Integrity**: A single match runs sequentially inside `Game.makeMove()`, validating turn ownership first so stale or out-of-turn requests reject cleanly.\n4. **Step-by-Step Validation Pipeline**:\n• **Step 1**: Verify it is `player`'s turn, source cell holds `player`'s piece, and destination does not hold a friendly piece.\n• **Step 2**: Call `piece.canMove(board, from, to)` to validate piece geometry and clear paths.\n• **Step 3 (King Safety Simulation)**: Temporarily apply the move, call `board.isKingUnderAttack(currentColor)`, and roll back immediately if the move leaves your own King in Check (e.g., moving a pinned Bishop).\n• **Step 4**: Commit the `Move` onto `movesPlayed`, flip turns, and scan opponent pieces: if the opponent has 0 safe moves, declare `CHECKMATE` (if in check) or `STALEMATE` (if not).",
       mentalModel:
-        "Each `Piece` knows its own geometry rules (`Knight` jumps L-shape; `Bishop` slides diagonally unobstructed). The `Game` arbiter verifies 'Does this move leave your King attacked?' before committing it onto the `Move` history stack.",
+        "Each `Piece` knows its own movement geometry, while the `Game` referee tests every candidate move on a scratchpad first to ensure your own King is never left under attack before stamping it into the move log.",
       classDiagram: {
         title: "Chess Game Object Model",
         subtitle: "Polymorphic Pieces + Board 8x8 Grid + Move Command Stack",
@@ -432,7 +434,7 @@ class Knight extends Piece {
           "Storing a lightweight `Deque<Move>` (containing `from`, `to`, `movedPiece`, `killedPiece`, `wasFirstMove`) enables clean `undo()` in `O(1)` without cloning the whole 8×8 board every turn."
       },
       tradeoffs:
-        "Handling edge rules cleanly (`Castling` passes through non-attacked squares, `En Passant` uses last `Move`, `Pawn Promotion` replaces Pawn with chosen Piece) cleanly sits inside `Game.makeMove` orchestrating specialized Move handlers.",
+        "• **Command Undo vs Board Snapshots**: Storing lightweight `Move` deltas uses `O(1)` memory per turn and handles special cases (Castling, En Passant, Promotion) via saved flags, whereas cloning `Cell[8][8]` every move wastes allocations.\n• **Checkmate Scan Cost**: Testing all pseudo-legal moves for 0 legal replies is fast on an 8×8 board (`<= 16` friendly pieces), though engines optimize further with bitboards.",
       usedInProduction:
         "Turn-based game engines, puzzle solvers, and undoable workflow editors.",
       importantTakeaways: [
@@ -464,13 +466,13 @@ class Knight extends Piece {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Model Vending Machine phases cleanly using the **State Design Pattern** (`IdleState -> HasMoneyState -> DispenseState`): every action (`insertCoin`, `selectProduct`, `dispense`, `cancelRefund`) delegates to the active `MachineState` object—completely eliminating fragile nested `if (state == ...)` flags! Back inventory with a map of `ItemShelf(code, item, qty)` and compute change safely using machine-held coin denominations (`TreeMap` descending greedy or DP fallback) **before** committing dispensation so you never trap user cash without change.",
+        "Model a Vending Machine using the State pattern (`IdleState`, `HasMoneyState`, `DispenseState`) so every button press delegates to the current state object, and verify stock plus exact coin change before dispensing.",
       whyItExists:
-        "Classic canonical showcase of the **State Pattern** paired with atomic inventory decrement + coin change rollback.",
+        "Tracking machine stages with nested `if (hasMoney && !dispensing && stock > 0)` flags leads to fragile edge-case bugs like dispensing free snacks or accepting coins mid-vending. Committing a sale without checking available change coins also traps user money when the machine cannot make change.",
       whatItIs:
-        "Finite-state machine design encapsulating valid state transitions and change-inventory constraints.",
+        "1. **Core Requirements & Entities**: Support coin/cash insertion, item selection by shelf code, stock checks, exact change calculation, user cancellation refunds, and hardware jam handling. Core classes include `VendingMachine`, `VendingState` (`IdleState`, `HasMoneyState`, `DispenseState`), `Inventory`, `ItemShelf`, and `CoinBox`.\n2. **Why the State Pattern Fits**: Giving `VendingState` throwing default methods (`insertCoin`, `selectItem`, `cancel`) means each concrete state only overrides actions valid in that phase. For example, `IdleState` only accepts `insertCoin()`, making it impossible to call `selectItem()` without money.\n3. **Concurrency & Hardware Safety**: Physical kiosks execute one customer action at a time; if an IoT machine supports both mobile payments and physical buttons, synchronize state transitions on the `VendingMachine` context.\n4. **Step-by-Step Request Flow**:\n• **Insert Coin**: User drops `$2.00` (`200` cents) -> `IdleState.insertCoin()` adds balance and transitions to `HasMoneyState`.\n• **Select Item (`A4`, price `150` cents)**: `HasMoneyState` verifies shelf stock `> 0`, `balance >= 150`, and checks whether `CoinBox` can form `50` cents change **before** dispensing.\n• **Dispense & Reset**: Machine confirms motor optical sensor drop, decrements shelf inventory, returns `50` cents change, and resets to `IdleState` (or issues full refund on motor jam).",
       mentalModel:
-        "You cannot dispense soda in `IdleState` or insert extra coins while motors are actively spinning in `DispenseState`—the active State object naturally enforces legal operations.",
+        "The machine wears a different hat for each phase (`Idle`, `HasMoney`, `Dispensing`): each hat physically disables invalid buttons, and the cashier checks the coin drawer for change before handing over the snack.",
       classDiagram: {
         title: "Vending Machine State Pattern UML",
         subtitle: "State Machine transitions + Inventory Shelf + Coin Denomination Box",
@@ -572,7 +574,7 @@ class VendingMachine {
           "Putting throwing defaults cleanly on `VendingState` keeps each concrete state small—only overriding transitions legal in that state."
       },
       tradeoffs:
-        "Single-machine physical panel is naturally sequential; if an IoT vending machine accepts both mobile UPI/App taps and physical buttons concurrently, synchronize transitions on `VendingMachine`.",
+        "• **Greedy Change vs Bounded Coin DP**: Greedy descending coin selection breaks rare cases—such as making `$6` when the machine holds `{ $5: 1, $2: 3 }` and zero `$1` coins. Running bounded Coin Change DP over actual cassette counts guarantees exact change checks before vending.\n• **State Classes vs Enum Flags**: Creating state classes adds small boilerplate upfront, but eliminates brittle `switch(state)` regressions as new states like `MaintenanceState` are added.",
       usedInProduction:
         "Embedded kiosk firmware, ATM transaction flows, and payment-terminal state machines.",
       importantTakeaways: [
@@ -604,13 +606,13 @@ class VendingMachine {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Model **`Vehicle` (Car/SUV/Bike) belonging to a `Store` branch**, **`Reservation` (`vehicleId`, `pickupTime`, `returnTime`, `status`)**, and a **`ReservationService`** guaranteeing **zero double-booking** via time-interval overlap checks (`existing.start < newEnd && existing.end > newStart`) guarded by vehicle-level synchronization or DB range exclusion locks. Decouple **Hourly/Daily/Weekend/Loyalty pricing** using a pluggable `PricingStrategy` and support optional add-ons (GPS, ChildSeat, Insurance) with the **Decorator Pattern**.",
+        "Design a Car Rental system with `Store` branches managing `Vehicle` fleets, atomic time-interval overlap checks (`A.start < B.end && A.end > B.start`) guarded by per-vehicle locks, Strategy pricing, and Decorator add-ons.",
       whyItExists:
-        "Evaluates temporal interval overlap logic (`[start, end)`), multi-branch search filtering, and vehicle-level booking thread safety.",
+        "Booking vehicles without atomic overlap checks across date intervals allows two customers to reserve the exact same car for overlapping dates. Locking the entire store rather than individual vehicles also creates an unnecessary bottleneck during peak travel hours.",
       whatItIs:
-        "Time-range scheduling + Strategy Pricing + Decorator Add-ons architecture for fleet rental.",
+        "1. **Core Requirements & Entities**: Support multi-city `Store` branches, vehicle types (`Car`, `SUV`, `Bike`), date-range reservations, dynamic pricing (hourly/daily/weekend), add-on extras (GPS, child seat, insurance), and late-return fees. Core classes include `Store`, `Vehicle`, `Reservation`, `TimeSlot`, `PricingStrategy`, and `RentalSystem`.\n2. **Why These Patterns & Mechanisms**:\n• **Half-Open Interval Overlap Check (`start < newEnd && end > newStart`)**: Using strict `<` and `>` allows `[10:00, 12:00)` and `[12:00, 14:00)` to sit cleanly back-to-back without false collisions, while blocking `[11:00, 13:00)`.\n• **Strategy Pattern (`PricingStrategy`)**: Keeps daily, hourly, weekend, and loyalty pricing independent of reservation locking.\n• **Decorator Pattern (Add-Ons)**: Wraps the base rental bill with `GpsDecorator`, `InsuranceDecorator`, and `ChildSeatDecorator` cleanly without subclass explosions.\n3. **Concurrency & Locking Decisions**: Give each `RentalVehicle` its own `ReentrantLock` rather than locking the entire `Store`, so bookings for Car A and Car B proceed concurrently. In multi-pod clusters, enforce the same guarantee at the database using PostgreSQL `EXCLUDE USING GIST (vehicle_id WITH =, tsrange(start_at, end_at) WITH &&)` or a Redis lock per `vehicleId`.\n4. **Step-by-Step Request Flow**:\n• **Search**: Filter vehicles in the requested city/store whose active `TimeSlot`s do not overlap `[pickup, return)`.\n• **Reserve**: Acquire `vehicle.lock`, re-verify no overlapping booking slipped in, append the `TimeSlot`, compute the quote (`BaseStrategy` + `AddOn` decorators), and confirm.\n5. **Edge Cases**: If a reserved physical car breaks down before pickup, support upgrading the guest automatically to a free higher-tier vehicle at the branch.",
       mentalModel:
-        "Every vehicle carries an appointment calendar. Reserving `(pickup, dropoff)` acquires a lock on that **individual vehicle**, scans for any active overlap, and inserts the reservation atomically.",
+        "Every car carries its own appointment calendar. When you reserve `(pickup, dropoff)`, the system locks only that specific car's calendar, verifies the slot is free, and writes in your booking atomically.",
       classDiagram: {
         title: "Car Rental System UML",
         subtitle: "Store Fleet + Vehicle Locking + Overlap Interval Check + Pricing Strategy",
@@ -694,7 +696,7 @@ class RentalVehicle {
           "Notice `start.isBefore(e) && end.isAfter(s)` treats `[10:00, 12:00)` and `[12:00, 14:00)` cleanly as non-overlapping back-to-back bookings! (In PostgreSQL, enforce this atomically with `EXCLUDE USING GIST`!)"
       },
       tradeoffs:
-        "In-memory per-vehicle `ReentrantLock` works cleanly on 1 node; multi-instance systems shift the overlap lock to PostgreSQL `EXCLUDE USING GIST (vehicle_id WITH =, tsrange(start_at, end_at) WITH &&)` or Redis distributed lock per `vehicleId`.",
+        "• **In-Memory Lock vs Distributed DB Constraint**: A per-vehicle `ReentrantLock` works cleanly on a single node, while multi-instance deployments need PostgreSQL `EXCLUDE USING GIST` range constraints or per-`vehicleId` Redis locks.\n• **VIN-Level vs Class-Level Reservation**: Locking a specific VIN works for luxury/specialty cars, whereas booking by `(Branch, VehicleClass)` gives branches flexibility when a car needs maintenance.",
       usedInProduction:
         "Zoomcar, Hertz, Enterprise, and Airbnb date-range reservation engines.",
       importantTakeaways: [
@@ -726,13 +728,13 @@ class RentalVehicle {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Split responsibilities across **Catalog/Restaurant**, **Cart**, **Order State Machine (`PLACED -> PREPARING -> PICKED_UP -> DELIVERED` / `CANCELLED`)**, **Pricing Chain** (`Tax + DeliveryFee + CouponStrategy`), and **DeliveryDispatchStrategy** (`NearestRider`, `LowestLoadRider`, `BatchRouteStrategy`). Use **Observer Pattern** (`OrderStatusListener`) so User SMS/Push, Restaurant KDS tablet, and Analytics react cleanly whenever order state transitions without tight coupling.",
+        "Design a Food Ordering system that snapshots cart prices into immutable `OrderLine`s at checkout, guards order progress with an explicit state-transition table, and decouples rider dispatch and notifications via Strategy and Observer.",
       whyItExists:
-        "Evaluates multi-actor separation (Customer, Restaurant, Rider) plus clean pricing extensibility and event notifications.",
+        "Linking active orders directly to live restaurant menu items breaks receipts whenever a restaurant changes prices mid-delivery. Without an explicit state transition table and atomic rider locking, users can cancel already-delivered orders or two orders can claim the same delivery partner.",
       whatItIs:
-        "Multi-actor domain architecture combining State Machine transitions, Pricing Strategies, and Observer alerts.",
+        "1. **Core Requirements & Entities**: Support browsing `Restaurant` menus, building a `Cart`, applying stackable coupons, placing an `Order`, assigning a `Rider`, and notifying customers, kitchens, and tracking UIs. Core classes include `Restaurant`, `MenuItem`, `Cart`, `FoodOrder`, `OrderLine`, `DispatchStrategy`, and `OrderObserver`.\n2. **Why These Patterns & Mechanisms**:\n• **Immutable Checkout Snapshot (`OrderLine`)**: At checkout, copy item names and prices into `OrderLine` records so later restaurant menu edits never change a customer's existing receipt.\n• **Explicit State Transition Table (`ALLOWED` map)**: Encoding legal edges (`PLACED -> CONFIRMED -> PREPARING -> PICKED_UP -> DELIVERED`) inside a map makes illegal transitions (cancelling after `PICKED_UP`) fail immediately.\n• **Strategy & Decorator (`DispatchStrategy` & `PriceCalculator`)**: Swap `NearestRider` vs `BatchRouteStrategy` cleanly, and stack discounts (`20% off` + `$5 coupon` + `Free Delivery`) using ordered Decorators.\n• **Observer Pattern (`OrderObserver`)**: Decouples `FoodOrder.transitionTo()` from downstream SMS, push alerts, and kitchen displays.\n3. **Concurrency & Locking Decisions**: Synchronize `FoodOrder.transitionTo()` per order instance, and guard rider assignment with `AtomicReference<RiderStatus>.compareAndSet(AVAILABLE, BUSY)` so two concurrent orders never double-book the same rider.\n4. **Step-by-Step Request Flow**:\n• Customer checks out `Cart` -> system snapshots items into `FoodOrder(PLACED)` and charges payment.\n• Restaurant accepts (`PLACED -> CONFIRMED`), `DispatchStrategy` claims an `AVAILABLE` rider via CAS, and `observers` broadcast live updates at every state change.",
       mentalModel:
-        "`Order` is the central immutable-snapshot receipt created from `Cart` at checkout—so later Restaurant menu price edits NEVER retroactively alter an active order total!",
+        "`Order` is a printed paper receipt created from your shopping `Cart` at checkout—even if the restaurant reprints its menu prices five minutes later, your printed receipt stays locked.",
       classDiagram: {
         title: "Food Ordering System UML",
         subtitle: "Cart -> Order Snapshot + Pricing Strategy + Rider Dispatch + Observers",
@@ -811,7 +813,7 @@ class FoodOrder {
           "Encoding legal state transitions in an explicit transition table guarantees illegal actions (cancelling an already delivered order) throw fast rather than corrupting ledger state."
       },
       tradeoffs:
-        "Restricting cross-restaurant items inside one Cart prevents awkward multi-pickup dispatch bugs in v1.",
+        "• **Single-Restaurant Carts**: Restricting a `Cart` to one restaurant simplifies kitchen prep and single-rider dispatch, whereas multi-restaurant carts require split sub-orders and coordinated courier batching.\n• **Sync vs Async Observers**: Executing lightweight local listeners inline is simple, while production notification pipelines publish state events to Kafka so slow push gateways never block checkout.",
       usedInProduction:
         "Swiggy, Zomato, DoorDash, and Uber Eats checkout + dispatch core.",
       importantTakeaways: [
@@ -843,13 +845,13 @@ class FoodOrder {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Unlike specific car-VIN picking, hotel users pick **Room Types (`DELUXE`, `SUITE`)** first and concrete room numbers at check-in (though conflict-free allocation still requires per-night inventory or room-level overlap locking). Store **`Hotel -> RoomType -> PhysicalRoom[]`**, guard concurrent date reservations with **ordered per-room locking (preventing deadlocks when booking 2 rooms together!)**, apply dynamic **`PricingStrategy` (Weekday/Weekend/Surge)**, and support **`CancellationStrategy`** refunds based on check-in proximity.",
+        "Design a Hotel Booking engine that reserves by room-type inventory or deadlock-free sorted room locks across `[checkIn, checkOut)` intervals, computes nightly rates via Strategy, and handles cancellations cleanly.",
       whyItExists:
-        "Tests multi-room deadlocks (booking Room A + Room B simultaneously in ascending room-ID lock order!) and inventory-type vs physical-room distinction.",
+        "When two families book overlapping sets of rooms in opposite order (`[101, 102]` vs `[102, 101]`), naive locking triggers circular deadlocks. Multiplying a single flat rate across multi-day stays also misprices bookings that span both quiet weekdays and peak holiday weekends.",
       whatItIs:
-        "Temporal room-inventory reservation engine with deadlock-free multi-room locking and dynamic rate rules.",
+        "1. **Core Requirements & Entities**: Support multi-hotel searches, room categories (`DELUXE`, `SUITE`), multi-room reservations over `[checkIn, checkOut)` date ranges, dynamic seasonal/weekend rates, and time-based cancellation refunds. Core classes include `Hotel`, `Room`, `RoomType`, `Booking`, `BookingService`, `NightlyRateStrategy`, and `CancellationStrategy`.\n2. **Why These Patterns & Mechanisms**:\n• **Canonical Lock Ordering (`Comparator.comparing(r -> r.roomId)`)**: Sorting requested `roomIds` ascending before locking (`[101, 102]` for every thread) breaks circular-wait conditions and eliminates multi-room deadlocks.\n• **Half-Open Intervals (`[checkIn, checkOut)`)**: Treating `checkOut` as exclusive lets Guest B check in on the exact same day Guest A checks out.\n• **Strategy Pattern (`NightlyRateStrategy` & `CancellationStrategy`)**: Iterates each night in `[checkIn, checkOut)` so a 5-night stay prices weekdays and holiday weekends accurately, and separates refund rules cleanly.\n3. **Concurrency & Production Persistence**: In-memory designs sort and lock `RentalRoom` objects recursively; database-backed systems track `(hotel_id, room_type, calendar_date, available_count)` with atomic updates (`UPDATE ... SET available = available - 1 WHERE available >= :qty`) and assign physical room numbers at check-in.\n4. **Step-by-Step Request Flow**:\n• Guest selects 2 Deluxe rooms for Dec 24–27 -> `bookMultipleRooms()` sorts IDs `[101, 102]`, acquires locks in order, verifies `[Dec 24, Dec 27)` is free on both, sums 3 nightly rates, and commits the `Booking`.",
       mentalModel:
-        "Booking 3 adjacent Deluxe rooms for a family? Always sort `roomIds` ascending before locking `[Room101 -> Room102 -> Room105]` so concurrent family bookings NEVER deadlock!",
+        "When two families try to book two adjacent rooms at once, sorting the room numbers first (`101` then `102`) ensures both groups walk through the same doors in the same order so neither ever blocks the other in a stalemate.",
       classDiagram: {
         title: "Hotel Booking System UML",
         subtitle: "Hotel Inventory + Ordered Multi-Room Locking + Pricing & Refund Strategies",
@@ -917,7 +919,7 @@ class HotelBookingCoordinator {
           "Sorting `rooms` by `roomId` ensures Thread 1 (`[102, 101]`) and Thread 2 (`[101, 102]`) BOTH acquire lock `101` before `102`, completely preventing deadlocks."
       },
       tradeoffs:
-        "In database-backed bookings, model `(hotel_id, room_type, calendar_date, available_count)` with optimistic version (`UPDATE ... SET available = available - 1 WHERE available >= :qty`) rather than locking individual physical rooms during search.",
+        "• **Room-Type Counts vs Pre-Assigned Room IDs**: Selling by `(hotel_id, room_type, date)` count at booking time and assigning physical room numbers at check-in avoids unnecessary room-fragmentation conflicts, whereas luxury villas require locking specific room IDs upfront.\n• **Lock Ordering Overhead**: Sorting a small list of requested rooms adds negligible CPU while completely preventing circular deadlocks.",
       usedInProduction:
         "Booking.com, Expedia, Marriott, and Airbnb multi-night reservation systems.",
       importantTakeaways: [
@@ -949,13 +951,13 @@ class HotelBookingCoordinator {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Decouple **`NotificationDispatcher`** from specific senders via a **`ChannelFactory` + `NotificationChannel` Strategy** (`EmailChannel`, `SmsChannel`, `PushChannel`). Check **`UserPreferenceStore`** before dispatch (respecting channel opt-outs except mandatory `SECURITY_OTP` alerts!), render message templates safely, enqueue into a priority **`ExecutorService` / BlockingQueue** so slow SMTP calls never block callers, and plug in **Decorator/Retry** wrappers for exponential backoff & fallback (`Push fails -> fallback SMS`).",
+        "Design a Notification system that checks user preferences first, routes messages through a Strategy/Factory map of `Email`, `SMS`, and `Push` senders, and wraps delivery in an async queue with Retry Decorators.",
       whyItExists:
-        "Tests clean SOLID extensibility (adding WhatsApp channel changes zero dispatcher code), Decorator retries, and non-blocking producer-consumer decoupling.",
+        "Calling external SMTP, Twilio, or APNs gateways synchronously inside API request threads spikes latency and causes cascading failures when a third-party provider slows down. Hardcoding `if (channel == EMAIL)` checks across business services also makes adding new channels like WhatsApp painful.",
       whatItIs:
-        "Modular extensible dispatch pipeline separating Preferences, Formatting, Async Queuing, and Pluggable Channel Senders.",
+        "1. **Core Requirements & Entities**: Support multiple channels (`EMAIL`, `SMS`, `PUSH`), user opt-out preferences (bypassed only for critical OTP/security alerts), template rendering, async non-blocking delivery, and retry/fallback resilience. Core classes include `NotificationDispatcher`, `NotificationPayload`, `ChannelSender`, `RetrySenderDecorator`, and `UserPreferenceStore`.\n2. **Why These Patterns Were Chosen**:\n• **Strategy + Factory (`Map<ChannelType, ChannelSender>`)**: Decouples the dispatcher from vendor implementations so adding `WhatsAppSender` needs zero edits to `NotificationDispatcher`.\n• **Decorator Pattern (`RetrySenderDecorator`)**: Wraps any `ChannelSender` with exponential backoff retries or metrics logging without modifying the underlying email or SMS code.\n• **Chain of Responsibility (Optional Fallback)**: For critical alerts, chains `Push -> SMS -> Email` so permanent push failures automatically fall back to SMS.\n3. **Concurrency & Backpressure Decisions**: `dispatchAsync()` submits tasks into a **bounded** `BlockingQueue` (`ArrayBlockingQueue` or bounded `LinkedBlockingQueue`) drained by worker threads—ensuring slow external APIs never cause unbounded heap growth (`OOM`) or stall caller threads.\n4. **Step-by-Step Request Flow**:\n• **Example**: Payment service emits an order receipt notification.\n• `PreferenceCheck` verifies the user has not opted out of promotional/order emails (always allowing `critical = true` OTPs).\n• Dispatcher enqueues the rendered payload onto the priority queue; a worker picks it up and invokes `RetrySenderDecorator` (`3` attempts) before routing permanent failures to a Dead Letter Queue.",
       mentalModel:
-        "Postal dispatcher checks 'Does user allow Email?' (`Preferences`), prints template (`Formatter`), drops letter in Urgent vs Bulk chute (`PriorityBlockingQueue`), and hands it to the right carrier (`Email/SMS/Push` Strategy).",
+        "A smart mailroom checks whether the recipient opted out of flyers, prints the letter from a template, drops it into an Urgent or Bulk chute (`BlockingQueue`), and hands it to the right carrier (`Email/SMS/Push`) with automatic re-delivery attempts.",
       classDiagram: {
         title: "Notification System LLD UML",
         subtitle: "Channel Strategy + Factory Registry + Retry Decorator + Async Dispatcher",
@@ -1025,7 +1027,7 @@ class RetrySenderDecorator implements ChannelSender {
           "Wrapping raw `EmailSender` inside `RetrySenderDecorator` (and optionally `MetricsSenderDecorator`) adds resilience and observability with zero edits to the core provider implementation."
       },
       tradeoffs:
-        "Use bounded queues (`ArrayBlockingQueue` / `LinkedBlockingQueue(cap)`) so downstream Twilio/SES outages don't trigger JVM Heap OOM.",
+        "• **Bounded Queue Protection**: Using a bounded queue prevents JVM `OutOfMemoryError` if Twilio or SES goes down for an hour, forcing an explicit choice between dropping low-priority marketing alerts or spilling overflow to Kafka/SQS.\n• **Decorator Layering**: Stacking `MetricsDecorator(RetryDecorator(EmailSender))` keeps concerns isolated at the cost of a small wrapper stack.",
       usedInProduction:
         "Notification gateways inside banks, e-commerce order trackers, and alert managers.",
       importantTakeaways: [
@@ -1057,13 +1059,15 @@ class RetrySenderDecorator implements ChannelSender {
     questionType: "Design-Based",
     answer: {
       quickAnswer:
-        "Design a pluggable **`RateLimiter` interface (`boolean allowRequest(String clientId)`)** backed by **`ConcurrentHashMap<String, BucketState>`** so per-client state initializes lazily and atomically via `computeIfAbsent`. Implement **Token Bucket** (refills continuously by `(nowNanos - lastRefillNanos) * refillRate`, permits controlled bursts up to `capacity`), **Sliding Window Log** (`Deque<Long>` timestamps—100% accurate, higher memory `O(limit)`), and **Sliding Window Counter** (weighted previous + current fixed bucket approximation—O(1) RAM!). Synchronize strictly on the **per-client bucket object** (`synchronized (bucket)`), NEVER on the whole `RateLimiter` map!",
+        "Design a thread-safe Rate Limiter behind a `RateLimiter` Strategy interface using a `ConcurrentHashMap` of per-client buckets. Refill Token Buckets lazily with monotonic `System.nanoTime()` and synchronize only on each individual client bucket.",
       whyItExists:
-        "Frequently asked live machine-coding problem testing concurrency granularity, nanosecond clock safety (`System.nanoTime()` vs wall clock!), and Strategy extensibility.",
+        "A single global lock across all clients serializes unrelated users, while running background timer threads to refill millions of buckets wastes CPU. Using `System.currentTimeMillis()` can also break refill math whenever NTP steps the system clock backward.",
       whatItIs:
-        "Thread-safe O(1) Token Bucket & Sliding Window algorithms behind a clean Strategy contract.",
+        "1. **Core Requirements & Entities**: Expose `boolean allowRequest(String clientId)` behind a pluggable `RateLimiter` interface supporting **Token Bucket** (burst-friendly), **Sliding Window Log** (exact per-timestamp `Deque<Long>`), and **Sliding Window Counter** (`O(1)` weighted-bucket approximation). Core classes include `RateLimiter`, `TokenBucketRateLimiter`, `SlidingWindowLogRateLimiter`, and a per-client `Bucket`.\n2. **Why These Mechanisms Were Chosen**:\n• **Strategy Pattern (`RateLimiter`)**: Lets services swap algorithms or scale out to a Redis Lua implementation behind the same `allowRequest()` contract.\n• **Lazy Refill with `System.nanoTime()`**: Instead of background refill threads, compute `added = (now - lastRefillNanos) * refillPerNano` only when a request arrives. Using `System.nanoTime()` avoids backward NTP wall-clock jumps.\n• **Algorithm Selection**: Token Bucket allows controlled bursts in `O(1)` memory; Sliding Window Log gives 100% accuracy at `O(limit)` timestamps per client; Sliding Window Counter approximates sliding accuracy in `O(1)` memory.\n3. **Concurrency & Locking Decisions**: Store client buckets in `ConcurrentHashMap<String, Bucket>` using `computeIfAbsent()` for atomic initialization, and synchronize **strictly on the per-client `Bucket` (`synchronized boolean tryConsume`)**. Alice's bursts lock only Alice's bucket—Bob's requests proceed in parallel.\n4. **Step-by-Step Request Flow**:\n• Client `user-42` calls `allowRequest(\"user-42\")` -> map retrieves or creates `user-42`'s `Bucket`.\n• `tryConsume()` locks only that bucket, tops up `tokens = min(capacity, tokens + elapsed * rate)` lazily, decrements `1.0` if `tokens >= 1.0` (returning `true`), or rejects with `false` (`HTTP 429`).",
+      internalWorking:
+        "1. **Avoiding Fixed-Window 2x Spikes**: A Fixed Window counter of `100 req/min` allows `100` requests at `00:59` and `100` more at `01:01`—letting `200` requests pass in 2 seconds. Sliding Window Log, Sliding Window Counter, and Token Bucket all eliminate this boundary burst.\n2. **Preventing Memory Leaks**: Storing millions of one-off client IPs in an unbounded `ConcurrentHashMap` leaks heap memory; production nodes back `clients` with a Caffeine cache (`expireAfterAccess`).",
       mentalModel:
-        "Give every user their own piggy bank (`Bucket`) in a `ConcurrentHashMap`: only lock **Alice's** piggy bank while refilling/taking 1 token so **Bob's** requests run completely lock-free in parallel!",
+        "Think of giving every user their own piggy bank inside a `ConcurrentHashMap`: when Alice makes a request, you only lock Alice's piggy bank to add coins earned since her last visit and take one out—Bob's piggy bank stays completely unlocked.",
       classDiagram: {
         title: "Rate Limiter LLD UML",
         subtitle: "Per-Client ConcurrentHashMap + Pluggable RateLimiter Algorithms",
@@ -1149,7 +1153,7 @@ public class TokenBucketRateLimiter {
           "Look at two subtle pro touches: (1) **`System.nanoTime()`** (monotonic clock!) instead of `currentTimeMillis()` (wall clock can jump backward on NTP!), and (2) **lazy refill math** needing ZERO background timer threads!"
       },
       tradeoffs:
-        "Long-running processes with millions of transient IPs will leak keys in `clients` unless backed by an LRU/Caffeine cache with `expireAfterAccess` (`TTL`).",
+        "• **Memory vs Accuracy**: Sliding Window Log gives exact enforcement but stores `O(limit)` timestamps per user, whereas Token Bucket and Sliding Window Counter run in `O(1)` memory per client.\n• **Single-JVM vs Cluster Scope**: An in-memory `ConcurrentHashMap` enforces per-pod limits (and needs TTL eviction via Caffeine to stop IP map leaks); cluster-wide limits require Redis atomic Lua scripts with a local fallback circuit breaker.",
       usedInProduction:
         "Bucket4j, Resilience4j RateLimiter, Guava `RateLimiter`, and Envoy local rate filters.",
       importantTakeaways: [

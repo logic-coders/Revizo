@@ -55,7 +55,7 @@ export default function Header() {
                 className={`header-nav-link ${isCoreCS ? "active" : ""}`}
               >
                 Core CS
-                <span className="header-nav-pill">7 Subjects</span>
+                <span className="header-nav-pill">8 Subjects</span>
               </Link>
             </nav>
           </div>
