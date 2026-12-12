@@ -6,248 +6,20 @@ import type { DSAApproach, DSACodingProblem, DSAProblemSummary } from "@/types/d
 import FormattedText, { formatInlineText } from "@/components/FormattedText";
 import CodeBlock from "@/components/CodeBlock";
 import TableView from "@/components/TableView";
-import {
-  VisualDiagramPanel,
-  VisualWalkthroughBlock,
-} from "@/components/core-cs/CoreCSVisualRenderer";
+import DSAAlgorithmVisualizer from "@/components/dsa/DSAAlgorithmVisualizer";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import {
   FiArrowRight,
   FiBookmark,
   FiCheck,
+  FiChevronDown,
+  FiChevronUp,
   FiExternalLink,
 } from "react-icons/fi";
 
 interface DSASolutionViewProps {
   problem: DSACodingProblem;
   relatedProblems: DSAProblemSummary[];
-}
-
-function ApproachBlock({
-  sectionId,
-  sectionNum,
-  title,
-  icon,
-  approach,
-  isOptimized = false,
-}: {
-  sectionId: string;
-  sectionNum: string;
-  title: string;
-  icon: string;
-  approach: DSAApproach;
-  isOptimized?: boolean;
-}) {
-  const [language, setLanguage] = useState<"cpp" | "java">("cpp");
-
-  const activeCode = language === "cpp" ? approach.code.cpp : approach.code.java;
-  const codeLang = language === "cpp" ? "cpp" : "java";
-
-  return (
-    <section id={sectionId} className="answer-section dsa-approach-section">
-      <div className="answer-section-label">
-        <span className="answer-section-icon">{icon}</span>
-        {sectionNum}: {title} — <span className="dsa-approach-subtitle">{approach.label}</span>
-      </div>
-
-      {/* A. Intuition — Extended Vertically for Interview Clarity */}
-      <div className="dsa-subblock">
-        <h3 className="corecs-subheading">
-          {isOptimized ? "A. Optimization Intuition & Interview Breakdown" : "A. Intuition & First-Principles Thinking"}
-        </h3>
-        <div className="dsa-vertical-stack">
-          <div className="dsa-intuition-card dsa-depth-card">
-            <div className="dsa-step-badge-row">
-              <span className="dsa-step-num">01</span>
-              <span className="dsa-intuition-label">
-                {isOptimized ? "Why Brute Force Hits a Bottleneck" : "How to Think About the Problem"}
-              </span>
-            </div>
-            <FormattedText
-              content={
-                isOptimized && approach.intuition.bruteForceBottleneck
-                  ? approach.intuition.bruteForceBottleneck
-                  : approach.intuition.thinking
-              }
-            />
-          </div>
-
-          {isOptimized && approach.intuition.bruteForceBottleneck && approach.intuition.thinking && (
-            <div className="dsa-intuition-card dsa-depth-card">
-              <div className="dsa-step-badge-row">
-                <span className="dsa-step-num">02</span>
-                <span className="dsa-intuition-label">Key Algorithmic Observation</span>
-              </div>
-              <FormattedText content={approach.intuition.thinking} />
-            </div>
-          )}
-
-          <div className="dsa-intuition-card dsa-depth-card">
-            <div className="dsa-step-badge-row">
-              <span className="dsa-step-num">
-                {isOptimized && approach.intuition.bruteForceBottleneck && approach.intuition.thinking ? "03" : "02"}
-              </span>
-              <span className="dsa-intuition-label">
-                {isOptimized ? "Core Optimized Strategy & Technique" : "Simplest Working Strategy"}
-              </span>
-            </div>
-            <FormattedText content={approach.intuition.coreIdea} />
-            {isOptimized && approach.intuition.eliminatedWork && (
-              <div className="dsa-highlight-subrow">
-                <strong>Eliminated Repeated Work:</strong>{" "}
-                {formatInlineText(approach.intuition.eliminatedWork)}
-              </div>
-            )}
-            {isOptimized && approach.intuition.techniqueUsed && (
-              <div className="dsa-highlight-subrow">
-                <strong>Pattern / Data Structure Used:</strong>{" "}
-                {formatInlineText(approach.intuition.techniqueUsed)}
-              </div>
-            )}
-          </div>
-
-          <div className="dsa-intuition-card dsa-depth-card dsa-invariant-card">
-            <div className="dsa-step-badge-row">
-              <span className="dsa-step-num">
-                {isOptimized && approach.intuition.bruteForceBottleneck && approach.intuition.thinking ? "04" : "03"}
-              </span>
-              <span className="dsa-intuition-label">Correctness Proof &amp; Loop Invariant</span>
-            </div>
-            <FormattedText content={approach.intuition.whyItWorks} />
-            {isOptimized && approach.intuition.comparisonWithBruteForce && (
-              <div className="dsa-highlight-subrow">
-                <strong>Improvement Over Brute Force:</strong>{" "}
-                {formatInlineText(approach.intuition.comparisonWithBruteForce)}
-              </div>
-            )}
-          </div>
-
-          <div className="dsa-interview-cue-card">
-            <div className="dsa-interview-cue-hdr">
-              How to Explain This in an Interview ({approach.complexity.time} Time · {approach.complexity.space} Space)
-            </div>
-            <p className="dsa-interview-cue-body">
-              {isOptimized ? (
-                <>
-                  &ldquo;Rather than stopping at the {approach.intuition.bruteForceBottleneck ? "slower baseline" : "brute force"},{" "}
-                  we use <strong>{approach.intuition.techniqueUsed || approach.label}</strong>:{" "}
-                  {formatInlineText(approach.intuition.coreIdea)} This guarantees correctness because{" "}
-                  {formatInlineText(approach.intuition.whyItWorks)} Overall complexity drops to{" "}
-                  <code>{approach.complexity.time}</code> time and <code>{approach.complexity.space}</code> space.&rdquo;
-                </>
-              ) : (
-                <>
-                  &ldquo;Before optimizing, let&apos;s establish a reliable baseline ({approach.label}):{" "}
-                  {formatInlineText(approach.intuition.coreIdea)} This is guaranteed to be correct because{" "}
-                  {formatInlineText(approach.intuition.whyItWorks)} Its complexity is{" "}
-                  <code>{approach.complexity.time}</code> time and <code>{approach.complexity.space}</code> space.&rdquo;
-                </>
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* B. Visual Explanation */}
-      <div className="dsa-subblock">
-        <h3 className="corecs-subheading">B. Visual Explanation &amp; Dry Run Walkthrough</h3>
-        <div className="dsa-vertical-stack">
-          <VisualDiagramPanel visual={approach.visual} />
-          <VisualWalkthroughBlock visual={approach.visual} />
-        </div>
-      </div>
-
-      {/* C. Algorithm & Pseudocode */}
-      <div className="dsa-subblock">
-        <h3 className="corecs-subheading">C. Step-by-Step Algorithm &amp; Pseudocode</h3>
-        <div className="dsa-algo-card-list">
-          {approach.algorithm.steps.map((st, idx) => (
-            <div key={idx} className="dsa-algo-card-item">
-              <span className="dsa-algo-step-pill">Step {idx + 1}</span>
-              <div className="dsa-algo-step-text">{formatInlineText(st)}</div>
-            </div>
-          ))}
-        </div>
-        <div style={{ marginTop: "14px" }}>
-          <CodeBlock code={approach.algorithm.pseudocode} language="bash" />
-        </div>
-      </div>
-
-      {/* D. Independent Language-Switched Implementation */}
-      <div className="dsa-subblock">
-        <div className="dsa-code-hdr-row">
-          <h3 className="corecs-subheading" style={{ margin: 0 }}>
-            D. Code Implementation (C++17 &amp; Java)
-          </h3>
-
-          <div
-            className="dsa-lang-switch"
-            role="tablist"
-            aria-label={`${title} language selector`}
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={language === "cpp"}
-              className={`dsa-lang-btn ${language === "cpp" ? "active" : ""}`}
-              onClick={() => setLanguage("cpp")}
-            >
-              C++
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={language === "java"}
-              className={`dsa-lang-btn ${language === "java" ? "active" : ""}`}
-              onClick={() => setLanguage("java")}
-            >
-              Java
-            </button>
-          </div>
-        </div>
-
-        <CodeBlock code={activeCode} language={codeLang} />
-
-        {approach.code.lineByLineNotes.length > 0 && (
-          <div className="dsa-code-notes">
-            <div className="dsa-code-notes-title">Key Implementation Details &amp; Edge Handling</div>
-            <ul className="corecs-bullet-list">
-              {approach.code.lineByLineNotes.map((note, idx) => (
-                <li key={idx}>{formatInlineText(note)}</li>
-              ))}
-            </ul>
-            {approach.code.equivalenceNote && (
-              <p className="dsa-subnote" style={{ marginTop: "8px" }}>
-                <strong>C++ / Java Equivalence:</strong>{" "}
-                {formatInlineText(approach.code.equivalenceNote)}
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* E. Complexity Analysis — Vertical Breakdown */}
-      <div className="dsa-subblock">
-        <h3 className="corecs-subheading">E. Complexity Analysis &amp; Derivation</h3>
-        <div className="dsa-vertical-stack">
-          <div className="corecs-complexity-cell dsa-depth-card">
-            <div className="dsa-comp-hdr-row">
-              <span className="corecs-comp-label">Time Complexity</span>
-              <strong className="corecs-comp-val">{approach.complexity.time}</strong>
-            </div>
-            <p className="dsa-comp-desc">{formatInlineText(approach.complexity.timeExplanation)}</p>
-          </div>
-          <div className="corecs-complexity-cell dsa-depth-card">
-            <div className="dsa-comp-hdr-row">
-              <span className="corecs-comp-label">Space Complexity</span>
-              <strong className="corecs-comp-val">{approach.complexity.space}</strong>
-            </div>
-            <p className="dsa-comp-desc">{formatInlineText(approach.complexity.spaceExplanation)}</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
 }
 
 export default function DSASolutionView({
@@ -260,20 +32,35 @@ export default function DSASolutionView({
     isBookmarked,
     toggleBookmark,
   } = useBookmarks();
+
   const [tocOpen, setTocOpen] = useState(false);
+  const [codeApproach, setCodeApproach] = useState<"optimized" | "bruteForce" | number>("optimized");
+  const [language, setLanguage] = useState<"cpp" | "java">("cpp");
+  const [showBruteCodeInline, setShowBruteCodeInline] = useState(false);
+  const [showPseudocode, setShowPseudocode] = useState(false);
 
   const completed = isDSAProblemCompleted(problem.id);
   const bookmarked = isBookmarked(problem.id);
 
+  const intermediates = problem.intermediateApproaches ?? [];
+  const activeCodeApproach: DSAApproach =
+    codeApproach === "bruteForce"
+      ? problem.bruteForce
+      : typeof codeApproach === "number" && intermediates[codeApproach]
+      ? intermediates[codeApproach]
+      : problem.optimized;
+
+  const activeCode = language === "cpp" ? activeCodeApproach.code.cpp : activeCodeApproach.code.java;
+
   const tocSections = [
     { id: "dsa-sec-1", label: "1. Problem Statement" },
-    { id: "dsa-sec-2", label: "2. Brute Force Approach" },
-    ...(problem.intermediateApproaches && problem.intermediateApproaches.length > 0
-      ? [{ id: "dsa-sec-mid", label: "Better Approach(es)" }]
-      : []),
-    { id: "dsa-sec-3", label: "3. Optimized Approach" },
-    { id: "dsa-sec-4", label: "4. Approach Comparison" },
-    { id: "dsa-sec-5", label: "5. Final Takeaways" },
+    { id: "dsa-sec-2", label: "2. Intuition" },
+    { id: "dsa-sec-3", label: "3. Brute Force Approach" },
+    { id: "dsa-sec-4", label: "4. Optimized Approach" },
+    { id: "dsa-sec-5", label: "5. Visual Walkthrough" },
+    { id: "dsa-sec-6", label: "6. Code Implementation" },
+    { id: "dsa-sec-7", label: "7. Complexity Analysis" },
+    { id: "dsa-sec-8", label: "8. Key Takeaways" },
   ];
 
   const scrollTo = (id: string) => {
@@ -296,6 +83,11 @@ export default function DSASolutionView({
             <span className="ai-badge">
               {problem.moduleTitle} → {problem.topicTitle}
             </span>
+            {problem.patternTags.slice(0, 2).map((tag) => (
+              <span key={tag} className="dsa-pattern-chip">
+                {tag}
+              </span>
+            ))}
           </div>
         </div>
 
@@ -367,32 +159,20 @@ export default function DSASolutionView({
         </div>
       </div>
 
-      {/* Exact 5-Section Body */}
       <div className="question-answer">
-        {/* SECTION 1: PROBLEM STATEMENT */}
+        {/* 1. PROBLEM STATEMENT */}
         <section id="dsa-sec-1" className="answer-section answer-section-quick">
           <div className="answer-section-label">
             <span className="answer-section-icon">📋</span>
-            Section 1: Problem Statement
+            1. Problem Statement
           </div>
 
           <div className="dsa-problem-statement-body">
             <FormattedText content={problem.statement.summary} />
           </div>
 
-          <div className="dsa-vertical-stack" style={{ marginTop: "14px" }}>
-            <div className="dsa-io-box dsa-depth-card">
-              <div className="dsa-io-label">Input Format</div>
-              <p>{formatInlineText(problem.statement.inputFormat)}</p>
-            </div>
-            <div className="dsa-io-box dsa-depth-card">
-              <div className="dsa-io-label">Output Format</div>
-              <p>{formatInlineText(problem.statement.outputFormat)}</p>
-            </div>
-          </div>
-
           <div className="dsa-subblock">
-            <h3 className="corecs-subheading">Sample Examples &amp; Traces</h3>
+            <h3 className="corecs-subheading">Examples</h3>
             <div className="dsa-vertical-stack">
               {problem.statement.examples.map((ex, i) => (
                 <div key={i} className="dsa-example-card dsa-depth-card">
@@ -409,11 +189,22 @@ export default function DSASolutionView({
                   </div>
                   {ex.explanation && (
                     <div className="dsa-example-expl">
-                      <strong>Walkthrough Explanation:</strong> {formatInlineText(ex.explanation)}
+                      <strong>Explanation:</strong> {formatInlineText(ex.explanation)}
                     </div>
                   )}
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="dsa-io-grid" style={{ marginTop: "14px" }}>
+            <div className="dsa-io-box dsa-depth-card">
+              <div className="dsa-io-label">Input Format</div>
+              <p>{formatInlineText(problem.statement.inputFormat)}</p>
+            </div>
+            <div className="dsa-io-box dsa-depth-card">
+              <div className="dsa-io-label">Output Format</div>
+              <p>{formatInlineText(problem.statement.outputFormat)}</p>
             </div>
           </div>
 
@@ -428,56 +219,333 @@ export default function DSASolutionView({
             </ul>
             {problem.statement.starterSignatureNote && (
               <p className="dsa-subnote" style={{ marginTop: "8px" }}>
-                <strong>Platform Function Signature:</strong>{" "}
+                <strong>Function Signature:</strong>{" "}
                 {formatInlineText(problem.statement.starterSignatureNote)}
               </p>
             )}
           </div>
         </section>
 
-        {/* SECTION 2: BRUTE FORCE APPROACH */}
-        <ApproachBlock
-          sectionId="dsa-sec-2"
-          sectionNum="Section 2"
-          title="Brute Force Approach"
-          icon="🐢"
-          approach={problem.bruteForce}
-        />
+        {/* 2. INTUITION */}
+        <section id="dsa-sec-2" className="answer-section answer-section-mental">
+          <div className="answer-section-label">
+            <span className="answer-section-icon">💡</span>
+            2. Intuition
+          </div>
 
-        {/* OPTIONAL INTERMEDIATE APPROACHES */}
-        {problem.intermediateApproaches?.map((mid, idx) => (
-          <ApproachBlock
-            key={mid.id || idx}
-            sectionId={idx === 0 ? "dsa-sec-mid" : `dsa-sec-mid-${idx}`}
-            sectionNum={`Better Approach ${problem.intermediateApproaches!.length > 1 ? idx + 1 : ""}`.trim()}
-            title="Intermediate Optimization"
-            icon="⚡"
-            approach={mid}
-            isOptimized
-          />
-        ))}
+          <div className="dsa-vertical-stack">
+            <div className="dsa-intuition-card dsa-depth-card">
+              <div className="dsa-step-badge-row">
+                <span className="dsa-step-num">01</span>
+                <span className="dsa-intuition-label">How to Approach the Problem</span>
+              </div>
+              <FormattedText content={problem.optimized.intuition.thinking} />
+              {problem.optimized.intuition.techniqueUsed && (
+                <div className="dsa-highlight-subrow">
+                  <strong>Key Technique / Data Structure:</strong>{" "}
+                  {formatInlineText(problem.optimized.intuition.techniqueUsed)}
+                </div>
+              )}
+            </div>
 
-        {/* SECTION 3: OPTIMIZED APPROACH */}
-        <ApproachBlock
-          sectionId="dsa-sec-3"
-          sectionNum="Section 3"
-          title="Optimized Approach"
-          icon="🚀"
-          approach={problem.optimized}
-          isOptimized
-        />
+            <div className="dsa-intuition-card dsa-depth-card dsa-invariant-card">
+              <div className="dsa-step-badge-row">
+                <span className="dsa-step-num">02</span>
+                <span className="dsa-intuition-label">Why This Approach Works</span>
+              </div>
+              <FormattedText content={problem.optimized.intuition.whyItWorks} />
+              {problem.optimized.intuition.eliminatedWork && (
+                <div className="dsa-highlight-subrow">
+                  <strong>Repeated Work Eliminated:</strong>{" "}
+                  {formatInlineText(problem.optimized.intuition.eliminatedWork)}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
 
-        {/* SECTION 4: APPROACH COMPARISON */}
+        {/* 3. BRUTE FORCE APPROACH */}
+        <section id="dsa-sec-3" className="answer-section">
+          <div className="answer-section-label">
+            <span className="answer-section-icon">🐢</span>
+            3. Brute Force Approach — <span className="dsa-approach-subtitle">{problem.bruteForce.label}</span>
+          </div>
+
+          <div className="dsa-vertical-stack">
+            <div className="dsa-intuition-card dsa-depth-card">
+              <div className="dsa-step-badge-row">
+                <span className="dsa-complexity-chip warn">
+                  Time: {problem.bruteForce.complexity.time}
+                </span>
+                <span className="dsa-complexity-chip">
+                  Space: {problem.bruteForce.complexity.space}
+                </span>
+              </div>
+              <FormattedText content={problem.bruteForce.intuition.coreIdea} />
+              <div className="dsa-highlight-subrow">
+                <strong>Limitation / Bottleneck:</strong>{" "}
+                {formatInlineText(
+                  problem.optimized.intuition.bruteForceBottleneck ||
+                    problem.comparison.preferableReason
+                )}
+              </div>
+            </div>
+
+            <div className="dsa-algo-card-list">
+              {problem.bruteForce.algorithm.steps.map((st, idx) => (
+                <div key={idx} className="dsa-algo-card-item">
+                  <span className="dsa-algo-step-pill">Step {idx + 1}</span>
+                  <div className="dsa-algo-step-text">{formatInlineText(st)}</div>
+                </div>
+              ))}
+            </div>
+
+            <div>
+              <button
+                type="button"
+                className="dsa-toggle-subcard-btn"
+                onClick={() => setShowBruteCodeInline((s) => !s)}
+              >
+                <span>
+                  {showBruteCodeInline ? "Hide Brute Force Code" : "View Brute Force Code (C++ / Java)"}
+                </span>
+                {showBruteCodeInline ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
+              </button>
+
+              {showBruteCodeInline && (
+                <div style={{ marginTop: "12px" }}>
+                  <div className="dsa-code-hdr-row" style={{ marginBottom: "10px" }}>
+                    <span className="dsa-subnote" style={{ margin: 0 }}>
+                      Baseline implementation ({problem.bruteForce.label})
+                    </span>
+                    <div className="dsa-lang-switch" role="tablist" aria-label="Brute force code language">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={language === "cpp"}
+                        className={`dsa-lang-btn ${language === "cpp" ? "active" : ""}`}
+                        onClick={() => setLanguage("cpp")}
+                      >
+                        C++
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={language === "java"}
+                        className={`dsa-lang-btn ${language === "java" ? "active" : ""}`}
+                        onClick={() => setLanguage("java")}
+                      >
+                        Java
+                      </button>
+                    </div>
+                  </div>
+                  <CodeBlock
+                    code={language === "cpp" ? problem.bruteForce.code.cpp : problem.bruteForce.code.java}
+                    language={language}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 4. OPTIMIZED APPROACH */}
         <section id="dsa-sec-4" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">⚖️</span>
-            Section 4: Approach Comparison
+            <span className="answer-section-icon">🚀</span>
+            4. Optimized Approach — <span className="dsa-approach-subtitle">{problem.optimized.label}</span>
+          </div>
+
+          <div className="dsa-vertical-stack">
+            <div className="dsa-intuition-card dsa-depth-card">
+              <div className="dsa-step-badge-row">
+                <span className="dsa-complexity-chip optimal">
+                  Time: {problem.optimized.complexity.time}
+                </span>
+                <span className="dsa-complexity-chip optimal">
+                  Space: {problem.optimized.complexity.space}
+                </span>
+              </div>
+              <FormattedText content={problem.optimized.intuition.coreIdea} />
+              {problem.optimized.intuition.comparisonWithBruteForce && (
+                <div className="dsa-highlight-subrow">
+                  <strong>Why It Beats Brute Force:</strong>{" "}
+                  {formatInlineText(problem.optimized.intuition.comparisonWithBruteForce)}
+                </div>
+              )}
+            </div>
+
+            <div className="dsa-subblock" style={{ marginTop: "4px" }}>
+              <h3 className="corecs-subheading">Step-by-Step Algorithm</h3>
+              <div className="dsa-algo-card-list">
+                {problem.optimized.algorithm.steps.map((st, idx) => (
+                  <div key={idx} className="dsa-algo-card-item">
+                    <span className="dsa-algo-step-pill">Step {idx + 1}</span>
+                    <div className="dsa-algo-step-text">{formatInlineText(st)}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {intermediates.length > 0 && (
+              <div className="dsa-intuition-card dsa-depth-card">
+                <div className="dsa-step-badge-row">
+                  <span className="dsa-step-num">ALT</span>
+                  <span className="dsa-intuition-label">
+                    Intermediate Better Approach: {intermediates[0].label} (
+                    {intermediates[0].complexity.time} Time · {intermediates[0].complexity.space} Space)
+                  </span>
+                </div>
+                <FormattedText content={intermediates[0].intuition.coreIdea} />
+              </div>
+            )}
+
+            <div>
+              <button
+                type="button"
+                className="dsa-toggle-subcard-btn"
+                onClick={() => setShowPseudocode((s) => !s)}
+              >
+                <span>{showPseudocode ? "Hide Pseudocode" : "Show Algorithm Pseudocode"}</span>
+                {showPseudocode ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
+              </button>
+              {showPseudocode && (
+                <div style={{ marginTop: "12px" }}>
+                  <CodeBlock code={problem.optimized.algorithm.pseudocode} language="bash" />
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. INTERACTIVE VISUAL WALKTHROUGH */}
+        <section id="dsa-sec-5" className="answer-section">
+          <div className="answer-section-label">
+            <span className="answer-section-icon">🎬</span>
+            5. Interactive Visual Walkthrough
+          </div>
+          <DSAAlgorithmVisualizer problem={problem} />
+        </section>
+
+        {/* 6. CODE IMPLEMENTATION */}
+        <section id="dsa-sec-6" className="answer-section">
+          <div className="answer-section-label">
+            <span className="answer-section-icon">💻</span>
+            6. Code Implementation (C++ &amp; Java)
+          </div>
+
+          <div className="dsa-code-toolbar">
+            <div className="dsa-code-approach-tabs" role="tablist" aria-label="Select solution approach">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={codeApproach === "optimized"}
+                className={`dsa-viz-mode-btn ${codeApproach === "optimized" ? "active" : ""}`}
+                onClick={() => setCodeApproach("optimized")}
+              >
+                🚀 Optimized ({problem.optimized.complexity.time})
+              </button>
+              {intermediates.map((mid, idx) => (
+                <button
+                  key={mid.id || idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={codeApproach === idx}
+                  className={`dsa-viz-mode-btn ${codeApproach === idx ? "active" : ""}`}
+                  onClick={() => setCodeApproach(idx)}
+                >
+                  ⚡ Better ({mid.complexity.time})
+                </button>
+              ))}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={codeApproach === "bruteForce"}
+                className={`dsa-viz-mode-btn ${codeApproach === "bruteForce" ? "active" : ""}`}
+                onClick={() => setCodeApproach("bruteForce")}
+              >
+                🐢 Brute Force ({problem.bruteForce.complexity.time})
+              </button>
+            </div>
+
+            <div
+              className="dsa-lang-switch"
+              role="tablist"
+              aria-label="Code language selector"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={language === "cpp"}
+                className={`dsa-lang-btn ${language === "cpp" ? "active" : ""}`}
+                onClick={() => setLanguage("cpp")}
+              >
+                C++
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={language === "java"}
+                className={`dsa-lang-btn ${language === "java" ? "active" : ""}`}
+                onClick={() => setLanguage("java")}
+              >
+                Java
+              </button>
+            </div>
+          </div>
+
+          <CodeBlock code={activeCode} language={language} />
+
+          {activeCodeApproach.code.lineByLineNotes.length > 0 && (
+            <div className="dsa-code-notes">
+              <div className="dsa-code-notes-title">Key Implementation Notes</div>
+              <ul className="corecs-bullet-list">
+                {activeCodeApproach.code.lineByLineNotes.map((note, idx) => (
+                  <li key={idx}>{formatInlineText(note)}</li>
+                ))}
+              </ul>
+              {activeCodeApproach.code.equivalenceNote && (
+                <p className="dsa-subnote" style={{ marginTop: "8px" }}>
+                  <strong>C++ / Java Note:</strong>{" "}
+                  {formatInlineText(activeCodeApproach.code.equivalenceNote)}
+                </p>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* 7. COMPLEXITY ANALYSIS & COMPARISON */}
+        <section id="dsa-sec-7" className="answer-section">
+          <div className="answer-section-label">
+            <span className="answer-section-icon">⏱️</span>
+            7. Complexity Analysis &amp; Trade-Offs
+          </div>
+
+          <div className="corecs-complexity-grid" style={{ marginBottom: "16px" }}>
+            <div className="corecs-complexity-cell dsa-depth-card">
+              <div className="dsa-comp-hdr-row">
+                <span className="corecs-comp-label">Optimized Time</span>
+                <strong className="corecs-comp-val">{problem.optimized.complexity.time}</strong>
+              </div>
+              <p className="dsa-comp-desc">
+                {formatInlineText(problem.optimized.complexity.timeExplanation)}
+              </p>
+            </div>
+            <div className="corecs-complexity-cell dsa-depth-card">
+              <div className="dsa-comp-hdr-row">
+                <span className="corecs-comp-label">Optimized Space</span>
+                <strong className="corecs-comp-val">{problem.optimized.complexity.space}</strong>
+              </div>
+              <p className="dsa-comp-desc">
+                {formatInlineText(problem.optimized.complexity.spaceExplanation)}
+              </p>
+            </div>
           </div>
 
           <TableView
             table={{
               title: `${problem.title} — Brute Force vs Optimized`,
-              headers: ["Parameter", "Brute Force", "Optimized"],
+              headers: ["Dimension", "Brute Force", "Optimized"],
               rows: problem.comparison.rows.map((r) => [
                 r.parameter,
                 r.bruteForce,
@@ -488,71 +556,37 @@ export default function DSASolutionView({
 
           <div className="dsa-tradeoff-panel">
             <p>
-              <strong>Why Optimized Is Preferable:</strong>{" "}
+              <strong>Why Optimized Wins:</strong>{" "}
               {formatInlineText(problem.comparison.preferableReason)}
             </p>
             <p style={{ marginTop: "8px" }}>
-              <strong>Trade-Off Analysis:</strong>{" "}
+              <strong>Trade-Off Note:</strong>{" "}
               {formatInlineText(problem.comparison.tradeoffNote)}
             </p>
           </div>
         </section>
 
-        {/* SECTION 5: FINAL TAKEAWAYS */}
-        <section id="dsa-sec-5" className="answer-section">
+        {/* 8. KEY TAKEAWAYS */}
+        <section id="dsa-sec-8" className="answer-section">
           <div className="answer-section-label">
             <span className="answer-section-icon">🎓</span>
-            Section 5: Final Takeaways
+            8. Key Takeaways &amp; Interview Insights
           </div>
 
           <div className="dsa-vertical-stack">
-            <div className="dsa-intuition-card dsa-depth-card">
-              <div className="dsa-intuition-label">Key Concept Learned</div>
-              <FormattedText content={problem.takeaways.keyConcept} />
-            </div>
-
-            <div className="dsa-intuition-card dsa-depth-card">
-              <div className="dsa-intuition-label">Core Algorithmic Pattern</div>
-              <FormattedText content={problem.takeaways.algorithmicPattern} />
-            </div>
-
-            <div className="dsa-interview-cue-card">
-              <div className="dsa-interview-cue-hdr">
-                60-Second Interview Summary Script (Start → Optimize → Prove)
+            <div className="dsa-intuition-grid">
+              <div className="dsa-intuition-card dsa-depth-card">
+                <div className="dsa-intuition-label">Key Concept</div>
+                <FormattedText content={problem.takeaways.keyConcept} />
               </div>
-              <div className="dsa-vertical-stack" style={{ gap: "8px", marginTop: "8px" }}>
-                <div className="dsa-script-line">
-                  <span className="dsa-algo-step-pill">1. Baseline</span>
-                  <span>
-                    Start with <strong>{problem.bruteForce.label}</strong> (
-                    <code>{problem.bruteForce.complexity.time}</code> time,{" "}
-                    <code>{problem.bruteForce.complexity.space}</code> space):{" "}
-                    {formatInlineText(problem.bruteForce.intuition.coreIdea)}
-                  </span>
-                </div>
-                <div className="dsa-script-line">
-                  <span className="dsa-algo-step-pill">2. Bottleneck</span>
-                  <span>
-                    {formatInlineText(
-                      problem.optimized.intuition.bruteForceBottleneck ||
-                        problem.comparison.preferableReason
-                    )}
-                  </span>
-                </div>
-                <div className="dsa-script-line">
-                  <span className="dsa-algo-step-pill">3. Optimal</span>
-                  <span>
-                    Upgrade to <strong>{problem.optimized.label}</strong> (
-                    <code>{problem.optimized.complexity.time}</code> time,{" "}
-                    <code>{problem.optimized.complexity.space}</code> space):{" "}
-                    {formatInlineText(problem.optimized.intuition.coreIdea)}
-                  </span>
-                </div>
+              <div className="dsa-intuition-card dsa-depth-card">
+                <div className="dsa-intuition-label">Algorithmic Pattern</div>
+                <FormattedText content={problem.takeaways.algorithmicPattern} />
               </div>
             </div>
 
             <div className="corecs-pc-card pc-dis dsa-depth-card">
-              <h3>Common Pitfalls &amp; Mistakes to Avoid</h3>
+              <h3>Common Pitfalls to Avoid</h3>
               <ul className="corecs-bullet-list">
                 {problem.takeaways.commonMistakes.map((m, i) => (
                   <li key={i}>{formatInlineText(m)}</li>
@@ -561,7 +595,7 @@ export default function DSASolutionView({
             </div>
 
             <div className="corecs-pc-card pc-use dsa-depth-card">
-              <h3>Critical Edge Cases to Verify</h3>
+              <h3>Critical Edge Cases</h3>
               <ul className="corecs-bullet-list">
                 {problem.takeaways.edgeCases.map((e, i) => (
                   <li key={i}>{formatInlineText(e)}</li>
@@ -570,7 +604,7 @@ export default function DSASolutionView({
             </div>
 
             <div className="corecs-pc-card pc-adv dsa-depth-card">
-              <h3>Interview Follow-Ups &amp; Delivery Tips</h3>
+              <h3>Interview Follow-Ups &amp; Tips</h3>
               <ul className="corecs-bullet-list">
                 {problem.takeaways.interviewTips.map((tip, i) => (
                   <li key={i}>{formatInlineText(tip)}</li>
