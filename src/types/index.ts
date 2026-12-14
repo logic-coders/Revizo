@@ -150,6 +150,179 @@ export interface ComparisonTable {
   rows: string[][];
 }
 
+export interface SDTopologyNode {
+  id: string;
+  label: string;
+  sub?: string;
+  shape: "client" | "cloud" | "server" | "db" | "cache" | "queue" | "shield";
+  x: number; // 0..760 viewBox coords
+  y: number; // 0..300 viewBox coords
+  tone?: "accent" | "success" | "warn" | "danger" | "neutral";
+}
+
+export interface SDTopologyEdge {
+  from: string;
+  to: string;
+  label?: string;
+  bidirectional?: boolean;
+  dashed?: boolean;
+  tone?: "accent" | "success" | "warn" | "danger" | "neutral";
+}
+
+export interface SDTopologyStep {
+  title: string;
+  desc: string;
+  activeNodeIds: string[];
+  activeEdgeIndices: number[];
+}
+
+export type SDVisualDiagram =
+  | {
+      kind: "topology";
+      title: string;
+      subtitle?: string;
+      viewBoxWidth?: number;
+      viewBoxHeight?: number;
+      nodes: SDTopologyNode[];
+      edges: SDTopologyEdge[];
+      steps?: SDTopologyStep[];
+      callout?: string;
+    }
+  | {
+      kind: "resolution-flow";
+      title: string;
+      subtitle?: string;
+      steps: {
+        step: number;
+        actorLabel: string;
+        actorSub?: string;
+        actorIcon: string;
+        actionTitle: string;
+        edgeToNextLabel?: string;
+      }[];
+      bypassPaths?: {
+        fromStep: number;
+        toStep: number;
+        label: string;
+        tone?: "success" | "warn" | "danger";
+      }[];
+      footerNote?: string;
+    }
+  | {
+      kind: "sequence";
+      title: string;
+      subtitle?: string;
+      actors: string[];
+      messages: {
+        step: number;
+        from: number;
+        to: number;
+        label: string;
+        note?: string;
+        tone?: "accent" | "success" | "warn" | "danger";
+        dashed?: boolean;
+      }[];
+    }
+  | {
+      kind: "comparison-split";
+      title: string;
+      subtitle?: string;
+      left: {
+        title: string;
+        badge: string;
+        tone: "accent" | "success" | "warn" | "danger";
+        nodes: { icon: string; label: string; sub?: string }[];
+        summary: string;
+      };
+      right: {
+        title: string;
+        badge: string;
+        tone: "accent" | "success" | "warn" | "danger";
+        nodes: { icon: string; label: string; sub?: string }[];
+        summary: string;
+      };
+    }
+  | {
+      kind: "bit-ring";
+      title: string;
+      subtitle?: string;
+      mode: "bits" | "hash-ring";
+      segments?: {
+        label: string;
+        value: string;
+        sub: string;
+        tone?: "accent" | "success" | "warn" | "danger";
+      }[];
+      ringNodes?: { angleDeg: number; label: string; tone?: "accent" | "success" | "warn" }[];
+      ringKeys?: { angleDeg: number; label: string; target: string }[];
+    }
+  | {
+      kind: "packet-lanes";
+      title: string;
+      subtitle?: string;
+      leftEntity: string;
+      rightEntity: string;
+      lanes: {
+        name: string;
+        sub: string;
+        tone: "accent" | "success" | "warn" | "danger";
+        verdict: string;
+        packets: { label: string; state: "ok" | "lost" | "stalled" | "wait" }[];
+        explanation: string;
+      }[];
+    }
+  | {
+      kind: "dual-topology";
+      title: string;
+      subtitle?: string;
+      leftPanel: {
+        label: string;
+        badge: string;
+        tone: "accent" | "success" | "warn" | "danger";
+        nodes: { id: string; label: string; sub?: string; shape: SDTopologyNode["shape"]; x: number; y: number }[];
+        edges: { from: string; to: string; label?: string; dashed?: boolean; tone?: "accent" | "success" | "warn" | "danger" }[];
+        caption: string;
+      };
+      rightPanel: {
+        label: string;
+        badge: string;
+        tone: "accent" | "success" | "warn" | "danger";
+        nodes: { id: string; label: string; sub?: string; shape: SDTopologyNode["shape"]; x: number; y: number }[];
+        edges: { from: string; to: string; label?: string; dashed?: boolean; tone?: "accent" | "success" | "warn" | "danger" }[];
+        caption: string;
+      };
+    };
+
+export interface UnifiedHldSection {
+  clarifyingQuestions?: { question: string; impact: string }[];
+  functionalRequirements: string[];
+  nonFunctionalRequirements: string[];
+  nfrAchievementTable?: { requirement: string; howAchieved: string }[];
+  capacityEstimation?: string;
+  birdEyeArchitecture: string;
+  components: { name: string; responsibility: string }[];
+  requestFlowSteps?: string[];
+  communicationAndDataFlow: string;
+  databaseAndSchema: string;
+  cachingAndMessaging: string;
+  capAndConsistencyDecision?: string;
+  scalabilityAndReliability: string;
+  bottlenecksAndTradeoffs: string;
+  futureImprovements: string;
+}
+
+export interface UnifiedLldSection {
+  hldToLldBridge: string;
+  solidPrinciplesApplied: string[];
+  designPatternsUsed: {
+    pattern: string;
+    justification: string;
+    problemWithoutPattern?: string;
+  }[];
+  executionFlow: string;
+  extensibilityAndTradeoffs: string;
+}
+
 export interface Question {
   id: string;
   question: string;
@@ -157,6 +330,7 @@ export interface Question {
   frequency: number; // 1-5 popularity rating
   lastVerified: string; // ISO date string
   questionType?:
+    | "Concept"
     | "Fundamentals"
     | "Comparison"
     | "Internal Working"
@@ -178,9 +352,12 @@ export interface Question {
     tradeoffs?: string;
     tradeOffs?: string;
     flowDiagram?: SystemFlowDiagram;
+    visualDiagrams?: SDVisualDiagram[];
     hldNetworkFlow?: HLDArchitectureNetwork;
     classDiagram?: LLDClassDiagram;
     penPaperCode?: PenPaperCode;
+    unifiedHld?: UnifiedHldSection;
+    unifiedLld?: UnifiedLldSection;
     comparisonTable?: ComparisonTable | string;
     followUpQuestions?: FollowUpQuestion[];
     theyMightAskNext?: FollowUpQuestion[];

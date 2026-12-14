@@ -1,10 +1,152 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { LLDClassDiagram, UMLClassEntity, UMLClassRelationship } from "@/types";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  LLDClassDiagram,
+  SystemFlowDiagram,
+  UMLClassEntity,
+  UMLClassRelationship,
+} from "@/types";
+import {
+  FiPause,
+  FiPlay,
+  FiRotateCcw,
+  FiSkipBack,
+  FiSkipForward,
+} from "react-icons/fi";
 
 interface LLDClassDiagramProps {
   diagram: LLDClassDiagram;
+  flowDiagram?: SystemFlowDiagram;
+}
+
+interface UMLInteractionStep {
+  stepNum: number;
+  title: string;
+  caller: string;
+  callee?: string;
+  methodCall: string;
+  relType?: UMLClassRelationship["type"];
+  edgeIdx?: number;
+  description: string;
+}
+
+function formatMethodSig(cls?: UMLClassEntity): string {
+  const m = cls?.methods?.[0];
+  if (!m) return "execute()";
+  return `${m.name}(${m.parameters ? m.parameters.split(",")[0].trim() : ""})${
+    m.returnType && m.returnType !== "void" ? `: ${m.returnType}` : ""
+  }`;
+}
+
+function buildUMLInteractionSteps(
+  diagram: LLDClassDiagram,
+  flowDiagram?: SystemFlowDiagram
+): UMLInteractionStep[] {
+  const classes = diagram.classes || [];
+  const rels = diagram.relationships || [];
+  if (classes.length === 0) return [];
+
+  const byName = new Map(classes.map((c) => [c.name, c]));
+
+  const outCount = new Map<string, number>();
+  for (const r of rels) {
+    outCount.set(r.from, (outCount.get(r.from) || 0) + 1);
+  }
+
+  const orchestrator =
+    classes.find((c) =>
+      /(lot|service|system|manager|controller|machine|facade|engine|client|limiter|logger|book)/i.test(
+        c.name
+      ) && c.stereotype !== "interface"
+    ) ||
+    [...classes].sort(
+      (a, b) => (outCount.get(b.name) || 0) - (outCount.get(a.name) || 0)
+    )[0];
+
+  const steps: UMLInteractionStep[] = [];
+  const flowNotes = [
+    ...(flowDiagram?.steps?.map((s) => `${s.title}: ${s.desc || ""}`) || []),
+    ...(flowDiagram?.postBranchSteps?.map((s) => `${s.title}: ${s.desc || ""}`) || []),
+  ];
+
+  const entryMethod = formatMethodSig(orchestrator);
+  steps.push({
+    stepNum: 1,
+    title: `Entry Request → ${orchestrator.name}`,
+    caller: orchestrator.name,
+    methodCall: `${orchestrator.name}.${entryMethod}`,
+    description:
+      flowNotes[0] ||
+      orchestrator.description ||
+      `Request enters ${orchestrator.name}, which coordinates the core workflow and delegates to collaborators.`,
+  });
+
+  const scoredRels = rels.map((rel, idx) => {
+    let priority = 3;
+    if (rel.from === orchestrator.name && (rel.type === "composition" || rel.type === "aggregation" || rel.type === "dependency")) {
+      priority = 1;
+    } else if (rel.type === "composition" || rel.type === "aggregation" || rel.type === "dependency") {
+      priority = 2;
+    } else if (rel.type === "implements" || rel.type === "extends") {
+      priority = 4;
+    }
+    return { rel, idx, priority };
+  });
+  scoredRels.sort((a, b) => a.priority - b.priority);
+
+  for (let i = 0; i < scoredRels.length; i++) {
+    const { rel, idx } = scoredRels[i];
+    const fromCls = byName.get(rel.from);
+    const toCls = byName.get(rel.to);
+    const targetMethod =
+      rel.type === "implements" || rel.type === "extends"
+        ? formatMethodSig(fromCls || toCls)
+        : formatMethodSig(toCls || fromCls);
+    const matchedFlow = flowNotes[i + 1];
+
+    const actionVerb =
+      rel.type === "implements"
+        ? `${rel.from} implements ${rel.to}`
+        : rel.type === "extends"
+        ? `${rel.from} extends ${rel.to}`
+        : rel.type === "composition"
+        ? `${rel.from} owns & coordinates ${rel.to}`
+        : rel.type === "aggregation"
+        ? `${rel.from} delegates to ${rel.to}`
+        : `${rel.from} creates / calls ${rel.to}`;
+
+    steps.push({
+      stepNum: steps.length + 1,
+      title: actionVerb,
+      caller: rel.from,
+      callee: rel.to,
+      methodCall: `${rel.to}.${targetMethod}`,
+      relType: rel.type,
+      edgeIdx: idx,
+      description:
+        matchedFlow ||
+        `${rel.from} interacts with ${rel.to}${rel.label ? ` (${rel.label})` : ""}. ${
+          toCls?.description || fromCls?.description || ""
+        }`.trim(),
+    });
+  }
+
+  // Ensure every class in diagram.classes is covered in at least one step
+  const covered = new Set<string>(steps.flatMap((s) => (s.callee ? [s.caller, s.callee] : [s.caller])));
+  for (const cls of classes) {
+    if (!covered.has(cls.name)) {
+      steps.push({
+        stepNum: steps.length + 1,
+        title: `Participates: ${cls.name}`,
+        caller: cls.name,
+        methodCall: `${cls.name}.${formatMethodSig(cls)}`,
+        description: cls.description || `${cls.name} participates in the design workflow.`,
+      });
+    }
+  }
+
+  return steps;
 }
 
 interface PositionedNode {
@@ -613,17 +755,45 @@ function computeUMLLayout(
   return { nodes, nodeMap, edges, svgWidth, svgHeight };
 }
 
-export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramProps) {
+export default function LLDClassDiagramComponent({
+  diagram,
+  flowDiagram,
+}: LLDClassDiagramProps) {
   const [selectedClassName, setSelectedClassName] = useState<string | null>(null);
   const [showVisualGraph, setShowVisualGraph] = useState<boolean>(true);
+  const [playbackActive, setPlaybackActive] = useState<boolean>(false);
+  const [stepIdx, setStepIdx] = useState<number>(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [speed, setSpeed] = useState<"0.75x" | "1x" | "1.5x">("1x");
 
-  const classes = diagram?.classes || [];
-  const relationships = diagram?.relationships || [];
+  const classes = useMemo(() => diagram?.classes || [], [diagram]);
+  const relationships = useMemo(() => diagram?.relationships || [], [diagram]);
 
   const layout = useMemo(
     () => computeUMLLayout(classes, relationships),
     [classes, relationships]
   );
+
+  const interactionSteps = useMemo(
+    () => (diagram ? buildUMLInteractionSteps(diagram, flowDiagram) : []),
+    [diagram, flowDiagram]
+  );
+
+  const safeStepIdx = Math.min(stepIdx, Math.max(0, interactionSteps.length - 1));
+  const currentStep = playbackActive ? interactionSteps[safeStepIdx] : undefined;
+
+  useEffect(() => {
+    if (!playbackActive || !isPlaying || interactionSteps.length === 0) return;
+    if (safeStepIdx >= interactionSteps.length - 1) {
+      const stop = setTimeout(() => setIsPlaying(false), 500);
+      return () => clearTimeout(stop);
+    }
+    const ms = speed === "0.75x" ? 1800 : speed === "1.5x" ? 750 : 1250;
+    const t = setTimeout(() => {
+      setStepIdx((i) => Math.min(i + 1, interactionSteps.length - 1));
+    }, ms);
+    return () => clearTimeout(t);
+  }, [playbackActive, isPlaying, safeStepIdx, interactionSteps.length, speed]);
 
   if (!diagram) return null;
 
@@ -634,7 +804,32 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
     : relationships;
 
   const toggleClass = (name: string) => {
+    setPlaybackActive(false);
+    setIsPlaying(false);
     setSelectedClassName((prev) => (prev === name ? null : name));
+  };
+
+  const handlePlayToggle = () => {
+    setSelectedClassName(null);
+    setShowVisualGraph(true);
+    if (!playbackActive) {
+      setPlaybackActive(true);
+      setStepIdx(0);
+      setIsPlaying(true);
+      return;
+    }
+    if (!isPlaying && safeStepIdx >= interactionSteps.length - 1) {
+      setStepIdx(0);
+      setIsPlaying(true);
+      return;
+    }
+    setIsPlaying((p) => !p);
+  };
+
+  const handleReset = () => {
+    setIsPlaying(false);
+    setPlaybackActive(false);
+    setStepIdx(0);
   };
 
   return (
@@ -659,33 +854,165 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
         </div>
       </div>
 
-      {/* 2. Interactive Class Filter & Visual Graph Toggle Bar */}
+      {/* 2. Interactive UML Step-by-Step Player + Class Filter Bar */}
+      {interactionSteps.length > 0 && (
+        <div className="lld-player-toolbar">
+          <div className="dsa-viz-transport">
+            <button
+              type="button"
+              className="dsa-viz-ctrl-btn primary"
+              onClick={handlePlayToggle}
+              aria-label={isPlaying ? "Pause UML simulation" : "Play UML simulation"}
+            >
+              {isPlaying ? <FiPause size={14} /> : <FiPlay size={14} />}
+              <span>
+                {isPlaying
+                  ? "Pause"
+                  : playbackActive && safeStepIdx >= interactionSteps.length - 1
+                  ? "Replay UML"
+                  : "Play UML Flow"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="dsa-viz-ctrl-btn"
+              disabled={!playbackActive || safeStepIdx === 0}
+              onClick={() => {
+                setIsPlaying(false);
+                setPlaybackActive(true);
+                setStepIdx((i) => Math.max(0, i - 1));
+              }}
+              aria-label="Previous UML step"
+              title="Previous step"
+            >
+              <FiSkipBack size={14} />
+            </button>
+
+            <button
+              type="button"
+              className="dsa-viz-ctrl-btn"
+              disabled={playbackActive && safeStepIdx >= interactionSteps.length - 1}
+              onClick={() => {
+                setSelectedClassName(null);
+                setShowVisualGraph(true);
+                setIsPlaying(false);
+                if (!playbackActive) {
+                  setPlaybackActive(true);
+                  setStepIdx(0);
+                } else {
+                  setStepIdx((i) => Math.min(interactionSteps.length - 1, i + 1));
+                }
+              }}
+              aria-label="Next UML step"
+              title="Next step"
+            >
+              <FiSkipForward size={14} />
+            </button>
+
+            <button
+              type="button"
+              className="dsa-viz-ctrl-btn"
+              onClick={handleReset}
+              aria-label="Reset UML simulation"
+              title="Reset UML view"
+            >
+              <FiRotateCcw size={14} />
+            </button>
+          </div>
+
+          <div className="dsa-viz-right-ctrls">
+            <div className="dsa-viz-speed-group" aria-label="UML playback speed">
+              {(["0.75x", "1x", "1.5x"] as const).map((sp) => (
+                <button
+                  key={sp}
+                  type="button"
+                  className={`dsa-viz-speed-btn ${speed === sp ? "active" : ""}`}
+                  onClick={() => setSpeed(sp)}
+                >
+                  {sp}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="filter-chip lld-toggle-graph-btn"
+              onClick={() => setShowVisualGraph((v) => !v)}
+              title="Toggle interactive connected SVG class diagram"
+            >
+              {showVisualGraph ? "Hide Visual Diagram" : "Show Visual Diagram"}
+            </button>
+          </div>
+
+          {playbackActive && (
+            <div className="dsa-viz-step-pills" style={{ width: "100%", marginTop: "6px" }}>
+              {interactionSteps.map((st, i) => (
+                <button
+                  key={st.stepNum}
+                  type="button"
+                  className={`dsa-viz-step-pill ${
+                    i === safeStepIdx ? "active" : i < safeStepIdx ? "done" : ""
+                  }`}
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIdx(i);
+                  }}
+                >
+                  Step {st.stepNum}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Live UML Interaction Call Narration */}
+      {currentStep && (
+        <div className="lld-interaction-banner">
+          <div className="lld-interaction-call-row">
+            <span className="dsa-viz-narration-badge">
+              Step {currentStep.stepNum} / {interactionSteps.length}
+            </span>
+            <span className="lld-call-class">{currentStep.caller}</span>
+            {currentStep.callee && (
+              <>
+                <span className="lld-call-arrow">
+                  ──[{currentStep.relType}]──▶
+                </span>
+                <span className="lld-call-class callee">{currentStep.callee}</span>
+              </>
+            )}
+            <code className="lld-call-method">{currentStep.methodCall}</code>
+          </div>
+          <p className="lld-interaction-desc">{currentStep.description}</p>
+        </div>
+      )}
+
       <div className="lld-filter-bar">
         <div className="lld-filter-chips">
           <span className="filter-label">Focus Class:</span>
           <button
-            className={`filter-chip ${selectedClassName === null ? "active" : ""}`}
-            onClick={() => setSelectedClassName(null)}
+            className={`filter-chip ${!playbackActive && selectedClassName === null ? "active" : ""}`}
+            onClick={() => {
+              setPlaybackActive(false);
+              setIsPlaying(false);
+              setSelectedClassName(null);
+            }}
           >
             All ({classes.length})
           </button>
           {classes.map((cls) => (
             <button
               key={cls.name}
-              className={`filter-chip ${selectedClassName === cls.name ? "active" : ""}`}
+              className={`filter-chip ${
+                !playbackActive && selectedClassName === cls.name ? "active" : ""
+              }`}
               onClick={() => toggleClass(cls.name)}
             >
               {cls.name}
             </button>
           ))}
         </div>
-        <button
-          className="filter-chip lld-toggle-graph-btn"
-          onClick={() => setShowVisualGraph((v) => !v)}
-          title="Toggle interactive connected SVG class diagram"
-        >
-          {showVisualGraph ? "Hide Visual Diagram" : "Show Visual Diagram"}
-        </button>
       </div>
 
       {/* Selected Class Summary Strip */}
@@ -804,22 +1131,26 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
 
               {/* PASS 1: Orthogonal Non-Overlapping Connector Lines */}
               {layout.edges.map((edge) => {
-                const isHighlighted =
-                  !selectedClassName ||
-                  edge.rel.from === selectedClassName ||
-                  edge.rel.to === selectedClassName;
+                const isActiveStepEdge = currentStep?.edgeIdx === edge.idx;
+                const isHighlighted = currentStep
+                  ? isActiveStepEdge
+                  : !selectedClassName ||
+                    edge.rel.from === selectedClassName ||
+                    edge.rel.to === selectedClassName;
 
                 return (
                   <path
                     key={`path-${edge.idx}`}
                     d={edge.pathD}
                     fill="none"
-                    stroke={edge.color}
-                    strokeWidth={selectedClassName && isHighlighted ? 2.4 : 1.75}
-                    strokeDasharray={edge.dashed ? "5 4" : undefined}
+                    stroke={isActiveStepEdge ? "#38bdf8" : edge.color}
+                    strokeWidth={isActiveStepEdge ? 3.2 : selectedClassName && isHighlighted ? 2.4 : 1.75}
+                    strokeDasharray={isActiveStepEdge ? "8 5" : edge.dashed ? "5 4" : undefined}
                     markerStart={edge.markerStart}
                     markerEnd={edge.markerEnd}
-                    className={`uml-svg-edge ${isHighlighted ? "edge-active" : "edge-dimmed"}`}
+                    className={`uml-svg-edge ${isHighlighted ? "edge-active" : "edge-dimmed"} ${
+                      isActiveStepEdge ? "uml-edge-animated" : ""
+                    }`}
                   />
                 );
               })}
@@ -828,16 +1159,23 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
               {layout.nodes.map((node) => {
                 const { cls, x, y, width, height } = node;
                 const accent = getHeaderAccent(cls.stereotype);
-                const isSelected = selectedClassName === cls.name;
-                const isConnected =
-                  selectedClassName &&
-                  relationships.some(
-                    (r) =>
-                      (r.from === selectedClassName && r.to === cls.name) ||
-                      (r.to === selectedClassName && r.from === cls.name)
-                  );
+                const isCaller = currentStep?.caller === cls.name;
+                const isCallee = currentStep?.callee === cls.name;
+                const isSelected = currentStep ? isCaller : selectedClassName === cls.name;
+                const isConnected = currentStep
+                  ? isCallee
+                  : Boolean(
+                      selectedClassName &&
+                        relationships.some(
+                          (r) =>
+                            (r.from === selectedClassName && r.to === cls.name) ||
+                            (r.to === selectedClassName && r.from === cls.name)
+                        )
+                    );
                 const isDimmed = Boolean(
-                  selectedClassName && !isSelected && !isConnected
+                  currentStep
+                    ? !isCaller && !isCallee
+                    : selectedClassName && !isSelected && !isConnected
                 );
 
                 const headerH = cls.stereotype || cls.patternTag ? 48 : 34;
@@ -981,10 +1319,11 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
               {/* PASS 3: Corridor Edge Label Pills Rendered Cleanly On Top */}
               {layout.edges.map((edge) => {
                 if (!edge.labelText) return null;
-                const isHighlighted =
-                  !selectedClassName ||
-                  edge.rel.from === selectedClassName ||
-                  edge.rel.to === selectedClassName;
+                const isHighlighted = currentStep
+                  ? currentStep.edgeIdx === edge.idx
+                  : !selectedClassName ||
+                    edge.rel.from === selectedClassName ||
+                    edge.rel.to === selectedClassName;
 
                 return (
                   <g
@@ -1022,15 +1361,20 @@ export default function LLDClassDiagramComponent({ diagram }: LLDClassDiagramPro
       {/* 4. Detailed Mobile-Friendly UML Class Cards Grid */}
       <div className="lld-classes-grid">
         {classes.map((cls) => {
-          const isSelected = selectedClassName === cls.name;
-          const isConnected =
-            selectedClassName &&
-            relationships.some(
-              (r) =>
-                (r.from === selectedClassName && r.to === cls.name) ||
-                (r.to === selectedClassName && r.from === cls.name)
-            );
-          const isDimmed = selectedClassName && !isSelected && !isConnected;
+          const isCaller = currentStep?.caller === cls.name;
+          const isCallee = currentStep?.callee === cls.name;
+          const isSelected = currentStep ? isCaller : selectedClassName === cls.name;
+          const isConnected = currentStep
+            ? isCallee
+            : selectedClassName &&
+              relationships.some(
+                (r) =>
+                  (r.from === selectedClassName && r.to === cls.name) ||
+                  (r.to === selectedClassName && r.from === cls.name)
+              );
+          const isDimmed = currentStep
+            ? !isCaller && !isCallee
+            : selectedClassName && !isSelected && !isConnected;
 
           const outgoing = relationships.filter((r) => r.from === cls.name);
           const incoming = relationships.filter((r) => r.to === cls.name);

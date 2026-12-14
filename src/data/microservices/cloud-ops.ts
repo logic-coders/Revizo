@@ -948,6 +948,91 @@ export const cloudOpsCategory: Category = {
               "Intuit (creators of ArgoCD/Argo Rollouts), Spotify, Airbnb, and cloud-native CNCF platforms worldwide.",
             relatedTopics: ["Zero-Downtime Deployments", "Externalized Config & Secrets", "Feature Flags"]
           }
+        },
+        {
+          id: "ms-ops-cicd-github-actions",
+          question: "How do you design a production Git workflow and CI/CD pipeline with GitHub Actions for Java Microservices?",
+          difficulty: "Intermediate",
+          frequency: 5,
+          lastVerified: "2026-12-14",
+          answer: {
+            quickAnswer:
+              "Use Trunk-Based Development with short-lived feature branches and feature flags instead of long-lived GitFlow branches. On every pull request and merge to `main`, GitHub Actions runs Maven/Gradle build, unit tests, SonarQube analysis, Testcontainers integration tests, a multi-stage Docker build, a Trivy CVE scan, and a GitOps Canary rollout.",
+            mentalModel:
+              "Think of an airport security and boarding line:\n• **Trunk-Based Git**: Passengers check in small carry-ons daily instead of hauling 3-week trunks (`GitFlow`) that jam the gate.\n• **CI Pipeline Gates**: Metal detector (unit tests + SonarQube), baggage X-ray (Testcontainers + Trivy CVE scan), and boarding group 1 (`5%` Canary deploy) before the whole plane boards (`100%`).",
+            whatItIs:
+              "A reliable microservices CI/CD pipeline pairs a clean Git branching strategy with fast, automated quality and security gates:\n1. **Git Workflow (Trunk-Based vs GitFlow)**:\n   - **Trunk-Based Development** (recommended for microservices): Developers branch off `main` for 1–2 days, merge via PRs with required status checks, and hide unfinished features behind feature flags. Eliminates painful merge conflicts across dozens of services.\n   - **GitFlow** (`develop`, `release/*`, `hotfix/*`): Better suited for versioned desktop/SDK releases, not continuous cloud microservices.\n2. **Stage 1 — Fast PR Checks (Build + Unit Tests + SonarQube)**: Compile Java 21, run JUnit 5 + Mockito tests with Maven/Gradle cache, and enforce a SonarQube Quality Gate (bugs, security hotspots, coverage on new code).\n3. **Stage 2 — Real Integration Tests (Testcontainers)**: Spin up ephemeral PostgreSQL/Kafka Docker containers on the GitHub Actions runner to verify Flyway migrations, JPA queries, and Kafka serialization.\n4. **Stage 3 — Multi-Stage Docker Build + Trivy Security Scan**: Build a slim distroless/JRE image (no Maven/JDK compilers inside) tagged with the Git commit SHA, then run **Trivy** to fail the build if any `CRITICAL` or `HIGH` OS/dependency CVE is found.\n5. **Stage 4 — Push & Canary Deploy (GitOps)**: Push the signed image to ECR/GHCR, update the image tag in the GitOps manifest repo, and let ArgoCD/Argo Rollouts shift traffic `5% -> 50% -> 100%` while watching Prometheus error rates.\n\n**Concrete Example:**\nA PR to `order-service` runs build + unit tests + SonarQube in 90 seconds. Once merged to `main`, GitHub Actions runs Testcontainers, builds `ghcr.io/acme/order-service:sha-8f3a1c`, passes Trivy with 0 critical CVEs, and opens a GitOps commit that rolls out to 5% Canary pods.",
+            whyItExists:
+              "Without automated CI gates, broken SQL, vulnerable base images, and merge-conflict marathons reach production. Separating fast PR checks from container scanning and Canary rollouts catches bugs early without slowing developers down.",
+            flowDiagram: {
+              title: "Production GitHub Actions CI/CD Pipeline for Java Microservices",
+              subtitle: "Fast PR feedback -> Testcontainers -> Multi-stage Docker + Trivy -> Canary rollout",
+              steps: [
+                {
+                  step: 1,
+                  icon: "🌿",
+                  title: "Step 1: Short-Lived PR -> `main` (Trunk-Based)",
+                  desc: "Build + JUnit 5 Unit Tests + SonarQube Quality Gate (< 2 min)"
+                },
+                {
+                  step: 2,
+                  icon: "🐳",
+                  title: "Step 2: Testcontainers Integration Suite",
+                  desc: "Real Postgres & Kafka containers verify Flyway + serialization"
+                },
+                {
+                  step: 3,
+                  icon: "🛡️",
+                  title: "Step 3: Multi-Stage Docker Build + Trivy CVE Scan",
+                  desc: "Distroless JRE image tagged with Git SHA; blocks CRITICAL CVEs",
+                  highlight: true
+                },
+                {
+                  step: 4,
+                  icon: "🚀",
+                  title: "Step 4: Push Registry + GitOps Canary Deploy (5% -> 100%)",
+                  desc: "Argo Rollouts monitors RED metrics & auto-aborts on error spike"
+                }
+              ],
+              terminalTitle: "NEVER TAG PRODUCTION DOCKER IMAGES WITH `:latest`",
+              terminalDesc: "Always tag images with immutable Git commit SHAs (`sha-8f3a1c`) so rollbacks and Kubernetes pod audits are 100% deterministic."
+            },
+            comparisonTable: {
+              title: "Trunk-Based Development vs GitFlow for Microservices",
+              headers: ["Aspect", "Trunk-Based Development", "GitFlow (`develop` / `release`)"],
+              rows: [
+                ["Branch Lifespan", "Hours to 1–2 days", "Weeks across `feature` + `release`"],
+                ["Merge Conflicts", "Minimal (small daily PRs)", "High when 5 teams touch shared contracts"],
+                ["Unfinished Work", "Hidden behind Feature Flags", "Kept isolated on long branches"],
+                ["Best Fit", "**Cloud Microservices & Continuous Delivery**", "Versioned libraries, mobile/desktop releases"]
+              ]
+            },
+            codeDemo: {
+              language: "yaml",
+              code: "# .github/workflows/ci-cd.yml — Java Microservice CI/CD\nname: Order Service CI/CD\non:\n  pull_request: { branches: [main] }\n  push: { branches: [main] }\n\njobs:\n  build-and-test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-java@v4\n        with: { distribution: temurin, java-version: '21', cache: maven }\n      - name: Unit Tests & SonarQube Gate\n        run: mvn -B verify -DskipITs sonar:sonar -Dsonar.qualitygate.wait=true\n      - name: Testcontainers Integration Tests\n        run: mvn -B verify -DskipUTs\n\n  package-scan-deploy:\n    needs: build-and-test\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Build Multi-Stage Docker Image\n        run: docker build -t ghcr.io/acme/order-service:${{ github.sha }} .\n      - name: Trivy Vulnerability Scan (Fail on CRITICAL)\n        uses: aquasecurity/trivy-action@0.28.0\n        with:\n          image-ref: ghcr.io/acme/order-service:${{ github.sha }}\n          severity: CRITICAL,HIGH\n          exit-code: '1'\n      - name: Push Image & Trigger GitOps Canary\n        run: |\n          docker push ghcr.io/acme/order-service:${{ github.sha }}\n          # Update GitOps helm values -> ArgoCD rolls out 5% -> 50% -> 100%",
+              explanation: "Splitting `build-and-test` (runs on PRs) from `package-scan-deploy` (runs only after merge to `main`) keeps PR feedback fast while guaranteeing every production image passes Trivy and Testcontainers."
+            },
+            tradeoffs:
+              "• **Advantages**: Catches bugs, code smells, and CVEs before production, eliminates `:latest` tag ambiguity, and pairs seamlessly with GitOps Canary rollouts.\n• **Limitations & Pitfalls**: Testcontainers and Trivy scans add CI minutes—use Maven/Docker layer caching (`actions/cache` / Buildx cache) and run slow E2E or nightly full-image scans asynchronously if PRs exceed ~8 minutes.",
+            importantTakeaways: [
+              "Prefer Trunk-Based Development + Feature Flags over GitFlow for continuously deployed microservices.",
+              "Run fast unit tests + SonarQube on PRs; run Testcontainers, multi-stage Docker builds, and Trivy scans before pushing immutable `sha` images.",
+              "Separate CI (building & scanning artifacts) from CD (GitOps updating cluster state with Canary verification)."
+            ],
+            followUpQuestions: [
+              {
+                question: "How do you keep GitHub Actions fast when a monorepo has 15 Java microservices?",
+                answer: "Use path filters (`paths: ['services/order-service/**']`) or a matrix strategy so only changed services rebuild, enable Maven/Gradle dependency caching, and share a reusable Composite Action or workflow template."
+              },
+              {
+                question: "How do you handle database schema migrations safely in a Canary CI/CD pipeline?",
+                answer: "Use the **Expand-and-Contract** pattern with Flyway/Liquibase: deploy backward-compatible additive schema changes first so both v1 (95%) and v2 Canary (5%) pods run cleanly, and drop old columns in a later deploy."
+              }
+            ],
+            usedInProduction:
+              "Standard CI/CD blueprint across cloud-native Java engineering teams using GitHub Actions, SonarQube, Trivy, and ArgoCD/Argo Rollouts.",
+            relatedTopics: ["ms-ops-2", "ms-ops-6", "ms-ops-9"]
+          }
         }
       ]
     }

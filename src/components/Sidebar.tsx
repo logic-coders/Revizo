@@ -259,6 +259,70 @@ export default function Sidebar({
               : (modOverrides[mod.id] ?? mod.id === activeModuleId);
             const isModActive = activeModuleId === mod.id;
 
+            const renderQuestionBranch = (
+              categoryId: string,
+              subTopicId: string,
+              question: Question,
+              qIdx: number,
+              topicRevised: boolean
+            ) => {
+              const isQActive =
+                activeSubTopicId === subTopicId && activeQuestionId === question.id;
+              const bookmarked = isBookmarked(question.id);
+              const qRevised = topicRevised || isQuestionRevised(question.id);
+              const nd = normDiff(question.difficulty);
+
+              return (
+                <div
+                  key={question.id}
+                  className={`sidebar-question-branch ${
+                    isQActive ? "active-branch" : ""
+                  }`}
+                >
+                  <button
+                    type="button"
+                    className={`sidebar-question-btn ${isQActive ? "active" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (onSelectQuestion) {
+                        onSelectQuestion(categoryId, subTopicId, question.id);
+                      } else {
+                        onSelectSubTopic(categoryId, subTopicId);
+                      }
+                      onClose();
+                    }}
+                    title={stripMarkdownInline(question.question)}
+                  >
+                    <span
+                      className={`sidebar-question-num ${qRevised ? "revised" : ""}`}
+                    >
+                      {qRevised ? "✓" : qIdx + 1}
+                    </span>
+                    <span className="sidebar-question-title">
+                      {stripMarkdownInline(question.question)}
+                    </span>
+                    {question.frequency >= 5 && (
+                      <span
+                        className="sidebar-hot-dot"
+                        title="Most Asked Interview Question"
+                      />
+                    )}
+                    {bookmarked && (
+                      <span className="sidebar-question-bookmark" title="Bookmarked">
+                        <FiBookmark size={11} />
+                      </span>
+                    )}
+                    <span
+                      className={`sidebar-question-diff ${nd.toLowerCase()}`}
+                      title={question.difficulty}
+                    >
+                      {nd[0]}
+                    </span>
+                  </button>
+                </div>
+              );
+            };
+
             const renderCategory = (
               category: Category,
               cIdx: number,
@@ -305,7 +369,10 @@ export default function Sidebar({
                         const isSubTopicExpanded = isFiltering
                           ? true
                           : (subOverrides[subTopic.id] ?? isTopicActive);
-                        const hasQuestions = qs.length > 0;
+                        const isConceptLeaf =
+                          subTopic.questions.length === 1 &&
+                          subTopic.questions[0].questionType === "Concept";
+                        const hasQuestions = !isConceptLeaf && qs.length > 0;
                         const subDone = subTopic.questions.filter(
                           (q) => revised || isQuestionRevised(q.id)
                         ).length;
@@ -318,25 +385,31 @@ export default function Sidebar({
                             <div
                               className={`sidebar-subtopic-row ${isTopicActive ? "active" : ""}`}
                               onClick={() => {
-                                setSubOverrides((prev) => ({
-                                  ...prev,
-                                  [subTopic.id]: true,
-                                }));
-                                onSelectSubTopic(category.id, subTopic.id);
-                              }}
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" || e.key === " ") {
-                                  e.preventDefault();
+                                if (!isConceptLeaf) {
                                   setSubOverrides((prev) => ({
                                     ...prev,
                                     [subTopic.id]: true,
                                   }));
+                                }
+                                onSelectSubTopic(category.id, subTopic.id);
+                                if (isConceptLeaf) onClose();
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  if (!isConceptLeaf) {
+                                    setSubOverrides((prev) => ({
+                                      ...prev,
+                                      [subTopic.id]: true,
+                                    }));
+                                  }
                                   onSelectSubTopic(category.id, subTopic.id);
+                                  if (isConceptLeaf) onClose();
                                 }
                               }}
                               role="button"
                               tabIndex={0}
-                              aria-expanded={isSubTopicExpanded}
+                              aria-expanded={hasQuestions ? isSubTopicExpanded : undefined}
                             >
                               <span className="sidebar-subtopic-doc-icon">
                                 <FiFileText size={14} />
@@ -347,9 +420,11 @@ export default function Sidebar({
                                   <FiCheck size={11} />
                                 </span>
                               )}
-                              <span className="sidebar-subtopic-count">
-                                {subDone}/{subTopic.questions.length}
-                              </span>
+                              {!isConceptLeaf && (
+                                <span className="sidebar-subtopic-count">
+                                  {subDone}/{subTopic.questions.length}
+                                </span>
+                              )}
                               {hasQuestions && (
                                 <span
                                   className="sidebar-subtopic-caret"
@@ -370,65 +445,15 @@ export default function Sidebar({
 
                             {isSubTopicExpanded && hasQuestions && (
                               <div className="sidebar-questions-tree">
-                                {qs.map((question, qIdx) => {
-                                  const isQActive =
-                                    activeSubTopicId === subTopic.id &&
-                                    activeQuestionId === question.id;
-                                  const bookmarked = isBookmarked(question.id);
-                                  const qRevised = revised || isQuestionRevised(question.id);
-                                  const nd = normDiff(question.difficulty);
-
-                                  return (
-                                    <div
-                                      key={question.id}
-                                      className={`sidebar-question-branch ${
-                                        isQActive ? "active-branch" : ""
-                                      }`}
-                                    >
-                                      <button
-                                        type="button"
-                                        className={`sidebar-question-btn ${
-                                          isQActive ? "active" : ""
-                                        }`}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          if (onSelectQuestion) {
-                                            onSelectQuestion(category.id, subTopic.id, question.id);
-                                          } else {
-                                            onSelectSubTopic(category.id, subTopic.id);
-                                          }
-                                          onClose();
-                                        }}
-                                        title={stripMarkdownInline(question.question)}
-                                      >
-                                        <span
-                                          className={`sidebar-question-num ${
-                                            qRevised ? "revised" : ""
-                                          }`}
-                                        >
-                                          {qRevised ? "✓" : qIdx + 1}
-                                        </span>
-                                        <span className="sidebar-question-title">
-                                          {stripMarkdownInline(question.question)}
-                                        </span>
-                                        {question.frequency >= 5 && (
-                                          <span className="sidebar-hot-dot" title="Most Asked Interview Question" />
-                                        )}
-                                        {bookmarked && (
-                                          <span className="sidebar-question-bookmark" title="Bookmarked">
-                                            <FiBookmark size={11} />
-                                          </span>
-                                        )}
-                                        <span
-                                          className={`sidebar-question-diff ${nd.toLowerCase()}`}
-                                          title={question.difficulty}
-                                        >
-                                          {nd[0]}
-                                        </span>
-                                      </button>
-                                    </div>
-                                  );
-                                })}
+                                {qs.map((question, qIdx) =>
+                                  renderQuestionBranch(
+                                    category.id,
+                                    subTopic.id,
+                                    question,
+                                    qIdx,
+                                    revised
+                                  )
+                                )}
                               </div>
                             )}
                           </div>
@@ -467,8 +492,34 @@ export default function Sidebar({
 
                 {isModExpanded && (
                   <div className="corecs-sidebar-topics-wrap">
-                    {visibleCategories.map(({ cat, visibleSubTopics }, cIdx) =>
-                      renderCategory(cat, cIdx, visibleSubTopics)
+                    {mod.categories.length === 1 &&
+                    mod.categories[0].subTopics.length === 1 &&
+                    !(
+                      mod.categories[0].subTopics[0].questions.length === 1 &&
+                      mod.categories[0].subTopics[0].questions[0].questionType === "Concept"
+                    ) ? (
+                      <div className="sidebar-questions-tree" style={{ marginLeft: "6px" }}>
+                        {(visibleCategories[0]?.visibleSubTopics[0]?.qs ?? []).map(
+                          (question, qIdx) => {
+                            const soleCat = mod.categories[0];
+                            const soleSub = soleCat.subTopics[0];
+                            const topicDone = isRevised(
+                              `${subject.slug}/${soleCat.id}/${soleSub.id}`
+                            );
+                            return renderQuestionBranch(
+                              soleCat.id,
+                              soleSub.id,
+                              question,
+                              qIdx,
+                              topicDone
+                            );
+                          }
+                        )}
+                      </div>
+                    ) : (
+                      visibleCategories.map(({ cat, visibleSubTopics }, cIdx) =>
+                        renderCategory(cat, cIdx, visibleSubTopics)
+                      )
                     )}
                   </div>
                 )}

@@ -189,6 +189,12 @@ public class ParkingLot {
               explanation: "Demonstrates Strategy Pattern for pricing, Singleton for the lot coordinator, Polymorphism for vehicle-spot sizing, and synchronized atomic spot assignment."
             },
             tradeoffs: "• **Global Lock vs Partitioned Gate Pools**: A single `synchronized` `ParkingLot` method is easy to reason about in a prototype, whereas sharding `PriorityQueue`s per gate/floor eliminates lock contention at rush hour.\n• **In-Memory Speed vs Crash Recovery**: Keeping heaps in memory gives sub-millisecond assignment, while writing tickets and spot versions to PostgreSQL prevents losing live occupancy on power loss.",
+            importantTakeaways: [
+              "Model `ParkingSpot` types (`Compact`, `Large`, `Handicapped`, `EV`), `Vehicle`s, and `ParkingTicket`s as separate classes to keep spot-matching rules extensible.",
+              "Maintain **min-heaps (`PriorityQueue`) sharded per entry gate or floor** to assign the nearest compatible spot in `O(log N)` without a global lock.",
+              "Plug in hourly, flat-rate, weekend, or EV charging fee calculations via the **Strategy pattern**.",
+              "Persist ticket issuance and spot version updates in SQL so live garage occupancy survives process restarts."
+            ],
             followUpQuestions: [
               {
                 question: "How would you optimize spot allocation to find the nearest spot to entrance?",
@@ -339,6 +345,12 @@ public class Elevator implements Runnable {
               explanation: "Using `TreeSet` with ascending and descending order naturally implements the LOOK disk-scheduling algorithm, guaranteeing fair floor servicing without starvation."
             },
             tradeoffs: "• **LOOK Efficiency vs Boundary Wait**: Sweeping all same-direction stops minimizes motor reversals and avoids starvation, though rare lobby passengers wait slightly longer during heavy upper-floor traffic.\n• **Zoned Pre-Positioning**: Staging idle shafts across zones (Floors 1, 15, 30) cuts morning wait times at the cost of occasional empty repositioning trips.",
+            importantTakeaways: [
+              "Enforce legal shaft behavior (`IDLE`, `MOVING_UP`, `MOVING_DOWN`, `EMERGENCY`) with the **State pattern** and ordered `TreeSet` stops.",
+              "Use the **LOOK / SCAN sweep algorithm** so each elevator serves all same-direction stops before reversing, eliminating outer-floor starvation.",
+              "Score candidate shafts in the `ElevatorDispatcher` by **distance, direction alignment, and current load** (plus zoned idle staging).",
+              "Support **emergency fire-alarm overrides** that immediately clear pending stops and recall cars safely to the ground floor."
+            ],
             followUpQuestions: [
               {
                 question: "How does the Elevator Dispatcher choose which elevator to send to a hall call?",
@@ -461,6 +473,12 @@ public class TicTacToeGame {
               explanation: "Tracking running sums in rowCounts and colCounts reduces win detection from O(N) to O(1) time and O(N) space."
             },
             tradeoffs: "• **2-Player Integers vs K-Player Maps**: Simple `+1/-1` integer arrays give the fastest `O(1)` checks for 2 players, whereas supporting `K > 2` players requires `O(N × K)` map counters per row, column, and diagonal.\n• **In-Memory Match vs Durable State**: Keeping active game state in Redis ensures `< 1ms` response times, while flushing completed games to SQL preserves history.",
+            importantTakeaways: [
+              "Achieve **`O(1)` win detection** on an `N × N` board using running `rows[N]`, `cols[N]`, `diag`, and `antiDiag` counters instead of scanning cells.",
+              "Rotate turns cleanly with a **`Queue<Player>`** and validate bounds and cell occupancy before mutating state.",
+              "Implement reversible **`undo()` via the Command pattern** by popping the last move and decrementing the same row/col/diagonal counters.",
+              "Decouple player decision logic behind a `Player` / `MoveStrategy` interface so `Human` and `AI` (Minimax) players swap seamlessly."
+            ],
             followUpQuestions: [
               {
                 question: "How do you implement an Undo Move feature?",
@@ -599,6 +617,12 @@ public class SnakeAndLadderGame {
               explanation: "Treating Snakes and Ladders as instances of `Jumper` (where start > end is a snake and start < end is a ladder) eliminates redundant code and adheres to DRY."
             },
             tradeoffs: "• **Single-Hop vs Chained Jumpers**: Decide upfront whether landing on a ladder whose top meets a snake head triggers once or chains recursively (which requires startup DFS cycle detection).\n• **Unique Portal Starts**: Enforcing one jumper per starting cell guarantees deterministic moves at the cost of rejecting overlapping board definitions.",
+            importantTakeaways: [
+              "Unify Snakes and Ladders into a single **`Jumper` portal abstraction** (`start -> end`) to eliminate duplicate board-traversal logic.",
+              "Run **DFS cycle detection at startup** if chained jumpers are allowed so misconfigured snake/ladder loops never hang the game.",
+              "Inject dice variants (`StandardDice`, `CrookedDice`, roll-6-extra-turn) via the **Strategy pattern** without modifying the core game loop.",
+              "Enforce at most one jumper per starting cell and track player turns with a `Queue<Player>` for deterministic state transitions."
+            ],
             followUpQuestions: [
               {
                 question: "How do you detect infinite loops in board configuration (e.g., Snake at 14 drops to 7, Ladder at 7 climbs to 14)?",
@@ -711,6 +735,12 @@ public class DebtSimplifier {
               explanation: "The Greedy Min-Cash-Flow algorithm uses two PriorityQueues (max-creditor and max-debtor) to reduce O(N^2) peer debts to at most N-1 total transactions."
             },
             tradeoffs: "• **Greedy `O(N log N)` vs Exact NP-Hard**: Matching the largest creditor and debtor guarantees at most `N - 1` transfers in milliseconds, whereas finding the absolute theoretical minimum transfer count reduces to NP-Hard Subset Sum (`O(2^N)`).\n• **Pre-Aggregated Balance Table**: Maintaining `group_balances` enables instant dashboard loads at the cost of transactional locking on concurrent writes.",
+            importantTakeaways: [
+              "Always store money in **integer cents or `BigDecimal`** (never `float`/`double`) and distribute remainder pennies deterministically so balances sum to zero.",
+              "Model `EqualSplit`, `ExactSplit`, and `PercentSplit` validation using the **Strategy + Factory patterns**.",
+              "Simplify group debts in **`O(N log N)`** with a dual-heap **Greedy Min-Cash-Flow** algorithm (matching largest creditor and debtor) to settle in at most `N - 1` transfers.",
+              "Wrap concurrent expense writes in database transactions or per-group locks so net balances never drift."
+            ],
             followUpQuestions: [
               {
                 question: "How do you handle floating point rounding issues (e.g., $100 split equally among 3 people = $33.3333...)?",
@@ -820,6 +850,12 @@ public class SeatLockManager {
               explanation: "Atomically checking all seats before claiming any of them prevents deadlocks (where User A holds Seat 1 waiting for Seat 2, while User B holds Seat 2 waiting for Seat 1)."
             },
             tradeoffs: "• **In-Memory `synchronized` vs Redis TTL / DB Locks**: Synchronizing inside one JVM fails once you scale across multiple app pods—production systems use Redis `SET NX EX 600` holds or Postgres `SELECT ... FOR UPDATE SKIP LOCKED`.\n• **Optimistic `@Version` vs Explicit Hold**: Optimistic retries thrash during blockbuster drops, whereas Redis TTL locks fail fast and clean up abandoned checkouts automatically.",
+            importantTakeaways: [
+              "Sort requested **`seatIds` deterministically** before acquiring locks so concurrent multi-seat bookings never deadlock.",
+              "Use a **Two-Phase Reservation** flow: acquire a short-TTL lock (`Redis SET NX EX 600` or `SELECT ... FOR UPDATE SKIP LOCKED`) during checkout, then confirm on payment.",
+              "Manage `Booking` lifecycle (`PENDING -> CONFIRMED / EXPIRED / CANCELLED`) with an explicit **state machine** so abandoned tabs auto-release seats.",
+              "Decouple seat tier pricing (`Silver`, `Gold`, `VIP`) and dynamic discounts via the **Strategy pattern**."
+            ],
             followUpQuestions: [
               {
                 question: "What happens if a user closes the browser tab while seats are locked?",
@@ -937,6 +973,12 @@ public class AsyncLogger {
               explanation: "Application threads call `logQueue.offer()` in nanoseconds; disk writes occur on a dedicated background daemon thread, eliminating application latency spikes."
             },
             tradeoffs: "• **Drop Low-Severity Logs vs Block Request Threads**: Dropping `DEBUG`/`INFO` events with `offer()` when a bounded queue is full protects API latency, whereas blocking `put()` risks cascading request timeouts.\n• **LinkedBlockingQueue vs LMAX Disruptor**: `BlockingQueue` is simple to build, while a pre-allocated lock-free RingBuffer avoids GC pauses at millions of logs per second.",
+            importantTakeaways: [
+              "Filter log levels (`DEBUG`, `INFO`, `WARN`, `ERROR`) **upfront before formatting strings** to avoid wasted allocations on disabled logs.",
+              "Decouple caller threads from slow disk/network I/O using an **async bounded queue or lock-free LMAX Disruptor `RingBuffer`**.",
+              "Use non-blocking **`offer()`** to drop low-severity logs when full rather than blocking application request threads with `put()`.",
+              "Separate routing (`Logger`), formatting (`Layout`), and destinations (`Appender`) with size/date-based file rotation."
+            ],
             followUpQuestions: [
               {
                 question: "How does LMAX Disruptor improve Log4j 2 performance over LinkedBlockingQueue?",
@@ -1080,6 +1122,12 @@ public class AsyncLogger {
               explanation: "Using dummy head and tail sentinel nodes eliminates null-pointer edge cases when inserting into an empty list or deleting the last element."
             },
             tradeoffs: "• **Read Mutation Contention vs Striping**: Because LRU `get()` mutates list pointers, a single lock bottlenecks reads; lock striping splits contention across N shards, while Caffeine eliminates read locks almost completely using async buffers (`W-TinyLFU`).\n• **Memory Footprint**: Maintaining `prev`/`next` node wrappers per entry adds pointer overhead compared to flat open-addressed maps.",
+            importantTakeaways: [
+              "Combine a **`HashMap<K, Node>` with a Doubly Linked List** (using dummy `head`/`tail` sentinels) for `O(1)` `get()`, `put()`, and eviction.",
+              "Pair **lazy TTL checks on `get()`** with a periodic background sweeper so expired entries never leak memory silently.",
+              "Avoid a single global lock on `get()` (since LRU mutates list order) by using **lock striping** across shards or async read buffers (`W-TinyLFU`).",
+              "Account for `prev`/`next` node pointer overhead when sizing memory limits."
+            ],
             followUpQuestions: [
               {
                 question: "How do you allow concurrent read operations without locking the entire cache?",
@@ -1203,6 +1251,12 @@ public class MatchScore {
               explanation: "The Observer pattern completely decouples ball scoring rules from downstream consumer systems (WebSocket broadcast, push notification dispatchers, historical stats engines)."
             },
             tradeoffs: "• **Synchronous vs Async Observers**: Calling observers inline inside `recordBall()` is simple for unit tests, but in production `ScoreObserver`s must publish onto an async queue so slow WebSocket/push calls never stall the scorer.\n• **Event Log Replay Cost**: Storing every ball event enables full audit and umpire undo at the cost of periodic state snapshots for fast recovery.",
+            importantTakeaways: [
+              "Model every delivery as an **immutable `BallEvent`** so retrospective umpire corrections and undo can replay state cleanly.",
+              "Encapsulate cricket rules (wides/no-balls, odd-run strike rotation, over-end swaps) inside the **`Match`/`Innings` domain aggregate**.",
+              "Fan out score updates asynchronously via the **Observer pattern** (`ScoreObserver`s for WebSockets, push alerts, commentary) so slow clients never stall the scorer.",
+              "Isolate rain-interruption formulas like **Duckworth-Lewis-Stern (DLS)** behind a swappable Strategy interface."
+            ],
             followUpQuestions: [
               {
                 question: "How do you calculate Duckworth-Lewis-Stern (DLS) par scores during rain interruptions?",
@@ -1330,6 +1384,12 @@ public class HasCardState implements ATMState {
               explanation: "Combining State Pattern (for flow enforcement) with Chain of Responsibility (for bill dispensing) produces clean, bulletproof, extensible code."
             },
             tradeoffs: "• **Greedy Chain vs Backtracking Coin Solver**: A greedy `$100 -> $50 -> $20 -> $10` chain is fast and modular, but fails edge amounts like `$60` when `$10` notes are empty—always pre-validate the bill combination with bounded backtracking/DP before starting motors.\n• **2-Phase Hardware Confirmation**: Waiting for optical sensor confirmation adds a brief step before final debit, but prevents unfair charges on mechanical jams.",
+            importantTakeaways: [
+              "Enforce valid ATM screen and hardware transitions (`Idle -> HasCard -> Authenticated -> Dispensing`) with the **State pattern**.",
+              "Dispense bills (`$100 -> $50 -> $20 -> $10`) via **Chain of Responsibility**, pre-validated with **bounded backtracking/DP** so edge amounts like `$60` don't fail mid-dispense.",
+              "Confirm physical cash ejection via **2-phase optical sensor verification** before finalizing the bank debit, and issue compensating reversals on jams.",
+              "Lock cards after **3 consecutive wrong PIN attempts** and delegate ledger calls to an external Bank Service proxy."
+            ],
             followUpQuestions: [
               {
                 question: "What happens if hardware jams halfway through dispensing cash?",

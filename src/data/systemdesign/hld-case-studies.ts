@@ -160,6 +160,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "Base62 conversion of a range-partitioned 64-bit ID guarantees zero collisions, predictable 7-character lengths, and high write throughput."
             },
             tradeoffs: "• **302 Temporary Redirect:** Sends every click through origin for accurate analytics and bot filtering at higher origin server traffic\n• **301 Permanent Redirect:** Lets browsers and CDNs cache redirects aggressively to slash origin load, though blind to repeat click stats",
+            importantTakeaways: [
+              "Generate **7-character Base62 keys** (`62^7 ≈ 3.5T` combinations) from distributed counter ranges or Snowflake IDs to guarantee zero collisions without DB uniqueness checks.",
+              "Cache hot short-to-long mappings in **Edge CDNs and Redis** (cache-aside) so 100:1 read-heavy redirects resolve in `< 15ms`.",
+              "Choose **HTTP 302** when click analytics or bot filtering matter, and **HTTP 301** when minimizing origin load via browser/CDN caching is the priority.",
+              "Protect writes with URL safety/blocklist checks and decide upfront whether identical long URLs share a canonical short key or get unique per-user keys."
+            ],
             followUpQuestions: [
               {
                 question: "How do you prevent malicious users from short-linking phishing sites or malware?",
@@ -327,6 +333,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "Using an atomic Redis Lua script ensures complete thread-safety across distributed API Gateway instances without distributed locks."
             },
             tradeoffs: "• **Sliding Window Log (`ZSET`):** Delivers 100% exact timestamp accuracy but consumes `O(N)` RAM per user burst\n• **Sliding Window Counter:** Achieves ~99.5% precision using `O(1)` memory per user key (two integer counters)",
+            importantTakeaways: [
+              "Execute rate-limit checks and increments inside an **atomic Redis Lua script** at the API Gateway to eliminate read-then-write race conditions in a single round-trip.",
+              "Pick **Token Bucket** for controlled burstiness or **Sliding Window Counter** for `~99.5%` accuracy in `O(1)` memory per key.",
+              "Explicitly choose **Fail-Open** (preserve availability during Redis outages) vs **Fail-Closed** (enforce strict security/billing) per endpoint.",
+              "Key limits on **User ID, API Key, or composite fingerprints** (not just IP) to defeat rotating-IP botnets, and return `HTTP 429` with `Retry-After`."
+            ],
             followUpQuestions: [
               {
                 question: "What is the difference between Fail-Open and Fail-Closed?",
@@ -487,6 +499,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "Partitioning Cassandra by `conversation_id` with `message_id TIMEUUID` clustering ensures sequential disk reads when loading chat history."
             },
             tradeoffs: "• **Permanent Cloud History (Slack/Telegram):** Simplifies multi-device browser sync at significant petabyte storage cost\n• **Delivery-Purge Storage (WhatsApp):** Deletes server copy after client ACK to slash storage cost while shifting backup to user iCloud/Drive",
+            importantTakeaways: [
+              "Use persistent **WebSockets** for `< 100ms` bidirectional delivery and a **Redis session registry** (`userId -> gatewayNode`) to route messages across edge servers.",
+              "Store chat history in **append-optimized Cassandra/ScyllaDB** partitioned by `(channel_id, time_bucket)`—or purge after ACK (WhatsApp model) for minimal server storage.",
+              "Handle offline users and spotty networks with **client-side sequence IDs, local outbox retries, and APNS/FCM push fallback**.",
+              "Debounce **presence (`online`/`last_seen`)** on active chat views instead of eagerly broadcasting every disconnect to hundreds of contacts."
+            ],
             followUpQuestions: [
               {
                 question: "How do you handle end-to-end encryption (E2EE) at scale?",
@@ -645,6 +663,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "Direct S3 multipart pre-signed uploads eliminate app server memory bottlenecks, while HLS ABR ensures zero buffering across flaky cellular connections."
             },
             tradeoffs: "• **Eager Pre-Transcoding (Netflix):** Encodes dozens of codec/device variants upfront for huge studio catalogs\n• **Demand-Driven Encoding (YouTube):** Publishes fast low/medium tiers first and only encodes heavy `4K/AV1` streams on popular videos",
+            importantTakeaways: [
+              "Upload multi-GB videos directly to **S3 via Pre-Signed URLs** using resumable multipart chunks so raw video bytes never bottleneck API servers.",
+              "Split videos into short segments, **transcode in parallel** via a worker DAG into multiple resolutions/codecs, and serve **HLS/DASH** manifests for Adaptive Bitrate (ABR) playback.",
+              "Offload `90%+` of global egress to **Edge CDNs** (or ISP-embedded Open Connect Appliances) close to viewers.",
+              "Balance cost and latency: publish fast lower-resolution tiers immediately and trigger heavy `4K/AV1` encodes only on popular videos."
+            ],
             followUpQuestions: [
               {
                 question: "How does Netflix Open Connect (OCA) work?",
@@ -806,6 +830,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "By handling 99% of requests in-memory via Redis Lua script, the database never experiences more than the exact 10,000 winning order inserts."
             },
             tradeoffs: "• **Redis Pre-Decrement:** Handles `100k+ QPS` cleanly with zero DB lock crashes\n• **Phantom Sold-Out Side Effect:** Requires reliable background reconciliation jobs to restock units abandoned mid-payment",
+            importantTakeaways: [
+              "Serve static product pages from **CDNs** and smooth launch-second spikes with a **Virtual Waiting Room** before requests touch checkout.",
+              "Claim limited inventory atomically in **Redis via Lua scripts** (`100k+ QPS`) so hot rows never crash the relational database with lock contention.",
+              "Persist confirmed orders **asynchronously via Kafka** to Postgres using **idempotency keys** to prevent duplicate charges.",
+              "Run **TTL reconciliation jobs** to restock inventory abandoned mid-payment, and enforce per-user quotas/CAPTCHA against bot scripts."
+            ],
             followUpQuestions: [
               {
                 question: "How do you prevent bot scripts and auto-clickers from cleaning out inventory?",
@@ -967,6 +997,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "Using Uber H3 hexagons ensures uniform neighbor distances, while Redis in-memory spatial sets provide sub-millisecond driver lookups."
             },
             tradeoffs: "• **Ephemeral Location State (Redis H3):** Sustains `250k writes/sec` completely in memory without disk IOPS collapse\n• **Cold Breadcrumb Archive (Cassandra/S3):** Persists finished trip routes asynchronously for billing audits and ML ETA training",
+            importantTakeaways: [
+              "Keep live driver GPS pings (~4s cadence) in an **in-memory Uber H3 hexagon index / Redis GEO** to sustain `250k+ writes/sec` without disk IOPS collapse.",
+              "Match riders to nearby drivers in `< 100ms` via **k-ring H3 cell lookups** ranked by real-time road ETA rather than straight-line distance.",
+              "Prevent double-booking a driver during concurrent requests using **atomic distributed locks (`SET NX`) or optimistic versioning**.",
+              "Archive completed trip breadcrumbs asynchronously to **Cassandra/S3** for fare audits, surge pricing heatmaps, and ML ETA models."
+            ],
             followUpQuestions: [
               {
                 question: "How does Dynamic Surge Pricing work?",
@@ -1126,6 +1162,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "The Hybrid Fan-out model protects write infrastructure from celebrity storms while maintaining sub-50ms read latency for 99% of users."
             },
             tradeoffs: "• **Hybrid Fan-Out:** Prevents 50M-follower thundering-herd write storms while keeping regular reads under `50ms`\n• **Aggregator Complexity:** Read service must merge precomputed Redis lists with live VIP pulls and resolve ranking weights dynamically",
+            importantTakeaways: [
+              "Adopt **Hybrid Fan-Out**: push regular users' posts into followers' **Redis Sorted Set** timelines on write (`< 50ms` reads), while pulling celebrity posts on read.",
+              "Merge precomputed Redis timelines with live VIP posts and **ML ranking signals** in a stateless Read Aggregator service.",
+              "Handle post deletions and blocks cleanly via **async fan-out tombstones** paired with read-time visibility filtering.",
+              "Shard the social graph and timeline caches by `userId` to isolate hot partitions."
+            ],
             followUpQuestions: [
               {
                 question: "How do you implement algorithmic ranked feeds (like For You page) instead of reverse-chronological?",
@@ -1259,6 +1301,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "Fixed 16,384 hash slots make cluster resharding deterministic and eliminate the need for complex distributed coordinators like ZooKeeper."
             },
             tradeoffs: "• **Single-Threaded Command Core:** Completely eliminates mutex lock contention and context-switch overhead\n• **Multi-Threaded Socket I/O (Redis 6+):** Offloads TLS decryption and socket read/write parsing to I/O threads while keeping command execution serialized",
+            importantTakeaways: [
+              "Partition keys across **16,384 deterministic CRC16 hash slots** (or Consistent Hashing) so clients route directly and resharding moves minimal data.",
+              "Keep command execution **single-threaded** to avoid mutex contention, while offloading TLS and socket parsing to **I/O threads (Redis 6+)**.",
+              "Use **approximated LRU/LFU** (random key sampling) to evict cold keys without the memory overhead of a global doubly linked list.",
+              "Rely on **Gossip heartbeats** for automatic replica failover, and configure `min-replicas-to-write` to limit split-brain data loss."
+            ],
             followUpQuestions: [
               {
                 question: "What is the difference between Redis and Memcached?",
@@ -1404,6 +1452,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "The two-stage queue architecture elegantly decouples web importance scoring from per-domain politeness throttling."
             },
             tradeoffs: "• **Aggressive Scheduling:** Indexes breaking news faster at the cost of IP blacklists and accidental host DDoS\n• **Strict Politeness Back Queues:** Keeps crawlers welcome across hosts while requiring millions of per-domain timer queues in frontier memory",
+            importantTakeaways: [
+              "Split the **URL Frontier** into Priority queues (freshness/importance) and per-host **Politeness back-queues** so one crawler never overwhelms a single domain.",
+              "Deduplicate billions of seen URLs in RAM with **Bloom Filters** and catch near-duplicate page content using **SimHash**.",
+              "Respect cached **`robots.txt`** rules and escape **Spider Traps** (infinite dynamic URLs) via max path depth, cycle checks, and per-host crawl budgets.",
+              "Decouple fetching from HTML parsing and archive raw pages into compressed **object storage / Bigtable**."
+            ],
             followUpQuestions: [
               {
                 question: "How do you detect and escape Spider Traps (infinite dynamic URL generation)?",
@@ -1554,6 +1608,12 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
               explanation: "Separating Kafka topics into high-priority OTP and low-priority marketing prevents bulk promotional campaigns from delaying critical two-factor authentication codes."
             },
             tradeoffs: "• **Single Vendor Simplicity:** Lower integration work upfront but leaves critical 2FA login flows completely vulnerable to vendor downtime\n• **Multi-Vendor Circuit Failover:** Adds adapter maintenance cost while guaranteeing `< 3s` P0 OTP delivery during Twilio/SendGrid outages",
+            importantTakeaways: [
+              "Isolate traffic into **priority Kafka queues** (P0 2FA/OTP vs P2 marketing blasts) so bulk campaigns never delay critical alerts.",
+              "Enforce **user opt-outs, quiet-hour scheduling, and Redis deduplication/idempotency** before any message hits a vendor adapter.",
+              "Use **multi-vendor circuit breakers** (e.g., Twilio + secondary SMS provider) and persistent HTTP/2 pools for APNS/FCM to guarantee `< 3s` P0 delivery.",
+              "Retry transient failures with **exponential backoff + Dead Letter Queues (DLQ)** and ingest delivery receipts via idempotent webhooks."
+            ],
             followUpQuestions: [
               {
                 "question": "How do you prevent sending duplicate push notifications when a worker crashes mid-delivery?",

@@ -9,6 +9,7 @@ import {
 } from "./kafka/phase2-expansions";
 import { kafkaExpandedPart2 } from "./kafka/phase2-part2";
 import { kafkaVisualFlows } from "./kafka/visual-flows";
+import { kafkaComprehensiveAdditions } from "./kafka/comprehensive-additions";
 
 function extractSubTopic(cat: Category, subTopicId: string): SubTopic {
   const found = cat.subTopics.find((st) => st.id === subTopicId);
@@ -32,6 +33,13 @@ const kafkaArchCat: Category = {
         ...kafkaExpandedPart2.filter((q) => q.id === "kf-exp-1"),
       ],
     },
+    {
+      id: "kf-kafka-vs-rabbitmq",
+      title: "Kafka vs RabbitMQ: Commit Log Pull vs Smart Broker Push",
+      questions: kafkaComprehensiveAdditions.filter(
+        (q) => q.id === "kf-vs-rabbitmq"
+      ),
+    },
   ],
 };
 
@@ -50,12 +58,15 @@ const kafkaProducerReplicationCat: Category = {
     },
     {
       id: "kf-replication-isr-hw",
-      title: "ISR, acks=0/1/all, min.insync.replicas, High Watermark & LEO",
+      title: "ISR, acks=0/1/all, min.insync.replicas, High Watermark, LEO & Leader Election",
       questions: [
         ...kafkaReliabilityAndStreamsAdditions.filter(
           (q) => q.id === "kf-phase2-5"
         ),
         ...kafkaExpandedPart2.filter((q) => q.id === "kf-exp-3"),
+        ...kafkaComprehensiveAdditions.filter(
+          (q) => q.id === "kf-leader-election-unclean"
+        ),
       ],
     },
   ],
@@ -100,15 +111,25 @@ const kafkaStreamsSecurityOpsCat: Category = {
   subTopics: [
     {
       id: "kf-streams-cdc-dlq-sec",
-      title: "Kafka Streams, Debezium CDC, Non-Blocking DLQ & SASL/mTLS ACLs",
+      title: "Kafka Streams, Kafka Connect, Debezium CDC, Spring Boot Integration, Non-Blocking DLQ & SASL/mTLS ACLs",
       questions: [
         ...kafkaReliabilityAndStreamsAdditions.filter((q) =>
           ["kf-phase2-8", "kf-phase2-9"].includes(q.id)
         ),
         ...kafkaExpandedPart2.filter((q) => q.id === "kf-exp-5"),
+        ...kafkaComprehensiveAdditions.filter((q) =>
+          ["kf-connect-1", "kf-spring-boot-integration"].includes(q.id)
+        ),
       ],
     },
     extractSubTopic(kafkaOperationsPerformanceCategory, "consumer-lag"),
+    {
+      id: "kf-ops-monitoring-tuning",
+      title: "JMX / Prometheus Monitoring, Consumer Lag & Throughput/Latency Tuning",
+      questions: kafkaComprehensiveAdditions.filter((q) =>
+        ["kf-monitoring-jmx", "kf-performance-tuning"].includes(q.id)
+      ),
+    },
   ],
 };
 
@@ -178,7 +199,7 @@ export const kafkaSubject: Subject = {
   slug: "kafka",
   title: "Apache Kafka",
   tagline:
-    "5 Modules (22 Deep Topics): Zero-Copy Storage & KRaft, Producer/ISR/HW, Consumers, EOS & Schemas, Streams, CDC & Security",
+    "5 Modules (28 Deep Topics): Zero-Copy Storage & KRaft, Producer/ISR/Leader Election, Consumers, EOS & Schemas, Connect, Spring Boot & Ops",
   description:
     "Master enterprise Apache Kafka across 5 structured modules — from Page Cache, Log Compaction & KRaft quorum to Partitioners, ISR/HW/LEO replication, Cooperative Rebalancing, EOS, Schema Registry, Kafka Streams, Debezium CDC, Security & Poison-Pill/Lag troubleshooting.",
   icon: "🛡️",

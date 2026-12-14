@@ -100,6 +100,9 @@ export default function QuestionCard({
                 />
               ))}
             </div>
+            {question.questionType && (
+              <span className="dsa-pattern-chip">{question.questionType}</span>
+            )}
             {isProject ? (
               <span className="project-badge">
                 <span className="project-badge-icon">📐</span>
@@ -483,7 +486,7 @@ export default function QuestionCard({
           <div id="sec-takeaways" className="answer-section">
             <div className="answer-section-label">
               <span className="answer-section-icon">🎓</span>
-              Important Interview Takeaways
+              8. Key Interview Takeaways
             </div>
             <div className="corecs-pc-card pc-adv dsa-depth-card">
               <ul className="corecs-bullet-list">

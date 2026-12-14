@@ -13,15 +13,13 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
   const [layoutMode, setLayoutMode] = useState<"snake" | "horizontal">("snake");
   const trackRef = useRef<HTMLDivElement>(null);
 
-  if (!network) return null;
-
-  // Build the block-by-block pipeline stages
-  const pipelineStages: HLDPipelineStage[] =
-    network.pipelineStages && network.pipelineStages.length > 0
+  // Build a complete stage list covering every component in network.nodes
+  const baseStages: HLDPipelineStage[] =
+    network?.pipelineStages && network.pipelineStages.length > 0
       ? network.pipelineStages
-      : (network.flowSteps || []).map((st) => {
-          const fromNode = network.nodes.find((n) => n.id === st.fromNodeId);
-          const connection = network.connections.find((c) => c.id === st.connectionId);
+      : (network?.flowSteps || []).map((st) => {
+          const fromNode = network?.nodes.find((n) => n.id === st.fromNodeId);
+          const connection = network?.connections.find((c) => c.id === st.connectionId);
           return {
             step: st.step,
             nodeId: st.fromNodeId,
@@ -37,6 +35,41 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
           };
         });
 
+  const stageByNode = new Map(baseStages.map((s) => [s.nodeId, s]));
+  const pipelineStages: HLDPipelineStage[] = network
+    ? (() => {
+        // Ensure ALL nodes in network.nodes participate cleanly in step-by-step Play
+        const result: HLDPipelineStage[] = [...baseStages];
+        for (const node of network.nodes) {
+          if (!stageByNode.has(node.id)) {
+            const outConn = network.connections.find((c) => c.from === node.id);
+            const inConn = network.connections.find((c) => c.to === node.id);
+            const refFlow = (network.flowSteps || []).find(
+              (f) => f.fromNodeId === node.id || f.toNodeId === node.id
+            );
+            result.push({
+              step: result.length + 1,
+              nodeId: node.id,
+              name: node.name,
+              category: node.category,
+              icon: node.icon,
+              tech: node.tech,
+              role: node.role,
+              action:
+                refFlow?.action ||
+                outConn?.label ||
+                inConn?.label ||
+                `${node.name}: ${node.role}`,
+              protocolToNext: outConn?.protocol || inConn?.protocol || "TCP",
+              arrowLabel: outConn?.label || inConn?.label || "Forward",
+              latency: "2-5ms",
+            });
+          }
+        }
+        return result.map((st, idx) => ({ ...st, step: idx + 1 }));
+      })()
+    : [];
+
   // Split into rows of 3 for 3-column Grid Pipeline layout
   const rowsOf3: HLDPipelineStage[][] = [];
   for (let i = 0; i < pipelineStages.length; i += 3) {
@@ -44,16 +77,19 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
   }
 
   const activeStage = pipelineStages[activeStepIdx] || pipelineStages[0];
-  const nextStage = pipelineStages[activeStepIdx + 1];
 
-  // Auto-play request animation
+  // Auto-play through all stages cleanly, stopping at the final component
   useEffect(() => {
-    if (!isPlaying || pipelineStages.length === 0) return;
-    const interval = setInterval(() => {
-      setActiveStepIdx((prev) => (prev + 1) % pipelineStages.length);
-    }, 2400);
-    return () => clearInterval(interval);
-  }, [isPlaying, pipelineStages.length]);
+    if (!isPlaying || pipelineStages.length < 2) return;
+    if (activeStepIdx >= pipelineStages.length - 1) {
+      const doneTimer = setTimeout(() => setIsPlaying(false), 700);
+      return () => clearTimeout(doneTimer);
+    }
+    const timer = setTimeout(() => {
+      setActiveStepIdx((prev) => Math.min(prev + 1, pipelineStages.length - 1));
+    }, 1800);
+    return () => clearTimeout(timer);
+  }, [isPlaying, activeStepIdx, pipelineStages.length]);
 
   // Scroll active card into view in horizontal track mode
   useEffect(() => {
@@ -64,6 +100,8 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
       }
     }
   }, [activeStepIdx, layoutMode]);
+
+  if (!network) return null;
 
   const getTierColor = (category?: string) => {
     switch (category) {
@@ -259,30 +297,60 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
             {/* Simulation controls */}
             <div className="stepper-controls">
               <button
+                type="button"
                 className="stepper-btn"
-                onClick={() =>
-                  setActiveStepIdx((prev) =>
-                    prev > 0 ? prev - 1 : pipelineStages.length - 1
-                  )
-                }
+                disabled={activeStepIdx === 0}
+                onClick={() => {
+                  setIsPlaying(false);
+                  setActiveStepIdx((prev) => Math.max(0, prev - 1));
+                }}
                 aria-label="Previous step"
               >
                 ◀ Prev
               </button>
               <button
+                type="button"
                 className={`stepper-btn stepper-play-btn ${isPlaying ? "playing" : ""}`}
-                onClick={() => setIsPlaying(!isPlaying)}
+                onClick={() => {
+                  if (!isPlaying && activeStepIdx >= pipelineStages.length - 1) {
+                    setActiveStepIdx(0);
+                    setIsPlaying(true);
+                  } else {
+                    setIsPlaying(!isPlaying);
+                  }
+                }}
               >
-                {isPlaying ? "⏸ Pause" : "▶ Simulate Flow"}
+                {isPlaying
+                  ? "⏸ Pause"
+                  : activeStepIdx >= pipelineStages.length - 1
+                  ? "▶ Replay"
+                  : "▶ Play"}
               </button>
               <button
+                type="button"
                 className="stepper-btn"
-                onClick={() =>
-                  setActiveStepIdx((prev) => (prev + 1) % pipelineStages.length)
-                }
+                disabled={activeStepIdx >= pipelineStages.length - 1}
+                onClick={() => {
+                  setIsPlaying(false);
+                  setActiveStepIdx((prev) =>
+                    Math.min(pipelineStages.length - 1, prev + 1)
+                  );
+                }}
                 aria-label="Next step"
               >
                 Next ▶
+              </button>
+              <button
+                type="button"
+                className="stepper-btn"
+                onClick={() => {
+                  setIsPlaying(false);
+                  setActiveStepIdx(0);
+                }}
+                aria-label="Reset simulation"
+                title="Reset"
+              >
+                ↺ Reset
               </button>
             </div>
           </div>

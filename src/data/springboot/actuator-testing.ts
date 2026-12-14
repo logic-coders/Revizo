@@ -319,6 +319,52 @@ export const springBootActuatorTestingCategory: Category = {
             usedInProduction: "Standard SRE incident runbook for containerized Java workloads, often paired with continuous Java Flight Recorder (JFR) profiling.",
             relatedTopics: ["sb-actuator-overview", "sb-hikaricp-connection-pool", "sb-scn-5"]
           }
+        },
+        {
+          id: "sb-logging-slf4j-sonarqube",
+          question: "How do SLF4J, Logback structured logging, MDC correlation, and SonarQube quality gates keep Spring Boot services maintainable?",
+          difficulty: "Intermediate",
+          frequency: 5,
+          lastVerified: "2026-12-14",
+          answer: {
+            quickAnswer: "SLF4J + Logback give you lazy parameterized logging (`{}`) and structured JSON output, MDC attaches a request's `traceId` or `orderId` to every log line on that thread, and SonarQube blocks merges in CI when bugs, security hotspots, or high cognitive complexity slip in.",
+            mentalModel: "Think of an airplane's black box and pre-flight inspection:\n• **SLF4J + Logback JSON** is the standardized flight recorder that writes machine-readable events without slowing down the engine.\n• **MDC** stamps every event with the same flight number (`traceId`), even when work hops to background threads via `TaskDecorator`.\n• **SonarQube** is the automated pre-flight inspector that refuses takeoff if someone leaves tangled logic, resource leaks, or uncovered critical code.",
+            whatItIs: "Production Spring Boot observability and code quality rely on four layers working together:\n1. **SLF4J `{}` Parameterized Logging**: Always write `log.debug(\"Charging user {} amount {}\", userId, amount)` instead of string concatenation (`+`). With `{}`, SLF4J checks whether `DEBUG` is enabled *before* formatting strings or calling `.toString()`—saving CPU and heap allocations in production.\n2. **Logback Structured JSON Logging**: In Kubernetes, plain text multi-line logs break log parsers. Configuring Logback's JSON encoder (or Spring Boot 3.4+'s built-in `logging.structured.format.console=ecs` / `logstash`) emits single-line JSON with `timestamp`, `level`, `logger`, `traceId`, and `stack_trace` fields that ELK, Loki, or Datadog index automatically.\n3. **MDC Correlation + `TaskDecorator` Cleanup**: **MDC** (Mapped Diagnostic Context) is a thread-local map (`MDC.put(\"orderId\", id)`) that Logback prints on every log line during that request. Because MDC is `ThreadLocal`, you **must** clear it in a `finally` block (to avoid leaking IDs on reused Tomcat threads) and propagate it across `@Async` threads using a `TaskDecorator`.\n4. **SonarQube Quality Gates**: SonarQube runs static analysis on every PR to catch NullPointer risks, unclosed streams, SQL injection, duplicate blocks, and **Cognitive Complexity** (deeply nested `if/for` loops). A Quality Gate fails the CI build if new code drops below coverage (e.g., `< 80%`) or introduces blocker issues.\n\n**Concrete Example:**\nAn HTTP request arrives at `OrderFilter`, sets `MDC.put(\"requestId\", \"req-9f2\")`, hands off email sending to `@Async` (where `MdcTaskDecorator` copies and clears the map), and emits JSON logs searchable by `requestId` in Grafana Loki.",
+            whyItExists: "Without parameterized logging, disabled `DEBUG` logs still allocate millions of throwaway strings under load; without MDC cleanup and propagation, concurrent requests mix up user IDs or lose correlation across async threads; and without SonarQube gates, subtle bugs and unmaintainable methods accumulate in production.",
+            comparisonTable: {
+              title: "Logging & Static Analysis Best Practices",
+              headers: ["Concern", "Anti-Pattern (Avoid)", "Production Standard"],
+              rows: [
+                ["Log Formatting", "`log.debug(\"User \" + id + \" paid\")`", "`log.debug(\"User {} paid\", id)` (lazy `{}` evaluation)"],
+                ["Log Output Format", "Unstructured multi-line text", "Single-line JSON (`logstash` / `ecs` format)"],
+                ["Request Context", "Passing `requestId` into every method", "`MDC.put(...)` + `finally { MDC.clear(); }` + `TaskDecorator`"],
+                ["Code Maintainability", "Manual PR nitpicks only", "Automated **SonarQube Quality Gate** blocking merge"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// 1. SLF4J lazy parameterized logging + MDC correlation in a Servlet Filter\n@Slf4j\n@Component\npublic class RequestMdcFilter extends OncePerRequestFilter {\n    @Override\n    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,\n                                    FilterChain chain) throws ServletException, IOException {\n        String reqId = Optional.ofNullable(req.getHeader(\"X-Request-Id\"))\n                               .orElseGet(() -> UUID.randomUUID().toString());\n        MDC.put(\"requestId\", reqId);\n        try {\n            // Lazy {}: arguments are NOT formatted unless DEBUG is enabled!\n            log.debug(\"Incoming {} request to {}\", req.getMethod(), req.getRequestURI());\n            chain.doFilter(req, res);\n        } finally {\n            MDC.clear(); // Crucial: prevents leaking requestId onto reused Tomcat threads!\n        }\n    }\n}\n\n// 2. Propagate MDC safely across @Async thread pools\npublic class MdcTaskDecorator implements TaskDecorator {\n    @Override\n    public Runnable decorate(Runnable runnable) {\n        Map<String, String> parentContext = MDC.getCopyOfContextMap();\n        return () -> {\n            if (parentContext != null) MDC.setContextMap(parentContext);\n            try {\n                runnable.run();\n            } finally {\n                MDC.clear(); // Clean worker thread before returning it to the pool\n            }\n        };\n    }\n}",
+              explanation: "Clearing `MDC` in `finally` on both Tomcat request threads and `@Async` worker threads prevents stale `requestId` values from bleeding into unrelated future requests."
+            },
+            tradeoffs: "**Advantages:**\n• Zero-cost skipped `DEBUG` logs, instant log correlation across sync and async execution, and consistent code quality enforcement before human review.\n\n**Limitations & Pitfalls:**\n• Passing an expensive method call inside `{}` (`log.debug(\"Payload: {}\", heavySerialize(obj))`) still runs `heavySerialize` before SLF4J checks the log level—guard expensive calls with `if (log.isDebugEnabled())` or lambda suppliers (`log.atDebug().addArgument(() -> heavySerialize(obj))`).\n• Overly strict SonarQube rules on legacy code can slow teams down; apply strict Quality Gates on **New Code** (`Clean as You Code`).",
+            followUpQuestions: [
+              {
+                question: "Why does `log.debug(\"Data: {}\", expensiveToJson(obj))` still hurt performance even when DEBUG is off?",
+                answer: "Java evaluates method arguments *before* calling `log.debug(...)`. Use `if (log.isDebugEnabled())` or SLF4J 2.0's fluent `log.atDebug().log(\"Data: {}\", () -> expensiveToJson(obj))` so the supplier only runs when `DEBUG` is active."
+              },
+              {
+                question: "What is Cognitive Complexity in SonarQube and how does it differ from Cyclomatic Complexity?",
+                answer: "Cyclomatic complexity counts total execution paths equally, while **Cognitive Complexity** penalizes *nested* control structures (`if` inside `for` inside `try`) heavily—measuring how hard the code is for a human developer to read and maintain."
+              }
+            ],
+            importantTakeaways: [
+              "Use SLF4J `{}` placeholders (and SLF4J 2.0 `() ->` suppliers for expensive calls) instead of string concatenation.",
+              "Always pair `MDC.put()` with `finally { MDC.clear(); }` and a `TaskDecorator` for `@Async` thread pools.",
+              "Enforce SonarQube Quality Gates on New Code in CI to catch bugs, vulnerabilities, and high cognitive complexity early."
+            ],
+            usedInProduction: "Standard across enterprise Spring Boot microservices shipping structured JSON logs to ELK/Loki and gating pull requests with SonarQube.",
+            relatedTopics: ["sb-actuator-overview", "sb-micrometer-prometheus", "sb-prod-debugging-cpu-oom"]
+          }
         }
       ]
     },
@@ -543,6 +589,53 @@ export const springBootActuatorTestingCategory: Category = {
             ],
             usedInProduction: "Standard controller testing tool across Spring MVC codebases for fast pull-request verification.",
             relatedTopics: ["sb-springboottest-vs-webmvctest", "sb-bean-validation", "sb-mockbean-vs-spybean"]
+          }
+        },
+        {
+          id: "sb-testing-mocks-vs-stubs",
+          question: "Compare Mocks vs Stubs vs Spies vs Fakes in JUnit 5 and Mockito, and explain when to use @Mock vs @MockitoBean (@MockBean).",
+          difficulty: "Intermediate",
+          frequency: 5,
+          lastVerified: "2026-12-14",
+          answer: {
+            quickAnswer: "Stubs return canned data, Mocks verify that specific interactions happened, Spies wrap a real object to run real methods while recording calls, and Fakes are lightweight working implementations (like an in-memory map repository). Use plain `@Mock` for fast unit tests without Spring, and `@MockitoBean` (`@MockBean`) only when replacing a bean inside a Spring `ApplicationContext`.",
+            mentalModel: "Think of testing a movie stunt scene:\n• **Stub**: A cardboard cutout that always gives the same scripted reply (`when(...).thenReturn(...)`).\n• **Mock**: A stunt double whose choreography you grade afterward (`verify(repo).save(...)`).\n• **Spy**: The real actor performing on set while a camera records every move (`@Spy`).\n• **Fake**: A working practice stage (like an in-memory `HashMap` store) that behaves like the real database without network I/O.",
+            whatItIs: "Understanding the four test doubles and where Spring's annotations fit keeps tests fast and reliable:\n1. **Stub (State Verification)**: Returns pre-programmed values so the class under test can proceed. You assert on the **return value or resulting state**, not on how many times the stub was called.\n2. **Mock (Behavior Verification)**: A programmable test double where you assert **interactions**—for example, `verify(emailClient, times(1)).sendReceipt(orderId)`.\n3. **Spy (Partial Real Object)**: Wraps a **real** instance (`@Spy` or `Mockito.spy(realObj)`). Real methods execute unless you explicitly override one with `doReturn(...).when(spy).method(...)`.\n4. **Fake (Working Lightweight Implementation)**: A real Java class implementing the same interface (e.g., `InMemoryOrderRepository` backed by `ConcurrentHashMap`)—faster than a database and less brittle than mocking 10 repository methods.\n5. **`@Mock` vs `@MockitoBean` (`@MockBean`)**:\n   - Use **`@Mock`** with `@ExtendWith(MockitoExtension.class)` for pure unit tests—zero Spring context boots, running in milliseconds.\n   - Use **`@MockitoBean`** (introduced in Spring Boot 3.4 to replace `@MockBean`) only in `@WebMvcTest` or `@SpringBootTest` when you need Spring's container to inject a mock into real Spring-wired beans.\n\n**Concrete Example:**\nTesting `OrderService` directly? Use `@Mock PaymentGateway` + `@InjectMocks OrderService` (runs in 15ms). Testing `OrderController` validation and JSON serialization? Use `@WebMvcTest(OrderController.class)` with `@MockitoBean OrderService`.",
+            whyItExists: "Teams often reach for `@MockBean` / `@SpringBootTest` everywhere, slowing CI builds by 10x, or overuse Mocks to assert every internal method call—making tests break whenever you refactor private implementation details.",
+            comparisonTable: {
+              title: "Mocks vs Stubs vs Spies vs Fakes (and Spring Annotations)",
+              headers: ["Test Double / Annotation", "Runs Real Code?", "Primary Purpose", "Spring Context Needed?"],
+              rows: [
+                ["**Stub** (`when().thenReturn()`)", "❌ No", "Provide canned return values for state assertions", "❌ No"],
+                ["**Mock** (`@Mock` + `verify()`)", "❌ No", "Verify specific method calls & arguments", "❌ No"],
+                ["**Spy** (`@Spy`)", "✅ Yes (unless stubbed)", "Run real object while spying/overriding one method", "❌ No"],
+                ["**Fake** (`InMemoryRepo`)", "✅ Yes (simplified)", "Working in-memory substitute for DB/queue", "❌ No"],
+                ["**`@MockitoBean`** (`@MockBean`)", "❌ No", "Replace a real bean inside Spring `ApplicationContext`", "✅ Yes (`@WebMvcTest` / `@SpringBootTest`)"]
+              ]
+            },
+            codeDemo: {
+              language: "java",
+              code: "// 1. Pure Unit Test: @Mock + @Spy (Zero Spring Context, runs in milliseconds)\n@ExtendWith(MockitoExtension.class)\nclass OrderServiceUnitTest {\n    @Mock private PaymentGateway paymentGateway; // Stub + Mock\n    @Spy  private PriceCalculator calculator = new PriceCalculator(); // Real logic!\n    @InjectMocks private OrderService orderService;\n\n    @Test\n    void chargesAndVerifiesInteraction() {\n        // Stubbing: return canned response\n        when(paymentGateway.charge(any())).thenReturn(Receipt.approved(\"tx-1\"));\n\n        OrderResult result = orderService.placeOrder(new OrderRequest(\"SKU-1\", 2));\n\n        assertThat(result.status()).isEqualTo(\"PAID\");        // State check\n        verify(calculator).applyTax(any());                     // Spy ran real code + verified\n        verify(paymentGateway, times(1)).charge(any());         // Mock interaction check\n    }\n}\n\n// 2. Web Slice Test: @MockitoBean (Boot 3.4+ replacement for @MockBean)\n@WebMvcTest(OrderController.class)\nclass OrderControllerSliceTest {\n    @Autowired private MockMvc mockMvc;\n    @MockitoBean private OrderService orderService; // Replaces bean in Spring Context\n\n    @Test\n    void returns200WhenOrderExists() throws Exception {\n        when(orderService.findById(42L)).thenReturn(new OrderDto(42L, \"PAID\"));\n        mockMvc.perform(get(\"/api/v1/orders/42\")).andExpect(status().isOk());\n    }\n}",
+              explanation: "Notice the rule of thumb: with `@Spy`, prefer `doReturn(...).when(spy).method()` when overriding a method so the real method isn't accidentally invoked during stubbing."
+            },
+            tradeoffs: "**Advantages:**\n• Pure `@Mock` / `@Spy` / Fake unit tests keep feedback loops under a second.\n• `@MockitoBean` isolates external HTTP or messaging beans inside `@WebMvcTest` and `@SpringBootTest`.\n\n**Limitations & Pitfalls:**\n• Mocking everything with `verify()` couples tests to internal implementation details—prefer asserting return values and using Fakes for complex repositories.\n• Declaring different `@MockitoBean` sets across `@SpringBootTest` classes breaks Spring TestContext caching and forces repeated context startups.",
+            followUpQuestions: [
+              {
+                question: "Why should you use `doReturn(val).when(spy).method()` instead of `when(spy.method()).thenReturn(val)` on a Spy?",
+                answer: "In `when(spy.method())`, Java actually invokes `spy.method()` *before* Mockito intercepts it—which can trigger side effects or `NullPointerException`s. `doReturn(val).when(spy).method()` tells Mockito to stub the call without executing the real method."
+              },
+              {
+                question: "When is a Fake better than a Mockito Mock?",
+                answer: "When you have a stateful dependency like a repository or cache used across dozens of tests. An `InMemoryUserRepository` Fake enforces real contract behavior (e.g., unique email checks, `Optional` returns) without repeating brittle `when(...).thenReturn(...)` boilerplate."
+              }
+            ],
+            importantTakeaways: [
+              "Stubs supply canned answers; Mocks verify interactions; Spies wrap real objects; Fakes provide lightweight working implementations.",
+              "Default to `@Mock` (`@ExtendWith(MockitoExtension.class)`) for unit tests—zero Spring startup overhead.",
+              "Reserve `@MockitoBean` (`@MockBean` before Boot 3.4) for Spring slice/integration tests, and share definitions on a base class to keep context caching intact."
+            ],
+            usedInProduction: "Used across Java/Spring Boot codebases to keep 70%+ of the test suite running in under 5 seconds locally and in CI.",
+            relatedTopics: ["sb-testing-overview", "sb-mockbean-vs-spybean", "sb-phase1-junit-mockito"]
           }
         }
       ]

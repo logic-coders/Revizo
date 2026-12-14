@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { SystemFlowDiagram, FlowStep, FlowBranch } from "@/types";
 import { formatInlineText } from "./FormattedText";
 
@@ -10,8 +10,53 @@ interface FlowDiagramProps {
 
 export default function FlowDiagram({ diagram }: FlowDiagramProps) {
   const [activeStepId, setActiveStepId] = useState<string | number | null>(null);
+  const [interactiveMode, setInteractiveMode] = useState(true);
+  const [playIdx, setPlayIdx] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const timelineSteps = useMemo(() => {
+    if (!diagram) return [];
+    const list: { id: string | number; label: string; desc: string }[] = [];
+    for (const st of diagram.steps || []) {
+      list.push({
+        id: st.step,
+        label: `Step ${st.step}: ${st.title}`,
+        desc: st.desc || st.title,
+      });
+    }
+    if (diagram.branches) {
+      list.push({
+        id: "__branch_gate__",
+        label: `Decision: ${diagram.branches.condition}`,
+        desc: diagram.branches.options.map((o) => o.label).join(" vs "),
+      });
+    }
+    for (const pst of diagram.postBranchSteps || []) {
+      list.push({
+        id: pst.step,
+        label: `Step ${pst.step}: ${pst.title}`,
+        desc: pst.desc || pst.title,
+      });
+    }
+    return list;
+  }, [diagram]);
+
+  useEffect(() => {
+    if (!interactiveMode || !isPlaying || timelineSteps.length === 0) return;
+    if (playIdx >= timelineSteps.length - 1) {
+      const stop = setTimeout(() => setIsPlaying(false), 500);
+      return () => clearTimeout(stop);
+    }
+    const t = setTimeout(() => {
+      setPlayIdx((i) => Math.min(i + 1, timelineSteps.length - 1));
+    }, 1250);
+    return () => clearTimeout(t);
+  }, [interactiveMode, isPlaying, playIdx, timelineSteps.length]);
 
   if (!diagram) return null;
+
+  const activePlaybackStep = interactiveMode ? timelineSteps[playIdx] : undefined;
+  const effectiveActiveId = interactiveMode ? activePlaybackStep?.id ?? null : activeStepId;
 
   return (
     <div className="flow-diagram-container">
@@ -39,7 +84,83 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
               <span className="meta-dot emerald" /> Async Convergence
             </span>
           )}
+          {timelineSteps.length >= 2 && (
+            <button
+              type="button"
+              className={`dsa-viz-mode-btn ${interactiveMode ? "active" : ""}`}
+              style={{ marginLeft: "auto" }}
+              onClick={() => {
+                setInteractiveMode((v) => !v);
+                setPlayIdx(0);
+                setIsPlaying(false);
+              }}
+            >
+              {interactiveMode ? "👁️ Full Diagram" : "▶ Step-by-Step"}
+            </button>
+          )}
         </div>
+
+        {interactiveMode && timelineSteps.length > 0 && (
+          <div className="flow-step-player-bar">
+            <div className="dsa-viz-transport">
+              <button
+                type="button"
+                className="dsa-viz-ctrl-btn primary"
+                onClick={() => {
+                  if (!isPlaying && playIdx >= timelineSteps.length - 1) {
+                    setPlayIdx(0);
+                    setIsPlaying(true);
+                  } else {
+                    setIsPlaying((p) => !p);
+                  }
+                }}
+              >
+                {isPlaying ? "⏸ Pause" : playIdx >= timelineSteps.length - 1 ? "▶ Replay" : "▶ Play"}
+              </button>
+              <button
+                type="button"
+                className="dsa-viz-ctrl-btn"
+                disabled={playIdx === 0}
+                onClick={() => {
+                  setIsPlaying(false);
+                  setPlayIdx((i) => Math.max(0, i - 1));
+                }}
+              >
+                ⏮
+              </button>
+              <button
+                type="button"
+                className="dsa-viz-ctrl-btn"
+                disabled={playIdx >= timelineSteps.length - 1}
+                onClick={() => {
+                  setIsPlaying(false);
+                  setPlayIdx((i) => Math.min(timelineSteps.length - 1, i + 1));
+                }}
+              >
+                ⏭
+              </button>
+              <button
+                type="button"
+                className="dsa-viz-ctrl-btn"
+                onClick={() => {
+                  setIsPlaying(false);
+                  setPlayIdx(0);
+                }}
+              >
+                ↺
+              </button>
+            </div>
+            <div className="dsa-viz-narration" style={{ width: "100%", marginTop: "8px" }}>
+              <span className="dsa-viz-narration-badge">
+                {playIdx + 1} / {timelineSteps.length}
+              </span>
+              <div className="dsa-viz-narration-text">
+                <strong>{formatInlineText(activePlaybackStep?.label || "")}:</strong>{" "}
+                {formatInlineText(activePlaybackStep?.desc || "")}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="flow-canvas">
@@ -53,7 +174,7 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
           diagram.steps.map((step, idx) => {
             const isLastStep = idx === diagram.steps.length - 1;
             const hasBranches = Boolean(diagram.branches);
-            const isCurrentActive = activeStepId === step.step;
+            const isCurrentActive = effectiveActiveId === step.step;
 
             return (
               <React.Fragment key={`step-${idx}`}>
