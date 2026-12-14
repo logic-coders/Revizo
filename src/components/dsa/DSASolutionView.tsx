@@ -7,6 +7,7 @@ import FormattedText, { formatInlineText } from "@/components/FormattedText";
 import CodeBlock from "@/components/CodeBlock";
 import TableView from "@/components/TableView";
 import DSAAlgorithmVisualizer from "@/components/dsa/DSAAlgorithmVisualizer";
+import DSAExampleDiagram from "@/components/dsa/DSAExampleDiagram";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import {
   FiArrowRight,
@@ -36,8 +37,9 @@ export default function DSASolutionView({
   const [tocOpen, setTocOpen] = useState(false);
   const [codeApproach, setCodeApproach] = useState<"optimized" | "bruteForce" | number>("optimized");
   const [language, setLanguage] = useState<"cpp" | "java">("cpp");
-  const [showBruteCodeInline, setShowBruteCodeInline] = useState(false);
-  const [showPseudocode, setShowPseudocode] = useState(false);
+  const [showBrutePseudo, setShowBrutePseudo] = useState(false);
+  const [openBetterPseudo, setOpenBetterPseudo] = useState<Record<number, boolean>>({});
+  const [showOptimizedPseudo, setShowOptimizedPseudo] = useState(false);
 
   const completed = isDSAProblemCompleted(problem.id);
   const bookmarked = isBookmarked(problem.id);
@@ -56,6 +58,7 @@ export default function DSASolutionView({
     { id: "dsa-sec-1", label: "1. Problem Statement" },
     { id: "dsa-sec-2", label: "2. Intuition" },
     { id: "dsa-sec-3", label: "3. Brute Force Approach" },
+    ...(intermediates.length > 0 ? [{ id: "dsa-sec-better", label: "Better Approach" }] : []),
     { id: "dsa-sec-4", label: "4. Optimized Approach" },
     { id: "dsa-sec-5", label: "5. Visual Walkthrough" },
     { id: "dsa-sec-6", label: "6. Code Implementation" },
@@ -177,6 +180,7 @@ export default function DSASolutionView({
               {problem.statement.examples.map((ex, i) => (
                 <div key={i} className="dsa-example-card dsa-depth-card">
                   <div className="dsa-example-hdr">Example {i + 1}</div>
+                  <DSAExampleDiagram problem={problem} input={ex.input} />
                   <div className="dsa-vertical-stack" style={{ gap: "10px" }}>
                     <div>
                       <strong>Input:</strong>
@@ -304,50 +308,95 @@ export default function DSASolutionView({
               <button
                 type="button"
                 className="dsa-toggle-subcard-btn"
-                onClick={() => setShowBruteCodeInline((s) => !s)}
+                onClick={() => setShowBrutePseudo((s) => !s)}
               >
                 <span>
-                  {showBruteCodeInline ? "Hide Brute Force Code" : "View Brute Force Code (C++ / Java)"}
+                  {showBrutePseudo ? "Hide Brute Force Pseudocode" : "Show Brute Force Pseudocode"}
                 </span>
-                {showBruteCodeInline ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
+                {showBrutePseudo ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
               </button>
 
-              {showBruteCodeInline && (
+              {showBrutePseudo && (
                 <div style={{ marginTop: "12px" }}>
-                  <div className="dsa-code-hdr-row" style={{ marginBottom: "10px" }}>
-                    <span className="dsa-subnote" style={{ margin: 0 }}>
-                      Baseline implementation ({problem.bruteForce.label})
-                    </span>
-                    <div className="dsa-lang-switch" role="tablist" aria-label="Brute force code language">
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={language === "cpp"}
-                        className={`dsa-lang-btn ${language === "cpp" ? "active" : ""}`}
-                        onClick={() => setLanguage("cpp")}
-                      >
-                        C++
-                      </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={language === "java"}
-                        className={`dsa-lang-btn ${language === "java" ? "active" : ""}`}
-                        onClick={() => setLanguage("java")}
-                      >
-                        Java
-                      </button>
-                    </div>
-                  </div>
-                  <CodeBlock
-                    code={language === "cpp" ? problem.bruteForce.code.cpp : problem.bruteForce.code.java}
-                    language={language}
-                  />
+                  <CodeBlock code={problem.bruteForce.algorithm.pseudocode} language="pseudocode" />
                 </div>
               )}
             </div>
           </div>
         </section>
+
+        {/* BETTER APPROACH(ES) — ONLY PSEUDOCODE + EXPLANATION */}
+        {intermediates.length > 0 && (
+          <section id="dsa-sec-better" className="answer-section">
+            <div className="answer-section-label">
+              <span className="answer-section-icon">⚡</span>
+              Better Approach{intermediates.length > 1 ? "es" : ""}
+            </div>
+
+            <div className="dsa-vertical-stack" style={{ gap: "20px" }}>
+              {intermediates.map((mid, idx) => {
+                const isOpen = !!openBetterPseudo[idx];
+                return (
+                  <div key={mid.id || idx} className="dsa-vertical-stack">
+                    <div className="dsa-intuition-card dsa-depth-card">
+                      <div className="dsa-step-badge-row">
+                        <span className="dsa-step-num">
+                          {intermediates.length > 1 ? `B${idx + 1}` : "ALT"}
+                        </span>
+                        <span className="dsa-intuition-label">{mid.label}</span>
+                        <span className="dsa-complexity-chip">
+                          Time: {mid.complexity.time}
+                        </span>
+                        <span className="dsa-complexity-chip">
+                          Space: {mid.complexity.space}
+                        </span>
+                      </div>
+                      <FormattedText content={mid.intuition.coreIdea} />
+                      {mid.intuition.comparisonWithBruteForce && (
+                        <div className="dsa-highlight-subrow">
+                          <strong>Improvement Over Brute Force:</strong>{" "}
+                          {formatInlineText(mid.intuition.comparisonWithBruteForce)}
+                        </div>
+                      )}
+                    </div>
+
+                    {mid.algorithm.steps.length > 0 && (
+                      <div className="dsa-algo-card-list">
+                        {mid.algorithm.steps.map((st, sIdx) => (
+                          <div key={sIdx} className="dsa-algo-card-item">
+                            <span className="dsa-algo-step-pill">Step {sIdx + 1}</span>
+                            <div className="dsa-algo-step-text">{formatInlineText(st)}</div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div>
+                      <button
+                        type="button"
+                        className="dsa-toggle-subcard-btn"
+                        onClick={() =>
+                          setOpenBetterPseudo((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                        }
+                      >
+                        <span>
+                          {isOpen ? "Hide Better Pseudocode" : "Show Better Pseudocode"}
+                        </span>
+                        {isOpen ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
+                      </button>
+
+                      {isOpen && (
+                        <div style={{ marginTop: "12px" }}>
+                          <CodeBlock code={mid.algorithm.pseudocode} language="pseudocode" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* 4. OPTIMIZED APPROACH */}
         <section id="dsa-sec-4" className="answer-section">
@@ -387,31 +436,20 @@ export default function DSASolutionView({
               </div>
             </div>
 
-            {intermediates.length > 0 && (
-              <div className="dsa-intuition-card dsa-depth-card">
-                <div className="dsa-step-badge-row">
-                  <span className="dsa-step-num">ALT</span>
-                  <span className="dsa-intuition-label">
-                    Intermediate Better Approach: {intermediates[0].label} (
-                    {intermediates[0].complexity.time} Time · {intermediates[0].complexity.space} Space)
-                  </span>
-                </div>
-                <FormattedText content={intermediates[0].intuition.coreIdea} />
-              </div>
-            )}
-
             <div>
               <button
                 type="button"
                 className="dsa-toggle-subcard-btn"
-                onClick={() => setShowPseudocode((s) => !s)}
+                onClick={() => setShowOptimizedPseudo((s) => !s)}
               >
-                <span>{showPseudocode ? "Hide Pseudocode" : "Show Algorithm Pseudocode"}</span>
-                {showPseudocode ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
+                <span>
+                  {showOptimizedPseudo ? "Hide Optimized Pseudocode" : "Show Optimized Pseudocode"}
+                </span>
+                {showOptimizedPseudo ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
               </button>
-              {showPseudocode && (
+              {showOptimizedPseudo && (
                 <div style={{ marginTop: "12px" }}>
-                  <CodeBlock code={problem.optimized.algorithm.pseudocode} language="bash" />
+                  <CodeBlock code={problem.optimized.algorithm.pseudocode} language="pseudocode" />
                 </div>
               )}
             </div>
