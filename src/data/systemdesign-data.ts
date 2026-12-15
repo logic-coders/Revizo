@@ -290,6 +290,7 @@ function enrichHldQuestion(id: string, customTitle?: string): Question {
       unifiedLld: patch?.unifiedLld,
       classDiagram,
       codeDemo: javaCode,
+      codeFiles: patch?.codeFiles,
       penPaperCode: roadmapCode,
     },
   };

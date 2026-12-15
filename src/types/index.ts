@@ -367,6 +367,12 @@ export interface UnifiedLldSection {
   extensibilityAndTradeoffs: string;
 }
 
+export interface CodeFileItem {
+  fileName: string;
+  role?: string;
+  code: string;
+}
+
 export interface Question {
   id: string;
   question: string;
@@ -393,6 +399,7 @@ export interface Question {
       code: string;
       explanation?: string;
     };
+    codeFiles?: CodeFileItem[];
     tradeoffs?: string;
     tradeOffs?: string;
     flowDiagram?: SystemFlowDiagram;

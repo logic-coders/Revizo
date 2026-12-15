@@ -1,10 +1,11 @@
-import { LLDClassDiagram, UnifiedHldSection, UnifiedLldSection } from "@/types";
+import { CodeFileItem, LLDClassDiagram, UnifiedHldSection, UnifiedLldSection } from "@/types";
 
 export interface HldToLldPatch {
   unifiedHld: UnifiedHldSection;
   unifiedLld: UnifiedLldSection;
   classDiagram?: LLDClassDiagram;
   javaCode?: { code: string; explanation: string };
+  codeFiles?: CodeFileItem[];
 }
 
 export const hldToLldPart1: Record<string, HldToLldPatch> = {
@@ -1321,6 +1322,243 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 }`,
       explanation: "Strategy Pattern cleanly separates local WebSocket push, cross-node Kafka forwarding, and offline Cassandra queuing, while per-session synchronization prevents concurrent frame corruption.",
     },
+    codeFiles: [
+      {
+        fileName: "PacketType.java",
+        role: "Enum defining frame types: TEXT, ACK_SENT, ACK_DELIVERED, ACK_READ, HEARTBEAT.",
+        code: `public enum PacketType {
+    TEXT, ACK_SENT, ACK_DELIVERED, ACK_READ, HEARTBEAT
+}`,
+      },
+      {
+        fileName: "MessagePacket.java",
+        role: "Builder-based payload carrying messageId, conversationId, sender/recipient, type, and monotonic sequenceId.",
+        code: `@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class MessagePacket {
+    private String messageId;
+    private String conversationId;
+    private String senderId;
+    private String recipientId;
+    private boolean isGroup;
+    private PacketType type;
+    private String payload;
+    private long sequenceId;
+    private long timestamp;
+}`,
+      },
+      {
+        fileName: "ChatStorageRepository.java",
+        role: "DIP interface abstracting Redis (sessions, dedup, sequence) and Cassandra (offline_inbox).",
+        code: `public interface ChatStorageRepository {
+    boolean isDuplicate(String messageId);
+    long nextSequenceId(String conversationId);
+    void registerUserNode(String userId, String nodeId);
+    void removeUserNode(String userId);
+    String getUserNode(String userId);
+    void saveOfflineMessage(String recipientId, MessagePacket packet);
+    void deleteOfflineMessage(String recipientId, long sequenceId);
+    List<MessagePacket> fetchAndClearOfflineInbox(String userId);
+}`,
+      },
+      {
+        fileName: "ConnectionManager.java",
+        role: "Singleton per Gateway node managing active WebSocketSession objects with per-session thread safety.",
+        code: `@Component
+public class ConnectionManager {
+    private final ConcurrentHashMap<String, WebSocketSession> activeSessions = new ConcurrentHashMap<>();
+
+    public void register(String userId, WebSocketSession session) {
+        activeSessions.put(userId, session);
+    }
+
+    public void remove(String userId) {
+        activeSessions.remove(userId);
+    }
+
+    public boolean sendLocal(String userId, String jsonPayload) {
+        WebSocketSession session = activeSessions.get(userId);
+        if (session == null || !session.isOpen()) return false;
+        try {
+            // Synchronize per session so concurrent threads never interleave WebSocket frames
+            synchronized (session) {
+                session.sendMessage(new TextMessage(jsonPayload));
+            }
+            return true;
+        } catch (IOException e) {
+            remove(userId);
+            return false;
+        }
+    }
+}`,
+      },
+      {
+        fileName: "DeliveryStrategy.java",
+        role: "Strategy interface + Local, RemoteNode (Kafka), and Offline (Cassandra) implementations.",
+        code: `public interface DeliveryStrategy {
+    boolean supports(String targetNode, String currentNode);
+    void deliver(String targetUserId, String targetNode, MessagePacket packet) throws Exception;
+}
+
+@Component
+@RequiredArgsConstructor
+public class LocalDeliveryStrategy implements DeliveryStrategy {
+    private final ConnectionManager connectionManager;
+    private final ChatStorageRepository storageRepo;
+    private final ObjectMapper objectMapper;
+
+    @Override
+    public boolean supports(String targetNode, String currentNode) {
+        return currentNode.equals(targetNode);
+    }
+
+    @Override
+    public void deliver(String targetUserId, String targetNode, MessagePacket packet) throws Exception {
+        boolean sent = connectionManager.sendLocal(targetUserId, objectMapper.writeValueAsString(packet));
+        if (!sent && packet.getType() == PacketType.TEXT) {
+            storageRepo.saveOfflineMessage(targetUserId, packet);
+        }
+    }
+}
+
+@Component
+@RequiredArgsConstructor
+public class RemoteNodeDeliveryStrategy implements DeliveryStrategy {
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final ObjectMapper objectMapper;
+
+    @Override
+    public boolean supports(String targetNode, String currentNode) {
+        return targetNode != null && !currentNode.equals(targetNode);
+    }
+
+    @Override
+    public void deliver(String targetUserId, String targetNode, MessagePacket packet) throws Exception {
+        kafkaTemplate.send("node-forward-" + targetNode, targetUserId, objectMapper.writeValueAsString(packet));
+    }
+}
+
+@Component
+@RequiredArgsConstructor
+public class OfflineDeliveryStrategy implements DeliveryStrategy {
+    private final ChatStorageRepository storageRepo;
+
+    @Override
+    public boolean supports(String targetNode, String currentNode) {
+        return targetNode == null;
+    }
+
+    @Override
+    public void deliver(String targetUserId, String targetNode, MessagePacket packet) {
+        if (packet.getType() == PacketType.TEXT) {
+            storageRepo.saveOfflineMessage(targetUserId, packet);
+        }
+    }
+}`,
+      },
+      {
+        fileName: "MessageRouter.java",
+        role: "Orchestrates deduplication, sequence generation, SENT/DELIVERED/READ ACKs, and Strategy dispatch.",
+        code: `@Service
+@RequiredArgsConstructor
+public class MessageRouter {
+    private final ChatStorageRepository storageRepo;
+    private final ConnectionManager connectionManager;
+    private final List<DeliveryStrategy> deliveryStrategies;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final ObjectMapper objectMapper;
+    @Value("\${chat.node.id}") private String currentNodeId;
+
+    public void routeIncoming(MessagePacket packet) throws Exception {
+        if (packet.getType() == PacketType.HEARTBEAT) {
+            storageRepo.registerUserNode(packet.getSenderId(), currentNodeId);
+            return;
+        }
+        if (packet.getType() == PacketType.ACK_DELIVERED || packet.getType() == PacketType.ACK_READ) {
+            if (packet.getType() == PacketType.ACK_DELIVERED) {
+                storageRepo.deleteOfflineMessage(packet.getSenderId(), packet.getSequenceId());
+            }
+            deliverToUser(packet.getRecipientId(), packet);
+            return;
+        }
+        if (storageRepo.isDuplicate(packet.getMessageId())) {
+            sendSentAck(packet);
+            return;
+        }
+        packet.setSequenceId(storageRepo.nextSequenceId(packet.getConversationId()));
+        packet.setTimestamp(System.currentTimeMillis());
+        sendSentAck(packet);
+
+        if (packet.isGroup()) {
+            kafkaTemplate.send("group-fanout", packet.getConversationId(), objectMapper.writeValueAsString(packet));
+        } else {
+            deliverToUser(packet.getRecipientId(), packet);
+        }
+    }
+
+    public void deliverToUser(String targetUserId, MessagePacket packet) throws Exception {
+        String targetNode = storageRepo.getUserNode(targetUserId);
+        for (DeliveryStrategy strategy : deliveryStrategies) {
+            if (strategy.supports(targetNode, currentNodeId)) {
+                strategy.deliver(targetUserId, targetNode, packet);
+                return;
+            }
+        }
+    }
+
+    private void sendSentAck(MessagePacket original) throws Exception {
+        MessagePacket ack = MessagePacket.builder()
+            .messageId(original.getMessageId())
+            .conversationId(original.getConversationId())
+            .senderId("SERVER").recipientId(original.getSenderId())
+            .type(PacketType.ACK_SENT).sequenceId(original.getSequenceId())
+            .timestamp(System.currentTimeMillis()).build();
+        connectionManager.sendLocal(original.getSenderId(), objectMapper.writeValueAsString(ack));
+    }
+}`,
+      },
+      {
+        fileName: "ChatWebSocketHandler.java",
+        role: "Spring WebSocket entry point: registers sessions, drains offline inbox on connect, and routes frames.",
+        code: `@Component
+@RequiredArgsConstructor
+public class ChatWebSocketHandler extends TextWebSocketHandler {
+    private final ConnectionManager connectionManager;
+    private final ChatStorageRepository storageRepo;
+    private final MessageRouter messageRouter;
+    private final ObjectMapper objectMapper;
+    @Value("\${chat.node.id}") private String currentNodeId;
+
+    @Override
+    public void afterConnectionEstablished(WebSocketSession session) throws Exception {
+        String userId = (String) session.getAttributes().get("userId");
+        connectionManager.register(userId, session);
+        storageRepo.registerUserNode(userId, currentNodeId);
+        for (MessagePacket pending : storageRepo.fetchAndClearOfflineInbox(userId)) {
+            connectionManager.sendLocal(userId, objectMapper.writeValueAsString(pending));
+        }
+    }
+
+    @Override
+    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+        MessagePacket packet = objectMapper.readValue(message.getPayload(), MessagePacket.class);
+        packet.setSenderId((String) session.getAttributes().get("userId"));
+        messageRouter.routeIncoming(packet);
+    }
+
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        String userId = (String) session.getAttributes().get("userId");
+        if (userId != null) {
+            connectionManager.remove(userId);
+            storageRepo.removeUserNode(userId);
+        }
+    }
+}`,
+      },
+    ],
   },
 
   "sd-hld-case-12": {

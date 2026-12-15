@@ -12605,6 +12605,52 @@ pre[class*="language-"] {
   color: var(--text-secondary);
 }
 
+.sd-code-files-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sd-code-file-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sd-code-file-tab {
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.8);
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.sd-code-file-tab.active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  color: #f8fafc;
+}
+
+.sd-file-num {
+  color: #38bdf8;
+  margin-right: 3px;
+}
+
+.sd-code-file-role {
+  margin-bottom: 8px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.07);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  font-size: 0.82rem;
+  color: #e2e8f0;
+}
+
 .sd-dual-svg {
   display: block;
   width: 100%;

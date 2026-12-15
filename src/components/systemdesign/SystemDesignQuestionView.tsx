@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Question } from "@/types";
+import { useState, useMemo } from "react";
+import { CodeFileItem, Question } from "@/types";
 import CodeBlock from "@/components/CodeBlock";
 import FlowDiagram from "@/components/FlowDiagram";
 import HLDArchitectureFlow from "@/components/HLDArchitectureFlow";
@@ -11,6 +11,40 @@ import TableView, { parseTableData } from "@/components/TableView";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import FormattedText, { formatInlineText } from "@/components/FormattedText";
 import { FiBookmark, FiChevronDown, FiChevronUp } from "react-icons/fi";
+
+function splitJavaCodeIntoFiles(code: string): CodeFileItem[] {
+  const lines = code.split("\n");
+  const declRegex = /^(?:public\s+)?(?:abstract\s+|final\s+|static\s+)?(?:class|interface|enum|record)\s+([A-Za-z0-9_]+)/;
+  const starts: { idx: number; name: string }[] = [];
+
+  lines.forEach((line, i) => {
+    const m = line.match(declRegex);
+    if (m) {
+      // Include preceding annotations (@Data, @Component, @Service, etc.) and leading comment
+      let startIdx = i;
+      while (
+        startIdx > 0 &&
+        (lines[startIdx - 1].trim().startsWith("@") ||
+          lines[startIdx - 1].trim().startsWith("//"))
+      ) {
+        startIdx--;
+      }
+      starts.push({ idx: startIdx, name: `${m[1]}.java` });
+    }
+  });
+
+  if (starts.length <= 1) {
+    return [{ fileName: starts[0]?.name || "Solution.java", code }];
+  }
+
+  return starts.map((s, k) => {
+    const endIdx = k + 1 < starts.length ? starts[k + 1].idx : lines.length;
+    return {
+      fileName: s.name,
+      code: lines.slice(s.idx, endIdx).join("\n").trim(),
+    };
+  });
+}
 
 interface SystemDesignQuestionViewProps {
   question: Question;
@@ -27,6 +61,17 @@ export default function SystemDesignQuestionView({
   const bookmarked = isBookmarked(question.id);
   const [tocOpen, setTocOpen] = useState(false);
   const [showBlueprint, setShowBlueprint] = useState(false);
+  const [activeFileIdx, setActiveFileIdx] = useState(0);
+
+  const javaFiles: CodeFileItem[] = useMemo(() => {
+    if (question.answer.codeFiles && question.answer.codeFiles.length > 0) {
+      return question.answer.codeFiles;
+    }
+    if (question.answer.codeDemo?.code && (question.answer.codeDemo.language || "java") === "java") {
+      return splitJavaCodeIntoFiles(question.answer.codeDemo.code);
+    }
+    return [];
+  }, [question.answer.codeFiles, question.answer.codeDemo]);
 
   const unifiedHld = question.answer.unifiedHld;
   const unifiedLld = question.answer.unifiedLld;
@@ -294,27 +339,29 @@ export default function SystemDesignQuestionView({
                 <span className="answer-section-icon">🌐</span>
                 A2. Bird&apos;s-Eye Architecture &amp; Interactive Flow
               </div>
-              {unifiedHld?.birdEyeArchitecture ? (
-                <div className="dsa-intuition-card dsa-depth-card">
-                  <div className="dsa-intuition-label">Architecture Overview</div>
-                  <FormattedText content={unifiedHld.birdEyeArchitecture} />
-                </div>
-              ) : (
-                <div className="dsa-intuition-card dsa-depth-card">
-                  <div className="dsa-intuition-label">Architecture Overview</div>
-                  <FormattedText content={question.answer.whatItIs} />
-                </div>
-              )}
               {hldNetwork ? (
-                <div style={{ marginTop: "14px" }}>
+                <div style={{ marginTop: "10px" }}>
                   <HLDArchitectureFlow network={hldNetwork} />
                 </div>
               ) : (
-                question.answer.flowDiagram && (
-                  <div style={{ marginTop: "14px" }}>
-                    <FlowDiagram diagram={question.answer.flowDiagram} />
-                  </div>
-                )
+                <>
+                  {unifiedHld?.birdEyeArchitecture ? (
+                    <div className="dsa-intuition-card dsa-depth-card">
+                      <div className="dsa-intuition-label">Architecture Overview</div>
+                      <FormattedText content={unifiedHld.birdEyeArchitecture} />
+                    </div>
+                  ) : (
+                    <div className="dsa-intuition-card dsa-depth-card">
+                      <div className="dsa-intuition-label">Architecture Overview</div>
+                      <FormattedText content={question.answer.whatItIs} />
+                    </div>
+                  )}
+                  {question.answer.flowDiagram && (
+                    <div style={{ marginTop: "14px" }}>
+                      <FlowDiagram diagram={question.answer.flowDiagram} />
+                    </div>
+                  )}
+                </>
               )}
             </section>
 
@@ -584,14 +631,57 @@ export default function SystemDesignQuestionView({
             <section id="sd-sec-lld-code" className="answer-section">
               <div className="answer-section-label">
                 <span className="answer-section-icon">💻</span>
-                B3. Clean Java Implementation &amp; LLD Trade-offs
+                B3. File-Wise Java Implementation &amp; LLD Trade-offs
               </div>
-              {question.answer.codeDemo?.code && (
-                <CodeBlock
-                  code={question.answer.codeDemo.code}
-                  language={question.answer.codeDemo.language || "java"}
-                  explanation={question.answer.codeDemo.explanation}
-                />
+              {javaFiles.length > 1 ? (
+                <div className="sd-code-files-wrap">
+                  <div className="sd-code-file-tabs" role="tablist" aria-label="Java implementation files">
+                    {javaFiles.map((f, idx) => {
+                      const active = idx === Math.min(activeFileIdx, javaFiles.length - 1);
+                      return (
+                        <button
+                          key={f.fileName + idx}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={`sd-code-file-tab ${active ? "active" : ""}`}
+                          onClick={() => setActiveFileIdx(idx)}
+                        >
+                          <span className="sd-file-num">{idx + 1}.</span> {f.fileName}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {(() => {
+                    const currentFile = javaFiles[Math.min(activeFileIdx, javaFiles.length - 1)];
+                    return (
+                      <div className="sd-code-file-body">
+                        {currentFile.role && (
+                          <div className="sd-code-file-role">
+                            <strong>{currentFile.fileName}:</strong> {formatInlineText(currentFile.role)}
+                          </div>
+                        )}
+                        <CodeBlock
+                          code={currentFile.code}
+                          language="java"
+                          explanation={
+                            activeFileIdx === javaFiles.length - 1
+                              ? question.answer.codeDemo?.explanation
+                              : undefined
+                          }
+                        />
+                      </div>
+                    );
+                  })()}
+                </div>
+              ) : (
+                question.answer.codeDemo?.code && (
+                  <CodeBlock
+                    code={question.answer.codeDemo.code}
+                    language={question.answer.codeDemo.language || "java"}
+                    explanation={question.answer.codeDemo.explanation}
+                  />
+                )
               )}
               {question.answer.penPaperCode && (
                 <div className="dsa-vertical-stack" style={{ marginTop: "12px" }}>
