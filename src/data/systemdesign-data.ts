@@ -37,6 +37,7 @@ import { hldClarityEnrichmentsPart1 } from "./systemdesign/hld-clarity-enrichmen
 import { hldClarityEnrichmentsPart2 } from "./systemdesign/hld-clarity-enrichments-part2";
 import { atomicHldConcepts } from "./systemdesign/atomic-hld-concepts";
 import { atomicLldConcepts } from "./systemdesign/atomic-lld-concepts";
+import { atomicSystemDesignFollowUps } from "./systemdesign/atomic-followups";
 
 function extractSubTopic(cat: Category, subTopicId: string): SubTopic {
   const found = cat.subTopics.find((st) => st.id === subTopicId);
@@ -366,6 +367,12 @@ const theoryLookup = new Map<string, Question>();
 [...atomicHldConcepts, ...atomicLldConcepts].forEach((q) =>
   theoryLookup.set(q.id, q)
 );
+theoryLookup.forEach((q, id) => {
+  const extraFollowUps = atomicSystemDesignFollowUps[id];
+  if (extraFollowUps && !(q.answer.followUpQuestions?.length || q.answer.theyMightAskNext?.length)) {
+    q.answer.followUpQuestions = extraFollowUps;
+  }
+});
 
 // ============================================================================
 // FINAL SYSTEM DESIGN MODULES (1. HLD THEORY -> 2. LLD THEORY -> 3. PRACTICE)

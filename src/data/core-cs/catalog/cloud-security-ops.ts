@@ -299,7 +299,7 @@ aws secretsmanager get-secret-value \\
           "Deleting a KMS CMK has a mandatory waiting period (7-30 days) because key destruction is irreversible.",
           "Use Secrets Manager (not plain environment variables) for credentials that need audit logs and automatic rotation."
         ],
-        relatedConceptIds: ["cloud-iam-security", "cloud-storage-databases", "cloud-migration-governance"],
+        relatedConceptIds: ["cloud-iam-security", "cloud-storage-services", "cloud-databases", "cloud-migration-governance"],
         quickRevision: [
           {
             id: "cloud-kms-q1",
@@ -456,7 +456,7 @@ gcloud sql instances create prod-orders-db \\
           "Multi-AZ uses synchronous replication (zero data loss); Multi-Region typically uses asynchronous replication (small RPO).",
           "Always deploy stateless compute in Auto Scaling Groups across at least 2-3 Availability Zones."
         ],
-        relatedConceptIds: ["cloud-backup-dr", "cloud-load-balancing-cdn", "cloud-storage-databases"],
+        relatedConceptIds: ["cloud-backup-dr", "cloud-lb-autoscaling", "cloud-databases"],
         quickRevision: [
           {
             id: "cloud-ha-q1",
@@ -606,7 +606,7 @@ aws s3api put-object-retention \\
           "HA (Multi-AZ) is NOT a backup—logical corruption (`DELETE FROM`) replicates immediately to the standby.",
           "Use immutable backups (WORM / Vault Lock) to stop ransomware from deleting backups."
         ],
-        relatedConceptIds: ["cloud-ha-fault-tolerance", "cloud-storage-databases", "cloud-iac-terraform"],
+        relatedConceptIds: ["cloud-ha-fault-tolerance", "cloud-storage-services", "cloud-iac-terraform"],
         quickRevision: [
           {
             id: "cloud-dr-q1",
@@ -1261,7 +1261,7 @@ spec:
           "Ingress operates at Layer 7 (HTTP/HTTPS host/path routing), whereas LoadBalancer Service operates at Layer 4.",
           "Managed K8s: AWS EKS, Azure AKS, Google GKE."
         ],
-        relatedConceptIds: ["cloud-cicd-devops", "cloud-iac-terraform", "cloud-compute-vms-serverless"],
+        relatedConceptIds: ["cloud-cicd-devops", "cloud-iac-terraform", "cloud-compute-services", "cloud-serverless-faas"],
         quickRevision: [
           {
             id: "cloud-k8s-q1",
@@ -1418,7 +1418,7 @@ spec:
           "Ingress (into cloud) is generally free; Egress (out to internet or cross-region) costs money.",
           "Use Cost Allocation Tags + Budgets to catch anomalies early."
         ],
-        relatedConceptIds: ["cloud-migration-governance", "cloud-compute-vms-serverless", "cloud-storage-databases"],
+        relatedConceptIds: ["cloud-migration-governance", "cloud-compute-services", "cloud-storage-services"],
         quickRevision: [
           {
             id: "cloud-finops-q1",

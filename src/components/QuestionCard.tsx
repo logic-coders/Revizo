@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Question } from "@/types";
+import { useState, useMemo } from "react";
+import { CodeFileItem, Question } from "@/types";
 import CodeBlock from "./CodeBlock";
 import FlowDiagram from "./FlowDiagram";
 import HLDArchitectureFlow from "./HLDArchitectureFlow";
@@ -9,6 +9,39 @@ import LLDClassDiagramComponent from "./LLDClassDiagram";
 import TableView, { parseTableData } from "./TableView";
 import { useBookmarks } from "./BookmarkProvider";
 import FormattedText, { formatInlineText } from "./FormattedText";
+
+function splitJavaCodeIntoFiles(code: string): CodeFileItem[] {
+  const lines = code.split("\n");
+  const declRegex = /^(?:public\s+)?(?:abstract\s+|final\s+|static\s+)?(?:class|interface|enum|record)\s+([A-Za-z0-9_]+)/;
+  const starts: { idx: number; name: string }[] = [];
+
+  lines.forEach((line, i) => {
+    const m = line.match(declRegex);
+    if (m) {
+      let startIdx = i;
+      while (
+        startIdx > 0 &&
+        (lines[startIdx - 1].trim().startsWith("@") ||
+          lines[startIdx - 1].trim().startsWith("//"))
+      ) {
+        startIdx--;
+      }
+      starts.push({ idx: startIdx, name: `${m[1]}.java` });
+    }
+  });
+
+  if (starts.length <= 1) {
+    return [{ fileName: starts[0]?.name || "Solution.java", code }];
+  }
+
+  return starts.map((s, k) => {
+    const endIdx = k + 1 < starts.length ? starts[k + 1].idx : lines.length;
+    return {
+      fileName: s.name,
+      code: lines.slice(s.idx, endIdx).join("\n").trim(),
+    };
+  });
+}
 
 interface QuestionCardProps {
   question: Question;
@@ -30,21 +63,32 @@ export default function QuestionCard({
   const [hldViewTab, setHldViewTab] = useState<"both" | "network" | "flow">("both");
   const [codeViewTab, setCodeViewTab] = useState<"both" | "blueprint" | "code">("both");
   const [tocOpen, setTocOpen] = useState(false);
+  const [activeFileIdx, setActiveFileIdx] = useState(0);
+
+  const javaFiles: CodeFileItem[] = useMemo(() => {
+    if (question.answer.codeFiles && question.answer.codeFiles.length > 0) {
+      return question.answer.codeFiles;
+    }
+    if (question.answer.codeDemo?.code && (question.answer.codeDemo.language || "java") === "java") {
+      return splitJavaCodeIntoFiles(question.answer.codeDemo.code);
+    }
+    return [];
+  }, [question.answer.codeFiles, question.answer.codeDemo]);
 
   const tocSections = [
-    { id: "sec-overview", label: "1. Direct Answer" },
-    { id: "sec-why", label: "2. Why It Matters" },
+    { id: "sec-overview", label: "1. Define It Simply" },
+    { id: "sec-why", label: "2. Problem It Solves" },
     ...(question.answer.comparisonTable ? [{ id: "sec-comparison", label: "Comparison Matrix" }] : []),
-    { id: "sec-explanation", label: "3. Detailed Explanation & Diagrams" },
+    { id: "sec-explanation", label: "3. How It Works & Diagrams" },
     ...(question.answer.internalWorking ? [{ id: "sec-internal", label: "Internal Working" }] : []),
-    { id: "sec-code", label: "4. Code & Blueprint" },
-    { id: "sec-tradeoffs", label: "5. Advantages, Limitations & Trade-Offs" },
+    { id: "sec-code", label: "4. Working Code & Mechanics" },
+    { id: "sec-tradeoffs", label: "5. Trade-offs" },
     { id: "sec-production", label: "6. Real-World Application" },
     ...(((question.answer.followUpQuestions || question.answer.theyMightAskNext) ?? []).length > 0
       ? [{ id: "sec-followups", label: "7. Follow-up Questions" }]
       : []),
     ...(question.answer.importantTakeaways && question.answer.importantTakeaways.length > 0
-      ? [{ id: "sec-takeaways", label: "8. Important Takeaways" }]
+      ? [{ id: "sec-takeaways", label: "8. Key Interview Takeaways" }]
       : []),
   ];
 
@@ -432,6 +476,40 @@ export default function QuestionCard({
                   )}
                 </div>
               )}
+            </div>
+          ) : javaFiles.length > 1 ? (
+            <div className="sd-code-files-wrap">
+              <div className="sd-code-file-tabs" role="tablist" aria-label="Java implementation files">
+                {javaFiles.map((f, fIdx) => {
+                  const active = fIdx === Math.min(activeFileIdx, javaFiles.length - 1);
+                  return (
+                    <button
+                      key={f.fileName + fIdx}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      className={`sd-code-file-tab ${active ? "active" : ""}`}
+                      onClick={() => setActiveFileIdx(fIdx)}
+                    >
+                      <span className="sd-file-num">{fIdx + 1}.</span> {f.fileName}
+                    </button>
+                  );
+                })}
+              </div>
+              {(() => {
+                const currentFile = javaFiles[Math.min(activeFileIdx, javaFiles.length - 1)];
+                return (
+                  <CodeBlock
+                    code={currentFile.code}
+                    language="java"
+                    explanation={
+                      activeFileIdx === javaFiles.length - 1
+                        ? question.answer.codeDemo.explanation
+                        : undefined
+                    }
+                  />
+                );
+              })()}
             </div>
           ) : (
             <CodeBlock

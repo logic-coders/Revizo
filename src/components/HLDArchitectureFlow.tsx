@@ -796,7 +796,7 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
                         width={svgW - 36}
                         height={tb.h}
                         rx={12}
-                        fill="rgba(15, 23, 42, 0.45)"
+                        fill="rgba(24, 24, 28, 0.65)"
                         stroke="rgba(148, 163, 184, 0.18)"
                         strokeDasharray="6 4"
                         strokeWidth={1.2}
@@ -862,7 +862,7 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
                           width={boxW}
                           height={boxH}
                           rx={10}
-                          fill={isNodeActive ? "#0f1e36" : "#0b1324"}
+                          fill={isNodeActive ? "#1c1c24" : "#121216"}
                           stroke={isNodeActive ? tierColor : isIncludedInStage ? "#334155" : "#1e293b"}
                           strokeWidth={isNodeActive ? 2.4 : 1.2}
                           strokeDasharray={isIncludedInStage ? undefined : "4 3"}
@@ -914,7 +914,7 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
                         width={e.pillW}
                         height={18}
                         rx={4}
-                        fill="#070e1d"
+                        fill="#0b0b0e"
                         stroke={e.isEdgeActive ? "#38bdf8" : "#334155"}
                         strokeWidth={e.isEdgeActive ? 1.2 : 0.8}
                       />

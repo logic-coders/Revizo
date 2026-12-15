@@ -21,7 +21,7 @@ function renderNodeIconSvg(shape: SDTopologyNode["shape"], stroke: string) {
     case "client":
       return (
         <g transform="translate(-22, -16)">
-          <rect x="2" y="0" width="40" height="24" rx="3" fill="#0f172a" stroke={stroke} strokeWidth="2.2" />
+          <rect x="2" y="0" width="40" height="24" rx="3" fill="#141418" stroke={stroke} strokeWidth="2.2" />
           <rect x="7" y="4" width="30" height="15" rx="1.5" fill="rgba(56,189,248,0.18)" />
           <path d="M-2,27 L46,27 L42,32 L2,32 Z" fill={stroke} />
         </g>
@@ -31,7 +31,7 @@ function renderNodeIconSvg(shape: SDTopologyNode["shape"], stroke: string) {
         <g transform="translate(-40, -23)">
           <path
             d="M22,42 C10,42 3,35 3,26 C3,18 9,12 17,12 C20,4 30,0 40,2 C49,0 59,6 61,15 C70,15 77,21 77,29 C77,37 70,42 60,42 Z"
-            fill="#0f172a"
+            fill="#141418"
             stroke={stroke}
             strokeWidth="2.5"
           />
@@ -41,10 +41,10 @@ function renderNodeIconSvg(shape: SDTopologyNode["shape"], stroke: string) {
       return (
         <g transform="translate(-26, -24)">
           <polygon points="8,0 44,0 50,8 2,8" fill={stroke} opacity="0.85" />
-          <rect x="2" y="11" width="48" height="14" rx="2" fill="#0f172a" stroke={stroke} strokeWidth="2" />
+          <rect x="2" y="11" width="48" height="14" rx="2" fill="#141418" stroke={stroke} strokeWidth="2" />
           <rect x="7" y="15" width="16" height="6" rx="1" fill={stroke} opacity="0.65" />
           <circle cx="42" cy="18" r="2.2" fill="#22c55e" />
-          <rect x="2" y="29" width="48" height="14" rx="2" fill="#0f172a" stroke={stroke} strokeWidth="2" />
+          <rect x="2" y="29" width="48" height="14" rx="2" fill="#141418" stroke={stroke} strokeWidth="2" />
           <rect x="7" y="33" width="16" height="6" rx="1" fill={stroke} opacity="0.65" />
           <circle cx="42" cy="36" r="2.2" fill={stroke} />
         </g>
@@ -52,8 +52,8 @@ function renderNodeIconSvg(shape: SDTopologyNode["shape"], stroke: string) {
     case "db":
       return (
         <g transform="translate(-24, -22)">
-          <ellipse cx="24" cy="8" rx="22" ry="7" fill="#0f172a" stroke={stroke} strokeWidth="2.2" />
-          <path d="M2,8 L2,36 C2,40 46,40 46,36 L46,8" fill="#0f172a" stroke={stroke} strokeWidth="2.2" />
+          <ellipse cx="24" cy="8" rx="22" ry="7" fill="#141418" stroke={stroke} strokeWidth="2.2" />
+          <path d="M2,8 L2,36 C2,40 46,40 46,36 L46,8" fill="#141418" stroke={stroke} strokeWidth="2.2" />
           <path d="M2,18 C2,22 46,22 46,18" fill="none" stroke={stroke} strokeWidth="1.4" opacity="0.65" />
           <path d="M2,28 C2,32 46,32 46,28" fill="none" stroke={stroke} strokeWidth="1.4" opacity="0.65" />
         </g>
@@ -61,13 +61,13 @@ function renderNodeIconSvg(shape: SDTopologyNode["shape"], stroke: string) {
     case "cache":
       return (
         <g transform="translate(-38, -20)">
-          <rect x="0" y="0" width="76" height="36" rx="8" fill="#0f172a" stroke={stroke} strokeWidth="2.2" />
+          <rect x="0" y="0" width="76" height="36" rx="8" fill="#141418" stroke={stroke} strokeWidth="2.2" />
         </g>
       );
     case "queue":
       return (
         <g transform="translate(-44, -18)">
-          <rect x="0" y="0" width="88" height="34" rx="6" fill="#0f172a" stroke={stroke} strokeWidth="2.2" />
+          <rect x="0" y="0" width="88" height="34" rx="6" fill="#141418" stroke={stroke} strokeWidth="2.2" />
           <line x1="22" y1="0" x2="22" y2="34" stroke={stroke} strokeWidth="1.3" opacity="0.5" />
           <line x1="44" y1="0" x2="44" y2="34" stroke={stroke} strokeWidth="1.3" opacity="0.5" />
           <line x1="66" y1="0" x2="66" y2="34" stroke={stroke} strokeWidth="1.3" opacity="0.5" />
@@ -76,7 +76,7 @@ function renderNodeIconSvg(shape: SDTopologyNode["shape"], stroke: string) {
     case "shield":
       return (
         <g transform="translate(-42, -20)">
-          <rect x="0" y="0" width="84" height="36" rx="9" fill="#0f172a" stroke={stroke} strokeWidth="2.4" />
+          <rect x="0" y="0" width="84" height="36" rx="9" fill="#141418" stroke={stroke} strokeWidth="2.4" />
         </g>
       );
   }
@@ -343,7 +343,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                         width={pillW}
                         height={18}
                         rx={4}
-                        fill="#070e1d"
+                        fill="#0b0b0e"
                         stroke={color}
                         strokeWidth={isEdgeActive ? 1.2 : 0.75}
                       />
@@ -469,7 +469,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                     width={194}
                     height={42}
                     rx={8}
-                    fill="#0f172a"
+                    fill="#141418"
                     stroke={isAct ? "#38bdf8" : "#334155"}
                     strokeWidth={isAct ? 2.2 : 1.2}
                   />
@@ -557,7 +557,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                     className="uml-edge-animated"
                     markerEnd={marker}
                   />
-                  <rect x={pillX} y={midY - 12} width={pillW} height={24} rx={6} fill="#070e1d" stroke={color} strokeWidth={1.2} />
+                  <rect x={pillX} y={midY - 12} width={pillW} height={24} rx={6} fill="#0b0b0e" stroke={color} strokeWidth={1.2} />
                   <text x={pillX + pillW / 2} y={midY + 4} textAnchor="middle" fontSize="10.2" fontWeight="700" fill={color}>
                     {bp.label}
                   </text>
@@ -611,7 +611,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               const boxW = Math.min(164, xStep - 16);
               return (
                 <g key={idx}>
-                  <rect x={cx - boxW / 2} y={12} width={boxW} height={34} rx={8} fill="#0f172a" stroke="#38bdf8" strokeWidth={1.8} />
+                  <rect x={cx - boxW / 2} y={12} width={boxW} height={34} rx={8} fill="#141418" stroke="#38bdf8" strokeWidth={1.8} />
                   <text x={cx} y={33} textAnchor="middle" fontSize="11.2" fontWeight="750" fill="#f8fafc">
                     {actor}
                   </text>
@@ -723,12 +723,12 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                     width={W - 20}
                     height={rowH - 12}
                     rx={10}
-                    fill="#0b1324"
+                    fill="#111115"
                     stroke={isAct ? laneColor : "#1e293b"}
                     strokeWidth={isAct ? 2 : 1.1}
                   />
                   {/* Left Protocol Badge */}
-                  <rect x={18} y={y + 12} width={174} height={58} rx={8} fill="#0f172a" stroke={laneColor} strokeWidth={1.3} />
+                  <rect x={18} y={y + 12} width={174} height={58} rx={8} fill="#141418" stroke={laneColor} strokeWidth={1.3} />
                   <text x={105} y={y + 35} textAnchor="middle" fontSize="11.4" fontWeight="800" fill={laneColor}>
                     {lane.name}
                   </text>
@@ -769,7 +769,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                           width={pw}
                           height={34}
                           rx={6}
-                          fill="#0f172a"
+                          fill="#141418"
                           stroke={pColor}
                           strokeWidth={1.8}
                         />
@@ -781,7 +781,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                   })}
 
                   {/* Right Server Outcome Pill */}
-                  <rect x={666} y={y + 16} width={136} height={50} rx={8} fill="#0f172a" stroke={laneColor} strokeWidth={1.5} />
+                  <rect x={666} y={y + 16} width={136} height={50} rx={8} fill="#141418" stroke={laneColor} strokeWidth={1.5} />
                   <text x={734} y={y + 38} textAnchor="middle" fontSize="11" fontWeight="800" fill={laneColor}>
                     {lane.verdict}
                   </text>
@@ -874,7 +874,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                       width={labelW}
                       height={17}
                       rx={4}
-                      fill="#070e1d"
+                      fill="#0b0b0e"
                       stroke={col}
                       strokeWidth={0.8}
                     />
@@ -1053,7 +1053,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               const color = isTargetNode ? "#22c55e" : TONE_HEX[rn.tone || "accent"];
               return (
                 <g key={idx}>
-                  <circle cx={p.x} cy={p.y} r={isTargetNode ? 13 : 10} fill="#0f172a" stroke={color} strokeWidth={3} />
+                  <circle cx={p.x} cy={p.y} r={isTargetNode ? 13 : 10} fill="#141418" stroke={color} strokeWidth={3} />
                   <text x={lp.x} y={lp.y + 4} textAnchor="middle" fontSize="11" fontWeight="750" fill={color}>
                     {rn.label}
                   </text>
@@ -1066,14 +1066,14 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               const isAct = idx === stepIdx;
               return (
                 <g key={idx} opacity={isAct ? 1 : 0.55}>
-                  <circle cx={p.x} cy={p.y} r={isAct ? 8 : 5} fill={isAct ? "#f59e0b" : "#22c55e"} stroke="#0f172a" strokeWidth={1.5} />
+                  <circle cx={p.x} cy={p.y} r={isAct ? 8 : 5} fill={isAct ? "#f59e0b" : "#22c55e"} stroke="#141418" strokeWidth={1.5} />
                   <rect
                     x={385}
                     y={52 + idx * 54}
                     width={290}
                     height={38}
                     rx={8}
-                    fill="#0f172a"
+                    fill="#141418"
                     stroke={isAct ? "#38bdf8" : "#334155"}
                     strokeWidth={isAct ? 2 : 1.1}
                   />

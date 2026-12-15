@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getSubjectBySlug, getSubjectModules } from "@/data/subjects";
+import { subjects, getSubjectBySlug, getSubjectModules } from "@/data/subjects";
 import { SubTopic, Question } from "@/types";
 import Sidebar from "@/components/Sidebar";
 import QuestionCard from "@/components/QuestionCard";
@@ -115,16 +115,60 @@ export default function SubjectWorkspaceContent({
 
   const resolveRelatedNavigation = useCallback(
     (target: string) => {
-      const needle = target.toLowerCase().trim();
-      const hit =
+      const LEGACY_RELATED_ALIASES: Record<string, string> = {
+        "sd-lld-case-6": "sd-hld-case-17",
+        "sd-lld-case-15": "sd-hld-case-14",
+        "sd-fund-1": "hld-atomic-hld-vs-lld",
+        "sd-net-1": "hld-cache-5",
+        "sd-net-4": "hld-atomic-websockets-sse",
+        "sd-net-5": "hld-scale-2",
+        "sd-db-extra-1": "hld-db-4",
+        "sd-cache-extra-1": "hld-cache-3",
+        "sd-lld-theory-rel-1": "lld-atomic-association",
+        "sd-lld-theory-uml-2": "lld-atomic-uml-sequence",
+        "sd-sec-rel-1": "hld-atomic-api-security",
+        "dist-cap-1": "hld-atomic-cap",
+        "jc-core-1": "java-oop-9",
+        "jc-scn-2": "sb-phase1-jpa-tx",
+        "java-17-rec-1": "java-17-records-1",
+        "j8-fi-1": "j8-func-6",
+        "java-17-seal-1": "java-17-sealed-1",
+        "java-exc-9": "java-exc-5",
+        "sb-aop-1": "sb-aop-internals",
+        "sb-hikari-1": "sb-hikaricp-connection-pool",
+      };
+      const rawNeedle = target.toLowerCase().trim();
+      const needle = LEGACY_RELATED_ALIASES[rawNeedle] || rawNeedle;
+
+      const localHit =
         allQuestions.find((item) => item.question.id.toLowerCase() === needle) ||
         allQuestions.find((item) => item.subTopic.id.toLowerCase() === needle) ||
         allQuestions.find((item) => item.subTopic.title.toLowerCase().includes(needle)) ||
         allQuestions.find((item) => item.categoryTitle.toLowerCase().includes(needle)) ||
         allQuestions.find((item) => item.question.question.toLowerCase().includes(needle));
-      if (hit) {
-        router.push(`/subjects/${subject?.slug ?? slug}/${hit.subTopic.id}/${hit.question.id}/`);
+      if (localHit) {
+        router.push(`/subjects/${subject?.slug ?? slug}/${localHit.subTopic.id}/${localHit.question.id}/`);
         window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      // Cross-subject navigation fallback
+      for (const s of subjects) {
+        const mods = getSubjectModules(s);
+        for (const m of mods) {
+          for (const cat of m.categories) {
+            for (const st of cat.subTopics) {
+              const qHit =
+                st.questions.find((q) => q.id.toLowerCase() === needle) ||
+                (st.id.toLowerCase() === needle ? st.questions[0] : undefined);
+              if (qHit) {
+                router.push(`/subjects/${s.slug}/${st.id}/${qHit.id}/`);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                return;
+              }
+            }
+          }
+        }
       }
     },
     [allQuestions, router, subject, slug]
