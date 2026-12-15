@@ -40,7 +40,6 @@ export default function CoreCSWorkspaceClient({
   conceptIndexInTopic,
   topicConceptIds,
   flatIndex,
-  totalSubjectConcepts,
   prevConcept,
   nextConcept,
   relatedConcepts,
@@ -79,7 +78,7 @@ export default function CoreCSWorkspaceClient({
 
       <main className={`content-area ${sidebarCollapsed ? "sidebar-collapsed-mode" : ""}`}>
         {/* Topic Progress Header Bar (no top path trail) */}
-        <div className="topic-header">
+        <div className={`topic-header ${sidebarCollapsed ? "" : "topic-header-mobile-only"}`}>
           <div className="topic-header-row">
             <div className="topic-header-info">
               <button
@@ -102,11 +101,6 @@ export default function CoreCSWorkspaceClient({
                   <span>Topics</span>
                 </button>
               )}
-              <span className="topic-title">{activeTopicTitle}</span>
-              <span className="topic-question-count">
-                • Concept {conceptIndexInTopic + 1} of {topicConceptIds.length} (Lesson{" "}
-                {flatIndex + 1}/{totalSubjectConcepts})
-              </span>
             </div>
           </div>
         </div>

@@ -231,10 +231,60 @@ export default function SystemDesignQuestionView({
                   />
                 </div>
               )}
-              {unifiedHld?.capacityEstimation && (
+              {(unifiedHld?.capacityBreakdown || unifiedHld?.capacityEstimation) && (
                 <div className="dsa-intuition-card dsa-depth-card" style={{ marginTop: "12px" }}>
-                  <div className="dsa-intuition-label">Capacity Estimation</div>
-                  <FormattedText content={unifiedHld.capacityEstimation} />
+                  <div className="dsa-intuition-label">Capacity Estimation &amp; Back-of-the-Envelope Math</div>
+                  {unifiedHld?.capacityEstimation && (
+                    <FormattedText content={unifiedHld.capacityEstimation} />
+                  )}
+                  {unifiedHld?.capacityBreakdown && (
+                    <div className="sd-capacity-wrap">
+                      <div className="sd-capacity-grid">
+                        <div className="sd-cap-cell">
+                          <span className="sd-cap-k">Registered Users</span>
+                          <span className="sd-cap-v">{unifiedHld.capacityBreakdown.registeredUsers}</span>
+                        </div>
+                        <div className="sd-cap-cell">
+                          <span className="sd-cap-k">Daily Active (DAU)</span>
+                          <span className="sd-cap-v">{unifiedHld.capacityBreakdown.dau}</span>
+                        </div>
+                        <div className="sd-cap-cell">
+                          <span className="sd-cap-k">Concurrent Users</span>
+                          <span className="sd-cap-v">{unifiedHld.capacityBreakdown.concurrentUsers}</span>
+                        </div>
+                        <div className="sd-cap-cell">
+                          <span className="sd-cap-k">Average RPS</span>
+                          <span className="sd-cap-v">{unifiedHld.capacityBreakdown.avgRps}</span>
+                        </div>
+                        <div className="sd-cap-cell">
+                          <span className="sd-cap-k">Peak RPS</span>
+                          <span className="sd-cap-v">{unifiedHld.capacityBreakdown.peakRps}</span>
+                        </div>
+                        <div className="sd-cap-cell">
+                          <span className="sd-cap-k">Read : Write Ratio</span>
+                          <span className="sd-cap-v">{unifiedHld.capacityBreakdown.readWriteRatio}</span>
+                        </div>
+                        <div className="sd-cap-cell">
+                          <span className="sd-cap-k">Storage Estimate</span>
+                          <span className="sd-cap-v">{unifiedHld.capacityBreakdown.storageEstimate}</span>
+                        </div>
+                        <div className="sd-cap-cell">
+                          <span className="sd-cap-k">Network Bandwidth</span>
+                          <span className="sd-cap-v">{unifiedHld.capacityBreakdown.bandwidthEstimate}</span>
+                        </div>
+                      </div>
+                      {unifiedHld.capacityBreakdown.assumptionsAndMath.length > 0 && (
+                        <div style={{ marginTop: "12px" }}>
+                          <div className="sd-evo-label">Step-by-Step Math &amp; Assumptions</div>
+                          <ol className="sd-ordered-list">
+                            {unifiedHld.capacityBreakdown.assumptionsAndMath.map((line, i) => (
+                              <li key={i}>{formatInlineText(line)}</li>
+                            ))}
+                          </ol>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </section>
@@ -350,6 +400,48 @@ export default function SystemDesignQuestionView({
                     <div className="dsa-intuition-label">Scalability, Reliability &amp; Availability</div>
                     <FormattedText content={unifiedHld.scalabilityAndReliability} />
                   </div>
+                  {unifiedHld.trafficEvolution && unifiedHld.trafficEvolution.length > 0 && (
+                    <div className="dsa-intuition-card dsa-depth-card">
+                      <div className="dsa-intuition-label">Traffic Growth Evolution (1K → 100K → 1M Concurrent Users)</div>
+                      <div className="sd-evolution-grid">
+                        {unifiedHld.trafficEvolution.map((ev, i) => (
+                          <div key={i} className="sd-evo-card">
+                            <div className="sd-evo-hdr">
+                              <span className="sd-evo-stage">{i + 1}. {ev.stage}</span>
+                              <span className="sd-evo-rps">{ev.rps}</span>
+                            </div>
+                            <div className="sd-evo-users">{ev.concurrentUsers}</div>
+                            <ul className="sd-bullet-list">
+                              <li><strong>Architecture:</strong> {formatInlineText(ev.architectureSummary)}</li>
+                              {ev.componentsAddedOrScaled.map((item, j) => (
+                                <li key={j}>{formatInlineText(item)}</li>
+                              ))}
+                              <li><strong>Bottleneck Solved:</strong> {formatInlineText(ev.bottleneckSolved)}</li>
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {unifiedHld.scalingDecisions && unifiedHld.scalingDecisions.length > 0 && (
+                    <div className="dsa-intuition-card dsa-depth-card">
+                      <div className="dsa-intuition-label">Why Each Scaling Technique Is Used (Problem → Solution → Trade-offs)</div>
+                      <div className="sd-scaling-list">
+                        {unifiedHld.scalingDecisions.map((sd, i) => (
+                          <div key={i} className="sd-scaling-card">
+                            <div className="sd-scaling-title">{i + 1}. {sd.technique}</div>
+                            <ul className="sd-bullet-list">
+                              <li><strong>Problem Solved:</strong> {formatInlineText(sd.problemSolved)}</li>
+                              <li><strong>Where Applied:</strong> {formatInlineText(sd.whereApplied)}</li>
+                              <li><strong>How It Works:</strong> {formatInlineText(sd.howItWorks)}</li>
+                              <li><strong>Without It:</strong> {formatInlineText(sd.withoutIt)}</li>
+                              <li><strong>Trade-off:</strong> {formatInlineText(sd.tradeoffs)}</li>
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <div className="dsa-intuition-card dsa-depth-card">
                     <div className="dsa-intuition-label">Bottlenecks, Failure Scenarios &amp; Trade-offs</div>
                     <FormattedText content={unifiedHld.bottlenecksAndTradeoffs} />

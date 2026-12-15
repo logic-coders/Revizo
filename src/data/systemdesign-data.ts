@@ -31,6 +31,8 @@ import {
   buildLldTheoryCategories,
 } from "./systemdesign/theory-topic-organizer";
 import { unifiedMentorEnrichments } from "./systemdesign/unified-mentor-enrichments";
+import { hldScalingEnrichmentsPart1 } from "./systemdesign/hld-scaling-enrichments-part1";
+import { hldScalingEnrichmentsPart2 } from "./systemdesign/hld-scaling-enrichments-part2";
 import { atomicHldConcepts } from "./systemdesign/atomic-hld-concepts";
 import { atomicLldConcepts } from "./systemdesign/atomic-lld-concepts";
 
@@ -208,12 +210,14 @@ const MERGED_LLD_FOR_HLD: Record<string, string> = {
 };
 
 const hldToLldAll = { ...hldToLldPart1, ...hldToLldPart2 };
+const hldScalingAll = { ...hldScalingEnrichmentsPart1, ...hldScalingEnrichmentsPart2 };
 
 function enrichLldQuestion(id: string): Question {
   const base = lldById.get(id);
   if (!base) throw new Error(`Missing LLD practice question: ${id}`);
   const patch = lldToHldEnrichments[id];
   const mentor = unifiedMentorEnrichments[id];
+  const scaling = hldScalingAll[id];
   if (!patch) return base;
   return {
     ...base,
@@ -223,6 +227,7 @@ function enrichLldQuestion(id: string): Question {
       unifiedHld: {
         ...patch.unifiedHld,
         ...(mentor || {}),
+        ...(scaling || {}),
       },
       unifiedLld: patch.unifiedLld,
     },
@@ -262,6 +267,7 @@ function enrichHldQuestion(id: string, customTitle?: string): Question {
       : base.answer.penPaperCode;
 
   const mentor = unifiedMentorEnrichments[id];
+  const scaling = hldScalingAll[id];
   return {
     ...base,
     question: customTitle || base.question,
@@ -271,6 +277,7 @@ function enrichHldQuestion(id: string, customTitle?: string): Question {
         ? {
             ...patch.unifiedHld,
             ...(mentor || {}),
+            ...(scaling || {}),
           }
         : undefined,
       unifiedLld: patch?.unifiedLld,

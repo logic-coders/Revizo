@@ -86,6 +86,16 @@ export interface HLDPipelineStage {
   latency?: string;
 }
 
+export interface HLDEvolutionStage {
+  id: string;
+  label: string;
+  concurrentUsers: string;
+  badge: string;
+  summary: string;
+  activeNodeIds: string[];
+  nodeScaleBadges?: Record<string, string>;
+}
+
 export interface HLDArchitectureNetwork {
   title: string;
   subtitle: string;
@@ -94,6 +104,7 @@ export interface HLDArchitectureNetwork {
   connections: HLDNetworkConnection[];
   flowSteps: HLDRequestFlowStep[];
   pipelineStages?: HLDPipelineStage[];
+  evolutionStages?: HLDEvolutionStage[];
 }
 
 export interface UMLClassAttribute {
@@ -293,12 +304,43 @@ export type SDVisualDiagram =
       };
     };
 
+export interface CapacityBreakdown {
+  registeredUsers: string;
+  dau: string;
+  concurrentUsers: string;
+  avgRps: string;
+  peakRps: string;
+  readWriteRatio: string;
+  storageEstimate: string;
+  bandwidthEstimate: string;
+  assumptionsAndMath: string[];
+}
+
+export interface TrafficEvolutionStage {
+  stage: string;
+  concurrentUsers: string;
+  rps: string;
+  architectureSummary: string;
+  componentsAddedOrScaled: string[];
+  bottleneckSolved: string;
+}
+
+export interface ScalingDecisionDetail {
+  technique: string;
+  problemSolved: string;
+  whereApplied: string;
+  howItWorks: string;
+  withoutIt: string;
+  tradeoffs: string;
+}
+
 export interface UnifiedHldSection {
   clarifyingQuestions?: { question: string; impact: string }[];
   functionalRequirements: string[];
   nonFunctionalRequirements: string[];
   nfrAchievementTable?: { requirement: string; howAchieved: string }[];
   capacityEstimation?: string;
+  capacityBreakdown?: CapacityBreakdown;
   birdEyeArchitecture: string;
   components: { name: string; responsibility: string }[];
   requestFlowSteps?: string[];
@@ -307,6 +349,8 @@ export interface UnifiedHldSection {
   cachingAndMessaging: string;
   capAndConsistencyDecision?: string;
   scalabilityAndReliability: string;
+  trafficEvolution?: TrafficEvolutionStage[];
+  scalingDecisions?: ScalingDecisionDetail[];
   bottlenecksAndTradeoffs: string;
   futureImprovements: string;
 }

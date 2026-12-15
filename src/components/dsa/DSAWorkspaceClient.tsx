@@ -14,7 +14,6 @@ export default function DSAWorkspaceClient({
   summaries,
   activeModule,
   activeTopic,
-  flatIndex,
   indexInTopic,
   topicProblemIds,
   prevSummary,
@@ -55,7 +54,7 @@ export default function DSAWorkspaceClient({
 
       <main className={`content-area ${sidebarCollapsed ? "sidebar-collapsed-mode" : ""}`}>
         {/* Navigation Utility Bar (Back to Topic + Back to Dashboard, no top path trail) */}
-        <div className="topic-header">
+        <div className={`topic-header ${sidebarCollapsed ? "" : "topic-header-mobile-only"}`}>
           <div className="topic-header-row">
             <div className="topic-header-info">
               <button
@@ -78,13 +77,6 @@ export default function DSAWorkspaceClient({
                   <span>A2Z Sheet</span>
                 </button>
               )}
-              <span className="topic-title">
-                {activeModule.title} · {activeTopic.title}
-              </span>
-              <span className="topic-question-count">
-                • Question {indexInTopic + 1} of {topicProblemIds.length} (Sheet #
-                {flatIndex + 1}/{summaries.length})
-              </span>
             </div>
           </div>
         </div>

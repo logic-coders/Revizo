@@ -282,8 +282,8 @@ export default function SubjectWorkspaceContent({
       </button>
 
       <div className={`content-area ${sidebarCollapsed ? "sidebar-collapsed-mode" : ""}`}>
-        {/* Subtle Topic Context Bar (keeps Question Heading dominant, no top path trail) */}
-        <div className="topic-header">
+        {/* Sidebar toggle bar (mobile / collapsed sidebar only, no extra header path) */}
+        <div className={`topic-header ${sidebarCollapsed ? "" : "topic-header-mobile-only"}`}>
           <div className="topic-header-row">
             <div className="topic-header-info">
               <button
@@ -306,10 +306,6 @@ export default function SubjectWorkspaceContent({
                   <span>Topics</span>
                 </button>
               )}
-              <span className="topic-title">{activeItem.subTopic.title}</span>
-              <span className="topic-question-count">
-                • Question {activeItem.questionIndex + 1} of {activeItem.subTopic.questions.length}
-              </span>
             </div>
           </div>
         </div>
