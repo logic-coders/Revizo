@@ -234,7 +234,7 @@ export default function SystemDesignQuestionView({
               {(unifiedHld?.capacityBreakdown || unifiedHld?.capacityEstimation) && (
                 <div className="dsa-intuition-card dsa-depth-card" style={{ marginTop: "12px" }}>
                   <div className="dsa-intuition-label">Capacity Estimation &amp; Back-of-the-Envelope Math</div>
-                  {unifiedHld?.capacityEstimation && (
+                  {!unifiedHld?.capacityBreakdown && unifiedHld?.capacityEstimation && (
                     <FormattedText content={unifiedHld.capacityEstimation} />
                   )}
                   {unifiedHld?.capacityBreakdown && (
@@ -295,9 +295,15 @@ export default function SystemDesignQuestionView({
                 A2. Bird&apos;s-Eye Architecture &amp; Interactive Flow
               </div>
               {unifiedHld?.birdEyeArchitecture ? (
-                <FormattedText content={unifiedHld.birdEyeArchitecture} />
+                <div className="dsa-intuition-card dsa-depth-card">
+                  <div className="dsa-intuition-label">Architecture Overview</div>
+                  <FormattedText content={unifiedHld.birdEyeArchitecture} />
+                </div>
               ) : (
-                <FormattedText content={question.answer.whatItIs} />
+                <div className="dsa-intuition-card dsa-depth-card">
+                  <div className="dsa-intuition-label">Architecture Overview</div>
+                  <FormattedText content={question.answer.whatItIs} />
+                </div>
               )}
               {hldNetwork ? (
                 <div style={{ marginTop: "14px" }}>
@@ -318,15 +324,15 @@ export default function SystemDesignQuestionView({
                 A3. Component Roles, APIs &amp; Step-by-Step Request Flow
               </div>
               {unifiedHld?.components && unifiedHld.components.length > 0 && (
-                <div className="sd-entity-grid" style={{ marginBottom: "14px" }}>
-                  {unifiedHld.components.map((comp) => (
-                    <div key={comp.name} className="sd-entity-card dsa-depth-card">
-                      <div className="sd-entity-hdr">
-                        <span className="sd-entity-name">{comp.name}</span>
-                      </div>
-                      <p className="sd-entity-desc">{formatInlineText(comp.responsibility)}</p>
-                    </div>
-                  ))}
+                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
+                  <div className="dsa-intuition-label">Component Responsibilities</div>
+                  <ul className="sd-bullet-list">
+                    {unifiedHld.components.map((comp) => (
+                      <li key={comp.name}>
+                        <strong>{comp.name}:</strong> {formatInlineText(comp.responsibility)}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
               {unifiedHld?.requestFlowSteps && unifiedHld.requestFlowSteps.length > 0 && (

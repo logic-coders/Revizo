@@ -18,27 +18,39 @@ export const hldCaseStudiesPart2: Question[] = [
       mentalModel:
         "Think of WhatsApp as a sealed-envelope postal sorting station rather than a permanent filing cabinet. Once your phone receives the encrypted letter and sends back a signed receipt, the station shreds its temporary copy instead of archiving years of your mail.",
       hldNetworkFlow: {
-        title: "WhatsApp E2EE Message Routing & Offline Inbox Pipeline",
-        subtitle: "WebSocket Edge -> Redis Session Lookup -> Relay or ScyllaDB Offline Queue -> Encrypted Media S3/CDN",
-        scenario: "Alice sends an E2EE message & photo to Bob across flaky cellular links",
+        title: "WhatsApp E2EE Real-Time Routing & Offline Inbox Architecture",
+        subtitle: "Client -> L4 NLB -> Chat Gateway -> Redis Sessions -> Kafka / Gateway B -> Cassandra Offline Inbox -> FCM/APNs & S3+CDN",
+        scenario: "Alice sends an E2EE text or media message to Bob (online on Gateway B or offline with push wake-up)",
         nodes: [
-          { id: "alice", name: "Alice Mobile (Signal E2EE)", category: "client", icon: "📱", role: "Encrypts locally with Double Ratchet", tech: "WebSocket TLS 1.3" },
-          { id: "gwA", name: "Chat Gateway A", category: "gateway", icon: "🚪", role: "Terminates long-lived sockets", tech: "Netty / Erlang BEAM" },
-          { id: "redis", name: "Session & Presence Cache", category: "cache", icon: "⚡", role: "Maps userId -> Gateway Node", tech: "Redis Cluster" },
-          { id: "msg", name: "Message Relay Service", category: "compute", icon: "⚙️", role: "Routes packets & ACKs ticks", tech: "Stateless gRPC" },
-          { id: "scylla", name: "Offline Undelivered Store", category: "database", icon: "🗄️", role: "Buffers messages until ACK", tech: "Cassandra / ScyllaDB (LSM)" },
-          { id: "cdn", name: "Encrypted Media Blob + CDN", category: "storage", icon: "📦", role: "Stores AES-encrypted media", tech: "S3 + CloudFront" }
+          { id: "alice", name: "Client A (Signal E2EE)", category: "client", icon: "📱", role: "Encrypts locally & keeps WSS socket open", tech: "WebSocket TLS 1.3" },
+          { id: "nlb", name: "L4 Load Balancer (NLB)", category: "gateway", icon: "⚖️", role: "Distributes long-lived TCP/WSS sockets", tech: "AWS NLB / Envoy L4" },
+          { id: "gwA", name: "Chat Gateway A", category: "gateway", icon: "🚪", role: "Holds stateful WebSockets & validates auth", tech: "Netty / Spring WebSocket" },
+          { id: "router", name: "Message Router Service", category: "compute", icon: "⚙️", role: "Deduplicates UUID, assigns seqId & routes", tech: "Stateless gRPC / Java" },
+          { id: "gwB", name: "Chat Gateway B (Bob)", category: "compute", icon: "📡", role: "Pushes real-time frame to online Recipient B", tech: "WebSocket Push Node" },
+          { id: "redis", name: "Session Registry (Redis)", category: "cache", icon: "⚡", role: "Maps userId -> gatewayId, TTL & SETNX dedup", tech: "Redis Cluster" },
+          { id: "kafka", name: "Message Broker (Kafka)", category: "queue", icon: "📨", role: "Cross-node forwarding & group fan-out (512)", tech: "Apache Kafka" },
+          { id: "scylla", name: "Offline Inbox (Cassandra)", category: "database", icon: "🗄️", role: "Persists undelivered msgs until ACK_DELIVERED", tech: "ScyllaDB / Cassandra" },
+          { id: "push_cdn", name: "Push (APNs/FCM) & S3 CDN", category: "storage", icon: "📦", role: "Wakes offline phones; hosts AES-encrypted media", tech: "APNs/FCM + S3 + CDN" }
         ],
         connections: [
-          { id: "c1", from: "alice", to: "gwA", label: "Send encrypted frame", protocol: "WebSocket", step: 1, highlight: true },
-          { id: "c2", from: "gwA", to: "msg", label: "Dispatch + Server Tick", protocol: "gRPC", step: 2 },
-          { id: "c3", from: "msg", to: "redis", label: "Lookup Bob's Gateway", protocol: "Redis", step: 3 },
-          { id: "c4", from: "msg", to: "scylla", label: "Persist if offline / unacked", protocol: "CQL", step: 4 }
+          { id: "c1", from: "alice", to: "nlb", label: "WSS SEND {msgId, cipher}", protocol: "WSS / TLS 1.3", step: 1, highlight: true },
+          { id: "c2", from: "nlb", to: "gwA", label: "Pin TCP socket", protocol: "TCP Pass-Through", step: 2 },
+          { id: "c3", from: "gwA", to: "router", label: "Route + ACK_SENT", protocol: "gRPC", step: 3 },
+          { id: "c4", from: "router", to: "redis", label: "Lookup userB node & SETNX", protocol: "Redis RESP", step: 4 },
+          { id: "c5", from: "router", to: "kafka", label: "Cross-node / Group fan-out", protocol: "Kafka", step: 5 },
+          { id: "c6", from: "kafka", to: "gwB", label: "Deliver to Bob's socket", protocol: "WSS Push", step: 6 },
+          { id: "c7", from: "router", to: "scylla", label: "Store if offline (30d TTL)", protocol: "CQL", step: 7 },
+          { id: "c8", from: "scylla", to: "push_cdn", label: "Wake device / Fetch CDN media", protocol: "HTTPS / APNs", step: 8 }
         ],
         flowSteps: [
-          { step: 1, title: "Edge Send & Server ACK", action: "Gateway A receives frame -> Message Service sends Single Grey Tick back to Alice", connectionId: "c1", fromNodeId: "alice", toNodeId: "gwA" },
-          { step: 2, title: "Online Relay or Offline Buffer", action: "If Bob is connected to Gateway B -> push directly; if offline -> append to ScyllaDB `(recipient_id, msg_id)`", connectionId: "c3", fromNodeId: "msg", toNodeId: "redis" },
-          { step: 3, title: "Delivery & Purge", action: "Bob ACKs receipt -> Double Tick pushed to Alice -> Server deletes transient payload", connectionId: "c4", fromNodeId: "msg", toNodeId: "scylla" }
+          { step: 1, title: "Client Sends Encrypted Frame", action: "Client A encrypts text locally with Signal Double Ratchet and sends {msgId, to: userB, ciphertext} over WSS.", connectionId: "c1", fromNodeId: "alice", toNodeId: "nlb" },
+          { step: 2, title: "L4 Load Balancer Pins Socket", action: "L4 NLB forwards the persistent TCP/WSS stream to Chat Gateway A without terminating WebSocket state.", connectionId: "c2", fromNodeId: "nlb", toNodeId: "gwA" },
+          { step: 3, title: "Gateway A & Message Router", action: "Router checks idempotency, assigns monotonic sequenceId, and returns ACK_SENT (1 grey tick) to Alice.", connectionId: "c3", fromNodeId: "gwA", toNodeId: "router" },
+          { step: 4, title: "Redis Session Lookup", action: "Router queries Redis (`GET user:bob:node`) to discover if Bob is online on Gateway B or offline.", connectionId: "c4", fromNodeId: "router", toNodeId: "redis" },
+          { step: 5, title: "Kafka Cross-Node / Group Fan-Out", action: "For remote gateways or 512-member groups, Router publishes to Kafka topic partitioned by node or groupId.", connectionId: "c5", fromNodeId: "router", toNodeId: "kafka" },
+          { step: 6, title: "Real-Time Push to Bob", action: "Gateway B pushes the frame down Bob's open WebSocket. Bob's app replies ACK_DELIVERED (2 grey ticks).", connectionId: "c6", fromNodeId: "kafka", toNodeId: "gwB" },
+          { step: 7, title: "Offline Inbox Persistence", action: "If Bob is offline, Router writes to Cassandra `offline_inbox` partitioned by `(recipient_id, device_id)`.", connectionId: "c7", fromNodeId: "router", toNodeId: "scylla" },
+          { step: 8, title: "Push Wake-Up & Encrypted Media CDN", action: "APNs/FCM wakes Bob's offline phone; encrypted photos/videos download via pre-signed S3 + Edge CDN URLs.", connectionId: "c8", fromNodeId: "scylla", toNodeId: "push_cdn" }
         ]
       },
       flowDiagram: {

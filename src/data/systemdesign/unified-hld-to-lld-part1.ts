@@ -959,106 +959,367 @@ public class CrawlerWorker {
   "sd-hld-case-11": {
     unifiedHld: {
       functionalRequirements: [
-        "1-to-1 and group real-time chat with online/last-seen presence, Sent/Delivered/Read ticks, offline queuing, and E2E media sharing.",
+        "**1:1 Real-Time Chat:** Instant bidirectional message delivery between two users.",
+        "**Group Chat:** Send messages to groups (up to 512–1,024 members) without stalling the sender.",
+        "**Message Status Receipts:** Track `SENT` (1 grey tick), `DELIVERED` (2 grey ticks), and `READ` (2 blue ticks).",
+        "**Online & Last-Seen Presence:** Show whether a contact is online or when they were last active.",
+        "**Offline Sync & Encrypted Media:** Queue messages for offline users, push immediately on reconnect, and share photos/videos via S3 + CDN.",
       ],
       nonFunctionalRequirements: [
-        "Sub-100ms message delivery, strict per-chat causal ordering, and minimal battery/network usage on mobile.",
+        "**Low Latency:** Sub-200ms end-to-end delivery for online users.",
+        "**High Availability:** Users can always send messages even if individual gateway nodes crash.",
+        "**At-Least-Once Delivery:** Zero message loss, paired with client-UUID deduplication so retries never create duplicates.",
+        "**Transient Server Storage & Privacy:** Messages are purged from server queues once delivered to cut storage costs and protect privacy (E2EE).",
       ],
       capacityEstimation:
-        "2B users, 100B messages/day (~1.2M msg/sec avg, ~3M+ peak), 500M+ concurrent WebSocket connections.",
+        "2B registered users, 1B DAU, ~200M concurrent WebSockets across ~3,100 gateway pods (~65K sockets/pod), ~100B messages/day (~1.16M avg / ~3.5M peak msg/s).",
       birdEyeArchitecture:
-        "Clients hold persistent **WebSockets** to **Chat Gateways** mapped via **Redis Session Registry** (`userId -> gatewayId`). Offline messages buffer in **Inbox Queue / ScyllaDB** until ACKed; media uploads go directly to **S3 + CDN**.",
+        "Instead of slow HTTP polling, clients hold **persistent WebSockets (`wss://`)** behind a **Layer-4 Load Balancer (NLB)** to stateful **Chat Gateways**. A **Redis Session Registry** tracks `userId -> gatewayNodeId` in sub-millisecond memory. Online messages jump Gateway-to-Gateway via **Kafka / internal gRPC**; offline messages buffer in **Cassandra / ScyllaDB** and trigger **APNs/FCM** push notifications until delivered and purged. Photos/videos upload directly to **S3 + CDN** using pre-signed URLs.",
       components: [
-        { name: "WebSocket Chat Gateway", responsibility: "Holds stateful TCP/WSS connections and heartbeats." },
-        { name: "Session & Presence Service", responsibility: "Maps userId -> gateway pod and tracks last-seen in Redis." },
-        { name: "Message Router & Offline Store", responsibility: "Delivers online messages immediately or queues offline in ScyllaDB." },
+        { name: "L4 Load Balancer (NLB)", responsibility: "Distributes long-lived TCP/WebSocket connections across Chat Gateways without breaking socket state." },
+        { name: "Chat Gateway Servers (Stateful)", responsibility: "Maintain persistent WebSocket connections, handle heartbeats, and push frames to connected devices." },
+        { name: "Session Registry (Redis)", responsibility: "Stores `userId -> gatewayNodeId` mappings, last-seen heartbeats, monotonic sequence IDs, and `SETNX` dedup keys." },
+        { name: "Message Broker (Kafka)", responsibility: "Handles cross-node message forwarding and asynchronous 512-member group fan-out without blocking sender threads." },
+        { name: "Transient Inbox (Cassandra)", responsibility: "High-write LSM-tree store holding undelivered messages partitioned by `(recipient_id, device_id)` with 30-day TTL." },
+        { name: "Push & Media (APNs/FCM + S3/CDN)", responsibility: "Wakes offline devices via Apple/Google push and serves AES-encrypted media blobs via Edge CDN." },
       ],
       communicationAndDataFlow:
-        "Sender -> GW1 -> Message Service -> lookup recipient GW2 in Redis -> push over GW2 -> Recipient ACKs `DELIVERED` -> notify Sender.",
+        "**Protocols:**\n• **Client ↔ Chat Gateway:** Persistent WebSocket (`wss://`) for real-time JSON/Protobuf frames.\n• **Client ↔ Auth / Media APIs:** HTTPS REST for login and fetching pre-signed S3 upload URLs.\n• **Gateway ↔ Gateway:** Kafka node-forwarding topics or internal gRPC.\n\n**Online 1:1 Flow:**\n1. Client A sends `{msgId, to: userB, ciphertext}` over WebSocket to Gateway 1.\n2. Gateway 1 checks Redis `SETNX` (idempotency), generates `sequenceId`, and returns `ACK_SENT` (1 grey tick) to Client A.\n3. Gateway 1 queries Redis for `userB`'s node (`Gateway 2`) and forwards the frame via Kafka/gRPC.\n4. Gateway 2 pushes the frame down Client B's WebSocket. Client B replies `ACK_DELIVERED` (2 grey ticks) and later `ACK_READ` (2 blue ticks).\n\n**Offline Flow:**\n1. If Redis returns `null` (Bob is offline), the router writes the message to Cassandra `offline_inbox` and triggers APNs/FCM push.\n2. When Bob reconnects, his Gateway drains `offline_inbox` in order and deletes rows upon `ACK_DELIVERED`.",
       databaseAndSchema:
-        "ScyllaDB/Cassandra `messages(chat_id PK, msg_id CLUSTERING, sender_id, ciphertext, status)` partitioned by `chat_id`.",
+        "**Why Cassandra / ScyllaDB (LSM-Tree) over PostgreSQL:** Messaging workloads are overwhelmingly write- and delete-heavy (insert on send, delete on `ACK_DELIVERED`). LSM-trees append sequentially to disk and handle high write throughput + TTL auto-purges far better than B-tree relational tables.\n\n• **Table:** `offline_inbox(recipient_id UUID, device_id INT, msg_id TIMEUUID, sender_id UUID, payload BLOB, PRIMARY KEY ((recipient_id, device_id), msg_id))` with `default_time_to_live = 2592000` (30 days).",
       cachingAndMessaging:
-        "Redis for user->gateway mapping & presence TTL; Kafka for group fan-out.",
+        "• **Redis:** Stores `userId -> gatewayNodeId`, online heartbeat TTLs, `nextSequenceId(chatId)`, and `SETNX` idempotency keys.\n• **Kafka:** Decouples 512-member group fan-out (`group-fanout` partitioned by `group_id`) and cross-gateway routing.\n• **S3 + Edge CDN:** Caches client-encrypted media blobs using pre-signed URLs so heavy video/image bytes never touch WebSocket memory.",
       scalabilityAndReliability:
-        "Messages are deleted from server inbox once delivered (WhatsApp model) or retained per shard.",
+        "• **Horizontal Gateway Scaling:** Each tuned Linux gateway holds ~50K–100K sockets; add gateways behind L4 NLB as concurrent sockets grow.\n• **Node Crash Recovery:** If Gateway 1 crashes, clients reconnect with exponential backoff to Gateway 2 and refresh Redis with their new node.\n• **Cassandra Partitioning & Replication:** Partitioned by `recipient_id` (sequential single-partition drain on reconnect) with `RF=3` across 3 AZs.",
       bottlenecksAndTradeoffs:
-        "Polling drains mobile battery; persistent WebSocket + heartbeats keeps delivery instant.",
+        "• **Presence Broadcast Storms:** Pushing 'Online' to 500 contacts every time a user opens the app creates huge fan-out spikes. **Fix:** Lazy pull-on-demand presence only when a chat window opens.\n• **Media Bandwidth Saturation:** Sending images/videos over WebSockets chokes socket RAM. **Fix:** Direct-to-S3 pre-signed upload + send only the CDN URL inside the E2EE packet.\n• **Transient vs Server History:** Purging delivered messages cuts storage by orders of magnitude, trading off instant history sync on brand-new devices without a local/cloud backup.",
       futureImprovements:
-        "Multi-device fan-out keys and disappearing message TTLs.",
+        "• **End-to-End Encryption (Signal Protocol):** Public pre-keys on Key Server let clients encrypt locally using Double Ratchet + Sender Keys for groups.\n• **Multi-Device Sync:** Store active `deviceIds` per `userId` in Redis and fan out messages to linked Web/Desktop clients independently.",
     },
     unifiedLld: {
       hldToLldBridge:
-        "The Chat Gateway & Message Router execute `ChatService`, `Message`, `DeliveryReceipt` State (`SENT -> DELIVERED -> READ`), and `SessionRegistry`.",
+        "Each **Chat Gateway** pod runs `ChatWebSocketHandler` (entry point), `ConnectionManager` (local socket map), `MessageRouter` (orchestrator), `DeliveryStrategy` implementations (local push, remote Kafka forward, or offline Cassandra queue), and `ChatStorageRepository` (abstracting Redis + Cassandra).",
       solidPrinciplesApplied: [
-        "SRP: SessionRegistry tracks connections; MessageRouter delivers; GroupService manages membership.",
-        "OCP: Add MediaMessage or PollMessage subclasses cleanly.",
+        "**Single Responsibility (SRP):** `ConnectionManager` manages local WebSocket sessions; `MessageRouter` orchestrates routing/ACKs; `ChatStorageRepository` isolates Redis/Cassandra access.",
+        "**Open/Closed (OCP):** Adding a new delivery channel (e.g., WebPush or Multi-Device Fanout) only adds a new `DeliveryStrategy` bean without modifying `MessageRouter`.",
+        "**Dependency Inversion (DIP):** `MessageRouter` depends on `ChatStorageRepository` and `DeliveryStrategy` interfaces rather than concrete database or network drivers.",
       ],
       designPatternsUsed: [
-        { pattern: "Observer / Pub-Sub", justification: "Group members receive broadcast messages." },
-        { pattern: "State", justification: "MessageStatus transitions monotonically: SENT -> DELIVERED -> READ." },
+        {
+          pattern: "Strategy",
+          problemWithoutPattern: "Nested `if (local) ... else if (remote) ... else ...` blocks inside `MessageRouter` make routing brittle and hard to test.",
+          justification: "`LocalDeliveryStrategy`, `RemoteNodeDeliveryStrategy`, and `OfflineDeliveryStrategy` cleanly encapsulate how a packet reaches a user based on connection state.",
+        },
+        {
+          pattern: "Builder",
+          problemWithoutPattern: "Telescoping constructors for `MessagePacket` when `ACK` frames don't need text payloads.",
+          justification: "`MessagePacket.builder()` constructs clean, readable packets with only the relevant fields.",
+        },
+        {
+          pattern: "Singleton (Spring Beans)",
+          justification: "`ConnectionManager` and `MessageRouter` are singletons per Gateway pod so all Netty/Tomcat threads share one `ConcurrentHashMap` of live sockets.",
+        },
       ],
       executionFlow:
-        "`ChatService.sendMessage(msg)` -> assigns Snowflake ID -> checks `SessionRegistry.getGateway(receiver)` -> pushes frame or `OfflineStore.enqueue()`.",
+        "1. On connect, `ChatWebSocketHandler.afterConnectionEstablished()` registers the socket in `ConnectionManager`, updates Redis (`userId -> currentNodeId`), and drains pending messages from `offline_inbox`.\n2. When `handleTextMessage()` receives a frame, `MessageRouter.routeIncoming()` checks `HEARTBEAT` or `ACK_DELIVERED`/`ACK_READ` (deleting from Cassandra on delivery ACK), checks `isDuplicate()`, assigns `sequenceId`, sends `ACK_SENT`, and picks the matching `DeliveryStrategy`.",
       extensibilityAndTradeoffs:
-        "Monotonic status updates (`max(current, incoming)`) prevent out-of-order ACKs from reverting READ back to DELIVERED.",
+        "Synchronizing per `WebSocketSession` inside `ConnectionManager.sendLocal()` prevents concurrent WebSocket frame corruption under Spring WebSocket while keeping other users' writes lock-free. Abstracting `ChatStorageRepository` allows unit-testing routing with an in-memory mock.",
     },
     classDiagram: {
-      title: "WhatsApp Messaging LLD Class Diagram",
-      subtitle: "Click Play to trace sendMessage -> SessionRegistry -> DeliveryReceipt",
-      designPatterns: ["Observer", "State"],
+      title: "WhatsApp Gateway & Message Router LLD Class Diagram",
+      subtitle: "Press Play to trace WebSocket receive -> Idempotency -> DeliveryStrategy selection -> Local/Remote/Offline delivery",
+      designPatterns: ["Strategy", "Builder", "Dependency Inversion", "Singleton"],
       classes: [
         {
-          name: "ChatService",
+          name: "ChatWebSocketHandler",
           stereotype: "class",
-          description: "Routes 1:1 and group messages and updates delivery receipts.",
+          patternTag: "Entry Point",
+          description: "Handles WebSocket connect, incoming text frames, and disconnect cleanup.",
           attributes: [
-            { visibility: "-", name: "sessions", type: "SessionRegistry" },
-            { visibility: "-", name: "offlineStore", type: "OfflineQueue" },
+            { visibility: "-", name: "connectionManager", type: "ConnectionManager" },
+            { visibility: "-", name: "messageRouter", type: "MessageRouter" },
+            { visibility: "-", name: "storageRepo", type: "ChatStorageRepository" },
           ],
-          methods: [{ visibility: "+", name: "sendMessage", parameters: "msg: Message", returnType: "void" }],
+          methods: [
+            { visibility: "+", name: "afterConnectionEstablished", parameters: "session: WebSocketSession", returnType: "void" },
+            { visibility: "+", name: "handleTextMessage", parameters: "session, message", returnType: "void" },
+            { visibility: "+", name: "afterConnectionClosed", parameters: "session, status", returnType: "void" },
+          ],
         },
         {
-          name: "SessionRegistry",
+          name: "ConnectionManager",
+          stereotype: "class",
+          patternTag: "Singleton",
+          description: "Tracks live WebSocketSession objects in local pod RAM with thread-safe writes.",
+          attributes: [
+            { visibility: "-", name: "activeSessions", type: "ConcurrentHashMap<String, WebSocketSession>" },
+          ],
+          methods: [
+            { visibility: "+", name: "register", parameters: "userId: String, session", returnType: "void" },
+            { visibility: "+", name: "remove", parameters: "userId: String", returnType: "void" },
+            { visibility: "+", name: "sendLocal", parameters: "userId: String, json: String", returnType: "boolean" },
+          ],
+        },
+        {
+          name: "MessageRouter",
+          stereotype: "class",
+          patternTag: "Orchestrator",
+          description: "Checks deduplication, assigns sequenceId, emits ACK_SENT, and delegates to DeliveryStrategy.",
+          attributes: [
+            { visibility: "-", name: "storageRepo", type: "ChatStorageRepository" },
+            { visibility: "-", name: "strategies", type: "List<DeliveryStrategy>" },
+            { visibility: "-", name: "currentNodeId", type: "String" },
+          ],
+          methods: [
+            { visibility: "+", name: "routeIncoming", parameters: "packet: MessagePacket", returnType: "void" },
+            { visibility: "+", name: "deliverToUser", parameters: "userId: String, packet", returnType: "void" },
+          ],
+        },
+        {
+          name: "DeliveryStrategy",
           stereotype: "interface",
-          description: "Maps userId to active WebSocket gateway node.",
+          patternTag: "Strategy",
+          description: "Selects Local, RemoteNode (Kafka), or Offline (Cassandra) delivery based on user node.",
           attributes: [],
-          methods: [{ visibility: "+", name: "findGateway", parameters: "userId: String", returnType: "Optional<String>" }],
+          methods: [
+            { visibility: "+", name: "supports", parameters: "targetNode: String, currentNode: String", returnType: "boolean" },
+            { visibility: "+", name: "deliver", parameters: "userId, targetNode, packet", returnType: "void" },
+          ],
         },
         {
-          name: "Message",
-          stereotype: "class",
-          description: "Encrypted payload with monotonic DeliveryStatus.",
-          attributes: [
-            { visibility: "-", name: "id", type: "long" },
-            { visibility: "-", name: "status", type: "DeliveryStatus" },
+          name: "ChatStorageRepository",
+          stereotype: "interface",
+          patternTag: "DIP Boundary",
+          description: "Abstracts Redis session/dedup lookups and Cassandra offline_inbox persistence.",
+          attributes: [],
+          methods: [
+            { visibility: "+", name: "isDuplicate", parameters: "messageId: String", returnType: "boolean" },
+            { visibility: "+", name: "nextSequenceId", parameters: "chatId: String", returnType: "long" },
+            { visibility: "+", name: "getUserNode", parameters: "userId: String", returnType: "String" },
+            { visibility: "+", name: "saveOfflineMessage", parameters: "userId, packet", returnType: "void" },
           ],
-          methods: [{ visibility: "+", name: "advanceStatus", parameters: "next: DeliveryStatus", returnType: "void" }],
+        },
+        {
+          name: "MessagePacket",
+          stereotype: "class",
+          patternTag: "Builder",
+          description: "Payload carrying messageId, conversationId, sender/recipient, PacketType, and sequenceId.",
+          attributes: [
+            { visibility: "-", name: "messageId", type: "String" },
+            { visibility: "-", name: "type", type: "PacketType" },
+            { visibility: "-", name: "sequenceId", type: "long" },
+          ],
+          methods: [],
         },
       ],
       relationships: [
-        { from: "ChatService", to: "SessionRegistry", type: "aggregation", label: "locates recipient" },
-        { from: "ChatService", to: "Message", type: "dependency", label: "routes & updates" },
+        { from: "ChatWebSocketHandler", to: "ConnectionManager", type: "aggregation", label: "registers & closes" },
+        { from: "ChatWebSocketHandler", to: "MessageRouter", type: "aggregation", label: "routes frames" },
+        { from: "MessageRouter", to: "DeliveryStrategy", type: "dependency", label: "picks strategy" },
+        { from: "MessageRouter", to: "ChatStorageRepository", type: "dependency", label: "dedup & node lookup" },
+        { from: "MessageRouter", to: "MessagePacket", type: "dependency", label: "sequences & ACKs" },
       ],
     },
     javaCode: {
-      code: `public enum DeliveryStatus { SENT(1), DELIVERED(2), READ(3);
-    final int rank;
-    DeliveryStatus(int rank) { this.rank = rank; }
+      code: `public enum PacketType {
+    TEXT, ACK_SENT, ACK_DELIVERED, ACK_READ, HEARTBEAT
 }
 
-public class Message {
-    private final String id;
-    private final String chatId;
-    private DeliveryStatus status = DeliveryStatus.SENT;
+@Data @Builder @NoArgsConstructor @AllArgsConstructor
+public class MessagePacket {
+    private String messageId;
+    private String conversationId;
+    private String senderId;
+    private String recipientId;
+    private boolean isGroup;
+    private PacketType type;
+    private String payload;
+    private long sequenceId;
+    private long timestamp;
+}
 
-    public Message(String id, String chatId) { this.id = id; this.chatId = chatId; }
+public interface ChatStorageRepository {
+    boolean isDuplicate(String messageId);
+    long nextSequenceId(String conversationId);
+    void registerUserNode(String userId, String nodeId);
+    void removeUserNode(String userId);
+    String getUserNode(String userId);
+    void saveOfflineMessage(String recipientId, MessagePacket packet);
+    void deleteOfflineMessage(String recipientId, long sequenceId);
+    List<MessagePacket> fetchAndClearOfflineInbox(String userId);
+}
 
-    public synchronized void advanceStatus(DeliveryStatus next) {
-        if (next.rank > this.status.rank) this.status = next;
+@Component
+public class ConnectionManager {
+    private final ConcurrentHashMap<String, WebSocketSession> activeSessions = new ConcurrentHashMap<>();
+
+    public void register(String userId, WebSocketSession session) { activeSessions.put(userId, session); }
+    public void remove(String userId) { activeSessions.remove(userId); }
+
+    public boolean sendLocal(String userId, String jsonPayload) {
+        WebSocketSession session = activeSessions.get(userId);
+        if (session == null || !session.isOpen()) return false;
+        try {
+            // Synchronize per session so concurrent threads never interleave WebSocket frames
+            synchronized (session) {
+                session.sendMessage(new TextMessage(jsonPayload));
+            }
+            return true;
+        } catch (IOException e) {
+            remove(userId);
+            return false;
+        }
     }
-    public DeliveryStatus getStatus() { return status; }
+}
+
+public interface DeliveryStrategy {
+    boolean supports(String targetNode, String currentNode);
+    void deliver(String targetUserId, String targetNode, MessagePacket packet) throws Exception;
+}
+
+@Component @RequiredArgsConstructor
+public class LocalDeliveryStrategy implements DeliveryStrategy {
+    private final ConnectionManager connectionManager;
+    private final ChatStorageRepository storageRepo;
+    private final ObjectMapper objectMapper;
+
+    @Override
+    public boolean supports(String targetNode, String currentNode) {
+        return currentNode.equals(targetNode);
+    }
+
+    @Override
+    public void deliver(String targetUserId, String targetNode, MessagePacket packet) throws Exception {
+        boolean sent = connectionManager.sendLocal(targetUserId, objectMapper.writeValueAsString(packet));
+        if (!sent && packet.getType() == PacketType.TEXT) {
+            storageRepo.saveOfflineMessage(targetUserId, packet); // Fallback if socket closed mid-flight
+        }
+    }
+}
+
+@Component @RequiredArgsConstructor
+public class RemoteNodeDeliveryStrategy implements DeliveryStrategy {
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final ObjectMapper objectMapper;
+
+    @Override
+    public boolean supports(String targetNode, String currentNode) {
+        return targetNode != null && !currentNode.equals(targetNode);
+    }
+
+    @Override
+    public void deliver(String targetUserId, String targetNode, MessagePacket packet) throws Exception {
+        kafkaTemplate.send("node-forward-" + targetNode, targetUserId, objectMapper.writeValueAsString(packet));
+    }
+}
+
+@Component @RequiredArgsConstructor
+public class OfflineDeliveryStrategy implements DeliveryStrategy {
+    private final ChatStorageRepository storageRepo;
+
+    @Override
+    public boolean supports(String targetNode, String currentNode) { return targetNode == null; }
+
+    @Override
+    public void deliver(String targetUserId, String targetNode, MessagePacket packet) {
+        if (packet.getType() == PacketType.TEXT) {
+            storageRepo.saveOfflineMessage(targetUserId, packet); // Triggers async APNs/FCM push
+        }
+    }
+}
+
+@Service @RequiredArgsConstructor
+public class MessageRouter {
+    private final ChatStorageRepository storageRepo;
+    private final ConnectionManager connectionManager;
+    private final List<DeliveryStrategy> deliveryStrategies;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final ObjectMapper objectMapper;
+    @Value("\${chat.node.id}") private String currentNodeId;
+
+    public void routeIncoming(MessagePacket packet) throws Exception {
+        if (packet.getType() == PacketType.HEARTBEAT) {
+            storageRepo.registerUserNode(packet.getSenderId(), currentNodeId);
+            return;
+        }
+        if (packet.getType() == PacketType.ACK_DELIVERED || packet.getType() == PacketType.ACK_READ) {
+            if (packet.getType() == PacketType.ACK_DELIVERED) {
+                storageRepo.deleteOfflineMessage(packet.getSenderId(), packet.getSequenceId());
+            }
+            deliverToUser(packet.getRecipientId(), packet);
+            return;
+        }
+        if (storageRepo.isDuplicate(packet.getMessageId())) {
+            sendSentAck(packet); // Idempotent retry
+            return;
+        }
+        packet.setSequenceId(storageRepo.nextSequenceId(packet.getConversationId()));
+        packet.setTimestamp(System.currentTimeMillis());
+        sendSentAck(packet);
+
+        if (packet.isGroup()) {
+            kafkaTemplate.send("group-fanout", packet.getConversationId(), objectMapper.writeValueAsString(packet));
+        } else {
+            deliverToUser(packet.getRecipientId(), packet);
+        }
+    }
+
+    public void deliverToUser(String targetUserId, MessagePacket packet) throws Exception {
+        String targetNode = storageRepo.getUserNode(targetUserId);
+        for (DeliveryStrategy strategy : deliveryStrategies) {
+            if (strategy.supports(targetNode, currentNodeId)) {
+                strategy.deliver(targetUserId, targetNode, packet);
+                return;
+            }
+        }
+    }
+
+    private void sendSentAck(MessagePacket original) throws Exception {
+        MessagePacket ack = MessagePacket.builder()
+            .messageId(original.getMessageId())
+            .conversationId(original.getConversationId())
+            .senderId("SERVER").recipientId(original.getSenderId())
+            .type(PacketType.ACK_SENT).sequenceId(original.getSequenceId())
+            .timestamp(System.currentTimeMillis()).build();
+        connectionManager.sendLocal(original.getSenderId(), objectMapper.writeValueAsString(ack));
+    }
+}
+
+@Component @RequiredArgsConstructor
+public class ChatWebSocketHandler extends TextWebSocketHandler {
+    private final ConnectionManager connectionManager;
+    private final ChatStorageRepository storageRepo;
+    private final MessageRouter messageRouter;
+    private final ObjectMapper objectMapper;
+    @Value("\${chat.node.id}") private String currentNodeId;
+
+    @Override
+    public void afterConnectionEstablished(WebSocketSession session) throws Exception {
+        String userId = (String) session.getAttributes().get("userId");
+        connectionManager.register(userId, session);
+        storageRepo.registerUserNode(userId, currentNodeId);
+        for (MessagePacket pending : storageRepo.fetchAndClearOfflineInbox(userId)) {
+            connectionManager.sendLocal(userId, objectMapper.writeValueAsString(pending));
+        }
+    }
+
+    @Override
+    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+        MessagePacket packet = objectMapper.readValue(message.getPayload(), MessagePacket.class);
+        packet.setSenderId((String) session.getAttributes().get("userId"));
+        messageRouter.routeIncoming(packet);
+    }
+
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        String userId = (String) session.getAttributes().get("userId");
+        if (userId != null) {
+            connectionManager.remove(userId);
+            storageRepo.removeUserNode(userId);
+        }
+    }
 }`,
-      explanation: "Monotonic rank check ensures out-of-order network ACKs never regress READ ticks back to DELIVERED.",
+      explanation: "Strategy Pattern cleanly separates local WebSocket push, cross-node Kafka forwarding, and offline Cassandra queuing, while per-session synchronization prevents concurrent frame corruption.",
     },
   },
 

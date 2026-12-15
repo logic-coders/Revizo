@@ -89,10 +89,13 @@ export const unifiedMentorEnrichments: Record<string, MentorEnrichment> = {
       { requirement: "Media Scalability", howAchieved: "Direct-to-S3 encrypted blob upload + CDN download URLs." },
     ],
     requestFlowSteps: [
-      "Alice's phone holds an open WSS connection to Chat Gateway 1.",
-      "Alice sends encrypted message -> Gateway 1 forwards to Message Router.",
-      "Router looks up Bob's active gateway in Redis (or queues in ScyllaDB if Bob is offline).",
-      "Gateway 2 pushes frame to Bob; Bob's app ACKs DELIVERED -> Gateway notifies Alice.",
+      "1. Client A encrypts the message locally and sends `{msgId, to: userB, ciphertext}` over its persistent WebSocket (`wss://`) to Chat Gateway A.",
+      "2. Gateway A checks idempotency (`SETNX` in Redis), generates a monotonic `sequenceId`, and immediately returns `ACK_SENT` (1 grey tick) to Client A.",
+      "3. Message Router queries Redis (`GET user:userB:node`) to find which gateway holds Bob's open WebSocket.",
+      "4. **If Bob is online (on Gateway B):** Gateway A forwards the packet via Kafka/gRPC to Gateway B, which pushes it down Bob's socket.",
+      "5. **If Bob is offline:** Router persists the message in Cassandra `offline_inbox` (30-day TTL) and triggers APNs/FCM push notification to wake Bob's phone.",
+      "6. When Bob's app receives the frame, it replies with `ACK_DELIVERED` -> server forwards 2 grey ticks to Alice and deletes the temporary message from Cassandra.",
+      "7. When Bob opens the chat, his app sends `ACK_READ` -> server forwards 2 blue ticks to Alice.",
     ],
     capAndConsistencyDecision:
       "**AP with Causal Per-Chat Ordering**: During a partition, gateways keep accepting messages and queue them in ScyllaDB (`W=quorum` or `local_quorum`), delivering in sequence once reconnected.",
