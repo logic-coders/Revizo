@@ -12,7 +12,7 @@ import {
   sbRestAdditions,
   sbSecurityAndOpsAdditions,
 } from "./springboot/phase1-expansions";
-import { springBootVisualFlows } from "./springboot/visual-flows";
+import { enhanceSpringBootCategories } from "./springboot/sb-topic-organizer";
 
 function extractSubTopic(cat: Category, subTopicId: string): SubTopic {
   const found = cat.subTopics.find((st) => st.id === subTopicId);
@@ -206,19 +206,14 @@ export const springBootModules: SubjectModule[] = [
   },
 ];
 
-const springBootCategories: Category[] = springBootModules.flatMap(
-  (m) => m.categories
+const springBootCategories: Category[] = enhanceSpringBootCategories(
+  springBootModules.flatMap((m) => m.categories)
 );
 
-springBootCategories.forEach((cat) =>
-  cat.subTopics.forEach((st) =>
-    st.questions.forEach((q) => {
-      if (!q.answer.flowDiagram && springBootVisualFlows[q.id]) {
-        q.answer.flowDiagram = springBootVisualFlows[q.id];
-      }
-    })
-  )
-);
+const enhancedSpringBootModules: SubjectModule[] = springBootModules.map((m) => ({
+  ...m,
+  categories: enhanceSpringBootCategories(m.categories),
+}));
 
 export const springBootSubject: Subject = {
   id: "spring-boot",
@@ -237,6 +232,6 @@ export const springBootSubject: Subject = {
   ),
   color: "#6db33f",
   gradient: "linear-gradient(135deg, #6db33f 0%, #4a8c2a 100%)",
-  modules: springBootModules,
+  modules: enhancedSpringBootModules,
   categories: springBootCategories,
 };

@@ -27,7 +27,7 @@ import {
 } from "./javacore/additional-java-topics";
 import { jvmInternalsCategory } from "./javacore/jvm-internals";
 import { designPatternsCategory } from "./javacore/design-patterns";
-import { javaVisualFlows } from "./javacore/visual-flows";
+import { enhanceJavaCategories } from "./java/java-topic-organizer";
 
 import { java8BasicsCategory } from "./java8/basics";
 import { java8FunctionalInterfacesCategory } from "./java8/functional-interfaces";
@@ -341,17 +341,14 @@ export const javaModules: SubjectModule[] = [
   },
 ];
 
-const allJavaCategories: Category[] = javaModules.flatMap((m) => m.categories);
-
-allJavaCategories.forEach((cat) =>
-  cat.subTopics.forEach((st) =>
-    st.questions.forEach((q) => {
-      if (!q.answer.flowDiagram && javaVisualFlows[q.id]) {
-        q.answer.flowDiagram = javaVisualFlows[q.id];
-      }
-    })
-  )
+const allJavaCategories: Category[] = enhanceJavaCategories(
+  javaModules.flatMap((m) => m.categories)
 );
+
+const enhancedJavaModules: SubjectModule[] = javaModules.map((m) => ({
+  ...m,
+  categories: enhanceJavaCategories(m.categories),
+}));
 
 const totalJavaQuestions = allJavaCategories.reduce(
   (sum, c) =>
@@ -372,6 +369,6 @@ export const javaSubject: Subject = {
   totalQuestions: totalJavaQuestions,
   color: "#f89820",
   gradient: "linear-gradient(135deg, #f89820 0%, #e76f00 100%)",
-  modules: javaModules,
+  modules: enhancedJavaModules,
   categories: allJavaCategories,
 };

@@ -6,6 +6,7 @@ import CodeBlock from "./CodeBlock";
 import FlowDiagram from "./FlowDiagram";
 import HLDArchitectureFlow from "./HLDArchitectureFlow";
 import LLDClassDiagramComponent from "./LLDClassDiagram";
+import SDConceptVisualizer from "./systemdesign/SDConceptVisualizer";
 import TableView, { parseTableData } from "./TableView";
 import { useBookmarks } from "./BookmarkProvider";
 import FormattedText, { formatInlineText } from "./FormattedText";
@@ -285,6 +286,15 @@ export default function QuestionCard({
             </div>
           )}
 
+          {/* Interactive Visual Diagrams (Sequence, Dual-Topology, Topology, Pipeline) */}
+          {question.answer.visualDiagrams && question.answer.visualDiagrams.length > 0 && (
+            <div className="dsa-vertical-stack" style={{ marginTop: "16px" }}>
+              {question.answer.visualDiagrams.map((vd, vIdx) => (
+                <SDConceptVisualizer key={vIdx} diagram={vd} />
+              ))}
+            </div>
+          )}
+
           {/* HLD: Working Network Flow (Client -> Gateway -> App -> Redis -> Kafka -> DB) */}
           {question.answer.hldNetworkFlow && (
             <div className="arch-view-wrapper" style={{ marginTop: "16px" }}>
@@ -357,10 +367,14 @@ export default function QuestionCard({
             )
           )}
 
-          {/* Fallback for general questions with flowDiagram only */}
-          {!question.answer.hldNetworkFlow && !question.answer.classDiagram && question.answer.flowDiagram && (
-            <FlowDiagram diagram={question.answer.flowDiagram} />
-          )}
+          {/* Fallback for non-Concept questions that only define flowDiagram */}
+          {question.questionType !== "Concept" &&
+            !question.answer.visualDiagrams?.length &&
+            !question.answer.hldNetworkFlow &&
+            !question.answer.classDiagram &&
+            question.answer.flowDiagram && (
+              <FlowDiagram diagram={question.answer.flowDiagram} />
+            )}
         </div>
 
         {question.answer.internalWorking && (

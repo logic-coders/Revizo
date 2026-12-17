@@ -12,6 +12,7 @@ import {
   msDiscoveryAndResilienceAdditions,
   msFundamentalsAdditions,
 } from "./microservices/phase1-expansions";
+import { enhanceMicroservicesCategories } from "./microservices/ms-topic-organizer";
 
 function extractSubTopic(cat: Category, subTopicId: string): SubTopic {
   const found = cat.subTopics.find((st) => st.id === subTopicId);
@@ -244,7 +245,14 @@ export const microservicesModules: SubjectModule[] = [
   },
 ];
 
-const categories: Category[] = microservicesModules.flatMap((m) => m.categories);
+const categories: Category[] = enhanceMicroservicesCategories(
+  microservicesModules.flatMap((m) => m.categories)
+);
+
+const enhancedMicroservicesModules: SubjectModule[] = microservicesModules.map((m) => ({
+  ...m,
+  categories: enhanceMicroservicesCategories(m.categories),
+}));
 
 const totalQuestions = categories.reduce(
   (sum, cat) =>
@@ -265,6 +273,6 @@ export const microservicesSubject: Subject = {
   totalQuestions,
   color: "#06b6d4",
   gradient: "linear-gradient(135deg, #06b6d4 0%, #6366f1 100%)",
-  modules: microservicesModules,
+  modules: enhancedMicroservicesModules,
   categories,
 };
