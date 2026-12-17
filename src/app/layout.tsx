@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AuthProvider } from "@/components/AuthProvider";
 import { BookmarkProvider } from "@/components/BookmarkProvider";
 import Header from "@/components/Header";
 import type { Viewport } from "next";
@@ -42,10 +43,12 @@ export default function RootLayout({
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <body>
         <ThemeProvider>
-          <BookmarkProvider>
-            <Header />
-            <main className="main-content">{children}</main>
-          </BookmarkProvider>
+          <AuthProvider>
+            <BookmarkProvider>
+              <Header />
+              <main className="main-content">{children}</main>
+            </BookmarkProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

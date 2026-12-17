@@ -11,7 +11,7 @@ export const s3Client = new S3Client({
   },
 });
 
-export const BUCKET_NAME = process.env.S3_BUCKET_NAME || "revizo-content";
+export const BUCKET_NAME = process.env.S3_BUCKET_NAME || process.env.AWS_BUCKET_NAME || "revizo-content";
 
 export async function uploadToS3(key: string, body: string, contentType: string = "application/json") {
   const putCmd = new PutObjectCommand({
