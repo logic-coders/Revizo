@@ -613,7 +613,7 @@ export const springBootVisualDiagrams: Record<string, SDVisualDiagram[]> = {
       kind: "sequence",
       title: "Spring `@TransactionalEventListener` Safe Event Dispatch",
       subtitle: "Waiting until DB COMMIT succeeds before sending emails or Kafka messages",
-      actors: ["OrderService", "PostgreSQL Tx", "EventPublisher", "@TransactionalEventListener"],
+      actors: ["OrderService", "PostgreSQL Tx", "EventPublisher", "@Transactional EventListener"],
       messages: [
         {
           step: 1,

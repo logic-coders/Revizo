@@ -8,8 +8,9 @@ import { kafkaSubject } from "./kafka-data";
 import { aiMlSubject } from "./aiml-data";
 import { pythonSubject } from "./python-data";
 import { redisSubject } from "./redis-data";
+import { applyCompanySourceTags } from "./company-interviews/source-tags";
 
-export const subjects: Subject[] = [
+export const subjects: Subject[] = applyCompanySourceTags([
   javaSubject,
   springBootSubject,
   microservicesSubject,
@@ -19,7 +20,7 @@ export const subjects: Subject[] = [
   aiMlSubject,
   pythonSubject,
   redisSubject,
-];
+]);
 
 const LEGACY_SUBJECT_ALIASES: Record<string, string> = {
   "java-core": "java",

@@ -17,6 +17,7 @@ export default function Header() {
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const isCoreCS = pathname?.startsWith("/core-cs");
+  const isCompanies = pathname?.startsWith("/company-interviews");
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -73,7 +74,7 @@ export default function Header() {
             <nav className="header-nav" aria-label="Primary Sections">
               <Link
                 href="/"
-                className={`header-nav-link ${!isCoreCS ? "active" : ""}`}
+                className={`header-nav-link ${!isCoreCS && !isCompanies ? "active" : ""}`}
               >
                 Interview Prep
               </Link>
@@ -83,6 +84,12 @@ export default function Header() {
               >
                 Core CS
                 <span className="header-nav-pill">8 Subjects</span>
+              </Link>
+              <Link
+                href="/company-interviews/"
+                className={`header-nav-link ${isCompanies ? "active" : ""}`}
+              >
+                Companies
               </Link>
             </nav>
           </div>

@@ -16,7 +16,54 @@ const TONE_HEX: Record<string, string> = {
   neutral: "#94a3b8",
 };
 
-function renderNodeIconSvg(shape: SDTopologyNode["shape"], stroke: string) {
+/**
+ * Splits text onto at most `maxLines` lines at word boundaries so SVG labels
+ * never spill outside their pill/box or collide with neighboring shapes.
+ */
+function wrapSvgText(text: string, maxChars: number, maxLines = 2): string[] {
+  const cleaned = text.trim();
+  if (!cleaned) return [""];
+  if (cleaned.length <= maxChars) return [cleaned];
+
+  const words = cleaned.split(/\s+/);
+  const lines: string[] = [];
+  let current = "";
+
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars) {
+      current = candidate;
+    } else if (!current) {
+      // Single very long token (e.g. annotation/property name): keep intact on line unless overflow
+      if (lines.length === maxLines - 1) {
+        const rest = [word, ...words.slice(i + 1)].join(" ");
+        lines.push(rest.length > maxChars + 4 ? `${rest.slice(0, maxChars + 1)}…` : rest);
+        return lines;
+      }
+      lines.push(word);
+    } else {
+      lines.push(current);
+      if (lines.length === maxLines - 1) {
+        const rest = words.slice(i).join(" ");
+        lines.push(rest.length > maxChars + 4 ? `${rest.slice(0, maxChars + 1)}…` : rest);
+        return lines;
+      }
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines.slice(0, maxLines);
+}
+
+function getBoxedShapeWidth(node: SDTopologyNode): number {
+  const labelW = node.label.length * 6.8 + 24;
+  const subW = node.sub ? node.sub.length * 5.6 + 20 : 0;
+  const baseW = node.shape === "queue" ? 88 : node.shape === "shield" ? 84 : 76;
+  return Math.max(baseW, Math.min(180, Math.max(labelW, subW)));
+}
+
+function renderNodeIconSvg(shape: SDTopologyNode["shape"], stroke: string, boxW?: number) {
   switch (shape) {
     case "client":
       return (
@@ -58,31 +105,37 @@ function renderNodeIconSvg(shape: SDTopologyNode["shape"], stroke: string) {
           <path d="M2,28 C2,32 46,32 46,28" fill="none" stroke={stroke} strokeWidth="1.4" opacity="0.65" />
         </g>
       );
-    case "cache":
+    case "cache": {
+      const w = boxW || 76;
       return (
-        <g transform="translate(-38, -20)">
-          <rect x="0" y="0" width="76" height="36" rx="8" fill="#141418" stroke={stroke} strokeWidth="2.2" />
+        <g transform={`translate(${-w / 2}, -20)`}>
+          <rect x="0" y="0" width={w} height="38" rx="8" fill="#141418" stroke={stroke} strokeWidth="2.2" />
         </g>
       );
-    case "queue":
+    }
+    case "queue": {
+      const w = boxW || 88;
       return (
-        <g transform="translate(-44, -18)">
-          <rect x="0" y="0" width="88" height="34" rx="6" fill="#141418" stroke={stroke} strokeWidth="2.2" />
-          <line x1="22" y1="0" x2="22" y2="34" stroke={stroke} strokeWidth="1.3" opacity="0.5" />
-          <line x1="44" y1="0" x2="44" y2="34" stroke={stroke} strokeWidth="1.3" opacity="0.5" />
-          <line x1="66" y1="0" x2="66" y2="34" stroke={stroke} strokeWidth="1.3" opacity="0.5" />
+        <g transform={`translate(${-w / 2}, -19)`}>
+          <rect x="0" y="0" width={w} height="36" rx="6" fill="#141418" stroke={stroke} strokeWidth="2.2" />
+          <line x1={w * 0.25} y1="0" x2={w * 0.25} y2="36" stroke={stroke} strokeWidth="1.2" opacity="0.35" />
+          <line x1={w * 0.5} y1="0" x2={w * 0.5} y2="36" stroke={stroke} strokeWidth="1.2" opacity="0.35" />
+          <line x1={w * 0.75} y1="0" x2={w * 0.75} y2="36" stroke={stroke} strokeWidth="1.2" opacity="0.35" />
         </g>
       );
-    case "shield":
+    }
+    case "shield": {
+      const w = boxW || 84;
       return (
-        <g transform="translate(-42, -20)">
-          <rect x="0" y="0" width="84" height="36" rx="9" fill="#141418" stroke={stroke} strokeWidth="2.4" />
+        <g transform={`translate(${-w / 2}, -20)`}>
+          <rect x="0" y="0" width={w} height="38" rx="9" fill="#141418" stroke={stroke} strokeWidth="2.4" />
         </g>
       );
+    }
   }
 }
 
-function getNodeRadiusOffset(shape: SDTopologyNode["shape"]): { rx: number; ry: number } {
+function getNodeRadiusOffset(shape: SDTopologyNode["shape"], dynamicBoxW?: number): { rx: number; ry: number } {
   switch (shape) {
     case "cloud":
       return { rx: 48, ry: 28 };
@@ -91,9 +144,9 @@ function getNodeRadiusOffset(shape: SDTopologyNode["shape"]): { rx: number; ry: 
     case "client":
       return { rx: 32, ry: 26 };
     case "queue":
-      return { rx: 50, ry: 24 };
     case "shield":
-      return { rx: 48, ry: 24 };
+    case "cache":
+      return { rx: (dynamicBoxW ? dynamicBoxW / 2 : 46) + 6, ry: 25 };
     default:
       return { rx: 44, ry: 26 };
   }
@@ -304,8 +357,18 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               const len = Math.hypot(dx, dy) || 1;
               const ux = dx / len;
               const uy = dy / len;
-              const offA = getNodeRadiusOffset(a.shape);
-              const offB = getNodeRadiusOffset(b.shape);
+              const offA = getNodeRadiusOffset(
+                a.shape,
+                a.shape === "cache" || a.shape === "queue" || a.shape === "shield"
+                  ? getBoxedShapeWidth(a)
+                  : undefined
+              );
+              const offB = getNodeRadiusOffset(
+                b.shape,
+                b.shape === "cache" || b.shape === "queue" || b.shape === "shield"
+                  ? getBoxedShapeWidth(b)
+                  : undefined
+              );
               const padStart = Math.abs(ux) * offA.rx + Math.abs(uy) * offA.ry;
               const padEnd = Math.abs(ux) * offB.rx + Math.abs(uy) * offB.ry;
               const x1 = a.x + ux * padStart;
@@ -362,6 +425,10 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               const stroke = TONE_HEX[tone];
               const dimmed = activeNodes ? !isActive : false;
               const isBoxedText = node.shape === "cloud" || node.shape === "cache" || node.shape === "queue" || node.shape === "shield";
+              const dynW =
+                node.shape === "cache" || node.shape === "queue" || node.shape === "shield"
+                  ? getBoxedShapeWidth(node)
+                  : undefined;
 
               return (
                 <g
@@ -372,7 +439,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                   {isActive && (
                     <circle cx={0} cy={0} r={42} fill="none" stroke="#38bdf8" strokeWidth={1.2} strokeDasharray="4 3" opacity={0.65} />
                   )}
-                  {renderNodeIconSvg(node.shape, stroke)}
+                  {renderNodeIconSvg(node.shape, stroke, dynW)}
                   {node.shape === "cloud" ? (
                     <text x="0" y="2" textAnchor="middle" fontSize="11.5" fontWeight="750" fill="#f8fafc">
                       {node.label}
@@ -414,10 +481,33 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
   }
 
   if (diagram.kind === "resolution-flow") {
-    const rowH = 74;
+    const hasBypass = (diagram.bypassPaths?.length ?? 0) > 0;
+    const W = hasBypass ? 920 : 820;
     const topPad = 24;
-    const W = 790;
-    const H = topPad + diagram.steps.length * rowH + 16;
+    const actorBoxW = 204;
+    const circleX = 248;
+    const pillX = 278;
+    const pillW = hasBypass ? 356 : 520;
+    const maxActionChars = hasBypass ? 46 : 68;
+    const rowLayouts = diagram.steps.map((st) => {
+      const actionLines = wrapSvgText(st.actionTitle, maxActionChars, 3);
+      const actorLines = wrapSvgText(st.actorLabel, 22, 2);
+      const subLines = st.actorSub ? wrapSvgText(st.actorSub, 27, 2) : [];
+      const pillH = actionLines.length === 1 ? 36 : actionLines.length === 2 ? 50 : 64;
+      const actorH = Math.max(46, (actorLines.length + subLines.length) * 14 + 14);
+      const boxH = Math.max(pillH, actorH);
+      return { st, actionLines, actorLines, subLines, pillH, actorH, boxH };
+    });
+
+    const rowCenters: number[] = [];
+    let cursorY = topPad;
+    for (let i = 0; i < rowLayouts.length; i++) {
+      const half = rowLayouts[i].boxH / 2;
+      rowCenters.push(cursorY + half);
+      const gap = i < rowLayouts.length - 1 && rowLayouts[i].st.edgeToNextLabel ? 38 : 26;
+      cursorY += rowLayouts[i].boxH + gap;
+    }
+    const H = cursorY + 14;
     const activeStepNum = diagram.steps[stepIdx]?.step;
 
     return (
@@ -456,77 +546,117 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               </marker>
             </defs>
 
-            {diagram.steps.map((st, idx) => {
-              const cy = topPad + idx * rowH + 22;
+            {rowLayouts.map(({ st, actionLines, actorLines, subLines, pillH, actorH }, idx) => {
+              const cy = rowCenters[idx];
               const isAct = activeStepNum === st.step;
-              const nextY = topPad + (idx + 1) * rowH + 22;
+              const nextY = rowCenters[idx + 1];
+              const edgeMidY = nextY !== undefined ? (cy + actorH / 2 + (nextY - rowLayouts[idx + 1].actorH / 2)) / 2 : 0;
+              const totalActorTextH = (actorLines.length + subLines.length) * 13;
+              const actorTextStartY = cy - totalActorTextH / 2 + 10;
 
               return (
-                <g key={st.step} opacity={isAct ? 1 : 0.72}>
+                <g key={st.step} opacity={isAct ? 1 : 0.78}>
                   <rect
                     x={14}
-                    y={cy - 21}
-                    width={194}
-                    height={42}
+                    y={cy - actorH / 2}
+                    width={actorBoxW}
+                    height={actorH}
                     rx={8}
                     fill="#141418"
                     stroke={isAct ? "#38bdf8" : "#334155"}
                     strokeWidth={isAct ? 2.2 : 1.2}
                   />
-                  <text x={28} y={cy + 4} fontSize="15">
+                  <text x={28} y={cy + 5} fontSize="15">
                     {st.actorIcon}
                   </text>
-                  <text x={52} y={cy - 2} fontSize="11.2" fontWeight="700" fill="#f8fafc">
-                    {st.actorLabel}
-                  </text>
-                  {st.actorSub && (
-                    <text x={52} y={cy + 13} fontSize="9.5" fill="#94a3b8">
-                      {st.actorSub}
+                  {actorLines.map((ln, lIdx) => (
+                    <text
+                      key={`a-${lIdx}`}
+                      x={52}
+                      y={actorTextStartY + lIdx * 13}
+                      fontSize="11"
+                      fontWeight="700"
+                      fill="#f8fafc"
+                    >
+                      {ln}
                     </text>
-                  )}
+                  ))}
+                  {subLines.map((ln, lIdx) => (
+                    <text
+                      key={`s-${lIdx}`}
+                      x={52}
+                      y={actorTextStartY + (actorLines.length + lIdx) * 13}
+                      fontSize="9.3"
+                      fill="#94a3b8"
+                    >
+                      {ln}
+                    </text>
+                  ))}
 
                   <circle
-                    cx={240}
+                    cx={circleX}
                     cy={cy}
                     r={14}
                     fill={isAct ? "#22c55e" : "#1e293b"}
                     stroke="#38bdf8"
                     strokeWidth={isAct ? 2.4 : 1.5}
                   />
-                  <text x={240} y={cy + 4} textAnchor="middle" fontSize="12" fontWeight="800" fill="#ffffff">
+                  <text x={circleX} y={cy + 4} textAnchor="middle" fontSize="12" fontWeight="800" fill="#ffffff">
                     {st.step}
                   </text>
 
                   <rect
-                    x={266}
-                    y={cy - 17}
-                    width={254}
-                    height={34}
-                    rx={17}
+                    x={pillX}
+                    y={cy - pillH / 2}
+                    width={pillW}
+                    height={pillH}
+                    rx={Math.min(18, pillH / 2)}
                     fill="url(#resPillGrad)"
-                    opacity={isAct ? 1 : 0.72}
+                    opacity={isAct ? 1 : 0.78}
                     stroke={isAct ? "#ffffff" : "none"}
                     strokeWidth={1.6}
                   />
-                  <text x={393} y={cy + 4} textAnchor="middle" fontSize="12" fontWeight="750" fill="#04121d">
-                    {st.actionTitle}
-                  </text>
+                  {actionLines.map((ln, lIdx) => (
+                    <text
+                      key={`t-${lIdx}`}
+                      x={pillX + pillW / 2}
+                      y={cy - ((actionLines.length - 1) * 14) / 2 + lIdx * 14 + 4}
+                      textAnchor="middle"
+                      fontSize="11.4"
+                      fontWeight="750"
+                      fill="#04121d"
+                    >
+                      {ln}
+                    </text>
+                  ))}
 
-                  {idx < diagram.steps.length - 1 && (
+                  {idx < rowLayouts.length - 1 && (
                     <g>
                       <line
-                        x1={240}
+                        x1={circleX}
                         y1={cy + 16}
-                        x2={240}
+                        x2={circleX}
                         y2={nextY - 17}
                         stroke="#38bdf8"
                         strokeWidth={2}
                         markerEnd="url(#res-down-arr)"
                       />
                       {st.edgeToNextLabel && (
-                        <text x={252} y={(cy + nextY) / 2 + 3} fontSize="10" fontWeight="600" fill="#cbd5e1">
-                          {st.edgeToNextLabel}
-                        </text>
+                        <g transform={`translate(${circleX + 18}, ${edgeMidY})`}>
+                          <rect
+                            x={-4}
+                            y={-9}
+                            width={Math.max(64, st.edgeToNextLabel.length * 6 + 14)}
+                            height={18}
+                            rx={4}
+                            fill="#0b0b0e"
+                            stroke="#1e293b"
+                            strokeWidth={0.8}
+                          />
+                          <text x={3} y={3.5} fontSize="9.8" fontWeight="650" fill="#cbd5e1">
+                            {st.edgeToNextLabel}
+                          </text>
+                        </g>
                       )}
                     </g>
                   )}
@@ -538,29 +668,51 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               const fromIdx = diagram.steps.findIndex((s) => s.step === bp.fromStep);
               const toIdx = diagram.steps.findIndex((s) => s.step === bp.toStep);
               if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return null;
-              const yStart = topPad + fromIdx * rowH + 22;
-              const yEnd = topPad + toIdx * rowH + 22;
-              const railX = 562 + bIdx * 16;
-              const pillW = Math.max(150, Math.min(200, bp.label.length * 6.5 + 20));
-              const pillX = Math.min(railX + 10, W - pillW - 8);
+              const yStart = rowCenters[fromIdx];
+              const yEnd = rowCenters[toIdx];
+              const pillRight = pillX + pillW;
+              const railX = pillRight + 32 + bIdx * 18;
+              const bpLines = wrapSvgText(bp.label, 27, 3);
+              const bpPillW = Math.max(150, Math.min(220, Math.max(...bpLines.map((l) => l.length)) * 6.3 + 22));
+              const bpPillH = bpLines.length === 1 ? 26 : bpLines.length * 14 + 12;
+              const bpPillX = Math.min(railX + 12, W - bpPillW - 10);
               const color = bp.tone === "warn" ? "#f59e0b" : "#22c55e";
               const marker = bp.tone === "warn" ? "url(#res-bypass-warn)" : "url(#res-bypass-ok)";
-              const midY = (yStart + yEnd) / 2 + bIdx * 14;
+              const midY = (yStart + yEnd) / 2 + bIdx * 16;
 
               return (
                 <g key={bIdx}>
                   <path
-                    d={`M 522 ${yStart} L ${railX - 10} ${yStart} Q ${railX} ${yStart} ${railX} ${yStart + 10} L ${railX} ${yEnd - 10} Q ${railX} ${yEnd} ${railX - 10} ${yEnd} L 524 ${yEnd}`}
+                    d={`M ${pillRight + 2} ${yStart} L ${railX - 10} ${yStart} Q ${railX} ${yStart} ${railX} ${yStart + 10} L ${railX} ${yEnd - 10} Q ${railX} ${yEnd} ${railX - 10} ${yEnd} L ${pillRight + 4} ${yEnd}`}
                     fill="none"
                     stroke={color}
-                    strokeWidth={2.4}
+                    strokeWidth={2.2}
                     className="uml-edge-animated"
                     markerEnd={marker}
                   />
-                  <rect x={pillX} y={midY - 12} width={pillW} height={24} rx={6} fill="#0b0b0e" stroke={color} strokeWidth={1.2} />
-                  <text x={pillX + pillW / 2} y={midY + 4} textAnchor="middle" fontSize="10.2" fontWeight="700" fill={color}>
-                    {bp.label}
-                  </text>
+                  <rect
+                    x={bpPillX}
+                    y={midY - bpPillH / 2}
+                    width={bpPillW}
+                    height={bpPillH}
+                    rx={6}
+                    fill="#0b0b0e"
+                    stroke={color}
+                    strokeWidth={1.2}
+                  />
+                  {bpLines.map((ln, lIdx) => (
+                    <text
+                      key={`bp-${lIdx}`}
+                      x={bpPillX + bpPillW / 2}
+                      y={midY - ((bpLines.length - 1) * 13) / 2 + lIdx * 13 + 3.5}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fontWeight="700"
+                      fill={color}
+                    >
+                      {ln}
+                    </text>
+                  ))}
                 </g>
               );
             })}
@@ -575,11 +727,31 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
   }
 
   if (diagram.kind === "sequence") {
-    const W = 740;
     const colCount = Math.max(2, diagram.actors.length);
+    const W = Math.max(780, colCount * 195);
     const xStep = W / colCount;
     const xPos = (i: number) => xStep * i + xStep / 2;
-    const H = 80 + diagram.messages.length * 56;
+    const msgLayouts = diagram.messages.map((msg) => {
+      const labelStr = `${msg.step}. ${msg.label}`;
+      const labelLines = wrapSvgText(labelStr, 60, 2);
+      const maxLabelLen = Math.max(...labelLines.map((l) => l.length));
+      const pillW = Math.max(190, Math.min(W - 40, maxLabelLen * 6.5 + 28));
+      const pillH = labelLines.length > 1 ? 34 : 22;
+      const noteLines = msg.note ? wrapSvgText(msg.note, 72, 2) : [];
+      const maxNoteLen = noteLines.length ? Math.max(...noteLines.map((l) => l.length)) : 0;
+      const noteW = noteLines.length ? Math.min(W - 36, maxNoteLen * 5.8 + 20) : 0;
+      const noteH = noteLines.length > 1 ? 28 : noteLines.length === 1 ? 18 : 0;
+      const blockH = pillH + 14 + noteH + 26;
+      return { msg, labelLines, pillW, pillH, noteLines, noteW, noteH, blockH };
+    });
+
+    const rowYs: number[] = [];
+    let seqY = 90;
+    for (const ml of msgLayouts) {
+      rowYs.push(seqY + ml.pillH / 2);
+      seqY += ml.blockH;
+    }
+    const H = seqY + 18;
     const activeMsg = diagram.messages[stepIdx];
 
     return (
@@ -608,32 +780,43 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
 
             {diagram.actors.map((actor, idx) => {
               const cx = xPos(idx);
-              const boxW = Math.min(164, xStep - 16);
+              const boxW = Math.min(180, xStep - 14);
+              const actorLines = wrapSvgText(actor, 22, 2);
+              const boxH = 44;
               return (
                 <g key={idx}>
-                  <rect x={cx - boxW / 2} y={12} width={boxW} height={34} rx={8} fill="#141418" stroke="#38bdf8" strokeWidth={1.8} />
-                  <text x={cx} y={33} textAnchor="middle" fontSize="11.2" fontWeight="750" fill="#f8fafc">
-                    {actor}
-                  </text>
-                  <line x1={cx} y1={46} x2={cx} y2={H - 12} stroke="#334155" strokeWidth={1.5} strokeDasharray="4 4" />
+                  <rect x={cx - boxW / 2} y={12} width={boxW} height={boxH} rx={8} fill="#141418" stroke="#38bdf8" strokeWidth={1.8} />
+                  {actorLines.map((ln, lIdx) => (
+                    <text
+                      key={`ac-${lIdx}`}
+                      x={cx}
+                      y={12 + boxH / 2 - ((actorLines.length - 1) * 13) / 2 + lIdx * 13 + 4}
+                      textAnchor="middle"
+                      fontSize="10.8"
+                      fontWeight="750"
+                      fill="#f8fafc"
+                    >
+                      {ln}
+                    </text>
+                  ))}
+                  <line x1={cx} y1={12 + boxH} x2={cx} y2={H - 12} stroke="#334155" strokeWidth={1.5} strokeDasharray="4 4" />
                 </g>
               );
             })}
 
-            {diagram.messages.map((msg, mIdx) => {
-              const y = 82 + mIdx * 54;
+            {msgLayouts.map(({ msg, labelLines, pillW, pillH, noteLines, noteW, noteH }, mIdx) => {
+              const y = rowYs[mIdx];
               const x1 = xPos(msg.from);
               const x2 = xPos(msg.to);
-              const labelStr = `${msg.step}. ${msg.label}`;
-              const pillW = Math.max(180, Math.min(350, labelStr.length * 6.6 + 24));
               const rawMidX = msg.from === msg.to ? x1 + 65 : (x1 + x2) / 2;
-              const midX = Math.max(pillW / 2 + 8, Math.min(W - pillW / 2 - 8, rawMidX));
+              const midX = Math.max(pillW / 2 + 12, Math.min(W - pillW / 2 - 12, rawMidX));
+              const noteMidX = Math.max(noteW / 2 + 12, Math.min(W - noteW / 2 - 12, rawMidX));
               const isAct = mIdx === stepIdx;
               const tone = msg.tone || "accent";
               const color = TONE_HEX[tone];
 
               return (
-                <g key={mIdx} opacity={isAct ? 1 : 0.55}>
+                <g key={mIdx} opacity={isAct ? 1 : 0.62}>
                   {msg.from === msg.to ? (
                     <path
                       d={`M ${x1} ${y - 6} C ${x1 + 48} ${y - 6}, ${x1 + 48} ${y + 14}, ${x1 + 4} ${y + 14}`}
@@ -654,14 +837,53 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                       markerEnd={`url(#sd-seq-${tone})`}
                     />
                   )}
-                  <rect x={midX - pillW / 2} y={y - 23} width={pillW} height={18} rx={4} fill="#0b1220" stroke={isAct ? color : "#1e293b"} strokeWidth={0.9} />
-                  <text x={midX} y={y - 10} textAnchor="middle" fontSize="10.8" fontWeight="750" fill={color}>
-                    {labelStr}
-                  </text>
-                  {msg.note && (
-                    <text x={midX} y={y + 14} textAnchor="middle" fontSize="10" fill="#cbd5e1">
-                      {msg.note}
+                  <rect
+                    x={midX - pillW / 2}
+                    y={y - pillH - 6}
+                    width={pillW}
+                    height={pillH}
+                    rx={5}
+                    fill="#0b1220"
+                    stroke={isAct ? color : "#1e293b"}
+                    strokeWidth={isAct ? 1.2 : 0.9}
+                  />
+                  {labelLines.map((ln, lIdx) => (
+                    <text
+                      key={`ml-${lIdx}`}
+                      x={midX}
+                      y={y - pillH / 2 - 6 - ((labelLines.length - 1) * 13) / 2 + lIdx * 13 + 4}
+                      textAnchor="middle"
+                      fontSize="10.6"
+                      fontWeight="750"
+                      fill={color}
+                    >
+                      {ln}
                     </text>
+                  ))}
+                  {noteLines.length > 0 && (
+                    <g>
+                      <rect
+                        x={noteMidX - noteW / 2}
+                        y={y + 6}
+                        width={noteW}
+                        height={noteH}
+                        rx={4}
+                        fill="#0b0f19"
+                        opacity={0.94}
+                      />
+                      {noteLines.map((ln, lIdx) => (
+                        <text
+                          key={`mn-${lIdx}`}
+                          x={noteMidX}
+                          y={y + 6 + noteH / 2 - ((noteLines.length - 1) * 12) / 2 + lIdx * 12 + 3.5}
+                          textAnchor="middle"
+                          fontSize="9.8"
+                          fill="#cbd5e1"
+                        >
+                          {ln}
+                        </text>
+                      ))}
+                    </g>
                   )}
                 </g>
               );
@@ -729,12 +951,31 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                   />
                   {/* Left Protocol Badge */}
                   <rect x={18} y={y + 12} width={174} height={58} rx={8} fill="#141418" stroke={laneColor} strokeWidth={1.3} />
-                  <text x={105} y={y + 35} textAnchor="middle" fontSize="11.4" fontWeight="800" fill={laneColor}>
-                    {lane.name}
-                  </text>
-                  <text x={105} y={y + 54} textAnchor="middle" fontSize="9.8" fill="#94a3b8">
-                    {lane.sub}
-                  </text>
+                  {wrapSvgText(lane.name, 22, 2).map((ln, lIdx, arr) => (
+                    <text
+                      key={`ln-${lIdx}`}
+                      x={105}
+                      y={y + 32 - ((arr.length - 1) * 12) / 2 + lIdx * 12}
+                      textAnchor="middle"
+                      fontSize="11"
+                      fontWeight="800"
+                      fill={laneColor}
+                    >
+                      {ln}
+                    </text>
+                  ))}
+                  {wrapSvgText(lane.sub, 27, 2).map((ln, lIdx, arr) => (
+                    <text
+                      key={`ls-${lIdx}`}
+                      x={105}
+                      y={y + 54 - ((arr.length - 1) * 10) / 2 + lIdx * 10}
+                      textAnchor="middle"
+                      fontSize="9.4"
+                      fill="#94a3b8"
+                    >
+                      {ln}
+                    </text>
+                  ))}
 
                   {/* Track line Client -> Server */}
                   <line
@@ -758,34 +999,56 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                         : pkt.state === "wait"
                         ? "#94a3b8"
                         : "#22c55e";
-                    const pw = Math.max(88, Math.min(slotW - 14, pkt.label.length * 6.5 + 18));
+                    const pktLines = wrapSvgText(pkt.label, 14, 2);
+                    const pw = Math.max(88, Math.min(slotW - 10, Math.max(...pktLines.map((l) => l.length)) * 6.5 + 18));
                     const px = trackStart + 6 + pIdx * slotW + (slotW - pw) / 2;
+                    const ph = pktLines.length > 1 ? 42 : 34;
 
                     return (
                       <g key={pIdx}>
                         <rect
                           x={px}
-                          y={y + 24}
+                          y={y + 41 - ph / 2}
                           width={pw}
-                          height={34}
+                          height={ph}
                           rx={6}
                           fill="#141418"
                           stroke={pColor}
                           strokeWidth={1.8}
                         />
-                        <text x={px + pw / 2} y={y + 45} textAnchor="middle" fontSize="10.5" fontWeight="750" fill={pColor}>
-                          {pkt.label}
-                        </text>
+                        {pktLines.map((ln, lIdx) => (
+                          <text
+                            key={`pk-${lIdx}`}
+                            x={px + pw / 2}
+                            y={y + 41 - ((pktLines.length - 1) * 12) / 2 + lIdx * 12 + 3.5}
+                            textAnchor="middle"
+                            fontSize="10.2"
+                            fontWeight="750"
+                            fill={pColor}
+                          >
+                            {ln}
+                          </text>
+                        ))}
                       </g>
                     );
                   })}
 
                   {/* Right Server Outcome Pill */}
-                  <rect x={666} y={y + 16} width={136} height={50} rx={8} fill="#141418" stroke={laneColor} strokeWidth={1.5} />
-                  <text x={734} y={y + 38} textAnchor="middle" fontSize="11" fontWeight="800" fill={laneColor}>
-                    {lane.verdict}
-                  </text>
-                  <text x={734} y={y + 54} textAnchor="middle" fontSize="9.5" fill="#cbd5e1">
+                  <rect x={666} y={y + 14} width={138} height={54} rx={8} fill="#141418" stroke={laneColor} strokeWidth={1.5} />
+                  {wrapSvgText(lane.verdict, 18, 2).map((ln, lIdx, arr) => (
+                    <text
+                      key={`lv-${lIdx}`}
+                      x={735}
+                      y={y + 34 - ((arr.length - 1) * 11) / 2 + lIdx * 11}
+                      textAnchor="middle"
+                      fontSize="10.6"
+                      fontWeight="800"
+                      fill={laneColor}
+                    >
+                      {ln}
+                    </text>
+                  ))}
+                  <text x={735} y={y + 56} textAnchor="middle" fontSize="9.3" fill="#cbd5e1">
                     {diagram.rightEntity}
                   </text>
                 </g>
@@ -832,8 +1095,18 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
             const len = Math.hypot(dx, dy) || 1;
             const ux = dx / len;
             const uy = dy / len;
-            const offA = getNodeRadiusOffset(a.shape);
-            const offB = getNodeRadiusOffset(b.shape);
+            const offA = getNodeRadiusOffset(
+              a.shape,
+              a.shape === "cache" || a.shape === "queue" || a.shape === "shield"
+                ? Math.min(130, getBoxedShapeWidth(a))
+                : undefined
+            );
+            const offB = getNodeRadiusOffset(
+              b.shape,
+              b.shape === "cache" || b.shape === "queue" || b.shape === "shield"
+                ? Math.min(130, getBoxedShapeWidth(b))
+                : undefined
+            );
             const padStart = (Math.abs(ux) * offA.rx + Math.abs(uy) * offA.ry) * nodeScale;
             const padEnd = (Math.abs(ux) * offB.rx + Math.abs(uy) * offB.ry) * nodeScale;
             const x1 = a.sx + ux * padStart;
@@ -889,10 +1162,14 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
 
           {scaledNodes.map((node) => {
             const stroke = TONE_HEX[panel.tone];
+            const dynBox =
+              node.shape === "cache" || node.shape === "queue" || node.shape === "shield"
+                ? Math.min(130, getBoxedShapeWidth(node))
+                : undefined;
             return (
               <g key={node.id} transform={`translate(${node.sx}, ${node.sy})`}>
                 <g transform={`scale(${nodeScale})`}>
-                  {renderNodeIconSvg(node.shape, stroke)}
+                  {renderNodeIconSvg(node.shape, stroke, dynBox)}
                   {node.shape === "cache" && (
                     <path d="M2,-10 L-5,1 L0,1 L-3,10 L5,-1 L0,-1 Z" fill={stroke} opacity="0.65" />
                   )}
@@ -900,11 +1177,20 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                     <path d="M0,-10 L10,-6 L10,1 C10,7 5,11 0,13 C-5,11 -10,7 -10,1 L-10,-6 Z" fill="none" stroke={stroke} strokeWidth="1.5" opacity="0.65" />
                   )}
                 </g>
-                <text x={0} y={31} textAnchor="middle" fontSize="11" fontWeight="750" fill="#f8fafc">
+                <rect
+                  x={-Math.max(54, Math.min(92, (node.label.length * 6.2 + 10) / 2))}
+                  y={21}
+                  width={Math.max(108, Math.min(184, node.label.length * 6.2 + 10))}
+                  height={node.sub ? 27 : 15}
+                  rx={4}
+                  fill="#0b0f19"
+                  opacity={0.85}
+                />
+                <text x={0} y={32} textAnchor="middle" fontSize="10.8" fontWeight="750" fill="#f8fafc">
                   {node.label}
                 </text>
                 {node.sub && (
-                  <text x={0} y={44} textAnchor="middle" fontSize="9.5" fill="#94a3b8">
+                  <text x={0} y={44} textAnchor="middle" fontSize="9.2" fill="#94a3b8">
                     {node.sub}
                   </text>
                 )}
@@ -1037,7 +1323,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
           )}
         </div>
         <div className="sd-svg-scroll">
-          <svg viewBox="0 0 700 310" className="sd-svg-canvas" role="img" aria-label={diagram.title}>
+          <svg viewBox="0 0 760 310" className="sd-svg-canvas" role="img" aria-label={diagram.title}>
             <circle cx={cx} cy={cy} r={r} fill="none" stroke="#38bdf8" strokeWidth={3} opacity={0.55} />
             <text x={cx} y={cy - 4} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#e2e8f0">
               0..2³² - 1
@@ -1064,23 +1350,24 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
             {(diagram.ringKeys || []).map((rk, idx) => {
               const p = polarToCartesian(cx, cy, r, rk.angleDeg);
               const isAct = idx === stepIdx;
+              const rowY = 44 + idx * 58;
               return (
-                <g key={idx} opacity={isAct ? 1 : 0.55}>
+                <g key={idx} opacity={isAct ? 1 : 0.58}>
                   <circle cx={p.x} cy={p.y} r={isAct ? 8 : 5} fill={isAct ? "#f59e0b" : "#22c55e"} stroke="#141418" strokeWidth={1.5} />
                   <rect
-                    x={385}
-                    y={52 + idx * 54}
-                    width={290}
-                    height={38}
+                    x={380}
+                    y={rowY}
+                    width={362}
+                    height={46}
                     rx={8}
                     fill="#141418"
                     stroke={isAct ? "#38bdf8" : "#334155"}
                     strokeWidth={isAct ? 2 : 1.1}
                   />
-                  <text x={402} y={75 + idx * 54} fontSize="11.5" fontWeight="750" fill={isAct ? "#f59e0b" : "#22c55e"}>
+                  <text x={396} y={rowY + 19} fontSize="11.2" fontWeight="750" fill={isAct ? "#f59e0b" : "#22c55e"}>
                     {rk.label}
                   </text>
-                  <text x={522} y={75 + idx * 54} fontSize="11" fill="#f8fafc">
+                  <text x={396} y={rowY + 36} fontSize="10.4" fill="#e2e8f0">
                     → {rk.target}
                   </text>
                 </g>

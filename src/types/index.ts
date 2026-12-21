@@ -388,6 +388,8 @@ export interface Question {
     | "Scenario-Based"
     | "Design-Based"
     | "Follow-Up";
+  /** Company or interview-source tags (e.g. "Deloitte Interview") */
+  sourceTags?: string[];
   answer: {
     quickAnswer: string;
     mentalModel: string;

@@ -148,6 +148,15 @@ export default function QuestionCard({
             {question.questionType && (
               <span className="dsa-pattern-chip">{question.questionType}</span>
             )}
+            {question.sourceTags?.map((tag) => (
+              <span
+                key={tag}
+                className="source-tag-badge"
+                title={`Reported in ${tag}`}
+              >
+                {tag}
+              </span>
+            ))}
             {isProject ? (
               <span className="project-badge">
                 <span className="project-badge-icon">📐</span>

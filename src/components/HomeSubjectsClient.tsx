@@ -56,10 +56,18 @@ export default function HomeSubjectsClient({ subjects, dsaMeta }: HomeSubjectsCl
 
   return (
     <>
-      <div className="section-header" style={{ flexWrap: "wrap", gap: "14px", marginBottom: "18px" }}>
-        <h2 className="section-title">Choose Your Subject</h2>
-        <span style={{ fontSize: "0.84rem", color: "var(--text-tertiary)" }}>
-          Showing {displayedCount} of {totalTracks} interview tracks
+      <div className="home-tracks-header">
+        <div className="home-tracks-header-left">
+          <span className="home-tracks-badge">
+            INTERVIEW TRACKS · TOPIC-WISE ROADMAPS
+          </span>
+          <h2 className="home-tracks-title">Choose Your Subject</h2>
+          <p className="home-tracks-subtitle">
+            Pick a track to master fundamentals, internals, interactive diagrams, and interview scenarios.
+          </p>
+        </div>
+        <span className="home-tracks-count">
+          Showing {displayedCount} of {totalTracks} tracks
         </span>
       </div>
 

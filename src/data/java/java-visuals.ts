@@ -525,7 +525,7 @@ export const javaVisualDiagrams: Record<string, SDVisualDiagram[]> = {
         ],
         edges: [
           { from: "st", to: "pc", label: "tracks instruction", tone: "accent" },
-          { from: "st", to: "nat", label: "deep recursion -> StackOverflowError", tone: "danger" },
+          { from: "st", to: "nat", label: "StackOverflowError", tone: "danger" },
         ],
         caption: "Automatically reclaimed when a method frame pops—zero GC overhead.",
       },
