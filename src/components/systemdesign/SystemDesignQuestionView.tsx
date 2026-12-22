@@ -5,6 +5,8 @@ import { CodeFileItem, Question } from "@/types";
 import CodeBlock from "@/components/CodeBlock";
 import FlowDiagram from "@/components/FlowDiagram";
 import HLDArchitectureFlow from "@/components/HLDArchitectureFlow";
+import HLDBlueprintDiagram from "@/components/systemdesign/HLDBlueprintDiagram";
+import DatabaseSchemaGrid from "@/components/systemdesign/DatabaseSchemaGrid";
 import LLDClassDiagramComponent from "@/components/LLDClassDiagram";
 import SDConceptVisualizer from "@/components/systemdesign/SDConceptVisualizer";
 import TableView, { parseTableData } from "@/components/TableView";
@@ -62,6 +64,7 @@ export default function SystemDesignQuestionView({
   const [tocOpen, setTocOpen] = useState(false);
   const [showBlueprint, setShowBlueprint] = useState(false);
   const [activeFileIdx, setActiveFileIdx] = useState(0);
+  const [hldArchTab, setHldArchTab] = useState<"blueprint" | "scaling">("blueprint");
 
   const javaFiles: CodeFileItem[] = useMemo(() => {
     if (question.answer.codeFiles && question.answer.codeFiles.length > 0) {
@@ -341,7 +344,33 @@ export default function SystemDesignQuestionView({
               </div>
               {hldNetwork ? (
                 <div style={{ marginTop: "10px" }}>
-                  <HLDArchitectureFlow network={hldNetwork} />
+                  {hldNetwork.blueprint ? (
+                    <>
+                      <div className="arch-view-tabs" style={{ marginBottom: "12px" }}>
+                        <button
+                          type="button"
+                          className={`arch-tab-btn ${hldArchTab === "blueprint" ? "active" : ""}`}
+                          onClick={() => setHldArchTab("blueprint")}
+                        >
+                          🗺️ Multi-Zone Blueprint (Client · Edge · App · Data · Async · Monitoring)
+                        </button>
+                        <button
+                          type="button"
+                          className={`arch-tab-btn ${hldArchTab === "scaling" ? "active" : ""}`}
+                          onClick={() => setHldArchTab("scaling")}
+                        >
+                          📈 Traffic Scaling View (1K → 100K → 1M)
+                        </button>
+                      </div>
+                      {hldArchTab === "blueprint" ? (
+                        <HLDBlueprintDiagram blueprint={hldNetwork.blueprint} />
+                      ) : (
+                        <HLDArchitectureFlow network={hldNetwork} />
+                      )}
+                    </>
+                  ) : (
+                    <HLDArchitectureFlow network={hldNetwork} />
+                  )}
                 </div>
               ) : (
                 <>
@@ -392,6 +421,12 @@ export default function SystemDesignQuestionView({
                   </ol>
                 </div>
               )}
+              {unifiedHld?.apiContracts && (
+                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
+                  <div className="dsa-intuition-label">API Contracts (HTTP Payloads, Status Codes &amp; Idempotency)</div>
+                  <FormattedText content={unifiedHld.apiContracts} />
+                </div>
+              )}
               {unifiedHld?.communicationAndDataFlow ? (
                 <FormattedText content={unifiedHld.communicationAndDataFlow} />
               ) : (
@@ -410,7 +445,7 @@ export default function SystemDesignQuestionView({
                 <div className="dsa-vertical-stack">
                   <div className="dsa-intuition-card dsa-depth-card">
                     <div className="dsa-intuition-label">Database Selection &amp; Schema</div>
-                    <FormattedText content={unifiedHld.databaseAndSchema} />
+                    <DatabaseSchemaGrid content={unifiedHld.databaseAndSchema} />
                   </div>
                   <div className="dsa-intuition-card dsa-depth-card">
                     <div className="dsa-intuition-label">Caching, CDN &amp; Messaging</div>

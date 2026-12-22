@@ -96,6 +96,56 @@ export interface HLDEvolutionStage {
   nodeScaleBadges?: Record<string, string>;
 }
 
+export interface HLDBlueprintStep {
+  num: number;
+  title: string;
+  detail: string;
+  zone: "CLIENT" | "EDGE" | "APP" | "DATA" | "ASYNC" | "MONITORING";
+}
+
+export interface HLDBlueprint {
+  title: string;
+  subtitle: string;
+  /** Example request shown below the mobile client (e.g. "POST /orders") */
+  clientRequestLabel: string;
+  /** CDN edge label (e.g. "Tokyo 12s → 1s") */
+  cdnMetric: string;
+  /** Rate limiter config & reject code (e.g. "10 tokens · +1/s", "429") */
+  rateLimitConfig: string;
+  rateLimitCode?: string;
+  /** External/downstream service guarded by Circuit Breaker */
+  downstreamService: string;
+  /** Server subtitle under the 3 app instances */
+  appSubtitle?: string;
+  /** Cache label + realistic key/TTL sample */
+  cacheLabel?: string;
+  cacheSample: string;
+  /** Shared store label + sample key (sessions, idempotency, distributed locks) */
+  sharedStoreLabel: string;
+  sharedStoreSample: string;
+  /** Shard router label + highlighted shard note (e.g. "order_id % 4", "shard #2") */
+  shardRouterLabel?: string;
+  shardCount?: number;
+  activeShardIndex?: number; // 0..3
+  activeShardNote: string;
+  /** Object storage note (e.g. "photos → CDN") */
+  objectStorageLabel?: string;
+  objectStorageNote: string;
+  /** Async message queue event name + workers label */
+  queueEventLabel: string;
+  queueName?: string;
+  workersLabel?: string;
+  /** Monitoring golden-signals caption */
+  monitoringNotes?: {
+    latency: string;
+    traffic: string;
+    errors: string;
+    saturation: string;
+  };
+  /** Step-by-step interactive narration matching numbered badges 1..6 + async/monitoring */
+  steps: HLDBlueprintStep[];
+}
+
 export interface HLDArchitectureNetwork {
   title: string;
   subtitle: string;
@@ -105,6 +155,7 @@ export interface HLDArchitectureNetwork {
   flowSteps: HLDRequestFlowStep[];
   pipelineStages?: HLDPipelineStage[];
   evolutionStages?: HLDEvolutionStage[];
+  blueprint?: HLDBlueprint;
 }
 
 export interface UMLClassAttribute {
@@ -345,6 +396,8 @@ export interface UnifiedHldSection {
   components: { name: string; responsibility: string }[];
   requestFlowSteps?: string[];
   communicationAndDataFlow: string;
+  /** Exact HTTP endpoints, JSON payloads, pagination cursors, idempotency headers & error status codes */
+  apiContracts?: string;
   databaseAndSchema: string;
   cachingAndMessaging: string;
   capAndConsistencyDecision?: string;

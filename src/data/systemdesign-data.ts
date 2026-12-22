@@ -38,6 +38,12 @@ import { hldClarityEnrichmentsPart2 } from "./systemdesign/hld-clarity-enrichmen
 import { atomicHldConcepts } from "./systemdesign/atomic-hld-concepts";
 import { atomicLldConcepts } from "./systemdesign/atomic-lld-concepts";
 import { atomicSystemDesignFollowUps } from "./systemdesign/atomic-followups";
+import { hldBlueprints } from "./systemdesign/hld-blueprints";
+import { hldBlueprintsPart2 } from "./systemdesign/hld-blueprints-part2";
+import { hldDbSchemaUpgrades } from "./systemdesign/hld-db-schemas";
+import { hldDbSchemasPart2 } from "./systemdesign/hld-db-schemas-part2";
+import { hldL5Part1 } from "./systemdesign/hld-l5-part1";
+import { hldL5Part2 } from "./systemdesign/hld-l5-part2";
 
 function extractSubTopic(cat: Category, subTopicId: string): SubTopic {
   const found = cat.subTopics.find((st) => st.id === subTopicId);
@@ -407,6 +413,38 @@ export const systemDesignModules: SubjectModule[] = [
 export const allSystemDesignCategories: Category[] = systemDesignModules.flatMap(
   (m) => m.categories
 );
+
+// Attach multi-zone wireframe HLD blueprints, horizontal-box DB schemas & L5 API/math/trade-off enrichments
+const allHldBlueprints = { ...hldBlueprints, ...hldBlueprintsPart2 };
+const allHldDbSchemas = { ...hldDbSchemaUpgrades, ...hldDbSchemasPart2 };
+const allHldL5 = { ...hldL5Part1, ...hldL5Part2 };
+
+unifiedPracticeCategory.subTopics.forEach((st) => {
+  st.questions.forEach((q) => {
+    const bp = allHldBlueprints[q.id];
+    if (bp && q.answer.hldNetworkFlow) {
+      q.answer.hldNetworkFlow.blueprint = bp;
+    }
+    const dbSchema = allHldDbSchemas[q.id];
+    if (dbSchema && q.answer.unifiedHld) {
+      q.answer.unifiedHld.databaseAndSchema = dbSchema;
+    }
+    const l5 = allHldL5[q.id];
+    if (l5 && q.answer.unifiedHld) {
+      q.answer.unifiedHld.apiContracts = l5.apiContracts;
+      q.answer.unifiedHld.bottlenecksAndTradeoffs = l5.deepTradeoffsAndFailures;
+      const cap = q.answer.unifiedHld.capacityBreakdown;
+      if (cap) {
+        const existing = new Set(cap.assumptionsAndMath);
+        for (const line of l5.byteMath) {
+          if (!existing.has(line)) {
+            cap.assumptionsAndMath.push(line);
+          }
+        }
+      }
+    }
+  });
+});
 
 const totalQuestions = allSystemDesignCategories.reduce(
   (sum, cat) => sum + cat.subTopics.reduce((s, st) => s + st.questions.length, 0),
