@@ -396,8 +396,14 @@ export interface UnifiedHldSection {
   components: { name: string; responsibility: string }[];
   requestFlowSteps?: string[];
   communicationAndDataFlow: string;
+  /** Clear explanation of why the API exists, who calls each endpoint, and what guarantees it enforces */
+  apiPurpose?: string;
+  /** Short crisp corner labels for each API contract box (e.g. "Book Ticket", "Checkout & Pay") */
+  apiCardTitles?: string[];
   /** Exact HTTP endpoints, JSON payloads, pagination cursors, idempotency headers & error status codes */
   apiContracts?: string;
+  /** Cross-repository deep-dive topic links for technical mechanisms used in this design */
+  deepConceptLinks?: { label: string; repo: string; href: string }[];
   databaseAndSchema: string;
   cachingAndMessaging: string;
   capAndConsistencyDecision?: string;

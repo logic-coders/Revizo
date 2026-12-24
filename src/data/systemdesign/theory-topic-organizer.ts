@@ -103,6 +103,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
         { subTopicId: "http-versions", title: "HTTP/1.1 vs HTTP/2 vs HTTP/3 (QUIC)", questionId: "hld-atomic-http-versions" },
         { subTopicId: "tcp-connection-pooling", title: "TCP Connection Pooling & HTTP Keep-Alive", questionId: "hld-atomic-conn-pool" },
         { subTopicId: "rest-vs-grpc-vs-graphql", title: "REST vs gRPC vs GraphQL", questionId: "hld-queue-3" },
+        { subTopicId: "api-design-contracts", title: "API Design, REST Contracts, Status Codes & Pagination", questionId: "hld-deep-api-design" },
         { subTopicId: "websockets-sse-long-polling", title: "WebSockets vs Server-Sent Events (SSE) vs Long Polling", questionId: "hld-atomic-websockets-sse" },
       ],
       lookup
@@ -114,6 +115,9 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
       [
         { subTopicId: "sql-vs-nosql", title: "SQL vs NoSQL Databases", questionId: "hld-db-2" },
         { subTopicId: "database-indexing", title: "Database Indexing & Composite Index Rules", questionId: "hld-atomic-indexing" },
+        { subTopicId: "advanced-indexes-locking", title: "Partial Indexes, GiST Range Exclusion & Bitmask Locking", questionId: "hld-deep-advanced-sql-indexes" },
+        { subTopicId: "concurrent-locking", title: "Optimistic vs Pessimistic Concurrent Locking", questionId: "hld-deep-locking" },
+        { subTopicId: "double-entry-ledger", title: "Double-Entry Immutable Ledger & Hot-Account Sub-Bucketing", questionId: "hld-deep-double-entry" },
         { subTopicId: "btree-vs-lsm-engines", title: "B+ Trees vs LSM-Tree Storage Engines", questionId: "hld-db-4" },
         { subTopicId: "lsm-compaction", title: "LSM-Tree Compaction (Size-Tiered vs Leveled)", questionId: "dist-search-5" },
         { subTopicId: "denormalization-optimization", title: "Denormalization & Query Optimization", questionId: "hld-atomic-denormalization" },
@@ -155,6 +159,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
         { subTopicId: "message-ordering", title: "Message Ordering Guarantees", questionId: "hld-atomic-msg-ordering" },
         { subTopicId: "delivery-semantics", title: "At-Most-Once, At-Least-Once & Exactly-Once Delivery", questionId: "hld-queue-2" },
         { subTopicId: "idempotent-apis", title: "Idempotent Consumers & Idempotency Keys", questionId: "hld-queue-4" },
+        { subTopicId: "saga-transactional-outbox", title: "Saga Pattern & Transactional Outbox (CDC)", questionId: "hld-deep-outbox-saga" },
         { subTopicId: "dlq-exponential-backoff", title: "Dead Letter Queues (DLQ) & Exponential Backoff", questionId: "hld-queue-6" },
         { subTopicId: "distributed-tracing-kafka", title: "Distributed Tracing across Kafka Queues", questionId: "hld-queue-5" },
       ],
@@ -198,6 +203,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
         { subTopicId: "ha-disaster-recovery", title: "High Availability & Disaster Recovery", questionId: "sd-sec-rel-2" },
         { subTopicId: "rpo-vs-rto", title: "RPO vs RTO", questionId: "dist-resil-3" },
         { subTopicId: "load-shedding-backpressure", title: "Load Shedding, Concurrency Limits & Backpressure", questionId: "dist-resil-2" },
+        { subTopicId: "virtual-waiting-room", title: "Virtual Waiting Room & High-Contention Flash Admission", questionId: "hld-deep-waiting-room" },
         { subTopicId: "bft-vs-cft", title: "Byzantine vs Crash Fault Tolerance (BFT vs CFT)", questionId: "dist-resil-1" },
         { subTopicId: "chaos-engineering", title: "Chaos Engineering", questionId: "dist-resil-4" },
         { subTopicId: "monitoring-metrics-slos", title: "Monitoring, Metrics & SLIs/SLOs/SLAs", questionId: "hld-atomic-monitoring-slos" },

@@ -36,6 +36,7 @@ import { hldScalingEnrichmentsPart2 } from "./systemdesign/hld-scaling-enrichmen
 import { hldClarityEnrichmentsPart1 } from "./systemdesign/hld-clarity-enrichments-part1";
 import { hldClarityEnrichmentsPart2 } from "./systemdesign/hld-clarity-enrichments-part2";
 import { atomicHldConcepts } from "./systemdesign/atomic-hld-concepts";
+import { hldDeepConcepts } from "./systemdesign/hld-deep-concepts";
 import { atomicLldConcepts } from "./systemdesign/atomic-lld-concepts";
 import { atomicSystemDesignFollowUps } from "./systemdesign/atomic-followups";
 import { hldBlueprints } from "./systemdesign/hld-blueprints";
@@ -44,6 +45,10 @@ import { hldDbSchemaUpgrades } from "./systemdesign/hld-db-schemas";
 import { hldDbSchemasPart2 } from "./systemdesign/hld-db-schemas-part2";
 import { hldL5Part1 } from "./systemdesign/hld-l5-part1";
 import { hldL5Part2 } from "./systemdesign/hld-l5-part2";
+import { hldApiCardTitles, hldApiPurposes } from "./systemdesign/hld-api-purposes";
+import { hldConceptLinks } from "./systemdesign/hld-concept-links";
+import { lldHolisticEnrichments } from "./systemdesign/lld-holistic-enrichments";
+import { sdFutureRoadmaps } from "./systemdesign/sd-future-roadmaps";
 
 function extractSubTopic(cat: Category, subTopicId: string): SubTopic {
   const found = cat.subTopics.find((st) => st.id === subTopicId);
@@ -370,7 +375,7 @@ const theoryLookup = new Map<string, Question>();
     st.questions.forEach((q) => theoryLookup.set(q.id, q));
   });
 });
-[...atomicHldConcepts, ...atomicLldConcepts].forEach((q) =>
+[...atomicHldConcepts, ...hldDeepConcepts, ...atomicLldConcepts].forEach((q) =>
   theoryLookup.set(q.id, q)
 );
 theoryLookup.forEach((q, id) => {
@@ -419,6 +424,15 @@ const allHldBlueprints = { ...hldBlueprints, ...hldBlueprintsPart2 };
 const allHldDbSchemas = { ...hldDbSchemaUpgrades, ...hldDbSchemasPart2 };
 const allHldL5 = { ...hldL5Part1, ...hldL5Part2 };
 
+function toCleanBulletsIfLong(text?: string): string | undefined {
+  if (!text || text.includes("\n") || text.includes("•") || text.length < 220) {
+    return text;
+  }
+  const sentences = text.split(/(?<=\.)\s+(?=[A-Z*`])/).map((s) => s.trim()).filter(Boolean);
+  if (sentences.length < 2) return text;
+  return sentences.map((s) => `• ${s}`).join("\n");
+}
+
 unifiedPracticeCategory.subTopics.forEach((st) => {
   st.questions.forEach((q) => {
     const bp = allHldBlueprints[q.id];
@@ -431,7 +445,10 @@ unifiedPracticeCategory.subTopics.forEach((st) => {
     }
     const l5 = allHldL5[q.id];
     if (l5 && q.answer.unifiedHld) {
+      q.answer.unifiedHld.apiPurpose = hldApiPurposes[q.id];
+      q.answer.unifiedHld.apiCardTitles = hldApiCardTitles[q.id];
       q.answer.unifiedHld.apiContracts = l5.apiContracts;
+      q.answer.unifiedHld.deepConceptLinks = hldConceptLinks[q.id];
       q.answer.unifiedHld.bottlenecksAndTradeoffs = l5.deepTradeoffsAndFailures;
       const cap = q.answer.unifiedHld.capacityBreakdown;
       if (cap) {
@@ -442,6 +459,34 @@ unifiedPracticeCategory.subTopics.forEach((st) => {
           }
         }
       }
+    }
+    const lldPol = lldHolisticEnrichments[q.id];
+    if (lldPol && q.answer.unifiedHld) {
+      q.answer.unifiedHld.bottlenecksAndTradeoffs = lldPol.deepTradeoffsAndFailures;
+      q.answer.unifiedHld.deepConceptLinks = lldPol.deepConceptLinks;
+    }
+    if (q.answer.unifiedHld) {
+      const roadmap = sdFutureRoadmaps[q.id];
+      if (roadmap) {
+        q.answer.unifiedHld.futureImprovements = roadmap;
+      }
+      q.answer.unifiedHld.cachingAndMessaging =
+        toCleanBulletsIfLong(q.answer.unifiedHld.cachingAndMessaging) ||
+        q.answer.unifiedHld.cachingAndMessaging;
+      q.answer.unifiedHld.capAndConsistencyDecision = toCleanBulletsIfLong(
+        q.answer.unifiedHld.capAndConsistencyDecision
+      );
+      q.answer.unifiedHld.scalabilityAndReliability =
+        toCleanBulletsIfLong(q.answer.unifiedHld.scalabilityAndReliability) ||
+        q.answer.unifiedHld.scalabilityAndReliability;
+    }
+    if (q.answer.unifiedLld) {
+      q.answer.unifiedLld.hldToLldBridge =
+        toCleanBulletsIfLong(q.answer.unifiedLld.hldToLldBridge) ||
+        q.answer.unifiedLld.hldToLldBridge;
+      q.answer.unifiedLld.extensibilityAndTradeoffs =
+        toCleanBulletsIfLong(q.answer.unifiedLld.extensibilityAndTradeoffs) ||
+        q.answer.unifiedLld.extensibilityAndTradeoffs;
     }
   });
 });

@@ -999,7 +999,7 @@ public class CrawlerWorker {
     },
     unifiedLld: {
       hldToLldBridge:
-        "Each **Chat Gateway** pod runs `ChatWebSocketHandler` (entry point), `ConnectionManager` (local socket map), `MessageRouter` (orchestrator), `DeliveryStrategy` implementations (local push, remote Kafka forward, or offline Cassandra queue), and `ChatStorageRepository` (abstracting Redis + Cassandra).",
+        "Each **Chat Gateway** pod is split into focused components:\n• `ChatWebSocketHandler` — WebSocket entry point receiving & emitting frames.\n• `ConnectionManager` — maintains the local active socket map.\n• `MessageRouter` — orchestrates dedup, sequencing, and routing.\n• `DeliveryStrategy` — picks local push, remote Kafka forward, or offline Cassandra queue.\n• `ChatStorageRepository` — abstracts Redis session lookup and Cassandra persistence.",
       solidPrinciplesApplied: [
         "**Single Responsibility (SRP):** `ConnectionManager` manages local WebSocket sessions; `MessageRouter` orchestrates routing/ACKs; `ChatStorageRepository` isolates Redis/Cassandra access.",
         "**Open/Closed (OCP):** Adding a new delivery channel (e.g., WebPush or Multi-Device Fanout) only adds a new `DeliveryStrategy` bean without modifying `MessageRouter`.",

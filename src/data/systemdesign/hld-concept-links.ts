@@ -1,0 +1,85 @@
+export interface ConceptDeepLink {
+  label: string;
+  repo: string;
+  href: string;
+}
+
+const L = {
+  locking: { label: "Optimistic vs Pessimistic Locking", repo: "SD Theory", href: "/subjects/system-design/concurrent-locking/hld-deep-locking/" },
+  sqlLocking: { label: "SQL Locking Internals", repo: "SQL", href: "/subjects/sql/sql-concurrency-acid/sql-optimistic-vs-pessimistic-db/" },
+  jpaLocking: { label: "JPA @Version Locking", repo: "Spring Boot", href: "/subjects/spring-boot/hibernate-performance-tuning/sb-optimistic-vs-pessimistic-locking/" },
+  apiDesign: { label: "API Design & Status Codes", repo: "SD Theory", href: "/subjects/system-design/api-design-contracts/hld-deep-api-design/" },
+  idempotency: { label: "Idempotency Keys", repo: "SD Theory", href: "/subjects/system-design/idempotent-apis/hld-queue-4/" },
+  advIndexes: { label: "Partial, GiST & Bitmask Indexes", repo: "SD Theory", href: "/subjects/system-design/advanced-indexes-locking/hld-deep-advanced-sql-indexes/" },
+  sqlPartial: { label: "SQL Partial Indexes & Constraints", repo: "SQL", href: "/subjects/sql/sql-partitioning-partial-indexes/sql-phase2-4/" },
+  sqlGist: { label: "B-Tree, GIN & GiST Indexes", repo: "SQL", href: "/subjects/sql/sql-indexing/sql-btree-hash-gin-gist/" },
+  indexing: { label: "Composite Index Rules", repo: "SD Theory", href: "/subjects/system-design/database-indexing/hld-atomic-indexing/" },
+  sharding: { label: "Partitioning vs Sharding", repo: "SD Theory", href: "/subjects/system-design/partitioning-vs-sharding/hld-atomic-partitioning-sharding/" },
+  shardKeys: { label: "Horizontal Sharding Keys", repo: "SD Theory", href: "/subjects/system-design/horizontal-sharding-keys/hld-db-1/" },
+  doubleEntry: { label: "Double-Entry Ledger & Sub-Buckets", repo: "SD Theory", href: "/subjects/system-design/double-entry-ledger/hld-deep-double-entry/" },
+  waitingRoom: { label: "Virtual Waiting Room & Admission", repo: "SD Theory", href: "/subjects/system-design/virtual-waiting-room/hld-deep-waiting-room/" },
+  outboxSaga: { label: "Saga & Transactional Outbox", repo: "SD Theory", href: "/subjects/system-design/saga-transactional-outbox/hld-deep-outbox-saga/" },
+  msOutbox: { label: "Outbox & Debezium CDC", repo: "Microservices", href: "/subjects/microservices/sagas-consistency/ms-data-3/" },
+  redisZset: { label: "Redis ZSET (Skip List)", repo: "Redis", href: "/subjects/redis/sets-hashes/redis-hash-zset-1/" },
+  redisLua: { label: "Redis Pipelining & Lua", repo: "Redis", href: "/subjects/redis/redis-pipelining-lua-patterns/redis-phase2-5/" },
+  redisCache: { label: "Stampede, Penetration & Hot Keys", repo: "Redis", href: "/subjects/redis/redis-production-patterns-security/redis-exp-3/" },
+  bloom: { label: "Bloom vs Cuckoo Filters", repo: "SD Theory", href: "/subjects/system-design/bloom-vs-cuckoo-filters/dist-search-4/" },
+  hotKeys: { label: "Hot Keys in Distributed Caches", repo: "SD Theory", href: "/subjects/system-design/hot-keys-distributed-cache/hld-atomic-hot-keys/" },
+  rateLimit: { label: "Distributed Rate Limiting", repo: "SD Theory", href: "/subjects/system-design/distributed-rate-limiting/dist-lock-5/" },
+  websockets: { label: "WebSockets vs SSE vs Polling", repo: "SD Theory", href: "/subjects/system-design/websockets-sse-long-polling/hld-atomic-websockets-sse/" },
+  geoH3: { label: "Spatial Indexing (Geohash / H3)", repo: "SD Theory", href: "/subjects/system-design/spatial-indexing-geohash-h3/dist-search-2/" },
+  inverted: { label: "Inverted Index (Elasticsearch)", repo: "SD Theory", href: "/subjects/system-design/inverted-index/dist-search-1/" },
+  ssi: { label: "Write Skew & SSI Isolation", repo: "SD Theory", href: "/subjects/system-design/write-skew-ssi/dist-lock-6/" },
+  sqlIso: { label: "4 SQL Isolation Levels", repo: "SQL", href: "/subjects/sql/sql-q10-acid-isolation-levels/sql-acid-isolation-levels/" },
+  distLock: { label: "Distributed Locking & Redlock", repo: "SD Theory", href: "/subjects/system-design/distributed-locks/dist-lock-1/" },
+  fencing: { label: "Split-Brain & Fencing Tokens", repo: "SD Theory", href: "/subjects/system-design/split-brain-fencing-tokens/dist-resil-5/" },
+  delivery: { label: "Delivery Semantics (EOS)", repo: "SD Theory", href: "/subjects/system-design/delivery-semantics/hld-queue-2/" },
+  dlq: { label: "DLQ & Exponential Backoff", repo: "SD Theory", href: "/subjects/system-design/dlq-exponential-backoff/hld-queue-6/" },
+  cdn: { label: "Push vs Pull CDN", repo: "SD Theory", href: "/subjects/system-design/cdn-push-vs-pull/hld-cache-5/" },
+  cacheAside: { label: "Cache-Aside Pattern", repo: "SD Theory", href: "/subjects/system-design/cache-aside/hld-atomic-cache-aside/" },
+  snowflake: { label: "Snowflake Unique IDs", repo: "SD Theory", href: "/subjects/system-design/unique-id-generation/dist-lock-2/" },
+  lsm: { label: "B+ Trees vs LSM-Trees", repo: "SD Theory", href: "/subjects/system-design/btree-vs-lsm-engines/hld-db-4/" },
+  backpressure: { label: "Load Shedding & Backpressure", repo: "SD Theory", href: "/subjects/system-design/load-shedding-backpressure/dist-resil-2/" },
+  kafkaStorage: { label: "Kafka Segments & Zero-Copy", repo: "Kafka", href: "/subjects/kafka/kf-storage-kraft-internals/kf-phase2-1/" },
+  raft: { label: "Raft Consensus", repo: "SD Theory", href: "/subjects/system-design/consensus-raft/dist-cap-2/" },
+  circuitBreaker: { label: "Circuit Breaker Pattern", repo: "Microservices", href: "/subjects/microservices/resilience-patterns/ms-arch-2/" },
+  eviction: { label: "Cache Eviction (LRU/LFU/ARC)", repo: "SD Theory", href: "/subjects/system-design/cache-eviction-policies/hld-cache-2/" },
+  cap: { label: "CAP Theorem", repo: "SD Theory", href: "/subjects/system-design/cap-theorem/hld-atomic-cap/" },
+  wal: { label: "Write-Ahead Logging (WAL)", repo: "SD Theory", href: "/subjects/system-design/write-ahead-logging-aries/dist-search-3/" },
+  kafkaHot: { label: "Kafka Hot Partitions", repo: "Kafka", href: "/subjects/kafka/consumer-lag/kf-ops-2/" },
+} as const;
+
+/**
+ * Verified cross-repository deep-dive links for all 27 distributed/persistent
+ * System Design problems. Clicking any pill opens the full concept explanation
+ * inside its owning repository.
+ */
+export const hldConceptLinks: Record<string, ConceptDeepLink[]> = {
+  "sd-lld-case-1": [L.locking, L.sqlLocking, L.jpaLocking, L.advIndexes, L.redisZset, L.apiDesign, L.idempotency, L.sharding],
+  "sd-hld-case-1": [L.apiDesign, L.bloom, L.snowflake, L.cacheAside, L.hotKeys, L.sharding, L.cdn, L.redisCache],
+  "sd-hld-case-2": [L.rateLimit, L.redisLua, L.apiDesign, L.backpressure, L.hotKeys, L.circuitBreaker],
+  "sd-hld-case-4": [L.cdn, L.apiDesign, L.dlq, L.sharding, L.delivery, L.kafkaStorage],
+  "sd-hld-case-5": [L.waitingRoom, L.redisLua, L.locking, L.outboxSaga, L.hotKeys, L.idempotency],
+  "sd-hld-case-6": [L.geoH3, L.websockets, L.redisZset, L.locking, L.apiDesign, L.sharding],
+  "sd-hld-case-7": [L.snowflake, L.hotKeys, L.redisCache, L.cacheAside, L.apiDesign, L.sharding],
+  "sd-hld-case-8": [L.eviction, L.raft, L.fencing, L.hotKeys, L.redisCache, L.wal],
+  "sd-hld-case-9": [L.bloom, L.backpressure, L.sharding, L.lsm, L.dlq, L.apiDesign],
+  "sd-hld-case-10": [L.delivery, L.dlq, L.idempotency, L.outboxSaga, L.kafkaHot, L.apiDesign],
+  "sd-hld-case-11": [L.websockets, L.lsm, L.snowflake, L.idempotency, L.cdn, L.sharding, L.delivery],
+  "sd-hld-case-12": [L.websockets, L.inverted, L.snowflake, L.sharding, L.outboxSaga, L.apiDesign],
+  "sd-hld-case-13": [L.cdn, L.hotKeys, L.redisCache, L.snowflake, L.sharding, L.apiDesign],
+  "sd-hld-case-14": [L.outboxSaga, L.msOutbox, L.locking, L.geoH3, L.websockets, L.apiDesign, L.idempotency],
+  "sd-hld-case-15": [L.outboxSaga, L.msOutbox, L.inverted, L.locking, L.circuitBreaker, L.idempotency, L.apiDesign],
+  "sd-hld-case-16": [L.doubleEntry, L.idempotency, L.ssi, L.sqlIso, L.circuitBreaker, L.apiDesign, L.outboxSaga],
+  "sd-hld-case-17": [L.waitingRoom, L.locking, L.redisLua, L.advIndexes, L.outboxSaga, L.idempotency, L.apiDesign],
+  "sd-hld-case-18": [L.apiDesign, L.idempotency, L.locking, L.cdn, L.sharding, L.cap],
+  "sd-hld-case-19": [L.cacheAside, L.hotKeys, L.cdn, L.apiDesign, L.sharding, L.backpressure],
+  "sd-hld-case-20": [L.redisZset, L.bloom, L.hotKeys, L.circuitBreaker, L.cacheAside, L.apiDesign],
+  "sd-hld-case-21": [L.waitingRoom, L.advIndexes, L.locking, L.redisLua, L.outboxSaga, L.idempotency, L.apiDesign],
+  "sd-hld-case-22": [L.doubleEntry, L.ssi, L.sqlIso, L.locking, L.raft, L.wal, L.idempotency, L.apiDesign],
+  "sd-hld-case-23": [L.locking, L.sqlLocking, L.outboxSaga, L.cacheAside, L.idempotency, L.apiDesign, L.shardKeys],
+  "sd-hld-case-24": [L.kafkaStorage, L.backpressure, L.lsm, L.inverted, L.sharding, L.kafkaHot],
+  "sd-lld-case-5": [L.doubleEntry, L.locking, L.idempotency, L.shardKeys, L.cacheAside, L.apiDesign],
+  "sd-lld-case-14": [L.advIndexes, L.sqlGist, L.locking, L.sqlPartial, L.outboxSaga, L.idempotency, L.apiDesign],
+  "sd-lld-case-16": [L.locking, L.sqlLocking, L.advIndexes, L.outboxSaga, L.idempotency, L.apiDesign, L.shardKeys],
+};

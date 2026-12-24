@@ -255,12 +255,14 @@ export default function TableView({
 
     const plain = cell.replace(/`/g, "");
 
-    // Formulas or code chips
+    // Formulas or short complexity chips (avoid matching full prose sentences)
+    const trimmed = plain.trim();
     if (
-      /^[N = 2F \+ 1|N = 3F \+ 1|\(N \/ 2\) \+ 1|\(2N \/ 3\) \+ 1|O\(log N\)|3F \+ 1]/.test(plain) ||
-      plain.includes("N = ") ||
-      plain.includes("QPS") ||
-      plain.includes("O(")
+      trimmed.length <= 32 &&
+      (/^(?:N\s*=\s*[23]F\s*\+\s*1|\(N\s*\/\s*2\)\s*\+\s*1|\(2N\s*\/\s*3\)\s*\+\s*1|3F\s*\+\s*1|O\([^)]+\))$/.test(
+        trimmed
+      ) ||
+        /^[\d.,kKmMbB\s/–-]+QPS$/.test(trimmed))
     ) {
       return <code className="table-formula-chip">{plain}</code>;
     }

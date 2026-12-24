@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import { CodeFileItem, Question } from "@/types";
 import CodeBlock from "@/components/CodeBlock";
 import FlowDiagram from "@/components/FlowDiagram";
@@ -13,6 +14,136 @@ import TableView, { parseTableData } from "@/components/TableView";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import FormattedText, { formatInlineText } from "@/components/FormattedText";
 import { FiBookmark, FiChevronDown, FiChevronUp } from "react-icons/fi";
+
+interface ParsedApiContractBlock {
+  useLabel: string;
+  code: string;
+}
+
+function parseApiContractCards(
+  apiContracts: string,
+  apiCardTitles?: string[]
+): ParsedApiContractBlock[] {
+  const blocks: string[] = [];
+  const fenceRegex = /```(?:http|json|text)?\n([\s\S]*?)```/g;
+  let match: RegExpExecArray | null;
+  while ((match = fenceRegex.exec(apiContracts)) !== null) {
+    const code = match[1].trim();
+    if (code) blocks.push(code);
+  }
+  if (blocks.length === 0) return [];
+
+  return blocks.map((code, idx) => {
+    const firstContentLine =
+      code
+        .split("\n")
+        .map((l) => l.trim())
+        .find((l) => l && !l.startsWith("#")) || "";
+    const sigMatch = firstContentLine.match(/^(GET|POST|PUT|PATCH|DELETE|FRAME)\s+(\S+)/i);
+    const useLabel =
+      apiCardTitles?.[idx] ||
+      (sigMatch ? `${sigMatch[1].toUpperCase()} ${sigMatch[2]}` : `Endpoint ${idx + 1}`);
+
+    return { useLabel, code };
+  });
+}
+
+interface ParsedBottleneckItem {
+  category: "rejected" | "failure" | "scale";
+  title: string;
+  body: string;
+}
+
+function parseBottleneckItems(text: string): ParsedBottleneckItem[] | null {
+  const markerRe = /\*\*((?:Rejected Alternative|Failure Mode|What Breaks at 10× Load)[\s\S]*?:)\*\*\s*/g;
+  const matches = [...text.matchAll(markerRe)];
+  if (matches.length < 2 || matches[0].index !== 0) {
+    return null;
+  }
+
+  return matches.map((m, i) => {
+    const rawHeading = m[1].replace(/:$/, "").trim();
+    const start = m.index! + m[0].length;
+    const end = i + 1 < matches.length ? matches[i + 1].index! : text.length;
+    const body = text.slice(start, end).trim();
+
+    if (rawHeading.startsWith("Rejected Alternative")) {
+      return {
+        category: "rejected",
+        title: rawHeading.replace(/^Rejected Alternative\s*[—-]\s*/, "").trim(),
+        body,
+      };
+    }
+    if (rawHeading.startsWith("Failure Mode")) {
+      return {
+        category: "failure",
+        title: rawHeading.replace(/^Failure Mode\s*[—-]\s*/, "").trim(),
+        body,
+      };
+    }
+    return {
+      category: "scale",
+      title: rawHeading,
+      body,
+    };
+  });
+}
+
+function BottlenecksSection({ content }: { content: string }) {
+  const items = parseBottleneckItems(content);
+  if (!items) {
+    return <FormattedText content={content} />;
+  }
+
+  const rejected = items.filter((it) => it.category === "rejected");
+  const failures = items.filter((it) => it.category === "failure");
+  const scale = items.filter((it) => it.category === "scale");
+
+  return (
+    <div className="sd-bn-groups">
+      {rejected.length > 0 && (
+        <div className="sd-bn-group sd-bn-rejected">
+          <div className="sd-bn-group-title">🚫 Rejected Alternatives (Why Naive Designs Fail)</div>
+          <ul className="sd-bn-list">
+            {rejected.map((it, idx) => (
+              <li key={idx} className="sd-bn-item">
+                <div className="sd-bn-item-title">{formatInlineText(it.title)}</div>
+                <div className="sd-bn-item-body">{formatInlineText(it.body)}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {failures.length > 0 && (
+        <div className="sd-bn-group sd-bn-failure">
+          <div className="sd-bn-group-title">⚠️ Failure Modes &amp; Recovery</div>
+          <ul className="sd-bn-list">
+            {failures.map((it, idx) => (
+              <li key={idx} className="sd-bn-item">
+                <div className="sd-bn-item-title">{formatInlineText(it.title)}</div>
+                <div className="sd-bn-item-body">{formatInlineText(it.body)}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {scale.length > 0 && (
+        <div className="sd-bn-group sd-bn-scale">
+          <div className="sd-bn-group-title">📈 Next Bottleneck — What Breaks at 10× Load</div>
+          <ul className="sd-bn-list">
+            {scale.map((it, idx) => (
+              <li key={idx} className="sd-bn-item">
+                <div className="sd-bn-item-body">{formatInlineText(it.body)}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function splitJavaCodeIntoFiles(code: string): CodeFileItem[] {
   const lines = code.split("\n");
@@ -90,8 +221,8 @@ export default function SystemDesignQuestionView({
     ? [
         { id: "sd-part-hld", label: "Part A: HLD — Requirements & Estimation" },
         { id: "sd-sec-hld-arch", label: "A2. Bird's-Eye Architecture & Flow" },
-        { id: "sd-sec-hld-comm", label: "A3. Components, APIs & Data Flow" },
-        { id: "sd-sec-hld-data", label: "A4. Database, Caching & Messaging" },
+        { id: "sd-sec-hld-data", label: "A3. Database Design, Caching & CAP" },
+        { id: "sd-sec-hld-comm", label: "A4. Components, API Analysis & Flow" },
         { id: "sd-sec-hld-scale", label: "A5. Scalability, Reliability & Bottlenecks" },
         { id: "sd-part-lld", label: "Part B: LLD — Classes & Relationships" },
         { id: "sd-sec-lld-uml", label: "B2. Interactive UML & Design Patterns" },
@@ -394,52 +525,10 @@ export default function SystemDesignQuestionView({
               )}
             </section>
 
-            <section id="sd-sec-hld-comm" className="answer-section">
-              <div className="answer-section-label">
-                <span className="answer-section-icon">🔄</span>
-                A3. Component Roles, APIs &amp; Step-by-Step Request Flow
-              </div>
-              {unifiedHld?.components && unifiedHld.components.length > 0 && (
-                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
-                  <div className="dsa-intuition-label">Component Responsibilities</div>
-                  <ul className="sd-bullet-list">
-                    {unifiedHld.components.map((comp) => (
-                      <li key={comp.name}>
-                        <strong>{comp.name}:</strong> {formatInlineText(comp.responsibility)}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {unifiedHld?.requestFlowSteps && unifiedHld.requestFlowSteps.length > 0 && (
-                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
-                  <div className="dsa-intuition-label">Step-by-Step Request Flow</div>
-                  <ol className="sd-ordered-list">
-                    {unifiedHld.requestFlowSteps.map((step, idx) => (
-                      <li key={idx}>{formatInlineText(step)}</li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-              {unifiedHld?.apiContracts && (
-                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
-                  <div className="dsa-intuition-label">API Contracts (HTTP Payloads, Status Codes &amp; Idempotency)</div>
-                  <FormattedText content={unifiedHld.apiContracts} />
-                </div>
-              )}
-              {unifiedHld?.communicationAndDataFlow ? (
-                <FormattedText content={unifiedHld.communicationAndDataFlow} />
-              ) : (
-                question.answer.internalWorking && (
-                  <FormattedText content={question.answer.internalWorking} />
-                )
-              )}
-            </section>
-
             <section id="sd-sec-hld-data" className="answer-section">
               <div className="answer-section-label">
                 <span className="answer-section-icon">🗄️</span>
-                A4. Database Design, Caching/CDN &amp; CAP Decisions
+                A3. Database Design, Caching/CDN &amp; CAP Decisions
               </div>
               {unifiedHld ? (
                 <div className="dsa-vertical-stack">
@@ -455,6 +544,25 @@ export default function SystemDesignQuestionView({
                     <div className="dsa-intuition-card dsa-depth-card">
                       <div className="dsa-intuition-label">CAP Theorem &amp; Consistency Model</div>
                       <FormattedText content={unifiedHld.capAndConsistencyDecision} />
+                    </div>
+                  )}
+                  {unifiedHld.deepConceptLinks && unifiedHld.deepConceptLinks.length > 0 && (
+                    <div className="dsa-intuition-card dsa-depth-card">
+                      <div className="dsa-intuition-label">
+                        Deep-Dive Concepts Used in This Design (Click to Learn Internally)
+                      </div>
+                      <div className="sd-concept-links-wrap">
+                        {unifiedHld.deepConceptLinks.map((link) => (
+                          <Link
+                            key={link.href}
+                            href={link.href}
+                            className="sd-concept-link-chip"
+                          >
+                            <span>{link.label}</span>
+                            <span className="sd-concept-link-repo">{link.repo}</span>
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -474,6 +582,70 @@ export default function SystemDesignQuestionView({
                     }
                   />
                 </div>
+              )}
+            </section>
+
+            <section id="sd-sec-hld-comm" className="answer-section">
+              <div className="answer-section-label">
+                <span className="answer-section-icon">🔄</span>
+                A4. Component Roles, API Analysis &amp; Step-by-Step Request Flow
+              </div>
+              {unifiedHld?.components && unifiedHld.components.length > 0 && (
+                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
+                  <div className="dsa-intuition-label">Component Responsibilities</div>
+                  <ul className="sd-bullet-list">
+                    {unifiedHld.components.map((comp) => (
+                      <li key={comp.name}>
+                        <strong>{comp.name}:</strong> {formatInlineText(comp.responsibility)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {unifiedHld?.apiPurpose && (
+                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
+                  <div className="dsa-intuition-label">
+                    API Analysis — Proper Purpose of This API &amp; Each Endpoint
+                  </div>
+                  <FormattedText content={unifiedHld.apiPurpose} />
+                </div>
+              )}
+              {unifiedHld?.apiContracts && (
+                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
+                  <div className="dsa-intuition-label">API Contracts (HTTP Payloads, Status Codes &amp; Idempotency)</div>
+                  <div className="sd-api-cards-stack">
+                    {parseApiContractCards(unifiedHld.apiContracts, unifiedHld.apiCardTitles).map(
+                      (card, idx) => (
+                        <div key={idx} className="sd-api-card">
+                          <div className="sd-api-card-hdr">
+                            <span className="sd-api-card-pill">API {idx + 1}</span>
+                            <span className="sd-api-card-use">{card.useLabel}</span>
+                          </div>
+                          <pre className="formatted-pre sd-api-card-pre">
+                            <code>{card.code}</code>
+                          </pre>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+              {unifiedHld?.requestFlowSteps && unifiedHld.requestFlowSteps.length > 0 && (
+                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
+                  <div className="dsa-intuition-label">Step-by-Step Request Flow</div>
+                  <ol className="sd-ordered-list">
+                    {unifiedHld.requestFlowSteps.map((step, idx) => (
+                      <li key={idx}>{formatInlineText(step)}</li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+              {unifiedHld?.communicationAndDataFlow ? (
+                <FormattedText content={unifiedHld.communicationAndDataFlow} />
+              ) : (
+                question.answer.internalWorking && (
+                  <FormattedText content={question.answer.internalWorking} />
+                )
               )}
             </section>
 
@@ -532,7 +704,7 @@ export default function SystemDesignQuestionView({
                   )}
                   <div className="dsa-intuition-card dsa-depth-card">
                     <div className="dsa-intuition-label">Bottlenecks, Failure Scenarios &amp; Trade-offs</div>
-                    <FormattedText content={unifiedHld.bottlenecksAndTradeoffs} />
+                    <BottlenecksSection content={unifiedHld.bottlenecksAndTradeoffs} />
                   </div>
                   <div className="dsa-intuition-card dsa-depth-card">
                     <div className="dsa-intuition-label">Future Improvements</div>
