@@ -1,8 +1,26 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { HLDBlueprint } from "@/types";
+import { HLDBlueprint, HLDBlueprintVariant } from "@/types";
 import { formatInlineText } from "@/components/FormattedText";
+import {
+  FanoutFeedSvg,
+  FlashGateSvg,
+  GeoDispatchSvg,
+  MediaPipelineSvg,
+  RealtimeWsSvg,
+  TelemetryStreamSvg,
+} from "./HLDBlueprintVariants";
+
+const VARIANT_LABELS: Record<HLDBlueprintVariant, string> = {
+  "flash-gate": "FLASH ADMISSION FUNNEL",
+  "realtime-ws": "REALTIME WEBSOCKET MESH",
+  "media-pipeline": "SPLIT DATA & CONTROL PLANE",
+  "geo-dispatch": "GEO / H3 DISPATCH STREAM",
+  "telemetry-stream": "STREAM & TIERED ENGINES",
+  "fanout-feed": "EDGE READ & HYBRID FAN-OUT",
+  "acid-ledger": "ACID LEDGER & SHARDED CORE",
+};
 
 interface HLDBlueprintDiagramProps {
   blueprint: HLDBlueprint;
@@ -61,7 +79,7 @@ export default function HLDBlueprintDiagram({
       <div className="flow-diagram-header">
         <div className="flow-diagram-badge">
           <span className="pulse-dot" />
-          MULTI-ZONE HLD ARCHITECTURE BLUEPRINT
+          MULTI-ZONE HLD · {VARIANT_LABELS[blueprint.variant || "acid-ledger"]}
         </div>
         <h3 className="flow-diagram-title">{formatInlineText(blueprint.title)}</h3>
         <p className="flow-diagram-subtitle">{formatInlineText(blueprint.subtitle)}</p>
@@ -139,8 +157,21 @@ export default function HLDBlueprintDiagram({
         </div>
       </div>
 
-      {/* Scrollable crisp blueprint canvas */}
+      {/* Scrollable domain-specific blueprint canvas */}
       <div className="sd-svg-scroll hld-bp-scroll">
+        {blueprint.variant === "flash-gate" ? (
+          <FlashGateSvg blueprint={blueprint} activeNum={activeNum} />
+        ) : blueprint.variant === "realtime-ws" ? (
+          <RealtimeWsSvg blueprint={blueprint} activeNum={activeNum} />
+        ) : blueprint.variant === "media-pipeline" ? (
+          <MediaPipelineSvg blueprint={blueprint} activeNum={activeNum} />
+        ) : blueprint.variant === "geo-dispatch" ? (
+          <GeoDispatchSvg blueprint={blueprint} activeNum={activeNum} />
+        ) : blueprint.variant === "telemetry-stream" ? (
+          <TelemetryStreamSvg blueprint={blueprint} activeNum={activeNum} />
+        ) : blueprint.variant === "fanout-feed" ? (
+          <FanoutFeedSvg blueprint={blueprint} activeNum={activeNum} />
+        ) : (
         <svg
           viewBox="0 0 1120 568"
           className="hld-bp-svg"
@@ -593,6 +624,7 @@ export default function HLDBlueprintDiagram({
             </g>
           ))}
         </svg>
+        )}
       </div>
     </div>
   );

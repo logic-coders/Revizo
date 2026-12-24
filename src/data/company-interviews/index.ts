@@ -1,8 +1,10 @@
 import { CompanyInterviewExperience } from "@/types/company-interview";
 import { deloitteExperience } from "./deloitte";
+import { wiproExperience } from "./wipro";
 
 export const companyExperiences: CompanyInterviewExperience[] = [
   deloitteExperience,
+  wiproExperience,
 ];
 
 export function getCompanyExperienceBySlug(

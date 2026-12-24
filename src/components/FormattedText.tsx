@@ -66,7 +66,7 @@ type NumberedItem = {
 
 type BlockType =
   | { type: "paragraph"; text: string }
-  | { type: "header"; text: string }
+  | { type: "header"; text: string; level: 2 | 3 }
   | { type: "formula"; lines: string[] }
   | { type: "numbered-list"; items: NumberedItem[] }
   | { type: "bullet-list"; items: string[] }
@@ -77,27 +77,75 @@ type BlockType =
  * Renders an inline math expression supporting \frac{num}{den}, \sqrt{x}, ^{sup}, _{sub}, and math symbols cleanly.
  */
 function renderFormulaSegment(expr: string): React.ReactNode[] {
-  const cleaned = expr
+  let cleaned = expr
+    .replace(/\\left|\\right/g, "")
+    .replace(/\\qquad/g, "\u00A0\u00A0\u00A0\u00A0")
+    .replace(/\\quad/g, "\u00A0\u00A0")
+    .replace(/\\[,;:!]/g, "\u2009")
+    .replace(/\\%/g, "%")
+    .replace(/\\\|/g, "‖")
+    .replace(/\\parallel/g, "‖")
     .replace(/\\times/g, "×")
     .replace(/\\cdot/g, "·")
     .replace(/\\approx/g, "≈")
+    .replace(/\\propto/g, "∝")
+    .replace(/\\implies/g, "⇒")
     .replace(/\\le/g, "≤")
     .replace(/\\ge/g, "≥")
     .replace(/\\neq/g, "≠")
-    .replace(/\\to|->/g, "→")
+    .replace(/\\in\b/g, "∈")
+    .replace(/\\mid\b/g, "|")
+    .replace(/\\dots/g, "…")
+    .replace(/\\to\b|->/g, "→")
     .replace(/\\sum/g, "∑")
-    .replace(/\\sqrt\{([^}]+)\}/g, "√($1)")
-    .replace(/\\text\{([^}]+)\}/g, "$1")
+    .replace(/\\prod/g, "∏")
+    .replace(/\\nabla/g, "∇")
+    .replace(/\\partial/g, "∂")
+    .replace(/\\Delta/g, "Δ")
+    .replace(/\\Sigma/g, "Σ")
     .replace(/\\sigma/g, "σ")
     .replace(/\\theta/g, "θ")
     .replace(/\\lambda/g, "λ")
     .replace(/\\alpha/g, "α")
     .replace(/\\beta/g, "β")
     .replace(/\\gamma/g, "γ")
+    .replace(/\\eta/g, "η")
+    .replace(/\\mu/g, "μ")
+    .replace(/\\pi/g, "π")
+    .replace(/\\cos/g, "cos")
+    .replace(/\\sin/g, "sin")
     .replace(/\\log/g, "log")
     .replace(/\\exp/g, "exp")
     .replace(/\\max/g, "max")
-    .replace(/\\min/g, "min");
+    .replace(/\\min/g, "min")
+    .replace(/\^\{\\top\}|\^\\top|\\top/g, "ᵀ");
+
+  // Unwrap nested style/text/accent commands cleanly (e.g. \hat{\boldsymbol{\beta}})
+  for (let pass = 0; pass < 3; pass++) {
+    cleaned = cleaned
+      .replace(/\\(?:mathbf|boldsymbol|mathcal|text)\{([^{}]*)\}/g, "$1")
+      .replace(/\\hat\{([^{}]+)\}/g, "$1\u0302")
+      .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+  }
+
+  // Handle nested \sqrt{...} (e.g. containing \frac{}{})
+  while (cleaned.includes("\\sqrt{")) {
+    const idx = cleaned.indexOf("\\sqrt{");
+    let depth = 0;
+    let end = -1;
+    for (let j = idx + 5; j < cleaned.length; j++) {
+      if (cleaned[j] === "{") depth++;
+      else if (cleaned[j] === "}") {
+        depth--;
+        if (depth === 0) {
+          end = j;
+          break;
+        }
+      }
+    }
+    if (end === -1) break;
+    cleaned = `${cleaned.slice(0, idx)}√(${cleaned.slice(idx + 6, end)})${cleaned.slice(end + 1)}`;
+  }
 
   const nodes: React.ReactNode[] = [];
   let i = 0;
@@ -304,7 +352,7 @@ export function parseContentBlocks(raw: string): BlockType[] {
   const numberedRegex = /^(\d+)[\.\)]\s+(.*)/;
   const subBulletRegex = /^\s{2,}[\-\*•◦]\s+(.*)/;
   const bulletRegex = /^[\-\*•◦]\s+(.*)/;
-  const headerRegex = /^(?:#{1,6}\s+.*|\*\*[^*]+\*\*:\s*)$/;
+  const headerRegex = /^(?:#{1,6}\s+.*|\*\*[^*]+(?:\*\*:|:\*\*)\s*)$/;
 
   for (let i = 0; i < rawLines.length; i++) {
     const rawLine = rawLines[i];
@@ -400,7 +448,16 @@ export function parseContentBlocks(raw: string): BlockType[] {
       currentBulletItems.push(bulletMatch[1]);
     } else if (isStandaloneHeader) {
       flushAll();
-      blocks.push({ type: "header", text: line });
+      const hashMatch = line.match(/^(#{1,6})\s+(.*)$/);
+      if (hashMatch) {
+        blocks.push({
+          type: "header",
+          text: hashMatch[2].trim(),
+          level: hashMatch[1].length >= 3 ? 3 : 2,
+        });
+      } else {
+        blocks.push({ type: "header", text: line, level: 2 });
+      }
     } else {
       // Continuation line or regular paragraph
       if (currentNumberedItems.length > 0 && !line.startsWith("**") && !line.startsWith("#")) {
@@ -430,116 +487,172 @@ export function parseContentBlocks(raw: string): BlockType[] {
   return blocks;
 }
 
+function renderFormattedBlock(block: BlockType, key: string | number) {
+  if (block.type === "header") {
+    return (
+      <div
+        key={key}
+        className={`formatted-section-header ${
+          block.level === 3 ? "formatted-section-header-sub" : ""
+        }`}
+      >
+        {formatInlineText(block.text)}
+      </div>
+    );
+  }
+
+  if (block.type === "paragraph") {
+    return (
+      <p key={key} className="formatted-paragraph">
+        {formatInlineText(block.text)}
+      </p>
+    );
+  }
+
+  if (block.type === "code-snippet") {
+    return (
+      <pre key={key} className="formatted-pre">
+        <code>{block.code}</code>
+      </pre>
+    );
+  }
+
+  if (block.type === "formula") {
+    return (
+      <div key={key} className="editorial-formula-box">
+        {block.lines.map((fLine, fIdx) => (
+          <div key={fIdx} className="editorial-formula-line">
+            {renderFormulaSegment(fLine)}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (block.type === "table") {
+    return (
+      <div key={key} className="styled-table-scroll-wrapper" style={{ margin: "14px 0" }}>
+        <table className="styled-comparison-table">
+          <thead>
+            <tr>
+              {block.headers.map((h, hIdx) => (
+                <th key={hIdx}>{formatInlineText(h)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {block.rows.map((row, rIdx) => (
+              <tr key={rIdx}>
+                {row.map((cell, cIdx) => (
+                  <td key={cIdx}>{formatInlineText(cell)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  if (block.type === "numbered-list") {
+    return (
+      <ol key={key} className="formatted-numbered-list">
+        {block.items.map((item, itemIdx) => (
+          <li key={itemIdx} className="formatted-numbered-item">
+            <span className="formatted-number-badge">{item.num}</span>
+            <div className="formatted-item-content">
+              <div>{formatInlineText(item.text)}</div>
+              {item.subBullets && item.subBullets.length > 0 && (
+                <ul className="formatted-sub-bullet-list">
+                  {item.subBullets.map((sub, sbIdx) => (
+                    <li key={sbIdx} className="formatted-sub-bullet-item">
+                      <span className="formatted-sub-bullet-dot" />
+                      <span>{formatInlineText(sub)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  if (block.type === "bullet-list") {
+    return (
+      <ul key={key} className="formatted-bullet-list">
+        {block.items.map((item, itemIdx) => (
+          <li key={itemIdx} className="formatted-bullet-item">
+            <span className="formatted-bullet-dot" />
+            <div className="formatted-item-content">{formatInlineText(item)}</div>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  return null;
+}
+
+type SectionNode =
+  | { kind: "block"; block: BlockType }
+  | {
+      kind: "group";
+      header: Extract<BlockType, { type: "header" }>;
+      children: BlockType[];
+    };
+
+function groupBlocksByHeading(blocks: BlockType[]): SectionNode[] {
+  const nodes: SectionNode[] = [];
+  let activeGroup: Extract<SectionNode, { kind: "group" }> | null = null;
+
+  for (const block of blocks) {
+    if (block.type === "header") {
+      if (activeGroup) nodes.push(activeGroup);
+      activeGroup = { kind: "group", header: block, children: [] };
+    } else if (activeGroup) {
+      activeGroup.children.push(block);
+    } else {
+      nodes.push({ kind: "block", block });
+    }
+  }
+  if (activeGroup) nodes.push(activeGroup);
+  return nodes;
+}
+
 export default function FormattedText({ content, className = "" }: FormattedTextProps) {
   if (!content) return null;
 
   const blocks = parseContentBlocks(content);
+  const nodes = groupBlocksByHeading(blocks);
 
   return (
     <div className={`formatted-text-container ${className}`}>
-      {blocks.map((block, idx) => {
-        if (block.type === "header") {
-          return (
-            <div key={idx} className="formatted-section-header">
-              {formatInlineText(block.text)}
+      {nodes.map((node, idx) => {
+        if (node.kind === "block") {
+          return renderFormattedBlock(node.block, idx);
+        }
+
+        if (node.children.length === 0) {
+          return renderFormattedBlock(node.header, idx);
+        }
+
+        return (
+          <div
+            key={idx}
+            className={`formatted-nested-group ${
+              node.header.level === 3 ? "formatted-nested-group-sub" : ""
+            }`}
+          >
+            {renderFormattedBlock(node.header, `${idx}-hdr`)}
+            <div className="formatted-nested-body">
+              {node.children.map((child, cIdx) =>
+                renderFormattedBlock(child, `${idx}-${cIdx}`)
+              )}
             </div>
-          );
-        }
-
-        if (block.type === "paragraph") {
-          return (
-            <p key={idx} className="formatted-paragraph">
-              {formatInlineText(block.text)}
-            </p>
-          );
-        }
-
-        if (block.type === "code-snippet") {
-          return (
-            <pre key={idx} className="formatted-pre">
-              <code>{block.code}</code>
-            </pre>
-          );
-        }
-
-        if (block.type === "formula") {
-          return (
-            <div key={idx} className="editorial-formula-box">
-              {block.lines.map((fLine, fIdx) => (
-                <div key={fIdx} className="editorial-formula-line">
-                  {renderFormulaSegment(fLine)}
-                </div>
-              ))}
-            </div>
-          );
-        }
-
-        if (block.type === "table") {
-          return (
-            <div key={idx} className="styled-table-scroll-wrapper" style={{ margin: "14px 0" }}>
-              <table className="styled-comparison-table">
-                <thead>
-                  <tr>
-                    {block.headers.map((h, hIdx) => (
-                      <th key={hIdx}>{formatInlineText(h)}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {block.rows.map((row, rIdx) => (
-                    <tr key={rIdx}>
-                      {row.map((cell, cIdx) => (
-                        <td key={cIdx}>{formatInlineText(cell)}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          );
-        }
-
-        if (block.type === "numbered-list") {
-          return (
-            <ol key={idx} className="formatted-numbered-list">
-              {block.items.map((item, itemIdx) => (
-                <li key={itemIdx} className="formatted-numbered-item">
-                  <span className="formatted-number-badge">{item.num}</span>
-                  <div className="formatted-item-content">
-                    <div>{formatInlineText(item.text)}</div>
-                    {item.subBullets && item.subBullets.length > 0 && (
-                      <ul className="formatted-sub-bullet-list">
-                        {item.subBullets.map((sub, sbIdx) => (
-                          <li key={sbIdx} className="formatted-sub-bullet-item">
-                            <span className="formatted-sub-bullet-dot" />
-                            <span>{formatInlineText(sub)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          );
-        }
-
-        if (block.type === "bullet-list") {
-          return (
-            <ul key={idx} className="formatted-bullet-list">
-              {block.items.map((item, itemIdx) => (
-                <li key={itemIdx} className="formatted-bullet-item">
-                  <span className="formatted-bullet-dot" />
-                  <div className="formatted-item-content">
-                    {formatInlineText(item)}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          );
-        }
-
-        return null;
+          </div>
+        );
       })}
     </div>
   );

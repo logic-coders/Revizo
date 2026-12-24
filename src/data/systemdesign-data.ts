@@ -1,4 +1,4 @@
-import { Category, Question, Subject, SubjectModule, SubTopic } from "@/types";
+import { Category, HLDBlueprintVariant, Question, Subject, SubjectModule, SubTopic } from "@/types";
 import { hldFundamentalsCategory } from "./systemdesign/hld-fundamentals";
 import { lldDesignPatternsCategory } from "./systemdesign/lld-design-patterns";
 import { distributedSystemsCategory } from "./systemdesign/distributed-systems";
@@ -433,11 +433,51 @@ function toCleanBulletsIfLong(text?: string): string | undefined {
   return sentences.map((s) => `• ${s}`).join("\n");
 }
 
+const HLD_BLUEPRINT_VARIANTS: Record<string, HLDBlueprintVariant> = {
+  // Flash crowd admission funnel (Virtual Waiting Room -> atomic soft-lock)
+  "sd-hld-case-5": "flash-gate",
+  "sd-hld-case-17": "flash-gate",
+  "sd-hld-case-21": "flash-gate",
+  // Bidirectional stateful WebSocket mesh
+  "sd-hld-case-11": "realtime-ws",
+  "sd-hld-case-12": "realtime-ws",
+  // Split data plane (direct S3 + parallel DAG) vs control plane
+  "sd-hld-case-4": "media-pipeline",
+  "sd-hld-case-13": "media-pipeline",
+  "sd-hld-case-18": "media-pipeline",
+  // Dual-stream GPS + H3 spatial hex grid + dispatch
+  "sd-hld-case-6": "geo-dispatch",
+  "sd-hld-case-14": "geo-dispatch",
+  // Fan-in ingestion / ring / partitioned bus -> tiered engines
+  "sd-hld-case-2": "telemetry-stream",
+  "sd-hld-case-8": "telemetry-stream",
+  "sd-hld-case-9": "telemetry-stream",
+  "sd-hld-case-10": "telemetry-stream",
+  "sd-hld-case-19": "telemetry-stream",
+  "sd-hld-case-24": "telemetry-stream",
+  // Read-heavy edge CDN / Bloom / hybrid fan-out
+  "sd-hld-case-1": "fanout-feed",
+  "sd-hld-case-7": "fanout-feed",
+  "sd-hld-case-20": "fanout-feed",
+  // ACID ledger, double-entry & sharded transactional core
+  "sd-lld-case-1": "acid-ledger",
+  "sd-lld-case-5": "acid-ledger",
+  "sd-lld-case-14": "acid-ledger",
+  "sd-lld-case-16": "acid-ledger",
+  "sd-hld-case-15": "acid-ledger",
+  "sd-hld-case-16": "acid-ledger",
+  "sd-hld-case-22": "acid-ledger",
+  "sd-hld-case-23": "acid-ledger",
+};
+
 unifiedPracticeCategory.subTopics.forEach((st) => {
   st.questions.forEach((q) => {
     const bp = allHldBlueprints[q.id];
     if (bp && q.answer.hldNetworkFlow) {
-      q.answer.hldNetworkFlow.blueprint = bp;
+      q.answer.hldNetworkFlow.blueprint = {
+        ...bp,
+        variant: bp.variant || HLD_BLUEPRINT_VARIANTS[q.id] || "acid-ledger",
+      };
     }
     const dbSchema = allHldDbSchemas[q.id];
     if (dbSchema && q.answer.unifiedHld) {

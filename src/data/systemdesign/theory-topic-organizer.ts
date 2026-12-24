@@ -7,10 +7,12 @@ import {
 } from "./theory-diagrams-lld";
 import { sdRichVisualsPart1 } from "./sd-rich-visuals-part1";
 import { sdRichVisualsPart2 } from "./sd-rich-visuals-part2";
+import { hldDeepVisuals } from "./hld-deep-visuals";
 
 const allRichVisuals = {
   ...sdRichVisualsPart1,
   ...sdRichVisualsPart2,
+  ...hldDeepVisuals,
   ...lldRichVisuals,
 };
 

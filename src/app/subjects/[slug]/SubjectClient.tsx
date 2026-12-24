@@ -8,6 +8,7 @@ import { SubTopic, Question } from "@/types";
 import Sidebar from "@/components/Sidebar";
 import QuestionCard from "@/components/QuestionCard";
 import SystemDesignQuestionView from "@/components/systemdesign/SystemDesignQuestionView";
+import AiMlVisualGuideView from "@/components/aiml/AiMlVisualGuideView";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import { stripMarkdownInline } from "@/components/FormattedText";
 import { FiSidebar } from "react-icons/fi";
@@ -357,6 +358,13 @@ export default function SubjectWorkspaceContent({
         {/* SINGLE QUESTION RENDERING */}
         {subject.slug === "system-design" ? (
           <SystemDesignQuestionView
+            key={activeItem.question.id}
+            question={activeItem.question}
+            index={activeItem.questionIndex}
+            onNavigateToTopic={resolveRelatedNavigation}
+          />
+        ) : subject.slug === "ai-ml" ? (
+          <AiMlVisualGuideView
             key={activeItem.question.id}
             question={activeItem.question}
             index={activeItem.questionIndex}

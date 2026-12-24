@@ -351,7 +351,6 @@ export default function SystemDesignQuestionView({
 
             <section className="answer-section answer-section-quick">
               <div className="answer-section-label">
-                <span className="answer-section-icon">📋</span>
                 A1. Clarify &amp; Understand Requirements
               </div>
               <blockquote className="quick-answer-text">
@@ -470,7 +469,6 @@ export default function SystemDesignQuestionView({
 
             <section id="sd-sec-hld-arch" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🌐</span>
                 A2. Bird&apos;s-Eye Architecture &amp; Interactive Flow
               </div>
               {hldNetwork ? (
@@ -527,7 +525,6 @@ export default function SystemDesignQuestionView({
 
             <section id="sd-sec-hld-data" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🗄️</span>
                 A3. Database Design, Caching/CDN &amp; CAP Decisions
               </div>
               {unifiedHld ? (
@@ -587,7 +584,6 @@ export default function SystemDesignQuestionView({
 
             <section id="sd-sec-hld-comm" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🔄</span>
                 A4. Component Roles, API Analysis &amp; Step-by-Step Request Flow
               </div>
               {unifiedHld?.components && unifiedHld.components.length > 0 && (
@@ -651,7 +647,6 @@ export default function SystemDesignQuestionView({
 
             <section id="sd-sec-hld-scale" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">⚡</span>
                 A5. Scalability, Reliability, Bottlenecks &amp; Future Improvements
               </div>
               {unifiedHld ? (
@@ -737,7 +732,6 @@ export default function SystemDesignQuestionView({
 
             <section className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🧩</span>
                 B1. Bridging HLD to LLD — Classes, Interfaces &amp; Relationships
               </div>
               {unifiedLld?.hldToLldBridge && (
@@ -786,7 +780,6 @@ export default function SystemDesignQuestionView({
 
             <section id="sd-sec-lld-uml" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🎬</span>
                 B2. Interactive UML Class Diagram &amp; Design Patterns
               </div>
               {classDiagram && (
@@ -837,7 +830,6 @@ export default function SystemDesignQuestionView({
 
             <section id="sd-sec-lld-code" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">💻</span>
                 B3. File-Wise Java Implementation &amp; LLD Trade-offs
               </div>
               {javaFiles.length > 1 ? (

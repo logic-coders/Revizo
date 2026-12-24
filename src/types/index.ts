@@ -103,7 +103,17 @@ export interface HLDBlueprintStep {
   zone: "CLIENT" | "EDGE" | "APP" | "DATA" | "ASYNC" | "MONITORING";
 }
 
+export type HLDBlueprintVariant =
+  | "acid-ledger"
+  | "flash-gate"
+  | "realtime-ws"
+  | "media-pipeline"
+  | "geo-dispatch"
+  | "telemetry-stream"
+  | "fanout-feed";
+
 export interface HLDBlueprint {
+  variant?: HLDBlueprintVariant;
   title: string;
   subtitle: string;
   /** Example request shown below the mobile client (e.g. "POST /orders") */
@@ -432,6 +442,83 @@ export interface CodeFileItem {
   code: string;
 }
 
+export type AiMlAnimatorId =
+  | "rag-pipeline"
+  | "vector-db-hnsw"
+  | "chunking-compare"
+  | "doc-parsing"
+  | "hybrid-rerank"
+  | "rag-eval"
+  | "agent-loop"
+  | "mcp-discovery"
+  | "langgraph-state"
+  | "lora-vs-rag"
+  | "attention-tokens";
+
+export type SchematicIconKind =
+  | "db"
+  | "doc"
+  | "chunks"
+  | "vectordb"
+  | "retrieved"
+  | "response"
+  | "cache"
+  | "search"
+  | "rerank"
+  | "graph"
+  | "agent"
+  | "tool"
+  | "memory"
+  | "shield"
+  | "user"
+  | "llm"
+  | "router"
+  | "web"
+  | "image"
+  | "eval"
+  | "human"
+  | "check"
+  | "prompt";
+
+export interface SchematicStage {
+  id: string;
+  label: string;
+  sublabel?: string;
+  icon: SchematicIconKind;
+  /** Optional split input pair shown stacked on the left merging into the next stage */
+  stackTop?: { label: string; icon: SchematicIconKind };
+  stackBottom?: { label: string; icon: SchematicIconKind };
+}
+
+export interface SchematicBracket {
+  /** 0-indexed start stage index (inclusive) where the left amber divider sits */
+  fromIdx: number;
+  /** 0-indexed end stage index (inclusive) where the right amber divider sits */
+  toIdx: number;
+  label: string;
+}
+
+export interface ConceptSchematicSpec {
+  title: string;
+  badge?: string;
+  subtitle?: string;
+  stages: SchematicStage[];
+  /** Vertical amber divider bars + bottom golden labels (exact clean editorial style) */
+  brackets?: SchematicBracket[];
+  /** Optional subtle takeaway line under diagram */
+  footnote?: string;
+}
+
+export type AiMlGuideSection =
+  | { kind: "prose"; heading?: string; body: string }
+  | { kind: "callout"; tone: "insight" | "example" | "warn" | "memory" | "prod"; title: string; body: string }
+  | { kind: "animator"; id: AiMlAnimatorId; caption?: string }
+  | { kind: "schematic"; spec: ConceptSchematicSpec; caption?: string }
+  | { kind: "visual-steps"; heading?: string; subtitle?: string; steps: { badge: string; title: string; input?: string; transform: string; output?: string; note?: string; tone?: "blue" | "green" | "amber" | "purple" | "red" }[] }
+  | { kind: "code"; heading?: string; language: string; code: string; caption?: string }
+  | { kind: "table"; heading?: string; table: ComparisonTable }
+  | { kind: "xy-plot"; plot: XYPlotSpec };
+
 export interface Question {
   id: string;
   question: string;
@@ -465,6 +552,9 @@ export interface Question {
     tradeOffs?: string;
     flowDiagram?: SystemFlowDiagram;
     visualDiagrams?: SDVisualDiagram[];
+    xyPlots?: XYPlotSpec[];
+    aiMlAnimator?: AiMlAnimatorId;
+    guideSections?: AiMlGuideSection[];
     hldNetworkFlow?: HLDArchitectureNetwork;
     classDiagram?: LLDClassDiagram;
     penPaperCode?: PenPaperCode;
@@ -499,6 +589,35 @@ export interface SubjectModule {
   description?: string;
   icon?: string;
   categories: Category[];
+}
+
+export interface XYPlotSeries {
+  label: string;
+  color: string;
+  dashed?: boolean;
+  points: [number, number][];
+}
+
+export interface XYPlotAnnotation {
+  x: number;
+  y: number;
+  label: string;
+  color?: string;
+}
+
+export interface XYPlotSpec {
+  title: string;
+  subtitle?: string;
+  xLabel: string;
+  yLabel: string;
+  xMin: number;
+  xMax: number;
+  yMin: number;
+  yMax: number;
+  series: XYPlotSeries[];
+  annotations?: XYPlotAnnotation[];
+  scatter?: { x: number; y: number; color: string; label?: string }[];
+  caption?: string;
 }
 
 export interface Subject {

@@ -7,6 +7,7 @@ import FlowDiagram from "./FlowDiagram";
 import HLDArchitectureFlow from "./HLDArchitectureFlow";
 import LLDClassDiagramComponent from "./LLDClassDiagram";
 import SDConceptVisualizer from "./systemdesign/SDConceptVisualizer";
+import XYPlotVisualizer from "./aiml/XYPlotVisualizer";
 import TableView, { parseTableData } from "./TableView";
 import { useBookmarks } from "./BookmarkProvider";
 import FormattedText, { formatInlineText } from "./FormattedText";
@@ -295,6 +296,15 @@ export default function QuestionCard({
             </div>
           )}
 
+          {/* Interactive X-Y Mathematical Plots (Curves, Loss, Activations, ROC) */}
+          {question.answer.xyPlots && question.answer.xyPlots.length > 0 && (
+            <div className="dsa-vertical-stack" style={{ marginTop: "16px" }}>
+              {question.answer.xyPlots.map((plot, pIdx) => (
+                <XYPlotVisualizer key={pIdx} plot={plot} />
+              ))}
+            </div>
+          )}
+
           {/* Interactive Visual Diagrams (Sequence, Dual-Topology, Topology, Pipeline) */}
           {question.answer.visualDiagrams && question.answer.visualDiagrams.length > 0 && (
             <div className="dsa-vertical-stack" style={{ marginTop: "16px" }}>
@@ -376,8 +386,10 @@ export default function QuestionCard({
             )
           )}
 
-          {/* Fallback for non-Concept questions that only define flowDiagram */}
-          {question.questionType !== "Concept" &&
+          {/* Fallback for non-Concept questions and AI/ML Concept pages that define flowDiagram */}
+          {(question.questionType !== "Concept" ||
+            question.id.startsWith("ai-ml-") ||
+            question.id.startsWith("aiml-")) &&
             !question.answer.visualDiagrams?.length &&
             !question.answer.hldNetworkFlow &&
             !question.answer.classDiagram &&

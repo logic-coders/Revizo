@@ -43,6 +43,23 @@ export const QUESTION_SOURCE_TAGS: Record<string, string[]> = {
   "ms-data-7": ["Deloitte Interview"],
   "sb-memory-cpu-troubleshooting": ["Deloitte Interview"],
   "kf-phase2-4": ["Deloitte Interview"],
+
+  // AI/ML & GenAI (Wipro AI/ML Engineer Q1–Q16, Q20–Q24)
+  "ai-ml-ml-basics-1": ["Wipro Interview"],
+  "ai-ml-self-attention": ["Wipro Interview"],
+  "ai-ml-encoder-decoder": ["Wipro Interview"],
+  "ai-ml-classification-regression": ["Wipro Interview"],
+  "ai-ml-feature-eng": ["Wipro Interview"],
+  "ai-ml-model-training-1": ["Wipro Interview"],
+  "ai-ml-case-rag": ["Wipro Interview"],
+  "ai-ml-llms-rag-1": ["Wipro Interview"],
+  "ai-ml-vector-chunking": ["Wipro Interview"],
+  "ai-ml-hybrid-rerank": ["Wipro Interview"],
+  "ai-ml-lora-qlora": ["Wipro Interview"],
+  "ai-ml-rag-evals": ["Wipro Interview"],
+  "ai-ml-deployment-1": ["Wipro Interview"],
+  "ai-ml-safe-rollouts": ["Wipro Interview"],
+  "ai-ml-agent-latency-cost": ["Wipro Interview"],
 };
 
 export function applyCompanySourceTags(subjects: Subject[]): Subject[] {
