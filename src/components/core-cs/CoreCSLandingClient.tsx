@@ -80,10 +80,10 @@ export default function CoreCSLandingClient({
           <span className="hero-title-gradient">Concept-Wise Learning Hub</span>
         </h1>
         <p className="hero-subtitle">
-          Every topic across DSA, Algorithms, Operating Systems, COA, Computer Networks, DBMS &amp;
-          SQL, Cyber Security, and Cloud Computing decomposed into individual dedicated concept
-          pages—complete with worked examples, concept-specific diagrams, walkthroughs, exam notes
-          &amp; quick checks.
+          Complete self-contained SEBI Grade A IT &amp; Core CS preparation across{" "}
+          {subjects.length} independent repositories — Programming Concepts, DBMS, SQL, Python &amp;
+          R Data Analytics, Algorithms, Computer Networking, Cyber Security, Data Warehousing,
+          Linux, Shell Programming, DSA, OS, COA &amp; Cloud.
         </p>
 
         <div className="hero-stats" style={{ marginTop: "26px" }}>
@@ -114,7 +114,7 @@ export default function CoreCSLandingClient({
           <FiSearch size={17} />
           <input
             type="text"
-            placeholder="Filter individual concepts across all 7 subjects (e.g., INNER JOIN, Recursive CTE, ROW_NUMBER, Banker's, CIDR, AVL, AES)..."
+            placeholder={`Filter concepts across all ${subjects.length} repositories (e.g., Tuple Calculus, UNION, Apriori, Token Ring, SCD Type 2, chmod, awk, INNER JOIN)...`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="corecs-search-input"

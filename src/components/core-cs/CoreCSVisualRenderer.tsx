@@ -358,15 +358,27 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
                   ? "rgba(245,158,11,0.16)"
                   : "var(--bg-card)";
 
-              const rx = node.label.length > 5 ? 38 : 22;
+              const textEst = Math.max(
+                node.label.length * 7.6,
+                (node.sub?.length ?? 0) * 5.8
+              );
+              const rx = Math.max(22, Math.ceil(textEst / 2 + 12));
               return (
                 <g key={node.id}>
                   <rect
                     x={node.x - rx}
-                    y={node.y - 18}
+                    y={node.y - 19}
                     width={rx * 2}
-                    height={36}
-                    rx={node.label.length > 5 ? 10 : 18}
+                    height={38}
+                    rx={rx > 24 ? 10 : 19}
+                    fill="var(--bg-card)"
+                  />
+                  <rect
+                    x={node.x - rx}
+                    y={node.y - 19}
+                    width={rx * 2}
+                    height={38}
+                    rx={rx > 24 ? 10 : 19}
                     fill={fill}
                     stroke={stroke}
                     strokeWidth={2.2}
@@ -483,10 +495,72 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
                   ? "rgba(34,197,94,0.16)"
                   : node.highlight === "warn"
                   ? "rgba(245,158,11,0.16)"
+                  : node.highlight === "accent"
+                  ? "rgba(99,102,241,0.14)"
                   : "var(--bg-card)";
+
+              const isPill = node.label.length > 4 || Boolean(node.sub && node.sub.length > 5);
+              if (isPill) {
+                const textEst = Math.max(
+                  node.label.length * 7.1,
+                  (node.sub?.length ?? 0) * 5.6
+                );
+                const halfW = Math.max(46, Math.ceil(textEst / 2 + 12));
+                const halfH = node.sub ? 22 : 17;
+                return (
+                  <g key={node.id}>
+                    <rect
+                      x={node.x - halfW}
+                      y={node.y - halfH}
+                      width={halfW * 2}
+                      height={halfH * 2}
+                      rx={10}
+                      fill="var(--bg-card)"
+                    />
+                    <rect
+                      x={node.x - halfW}
+                      y={node.y - halfH}
+                      width={halfW * 2}
+                      height={halfH * 2}
+                      rx={10}
+                      fill={fill}
+                      stroke={stroke}
+                      strokeWidth={2.2}
+                    />
+                    <text
+                      x={node.x}
+                      y={node.sub ? node.y - 2 : node.y + 4}
+                      textAnchor="middle"
+                      fontSize="11.5"
+                      fontWeight="750"
+                      fill="var(--text-primary)"
+                    >
+                      {node.label}
+                    </text>
+                    {node.sub && (
+                      <text
+                        x={node.x}
+                        y={node.y + 12}
+                        textAnchor="middle"
+                        fontSize="9.2"
+                        fontWeight="600"
+                        fill="var(--text-secondary)"
+                      >
+                        {node.sub}
+                      </text>
+                    )}
+                  </g>
+                );
+              }
 
               return (
                 <g key={node.id}>
+                  <circle
+                    cx={node.x}
+                    cy={node.y}
+                    r={21}
+                    fill="var(--bg-card)"
+                  />
                   <circle
                     cx={node.x}
                     cy={node.y}
@@ -700,7 +774,9 @@ export function VisualDiagramPanel({ visual }: { visual: CoreCSVisualDiagram }) 
         <span className="cv-stage-title">{visual.title}</span>
       </div>
       <div className="cv-stage-canvas">{renderVisualSpec(visual.spec)}</div>
-      {visual.caption && <div className="cv-stage-caption">{visual.caption}</div>}
+      {visual.caption && (
+        <div className="cv-stage-caption">{formatInlineText(visual.caption)}</div>
+      )}
     </div>
   );
 }

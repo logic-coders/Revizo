@@ -38,11 +38,25 @@ function QuickRevisionCard({
   onMarkCompleted: () => void;
 }) {
   const [revealed, setRevealed] = useState(false);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const isMcq = Array.isArray(item.options) && item.options.length > 0 && typeof item.correctOptionIndex === "number";
+  const isAnswered = isMcq && selectedIdx !== null;
+  const isCorrect = isAnswered && selectedIdx === item.correctOptionIndex;
 
   return (
     <div className="corecs-qr-card">
       <div className="corecs-qr-top">
-        <span className="corecs-qr-num">Question {index + 1}</span>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px" }}>
+          <span className="corecs-qr-num">Question {index + 1}</span>
+          {item.difficulty && (
+            <span className={`corecs-qr-diff diff-${item.difficulty.toLowerCase()}`}>
+              {item.difficulty}
+            </span>
+          )}
+          {item.sourceLabel && (
+            <span className="corecs-source-badge">{item.sourceLabel}</span>
+          )}
+        </div>
         <span className="corecs-qr-type-badge">{item.type}</span>
       </div>
 
@@ -57,6 +71,42 @@ function QuickRevisionCard({
         </div>
       )}
 
+      {isMcq && (
+        <div className="corecs-mcq-options" role="radiogroup" aria-label={`Options for Question ${index + 1}`}>
+          {item.options!.map((opt, oIdx) => {
+            const letter = String.fromCharCode(65 + oIdx);
+            const showState = isAnswered || revealed;
+            const isRight = oIdx === item.correctOptionIndex;
+            const isPicked = oIdx === selectedIdx;
+            const stateClass = showState
+              ? isRight
+                ? "correct"
+                : isPicked
+                ? "wrong"
+                : "dim"
+              : isPicked
+              ? "picked"
+              : "";
+            return (
+              <button
+                key={oIdx}
+                type="button"
+                className={`corecs-mcq-opt ${stateClass}`}
+                onClick={() => {
+                  setSelectedIdx(oIdx);
+                  setRevealed(true);
+                }}
+              >
+                <span className="corecs-mcq-letter">{letter}</span>
+                <span className="corecs-mcq-text">{formatInlineText(opt)}</span>
+                {showState && isRight && <span className="corecs-mcq-mark">✓</span>}
+                {showState && isPicked && !isRight && <span className="corecs-mcq-mark">✗</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="corecs-qr-actions">
         <button
           type="button"
@@ -67,6 +117,19 @@ function QuickRevisionCard({
           {revealed ? <FiChevronUp size={15} /> : <FiChevronDown size={15} />}
           <span>{revealed ? "Hide Answer & Explanation" : "Reveal Answer & Explanation"}</span>
         </button>
+
+        {isAnswered && (
+          <button
+            type="button"
+            className="corecs-qr-toggle-btn"
+            onClick={() => {
+              setSelectedIdx(null);
+              setRevealed(false);
+            }}
+          >
+            Try Again
+          </button>
+        )}
 
         {revealed && !conceptCompleted && (
           <button
@@ -81,11 +144,25 @@ function QuickRevisionCard({
       </div>
 
       {revealed && (
-        <div className="corecs-qr-answer-box">
-          <div className="corecs-qr-answer-label">Correct Answer</div>
+        <div className={`corecs-qr-answer-box ${isAnswered ? (isCorrect ? "is-correct" : "is-wrong") : ""}`}>
+          <div className="corecs-qr-answer-label">
+            {isAnswered ? (isCorrect ? "Correct! " : "Not quite — ") : ""}Correct Answer
+          </div>
           <div className="corecs-qr-answer-text">{formatInlineText(item.answer)}</div>
-          <div className="corecs-qr-expl-label">Explanation</div>
+          <div className="corecs-qr-expl-label">Detailed Explanation</div>
           <FormattedText content={item.explanation} className="corecs-qr-expl-body" />
+          {isMcq && item.optionExplanations && item.optionExplanations.length > 0 && (
+            <div className="corecs-mcq-breakdown">
+              <div className="corecs-qr-expl-label" style={{ marginTop: "10px" }}>Option-by-Option Breakdown</div>
+              <ul>
+                {item.optionExplanations.map((exp, eIdx) => (
+                  <li key={eIdx} className={eIdx === item.correctOptionIndex ? "opt-ok" : "opt-no"}>
+                    <strong>{String.fromCharCode(65 + eIdx)}:</strong> {formatInlineText(exp)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -142,6 +219,22 @@ export default function CoreCSConceptView({
         <div className="question-number">{conceptNumber}</div>
         <div className="question-title-area">
           <h1 className="question-title">{concept.title}</h1>
+          {(concept.phaseAlignment || (concept.syllabusTags && concept.syllabusTags.length > 0)) && (
+            <div className="corecs-phase-row">
+              {concept.phaseAlignment && (
+                <span className={`corecs-phase-badge phase-${concept.phaseAlignment.toLowerCase().replace(/\s+/g, "-")}`}>
+                  {concept.phaseAlignment === "Both"
+                    ? "SEBI Phase I & II"
+                    : concept.phaseAlignment === "Supporting"
+                    ? "Additional Supporting Knowledge"
+                    : `SEBI ${concept.phaseAlignment} Relevant`}
+                </span>
+              )}
+              {concept.syllabusTags?.slice(0, 4).map((tag) => (
+                <span key={tag} className="corecs-syllabus-chip">{tag}</span>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="question-actions">

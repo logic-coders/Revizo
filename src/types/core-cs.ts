@@ -8,7 +8,14 @@ export type CoreCSRevisionType =
   | "Technical"
   | "Comparison"
   | "Output-Based"
-  | "Scenario";
+  | "Scenario"
+  | "Numerical"
+  | "Debugging"
+  | "Assertion-Reasoning"
+  | "Code-Tracing"
+  | "Multi-Concept";
+
+export type SEBIPhaseTag = "Phase I" | "Phase II" | "Both" | "Supporting";
 
 export type CoreCSInteractiveType =
   | "stack-queue"
@@ -165,11 +172,17 @@ export interface CoreCSWorkedExample {
 export interface CoreCSRevisionQuestion {
   id: string;
   type: CoreCSRevisionType;
+  difficulty?: CoreCSDifficulty;
+  subtopic?: string;
+  sourceLabel?: "Practice (Exam-Pattern)" | "Previous Year (Verified)";
   question: string;
   codeSnippet?: {
-    language: "java" | "c" | "cpp" | "sql" | "bash" | "python" | "text";
+    language: "java" | "c" | "cpp" | "sql" | "bash" | "python" | "r" | "text";
     code: string;
   };
+  options?: string[];
+  correctOptionIndex?: number;
+  optionExplanations?: string[];
   answer: string;
   explanation: string;
 }
@@ -177,7 +190,7 @@ export interface CoreCSRevisionQuestion {
 export interface CoreCSExample {
   title: string;
   description: string;
-  language?: "java" | "c" | "cpp" | "sql" | "bash" | "python" | "text";
+  language?: "java" | "c" | "cpp" | "sql" | "bash" | "python" | "r" | "text";
   code?: string;
   output?: string;
 }
@@ -196,6 +209,7 @@ export interface CoreCSConcept {
   difficulty: CoreCSDifficulty;
   estimatedReadMins: number;
   subtopic?: string;
+  phaseAlignment?: SEBIPhaseTag;
   syllabusTags?: string[];
   definition: string;
   whyItExists: string;
@@ -247,6 +261,7 @@ export interface CoreCSSubject {
   tagline: string;
   description: string;
   examWeightage: string | null;
+  phaseAlignment?: SEBIPhaseTag;
   topics: CoreCSTopic[];
 }
 
@@ -267,6 +282,7 @@ export interface CoreCSNavConcept {
   estimatedReadMins: number;
   subtopic?: string;
   revisionCount: number;
+  phaseAlignment?: SEBIPhaseTag;
   syllabusTags?: string[];
 }
 

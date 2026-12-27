@@ -519,6 +519,32 @@ export type AiMlGuideSection =
   | { kind: "table"; heading?: string; table: ComparisonTable }
   | { kind: "xy-plot"; plot: XYPlotSpec };
 
+export interface HandsOnCheck {
+  /** Human-readable requirement checked inside the learner's draft */
+  label: string;
+  /** Regex source string (case-insensitive) that MUST match for pass */
+  pattern?: string;
+  /** Regex source string (case-insensitive) that MUST NOT match (anti-pattern trap) */
+  forbidPattern?: string;
+}
+
+export interface HandsOnLab {
+  title: string;
+  mode: "code-challenge" | "sql-query" | "debug-incident" | "architecture-drill" | "prompt-lab" | "cli-lab";
+  difficulty: "Beginner" | "Intermediate" | "Advanced";
+  estimatedMins: number;
+  scenario: string;
+  language: "java" | "sql" | "python" | "bash" | "yaml" | "json" | "text";
+  starterCode: string;
+  tasks: string[];
+  hints: string[];
+  checks: HandsOnCheck[];
+  solutionCode: string;
+  solutionExplanation: string;
+  expectedOutput?: string;
+  runLocally?: string;
+}
+
 export interface Question {
   id: string;
   question: string;

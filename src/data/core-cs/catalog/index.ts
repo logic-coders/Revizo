@@ -50,6 +50,21 @@ import { CLOUD_FOUNDATIONS_TOPICS } from "./cloud-foundations";
 import { CLOUD_INFRA_NET_DB_TOPICS } from "./cloud-infra-net-db";
 import { CLOUD_SECURITY_OPS_TOPICS } from "./cloud-security-ops";
 
+// ── SEBI Grade A IT Gap Enrichments & 6 Dedicated Standalone Repositories ────
+import {
+  DBMS_SEBI_GAPS_TOPICS,
+  CN_SEBI_GAPS_TOPICS,
+  SEC_SEBI_GAPS_TOPICS,
+} from "./sebi-gaps-enrichments";
+import { PROG_CONCEPTS_TOPICS } from "./prog-concepts-repo";
+import { SQL_REPO_TOPICS } from "./sql-repo";
+import { PYTHON_R_TOPICS } from "./python-r-repo";
+import { DATA_WAREHOUSING_TOPICS } from "./data-warehousing-repo";
+import { LINUX_PART1_TOPICS } from "./linux-part1-repo";
+import { LINUX_PART2_TOPICS } from "./linux-part2-repo";
+import { SHELL_PART1_TOPICS } from "./shell-part1-repo";
+import { SHELL_PART2_TOPICS } from "./shell-part2-repo";
+
 // =============================================================================
 // 1. DATA STRUCTURES & ALGORITHMS
 // =============================================================================
@@ -159,9 +174,11 @@ export const catalogCNSubject: CoreCSSubject = {
   description:
     "Build a complete mental model of data networking: physical/data-link encoding & MAC, IPv4/IPv6 addressing, subnetting, routing (RIP/OSPF/BGP), TCP/UDP transport, DNS resolution, HTTP/1.1 vs HTTP/2, TLS handshake, and network security (firewalls, IDS/IPS, VPN).",
   examWeightage: "10% Networking Concepts (10 Marks)",
+  phaseAlignment: "Phase I",
   topics: [
     ...CN_MODELS_LINK_NET_TOPICS,
     ...CN_ROUTING_TRANS_APP_TOPICS,
+    ...CN_SEBI_GAPS_TOPICS,
   ],
 };
 
@@ -181,9 +198,11 @@ export const catalogDBMSSubject: CoreCSSubject = {
   description:
     "Master databases end-to-end: ER diagrams, relational algebra, normalization (1NF→BCNF), ACID properties, concurrency control (2PL/MVCC), indexing (B+ trees, hashing), all SQL constructs (joins/GROUP BY/window functions/CTEs), stored procedures, triggers, and Data Warehousing (OLAP/ETL/Star schema).",
   examWeightage: "10% Database Concepts + 10% SQL Queries + 5% Data Warehousing",
+  phaseAlignment: "Phase I",
   topics: [
     ...DBMS_FOUNDATIONS_ER_REL_TOPICS,
     ...DBMS_ALGEBRA_NORM_DWH_TOPICS,
+    ...DBMS_SEBI_GAPS_TOPICS,
     ...DBMS_TRANSACTIONS_TOPICS,
     ...DBMS_SQL_CORE_TOPICS,
     ...DBMS_SQL_GROUPING_JOINS_TOPICS,
@@ -208,9 +227,11 @@ export const catalogSecuritySubject: CoreCSSubject = {
   description:
     "Understand defence-in-depth from first principles: CIA triad, DAC/MAC/RBAC/ABAC access control, symmetric/asymmetric cryptography, PKI & certificate chains, SSL/TLS handshake, IDS/IPS/VPN, OWASP Top 10 (SQLi/XSS/CSRF/SSRF), penetration testing methodology, and incident response.",
   examWeightage: "10% Information & Cyber Security (10 Marks)",
+  phaseAlignment: "Phase I",
   topics: [
     ...SEC_ACCESS_CRYPTO_TOPICS,
     ...SEC_DEFENSE_ATTACKS_OPS_TOPICS,
+    ...SEC_SEBI_GAPS_TOPICS,
   ],
 };
 
@@ -238,15 +259,141 @@ export const catalogCloudSubject: CoreCSSubject = {
 };
 
 // =============================================================================
-// All 8 assembled subjects (in display order)
+// 9. PROGRAMMING CONCEPTS (SEBI STANDALONE REPOSITORY)
+// =============================================================================
+export const catalogProgConceptsSubject: CoreCSSubject = {
+  id: "core-cs-programming-concepts",
+  slug: "programming-concepts",
+  title: "Programming Concepts (Java, C++, FP & Logic)",
+  shortTitle: "Programming Concepts",
+  icon: "💻",
+  color: "#8b5cf6",
+  gradient: "linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)",
+  tagline:
+    "Iteration/recursion, functions, scope, binding, parameter passing, functional & logic paradigms, OOP, inheritance, constructors & exceptions.",
+  description:
+    "Complete language-independent + Java/C++ foundation covering stack frames, lexical vs dynamic scope, static vs dynamic binding, parameter passing modes, functional & Prolog logic programming, OOP pillars, diamond inheritance, copy constructors, and exception handling with interactive tracing MCQs.",
+  examWeightage: "30% Programming Concepts (Phase I & Phase II Core)",
+  phaseAlignment: "Both",
+  topics: PROG_CONCEPTS_TOPICS,
+};
+
+// =============================================================================
+// 10. SQL (SEBI DEDICATED REPOSITORY)
+// =============================================================================
+export const catalogSQLSubject: CoreCSSubject = {
+  id: "core-cs-sql",
+  slug: "sql",
+  title: "SQL Queries & Relational Operations",
+  shortTitle: "SQL",
+  icon: "🧾",
+  color: "#f43f5e",
+  gradient: "linear-gradient(135deg, #e11d48 0%, #fb7185 100%)",
+  tagline:
+    "SELECT & VIEW, TRUNCATE/DELETE/UPDATE, ALTER, INNER/OUTER JOINs, aggregates, UNION/INTERSECT/EXCEPT, IN/EXISTS & nested queries.",
+  description:
+    "Dedicated exam-grade SQL repository using a consistent financial schema (`departments`, `employees`, `trades`, `orders`) with row-level `table-transform` visuals, NULL-trap proofs, join row-count math, and interactive output/debugging MCQs.",
+  examWeightage: "10% SQL Queries (Phase I)",
+  phaseAlignment: "Phase I",
+  topics: SQL_REPO_TOPICS,
+};
+
+// =============================================================================
+// 11. PYTHON & R – DATA ANALYTICS (SEBI DEDICATED REPOSITORY)
+// =============================================================================
+export const catalogPythonRSubject: CoreCSSubject = {
+  id: "core-cs-python-r",
+  slug: "python-r-analytics",
+  title: "Python & R — Data Analytics",
+  shortTitle: "Python & R",
+  icon: "📊",
+  color: "#14b8a6",
+  gradient: "linear-gradient(135deg, #0d9488 0%, #2dd4bf 100%)",
+  tagline:
+    "Lists, dicts/sets, slicing, regex, file handling, classes/functions, DataFrames, reshaping, import/export, data mining & charts.",
+  description:
+    "Side-by-side Python (Pandas/NumPy/Matplotlib) and R (dplyr/tidyr/ggplot2) analytics repository covering every prescribed topic, 0-based vs 1-based indexing traps, Apriori/confusion-matrix numericals, and interactive code-tracing MCQs.",
+  examWeightage: "10% Data Analytics — Python / R (Phase I)",
+  phaseAlignment: "Phase I",
+  topics: PYTHON_R_TOPICS,
+};
+
+// =============================================================================
+// 12. DATA WAREHOUSING (SEPARATE REPOSITORY — NOT MERGED INTO DBMS)
+// =============================================================================
+export const catalogDataWarehousingSubject: CoreCSSubject = {
+  id: "core-cs-data-warehousing",
+  slug: "data-warehousing",
+  title: "Data Warehousing & OLAP",
+  shortTitle: "Data Warehousing",
+  icon: "🏢",
+  color: "#d946ef",
+  gradient: "linear-gradient(135deg, #c026d3 0%, #e879f9 100%)",
+  tagline:
+    "Extraction/CDC, cleaning, transformation & SCD 0–6, ETL/ELT loading, metadata & lineage, OLAP data cubes, data marts & Star/Snowflake/Galaxy schemas.",
+  description:
+    "Independent Data Warehousing repository built around capital-market regulatory reporting: full ETL/ELT pipeline design, SCD Type 2 growth math, `2^n` cuboid lattice numericals, Kimball vs Inmon marts, and Star/Snowflake/Fact Constellation modeling.",
+  examWeightage: "5% Data Warehousing (Phase I)",
+  phaseAlignment: "Phase I",
+  topics: DATA_WAREHOUSING_TOPICS,
+};
+
+// =============================================================================
+// 13. LINUX (SEPARATE SUPPORTING REPOSITORY — NOT COMBINED WITH SHELL)
+// =============================================================================
+export const catalogLinuxSubject: CoreCSSubject = {
+  id: "core-cs-linux",
+  slug: "linux",
+  title: "Linux System Administration & Internals",
+  shortTitle: "Linux",
+  icon: "🐧",
+  color: "#eab308",
+  gradient: "linear-gradient(135deg, #ca8a04 0%, #facc15 100%)",
+  tagline:
+    "Architecture, kernel/shell, FHS, permissions/umask/SUID, users, processes, memory, packages, systemd, logs, networking, disks/LVM, SSH, cron & troubleshooting.",
+  description:
+    "Dedicated 18-topic Linux administration & internals repository with real commands, flags, terminal outputs, failure diagnostics, and interactive MCQs. Clearly tagged as additional supporting knowledge alongside the official Shell Programming syllabus.",
+  examWeightage: null,
+  phaseAlignment: "Supporting",
+  topics: [...LINUX_PART1_TOPICS, ...LINUX_PART2_TOPICS],
+};
+
+// =============================================================================
+// 14. SHELL PROGRAMMING (SEPARATE REPOSITORY — NOT COMBINED WITH LINUX)
+// =============================================================================
+export const catalogShellSubject: CoreCSSubject = {
+  id: "core-cs-shell-programming",
+  slug: "shell-programming",
+  title: "Shell Programming (POSIX, Bash & UNIX Commands)",
+  shortTitle: "Shell Programming",
+  icon: "💲",
+  color: "#22c55e",
+  gradient: "linear-gradient(135deg, #16a34a 0%, #4ade80 100%)",
+  tagline:
+    "Basic UNIX commands, shell types, variables/quoting, positional params, I/O, conditionals, loops, functions, arrays, strings, arithmetic, exit codes, grep/sed/awk & scripts.",
+  description:
+    "Dedicated 20-topic Shell Programming repository covering POSIX & Bash scripting end-to-end with verified runnable scripts, subshell/exit-code/quoting trap traces, deep `grep`/`sed`/`awk` pipelines, and 160+ interactive exam MCQs.",
+  examWeightage: "5% Shell Programming (Phase I)",
+  phaseAlignment: "Phase I",
+  topics: [...SHELL_PART1_TOPICS, ...SHELL_PART2_TOPICS],
+};
+
+// =============================================================================
+// All 14 assembled subjects (SEBI 10 core sections first, then supporting CS)
 // =============================================================================
 export const catalogCoreCSSubjects: CoreCSSubject[] = [
-  catalogDSASubject,
+  catalogProgConceptsSubject,
+  catalogDBMSSubject,
+  catalogSQLSubject,
+  catalogPythonRSubject,
   catalogAlgorithmsSubject,
+  catalogCNSubject,
+  catalogSecuritySubject,
+  catalogDataWarehousingSubject,
+  catalogLinuxSubject,
+  catalogShellSubject,
+  catalogDSASubject,
   catalogOSSubject,
   catalogCOASubject,
-  catalogCNSubject,
-  catalogDBMSSubject,
-  catalogSecuritySubject,
   catalogCloudSubject,
 ];

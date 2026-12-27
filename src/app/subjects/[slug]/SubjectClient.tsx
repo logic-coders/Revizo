@@ -9,6 +9,8 @@ import Sidebar from "@/components/Sidebar";
 import QuestionCard from "@/components/QuestionCard";
 import SystemDesignQuestionView from "@/components/systemdesign/SystemDesignQuestionView";
 import AiMlVisualGuideView from "@/components/aiml/AiMlVisualGuideView";
+import HandsOnLabPanel from "@/components/HandsOnLabPanel";
+import { getHandsOnLab } from "@/data/hands-on";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import { stripMarkdownInline } from "@/components/FormattedText";
 import { FiSidebar } from "react-icons/fi";
@@ -378,6 +380,19 @@ export default function SubjectWorkspaceContent({
             onNavigateToTopic={resolveRelatedNavigation}
           />
         )}
+
+        {/* Interactive Hands-On Practice Lab (Read -> Understand -> Practise -> Mark as Complete) */}
+        {(() => {
+          const activeLab = getHandsOnLab(subject.slug, activeItem.subTopic.id);
+          if (!activeLab) return null;
+          return (
+            <HandsOnLabPanel
+              key={`${subject.slug}:${activeItem.subTopic.id}`}
+              lab={activeLab}
+              labKey={`${subject.slug}:${activeItem.subTopic.id}`}
+            />
+          );
+        })()}
 
         {/* Bottom Completion Bar (Read -> Understand -> Practise -> Mark as Complete) */}
         {(() => {
