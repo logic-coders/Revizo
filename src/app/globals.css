@@ -2754,12 +2754,10 @@ pre[class*="language-"] {
   }
 
   .sidebar-collapse-btn,
-  .desktop-expand-sidebar-btn {
+  .desktop-expand-sidebar-btn,
+  .mobile-open-sidebar-btn,
+  .topic-header {
     display: none !important;
-  }
-
-  .mobile-open-sidebar-btn {
-    display: inline-flex;
   }
 
   .sidebar-mobile-close-btn {
@@ -16926,14 +16924,15 @@ pre[class*="language-"] {
     width: 100%;
   }
 
-  /* Prevent floating mobile sidebar toggle from overlapping top text */
+  /* Keep floating mobile sidebar button accessible at bottom-right */
   .sidebar-toggle {
-    display: none !important;
+    display: flex;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    right: 16px;
   }
-  .mobile-open-sidebar-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  .mobile-open-sidebar-btn,
+  .topic-header {
+    display: none !important;
   }
 }
 
