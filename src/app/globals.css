@@ -11203,12 +11203,16 @@ pre[class*="language-"] {
   }
 
   .editorial-toc-menu {
-    left: 0;
-    right: auto;
-    min-width: 200px;
-    max-width: calc(100vw - 36px);
+    left: auto;
+    right: 0;
+    width: min(260px, calc(100vw - 32px));
     max-height: 55vh;
     overflow-y: auto;
+  }
+
+  .dsa-header-primary-actions .editorial-toc-menu {
+    left: 0;
+    right: auto;
   }
 
   .ai-badge,
@@ -15886,7 +15890,7 @@ pre[class*="language-"] {
   gap: 12px;
 }
 
-.afd-head-text { min-width: 0; flex: 1; }
+.afd-head-text { min-width: 0; flex: 1 1 240px; }
 
 .afd-badge {
   display: inline-block;
@@ -16178,7 +16182,13 @@ pre[class*="language-"] {
 
 @media (max-width: 720px) {
   .afd-card { padding: 14px 12px; }
+  .afd-head { flex-direction: column; align-items: stretch; gap: 10px; }
+  .afd-head-text { width: 100%; flex: none; }
+  .afd-controls { width: 100%; justify-content: flex-start; }
+  .afd-title,
+  .afd-sub { overflow-wrap: break-word; word-break: break-word; }
   .afd-row { flex-direction: column; }
+  .afd-node { flex: 1 1 auto; width: 100%; }
   .afd-arrow { transform: rotate(90deg); height: 14px; }
   .afd-branches { grid-template-columns: 1fr; }
   .afd-t-pill { max-width: 100%; }
