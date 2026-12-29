@@ -128,7 +128,7 @@ public class S3StorageClient implements StorageClient {
     public void upload(String key, byte[] bytes) { /* AWS SDK details hidden */ }
 }`,
     codeExp: "Callers invoke StorageClient.upload() without knowing AWS S3 HTTP retries or signing details.",
-    tradeoffs: "Adding abstractions where only one implementation will ever exist adds unnecessary indirection.",
+    tradeoffs: "Adding abstractions where only one implementation will ever exist adds unnecessary extra wrapper layers.",
     usedInProduction: "Java JDBC, SLF4J Logging, and Spring Repository interfaces.",
     takeaways: ["Encapsulation hides data; Abstraction hides implementation complexity.", "Introduce interfaces at boundaries that vary."],
     related: [

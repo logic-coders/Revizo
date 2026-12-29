@@ -501,7 +501,7 @@ export const resilienceReliabilityCategory: Category = {
               explanation: "Bulkhead limits Service C to a tiny concurrent slice while graceful degradation keeps primary customer revenue flows running."
             },
             tradeoffs:
-              "• **Advantages**: Quarantines slow dependencies so optional features degrade gracefully while core revenue flows keep running.\n• **Limitations & Pitfalls**: Over-partitioning creates management overhead and under-utilized thread pools—apply Bulkheads selectively around risky third-party APIs and non-critical widgets rather than every internal call.",
+              "• **Advantages**: Quarantines slow dependencies so optional features degrade gracefully while core revenue flows keep running.\n• **Limitations & Pitfalls**: Over-partitioning creates management overhead and under-used thread pools—apply Bulkheads selectively around risky third-party APIs and non-critical widgets rather than every internal call.",
             importantTakeaways: [
               "Always pair Timeouts, Bulkheads, Circuit Breakers, and Fallbacks—no single pattern stops every failure mode alone.",
               "With Java 21 Virtual Threads, use `Semaphore` Bulkheads to cap concurrency without creating extra OS thread pools.",

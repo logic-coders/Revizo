@@ -10,13 +10,32 @@ import {
 } from "@/types/core-cs";
 import { EXAM_SYLLABUS_WEIGHTAGE } from "./syllabus";
 import { catalogCoreCSSubjects } from "./catalog";
+import {
+  SEBI_UNIFIED_SUBJECTS,
+  SEBI_WEIGHTAGE_MATRIX,
+  SebiRelevanceLevel,
+  SebiWeightageRow,
+} from "./sebi-unified-syllabus";
 
 export { EXAM_SYLLABUS_WEIGHTAGE };
 
 export const coreCSSubjects: CoreCSSubject[] = catalogCoreCSSubjects;
 
+const LEGACY_CORE_CS_ALIASES: Record<string, string> = {
+  dbms: "database-concepts",
+  sql: "sql-queries",
+  "database-data-systems": "database-concepts",
+  "programming-dsa": "programming-concepts",
+  "python-r-analytics": "data-analytics",
+  "computer-systems": "operating-systems",
+  "operating-systems-coa": "operating-systems",
+  "linux-unix-shell": "shell-programming",
+  "toc-compiler-design": "toc",
+};
+
 export function getCoreCSSubjectBySlug(slug: string): CoreCSSubject | undefined {
-  return coreCSSubjects.find((s) => s.slug === slug);
+  const canonical = LEGACY_CORE_CS_ALIASES[slug] ?? slug;
+  return coreCSSubjects.find((s) => s.slug === canonical);
 }
 
 export function getAllCoreCSSubjectSlugs(): string[] {
@@ -97,6 +116,10 @@ function toSubjectMeta(subject: CoreCSSubject): CoreCSSubjectMeta {
     tagline: subject.tagline,
     description: subject.description,
     examWeightage: subject.examWeightage,
+    phase1Weightage: subject.phase1Weightage,
+    phase2Weightage: subject.phase2Weightage,
+    examRelevance: subject.examRelevance,
+    catalogGroup: subject.catalogGroup || "sebi-11",
   };
 }
 
@@ -109,7 +132,13 @@ export function getNavModulesForSubject(subject: CoreCSSubject): CoreCSNavModule
     const modTitle = topic.moduleTitle || topic.title;
     let mod = modMap.get(modId);
     if (!mod) {
-      mod = { id: modId, title: modTitle, topics: [] };
+      mod = {
+        id: modId,
+        title: modTitle,
+        sectionId: topic.sectionId,
+        sectionTitle: topic.sectionTitle,
+        topics: [],
+      };
       modMap.set(modId, mod);
       modules.push(mod);
     }
@@ -145,8 +174,10 @@ export function getCoreCSLandingProps() {
         revisionCount += c.quickRevision.length;
       }
     }
+    const sectionIds = new Set(navMods.map((m) => m.sectionId).filter(Boolean));
     return {
       ...toSubjectMeta(s),
+      sectionCount: sectionIds.size,
       moduleCount: navMods.length,
       topicCount: s.topics.length,
       conceptCount: conceptRefs.length,
@@ -283,5 +314,123 @@ export function getCoreCSConceptPageProps(
     prevConcept: makeLink(resolvedIdx - 1),
     nextConcept: makeLink(resolvedIdx + 1),
     relatedConcepts: Array.from(relatedMap.values()),
+  };
+}
+
+export interface SebiResolvedConceptRef {
+  conceptId: string;
+  conceptTitle: string;
+  subjectSlug: string;
+  subjectShortTitle: string;
+  topicSlug: string;
+  topicTitle: string;
+  difficulty: string;
+  readMins: number;
+  revisionCount: number;
+}
+
+export interface SebiResolvedSection {
+  id: string;
+  code: string;
+  title: string;
+  phase1Relevance: SebiRelevanceLevel;
+  phase2Relevance: SebiRelevanceLevel;
+  phase1Weight: string;
+  phase2Weight: string;
+  focusNote: string;
+  concepts: SebiResolvedConceptRef[];
+}
+
+export interface SebiResolvedSubject {
+  id: string;
+  number: string;
+  title: string;
+  shortTitle: string;
+  icon: string;
+  color: string;
+  canonicalSlug: string;
+  phase1Summary: string;
+  phase2Summary: string;
+  description: string;
+  sections: SebiResolvedSection[];
+}
+
+export interface SebiUnifiedHubProps {
+  weightageMatrix: SebiWeightageRow[];
+  subjects: SebiResolvedSubject[];
+  totalUniqueConcepts: number;
+  totalChecks: number;
+  missingConceptIds: string[];
+}
+
+export function getSebiUnifiedHubProps(): SebiUnifiedHubProps {
+  const fullMap = new Map<string, SebiResolvedConceptRef>();
+  for (const s of coreCSSubjects) {
+    for (const t of s.topics) {
+      for (const c of t.concepts) {
+        fullMap.set(c.id, {
+          conceptId: c.id,
+          conceptTitle: c.title,
+          subjectSlug: s.slug,
+          subjectShortTitle: s.shortTitle,
+          topicSlug: t.id,
+          topicTitle: t.title,
+          difficulty: c.difficulty,
+          readMins: c.estimatedReadMins,
+          revisionCount: c.quickRevision.length,
+        });
+      }
+    }
+  }
+
+  const missingConceptIds: string[] = [];
+  const uniqueIds = new Set<string>();
+  let totalChecks = 0;
+
+  const subjects: SebiResolvedSubject[] = SEBI_UNIFIED_SUBJECTS.map((subj) => ({
+    id: subj.id,
+    number: subj.number,
+    title: subj.title,
+    shortTitle: subj.shortTitle,
+    icon: subj.icon,
+    color: subj.color,
+    canonicalSlug: subj.canonicalSlug,
+    phase1Summary: subj.phase1Summary,
+    phase2Summary: subj.phase2Summary,
+    description: subj.description,
+    sections: subj.sections.map((sec) => {
+      const concepts: SebiResolvedConceptRef[] = [];
+      for (const cid of sec.conceptIds) {
+        const ref = fullMap.get(cid);
+        if (!ref) {
+          missingConceptIds.push(cid);
+          continue;
+        }
+        concepts.push(ref);
+        if (!uniqueIds.has(cid)) {
+          uniqueIds.add(cid);
+          totalChecks += ref.revisionCount;
+        }
+      }
+      return {
+        id: sec.id,
+        code: sec.code,
+        title: sec.title,
+        phase1Relevance: sec.phase1Relevance,
+        phase2Relevance: sec.phase2Relevance,
+        phase1Weight: sec.phase1Weight,
+        phase2Weight: sec.phase2Weight,
+        focusNote: sec.focusNote,
+        concepts,
+      };
+    }),
+  }));
+
+  return {
+    weightageMatrix: SEBI_WEIGHTAGE_MATRIX,
+    subjects,
+    totalUniqueConcepts: uniqueIds.size,
+    totalChecks,
+    missingConceptIds,
   };
 }

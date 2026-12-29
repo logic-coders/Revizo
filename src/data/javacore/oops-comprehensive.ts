@@ -51,7 +51,7 @@ public final class Invoice {
                 "`Invoice` enforces its own validity rule (`subtotal >= 0`) at construction time and delegates tax math to the `TaxRule` interface. You can plug in new regional tax rules later without changing a single line inside `Invoice`."
             },
             tradeoffs:
-              "• **Advantages:** Clear team boundaries, safer refactoring, and easy extensibility without modifying tested callers.\n• **Limitations:** Over-engineering shallow wrapper classes adds unnecessary indirection and extra heap allocations. High-throughput data pipelines often pair OOP service boundaries with immutable `record` data carriers and functional transforms.",
+              "• **Advantages:** Clear team boundaries, safer refactoring, and easy extensibility without modifying tested callers.\n• **Limitations:** Over-engineering shallow wrapper classes adds unnecessary extra layers and extra heap allocations. High-throughput data pipelines often pair OOP service boundaries with immutable `record` data carriers and functional transforms.",
             usedInProduction:
               "Spring Boot, Apache Kafka, Netty, and the Java standard library all rely on OOP boundaries—such as hiding database connection pool mechanics behind the `javax.sql.DataSource` interface.",
             realWorldApplication:
@@ -816,7 +816,7 @@ export const oopsPolymorphismCategory: Category = {
                 "Calling `show(10)` triggers `show(long)` because widening beats autoboxing. Calling `ambig(null)` picks `ambig(String)` because `String` is a subtype of `Object`—adding `ambig(Integer)` would create a tie and fail compilation."
             },
             tradeoffs:
-              "• **Advantages:** Gives callers ergonomic APIs like `Arrays.sort()` for every primitive and object type without inventing dozens of method names.\n• **Pitfalls:** Overloading a method with two different functional interfaces (such as `process(Runnable)` and `process(Supplier<String>)`) often causes lambda ambiguity errors at call sites.",
+              "• **Advantages:** Gives callers easy-to-use APIs like `Arrays.sort()` for every primitive and object type without inventing dozens of method names.\n• **Pitfalls:** Overloading a method with two different functional interfaces (such as `process(Runnable)` and `process(Supplier<String>)`) often causes lambda ambiguity errors at call sites.",
             usedInProduction:
               "`StringBuilder.append(...)` and `Collections.binarySearch(...)` use overloading for convenience, while SLF4J defines separate 1-arg, 2-arg, and varargs `log.info(...)` overloads to skip varargs array allocation on hot logging paths.",
             importantTakeaways: [
@@ -1541,7 +1541,7 @@ public class CleanCheckoutService {
                 "Moving storage into `PaymentRepo` and emails into `ReceiptMailer` gives each type one clear job (high cohesion) and lets tests pass mock implementations into `CleanCheckoutService` (loose coupling)."
             },
             tradeoffs:
-              "• **Advantages:** Smaller classes, safer edits, and fast unit tests without booting real databases or mail servers.\n• **Pitfalls:** Over-decoupling trivial pure helpers (creating interfaces for classes like `MathUtils` or one-off value objects) adds indirection with zero practical benefit.",
+              "• **Advantages:** Smaller classes, safer edits, and fast unit tests without booting real databases or mail servers.\n• **Pitfalls:** Over-decoupling trivial pure helpers (creating interfaces for classes like `MathUtils` or one-off value objects) adds extra wrapper layers with zero practical benefit.",
             usedInProduction:
               "Spring Boot applications rely on constructor-injected interfaces between `@RestController`, `@Service`, and `@Repository` layers to maintain loose coupling across services and test suites.",
             importantTakeaways: [

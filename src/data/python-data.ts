@@ -72,7 +72,7 @@ lengths = {w: len(w) for w in ["hello", "world"]}`,
                   }
                 ],
                 usedInProduction:
-                  "Instagram (Django + Cython), Netflix orchestration pipelines, and FastAPI + PyTorch AI backends pair Python ergonomics with compiled C/Rust compute cores.",
+                  "Instagram (Django + Cython), Netflix orchestration pipelines, and FastAPI + PyTorch AI backends pair Python simplicity with compiled C/Rust compute cores.",
                 relatedTopics: ["GIL, Multiprocessing & Asyncio", "Lists, Tuples, Sets & Dicts", "Shallow vs Deep Copy"]
               }
             },

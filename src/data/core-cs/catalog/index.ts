@@ -1,13 +1,44 @@
 /**
- * Core CS Catalog Assembler
+ * Core CS Catalog Assembler — Separate Single-Subject Architecture (Zero Piling, Zero Duplicates)
  *
- * Imports all granular concept-level topic arrays and assembles them into
- * CoreCSSubject objects ready for use in src/data/core-cs/index.ts.
+ * BAND 1 — Exact 9 Official SEBI Grade A IT Brochure Subjects (1 card per subject):
+ *   01. Database Concepts
+ *   02. SQL Queries
+ *   03. Programming Concepts (Java / C / C++)
+ *   04. Data Analytics Languages (Python / R)
+ *   05. Algorithms for Problem Solving
+ *   06. Networking Concepts
+ *   07. Information & Cyber Security Concepts
+ *   08. Data Warehousing
+ *   09. Shell Programming
+ *
+ * BAND 2 — 10 Separate Data Structures & Core CS Subjects (zero piling, zero overlap):
+ *   10. Data Structures (Phase II: 40%)
+ *   11. Operating Systems
+ *   12. Computer Organisation & Architecture (COA)
+ *   13. Digital Logic Design
+ *   14. Linux System Administration
+ *   15. Theory of Computation (TOC)
+ *   16. Compiler Design
+ *   17. Software Engineering
+ *   18. Discrete & Engineering Mathematics
+ *   19. Cloud Computing & Infrastructure
+ *
+ * Every concept exists in EXACTLY ONE canonical repository with its original conceptId preserved.
  */
 
-import { CoreCSSubject } from "@/types/core-cs";
+import { CoreCSSubject, CoreCSTopic } from "@/types/core-cs";
 
-// ── DSA ──────────────────────────────────────────────────────────────────────
+import { DBMS_FOUNDATIONS_ER_REL_TOPICS } from "./dbms-foundations-er-rel";
+import { DBMS_ALGEBRA_NORM_DWH_TOPICS } from "./dbms-algebra-norm-dwh";
+import { DBMS_TRANSACTIONS_TOPICS } from "./dbms-transactions";
+import { DBMS_SQL_CORE_TOPICS } from "./dbms-sql-core";
+import { DBMS_SQL_GROUPING_JOINS_TOPICS } from "./dbms-sql-grouping-joins";
+import { DBMS_SQL_SUBQ_CTE_WIN_TOPICS } from "./dbms-sql-subq-cte-win";
+import { DBMS_SQL_VIEWS_PROC_TRIG_OPT_TOPICS } from "./dbms-sql-views-proc-trig-opt";
+import { SQL_REPO_TOPICS } from "./sql-repo";
+
+import { PROG_CONCEPTS_TOPICS } from "./prog-concepts-repo";
 import { DSA_ARRAYS_TOPICS } from "./dsa-arrays";
 import { DSA_LINKED_LISTS_TOPICS } from "./dsa-linked-lists";
 import { DSA_STACK_TOPICS } from "./dsa-stack";
@@ -16,218 +47,392 @@ import { DSA_TREES_TOPICS } from "./dsa-trees";
 import { DSA_GRAPHS_TOPICS } from "./dsa-graphs";
 import { DSA_HASHING_PROG_TOPICS } from "./dsa-hashing-prog";
 
-// ── Algorithms ────────────────────────────────────────────────────────────────
+import { PYTHON_R_TOPICS } from "./python-r-repo";
+
 import { ALGO_FOUNDATIONS_PARADIGMS_TOPICS } from "./algo-foundations-paradigms";
 import { ALGO_STRINGS_MATH_NP_ANALYTICS_TOPICS } from "./algo-strings-math-np-analytics";
+import { SEBI_SORTING_PART1_CONCEPTS } from "./sebi-sorting-part1";
+import { SEBI_SORTING_PART2_CONCEPTS } from "./sebi-sorting-part2";
 
-// ── OS ────────────────────────────────────────────────────────────────────────
-import { OS_CORE_SCHED_TOPICS } from "./os-core-sched";
-import { OS_SYNC_MEM_DISK_SHELL_TOPICS } from "./os-sync-mem-disk-shell";
-
-// ── COA ───────────────────────────────────────────────────────────────────────
-import { COA_NUMBERS_LOGIC_TOPICS } from "./coa-numbers-logic";
-import { COA_CPU_MEM_PIPELINE_TOPICS } from "./coa-cpu-mem-pipeline";
-
-// ── Computer Networks ─────────────────────────────────────────────────────────
 import { CN_MODELS_LINK_NET_TOPICS } from "./cn-models-link-net";
 import { CN_ROUTING_TRANS_APP_TOPICS } from "./cn-routing-trans-app";
 
-// ── DBMS ─────────────────────────────────────────────────────────────────────
-import { DBMS_FOUNDATIONS_ER_REL_TOPICS } from "./dbms-foundations-er-rel";
-import { DBMS_ALGEBRA_NORM_DWH_TOPICS } from "./dbms-algebra-norm-dwh";
-import { DBMS_TRANSACTIONS_TOPICS } from "./dbms-transactions";
-import { DBMS_SQL_CORE_TOPICS } from "./dbms-sql-core";
-import { DBMS_SQL_GROUPING_JOINS_TOPICS } from "./dbms-sql-grouping-joins";
-import { DBMS_SQL_SUBQ_CTE_WIN_TOPICS } from "./dbms-sql-subq-cte-win";
-import { DBMS_SQL_VIEWS_PROC_TRIG_OPT_TOPICS } from "./dbms-sql-views-proc-trig-opt";
-
-// ── Security ──────────────────────────────────────────────────────────────────
 import { SEC_ACCESS_CRYPTO_TOPICS } from "./sec-access-crypto";
 import { SEC_DEFENSE_ATTACKS_OPS_TOPICS } from "./sec-defense-attacks-ops";
 
-// ── Cloud Computing ──────────────────────────────────────────────────────────
+import { DATA_WAREHOUSING_TOPICS } from "./data-warehousing-repo";
+
+import { SHELL_PART1_TOPICS } from "./shell-part1-repo";
+import { SHELL_PART2_TOPICS } from "./shell-part2-repo";
+
+import { OS_CORE_SCHED_TOPICS } from "./os-core-sched";
+import { OS_SYNC_MEM_DISK_SHELL_TOPICS } from "./os-sync-mem-disk-shell";
+import { COA_NUMBERS_LOGIC_TOPICS } from "./coa-numbers-logic";
+import { COA_CPU_MEM_PIPELINE_TOPICS } from "./coa-cpu-mem-pipeline";
+import { LINUX_PART1_TOPICS } from "./linux-part1-repo";
+import { LINUX_PART2_TOPICS } from "./linux-part2-repo";
+import { TOC_TOPICS } from "./toc-repo";
+import { COMPILER_DESIGN_TOPICS } from "./compiler-design-repo";
+import { SOFTWARE_ENG_TOPICS } from "./software-eng-repo";
+import { DISCRETE_MATH_TOPICS } from "./discrete-math-repo";
 import { CLOUD_FOUNDATIONS_TOPICS } from "./cloud-foundations";
 import { CLOUD_INFRA_NET_DB_TOPICS } from "./cloud-infra-net-db";
 import { CLOUD_SECURITY_OPS_TOPICS } from "./cloud-security-ops";
 
-// ── SEBI Grade A IT Gap Enrichments & 6 Dedicated Standalone Repositories ────
 import {
   DBMS_SEBI_GAPS_TOPICS,
   CN_SEBI_GAPS_TOPICS,
   SEC_SEBI_GAPS_TOPICS,
 } from "./sebi-gaps-enrichments";
-import { PROG_CONCEPTS_TOPICS } from "./prog-concepts-repo";
-import { SQL_REPO_TOPICS } from "./sql-repo";
-import { PYTHON_R_TOPICS } from "./python-r-repo";
-import { DATA_WAREHOUSING_TOPICS } from "./data-warehousing-repo";
-import { LINUX_PART1_TOPICS } from "./linux-part1-repo";
-import { LINUX_PART2_TOPICS } from "./linux-part2-repo";
-import { SHELL_PART1_TOPICS } from "./shell-part1-repo";
-import { SHELL_PART2_TOPICS } from "./shell-part2-repo";
+import { SEBI_PROG_CONCEPTS_ENRICHMENT } from "./sebi-prog-algo-enrichment";
+import { SEBI_ALGO_DB_ENRICHMENT } from "./sebi-algo-db-enrichment";
 
-// =============================================================================
-// 1. DATA STRUCTURES & ALGORITHMS
-// =============================================================================
-export const catalogDSASubject: CoreCSSubject = {
-  id: "core-cs-dsa",
-  slug: "dsa",
-  title: "Data Structures & Algorithms (DSA)",
-  shortTitle: "Data Structures",
-  icon: "🧱",
-  color: "#6366f1",
-  gradient: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
-  tagline:
-    "Memory layouts, arrays/strings, lists, stacks, queues, hashing, trees, heaps, tries, graphs & range structures.",
-  description:
-    "Master every fundamental data structure from raw memory arrays to self-balancing AVL trees and weighted graphs—covering internal implementation details, algorithmic complexity, Java/C code, and competitive-exam-focused revision.",
-  examWeightage: "30% Programming Concepts (Java/C/C++) + 10% Algorithms for Problem Solving",
-  topics: [
-    ...DSA_ARRAYS_TOPICS,
-    ...DSA_LINKED_LISTS_TOPICS,
-    ...DSA_STACK_TOPICS,
-    ...DSA_QUEUE_TOPICS,
-    ...DSA_TREES_TOPICS,
-    ...DSA_GRAPHS_TOPICS,
-    ...DSA_HASHING_PROG_TOPICS,
+function applyEnrichments(topics: CoreCSTopic[], skipIds: string[] = []): CoreCSTopic[] {
+  const skip = new Set(skipIds);
+  return topics.map((t) => {
+    if (skip.has(t.id)) return t;
+    const extraA = SEBI_PROG_CONCEPTS_ENRICHMENT[t.id] || [];
+    const extraB = SEBI_ALGO_DB_ENRICHMENT[t.id] || [];
+    if (extraA.length === 0 && extraB.length === 0) return t;
+    return { ...t, concepts: [...t.concepts, ...extraA, ...extraB] };
+  });
+}
+
+const dbmsAlgebraNormOnly = DBMS_ALGEBRA_NORM_DWH_TOPICS.filter(
+  (t) => t.id !== "dbms-t-data-warehousing"
+);
+const dbmsSebiGapsPlaced = DBMS_SEBI_GAPS_TOPICS.map((t) =>
+  t.id === "dbms-t-file-organisation"
+    ? { ...t, moduleId: "dbms-mod-tx", moduleTitle: "Module 4 · Transactions, Concurrency & Indexing (B / B+ Trees)" }
+    : t
+);
+const dbmsIndexesTopic = DBMS_SQL_VIEWS_PROC_TRIG_OPT_TOPICS.filter(
+  (t) => t.id === "dbms-t-indexes-opt"
+).map((t) => ({
+  ...t,
+  moduleId: "dbms-mod-tx",
+  moduleTitle: "Module 4 · Transactions, Concurrency & Indexing (B / B+ Trees)",
+}));
+const sqlViewsProcTrigOnly = DBMS_SQL_VIEWS_PROC_TRIG_OPT_TOPICS.filter(
+  (t) => t.id !== "dbms-t-indexes-opt"
+).map((t) => ({
+  ...t,
+  moduleTitle: "Module 2 · Advanced SQL (Subqueries, CTEs, Windows, Views & Triggers)",
+}));
+const sqlDrillsTopics = SQL_REPO_TOPICS.map((t, idx) => ({
+  ...t,
+  moduleTitle: `Module ${idx + 3} · Exam Drills: ${t.moduleTitle?.replace(/^Module \d+ ·\s*/, "") || t.title}`,
+  title: `Exam Drills: ${t.title.replace(/^\d+\.\s*/, "")}`,
+  concepts: t.concepts.map((c) =>
+    c.id === "sqlr-inner-join"
+      ? { ...c, title: "INNER JOIN (Row-Count Traces & Exam Drills)" }
+      : c
+  ),
+}));
+
+const dsaOnlyHashingTopics = DSA_HASHING_PROG_TOPICS.filter((t) => t.id !== "dsa-t-prog-concepts");
+const dsaProgMemoryTopics = DSA_HASHING_PROG_TOPICS.filter((t) => t.id === "dsa-t-prog-concepts").map(
+  (t) => ({
+    ...t,
+    title: "C, C++ & Java Memory, Pointers, STL & Bit Manipulation",
+    moduleTitle: "Module 4 · C, C++ & Java Memory, Pointers & STL",
+  })
+);
+
+const algoSearchSortStringsTopic = ALGO_STRINGS_MATH_NP_ANALYTICS_TOPICS.find(
+  (t) => t.id === "algo-t-search-sort-strings"
+)!;
+const existingSortExtras = [
+  ...(SEBI_ALGO_DB_ENRICHMENT["algo-t-search-sort-strings"] || []).filter(
+    (c) => c.id === "sebi-algo-sorting-complete"
+  ),
+  ...algoSearchSortStringsTopic.concepts.filter(
+    (c) => c.id === "algo-sorting-paradigms" || c.id === "algo-merge-vs-quick-sort"
+  ),
+];
+const dedicatedSortingTopic: CoreCSTopic = {
+  id: "sebi-t-sorting",
+  title: "Sorting: In-Place, Stable, Adaptive & All 8 Algorithms",
+  summary:
+    "Standalone concepts for In-Place vs Out-of-Place, Stable vs Unstable, Adaptive/External/Online, Bubble, Selection, Insertion, Merge, Quick, Heap, Counting & Radix Sort.",
+  moduleId: "sebi-mod-sorting",
+  moduleTitle: "Module 1 · Sorting (In-Place, Stable, Adaptive & All 8)",
+  concepts: [
+    ...SEBI_SORTING_PART1_CONCEPTS,
+    ...SEBI_SORTING_PART2_CONCEPTS,
+    ...existingSortExtras,
   ],
 };
 
-// =============================================================================
-// 2. ALGORITHMS & PROBLEM SOLVING
-// =============================================================================
-export const catalogAlgorithmsSubject: CoreCSSubject = {
-  id: "core-cs-algorithms",
-  slug: "algorithms",
-  title: "Algorithms & Problem Solving",
-  shortTitle: "Algorithms",
-  icon: "🧠",
-  color: "#0ea5e9",
-  gradient: "linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)",
-  tagline:
-    "Design paradigms, recurrence proofs, searching/sorting, graph optimization, string/math algorithms & NP theory.",
-  description:
-    "Build rigorous problem-solving skills: asymptotic analysis, Master Theorem, Divide & Conquer, Greedy, Dynamic Programming, Backtracking, Graph algorithms (Dijkstra/Bellman-Ford/Floyd/Kruskal/Prim), NP-completeness, and advanced data-analytics patterns.",
-  examWeightage: "10% Algorithms for Problem Solving + 30% Programming Concepts",
-  topics: [
-    ...ALGO_FOUNDATIONS_PARADIGMS_TOPICS,
-    ...ALGO_STRINGS_MATH_NP_ANALYTICS_TOPICS,
+const dedicatedStringsTopic: CoreCSTopic = {
+  id: "sebi-t-strings",
+  title: "String Manipulation (C / C++ / Java) & Pattern Matching",
+  summary:
+    "String immutability, String Pool, StringBuilder/StringBuffer, C null terminators, regex, Naive, Rabin-Karp, KMP & Boyer-Moore.",
+  moduleId: "sebi-mod-strings",
+  moduleTitle: "Module 5 · String Manipulation (Phase II: 10%)",
+  concepts: [
+    ...(SEBI_PROG_CONCEPTS_ENRICHMENT["algo-t-search-sort-strings"] || []).filter(
+      (c) => c.id === "sebi-string-manipulation"
+    ),
+    ...algoSearchSortStringsTopic.concepts.filter((c) =>
+      ["algo-string-matching", "algo-rabin-karp", "algo-kmp", "algo-boyer-moore"].includes(c.id)
+    ),
   ],
 };
 
-// =============================================================================
-// 3. OPERATING SYSTEMS
-// =============================================================================
-export const catalogOSSubject: CoreCSSubject = {
-  id: "core-cs-os",
-  slug: "operating-systems",
-  title: "Operating Systems (OS)",
-  shortTitle: "Operating Systems",
-  icon: "⚙️",
-  color: "#10b981",
-  gradient: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-  tagline:
-    "Kernel architecture, processes, CPU scheduling, synchronization, deadlocks, virtual memory, storage & Shell programming.",
-  description:
-    "Understand how the OS manages every hardware resource: kernel modes & system calls, process/thread lifecycle, CPU scheduling algorithms (FCFS/SJF/Round-Robin/MLFQ), synchronization primitives (mutex/semaphore/monitor), deadlock theory (Banker's Algorithm), paging/segmentation/virtual memory, disk scheduling, file systems, and POSIX shell scripting.",
-  examWeightage: null,
-  topics: [
-    ...OS_CORE_SCHED_TOPICS,
-    ...OS_SYNC_MEM_DISK_SHELL_TOPICS,
+const searchOnlyTopic: CoreCSTopic = {
+  ...algoSearchSortStringsTopic,
+  title: "Searching & Binary Search Variations",
+  moduleId: "algo-mod-search",
+  moduleTitle: "Module 2 · Searching & Rotated Array Variations",
+  concepts: [
+    ...algoSearchSortStringsTopic.concepts.filter((c) => c.id === "algo-binary-search"),
+    ...(SEBI_ALGO_DB_ENRICHMENT["algo-t-search-sort-strings"] || []).filter(
+      (c) => c.id === "sebi-algo-rotated-search"
+    ),
   ],
 };
 
-// =============================================================================
-// 4. COMPUTER ORGANIZATION & ARCHITECTURE
-// =============================================================================
-export const catalogCOASubject: CoreCSSubject = {
-  id: "core-cs-coa",
-  slug: "coa",
-  title: "Computer Organization & Architecture (COA)",
-  shortTitle: "COA",
-  icon: "🖥️",
-  color: "#f59e0b",
-  gradient: "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)",
-  tagline:
-    "Functional hardware units, digital logic, CPU instruction cycle, addressing modes, cache mapping, pipelining & DMA.",
-  description:
-    "Explore how silicon executes instructions from the ground up: binary & floating-point representation, Boolean gates, flip-flops, ALU/Control Unit design, cache associativity, pipeline hazards, and interrupt/DMA I/O.",
-  examWeightage: null,
-  topics: [
-    ...COA_NUMBERS_LOGIC_TOPICS,
-    ...COA_CPU_MEM_PIPELINE_TOPICS,
-  ],
-};
+const algoOtherTopics = ALGO_STRINGS_MATH_NP_ANALYTICS_TOPICS.filter(
+  (t) => t.id !== "algo-t-data-analytics" && t.id !== "algo-t-search-sort-strings"
+).map((t) => {
+  if (t.id === "algo-t-graph-number-theory") {
+    return { ...t, moduleTitle: "Module 5 · Graph Algorithms & Number Theory" };
+  }
+  if (t.id === "algo-t-np-complexity") {
+    return { ...t, moduleTitle: "Module 6 · Complexity Theory (P vs NP)" };
+  }
+  return t;
+});
+const algoAnalyticsTopics = ALGO_STRINGS_MATH_NP_ANALYTICS_TOPICS.filter(
+  (t) => t.id === "algo-t-data-analytics"
+).map((t) => ({
+  ...t,
+  moduleTitle: "Module 4 · Exploratory Statistics, Distributions & Regression",
+}));
 
-// =============================================================================
-// 5. COMPUTER NETWORKS
-// =============================================================================
-export const catalogCNSubject: CoreCSSubject = {
-  id: "core-cs-cn",
-  slug: "computer-networks",
-  title: "Computer Networks (CN)",
-  shortTitle: "Computer Networks",
-  icon: "🌐",
-  color: "#06b6d4",
-  gradient: "linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)",
-  tagline:
-    "OSI & TCP/IP layers, Ethernet/MAC, IPv4/IPv6 CIDR subnetting, ARP/ICMP, TCP congestion, DNS/HTTP, and firewalls.",
-  description:
-    "Build a complete mental model of data networking: physical/data-link encoding & MAC, IPv4/IPv6 addressing, subnetting, routing (RIP/OSPF/BGP), TCP/UDP transport, DNS resolution, HTTP/1.1 vs HTTP/2, TLS handshake, and network security (firewalls, IDS/IPS, VPN).",
-  examWeightage: "10% Networking Concepts (10 Marks)",
-  phaseAlignment: "Phase I",
-  topics: [
-    ...CN_MODELS_LINK_NET_TOPICS,
-    ...CN_ROUTING_TRANS_APP_TOPICS,
-    ...CN_SEBI_GAPS_TOPICS,
-  ],
-};
+const osWithoutDuplicateShell = OS_SYNC_MEM_DISK_SHELL_TOPICS.filter((t) => t.id !== "os-t-shell");
+const dldNumberTopics = COA_NUMBERS_LOGIC_TOPICS.filter((t) => t.id === "coa-t-num-systems");
+const dldLogicTopics = COA_NUMBERS_LOGIC_TOPICS.filter((t) => t.id === "coa-t-digital-logic");
 
-// =============================================================================
-// 6. DATABASE MANAGEMENT SYSTEM
-// =============================================================================
-export const catalogDBMSSubject: CoreCSSubject = {
-  id: "core-cs-dbms",
-  slug: "dbms",
-  title: "Database Management System (DBMS), SQL & Data Warehousing",
-  shortTitle: "DBMS & SQL",
+export const catalogDatabaseConceptsSubject: CoreCSSubject = {
+  id: "core-cs-database-concepts",
+  slug: "database-concepts",
+  title: "Database Concepts",
+  shortTitle: "Database Concepts",
   icon: "🗄️",
   color: "#ec4899",
   gradient: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)",
   tagline:
-    "Relational theory, ER modeling, 1NF–BCNF normalization, ACID, 2PL, B+ trees, SQL queries, and Data Warehousing.",
+    "ER-model, relational model, relational algebra, tuple calculus, integrity constraints, normal forms, file organization, indexing (B / B+ trees), transactions & concurrency control.",
   description:
-    "Master databases end-to-end: ER diagrams, relational algebra, normalization (1NF→BCNF), ACID properties, concurrency control (2PL/MVCC), indexing (B+ trees, hashing), all SQL constructs (joins/GROUP BY/window functions/CTEs), stored procedures, triggers, and Data Warehousing (OLAP/ETL/Star schema).",
-  examWeightage: "10% Database Concepts + 10% SQL Queries + 5% Data Warehousing",
+    "Pure DBMS theory matching SEBI Brochure Topic #1 — kept separate from SQL Queries and Data Warehousing.",
+  examWeightage: "Phase I: 10%",
+  phase1Weightage: "10%",
+  phase2Weightage: "— (B/B+ Trees under DS)",
   phaseAlignment: "Phase I",
-  topics: [
-    ...DBMS_FOUNDATIONS_ER_REL_TOPICS,
-    ...DBMS_ALGEBRA_NORM_DWH_TOPICS,
-    ...DBMS_SEBI_GAPS_TOPICS,
-    ...DBMS_TRANSACTIONS_TOPICS,
-    ...DBMS_SQL_CORE_TOPICS,
-    ...DBMS_SQL_GROUPING_JOINS_TOPICS,
-    ...DBMS_SQL_SUBQ_CTE_WIN_TOPICS,
-    ...DBMS_SQL_VIEWS_PROC_TRIG_OPT_TOPICS,
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "10% official Phase I Database Concepts" },
+    { exam: "GATE", priority: "High", note: "Core DBMS theory paper" },
+    { exam: "RBI", priority: "High", note: "Normal forms, ACID & indexing" },
+    { exam: "TRE", priority: "High", note: "Core DBMS fundamentals" },
   ],
+  topics: applyEnrichments([
+    ...DBMS_FOUNDATIONS_ER_REL_TOPICS,
+    ...dbmsAlgebraNormOnly,
+    ...dbmsSebiGapsPlaced,
+    ...DBMS_TRANSACTIONS_TOPICS.map((t) => ({
+      ...t,
+      moduleTitle: "Module 4 · Transactions, Concurrency & Indexing (B / B+ Trees)",
+    })),
+    ...dbmsIndexesTopic,
+  ]),
 };
 
-// =============================================================================
-// 7. INFORMATION TECHNOLOGY & CYBER SECURITY
-// =============================================================================
-export const catalogSecuritySubject: CoreCSSubject = {
+export const catalogSQLQueriesSubject: CoreCSSubject = {
+  id: "core-cs-sql-queries",
+  slug: "sql-queries",
+  title: "SQL",
+  shortTitle: "SQL",
+  icon: "🧾",
+  color: "#f43f5e",
+  gradient: "linear-gradient(135deg, #e11d48 0%, #fb7185 100%)",
+  tagline:
+    "SELECT, VIEW, TRUNCATE, DELETE, UPDATE, ALTER, INNER JOIN, OUTER JOINs, aggregate functions, UNION, INTERSECT, EXCEPT, IN & EXISTS clauses, nested queries & scalar functions.",
+  description:
+    "Dedicated SQL Queries repository matching SEBI Brochure Topic #2 — kept separate from DBMS Theory and Data Warehousing.",
+  examWeightage: "Phase I: 10%",
+  phase1Weightage: "10%",
+  phase2Weightage: "—",
+  phaseAlignment: "Phase I",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "10% official Phase I SQL Queries" },
+    { exam: "GATE", priority: "High", note: "Nested SQL, joins, NULL & aggregates" },
+    { exam: "RBI", priority: "High", note: "Query output & clause MCQs" },
+    { exam: "TRE", priority: "High", note: "SQL syntax & joins" },
+  ],
+  topics: applyEnrichments([
+    ...DBMS_SQL_CORE_TOPICS.map((t) => ({ ...t, moduleTitle: "Module 1 · SQL Core & Grouping" })),
+    ...DBMS_SQL_GROUPING_JOINS_TOPICS.map((t) => ({ ...t, moduleTitle: "Module 1 · SQL Core & Grouping" })),
+    ...DBMS_SQL_SUBQ_CTE_WIN_TOPICS.map((t) => ({
+      ...t,
+      moduleTitle: "Module 2 · Advanced SQL (Subqueries, CTEs, Windows, Views & Triggers)",
+    })),
+    ...sqlViewsProcTrigOnly,
+    ...sqlDrillsTopics,
+  ]),
+};
+
+export const catalogProgrammingConceptsSubject: CoreCSSubject = {
+  id: "core-cs-programming-concepts",
+  slug: "programming-concepts",
+  title: "Programming (C / C++ / Java)",
+  shortTitle: "Programming (C/C++/Java)",
+  icon: "💻",
+  color: "#6366f1",
+  gradient: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+  tagline:
+    "Program control (iteration, recursion, functions), scope, binding, parameter passing, functional & logic programming, OOP, inheritance, classes/objects, constructors, exception handling & string manipulation.",
+  description:
+    "Dedicated Programming Concepts repository matching SEBI Brochure Topic #3 (including C/C++/Java comparisons & String Manipulation) — kept separate from Data Structures and Algorithms.",
+  examWeightage: "Phase I: 30% · Phase II: 20% OOP + 10% Strings",
+  phase1Weightage: "30%",
+  phase2Weightage: "20% OOP + 10% Strings",
+  phaseAlignment: "Both",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "Phase I: 30% | Phase II: 20% + 10% Strings" },
+    { exam: "GATE", priority: "High", note: "C programming, pointers & recursion" },
+    { exam: "RBI", priority: "High", note: "OOP, Java & C++ fundamentals" },
+    { exam: "TRE", priority: "High", note: "Core language & OOP concepts" },
+  ],
+  topics: applyEnrichments(
+    [...PROG_CONCEPTS_TOPICS, ...dsaProgMemoryTopics, dedicatedStringsTopic],
+    ["algo-t-search-sort-strings"]
+  ),
+};
+
+export const catalogDataAnalyticsSubject: CoreCSSubject = {
+  id: "core-cs-data-analytics",
+  slug: "data-analytics",
+  title: "Data Analytics (Python & R)",
+  shortTitle: "Data Analytics",
+  icon: "📊",
+  color: "#14b8a6",
+  gradient: "linear-gradient(135deg, #0d9488 0%, #2dd4bf 100%)",
+  tagline:
+    "Regex, slicing, data reshaping, DataFrames, dictionaries & sets, file management, classes & functions, data mining, lists, importing/exporting data, charts & graphs + statistics.",
+  description:
+    "Dedicated Python & R Data Analytics repository matching SEBI Brochure Topic #4 side-by-side.",
+  examWeightage: "Phase I: 10%",
+  phase1Weightage: "10%",
+  phase2Weightage: "—",
+  phaseAlignment: "Phase I",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "10% official Phase I Data Analytics (Python/R)" },
+    { exam: "RBI", priority: "Moderate", note: "Analytics & stats basics" },
+    { exam: "TRE", priority: "Moderate", note: "Python data structures" },
+    { exam: "GATE", priority: "Low", note: "Minimal direct Python/R syntax" },
+  ],
+  topics: [...PYTHON_R_TOPICS, ...algoAnalyticsTopics],
+};
+
+export const catalogAlgorithmsSubject: CoreCSSubject = {
+  id: "core-cs-algorithms",
+  slug: "algorithms",
+  title: "Algorithms",
+  shortTitle: "Algorithms",
+  icon: "🧠",
+  color: "#8b5cf6",
+  gradient: "linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)",
+  tagline:
+    "Sorting (In-Place, Stable, Adaptive + all 8 algorithms), searching, greedy, dynamic programming, backtracking, divide & conquer, MST, shortest paths, traversals & complexity.",
+  description:
+    "Dedicated Algorithms repository matching SEBI Brochure Topic #5 — includes standalone concept pages for In-Place vs Out-of-Place, Stable vs Unstable, Adaptive, Bubble, Selection, Insertion, Merge, Quick, Heap, Counting & Radix Sort.",
+  examWeightage: "Phase I: 10% · Phase II: 30%",
+  phase1Weightage: "10%",
+  phase2Weightage: "30%",
+  phaseAlignment: "Both",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "Phase I: 10% | Phase II: 30%" },
+    { exam: "GATE", priority: "High", note: "Dedicated GATE Algorithms paper" },
+    { exam: "RBI", priority: "High", note: "Sorting, searching & complexity" },
+    { exam: "TRE", priority: "High", note: "Core algorithmic problem solving" },
+  ],
+  topics: applyEnrichments(
+    [
+      dedicatedSortingTopic,
+      searchOnlyTopic,
+      ...ALGO_FOUNDATIONS_PARADIGMS_TOPICS.map((t) =>
+        t.id === "algo-t-analysis"
+          ? { ...t, moduleTitle: "Module 3 · Algorithm Design & Complexity Analysis" }
+          : t.id === "algo-t-paradigms"
+          ? { ...t, moduleTitle: "Module 4 · Problem-Solving Paradigms (Greedy, DP & Backtracking)" }
+          : t
+      ),
+      ...algoOtherTopics,
+    ],
+    ["algo-t-search-sort-strings"]
+  ),
+};
+
+export const catalogCNSubject: CoreCSSubject = {
+  id: "core-cs-computer-networks",
+  slug: "computer-networks",
+  title: "Networking",
+  shortTitle: "Networking",
+  icon: "🌐",
+  color: "#0ea5e9",
+  gradient: "linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)",
+  tagline:
+    "ISO/OSI stack, LAN technologies (Ethernet, Token Ring), TCP/UDP, IP, switches, gateways & routers, application protocols (DNS, SMTP, POP, FTP, HTTP) & firewalls.",
+  description: "Dedicated Networking Concepts repository matching SEBI Brochure Topic #6.",
+  examWeightage: "Phase I: 10%",
+  phase1Weightage: "10%",
+  phase2Weightage: "—",
+  phaseAlignment: "Phase I",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "10% official Phase I Networking Concepts" },
+    { exam: "GATE", priority: "High", note: "Dedicated GATE Computer Networks paper" },
+    { exam: "RBI", priority: "High", note: "Protocols & networking devices" },
+    { exam: "TRE", priority: "High", note: "OSI, TCP/IP & LAN technologies" },
+  ],
+  topics: applyEnrichments([
+    ...CN_MODELS_LINK_NET_TOPICS,
+    ...CN_ROUTING_TRANS_APP_TOPICS,
+    ...CN_SEBI_GAPS_TOPICS,
+  ]),
+};
+
+export const catalogCyberSecuritySubject: CoreCSSubject = {
   id: "core-cs-cyber-security",
   slug: "cyber-security",
-  title: "Information Technology & Cyber Security",
+  title: "Information & Cyber Security",
   shortTitle: "Cyber Security",
   icon: "🛡️",
   color: "#ef4444",
   gradient: "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)",
   tagline:
-    "CIA triad, access control (RBAC/ABAC), cryptography, PKI & TLS, IDS/IPS/VPN, OWASP attacks, VAPT & disaster recovery.",
+    "Cyber attacks, software development security (SSDLC), network security, authentication, CIA triad, cryptography, PKI, network audit & systems audit.",
   description:
-    "Understand defence-in-depth from first principles: CIA triad, DAC/MAC/RBAC/ABAC access control, symmetric/asymmetric cryptography, PKI & certificate chains, SSL/TLS handshake, IDS/IPS/VPN, OWASP Top 10 (SQLi/XSS/CSRF/SSRF), penetration testing methodology, and incident response.",
-  examWeightage: "10% Information & Cyber Security (10 Marks)",
+    "Dedicated Information & Cyber Security repository matching SEBI Brochure Topic #7.",
+  examWeightage: "Phase I: 10%",
+  phase1Weightage: "10%",
+  phase2Weightage: "—",
   phaseAlignment: "Phase I",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "10% official Phase I Cyber Security" },
+    { exam: "RBI", priority: "High", note: "Crypto, attacks & security audits" },
+    { exam: "TRE", priority: "Moderate", note: "Cyber safety & cryptography" },
+    { exam: "GATE", priority: "Low", note: "Light overlap via CN security" },
+  ],
   topics: [
     ...SEC_ACCESS_CRYPTO_TOPICS,
     ...SEC_DEFENSE_ATTACKS_OPS_TOPICS,
@@ -235,22 +440,303 @@ export const catalogSecuritySubject: CoreCSSubject = {
   ],
 };
 
-// =============================================================================
-// 8. CLOUD COMPUTING & ARCHITECTURE
-// =============================================================================
+export const catalogDataWarehousingSubject: CoreCSSubject = {
+  id: "core-cs-data-warehousing",
+  slug: "data-warehousing",
+  title: "Data Warehouse",
+  shortTitle: "Data Warehouse",
+  icon: "🏢",
+  color: "#d946ef",
+  gradient: "linear-gradient(135deg, #c026d3 0%, #e879f9 100%)",
+  tagline:
+    "Data extraction, data cleaning, data transformation (SCD 0–6), data loading (ETL/ELT), metadata, data cube (OLAP), data mart & data models (Star, Snowflake, Galaxy).",
+  description:
+    "Dedicated Data Warehousing repository matching SEBI Brochure Topic #8 — kept completely separate from Database Concepts and SQL Queries.",
+  examWeightage: "Phase I: 5%",
+  phase1Weightage: "5%",
+  phase2Weightage: "—",
+  phaseAlignment: "Phase I",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "5% official Phase I Data Warehousing" },
+    { exam: "RBI", priority: "Moderate", note: "OLAP vs OLTP & Star/Snowflake" },
+    { exam: "TRE", priority: "Low", note: "Occasional warehousing basics" },
+    { exam: "GATE", priority: "Low", note: "Outside core GATE syllabus" },
+  ],
+  topics: DATA_WAREHOUSING_TOPICS,
+};
+
+export const catalogShellProgrammingSubject: CoreCSSubject = {
+  id: "core-cs-shell-programming",
+  slug: "shell-programming",
+  title: "Shell Programming",
+  shortTitle: "Shell",
+  icon: "💲",
+  color: "#22c55e",
+  gradient: "linear-gradient(135deg, #16a34a 0%, #4ade80 100%)",
+  tagline:
+    "Shell scripting basics, shell variables, script arguments, if statement, loops, functions/return codes, pipes, redirection, grep/sed/awk & basic UNIX commands.",
+  description:
+    "Dedicated Shell Programming repository matching SEBI Brochure Topic #9 — kept separate from Linux System Administration.",
+  examWeightage: "Phase I: 5%",
+  phase1Weightage: "5%",
+  phase2Weightage: "—",
+  phaseAlignment: "Phase I",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "5% official Phase I Shell Programming" },
+    { exam: "RBI", priority: "Moderate", note: "UNIX commands & shell basics" },
+    { exam: "TRE", priority: "Moderate", note: "Basic UNIX/shell MCQs" },
+    { exam: "GATE", priority: "Low", note: "Not a separate GATE section" },
+  ],
+  topics: [...SHELL_PART1_TOPICS, ...SHELL_PART2_TOPICS].map((t) =>
+    t.moduleTitle && /^\d+\.\s+/.test(t.moduleTitle)
+      ? { ...t, moduleTitle: t.moduleTitle.replace(/^(\d+)\.\s+/, "Module $1 · ") }
+      : t
+  ),
+};
+
+export const catalogDSASubject: CoreCSSubject = {
+  id: "core-cs-dsa",
+  slug: "dsa",
+  title: "Data Structures",
+  shortTitle: "Data Structures",
+  icon: "🧱",
+  color: "#4f46e5",
+  gradient: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
+  tagline:
+    "Arrays, linked lists, stacks, queues, circular queue, deque, priority queue, trees, BST, AVL, Red-Black, heaps, tries, graphs, hashing & JSON objects.",
+  description:
+    "Dedicated Data Structures repository covering Phase II's 40% Data Structures weightage plus GATE/RBI/TRE — kept cleanly separate from Programming Concepts and Algorithms.",
+  examWeightage: "Phase II: 40% (Data Structures)",
+  phase1Weightage: "Via Algos / Prog",
+  phase2Weightage: "40%",
+  phaseAlignment: "Both",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "High", note: "40% explicit Phase II Data Structures!" },
+    { exam: "GATE", priority: "High", note: "Dedicated Data Structures section" },
+    { exam: "RBI", priority: "High", note: "Trees, stacks, queues, heaps & hashing" },
+    { exam: "TRE", priority: "High", note: "Core CS exam pillar" },
+  ],
+  topics: applyEnrichments([
+    ...DSA_ARRAYS_TOPICS,
+    ...DSA_LINKED_LISTS_TOPICS,
+    ...DSA_STACK_TOPICS,
+    ...DSA_QUEUE_TOPICS,
+    ...DSA_TREES_TOPICS,
+    ...DSA_GRAPHS_TOPICS,
+    ...dsaOnlyHashingTopics,
+  ]),
+};
+
+export const catalogOSSubject: CoreCSSubject = {
+  id: "core-cs-os",
+  slug: "operating-systems",
+  title: "Operating Systems",
+  shortTitle: "Operating Systems",
+  icon: "⚙️",
+  color: "#10b981",
+  gradient: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+  tagline:
+    "Kernel architecture, processes, threads, CPU scheduling, synchronization, deadlocks, paging, virtual memory, file systems & disk scheduling.",
+  description:
+    "Standalone Operating Systems repository (duplicate shell module removed — canonical lives in Shell Programming).",
+  examWeightage: null,
+  phaseAlignment: "Supporting",
+  catalogGroup: "core-cs",
+  examRelevance: [
+    { exam: "GATE", priority: "High", note: "Dedicated GATE OS paper" },
+    { exam: "RBI", priority: "High", note: "Scheduling, deadlocks & paging" },
+    { exam: "TRE", priority: "High", note: "Core OS fundamentals" },
+    { exam: "SEBI", priority: "Low", note: "Supporting background" },
+  ],
+  topics: [...OS_CORE_SCHED_TOPICS, ...osWithoutDuplicateShell],
+};
+
+export const catalogCOASubject: CoreCSSubject = {
+  id: "core-cs-coa",
+  slug: "coa",
+  title: "Computer Organisation & Architecture (COA)",
+  shortTitle: "COA",
+  icon: "🖥️",
+  color: "#f59e0b",
+  gradient: "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)",
+  tagline:
+    "CPU organisation, ISA, addressing modes, ALU, control unit, cache memory mapping, pipelining, hazards & DMA.",
+  description:
+    "Standalone COA repository (number systems & digital logic live cleanly in Digital Logic Design).",
+  examWeightage: null,
+  phaseAlignment: "Supporting",
+  catalogGroup: "core-cs",
+  examRelevance: [
+    { exam: "GATE", priority: "High", note: "Dedicated GATE COA paper" },
+    { exam: "TRE", priority: "High", note: "Cache, pipelining & addressing modes" },
+    { exam: "RBI", priority: "Moderate", note: "Architecture fundamentals" },
+    { exam: "SEBI", priority: "Low", note: "Supporting background" },
+  ],
+  topics: COA_CPU_MEM_PIPELINE_TOPICS,
+};
+
+export const catalogDigitalLogicSubject: CoreCSSubject = {
+  id: "core-cs-digital-logic",
+  slug: "digital-logic",
+  title: "Digital Logic Design",
+  shortTitle: "Digital Logic",
+  icon: "🔌",
+  color: "#fb923c",
+  gradient: "linear-gradient(135deg, #ea580c 0%, #fb923c 100%)",
+  tagline:
+    "Number systems, signed binary & IEEE-754, Boolean algebra, logic gates, combinational & sequential circuits, flip-flops, registers & counters.",
+  description: "Standalone Digital Logic Design repository.",
+  examWeightage: null,
+  phaseAlignment: "Supporting",
+  catalogGroup: "core-cs",
+  examRelevance: [
+    { exam: "GATE", priority: "High", note: "Dedicated GATE Digital Logic paper" },
+    { exam: "TRE", priority: "High", note: "Gates, flip-flops & K-maps" },
+    { exam: "RBI", priority: "Moderate", note: "Binary arithmetic & logic" },
+    { exam: "SEBI", priority: "Low", note: "Indirect via bit operations" },
+  ],
+  topics: [...dldNumberTopics, ...dldLogicTopics],
+};
+
+export const catalogLinuxSubject: CoreCSSubject = {
+  id: "core-cs-linux",
+  slug: "linux",
+  title: "Linux",
+  shortTitle: "Linux",
+  icon: "🐧",
+  color: "#eab308",
+  gradient: "linear-gradient(135deg, #ca8a04 0%, #facc15 100%)",
+  tagline:
+    "Linux architecture, FHS, permissions, users/groups, processes, memory, packages, systemd, logs, networking, disks/LVM, SSH, cron & troubleshooting.",
+  description:
+    "Standalone 18-topic Linux administration repository — kept completely separate from Shell Programming.",
+  examWeightage: null,
+  phaseAlignment: "Supporting",
+  catalogGroup: "sebi-11",
+  examRelevance: [
+    { exam: "SEBI", priority: "Moderate", note: "Supporting ops context for Shell (5%)" },
+    { exam: "RBI", priority: "Moderate", note: "Linux admin & permissions" },
+    { exam: "TRE", priority: "Moderate", note: "Basic Linux commands" },
+    { exam: "GATE", priority: "Low", note: "Not a separate GATE section" },
+  ],
+  topics: [...LINUX_PART1_TOPICS, ...LINUX_PART2_TOPICS],
+};
+
+export const catalogTOCSubject: CoreCSSubject = {
+  id: "core-cs-toc",
+  slug: "toc",
+  title: "Theory of Computation (TOC)",
+  shortTitle: "TOC",
+  icon: "🔁",
+  color: "#a855f7",
+  gradient: "linear-gradient(135deg, #9333ea 0%, #c084fc 100%)",
+  tagline:
+    "DFA, NFA, regular expressions, Pumping Lemma, CFG, PDA, Turing machines, decidability, halting problem & Chomsky hierarchy.",
+  description: "Standalone Theory of Computation repository (55 exam-pattern MCQs).",
+  examWeightage: null,
+  phaseAlignment: "Supporting",
+  catalogGroup: "core-cs",
+  examRelevance: [
+    { exam: "GATE", priority: "High", note: "Dedicated GATE TOC paper" },
+    { exam: "TRE", priority: "Moderate", note: "Automata & grammars" },
+    { exam: "SEBI", priority: "Low", note: "Light regex overlap" },
+    { exam: "RBI", priority: "Low", note: "Rare conceptual questions" },
+  ],
+  topics: TOC_TOPICS,
+};
+
+export const catalogCompilerDesignSubject: CoreCSSubject = {
+  id: "core-cs-compiler-design",
+  slug: "compiler-design",
+  title: "Compiler Design",
+  shortTitle: "Compiler Design",
+  icon: "🛠️",
+  color: "#c084fc",
+  gradient: "linear-gradient(135deg, #7e22ce 0%, #a855f7 100%)",
+  tagline:
+    "Compiler phases, lexical analysis, FIRST/FOLLOW, LL(1), LR/SLR/CLR/LALR parsing, SDT, three-address code, optimization & code generation.",
+  description: "Standalone Compiler Design repository (50 exam-pattern MCQs).",
+  examWeightage: null,
+  phaseAlignment: "Supporting",
+  catalogGroup: "core-cs",
+  examRelevance: [
+    { exam: "GATE", priority: "High", note: "Dedicated GATE Compiler Design paper" },
+    { exam: "TRE", priority: "Moderate", note: "Phases, parsing & optimization" },
+    { exam: "SEBI", priority: "Low", note: "Supporting CS background" },
+    { exam: "RBI", priority: "Low", note: "Rare conceptual questions" },
+  ],
+  topics: COMPILER_DESIGN_TOPICS,
+};
+
+export const catalogSoftwareEngSubject: CoreCSSubject = {
+  id: "core-cs-software-engineering",
+  slug: "software-engineering",
+  title: "Software Engineering",
+  shortTitle: "Software Engg",
+  icon: "📐",
+  color: "#06b6d4",
+  gradient: "linear-gradient(135deg, #0891b2 0%, #22d3ee 100%)",
+  tagline:
+    "SDLC, Waterfall/Spiral/Agile/Scrum, requirements, cohesion/coupling, UML, testing/QA, maintenance & COCOMO.",
+  description: "Standalone Software Engineering repository (50 exam-pattern MCQs).",
+  examWeightage: null,
+  phaseAlignment: "Supporting",
+  catalogGroup: "core-cs",
+  examRelevance: [
+    { exam: "RBI", priority: "High", note: "SDLC, Agile, testing & COCOMO" },
+    { exam: "TRE", priority: "High", note: "Frequently tested in teacher exams" },
+    { exam: "SEBI", priority: "Moderate", note: "Overlaps with SSDLC" },
+    { exam: "GATE", priority: "Low", note: "Outside current GATE CS" },
+  ],
+  topics: SOFTWARE_ENG_TOPICS,
+};
+
+export const catalogDiscreteMathSubject: CoreCSSubject = {
+  id: "core-cs-discrete-math",
+  slug: "discrete-math",
+  title: "Discrete & Engineering Mathematics",
+  shortTitle: "Discrete Math",
+  icon: "∑",
+  color: "#64748b",
+  gradient: "linear-gradient(135deg, #475569 0%, #94a3b8 100%)",
+  tagline:
+    "Set theory, relations, posets, logic, Boolean axioms, combinatorics, recurrences, graph theory, probability, linear algebra & numerical methods.",
+  description: "Standalone Discrete & Engineering Mathematics repository (50 exam-pattern MCQs).",
+  examWeightage: null,
+  phaseAlignment: "Supporting",
+  catalogGroup: "core-cs",
+  examRelevance: [
+    { exam: "GATE", priority: "High", note: "High-weight GATE math section" },
+    { exam: "TRE", priority: "Moderate", note: "Sets, logic, graphs & matrices" },
+    { exam: "RBI", priority: "Low", note: "Basic stats/probability" },
+    { exam: "SEBI", priority: "Low", note: "Supporting background" },
+  ],
+  topics: DISCRETE_MATH_TOPICS,
+};
+
 export const catalogCloudSubject: CoreCSSubject = {
   id: "core-cs-cloud",
   slug: "cloud",
-  title: "Cloud Computing & Architecture (AWS / Azure / GCP)",
+  title: "Cloud Computing & Infrastructure",
   shortTitle: "Cloud Computing",
   icon: "☁️",
-  color: "#0ea5e9",
+  color: "#0284c7",
   gradient: "linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)",
   tagline:
-    "Cloud fundamentals, IaaS/PaaS/SaaS, virtualization & hypervisors, containers, VPC networking, IAM, HA/DR, CI/CD, IaC & Kubernetes.",
-  description:
-    "Master cloud engineering from first principles to production architecture: NIST cloud characteristics, IaaS/PaaS/SaaS/FaaS, deployment models, Type 1/2 hypervisors, full vs paravirtualization, Docker containers, VPC networking, load balancing, managed databases, IAM & KMS encryption, RPO/RTO disaster recovery, FinOps, Terraform, Kubernetes, and AWS vs Azure vs GCP comparisons.",
+    "AWS/Azure/GCP, IaaS/PaaS/SaaS, virtualization, containers, VPC networking, IAM, HA/DR, CI/CD, IaC & Kubernetes.",
+  description: "Standalone Cloud Computing & Infrastructure repository.",
   examWeightage: null,
+  phaseAlignment: "Supporting",
+  catalogGroup: "core-cs",
+  examRelevance: [
+    { exam: "RBI", priority: "Moderate", note: "Cloud deployment & security" },
+    { exam: "SEBI", priority: "Moderate", note: "Cloud & DR context" },
+    { exam: "TRE", priority: "Low", note: "Service model definitions" },
+    { exam: "GATE", priority: "Low", note: "Outside core GATE CS" },
+  ],
   topics: [
     ...CLOUD_FOUNDATIONS_TOPICS,
     ...CLOUD_INFRA_NET_DB_TOPICS,
@@ -258,142 +744,26 @@ export const catalogCloudSubject: CoreCSSubject = {
   ],
 };
 
-// =============================================================================
-// 9. PROGRAMMING CONCEPTS (SEBI STANDALONE REPOSITORY)
-// =============================================================================
-export const catalogProgConceptsSubject: CoreCSSubject = {
-  id: "core-cs-programming-concepts",
-  slug: "programming-concepts",
-  title: "Programming Concepts (Java, C++, FP & Logic)",
-  shortTitle: "Programming Concepts",
-  icon: "💻",
-  color: "#8b5cf6",
-  gradient: "linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)",
-  tagline:
-    "Iteration/recursion, functions, scope, binding, parameter passing, functional & logic paradigms, OOP, inheritance, constructors & exceptions.",
-  description:
-    "Complete language-independent + Java/C++ foundation covering stack frames, lexical vs dynamic scope, static vs dynamic binding, parameter passing modes, functional & Prolog logic programming, OOP pillars, diamond inheritance, copy constructors, and exception handling with interactive tracing MCQs.",
-  examWeightage: "30% Programming Concepts (Phase I & Phase II Core)",
-  phaseAlignment: "Both",
-  topics: PROG_CONCEPTS_TOPICS,
-};
-
-// =============================================================================
-// 10. SQL (SEBI DEDICATED REPOSITORY)
-// =============================================================================
-export const catalogSQLSubject: CoreCSSubject = {
-  id: "core-cs-sql",
-  slug: "sql",
-  title: "SQL Queries & Relational Operations",
-  shortTitle: "SQL",
-  icon: "🧾",
-  color: "#f43f5e",
-  gradient: "linear-gradient(135deg, #e11d48 0%, #fb7185 100%)",
-  tagline:
-    "SELECT & VIEW, TRUNCATE/DELETE/UPDATE, ALTER, INNER/OUTER JOINs, aggregates, UNION/INTERSECT/EXCEPT, IN/EXISTS & nested queries.",
-  description:
-    "Dedicated exam-grade SQL repository using a consistent financial schema (`departments`, `employees`, `trades`, `orders`) with row-level `table-transform` visuals, NULL-trap proofs, join row-count math, and interactive output/debugging MCQs.",
-  examWeightage: "10% SQL Queries (Phase I)",
-  phaseAlignment: "Phase I",
-  topics: SQL_REPO_TOPICS,
-};
-
-// =============================================================================
-// 11. PYTHON & R – DATA ANALYTICS (SEBI DEDICATED REPOSITORY)
-// =============================================================================
-export const catalogPythonRSubject: CoreCSSubject = {
-  id: "core-cs-python-r",
-  slug: "python-r-analytics",
-  title: "Python & R — Data Analytics",
-  shortTitle: "Python & R",
-  icon: "📊",
-  color: "#14b8a6",
-  gradient: "linear-gradient(135deg, #0d9488 0%, #2dd4bf 100%)",
-  tagline:
-    "Lists, dicts/sets, slicing, regex, file handling, classes/functions, DataFrames, reshaping, import/export, data mining & charts.",
-  description:
-    "Side-by-side Python (Pandas/NumPy/Matplotlib) and R (dplyr/tidyr/ggplot2) analytics repository covering every prescribed topic, 0-based vs 1-based indexing traps, Apriori/confusion-matrix numericals, and interactive code-tracing MCQs.",
-  examWeightage: "10% Data Analytics — Python / R (Phase I)",
-  phaseAlignment: "Phase I",
-  topics: PYTHON_R_TOPICS,
-};
-
-// =============================================================================
-// 12. DATA WAREHOUSING (SEPARATE REPOSITORY — NOT MERGED INTO DBMS)
-// =============================================================================
-export const catalogDataWarehousingSubject: CoreCSSubject = {
-  id: "core-cs-data-warehousing",
-  slug: "data-warehousing",
-  title: "Data Warehousing & OLAP",
-  shortTitle: "Data Warehousing",
-  icon: "🏢",
-  color: "#d946ef",
-  gradient: "linear-gradient(135deg, #c026d3 0%, #e879f9 100%)",
-  tagline:
-    "Extraction/CDC, cleaning, transformation & SCD 0–6, ETL/ELT loading, metadata & lineage, OLAP data cubes, data marts & Star/Snowflake/Galaxy schemas.",
-  description:
-    "Independent Data Warehousing repository built around capital-market regulatory reporting: full ETL/ELT pipeline design, SCD Type 2 growth math, `2^n` cuboid lattice numericals, Kimball vs Inmon marts, and Star/Snowflake/Fact Constellation modeling.",
-  examWeightage: "5% Data Warehousing (Phase I)",
-  phaseAlignment: "Phase I",
-  topics: DATA_WAREHOUSING_TOPICS,
-};
-
-// =============================================================================
-// 13. LINUX (SEPARATE SUPPORTING REPOSITORY — NOT COMBINED WITH SHELL)
-// =============================================================================
-export const catalogLinuxSubject: CoreCSSubject = {
-  id: "core-cs-linux",
-  slug: "linux",
-  title: "Linux System Administration & Internals",
-  shortTitle: "Linux",
-  icon: "🐧",
-  color: "#eab308",
-  gradient: "linear-gradient(135deg, #ca8a04 0%, #facc15 100%)",
-  tagline:
-    "Architecture, kernel/shell, FHS, permissions/umask/SUID, users, processes, memory, packages, systemd, logs, networking, disks/LVM, SSH, cron & troubleshooting.",
-  description:
-    "Dedicated 18-topic Linux administration & internals repository with real commands, flags, terminal outputs, failure diagnostics, and interactive MCQs. Clearly tagged as additional supporting knowledge alongside the official Shell Programming syllabus.",
-  examWeightage: null,
-  phaseAlignment: "Supporting",
-  topics: [...LINUX_PART1_TOPICS, ...LINUX_PART2_TOPICS],
-};
-
-// =============================================================================
-// 14. SHELL PROGRAMMING (SEPARATE REPOSITORY — NOT COMBINED WITH LINUX)
-// =============================================================================
-export const catalogShellSubject: CoreCSSubject = {
-  id: "core-cs-shell-programming",
-  slug: "shell-programming",
-  title: "Shell Programming (POSIX, Bash & UNIX Commands)",
-  shortTitle: "Shell Programming",
-  icon: "💲",
-  color: "#22c55e",
-  gradient: "linear-gradient(135deg, #16a34a 0%, #4ade80 100%)",
-  tagline:
-    "Basic UNIX commands, shell types, variables/quoting, positional params, I/O, conditionals, loops, functions, arrays, strings, arithmetic, exit codes, grep/sed/awk & scripts.",
-  description:
-    "Dedicated 20-topic Shell Programming repository covering POSIX & Bash scripting end-to-end with verified runnable scripts, subshell/exit-code/quoting trap traces, deep `grep`/`sed`/`awk` pipelines, and 160+ interactive exam MCQs.",
-  examWeightage: "5% Shell Programming (Phase I)",
-  phaseAlignment: "Phase I",
-  topics: [...SHELL_PART1_TOPICS, ...SHELL_PART2_TOPICS],
-};
-
-// =============================================================================
-// All 14 assembled subjects (SEBI 10 core sections first, then supporting CS)
-// =============================================================================
 export const catalogCoreCSSubjects: CoreCSSubject[] = [
-  catalogProgConceptsSubject,
-  catalogDBMSSubject,
-  catalogSQLSubject,
-  catalogPythonRSubject,
+  // Band 1: SEBI Grade A IT (Exact 11 requested order)
+  catalogProgrammingConceptsSubject,
+  catalogDSASubject,
   catalogAlgorithmsSubject,
+  catalogDataAnalyticsSubject,
+  catalogDatabaseConceptsSubject,
+  catalogSQLQueriesSubject,
   catalogCNSubject,
-  catalogSecuritySubject,
+  catalogCyberSecuritySubject,
   catalogDataWarehousingSubject,
   catalogLinuxSubject,
-  catalogShellSubject,
-  catalogDSASubject,
+  catalogShellProgrammingSubject,
+  // Band 2: Core CS Subjects (8 remaining standalone subjects)
   catalogOSSubject,
   catalogCOASubject,
+  catalogDigitalLogicSubject,
+  catalogTOCSubject,
+  catalogCompilerDesignSubject,
+  catalogSoftwareEngSubject,
+  catalogDiscreteMathSubject,
   catalogCloudSubject,
 ];

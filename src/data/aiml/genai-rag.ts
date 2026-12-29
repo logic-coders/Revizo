@@ -608,7 +608,7 @@ def reciprocal_rank_fusion(ranked_lists: list[list[str]], k: int = 60) -> list[s
 
 fused_top50 = reciprocal_rank_fusion([bm25_ids[:50], dense_ids[:50]])[:50]
 final_top5 = cross_encoder.rerank(query, fused_top50, top_n=5)`,
-              explanation: "RRF merges heterogeneous keyword and vector lists cleanly using rank positions (`1 / (60 + rank)`) instead of fragile score scaling."
+              explanation: "RRF merges different keyword and vector lists cleanly using rank positions (`1 / (60 + rank)`) instead of fragile score scaling."
             },
             tradeoffs:
               "• **Precision vs Tail Latency:** Cross-Encoder reranking adds `40–100ms` of GPU latency; cap candidate pools at `25–50` chunks and skip reranking for simple exact-ID lookups.\n" +

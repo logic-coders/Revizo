@@ -78,10 +78,10 @@ export default function HomePage() {
               Core Computer Science (Core CS) Learning Hub
             </h2>
             <p className="corecs-home-desc">
-              Master {coreStats.totalSubjects} fundamental CS subjects — DSA, Operating Systems, COA,
-              Computer Networks, DBMS &amp; SQL, Cyber Security, and Algorithms — with concept-by-concept
-              vertical deep dives, C/C++/Java/SQL examples, diagrams, and instant Quick Revision checks
-              after every concept.
+              11 dedicated SEBI Grade A IT subjects (Programming, Data Structures, Algorithms, Data
+              Analytics, Database Concepts, SQL, Networking, Cyber Security, Data Warehouse, Linux
+              &amp; Shell) plus 8 Core CS subjects (OS, COA, Digital Logic, TOC, Compiler Design,
+              Software Engg, Discrete Math &amp; Cloud).
             </p>
           </div>
           <div className="corecs-home-banner-right">

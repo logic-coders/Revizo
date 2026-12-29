@@ -14,7 +14,7 @@ export const hldTheoryAdditionsSubTopic: SubTopic = {
       questionType: "Comparison",
       answer: {
         quickAnswer:
-          "Start with a **Modular Monolith** (single deployment unit with strict internal module boundaries) for speed and ACID transactions; move to **Microservices** only when independent team scaling, isolated fault boundaries, heterogeneous tech stacks, or independent burst scaling (e.g., video transcoding vs auth) justify distributed network complexity.",
+          "Start with a **Modular Monolith** (single deployment unit with strict internal module boundaries) for speed and ACID transactions; move to **Microservices** only when independent team scaling, isolated fault boundaries, different tech stacks, or independent burst scaling (e.g., video transcoding vs auth) justify distributed network complexity.",
         mentalModel:
           "A monolith is a single food truck where the chef, cashier, and grill share one kitchen; microservices are a food court with separate kitchens connected by order tickets (network calls + queues).",
         whatItIs:

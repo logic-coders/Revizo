@@ -429,7 +429,7 @@ export const java17ModulesMigrationCategory: Category = {
             tradeoffs: "• Advantages: Lower pause times out of the box, native Kubernetes cgroup v2 support, and ~50% smaller Latin-1 string storage.\n• Limitations: Old Java 8 Docker ENTRYPOINT scripts containing removed flags (-XX:+UseConcMarkSweepGC, -XX:+PrintGCDetails) must be cleaned before launching Java 17.",
             importantTakeaways: [
               "Purge obsolete Java 8 flags (-XX:+UseConcMarkSweepGC, -XX:+PrintGCDetails) and switch to -Xlog:gc*.",
-              "In dedicated single-process containers, set -XX:MaxRAMPercentage=75.0 so the JVM utilizes container memory instead of defaulting to 25%."
+              "In dedicated single-process containers, set -XX:MaxRAMPercentage=75.0 so the JVM uses container memory instead of defaulting to 25%."
             ],
             followUpQuestions: [
               {

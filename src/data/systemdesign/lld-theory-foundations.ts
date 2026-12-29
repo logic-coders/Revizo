@@ -57,7 +57,7 @@ public class CheckoutService {
                 "CheckoutService depends only on the PaymentProcessor abstraction. Swapping Stripe for UPI requires zero changes to CheckoutService.",
             },
             tradeoffs:
-              "Over-engineering every tiny class with unnecessary interfaces adds indirection. Apply interfaces at boundaries that vary (external gateways, pricing rules, storage backends).",
+              "Over-engineering every tiny class with unnecessary interfaces adds extra wrapper layers. Apply interfaces at boundaries that vary (external gateways, pricing rules, storage backends).",
             usedInProduction:
               "Every Spring Boot and Java enterprise service uses interface-based polymorphism for payment gateways, notification channels, and repository layers.",
             importantTakeaways: [

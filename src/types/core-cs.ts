@@ -17,6 +17,12 @@ export type CoreCSRevisionType =
 
 export type SEBIPhaseTag = "Phase I" | "Phase II" | "Both" | "Supporting";
 
+export interface ExamRelevanceItem {
+  exam: "SEBI" | "RBI" | "GATE" | "TRE";
+  priority: "High" | "Moderate" | "Low";
+  note?: string;
+}
+
 export type CoreCSInteractiveType =
   | "stack-queue"
   | "binary-search"
@@ -210,6 +216,7 @@ export interface CoreCSConcept {
   estimatedReadMins: number;
   subtopic?: string;
   phaseAlignment?: SEBIPhaseTag;
+  examRelevance?: ExamRelevanceItem[];
   syllabusTags?: string[];
   definition: string;
   whyItExists: string;
@@ -244,6 +251,8 @@ export interface CoreCSConcept {
 export interface CoreCSTopic {
   id: string;
   title: string;
+  sectionId?: string;
+  sectionTitle?: string;
   moduleId?: string;
   moduleTitle?: string;
   summary: string;
@@ -261,7 +270,11 @@ export interface CoreCSSubject {
   tagline: string;
   description: string;
   examWeightage: string | null;
+  phase1Weightage?: string;
+  phase2Weightage?: string;
   phaseAlignment?: SEBIPhaseTag;
+  examRelevance?: ExamRelevanceItem[];
+  catalogGroup?: "sebi-11" | "core-cs";
   topics: CoreCSTopic[];
 }
 
@@ -283,6 +296,7 @@ export interface CoreCSNavConcept {
   subtopic?: string;
   revisionCount: number;
   phaseAlignment?: SEBIPhaseTag;
+  examRelevance?: ExamRelevanceItem[];
   syllabusTags?: string[];
 }
 
@@ -298,6 +312,8 @@ export interface CoreCSNavTopic {
 export interface CoreCSNavModule {
   id: string;
   title: string;
+  sectionId?: string;
+  sectionTitle?: string;
   topics: CoreCSNavTopic[];
 }
 
@@ -312,6 +328,10 @@ export interface CoreCSSubjectMeta {
   tagline: string;
   description: string;
   examWeightage: string | null;
+  phase1Weightage?: string;
+  phase2Weightage?: string;
+  examRelevance?: ExamRelevanceItem[];
+  catalogGroup?: "sebi-11" | "core-cs";
 }
 
 export interface CoreCSConceptLink {
@@ -342,6 +362,7 @@ export interface CoreCSLandingSearchItem {
 }
 
 export interface CoreCSSubjectCardSummary extends CoreCSSubjectMeta {
+  sectionCount: number;
   moduleCount: number;
   topicCount: number;
   conceptCount: number;

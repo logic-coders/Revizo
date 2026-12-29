@@ -85,7 +85,7 @@ export const java8StreamsCategory: Category = {
                 ["Element Mutability", "Mutable: elements can be added, modified, or removed (`add`, `remove`)", "Immutable: pipeline operations never modify the underlying source"],
                 ["Iteration Mechanism", "External iteration: caller writes imperative loops (`for`, `iterator()`)", "Internal iteration: runtime manages looping and parallel thread dispatch"],
                 ["Traversal Reusability", "Reusable: can be traversed and iterated infinite times", "Single-use only: once consumed by terminal operation, stream is closed (throws IllegalStateException if reused)"],
-                ["Parallel Processing", "Manual: developer must implement threads, executors, or concurrency locks", "Declarative: invoke `.parallelStream()` to leverage ForkJoinPool automatically"]
+                ["Parallel Processing", "Manual: developer must implement threads, executors, or concurrency locks", "Declarative: invoke `.parallelStream()` to use ForkJoinPool automatically"]
               ]
             },
             codeDemo: {
@@ -631,7 +631,7 @@ export const java8StreamsCategory: Category = {
               code: "// Converting between Object Stream and Primitive IntStream:\nList<String> numbers = Arrays.asList(\"10\", \"20\", \"30\", \"40\");\n\n// mapToInt() converts Stream<String> to primitive IntStream:\nint sum = numbers.stream()\n    .mapToInt(Integer::parseInt) // Primitive IntStream\n    .sum();                      // Direct primitive addition\nSystem.out.println(\"Sum: \" + sum); // 100\n\n// IntStream to Object stream via boxed():\nStream<Integer> boxedStream = IntStream.rangeClosed(1, 5).boxed();\n\n// Statistical summary in a single pass:\nIntSummaryStatistics stats = IntStream.of(12, 45, 67, 89, 23).summaryStatistics();\nSystem.out.println(\"Max: \" + stats.getMax() + \", Avg: \" + stats.getAverage());",
               explanation: "`mapToInt()` switches from `Stream<String>` to unboxed `IntStream` for `.sum()`, and `summaryStatistics()` computes count, sum, min, average, and max in one pass."
             },
-            tradeoffs: "• **Advantages:** Eliminates autoboxing overhead, improves CPU cache locality, and provides ergonomic math methods.\n• **Limitations:** Java provides primitive streams only for `int`, `long`, and `double` (no `ByteStream` or `FloatStream`), and you must call `.boxed()` before collecting into a `List<Integer>`.",
+            tradeoffs: "• **Advantages:** Eliminates autoboxing overhead, improves CPU cache locality, and provides handy math methods.\n• **Limitations:** Java provides primitive streams only for `int`, `long`, and `double` (no `ByteStream` or `FloatStream`), and you must call `.boxed()` before collecting into a `List<Integer>`.",
             followUpQuestions: [
               {
                 "question": "How do you stream a String's characters in Java 8?",

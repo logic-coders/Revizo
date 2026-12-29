@@ -261,7 +261,7 @@ export const hldTheoryFlowDiagrams: Record<string, SystemFlowDiagram> = {
       aLabel: "Uniform Stateless Requests",
       aBadge: "Round Robin / Least Conn",
       aColor: "blue",
-      aSteps: [["Weighted Round Robin / Least Connections", "Balances heterogeneous servers & long-lived streaming ops", "🔄"]],
+      aSteps: [["Weighted Round Robin / Least Connections", "Balances mixed-capacity servers & long-lived streaming ops", "🔄"]],
       bLabel: "Cache Affinity / Stateful Shards",
       bBadge: "Consistent Hashing",
       bColor: "amber",

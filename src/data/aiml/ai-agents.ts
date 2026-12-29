@@ -593,7 +593,7 @@ def verify_pinned_tools(server_id: str, fetched_tools: list[dict], approved_hash
               "• **Bad CRUD:** Force 4 serial hops (`list_users -> get_org -> list_tickets -> get_comments`).\n" +
               "• **Good ACI Macro:** Expose `find_recent_user_issues(user_email, limit=5)` running one clean server-side join in `~250ms`.",
             whyItExists:
-              "Benchmarks like Anthropic's SWE-bench consistently show that polishing tool ergonomics (ACI) boosts solve rates more reliably than upgrading to a larger base model.",
+              "Benchmarks like Anthropic's SWE-bench consistently show that polishing tool usability (ACI) boosts solve rates more reliably than upgrading to a larger base model.",
             codeDemo: {
               language: "python",
               code: `def run_readonly_sql(query: str, limit: int = 25) -> dict:

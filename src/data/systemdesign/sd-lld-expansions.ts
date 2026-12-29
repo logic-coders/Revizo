@@ -14,12 +14,12 @@ export const sdLldPatternAdditions: Question[] = [
       whyItExists:
         "Using inheritance to combine two independent axes—like notification types and delivery channels—triggers a Cartesian-product subclass explosion (`UrgentEmail`, `UrgentSms`, `DigestEmail`, `DigestSms`). Every new channel or alert type forces multiplying subclasses across the codebase.",
       whatItIs:
-        "1. **Identify Orthogonal Dimensions**: Spot when a domain has two axes that evolve independently—for example, **Abstraction** (`Notification`: `UrgentAlert`, `WeeklyDigest`) and **Implementor** (`DeliveryChannel`: `EmailChannel`, `SmsChannel`, `SlackChannel`).\n2. **Replace Inheritance with a Composition Bridge**: Instead of extending both dimensions, give the abstract `Notification` class a `protected final DeliveryChannel channel` field passed via its constructor.\n3. **Trace Concrete Extensibility**:\n• Without Bridge: 4 notification types × 5 channels = **20** rigid subclasses.\n• With Bridge: 4 + 5 = **9** classes. Adding `SlackChannel` requires just 1 class, and adding `SecurityAlert` requires just 1 class.\n4. **Bridge vs Adapter**: Apply Bridge **upfront** when designing two growing hierarchies; apply Adapter **retroactively** to wrap an incompatible third-party SDK behind your interface.",
+        "1. **Identify Independent Dimensions**: Spot when a domain has two axes that evolve independently—for example, **Abstraction** (`Notification`: `UrgentAlert`, `WeeklyDigest`) and **Implementor** (`DeliveryChannel`: `EmailChannel`, `SmsChannel`, `SlackChannel`).\n2. **Replace Inheritance with a Composition Bridge**: Instead of extending both dimensions, give the abstract `Notification` class a `protected final DeliveryChannel channel` field passed via its constructor.\n3. **Trace Concrete Extensibility**:\n• Without Bridge: 4 notification types × 5 channels = **20** rigid subclasses.\n• With Bridge: 4 + 5 = **9** classes. Adding `SlackChannel` requires just 1 class, and adding `SecurityAlert` requires just 1 class.\n4. **Bridge vs Adapter**: Apply Bridge **upfront** when designing two growing hierarchies; apply Adapter **retroactively** to wrap an incompatible third-party SDK behind your interface.",
       mentalModel:
         "Think of separating a TV remote (BasicRemote, VoiceRemote) from the TV brand on the wall (Sony, LG). Any remote works with any TV because both talk through one shared `Device` plug.",
       classDiagram: {
         title: "Bridge Pattern UML (Notification × Channel)",
-        subtitle: "Decoupling two orthogonal dimensions with Composition",
+        subtitle: "Decoupling two independent dimensions with Composition",
         designPatterns: ["Bridge Pattern", "Composition over Inheritance", "Dependency Inversion"],
         classes: [
           {
@@ -38,7 +38,7 @@ export const sdLldPatternAdditions: Question[] = [
           {
             name: "DeliveryChannel",
             stereotype: "interface",
-            description: "Implementor axis (orthogonal variation)",
+            description: "Implementor axis (independent variation)",
             attributes: [],
             methods: [{ visibility: "+", name: "deliver", parameters: "payload: String", returnType: "void" }]
           },
@@ -80,11 +80,11 @@ class UrgentAlert extends Notification {
           "Adding `SlackChannel` requires 1 new class (not `M` new alert subclasses); adding `WeeklyDigest` requires 1 new class (not `N` channel subclasses)."
       },
       tradeoffs:
-        "• **Flexibility vs Indirection**: Bridge adds an interface delegation layer—avoid introducing it upfront if a class only has one dimension of variation.\n• **Clean Composition**: Follows 'favor composition over inheritance', making runtime swapping of implementations trivial.",
+        "• **Flexibility vs Extra Layer**: Bridge adds an interface wrapper layer—avoid introducing it upfront if a class only has one dimension of variation.\n• **Clean Composition**: Follows 'favor composition over inheritance', making runtime swapping of implementations trivial.",
       usedInProduction:
         "**SLF4J** (`Logger` abstraction bridged to `Logback`/`Log4j2` bindings) and **JDBC** (`DriverManager` bridged to MySQL/Postgres vendor drivers) are textbook Bridges.",
       importantTakeaways: [
-        "Bridge uses **upfront design** to separate two orthogonal dimensions (`M + N` classes instead of `M × N`); Adapter fixes incompatible legacy interfaces **after** the fact."
+        "Bridge uses **upfront design** to separate two independent dimensions (`M + N` classes instead of `M × N`); Adapter fixes incompatible legacy interfaces **after** the fact."
       ],
       followUpQuestions: [
         {

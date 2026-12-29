@@ -223,7 +223,7 @@ def sample_next_token(logits, temperature=0.8, top_p=0.9):
     "Medium",
     {
       quickAnswer:
-        "Never pick an agent framework by hype — pick by **control-flow abstraction**: **Raw Python + SDK** (transparent, minimal bugs — best for 1–3 steps), **LangGraph** (explicit cyclic **state graphs + durable checkpointing + HITL** — gold standard for production), **CrewAI** (role-based team ergonomics for rapid prototyping), **AutoGen** (event-driven multi-agent conversation/actor runtime), and **LangChain** (broad integration connectors, avoid bloated chains for core control logic).",
+        "Never pick an agent framework by hype — pick by how much control you need:\n• **Raw Python + SDK:** Clearest code and fewest hidden bugs (best for 1–3 steps).\n• **LangGraph:** Explicit cyclic **state graphs, durable checkpoints, and HITL pauses** (top choice for production).\n• **CrewAI:** Easy role-based team setup for fast prototypes.\n• **AutoGen:** Event-driven multi-agent chat / actor runtime.\n• **LangChain:** Broad connector library — avoid deeply nested chains for core control logic.",
       mentalModel:
         "Think of frameworks like backend tools: **Raw Python** = plain HTTP handler, **LangGraph** = Temporal/Airflow-style state machine, **CrewAI** = opinionated Rails scaffold for multi-role teams, **AutoGen** = message-passing actor bus.",
       whyItExists:

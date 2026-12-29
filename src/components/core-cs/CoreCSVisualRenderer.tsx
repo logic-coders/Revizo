@@ -79,8 +79,12 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
 
     case "sequence": {
       const colCount = Math.max(2, spec.actors.length);
-      const W = 540;
-      const H = 68 + spec.messages.length * 52;
+      const colWidth = Math.max(
+        150,
+        ...spec.actors.map((a) => Math.ceil(a.length * 7.8 + 38))
+      );
+      const W = Math.max(520, colCount * colWidth);
+      const H = 76 + spec.messages.length * 58;
       const xStep = W / colCount;
       const xPos = (idx: number) => xStep * idx + xStep / 2;
 
@@ -89,7 +93,7 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
           <svg
             viewBox={`0 0 ${W} ${H}`}
             className="cv-svg-canvas"
-            style={{ maxHeight: `${Math.min(360, H + 20)}px` }}
+            style={{ width: `${W}px`, maxWidth: "none", maxHeight: "none" }}
             role="img"
             aria-label="Protocol sequence diagram"
           >
@@ -98,44 +102,45 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
                 <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent-primary)" />
               </marker>
               <marker id="seq-arrow-ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 Z" fill="#22c55e" />
+                <path d="M0,0 L8,4 L0,8 Z" fill="#16a34a" />
               </marker>
               <marker id="seq-arrow-warn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                <path d="M0,0 L8,4 L0,8 Z" fill="#f59e0b" />
+                <path d="M0,0 L8,4 L0,8 Z" fill="#ca8a04" />
               </marker>
             </defs>
 
             {spec.actors.map((actor, i) => {
               const cx = xPos(i);
+              const bw = Math.min(xStep - 16, Math.max(112, Math.ceil(actor.length * 7.4 + 26)));
               return (
                 <g key={i}>
                   <rect
-                    x={cx - 64}
+                    x={cx - bw / 2}
                     y={10}
-                    width={128}
-                    height={30}
-                    rx={6}
+                    width={bw}
+                    height={32}
+                    rx={7}
                     fill="var(--bg-card)"
-                    stroke="var(--accent-primary)"
-                    strokeWidth={2}
+                    stroke="var(--border-primary)"
+                    strokeWidth={1.6}
                   />
                   <text
                     x={cx}
-                    y={29}
+                    y={30}
                     textAnchor="middle"
                     fontSize="12"
-                    fontWeight="750"
+                    fontWeight="650"
                     fill="var(--text-primary)"
                   >
                     {actor}
                   </text>
                   <line
                     x1={cx}
-                    y1={40}
+                    y1={42}
                     x2={cx}
                     y2={H - 12}
                     stroke="var(--border-primary)"
-                    strokeWidth={1.6}
+                    strokeWidth={1.4}
                     strokeDasharray="4 4"
                   />
                 </g>
@@ -143,18 +148,20 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
             })}
 
             {spec.messages.map((msg, mIdx) => {
-              const y = 72 + mIdx * 50;
+              const y = 78 + mIdx * 56;
               const x1 = xPos(msg.from);
               const x2 = xPos(msg.to);
               const midX = (x1 + x2) / 2;
+              const labelText = `${msg.step}. ${msg.label}`;
+              const pillW = Math.min(W - 24, Math.max(120, Math.ceil(labelText.length * 6.5 + 22)));
               const color =
                 msg.tone === "success"
-                  ? "#22c55e"
+                  ? "#16a34a"
                   : msg.tone === "warn"
-                  ? "#f59e0b"
+                  ? "#ca8a04"
                   : msg.tone === "error"
-                  ? "#ef4444"
-                  : "var(--accent-primary)";
+                  ? "#dc2626"
+                  : "var(--accent-primary-hover)";
               const marker =
                 msg.tone === "success"
                   ? "url(#seq-arrow-ok)"
@@ -170,34 +177,36 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
                     x2={x2}
                     y2={y}
                     stroke={color}
-                    strokeWidth={2.4}
+                    strokeWidth={2}
                     markerEnd={marker}
                   />
                   <rect
-                    x={midX - 110}
-                    y={y - 21}
-                    width={220}
-                    height={17}
-                    rx={4}
-                    fill="var(--bg-secondary)"
+                    x={midX - pillW / 2}
+                    y={y - 23}
+                    width={pillW}
+                    height={19}
+                    rx={5}
+                    fill="var(--bg-card)"
+                    stroke="var(--border-primary)"
+                    strokeWidth={1}
                   />
                   <text
                     x={midX}
-                    y={y - 9}
+                    y={y - 10}
                     textAnchor="middle"
                     fontSize="11"
-                    fontWeight="750"
-                    fill={color}
+                    fontWeight="650"
+                    fill="var(--text-primary)"
                   >
-                    {msg.step}. {msg.label}
+                    {labelText}
                   </text>
                   {msg.note && (
                     <text
                       x={midX}
-                      y={y + 13}
+                      y={y + 15}
                       textAnchor="middle"
-                      fontSize="9.5"
-                      fill="var(--text-tertiary)"
+                      fontSize="10"
+                      fill="var(--text-secondary)"
                     >
                       {msg.note}
                     </text>
@@ -658,42 +667,73 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
     }
 
     case "architecture-flow": {
+      const links = spec.links ?? [];
+      const usedLinkIdx = new Set<number>();
+      const adjacentLabels = spec.boxes.slice(0, -1).map((box, i) => {
+        const nextBox = spec.boxes[i + 1];
+        const lIdx = links.findIndex(
+          (lk, k) =>
+            !usedLinkIdx.has(k) &&
+            ((lk.from === box.id && lk.to === nextBox.id) ||
+              (lk.bidirectional && lk.from === nextBox.id && lk.to === box.id))
+        );
+        if (lIdx >= 0) {
+          usedLinkIdx.add(lIdx);
+          return links[lIdx];
+        }
+        return null;
+      });
+      const branchLinks = links.filter((_, idx) => !usedLinkIdx.has(idx));
+
       return (
         <div className={`cv-arch-wrap layout-${spec.layout}`}>
           <div className={`cv-arch-boxes layout-${spec.layout}`}>
-            {spec.boxes.map((box, i) => (
-              <React.Fragment key={box.id}>
-                <div className={`cv-arch-box tone-${box.tone || "neutral"}`}>
-                  <div className="cv-arch-box-title">{box.title}</div>
-                  {box.subtitle && <div className="cv-arch-box-sub">{box.subtitle}</div>}
-                  {box.items && box.items.length > 0 && (
-                    <ul className="cv-arch-box-items">
-                      {box.items.map((it, idx) => (
-                        <li key={idx}>{formatInlineText(it)}</li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                {i < spec.boxes.length - 1 && !spec.links?.length && (
-                  <div className="cv-arch-connector">
-                    {spec.layout === "vertical" ? "↓" : "→"}
+            {spec.boxes.map((box, i) => {
+              const adjLink = i < spec.boxes.length - 1 ? adjacentLabels[i] : null;
+              return (
+                <React.Fragment key={box.id}>
+                  <div className={`cv-arch-box tone-${box.tone || "neutral"}`}>
+                    <div className="cv-arch-step-tag">Step {i + 1}</div>
+                    <div className="cv-arch-box-title">{box.title}</div>
+                    {box.subtitle && <div className="cv-arch-box-sub">{box.subtitle}</div>}
+                    {box.items && box.items.length > 0 && (
+                      <ul className="cv-arch-box-items">
+                        {box.items.map((it, idx) => (
+                          <li key={idx}>{formatInlineText(it)}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
-                )}
-              </React.Fragment>
-            ))}
+                  {i < spec.boxes.length - 1 && (
+                    <div className="cv-arch-connector" aria-hidden="true">
+                      {adjLink?.label && (
+                        <span className="cv-arch-conn-label">{adjLink.label}</span>
+                      )}
+                      <span className="cv-arch-conn-arrow-h">
+                        {adjLink?.bidirectional ? "⇄" : "→"}
+                      </span>
+                      <span className="cv-arch-conn-arrow-v">
+                        {adjLink?.bidirectional ? "⇅" : "↓"}
+                      </span>
+                    </div>
+                  )}
+                </React.Fragment>
+              );
+            })}
           </div>
 
-          {spec.links && spec.links.length > 0 && (
+          {branchLinks.length > 0 && (
             <div className="cv-arch-links-list">
-              {spec.links.map((lk, idx) => {
+              <div className="cv-arch-links-title">Additional Connections</div>
+              {branchLinks.map((lk, idx) => {
                 const fromTitle = spec.boxes.find((b) => b.id === lk.from)?.title || lk.from;
                 const toTitle = spec.boxes.find((b) => b.id === lk.to)?.title || lk.to;
                 return (
                   <div key={idx} className="cv-arch-link-pill">
                     <span className="cv-link-end">{fromTitle}</span>
                     <span className="cv-link-arrow">
-                      {lk.bidirectional ? "⇄" : "──▶"} <em>{lk.label}</em>{" "}
-                      {lk.bidirectional ? "" : "──▶"}
+                      {lk.bidirectional ? "⇄" : "→"} <em>{lk.label}</em>{" "}
+                      {lk.bidirectional ? "" : "→"}
                     </span>
                     <span className="cv-link-end">{toTitle}</span>
                   </div>

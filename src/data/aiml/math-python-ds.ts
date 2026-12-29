@@ -402,7 +402,7 @@ print("Boom (lr=1.05):", trace_gd(1.05)) # diverges! |1 - 2.1| = 1.1 > 1`,
     "Medium",
     {
       quickAnswer:
-        "**NumPy** stores homogeneous typed arrays in **contiguous C/Fortran memory**, executing math loops in compiled **C/BLAS/SIMD** rather than Python bytecode — delivering **30–100× speedups** and compact memory through **zero-copy views, strides, and broadcasting**.",
+        "**NumPy** stores same-type arrays in **contiguous C/Fortran memory**, executing math loops in compiled **C/BLAS/SIMD** rather than Python bytecode — delivering **30–100× speedups** and compact memory through **zero-copy views, strides, and broadcasting**.",
       mentalModel:
         "A Python `list` is a box of pointers scattered across RAM (each number boxed as a 28-byte `PyObject`). A NumPy `ndarray` is a **tightly packed brick wall of raw floats** that the CPU reads in full SIMD bursts.",
       whyItExists:

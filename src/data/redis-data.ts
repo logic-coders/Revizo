@@ -559,9 +559,9 @@ def set_with_jitter(key: str, val: str, base_ttl: int = 3600) -> None:
                   "Pub/Sub is live AM radio—if your car enters a tunnel for two seconds, that part of the song is gone forever. Redis Streams works like a shared DVR queue that keeps every message and remembers which worker still hasn't finished each task.",
                 whatItIs:
                   "When to use Pub/Sub versus Redis Streams:\n\n" +
-                  "1. **Redis Pub/Sub (`PUBLISH` / `SUBSCRIBE` — Ephemeral Fan-Out)**:\n" +
+                  "1. **Redis Pub/Sub (`PUBLISH` / `SUBSCRIBE` — Temporary Fan-Out)**:\n" +
                   "   • Redis keeps no history at all—a `PUBLISH` simply pushes bytes to sockets connected at that exact instant.\n" +
-                  "   • Great for ephemeral real-time signals like `'Alice is typing...'` across WebSocket pods where missing one ping during a pod restart doesn't matter.\n\n" +
+                  "   • Great for short-lived real-time signals like `'Alice is typing...'` across WebSocket pods where missing one ping during a pod restart doesn't matter.\n\n" +
                   "2. **Redis Streams (`XADD` / `XREADGROUP` / `XACK` — Durable Log)**:\n" +
                   "   • Appends entries with monotonic `<ms>-<seq>` IDs into memory (persisted via RDB/AOF if enabled) and supports independent **Consumer Groups**.\n" +
                   "   • Every message delivered via `XREADGROUP ... >` stays tracked in that consumer's **Pending Entries List (PEL)** until the worker calls `XACK`.\n\n" +
@@ -573,7 +573,7 @@ def set_with_jitter(key: str, val: str, base_ttl: int = 3600) -> None:
                   title: "Redis Pub/Sub vs Redis Streams vs Kafka",
                   headers: ["Feature", "Redis Pub/Sub", "Redis Streams", "Apache Kafka"],
                   rows: [
-                    ["Persistence / Replay", "None (ephemeral fire-and-forget)", "Append-only RAM + AOF/RDB", "Multi-TB SSD segmented disk log"],
+                    ["Persistence / Replay", "None (temporary, not saved)", "Append-only RAM + AOF/RDB", "Multi-TB SSD segmented disk log"],
                     ["Consumer Groups + ACK", "No (all connected get copies)", "**Yes (`XREADGROUP` + `XACK` + `PEL`)**", "**Yes** (`partition offsets`)"],
                     ["Max Retention Scale", "Zero", "Memory bound (`MAXLEN ~ 1M`)", "Days/Months petabyte scale"]
                   ]

@@ -203,7 +203,7 @@ export const sqlFundamentalsCategory: Category = {
                 ["Logic Model", "Ternary logic (x NOT IN (1, NULL) → UNKNOWN → False)", "Boolean existence test (EXISTS returns TRUE or FALSE)", "Relational set difference via outer join"],
                 ["Execution Plan", "Often Materialize or SubPlan; engine must verify absence of NULLs", "Anti-Join plan (Hash Anti-Join or Merge Anti-Join)", "Hash Left Join followed by Filter (col IS NULL)"],
                 ["Performance", "Often slowest when optimizer cannot prove column is NOT NULL", "Fastest in PostgreSQL and Oracle (stops on first match)", "Very fast, idiomatic in MySQL 5.7+"],
-                ["Index Usage", "Can struggle if column is nullable", "Effectively leverages indexes on the correlated join key", "Effectively leverages indexes on foreign key"]
+                ["Index Usage", "Can struggle if column is nullable", "Effectively uses indexes on the correlated join key", "Effectively uses indexes on foreign key"]
               ]
             },
             codeDemo: {

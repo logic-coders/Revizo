@@ -91,7 +91,7 @@ export const sqlTop10Category: Category = {
                 ["Execution Timing", "Executes before GROUP BY and aggregations occur", "Executes after GROUP BY collapses rows into summary buckets"],
                 ["Operating Level", "Filters individual rows / records", "Filters aggregated summary groups"],
                 ["Aggregate Functions", "Cannot use aggregates (e.g., WHERE SUM(sales) > 100 throws syntax error)", "Can use aggregates directly (e.g., HAVING SUM(sales) > 100)"],
-                ["Index Utilization", "Can leverage B-Tree indexes for fast seeks and range scans", "Cannot use indexes directly; filters in-memory grouped results"],
+                ["Index Usage", "Can use B-Tree indexes for fast seeks and range scans", "Cannot use indexes directly; filters in-memory grouped results"],
                 ["Target Columns", "Can filter on any column present in the source tables", "Can only filter on GROUP BY columns or aggregate expressions"],
                 ["Performance Impact", "High efficiency: reduces rows early, reducing memory & group overhead", "Costlier: all matching rows must be grouped before filtering"],
                 ["Optionality", "Can be used with or without GROUP BY", "Almost exclusively used with GROUP BY (or on entire table aggregate)"]

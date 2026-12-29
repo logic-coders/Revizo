@@ -13,6 +13,7 @@ import TableView from "@/components/TableView";
 import { VisualDiagramPanel, VisualWalkthroughBlock } from "./CoreCSVisualRenderer";
 import CoreCSInteractiveWidget from "./CoreCSInteractiveWidget";
 import { useBookmarks } from "@/components/BookmarkProvider";
+import { getSebiMetaForConcept } from "@/data/core-cs/sebi-unified-syllabus";
 import {
   FiArrowRight,
   FiCheck,
@@ -176,6 +177,7 @@ export default function CoreCSConceptView({
 }: CoreCSConceptViewProps) {
   const { isConceptCompleted, toggleConceptCompleted } = useBookmarks();
   const completed = isConceptCompleted(concept.id);
+  const sebiMeta = getSebiMetaForConcept(concept.id);
   const [tocOpen, setTocOpen] = useState(false);
 
   const hasCodeOrSandbox =
@@ -219,9 +221,20 @@ export default function CoreCSConceptView({
         <div className="question-number">{conceptNumber}</div>
         <div className="question-title-area">
           <h1 className="question-title">{concept.title}</h1>
-          {(concept.phaseAlignment || (concept.syllabusTags && concept.syllabusTags.length > 0)) && (
+          {(sebiMeta || concept.phaseAlignment || (concept.examRelevance && concept.examRelevance.length > 0) || (concept.syllabusTags && concept.syllabusTags.length > 0)) && (
             <div className="corecs-phase-row">
-              {concept.phaseAlignment && (
+              {sebiMeta ? (
+                <Link
+                  href="/core-cs/sebi-it/"
+                  className={`corecs-phase-badge ${
+                    sebiMeta.phase2Relevance === "Not in Phase II" ? "phase-phase-i" : "phase-both"
+                  }`}
+                  style={{ textDecoration: "none" }}
+                  title={`Unified SEBI IT (${sebiMeta.sebiSubject} · ${sebiMeta.sebiSection}) — single canonical concept shared by Phase I & II`}
+                >
+                  SEBI P-I: {sebiMeta.phase1Weight} · P-II: {sebiMeta.phase2Weight}
+                </Link>
+              ) : concept.phaseAlignment ? (
                 <span className={`corecs-phase-badge phase-${concept.phaseAlignment.toLowerCase().replace(/\s+/g, "-")}`}>
                   {concept.phaseAlignment === "Both"
                     ? "SEBI Phase I & II"
@@ -229,7 +242,16 @@ export default function CoreCSConceptView({
                     ? "Additional Supporting Knowledge"
                     : `SEBI ${concept.phaseAlignment} Relevant`}
                 </span>
-              )}
+              ) : null}
+              {concept.examRelevance?.map((er) => (
+                <span
+                  key={er.exam}
+                  className={`corecs-exam-pill prio-${er.priority.toLowerCase()}`}
+                  title={er.note || `${er.exam}: ${er.priority} priority`}
+                >
+                  {er.exam}: {er.priority}
+                </span>
+              ))}
               {concept.syllabusTags?.slice(0, 4).map((tag) => (
                 <span key={tag} className="corecs-syllabus-chip">{tag}</span>
               ))}

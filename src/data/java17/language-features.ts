@@ -826,7 +826,7 @@ export const java17LanguageFeaturesCategory: Category = {
               }
             ],
             usedInProduction:
-              "Event-sourced microservices and state machines use sealed interfaces with records to represent heterogeneous domain events (`OrderPlaced`, `OrderShipped`, `OrderCancelled`) in a single typed stream.",
+              "Event-sourced microservices and state machines use sealed interfaces with records to represent different kinds of domain events (`OrderPlaced`, `OrderShipped`, `OrderCancelled`) in a single typed stream.",
             relatedTopics: ["Enums", "Algebraic Data Types", "Event Sourcing"]
           }
         },

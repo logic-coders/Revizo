@@ -145,7 +145,7 @@ export const java17FoundationCategory: Category = {
                 "answer": "Java grammar forbids modifiers and annotations before untyped identifiers in parameter lists to avoid parsing ambiguities. Supporting `(@NotNull var x, var y)` kept the grammar unambiguous while preserving type inference."
               }
             ],
-            usedInProduction: "Frameworks utilizing static analysis (FindBugs, SpotBugs, Checker Framework) with nullability annotations.",
+            usedInProduction: "Frameworks using static analysis (FindBugs, SpotBugs, Checker Framework) with nullability annotations.",
             relatedTopics: ["JEP 323", "Lambda Parameters", "Annotations"]
           }
         },

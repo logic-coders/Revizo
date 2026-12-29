@@ -131,7 +131,7 @@ export const gatewayRoutingCategory: Category = {
             whyItExists:
               "Hardcoded server IPs and ports fail immediately whenever containers crash, autoscale during traffic spikes, or rotate during rolling deployments.",
             internalWorking:
-              "Watch out for two classic Kubernetes traps: (1) **gRPC L4 Pinning**: because gRPC multiplexes thousands of RPCs over one long-lived HTTP/2 TCP socket, L4 `kube-proxy` pins all calls to the first pod forever—solve this with an L7 Envoy sidecar or Headless Service + gRPC client `round_robin`. (2) **JVM DNS Caching**: Java caches DNS results indefinitely by default or via keep-alive pools, so configure bounded connection lifetimes or let Envoy handle endpoint rotation.",
+              "Watch out for two classic Kubernetes traps:\n\n• **gRPC L4 Pinning**: gRPC sends thousands of RPCs over one long-lived HTTP/2 TCP connection, so L4 `kube-proxy` sticks all traffic to the first pod forever. Fix this with an L7 Envoy sidecar or a Headless Service plus gRPC client `round_robin`.\n• **JVM DNS Caching**: Java caches DNS results forever by default (or keeps old sockets alive in connection pools). Set short connection lifetimes or let Envoy handle endpoint rotation.",
             flowDiagram: {
               title: "Client-Side (Eureka) vs Server-Side (Kubernetes DNS) Discovery",
               subtitle: "How Order Service resolves healthy Payment Service pods automatically",

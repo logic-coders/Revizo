@@ -228,14 +228,14 @@ export const java8OptionalDateTimeCategory: Category = {
           answer: {
             quickAnswer: "Optional is not Serializable, adds extra heap memory overhead per value, and forces awkward wrapping on callers when used as a parameter. It was designed strictly as a method return type.",
             mentalModel: "A gift box is for delivering a present to someone's doorstep (a return value). You wouldn't build the walls of your house out of cardboard boxes (class fields) or force visitors to pack their shoes in boxes before walking in (method parameters).",
-            whatItIs: "1. **Not for class fields**: `Optional` does not implement `java.io.Serializable`. Placing `Optional<String>` as a field breaks standard Java serialization, session replication, and Hibernate/JPA entity proxying.\n\n2. **Not for method parameters**: Accepting `Optional<Coupon>` forces every caller to write `Optional.ofNullable(coupon)` or `Optional.empty()` just to call your method. Overloading the method (or accepting `@Nullable Coupon`) is cleaner.\n\n3. **Not for collections**: Wrapping items in `List<Optional<T>>` or `Map<K, Optional<V>>` adds unnecessary indirection; omit absent keys or skip missing items instead.\n\n4. **Concrete example**: Store `private String middleName;` on your entity class, and expose `public Optional<String> getMiddleName() { return Optional.ofNullable(middleName); }` at the getter boundary.",
+            whatItIs: "1. **Not for class fields**: `Optional` does not implement `java.io.Serializable`. Placing `Optional<String>` as a field breaks standard Java serialization, session replication, and Hibernate/JPA entity proxying.\n\n2. **Not for method parameters**: Accepting `Optional<Coupon>` forces every caller to write `Optional.ofNullable(coupon)` or `Optional.empty()` just to call your method. Overloading the method (or accepting `@Nullable Coupon`) is cleaner.\n\n3. **Not for collections**: Wrapping items in `List<Optional<T>>` or `Map<K, Optional<V>>` adds extra wrapper objects; omit absent keys or skip missing items instead.\n\n4. **Concrete example**: Store `private String middleName;` on your entity class, and expose `public Optional<String> getMiddleName() { return Optional.ofNullable(middleName); }` at the getter boundary.",
             whyItExists: "Using `Optional` in fields, parameters, or collections introduces `NotSerializableException` crashes, wasted memory allocations, and noisy calling code without giving any extra null safety.",
             codeDemo: {
               language: "java",
               code: "// ANTI-PATTERN 1: Optional as a class field (Breaks serialization!)\npublic class BadUser implements Serializable {\n    // private Optional<String> middleName; // NOT SERIALIZABLE! Throws NotSerializableException!\n    private String middleName; // Correct: plain nullable field\n\n    // Correct: Expose Optional in the getter!\n    public Optional<String> getMiddleName() {\n        return Optional.ofNullable(middleName);\n    }\n}\n\n// ANTI-PATTERN 2: Optional as a parameter\n// public void processOrder(Optional<Coupon> coupon) { ... } // Awkward for caller!\n// Correct: Overload method or take nullable parameter:\npublic void processOrder(Coupon coupon) { ... }",
               explanation: "Storing a plain nullable field keeps the class Serializable and JPA-friendly, while returning Optional.ofNullable(middleName) from the getter gives callers a safe Optional contract."
             },
-            tradeoffs: "• Advantages of return-type-only usage: Preserves Java serialization, avoids per-field heap indirection, and keeps method call sites clean.\n• Limitations: Libraries like Jackson (with Jdk8Module) or Spring Data can serialize Optional in some contexts, but static analyzers still flag Optional fields as an anti-pattern.",
+            tradeoffs: "• Advantages of return-type-only usage: Preserves Java serialization, avoids extra wrapper objects on the heap, and keeps method call sites clean.\n• Limitations: Libraries like Jackson (with Jdk8Module) or Spring Data can serialize Optional in some contexts, but static analyzers still flag Optional fields as an anti-pattern.",
             importantTakeaways: [
               "Store plain nullable fields in POJOs and JPA entities, and wrap them in Optional.ofNullable() inside getters if needed.",
               "Prefer method overloading over Optional<T> method parameters.",
@@ -592,7 +592,7 @@ export const java8OptionalDateTimeCategory: Category = {
       questions: [
         {
           id: "j8-util-3",
-          question: "What is StringJoiner in Java 8 and how does String.join() utilize it?",
+          question: "What is StringJoiner in Java 8 and how does String.join() use it?",
           difficulty: "Easy",
           frequency: 5,
           lastVerified: "2026-10-11",

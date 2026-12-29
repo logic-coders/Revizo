@@ -325,12 +325,12 @@ export const java8FunctionalInterfacesCategory: Category = {
             whyItExists: "Without `UnaryOperator<T>` and `BinaryOperator<T>`, APIs like `List.replaceAll()` and `Stream.reduce()` would force developers to write repetitive signatures like `Function<String, String>` or `BiFunction<Integer, Integer, Integer>` and wouldn't enforce that the reduced value can feed back into the next step.",
             comparisonTable: {
               title: "Unary/BinaryOperator vs Function/BiFunction Comparison",
-              headers: ["Interface", "Extends", "SAM Signature", "Type Homogeneity", "Primary Use Case"],
+              headers: ["Interface", "Extends", "SAM Signature", "Same or Different Types?", "Primary Use Case"],
               rows: [
-                ["UnaryOperator<T>", "Function<T, T>", "`T apply(T t)`", "Strictly homogeneous (Input T -> Output T)", "`List.replaceAll()`, string transformations, state mutation"],
-                ["Function<T, R>", "None", "`R apply(T t)`", "Heterogeneous (Input T -> Output R can differ)", "DTO mapping, projection, entity conversion"],
-                ["BinaryOperator<T>", "BiFunction<T, T, T>", "`T apply(T t1, T t2)`", "Strictly homogeneous (Inputs and output all type T)", "`Stream.reduce()`, mathematical addition, finding min/max"],
-                ["BiFunction<T, U, R>", "None", "`R apply(T t, U u)`", "Heterogeneous (T, U, and R can all be different)", "Combining two disparate models into a composite object"]
+                ["UnaryOperator<T>", "Function<T, T>", "`T apply(T t)`", "Same type (Input T -> Output T)", "`List.replaceAll()`, string transformations, state mutation"],
+                ["Function<T, R>", "None", "`R apply(T t)`", "Different types allowed (Input T -> Output R)", "DTO mapping, projection, entity conversion"],
+                ["BinaryOperator<T>", "BiFunction<T, T, T>", "`T apply(T t1, T t2)`", "Same type (Inputs and output all type T)", "`Stream.reduce()`, mathematical addition, finding min/max"],
+                ["BiFunction<T, U, R>", "None", "`R apply(T t, U u)`", "Different types allowed (T, U, and R can differ)", "Combining two different models into a composite object"]
               ]
             },
             codeDemo: {
