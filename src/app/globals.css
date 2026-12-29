@@ -8572,6 +8572,7 @@ pre[class*="language-"] {
 }
 
 .cv-arch-box-items {
+  list-style: disc;
   margin-top: 8px;
   padding-left: 16px;
   font-size: 0.78rem;
@@ -8672,13 +8673,21 @@ pre[class*="language-"] {
 }
 
 .cv-flow-steps {
-  padding-left: 20px;
+  list-style: decimal;
+  list-style-position: outside;
+  margin: 0;
+  padding-left: 22px;
   display: flex;
   flex-direction: column;
   gap: 7px;
   font-size: 0.86rem;
   color: var(--text-secondary);
   line-height: 1.55;
+}
+
+.cv-flow-steps li::marker {
+  color: var(--accent-primary-hover);
+  font-weight: 600;
 }
 
 /* Interactive Widgets */
@@ -9490,6 +9499,7 @@ pre[class*="language-"] {
 }
 
 .cv-arch-box-items {
+  list-style: disc;
   margin-top: 8px;
   padding-left: 16px;
   font-size: 0.78rem;
@@ -9590,13 +9600,21 @@ pre[class*="language-"] {
 }
 
 .cv-flow-steps {
-  padding-left: 20px;
+  list-style: decimal;
+  list-style-position: outside;
+  margin: 0;
+  padding-left: 22px;
   display: flex;
   flex-direction: column;
   gap: 7px;
   font-size: 0.86rem;
   color: var(--text-secondary);
   line-height: 1.55;
+}
+
+.cv-flow-steps li::marker {
+  color: var(--accent-primary-hover);
+  font-weight: 600;
 }
 
 /* Interactive Widgets */
@@ -10128,6 +10146,7 @@ pre[class*="language-"] {
 }
 
 .corecs-exam-points-list {
+  list-style: disc;
   margin: 0;
   padding-left: 20px;
   display: flex;
@@ -15564,7 +15583,7 @@ pre[class*="language-"] {
 .corecs-mcq-opt.correct .corecs-mcq-letter { background: #22c55e; color: #052e16; }
 .corecs-mcq-opt.wrong .corecs-mcq-letter { background: #ef4444; color: #fff; }
 .corecs-mcq-mark { font-weight: 900; font-size: 0.95rem; }
-.corecs-mcq-breakdown ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; }
+.corecs-mcq-breakdown ul { list-style: disc; margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; }
 .corecs-mcq-breakdown li.opt-ok { color: #22c55e; }
 .corecs-mcq-breakdown li.opt-no { color: var(--text-secondary); }
 .corecs-qr-answer-box.is-correct { border-left: 4px solid #22c55e; }

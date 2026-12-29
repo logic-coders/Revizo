@@ -215,7 +215,34 @@ export function parseContentBlocks(raw: string): BlockType[] {
   
   // Pre-split lines that contain multiple items into separate clean lines
   const rawLines: string[] = [];
+  let preInCodeFence = false;
   for (const l of normalized.split("\n")) {
+    if (l.trim().startsWith("```")) {
+      preInCodeFence = !preInCodeFence;
+      rawLines.push(l);
+      continue;
+    }
+    if (preInCodeFence) {
+      rawLines.push(l);
+      continue;
+    }
+
+    // Preserve structured markdown lines (numbered items, bullets, sub-bullets, tables, headings)
+    // so inline bold labels like "4. **Title**: ... **Exam trap**: ..." are never split into orphan bullets.
+    const isStructuredLine = /^\s*(?:\d+[\.\)]\s+|[\-\*•◦]\s+|\||#{1,6}\s+)/.test(l);
+    if (isStructuredLine) {
+      // Only split lines that explicitly pack multiple numbered items inline ("1. ... 2. ...")
+      if (/(?:^|\s)1[\.\)]\s+.*(?:\s)2[\.\)]\s+/.test(l)) {
+        const parts = l.split(/(?<=[.;:\s])\s+(?=\d+[\.\)]\s+)/);
+        for (const p of parts) {
+          if (p.trim()) rawLines.push(p.trim());
+        }
+        continue;
+      }
+      rawLines.push(l);
+      continue;
+    }
+
     // 1. Pros: ... Cons: ...
     if (/(?:^|\s)Pros?:\s+.*Cons?:\s+/i.test(l)) {
       const parts = l.split(/(?<=[.;\s])\s+(?=Cons?:\s+)/i);
@@ -263,16 +290,18 @@ export function parseContentBlocks(raw: string): BlockType[] {
       continue;
     }
 
-    // 5. Multiple bold labels like "**Eager**: ... **Lazy**: ..."
+    // 5. Multiple bold labels on a plain line like "**Eager**: ... . **Lazy**: ..."
     const matches = l.match(/\*\*[^*]+\*\*:/g);
     if (matches && matches.length >= 2) {
-      const parts = l.split(/(?<=[.;\s])\s+(?=\*\*[^*]+\*\*:)/);
-      for (const p of parts) {
-        if (p.trim()) {
-          rawLines.push(p.trim().startsWith("•") || p.trim().startsWith("-") ? p.trim() : "• " + p.trim());
+      const parts = l.split(/(?<=[.;])\s+(?=\*\*[^*]+\*\*:)/);
+      if (parts.length >= 2) {
+        for (const p of parts) {
+          if (p.trim()) {
+            rawLines.push(p.trim().startsWith("•") || p.trim().startsWith("-") ? p.trim() : "• " + p.trim());
+          }
         }
+        continue;
       }
-      continue;
     }
 
     rawLines.push(l);
