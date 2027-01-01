@@ -1470,60 +1470,52 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
   },
 
   "lld-create-4": {
-    title: "Prototype Pattern (Deep Copy Cloning) UML",
-    subtitle: "Cloning Expensive Objects Safely Without Sharing Mutable Child Lists",
+    title: "Prototype Pattern (Cloud VM Template Deep Copy) UML",
+    subtitle: "Cloning Golden VM Templates Safely Without Sharing Mutable Firewall Rule Lists",
     designPatterns: ["Prototype Pattern", "Copy Constructor"],
     classes: [
       {
-        name: "CharacterSpawner",
+        name: "VmAutoscaler",
         stereotype: "class",
         patternTag: "Prototype Registry",
-        description: "Caches pre-built heavy NPC templates and spawns independent clones fast",
+        description: "Caches hardened golden VM templates and launches isolated VM clones fast",
         attributes: [
-          { visibility: "-", name: "templates", type: "Map<String, GameCharacter>" }
+          { visibility: "-", name: "templates", type: "Map<String, VmTemplate>" }
         ],
         methods: [
-          { visibility: "+", name: "spawn", parameters: "key: String", returnType: "GameCharacter" }
+          { visibility: "+", name: "launchFrom", parameters: "profile: String", returnType: "VmTemplate" }
         ]
       },
       {
-        name: "Cloneable",
-        stereotype: "interface",
-        patternTag: "Prototype Marker",
-        description: "Marker contract indicating clone support (prefer copy constructors for safety)",
-        attributes: [],
-        methods: []
-      },
-      {
-        name: "GameCharacter",
+        name: "VmTemplate",
         stereotype: "class",
         patternTag: "Concrete Prototype",
-        description: "Implements Deep Copy constructor duplicating nested Item instances individually",
+        description: "Deep copy constructor duplicates List<FirewallRule> so VMs never share mutable rules",
         attributes: [
-          { visibility: "-", name: "name", type: "String" },
-          { visibility: "-", name: "inventory", type: "List<Item>" }
+          { visibility: "-", name: "osImage", type: "final String" },
+          { visibility: "-", name: "firewallRules", type: "List<FirewallRule>" }
         ],
         methods: [
-          { visibility: "+", name: "GameCharacter", parameters: "prototype: GameCharacter", returnType: "ctor" }
+          { visibility: "+", name: "VmTemplate", parameters: "source: VmTemplate", returnType: "ctor" },
+          { visibility: "+", name: "allowPort", parameters: "port: int, cidr: String", returnType: "void" }
         ]
       },
       {
-        name: "Item",
+        name: "FirewallRule",
         stereotype: "class",
-        description: "Mutable child element duplicated deeply so clones cannot mutate template inventory",
+        description: "Mutable rule entry copied individually so editing one VM never opens ports on others",
         attributes: [
-          { visibility: "-", name: "itemName", type: "String" },
-          { visibility: "-", name: "durability", type: "int" }
+          { visibility: "-", name: "port", type: "int" },
+          { visibility: "-", name: "cidr", type: "String" }
         ],
         methods: [
-          { visibility: "+", name: "Item", parameters: "other: Item", returnType: "ctor" }
+          { visibility: "+", name: "FirewallRule", parameters: "other: FirewallRule", returnType: "ctor" }
         ]
       }
     ],
     relationships: [
-      { from: "CharacterSpawner", to: "GameCharacter", type: "aggregation", label: "caches templates", multiplicity: "*" },
-      { from: "GameCharacter", to: "Cloneable", type: "implements", label: "implements" },
-      { from: "GameCharacter", to: "Item", type: "composition", label: "deep-copies items", multiplicity: "*" }
+      { from: "VmAutoscaler", to: "VmTemplate", type: "aggregation", label: "caches golden templates", multiplicity: "*" },
+      { from: "VmTemplate", to: "FirewallRule", type: "composition", label: "deep-copies rules", multiplicity: "*" }
     ]
   },
 
@@ -1718,62 +1710,69 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
   },
 
   "lld-struct-2": {
-    title: "Decorator Pattern UML Architecture",
-    subtitle: "Stacking Dynamic Behaviors Recursive-Wrapper Style Without Subclass Explosion",
+    title: "Decorator Pattern (Cloud Storage Writer Pipeline) UML",
+    subtitle: "Layering Encryption & Compression Dynamically Over S3DataWriter Without Subclass Explosion",
     designPatterns: ["Decorator Pattern", "Open/Closed Principle"],
     classes: [
       {
-        name: "Coffee",
+        name: "DataWriter",
         stereotype: "interface",
         patternTag: "Base Component",
-        description: "Shared contract implemented by both plain coffee and stacked decorators",
+        description: "Shared contract implemented by both S3DataWriter and every wrapper layer",
         attributes: [],
         methods: [
-          { visibility: "+", name: "getCost", parameters: "", returnType: "double" },
-          { visibility: "+", name: "getDescription", parameters: "", returnType: "String" }
+          { visibility: "+", name: "write", parameters: "key: String, bytes: byte[]", returnType: "void" }
         ]
       },
       {
-        name: "SimpleCoffee",
+        name: "S3DataWriter",
         stereotype: "class",
         patternTag: "Concrete Component",
-        description: "Base object wrapped dynamically by outer decorators",
+        description: "Base writer that uploads raw bytes straight to object storage",
         attributes: [],
         methods: [
-          { visibility: "+", name: "getCost", parameters: "", returnType: "double" },
-          { visibility: "+", name: "getDescription", parameters: "", returnType: "String" }
+          { visibility: "+", name: "write", parameters: "key: String, bytes: byte[]", returnType: "void" }
         ]
       },
       {
-        name: "CoffeeDecorator",
+        name: "DataWriterDecorator",
         stereotype: "abstract",
         patternTag: "Base Decorator Wrapper",
-        description: "Both implements Coffee AND holds a reference to wrapped Coffee component",
+        description: "Both implements DataWriter AND wraps another DataWriter instance",
         attributes: [
-          { visibility: "#", name: "decoratedCoffee", type: "Coffee" }
+          { visibility: "#", name: "wrapped", type: "DataWriter" }
         ],
         methods: [
-          { visibility: "+", name: "getCost", parameters: "", returnType: "double" },
-          { visibility: "+", name: "getDescription", parameters: "", returnType: "String" }
+          { visibility: "+", name: "write", parameters: "key: String, bytes: byte[]", returnType: "void" }
         ]
       },
       {
-        name: "MilkDecorator",
+        name: "CompressedWriter",
         stereotype: "class",
         patternTag: "Concrete Decorator",
-        description: "Adds +0.50 and milk label dynamically around the wrapped component output",
+        description: "GZIP-compresses payload bytes before delegating to wrapped writer",
         attributes: [],
         methods: [
-          { visibility: "+", name: "getCost", parameters: "", returnType: "double" },
-          { visibility: "+", name: "getDescription", parameters: "", returnType: "String" }
+          { visibility: "+", name: "write", parameters: "key: String, bytes: byte[]", returnType: "void" }
+        ]
+      },
+      {
+        name: "EncryptedWriter",
+        stereotype: "class",
+        patternTag: "Concrete Decorator",
+        description: "AES-256 encrypts payload bytes before delegating to wrapped writer",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "write", parameters: "key: String, bytes: byte[]", returnType: "void" }
         ]
       }
     ],
     relationships: [
-      { from: "SimpleCoffee", to: "Coffee", type: "implements", label: "implements" },
-      { from: "CoffeeDecorator", to: "Coffee", type: "implements", label: "implements" },
-      { from: "CoffeeDecorator", to: "Coffee", type: "aggregation", label: "wraps component", multiplicity: "1" },
-      { from: "MilkDecorator", to: "CoffeeDecorator", type: "extends", label: "extends" }
+      { from: "S3DataWriter", to: "DataWriter", type: "implements", label: "implements" },
+      { from: "DataWriterDecorator", to: "DataWriter", type: "implements", label: "implements" },
+      { from: "DataWriterDecorator", to: "DataWriter", type: "aggregation", label: "wraps writer", multiplicity: "1" },
+      { from: "CompressedWriter", to: "DataWriterDecorator", type: "extends", label: "extends" },
+      { from: "EncryptedWriter", to: "DataWriterDecorator", type: "extends", label: "extends" }
     ]
   },
 
@@ -1838,66 +1837,97 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
   },
 
   "lld-struct-4": {
-    title: "Facade Pattern UML Architecture",
-    subtitle: "Exposing One Clean High-Level Entry Point Over Complex Subsystem Wiring",
+    title: "Facade Pattern (CheckoutFacade Orchestration) UML",
+    subtitle: "Hiding Fraud Check, Inventory Lock, Rollback, Payment, DB & Email Behind One Call",
     designPatterns: ["Facade Pattern", "Least Knowledge"],
     classes: [
       {
-        name: "ClientApp",
+        name: "CheckoutController",
         stereotype: "class",
-        patternTag: "Caller",
-        description: "Calls one clean convertVideo() API without importing internal codecs",
-        attributes: [],
+        patternTag: "Caller (Web / Mobile / Cron)",
+        description: "Calls one clean placeOrder() API without knowing the 5-step subsystem order",
+        attributes: [
+          { visibility: "-", name: "facade", type: "CheckoutFacade" }
+        ],
         methods: [
-          { visibility: "+", name: "exportMovie", parameters: "", returnType: "void" }
+          { visibility: "+", name: "submit", parameters: "userId: String, sku: String, qty: int, cents: long", returnType: "String" }
         ]
       },
       {
-        name: "VideoConverterFacade",
+        name: "CheckoutFacade",
         stereotype: "class",
-        patternTag: "Simplified Unified Facade",
-        description: "Orchestrates initialization order and calls across 3 complex codecs cleanly",
-        attributes: [],
+        patternTag: "Unified Checkout Facade",
+        description: "Runs fraud → reserve → charge (release on failure) → save → email in exact order",
+        attributes: [
+          { visibility: "-", name: "fraud", type: "FraudService" },
+          { visibility: "-", name: "inventory", type: "InventoryService" },
+          { visibility: "-", name: "payment", type: "PaymentService" },
+          { visibility: "-", name: "orders", type: "OrderRepo" },
+          { visibility: "-", name: "emails", type: "EmailService" }
+        ],
         methods: [
-          { visibility: "+", name: "convertVideo", parameters: "filename: String, format: String", returnType: "File" }
+          { visibility: "+", name: "placeOrder", parameters: "userId: String, sku: String, qty: int, cents: long", returnType: "String" }
         ]
       },
       {
-        name: "AudioCodec",
+        name: "FraudService",
         stereotype: "class",
-        patternTag: "Subsystem Class",
-        description: "Decodes raw AAC/PCM audio tracks",
+        patternTag: "Step 1 · Subsystem",
+        description: "Screens order risk before locking inventory or charging cards",
         attributes: [],
         methods: [
-          { visibility: "+", name: "decode", parameters: "", returnType: "void" }
+          { visibility: "+", name: "isSafe", parameters: "userId: String, cents: long", returnType: "boolean" }
         ]
       },
       {
-        name: "VideoCodec",
+        name: "InventoryService",
         stereotype: "class",
-        patternTag: "Subsystem Class",
-        description: "Compresses video frames using H.264/HEVC",
+        patternTag: "Step 2 · Subsystem",
+        description: "Locks stock and exposes compensating release() on payment failure",
         attributes: [],
         methods: [
-          { visibility: "+", name: "compress", parameters: "", returnType: "void" }
+          { visibility: "+", name: "reserve", parameters: "sku: String, qty: int", returnType: "void" },
+          { visibility: "+", name: "release", parameters: "sku: String, qty: int", returnType: "void" }
         ]
       },
       {
-        name: "BitrateOptimizer",
+        name: "PaymentService",
         stereotype: "class",
-        patternTag: "Subsystem Class",
-        description: "Normalizes target CBR/VBR bitrates and audio/video sync",
+        patternTag: "Step 3 · Subsystem",
+        description: "Charges customer card and returns gateway transaction ID",
         attributes: [],
         methods: [
-          { visibility: "+", name: "optimize", parameters: "", returnType: "void" }
+          { visibility: "+", name: "charge", parameters: "userId: String, cents: long", returnType: "String" }
+        ]
+      },
+      {
+        name: "OrderRepo",
+        stereotype: "class",
+        patternTag: "Step 4 · Subsystem",
+        description: "Persists confirmed order record linked to txId",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "save", parameters: "userId: String, txId: String", returnType: "String" }
+        ]
+      },
+      {
+        name: "EmailService",
+        stereotype: "class",
+        patternTag: "Step 5 · Subsystem",
+        description: "Dispatches confirmation receipt asynchronously after commit",
+        attributes: [],
+        methods: [
+          { visibility: "+", name: "sendReceipt", parameters: "userId: String, orderId: String", returnType: "void" }
         ]
       }
     ],
     relationships: [
-      { from: "ClientApp", to: "VideoConverterFacade", type: "dependency", label: "single simple call" },
-      { from: "VideoConverterFacade", to: "AudioCodec", type: "dependency", label: "coordinates step 1" },
-      { from: "VideoConverterFacade", to: "VideoCodec", type: "dependency", label: "coordinates step 2" },
-      { from: "VideoConverterFacade", to: "BitrateOptimizer", type: "dependency", label: "coordinates step 3" }
+      { from: "CheckoutController", to: "CheckoutFacade", type: "dependency", label: "single call: placeOrder()" },
+      { from: "CheckoutFacade", to: "FraudService", type: "composition", label: "1. screen risk", multiplicity: "1" },
+      { from: "CheckoutFacade", to: "InventoryService", type: "composition", label: "2. reserve / release", multiplicity: "1" },
+      { from: "CheckoutFacade", to: "PaymentService", type: "composition", label: "3. charge card", multiplicity: "1" },
+      { from: "CheckoutFacade", to: "OrderRepo", type: "composition", label: "4. save order", multiplicity: "1" },
+      { from: "CheckoutFacade", to: "EmailService", type: "composition", label: "5. send receipt", multiplicity: "1" }
     ]
   },
 
@@ -1965,55 +1995,56 @@ export const lldClassDiagrams: Record<string, LLDClassDiagram> = {
   },
 
   "lld-struct-6": {
-    title: "Flyweight Pattern Memory Optimization UML",
-    subtitle: "Separating Shared Immutable Intrinsic State (TreeType) From Lightweight Coordinates (Tree)",
+    title: "Flyweight Pattern (Map Pin Renderer Memory Optimization) UML",
+    subtitle: "Sharing Immutable MapPinType Icons Across 1,000,000 Lightweight (lat, lng) MapPin Objects",
     designPatterns: ["Flyweight Pattern", "Factory Cache"],
     classes: [
       {
-        name: "TreeFactory",
+        name: "PinTypeFactory",
         stereotype: "class",
         patternTag: "Flyweight Cache Factory",
-        description: "Pools immutable TreeType instances in a HashMap to prevent duplicate allocations",
+        description: "Caches one immutable MapPinType per category (Restaurant, EV, ATM)",
         attributes: [
-          { visibility: "-", name: "types", type: "static Map<String, TreeType>" }
+          { visibility: "-", name: "cache", type: "static Map<String, MapPinType>" }
         ],
         methods: [
-          { visibility: "+", name: "getTreeType", parameters: "name: String, color: String, tex: byte[]", returnType: "TreeType" }
+          { visibility: "+", name: "getPinType", parameters: "category: String, color: String, iconSvg: byte[]", returnType: "MapPinType" }
         ]
       },
       {
-        name: "TreeType",
+        name: "MapPinType",
         stereotype: "class",
         patternTag: "Shared Intrinsic Flyweight",
-        description: "Heavy immutable record (3D mesh + textures) shared by 1,000,000 trees",
+        description: "Heavy immutable icon bytes + style shared by hundreds of thousands of map pins",
         attributes: [
-          { visibility: "-", name: "name", type: "final String" },
-          { visibility: "-", name: "color", type: "final String" },
-          { visibility: "-", name: "texture3D", type: "final byte[]" }
+          { visibility: "-", name: "category", type: "final String" },
+          { visibility: "-", name: "colorHex", type: "final String" },
+          { visibility: "-", name: "iconSvg", type: "final byte[]" }
         ],
         methods: [
-          { visibility: "+", name: "draw", parameters: "x: int, y: int", returnType: "void" }
+          { visibility: "+", name: "renderAt", parameters: "lat: double, lng: double, placeId: String", returnType: "void" }
         ]
       },
       {
-        name: "Tree",
+        name: "MapPin",
         stereotype: "class",
         patternTag: "Extrinsic Context Object",
-        description: "Lightweight per-instance object holding unique (x, y) coords + shared pointer",
+        description: "Tiny per-place record holding only (lat, lng, placeId) + shared MapPinType ref",
         attributes: [
-          { visibility: "-", name: "x", type: "int" },
-          { visibility: "-", name: "y", type: "int" },
-          { visibility: "-", name: "type", type: "TreeType" }
+          { visibility: "-", name: "lat", type: "double" },
+          { visibility: "-", name: "lng", type: "double" },
+          { visibility: "-", name: "placeId", type: "String" },
+          { visibility: "-", name: "type", type: "MapPinType" }
         ],
         methods: [
-          { visibility: "+", name: "render", parameters: "", returnType: "void" }
+          { visibility: "+", name: "draw", parameters: "", returnType: "void" }
         ]
       }
     ],
     relationships: [
-      { from: "TreeFactory", to: "TreeType", type: "composition", label: "caches & shares", multiplicity: "1..*" },
-      { from: "Tree", to: "TreeType", type: "aggregation", label: "shares flyweight ref", multiplicity: "1" },
-      { from: "Tree", to: "TreeFactory", type: "dependency", label: "requests shared type" }
+      { from: "PinTypeFactory", to: "MapPinType", type: "composition", label: "caches & shares", multiplicity: "1..*" },
+      { from: "MapPin", to: "MapPinType", type: "aggregation", label: "shares flyweight ref", multiplicity: "1" },
+      { from: "MapPin", to: "PinTypeFactory", type: "dependency", label: "fetches shared type" }
     ]
   },
 

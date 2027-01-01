@@ -14,7 +14,22 @@ export const sdLldPatternAdditions: Question[] = [
       whyItExists:
         "Using inheritance to combine two independent axes—like notification types and delivery channels—triggers a Cartesian-product subclass explosion (`UrgentEmail`, `UrgentSms`, `DigestEmail`, `DigestSms`). Every new channel or alert type forces multiplying subclasses across the codebase.",
       whatItIs:
-        "1. **Identify Independent Dimensions**: Spot when a domain has two axes that evolve independently—for example, **Abstraction** (`Notification`: `UrgentAlert`, `WeeklyDigest`) and **Implementor** (`DeliveryChannel`: `EmailChannel`, `SmsChannel`, `SlackChannel`).\n2. **Replace Inheritance with a Composition Bridge**: Instead of extending both dimensions, give the abstract `Notification` class a `protected final DeliveryChannel channel` field passed via its constructor.\n3. **Trace Concrete Extensibility**:\n• Without Bridge: 4 notification types × 5 channels = **20** rigid subclasses.\n• With Bridge: 4 + 5 = **9** classes. Adding `SlackChannel` requires just 1 class, and adding `SecurityAlert` requires just 1 class.\n4. **Bridge vs Adapter**: Apply Bridge **upfront** when designing two growing hierarchies; apply Adapter **retroactively** to wrap an incompatible third-party SDK behind your interface.",
+        "**Shape:** `Notification (Abstraction) ──has-a──▶ DeliveryChannel (Implementor)`\n\n" +
+        "### 1. What It Is\n" +
+        "Bridge splits a class that grows in **two independent directions** into two separate hierarchies linked by a field (composition) instead of inheritance.\n\n" +
+        "### 2. Why You Need It (The Pain Without It)\n" +
+        "Suppose you have 4 alert types (`Urgent`, `Digest`, `OTP`, `Promo`) and 5 channels (`Email`, `SMS`, `Push`, `Slack`, `WhatsApp`). Mixing both with inheritance forces **4 × 5 = 20 subclasses** (`UrgentEmail`, `UrgentSms`, …). Adding 1 new channel forces 4 new classes.\n\n" +
+        "### 3. How It Is Used (Step-by-Step)\n" +
+        "1. Keep alert behavior in `Notification` subclasses (`UrgentAlert`, `WeeklyDigest`).\n" +
+        "2. Keep delivery transport in `DeliveryChannel` implementations (`EmailChannel`, `SmsChannel`, `SlackChannel`).\n" +
+        "3. Pass `DeliveryChannel` into `Notification`'s constructor (`protected final DeliveryChannel channel`). `alert.send(msg)` formats the message, then calls `channel.deliver(...)`.\n\n" +
+        "### 4. Why It Is the Best Fit Here (vs Adapter)\n" +
+        "• **Bridge** is planned **upfront** when you own two hierarchies that will both grow (`M + N` classes instead of `M × N`).\n" +
+        "• **Adapter** is added **later** to make one existing incompatible third-party SDK match your interface.\n\n" +
+        "### 5. Real Impact & What to Say in an Interview\n" +
+        "• **Wins:** Class count drops from `M × N` to `M + N`; you can swap channels at runtime without touching alert logic.\n" +
+        "• **Watch-Out:** Adds one extra wrapper layer—skip Bridge if only one axis varies.\n" +
+        "• **Say it in 1 line:** *\"Bridge turns an M×N inheritance explosion into M+N classes by connecting two independent axes with composition.\"*",
       mentalModel:
         "Think of separating a TV remote (BasicRemote, VoiceRemote) from the TV brand on the wall (Sony, LG). Any remote works with any TV because both talk through one shared `Device` plug.",
       classDiagram: {
@@ -115,7 +130,23 @@ class UrgentAlert extends Notification {
       whyItExists:
         "Exposing raw internal `List` or tree pointers forces callers to know how data is stored and breaks encapsulation when multiple readers iterate concurrently. Without isolated cursor state, paginated feeds, playlists, and concurrent loops either collide on shared indices or throw `ConcurrentModificationException`.",
       whatItIs:
-        "1. **Core Entities & Contract**: Define an `Iterable` aggregate (`PaginatedPlaylist`) that creates fresh `Iterator<T>` cursor objects holding their own position (`idx`) instead of storing iteration state on the collection itself.\n2. **Multiple Traversal Strategies**: The same playlist can return a sequential iterator, a shuffled iterator, or a lazy paginated iterator over S3/DB pages while callers simply write a `for-each` loop.\n3. **Concurrency Modes (`Snapshot` vs `Fail-Fast`)**:\n• **Snapshot Iterator (`List.copyOf`)**: Captures an immutable snapshot when `iterator()` is called, so concurrent writes never throw `ConcurrentModificationException`.\n• **Fail-Fast Iterator (`expectedModCount`)**: Checks a modification counter on every `.next()` call and fails immediately if a list is mutated mid-loop.\n4. **Lazy Memory Example (BST Iterator)**: Instead of flattening an N-node binary search tree into an `O(N)` list, push only the left spine onto an internal `Deque<TreeNode>` (`O(H)` memory) and expand right subtrees lazily on `.next()`.",
+        "**Shape:** `Caller (for-each) → Collection.iterator() → Cursor (hasNext / next)`\n\n" +
+        "### 1. What It Is\n" +
+        "Iterator hides *how* data is stored (array, tree, graph, paginated DB/S3 API) behind a uniform `hasNext()` / `next()` cursor.\n\n" +
+        "### 2. Why You Need It (The Pain Without It)\n" +
+        "If callers access your internal `List` or `TreeNode` pointers directly, changing storage later breaks every caller. Worse, storing a single `currentIndex` on the collection makes two simultaneous loops overwrite each other's position.\n\n" +
+        "### 3. How It Is Used (Step-by-Step)\n" +
+        "1. `PaginatedPlaylist` implements `Iterable<String>` and returns a **brand-new** cursor object per call to `iterator()`.\n" +
+        "2. Each cursor owns its own position (`idx`) or traversal stack (for a BST, only the left spine: `O(H)` memory instead of `O(N)`).\n" +
+        "3. Choose concurrency mode:\n" +
+        "   - **Snapshot (`List.copyOf`):** Copies once at start — zero `ConcurrentModificationException`, lock-free reads.\n" +
+        "   - **Fail-Fast (`expectedModCount`):** Throws immediately if another thread mutates the list mid-loop.\n\n" +
+        "### 4. Why It Is the Best Fit Here (vs Exposing `getList()`)\n" +
+        "Returning `getList()` lets callers mutate internal state and forces loading all DB/S3 pages into RAM upfront. Iterator lets you stream pages lazily behind a standard `for-each` loop.\n\n" +
+        "### 5. Real Impact & What to Say in an Interview\n" +
+        "• **Wins:** Swappable storage & traversal orders (sequential, shuffled, reverse, lazy DB pages) with zero caller changes.\n" +
+        "• **Watch-Out:** Snapshot iterators use `O(N)` memory; fail-fast throws on concurrent mutation.\n" +
+        "• **Say it in 1 line:** *\"Iterator puts traversal state in a separate cursor so callers loop safely without knowing if the backing store is an array, a tree, or paginated API calls.\"*",
       internalWorking:
         "1. **Fail-Fast Detection**: Collections like `ArrayList` increment a `modCount` field on every structural add/remove; the iterator saves `expectedModCount` at creation and throws `ConcurrentModificationException` on mismatch.\n2. **Copy-on-Write / Snapshot Trade-Off**: Snapshotting avoids locking during traversal, trading `O(N)` copy memory on writes or iterator construction for lock-free reads.",
       mentalModel:

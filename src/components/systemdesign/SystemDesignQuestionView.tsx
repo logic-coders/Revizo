@@ -10,6 +10,9 @@ import HLDBlueprintDiagram from "@/components/systemdesign/HLDBlueprintDiagram";
 import DatabaseSchemaGrid from "@/components/systemdesign/DatabaseSchemaGrid";
 import LLDClassDiagramComponent from "@/components/LLDClassDiagram";
 import SDConceptVisualizer from "@/components/systemdesign/SDConceptVisualizer";
+import SDProductionDiagram, {
+  hasProductionDiagram,
+} from "@/components/systemdesign/SDProductionDiagrams";
 import TableView, { parseTableData } from "@/components/TableView";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import FormattedText, { formatInlineText } from "@/components/FormattedText";
@@ -953,7 +956,16 @@ export default function SystemDesignQuestionView({
                   <FormattedText content={question.answer.internalWorking} />
                 </div>
               )}
-              {question.answer.visualDiagrams && question.answer.visualDiagrams.length > 0 ? (
+              {hasProductionDiagram(question.id) ? (
+                <div className="dsa-vertical-stack" style={{ marginTop: "14px" }}>
+                  <SDProductionDiagram questionId={question.id} />
+                  {question.answer.visualDiagrams
+                    ?.filter((vd) => vd.kind === "sequence")
+                    .map((vd, vIdx) => (
+                      <SDConceptVisualizer key={`seq-${vIdx}`} diagram={vd} />
+                    ))}
+                </div>
+              ) : question.answer.visualDiagrams && question.answer.visualDiagrams.length > 0 ? (
                 <div className="dsa-vertical-stack" style={{ marginTop: "14px" }}>
                   {question.answer.visualDiagrams.map((vd, vIdx) => (
                     <SDConceptVisualizer key={vIdx} diagram={vd} />
