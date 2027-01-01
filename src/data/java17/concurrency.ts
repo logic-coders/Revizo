@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const java17ConcurrencyCategory: Category = {
   id: "java17-concurrency-loom",
   title: "Concurrency & Virtual Threads",
-  icon: "🚀",
+  icon: "",
   subTopics: [
     {
       id: "concurrency-fundamentals",
@@ -482,7 +482,7 @@ export const java17ConcurrencyCategory: Category = {
             internalWorking: "1. **MESI Cache Coherence**: Writing to any byte in a 64-byte cache line transitions that line to `Modified` on the writing core and sends an invalidation signal to every other core holding that line.\n\n2. **128-Byte Padding Margin**: HotSpot pads `@Contended` fields by 128 bytes (two cache lines by default, `-XX:ContendedPaddingWidth=128`) to guard against adjacent-line hardware prefetching too.",
             codeDemo: {
               language: "java",
-              code: "// Problem: value1 and value2 sit next to each other on the same 64-byte cache line!\npublic class FalseSharingDemo {\n    public volatile long value1 = 0L; // 8 bytes\n    public volatile long value2 = 0L; // 8 bytes\n    // Thread 1 writing value1 constantly invalidates Thread 2 reading value2!\n}\n\n// Solution: LongAdder's internal Cell uses @Contended padding:\n// @jdk.internal.vm.annotation.Contended\n// static final class Cell {\n//     volatile long value;\n//     // JVM injects padding bytes before and after 'value'!\n// }",
+              code: "// Problem: value1 and value2 sit next to each other on the same 64-byte cache line!\npublic class FalseSharingDemo {\n    public volatile long value1 = 0L; // 8 bytes\n    public volatile long value2 = 0L; // 8 bytes\n    // Thread 1 writing value1 constantly invalidates Thread 2 reading value2!\n}\n\n// Solution: LongAdder's internal Cell uses @Contended padding:\n// @jdk.internal.vm.annotation.Contended\n// static final class Cell {\n// volatile long value;\n// // JVM injects padding bytes before and after 'value'!\n// }",
               explanation: "Padding pushes hot fields onto separate 64-byte cache lines so writes on one core never invalidate another core's cached field."
             },
             tradeoffs: "• **Pros:** Can boost multi-core throughput by 5x–10x on heavily contended producer-consumer cursors.\n• **Cons:** Adds 128+ bytes of RAM overhead per padded field, and requires `-XX:-RestrictContended` for application classes outside the JDK.",
@@ -779,13 +779,13 @@ export const java17ConcurrencyCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "🪶",
+                  "icon": "",
                   "title": "Virtual Thread Mounted on ForkJoinPool Carrier Thread",
                   "desc": "Executes normal imperative Java code at full speed on OS core"
                 },
                 {
                   "step": 2,
-                  "icon": "🌐",
+                  "icon": "",
                   "title": "Hits Blocking Call (Socket.read, JDBC Query, Thread.sleep)",
                   "desc": "JDK intercepts blocking hook automatically",
                   "highlight": true
@@ -802,7 +802,7 @@ export const java17ConcurrencyCategory: Category = {
                     "steps": [
                       {
                         "step": "U1",
-                        "icon": "🚀",
+                        "icon": "",
                         "title": "Saves Stack Chunk to Heap -> Carrier Runs Next Task",
                         "desc": "Remounts automatically when socket data returns from epoll/kqueue"
                       }
@@ -816,7 +816,7 @@ export const java17ConcurrencyCategory: Category = {
                     "steps": [
                       {
                         "step": "P1",
-                        "icon": "📌",
+                        "icon": "",
                         "title": "Replace Long I/O synchronized Blocks with ReentrantLock",
                         "desc": "(Note: JEP 491 in Java 24 resolves synchronized pinning too!)"
                       }
@@ -938,7 +938,7 @@ export const java17ConcurrencyCategory: Category = {
             internalWorking: "1. **Native/Monitor Stack Frame**: When `synchronized` is entered in Java 21–23, HotSpot records ownership on the OS carrier thread (`JavaThread`). Unmounting the Continuation onto another carrier would break monitor ownership invariants.\n\n2. **Diagnostic Hooks**: `-Djdk.tracePinnedThreads=full` logs a stack trace on pin events, while Java Flight Recorder emits `jdk.VirtualThreadPinned` events whenever a pinned block exceeds 20 ms.",
             codeDemo: {
               language: "java",
-              code: "// ❌ PINNING PROBLEM: synchronized block during blocking I/O pins the carrier thread!\npublic class PinningExample {\n    public synchronized String fetchBlocked() { // Locks 'this' monitor\n        // If HTTP call blocks, carrier OS thread is PINNED and CANNOT be reused!\n        return callSlowHttpService();\n    }\n}\n\n// ✅ PINNING SOLUTION: Replace synchronized with ReentrantLock!\npublic class UnpinnedExample {\n    private final ReentrantLock lock = new ReentrantLock();\n\n    public String fetchSafe() {\n        lock.lock();\n        try {\n            // Virtual thread unmounts cleanly even while waiting on lock or I/O!\n            return callSlowHttpService();\n        } finally {\n            lock.unlock();\n        }\n    }\n}",
+              code: "// ✗ PINNING PROBLEM: synchronized block during blocking I/O pins the carrier thread!\npublic class PinningExample {\n    public synchronized String fetchBlocked() { // Locks 'this' monitor\n        // If HTTP call blocks, carrier OS thread is PINNED and CANNOT be reused!\n        return callSlowHttpService();\n    }\n}\n\n// ✓ PINNING SOLUTION: Replace synchronized with ReentrantLock!\npublic class UnpinnedExample {\n    private final ReentrantLock lock = new ReentrantLock();\n\n    public String fetchSafe() {\n        lock.lock();\n        try {\n            // Virtual thread unmounts cleanly even while waiting on lock or I/O!\n            return callSlowHttpService();\n        } finally {\n            lock.unlock();\n        }\n    }\n}",
               explanation: "Replacing synchronized with ReentrantLock lets the virtual thread unmount cleanly during slow HTTP or database waits instead of holding an OS carrier thread hostage."
             },
             tradeoffs: "• **Short `synchronized` blocks** protecting fast in-memory updates (`count++` with zero I/O) are totally fine and rarely pin meaningfully.\n• **Long I/O inside `synchronized`** or JNI calls can deadlock or starve the carrier pool—audit libraries and enable JFR `jdk.VirtualThreadPinned` monitoring before production rollout.",
@@ -974,7 +974,7 @@ export const java17ConcurrencyCategory: Category = {
             whyItExists: "Two decades of Java habit taught engineers to pool every thread and store reusable buffers in ThreadLocal. Unlearning thread pooling and switching rate limits to Semaphores prevents artificial bottlenecks and memory bloat in Virtual Thread services.",
             codeDemo: {
               language: "java",
-              code: "// ❌ ANTI-PATTERN: Pooling virtual threads (Defeats the purpose!)\n// ExecutorService badPool = Executors.newFixedThreadPool(100, Thread.ofVirtual().factory());\n\n// ✅ IDIOMATIC USAGE: New virtual thread per task, never pooled!\nExecutorService goodExecutor = Executors.newVirtualThreadPerTaskExecutor();\n\n// If you need to limit concurrency to a downstream resource (e.g. max 10 DB connections),\n// DO NOT limit threads! Use a Semaphore instead:\npublic class DatabaseRateLimiter {\n    private final Semaphore semaphore = new Semaphore(10); // Max 10 concurrent DB queries\n\n    public void queryDb() throws InterruptedException {\n        semaphore.acquire();\n        try {\n            executeDatabaseQuery();\n        } finally {\n            semaphore.release();\n        }\n    }\n}",
+              code: "// ✗ ANTI-PATTERN: Pooling virtual threads (Defeats the purpose!)\n// ExecutorService badPool = Executors.newFixedThreadPool(100, Thread.ofVirtual().factory());\n\n// ✓ IDIOMATIC USAGE: New virtual thread per task, never pooled!\nExecutorService goodExecutor = Executors.newVirtualThreadPerTaskExecutor();\n\n// If you need to limit concurrency to a downstream resource (e.g. max 10 DB connections),\n// DO NOT limit threads! Use a Semaphore instead:\npublic class DatabaseRateLimiter {\n    private final Semaphore semaphore = new Semaphore(10); // Max 10 concurrent DB queries\n\n    public void queryDb() throws InterruptedException {\n        semaphore.acquire();\n        try {\n            executeDatabaseQuery();\n        } finally {\n            semaphore.release();\n        }\n    }\n}",
               explanation: "Instead of pooling virtual threads to limit load, spawn virtual threads freely and gate downstream calls (like DB queries) with a Semaphore."
             },
             tradeoffs: "• **Pros of per-task virtual threads + Semaphore:** Unlimited concurrency for waiting tasks, strict protection for scarce downstream resources, and clean garbage collection after each task.\n• **Cons / Watch out:** Avoid storing bulky per-thread caches (like `SimpleDateFormat` or 50 KB byte buffers) in `ThreadLocal` across 100,000 virtual threads—use `ScopedValue` for context and `Semaphore` or object pools for heavy reusable resources.",

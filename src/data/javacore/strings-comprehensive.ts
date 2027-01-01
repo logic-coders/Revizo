@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const stringHandlingExpandedCategory: Category = {
   id: "strings-handling-comprehensive",
   title: "String Handling, Pool & Coding Scenarios",
-  icon: "🔤",
+  icon: "",
   subTopics: [
     {
       id: "string-internals-pool-coding",

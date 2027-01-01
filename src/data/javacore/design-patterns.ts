@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const designPatternsCategory: Category = {
   id: "jc-patterns",
   title: "SOLID, Design Patterns & Testing",
-  icon: "🏗️",
+  icon: "",
   subTopics: [
     {
       id: "solid-principles",
@@ -104,7 +104,7 @@ export const designPatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔍",
+                  icon: "",
                   title: "Caller Invokes getInstance() (Check #1 Without Lock)",
                   desc: "If INSTANCE already exists (volatile read), return immediately with zero locking!"
                 }
@@ -115,12 +115,12 @@ export const designPatternsCategory: Category = {
                   {
                     label: "Double-Checked Locking (volatile)",
                     color: "amber",
-                    badgeText: "⚡ LAZY BUT CAREFUL",
+                    badgeText: "LAZY BUT CAREFUL",
                     description: "Synchronizes only on initial null miss",
                     steps: [
                       {
                         step: "D1",
-                        icon: "🔐",
+                        icon: "",
                         title: "synchronized(Cls.class) + Check #2 == null -> new()",
                         desc: "Requires volatile to prevent publishing half-initialized fields"
                       }
@@ -134,7 +134,7 @@ export const designPatternsCategory: Category = {
                     steps: [
                       {
                         step: "E1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "JVM Guarantees Single Atomic Init",
                         desc: "Enum also blocks Reflection (setAccessible) and broken Deserialization!"
                       }
@@ -233,7 +233,7 @@ export const designPatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🏭",
+                  icon: "",
                   title: "Business Service Requests Interface Without Calling `new Concrete()`",
                   desc: "Depends strictly on abstract factory / product contracts"
                 }
@@ -249,7 +249,7 @@ export const designPatternsCategory: Category = {
                     steps: [
                       {
                         step: "F1",
-                        icon: "🔔",
+                        icon: "",
                         title: "createNotifier(\"EMAIL\") -> EmailNotifier",
                         desc: "Hides subclass instantiation logic cleanly"
                       }
@@ -263,7 +263,7 @@ export const designPatternsCategory: Category = {
                     steps: [
                       {
                         step: "A1",
-                        icon: "☁️",
+                        icon: "",
                         title: "AwsFactory -> S3Blob + SqsQueue + RdsClient",
                         desc: "Guarantees all produced components match the same family"
                       }
@@ -332,7 +332,7 @@ export const designPatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🎯",
+                  icon: "",
                   title: "Design Requirement: Flexible Runtime Behavior",
                   desc: "Avoid hardcoding all combinations via subclass inheritance"
                 }
@@ -348,7 +348,7 @@ export const designPatternsCategory: Category = {
                     steps: [
                       {
                         step: "S1",
-                        icon: "💳",
+                        icon: "",
                         title: "PricingService -> HolidayDiscount OR VipDiscount",
                         desc: "Selects 1 strategy at runtime; trivial to pass via lambda or Map bean"
                       }
@@ -362,7 +362,7 @@ export const designPatternsCategory: Category = {
                     steps: [
                       {
                         step: "D1",
-                        icon: "🧅",
+                        icon: "",
                         title: "Cache(Metrics(Retry(HttpClient)))",
                         desc: "Each wrapper implements Client interface, intercepts call, delegates inward"
                       }

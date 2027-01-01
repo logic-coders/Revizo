@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const java8ConcurrencyCategory: Category = {
   id: "java8-concurrency-streams",
   title: "Parallelism & Concurrency",
-  icon: "🔄",
+  icon: "",
   subTopics: [
     {
       id: "parallel-streams",
@@ -27,13 +27,13 @@ export const java8ConcurrencyCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "✂️",
+                  "icon": "",
                   "title": "Spliterator.trySplit() Divides Data Recursively",
                   "desc": "Balanced splits (`ArrayList`: O(1) slice; `LinkedList`: slow sequential split!)"
                 },
                 {
                   "step": 2,
-                  "icon": "🧵",
+                  "icon": "",
                   "title": "Sub-Tasks Submit to ForkJoinPool.commonPool()",
                   "desc": "Shared JVM-wide worker pool sized to `CPU cores - 1`",
                   "highlight": true
@@ -50,7 +50,7 @@ export const java8ConcurrencyCategory: Category = {
                     "steps": [
                       {
                         "step": "P1",
-                        "icon": "🚀",
+                        "icon": "",
                         "title": "Multi-Core CPU Speedup",
                         "desc": "Busy workers run fast while idle workers steal pending splits"
                       }
@@ -64,7 +64,7 @@ export const java8ConcurrencyCategory: Category = {
                     "steps": [
                       {
                         "step": "B1",
-                        "icon": "💥",
+                        "icon": "",
                         "title": "All Shared App Parallel Tasks Freeze",
                         "desc": "Use CompletableFuture + custom bounded Executor or Virtual Threads instead!"
                       }
@@ -441,7 +441,7 @@ export const java8ConcurrencyCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "🚀",
+                  "icon": "",
                   "title": "Start Primary Async Stage: futureA = supplyAsync(...)",
                   "desc": "Runs on dedicated executor without blocking HTTP handler thread"
                 }
@@ -457,7 +457,7 @@ export const java8ConcurrencyCategory: Category = {
                     "steps": [
                       {
                         "step": "C1",
-                        "icon": "🔗",
+                        "icon": "",
                         "title": "futureA.thenCompose(user -> fetchOrdersAsync(user.id()))",
                         "desc": "Unwraps nested CompletableFuture<CompletableFuture<T>> cleanly into 1 flat Future"
                       }
@@ -471,7 +471,7 @@ export const java8ConcurrencyCategory: Category = {
                     "steps": [
                       {
                         "step": "J1",
-                        "icon": "⚡",
+                        "icon": "",
                         "title": "futureA.thenCombine(futureB, (resA, resB) -> merge)",
                         "desc": "Total latency ~ max(timeA, timeB) once both finish"
                       }

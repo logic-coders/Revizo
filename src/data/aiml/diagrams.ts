@@ -6,7 +6,7 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "Routing Real-World Problems Across Supervised, Unsupervised & RL Pipelines",
     phase1Label: "PHASE 1: DATA AUDIT & PROBLEM FRAMING",
     steps: [
-      { step: 1, title: "Inspect Data Signal & Goal", desc: "Check whether reliable ground-truth labels (y) exist and whether decisions are single-shot or multi-step sequential.", icon: "🔍" }
+      { step: 1, title: "Inspect Data Signal & Goal", desc: "Check whether reliable ground-truth labels (y) exist and whether decisions are single-shot or multi-step sequential.", icon: "" }
     ],
     branches: {
       condition: "Which Learning Signal Exists?",
@@ -16,8 +16,8 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "SUPERVISED",
           color: "green",
           steps: [
-            { step: 2, title: "Classification / Regression", desc: "Train XGBoost, Logistic Regression, or Neural Net against held-out labels.", icon: "🎯" },
-            { step: 3, title: "Evaluate F1 / PR-AUC / RMSE", desc: "Calibrate probabilities and ship thresholded predictor.", icon: "✅" }
+            { step: 2, title: "Classification / Regression", desc: "Train XGBoost, Logistic Regression, or Neural Net against held-out labels.", icon: "" },
+            { step: 3, title: "Evaluate F1 / PR-AUC / RMSE", desc: "Calibrate probabilities and ship thresholded predictor.", icon: "" }
           ]
         },
         {
@@ -25,8 +25,8 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "UNSUPERVISED",
           color: "blue",
           steps: [
-            { step: 2, title: "PCA / UMAP + Clustering", desc: "Discover hidden cohorts (K-Means / HDBSCAN) or outlier anomalies.", icon: "🧩" },
-            { step: 3, title: "Human Cluster Audit", desc: "Name discovered segments for downstream personalization.", icon: "📊" }
+            { step: 2, title: "PCA / UMAP + Clustering", desc: "Discover hidden cohorts (K-Means / HDBSCAN) or outlier anomalies.", icon: "" },
+            { step: 3, title: "Human Cluster Audit", desc: "Name discovered segments for downstream personalization.", icon: "" }
           ]
         },
         {
@@ -34,8 +34,8 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "REINFORCEMENT",
           color: "amber",
           steps: [
-            { step: 2, title: "Policy Rollout -> Verifier", desc: "Agent takes sequential actions and scores delayed outcomes (PPO / GRPO).", icon: "🎮" },
-            { step: 3, title: "KL-Anchored Update", desc: "Shift policy weights safely toward winning trajectories.", icon: "⚡" }
+            { step: 2, title: "Policy Rollout -> Verifier", desc: "Agent takes sequential actions and scores delayed outcomes (PPO / GRPO).", icon: "" },
+            { step: 3, title: "KL-Anchored Update", desc: "Shift policy weights safely toward winning trajectories.", icon: "" }
           ]
         }
       ]
@@ -49,10 +49,10 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "Exact Tensor Transformations Inside Each Causal Decoder Layer",
     phase1Label: "PARALLEL TOKEN INTERACTION PIPELINE",
     steps: [
-      { step: 1, title: "Linear Projections (Q, K, V)", desc: "Project each normalized token activation X independently into Query, Key, and Value vectors.", icon: "📐" },
-      { step: 2, title: "Raw Affinity Matrix (Q * K^T)", desc: "Compute dot-product similarity across every (i, j) token pair simultaneously in O(N^2 * d).", icon: "🔢" },
-      { step: 3, title: "Scale by 1 / sqrt(d_k) + Causal Mask", desc: "Stabilize variance before Softmax and stamp -inf over upper-right future positions (j > i).", icon: "🎭" },
-      { step: 4, title: "Softmax Normalization & Weighted Value Blend", desc: "Convert row affinities into probabilities summing to 1 and aggregate Value information.", icon: "✨" }
+      { step: 1, title: "Linear Projections (Q, K, V)", desc: "Project each normalized token activation X independently into Query, Key, and Value vectors.", icon: "" },
+      { step: 2, title: "Raw Affinity Matrix (Q * K^T)", desc: "Compute dot-product similarity across every (i, j) token pair simultaneously in O(N^2 * d).", icon: "" },
+      { step: 3, title: "Scale by 1 / sqrt(d_k) + Causal Mask", desc: "Stabilize variance before Softmax and stamp -inf over upper-right future positions (j > i).", icon: "" },
+      { step: 4, title: "Softmax Normalization & Weighted Value Blend", desc: "Convert row affinities into probabilities summing to 1 and aggregate Value information.", icon: "" }
     ],
     terminalTitle: "Output Contextual Token Representation",
     terminalDesc: "Merged via W_O projection back onto the residual stream highway (x + Attn(Norm(x)))"
@@ -63,13 +63,13 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "Why Prefill Saturates GPU Tensor Cores While Decode Waits on HBM Bandwidth",
     phase1Label: "PHASE 1: PREFILL (COMPUTE-BOUND)",
     steps: [
-      { step: 1, title: "Process Full Prompt Parallel", desc: "FlashAttention computes Q*K^T inside fast GPU SRAM tiles without materializing [N x N] HBM matrices.", icon: "⚡" },
-      { step: 2, title: "Populate Paged KV Cache Blocks", desc: "Allocate non-contiguous 16-token KV pages in VRAM; match shared static Prefix Cache hashes.", icon: "📦" }
+      { step: 1, title: "Process Full Prompt Parallel", desc: "FlashAttention computes Q*K^T inside fast GPU SRAM tiles without materializing [N x N] HBM matrices.", icon: "" },
+      { step: 2, title: "Populate Paged KV Cache Blocks", desc: "Allocate non-contiguous 16-token KV pages in VRAM; match shared static Prefix Cache hashes.", icon: "" }
     ],
     phase3Label: "PHASE 2: AUTOREGRESSIVE DECODE (MEMORY-BANDWIDTH BOUND)",
     postBranchSteps: [
-      { step: 3, title: "Single-Token Decode Step", desc: "Multiply 1 new Query token against all stored Paged KV keys (or Speculative K=4 draft verify).", icon: "🔄" },
-      { step: 4, title: "Append New K/V & Sample Token", desc: "Apply Temperature / Top-p or Constrained FSM mask -> stream token via SSE immediately.", icon: "🌊" }
+      { step: 3, title: "Single-Token Decode Step", desc: "Multiply 1 new Query token against all stored Paged KV keys (or Speculative K=4 draft verify).", icon: "" },
+      { step: 4, title: "Append New K/V & Sample Token", desc: "Apply Temperature / Top-p or Constrained FSM mask -> stream token via SSE immediately.", icon: "" }
     ],
     terminalTitle: "EOS Emitted -> Slot Reclaimed Immediately",
     terminalDesc: "Continuous Batching inserts next queued user request cleanly into freed GPU slots on the next tick"
@@ -80,10 +80,10 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "Iterative Noise Removal in Compressed Latent Space via Classifier-Free Guidance",
     phase1Label: "TEXT CONDITIONING & LATENT INITIALIZATION",
     steps: [
-      { step: 1, title: "Encode Prompt & Sample Noise z_T", desc: "Encode text embeddings once; sample tiny Gaussian latent grid (e.g. 128x128x4) instead of raw 4K pixels.", icon: "📝" },
-      { step: 2, title: "Conditional & Unconditional Denoise Pass", desc: "Predict noise/velocity eps_cond (prompt) and eps_uncond (empty prompt) cleanly in batch.", icon: "🧠" },
-      { step: 3, title: "Classifier-Free Guidance (CFG Step)", desc: "Extrapolate vector eps_uncond + w * (eps_cond - eps_uncond) and step ODE flow scheduler.", icon: "🎚️" },
-      { step: 4, title: "VAE Latent-to-RGB Decoder", desc: "Run final clean z_0 once through convolutional VAE decoder outputting crisp 1024x1024+ pixels.", icon: "🖼️" }
+      { step: 1, title: "Encode Prompt & Sample Noise z_T", desc: "Encode text embeddings once; sample tiny Gaussian latent grid (e.g. 128x128x4) instead of raw 4K pixels.", icon: "" },
+      { step: 2, title: "Conditional & Unconditional Denoise Pass", desc: "Predict noise/velocity eps_cond (prompt) and eps_uncond (empty prompt) cleanly in batch.", icon: "" },
+      { step: 3, title: "Classifier-Free Guidance (CFG Step)", desc: "Extrapolate vector eps_uncond + w * (eps_cond - eps_uncond) and step ODE flow scheduler.", icon: "" },
+      { step: 4, title: "VAE Latent-to-RGB Decoder", desc: "Run final clean z_0 once through convolutional VAE decoder outputting crisp 1024x1024+ pixels.", icon: "" }
     ],
     terminalTitle: "Photorealistic Synthesized Media Output",
     terminalDesc: "Distilled Rectified Flow schedulers finish crisp generation in 8–25 passes"
@@ -94,10 +94,10 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "ACL-Safe Hybrid Retrieval, Reranking & Grounded Token Generation",
     phase1Label: "PHASE 1: QUERY UNDERSTANDING & RBAC FILTER",
     steps: [
-      { step: 1, title: "Contextual Rewrite & Principal Expansion", desc: "Resolve pronouns using recent turns and load caller's Okta/AD group ACL IDs.", icon: "🔐" },
-      { step: 2, title: "Parallel Hybrid Search (Vector + BM25)", desc: "Retrieve Top-40 dense semantic hits + Top-40 BM25 keyword hits strictly inside permitted tenant ACLs.", icon: "🔎" },
-      { step: 3, title: "RRF Fusion + Cross-Encoder Rerank", desc: "Combine ranks via Reciprocal Rank Fusion and precision-score down to Top-5 Parent Windows.", icon: "⚖️" },
-      { step: 4, title: "Grounded Generation + Citation Guard", desc: "LLM answers strictly from <context> tags emitting [Doc] citations or explicit refusal.", icon: "✍️" }
+      { step: 1, title: "Contextual Rewrite & Principal Expansion", desc: "Resolve pronouns using recent turns and load caller's Okta/AD group ACL IDs.", icon: "" },
+      { step: 2, title: "Parallel Hybrid Search (Vector + BM25)", desc: "Retrieve Top-40 dense semantic hits + Top-40 BM25 keyword hits strictly inside permitted tenant ACLs.", icon: "" },
+      { step: 3, title: "RRF Fusion + Cross-Encoder Rerank", desc: "Combine ranks via Reciprocal Rank Fusion and precision-score down to Top-5 Parent Windows.", icon: "" },
+      { step: 4, title: "Grounded Generation + Citation Guard", desc: "LLM answers strictly from <context> tags emitting [Doc] citations or explicit refusal.", icon: "" }
     ],
     terminalTitle: "Verifiable Streamed Answer",
     terminalDesc: "Groundedness eval metrics log faithfulness & retrieval scores asynchronously"
@@ -108,7 +108,7 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "Reason -> Tool Call -> Grounded Observation -> Self-Check Under Strict Budget Guards",
     phase1Label: "COGNITIVE EXECUTION LOOP",
     steps: [
-      { step: 1, title: "Thought & Tool Selection", desc: "LLM reviews working scratchpad + tool schemas and decides either tool invocation or final reply.", icon: "💭" }
+      { step: 1, title: "Thought & Tool Selection", desc: "LLM reviews working scratchpad + tool schemas and decides either tool invocation or final reply.", icon: "" }
     ],
     branches: {
       condition: "LLM Emits Tool Calls?",
@@ -118,8 +118,8 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "BOUNDED STEP",
           color: "blue",
           steps: [
-            { step: 2, title: "Circuit Breaker & Auth Check", desc: "Verify step <= max_steps, zero duplicate args signature, and caller RBAC scope.", icon: "🛡️" },
-            { step: 3, title: "Run Tool & Bound Output", desc: "Execute API/Sandbox cleanly and truncate noisy logs cleanly back to agent context.", icon: "🔧" }
+            { step: 2, title: "Circuit Breaker & Auth Check", desc: "Verify step <= max_steps, zero duplicate args signature, and caller RBAC scope.", icon: "" },
+            { step: 3, title: "Run Tool & Bound Output", desc: "Execute API/Sandbox cleanly and truncate noisy logs cleanly back to agent context.", icon: "" }
           ]
         },
         {
@@ -127,7 +127,7 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "TERMINATE",
           color: "green",
           steps: [
-            { step: 2, title: "Verify Policy & Return Output", desc: "Pass final reply through output PII/groundedness rail and release stream.", icon: "✅" }
+            { step: 2, title: "Verify Policy & Return Output", desc: "Pass final reply through output PII/groundedness rail and release stream.", icon: "" }
           ]
         }
       ]
@@ -141,7 +141,7 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "Zero Held Compute Threads Across Hours-Long Asynchronous Human Approvals",
     phase1Label: "POLICY CLASSIFICATION GATE",
     steps: [
-      { step: 1, title: "Intercept Proposed Tool Action", desc: "Inspect pending tool name, arguments, financial amount, and blast radius cleanly before execution.", icon: "🚦" }
+      { step: 1, title: "Intercept Proposed Tool Action", desc: "Inspect pending tool name, arguments, financial amount, and blast radius cleanly before execution.", icon: "" }
     ],
     branches: {
       condition: "Risk Tier Classification",
@@ -151,7 +151,7 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "AUTO EXECUTE",
           color: "green",
           steps: [
-            { step: 2, title: "Execute Idempotently", desc: "Run immediately with trace logging and proceed without blocking UX.", icon: "⚡" }
+            { step: 2, title: "Execute Idempotently", desc: "Run immediately with trace logging and proceed without blocking UX.", icon: "" }
           ]
         },
         {
@@ -159,8 +159,8 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "PAUSE GRAPH",
           color: "amber",
           steps: [
-            { step: 2, title: "Persist Checkpoint -> Free Worker", desc: "Save exact StateGraph snapshot to Postgres (WAITING_APPROVAL) and alert Slack/UI.", icon: "⏸️" },
-            { step: 3, title: "Human: Approve / Edit Args / Reject", desc: "Webhook resumes exact checkpoint hours later with human decision or updated params.", icon: "👤" }
+            { step: 2, title: "Persist Checkpoint -> Free Worker", desc: "Save exact StateGraph snapshot to Postgres (WAITING_APPROVAL) and alert Slack/UI.", icon: "" },
+            { step: 3, title: "Human: Approve / Edit Args / Reject", desc: "Webhook resumes exact checkpoint hours later with human decision or updated params.", icon: "" }
           ]
         }
       ]
@@ -174,10 +174,10 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "Automated Covariate/Concept Shift Alerts Into Gated Shadow & Canary Rollouts",
     phase1Label: "LIVE TELEMETRY & DRIFT MONITORS",
     steps: [
-      { step: 1, title: "Monitor P(X) Drift & Judge Scores", desc: "Calculate rolling PSI/KS feature divergence daily and sample live LLM trace faithfulness.", icon: "📉" },
-      { step: 2, title: "Automated Dataset Curation & Retrain", desc: "Pull fresh point-in-time verified slices + human-flagged failure examples -> fine-tune/retrain.", icon: "🔄" },
-      { step: 3, title: "Golden Eval CI Regression Gate", desc: "Block candidate automatically if PR-AUC, Pass^k, or safety guardrails drop vs baseline.", icon: "🧪" },
-      { step: 4, title: "Shadow Mode -> Canary 5% -> 100%", desc: "Validate tail latency darkly, then roll progressively via sticky user-ID routing with instant rollback.", icon: "🚀" }
+      { step: 1, title: "Monitor P(X) Drift & Judge Scores", desc: "Calculate rolling PSI/KS feature divergence daily and sample live LLM trace faithfulness.", icon: "" },
+      { step: 2, title: "Automated Dataset Curation & Retrain", desc: "Pull fresh point-in-time verified slices + human-flagged failure examples -> fine-tune/retrain.", icon: "" },
+      { step: 3, title: "Golden Eval CI Regression Gate", desc: "Block candidate automatically if PR-AUC, Pass^k, or safety guardrails drop vs baseline.", icon: "" },
+      { step: 4, title: "Shadow Mode -> Canary 5% -> 100%", desc: "Validate tail latency darkly, then roll progressively via sticky user-ID routing with instant rollback.", icon: "" }
     ],
     terminalTitle: "Versioned Artifact Promoted",
     terminalDesc: "Immutable bundle (model_id + prompt_sha + index_version) logged cleanly in Registry"
@@ -188,10 +188,10 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "Async CDC Ingestion With ACL Permissions + Sub-1.2s Hybrid Query Plane",
     phase1Label: "OFFLINE INGESTION + ONLINE QUERY PLANES",
     steps: [
-      { step: 1, title: "CDC Webhook -> Layout & ACL Parse", desc: "Connectors stream edits via Kafka; Docling/VLM parses tables cleanly preserving Okta group ACLs.", icon: "📥" },
-      { step: 2, title: "Contextual Parent-Child Indexing", desc: "Embed INT8 Matryoshka vectors into Qdrant/Milvus HNSW + lexical tokens into OpenSearch BM25.", icon: "🗂️" },
-      { step: 3, title: "Online Query: Auth -> ACL Hybrid RRF -> Rerank", desc: "Filter unauthorized docs BEFORE Top-40 RRF + Cross-Encoder Top-6 selection.", icon: "🔒" },
-      { step: 4, title: "Prefix-Cached Streaming & Citations", desc: "Serve public FAQs via semantic cache; stream grounded citations verbatim to UI.", icon: "⚡" }
+      { step: 1, title: "CDC Webhook -> Layout & ACL Parse", desc: "Connectors stream edits via Kafka; Docling/VLM parses tables cleanly preserving Okta group ACLs.", icon: "" },
+      { step: 2, title: "Contextual Parent-Child Indexing", desc: "Embed INT8 Matryoshka vectors into Qdrant/Milvus HNSW + lexical tokens into OpenSearch BM25.", icon: "" },
+      { step: 3, title: "Online Query: Auth -> ACL Hybrid RRF -> Rerank", desc: "Filter unauthorized docs BEFORE Top-40 RRF + Cross-Encoder Top-6 selection.", icon: "" },
+      { step: 4, title: "Prefix-Cached Streaming & Citations", desc: "Serve public FAQs via semantic cache; stream grounded citations verbatim to UI.", icon: "" }
     ],
     terminalTitle: "Audited Multi-Tenant Response",
     terminalDesc: "Sub-1.2s TTFT with strict mathematical isolation across all 100M documents"
@@ -202,8 +202,8 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "AI Gateway + Checkpointed StateGraph + MCP/A2A + HITL + Saga Recovery",
     phase1Label: "GUARDRAIL & ORCHESTRATION FLOW",
     steps: [
-      { step: 1, title: "AI Gateway Ingress (PII + Injection + Budget)", desc: "Scrub PII, score prompt injection, verify per-thread USD ceiling, and route complexity.", icon: "🚪" },
-      { step: 2, title: "Supervisor StateGraph + Long-Term Memory", desc: "Restore Postgres checkpoint, load tenant semantic/episodic memories, and select specialist.", icon: "🧠" }
+      { step: 1, title: "AI Gateway Ingress (PII + Injection + Budget)", desc: "Scrub PII, score prompt injection, verify per-thread USD ceiling, and route complexity.", icon: "" },
+      { step: 2, title: "Supervisor StateGraph + Long-Term Memory", desc: "Restore Postgres checkpoint, load tenant semantic/episodic memories, and select specialist.", icon: "" }
     ],
     branches: {
       condition: "Tool / Peer Invocation Path",
@@ -213,7 +213,7 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "VERTICAL TOOLS",
           color: "blue",
           steps: [
-            { step: 3, title: "Run Scoped MCP + Idempotency Key", desc: "Least-privilege OAuth propagates user role; high-risk Tier-2 pauses cleanly at HITL.", icon: "🔌" }
+            { step: 3, title: "Run Scoped MCP + Idempotency Key", desc: "Least-privilege OAuth propagates user role; high-risk Tier-2 pauses cleanly at HITL.", icon: "" }
           ]
         },
         {
@@ -221,14 +221,14 @@ export const aimlFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "HORIZONTAL A2A",
           color: "green",
           steps: [
-            { step: 3, title: "Discover Agent Card -> Stream Task", desc: "Delegate work order across org/vendor boundary without leaking prompts.", icon: "🤝" }
+            { step: 3, title: "Discover Agent Card -> Stream Task", desc: "Delegate work order across org/vendor boundary without leaking prompts.", icon: "" }
           ]
         }
       ]
     },
     convergenceLabel: "RELIABILITY & CONTINUOUS EVALUATION",
     postBranchSteps: [
-      { step: 4, title: "Saga Undo on Failure + OTel Export", desc: "Rollback reversible writes LIFO on cancel; ship complete span waterfall to Langfuse/Evals.", icon: "♻️" }
+      { step: 4, title: "Saga Undo on Failure + OTel Export", desc: "Rollback reversible writes LIFO on cancel; ship complete span waterfall to Langfuse/Evals.", icon: "" }
     ],
     terminalTitle: "Resilient Audited Completion",
     terminalDesc: "Durable recovery across worker restarts with 100% traceable tool & cost metrics"

@@ -596,7 +596,7 @@ export default function DSAAlgorithmVisualizer({ problem }: DSAAlgorithmVisualiz
             className={`dsa-viz-mode-btn ${approachMode === "optimized" ? "active" : ""}`}
             onClick={() => handleApproachSwitch("optimized")}
           >
-            🚀 Optimized
+            Optimized
           </button>
           <button
             type="button"
@@ -605,7 +605,7 @@ export default function DSAAlgorithmVisualizer({ problem }: DSAAlgorithmVisualiz
             className={`dsa-viz-mode-btn ${approachMode === "bruteForce" ? "active" : ""}`}
             onClick={() => handleApproachSwitch("bruteForce")}
           >
-            🐢 Brute Force
+            Brute Force
           </button>
         </div>
       </div>

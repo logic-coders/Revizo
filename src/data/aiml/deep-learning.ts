@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const aiMlDeepLearningCategory: Category = {
   id: "deep-learning",
   title: "2. Deep Learning & Transformers",
-  icon: "🧠",
+  icon: "",
   subTopics: [
     {
       id: "neural-networks",

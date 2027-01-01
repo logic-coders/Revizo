@@ -5,7 +5,7 @@ export const dbmsSubject: CoreCSSubject = {
   slug: "dbms",
   title: "Database Management System (DBMS), SQL & Data Warehousing",
   shortTitle: "DBMS & SQL",
-  icon: "🗄️",
+  icon: "",
   color: "#ec4899",
   gradient: "linear-gradient(135deg, #ec4899 0%, #be185d 100%)",
   tagline: "Relational theory, ER modeling, 1NF–BCNF normalization, ACID, 2PL, B+ trees, SQL queries, and Data Warehousing.",

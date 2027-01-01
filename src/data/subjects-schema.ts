@@ -7,7 +7,7 @@ export const subjects: Subject[] = [
     "title": "Java 8",
     "tagline": "Lambda expressions, Streams, and functional programming",
     "description": "Master the revolutionary features introduced in Java 8 — from lambda expressions and the Stream API to the new Date/Time API and Optional class.",
-    "icon": "☕",
+    "icon": "",
     "difficulty": "Beginner to Advanced",
     "totalQuestions": 15,
     "color": "#f89820",
@@ -16,7 +16,7 @@ export const subjects: Subject[] = [
       {
         "id": "java8-basics",
         "title": "Core Java 8 Features",
-        "icon": "⚡",
+        "icon": "",
         "subTopics": [
           {
             "id": "lambda-expressions",
@@ -152,7 +152,7 @@ export const subjects: Subject[] = [
                   "whyItExists": "When a lambda's only job is to call an existing method, writing x -> method(x) is redundant. Method references eliminate that ceremony, making stream pipelines read like a description of what happens: .map(String::toUpperCase).filter(Objects::nonNull).forEach(System.out::println) reads almost like English.",
                   "codeDemo": {
                     "language": "java",
-                    "code": "List<String> names = Arrays.asList(\"alice\", \"bob\", \"charlie\");\n\n// 1. Static method reference\n//    Lambda equivalent: s -> String.valueOf(s)\nFunction<Object, String> toString = String::valueOf;\n\n// 2. Bound instance method (specific object)\n//    Lambda equivalent: s -> System.out.println(s)\nnames.forEach(System.out::println);\n\n// 3. Unbound instance method (arbitrary object of a type)\n//    Lambda equivalent: s -> s.toUpperCase()\nList<String> upper = names.stream()\n    .map(String::toUpperCase)\n    .collect(Collectors.toList());\n\n// 4. Constructor reference\n//    Lambda equivalent: s -> new StringBuilder(s)\nFunction<String, StringBuilder> sbCreator = StringBuilder::new;\n\n// Chaining in a stream pipeline\nnames.stream()\n    .filter(Objects::nonNull)\n    .map(String::trim)\n    .map(String::toUpperCase)\n    .sorted(String::compareTo)\n    .forEach(System.out::println);",
+                    "code": "List<String> names = Arrays.asList(\"alice\", \"bob\", \"charlie\");\n\n// 1. Static method reference\n// Lambda equivalent: s -> String.valueOf(s)\nFunction<Object, String> toString = String::valueOf;\n\n// 2. Bound instance method (specific object)\n// Lambda equivalent: s -> System.out.println(s)\nnames.forEach(System.out::println);\n\n// 3. Unbound instance method (arbitrary object of a type)\n// Lambda equivalent: s -> s.toUpperCase()\nList<String> upper = names.stream()\n    .map(String::toUpperCase)\n    .collect(Collectors.toList());\n\n// 4. Constructor reference\n// Lambda equivalent: s -> new StringBuilder(s)\nFunction<String, StringBuilder> sbCreator = StringBuilder::new;\n\n// Chaining in a stream pipeline\nnames.stream()\n    .filter(Objects::nonNull)\n    .map(String::trim)\n    .map(String::toUpperCase)\n    .sorted(String::compareTo)\n    .forEach(System.out::println);",
                     "explanation": "Method references are pure syntactic sugar — the compiler converts them to identical bytecode as the equivalent lambda."
                   },
                   "tradeoffs": "Method references are cleaner than lambdas when the lambda just delegates, but they become confusing when: (1) the method is overloaded (the compiler may struggle to resolve the right overload), (2) you need to add even slight logic (x -> method(x) + 1 can't be a method reference), (3) the reference is to a poorly-named method that loses context. Always prioritize readability — if a method reference requires a comment to explain what it does, use a lambda instead.",
@@ -181,7 +181,7 @@ export const subjects: Subject[] = [
       {
         "id": "java8-streams",
         "title": "Stream API",
-        "icon": "🌊",
+        "icon": "",
         "subTopics": [
           {
             "id": "stream-basics",
@@ -310,7 +310,7 @@ export const subjects: Subject[] = [
       {
         "id": "java8-optional",
         "title": "Optional & Date/Time API",
-        "icon": "📦",
+        "icon": "",
         "subTopics": [
           {
             "id": "optional-class",
@@ -329,7 +329,7 @@ export const subjects: Subject[] = [
                   "whyItExists": "NullPointerException is the most common runtime error in Java. Tony Hoare called null his 'billion-dollar mistake.' Before Optional, methods returned null to mean 'not found,' but nothing in the type system warned callers. Optional makes absence explicit in the return type: Optional<User> tells the caller 'this might not exist' at compile time. It also enables fluent chaining (map/flatMap) instead of nested null checks.",
                   "codeDemo": {
                     "language": "java",
-                    "code": "// ❌ Old way — null checks everywhere\nString name = user.getName();\nif (name != null) {\n    String upper = name.toUpperCase();\n    if (upper.length() > 3) {\n        System.out.println(upper);\n    }\n}\n\n// ✅ Optional way — fluent, expressive\nOptional.ofNullable(user.getName())\n    .map(String::toUpperCase)\n    .filter(n -> n.length() > 3)\n    .ifPresent(System.out::println);\n\n// Providing defaults\nString result = Optional.ofNullable(config.get(\"key\"))\n    .orElse(\"default-value\");\n\n// Throwing custom exception\nUser user = userRepo.findById(id)\n    .orElseThrow(() -> new NotFoundException(\"ID: \" + id));\n\n// Chaining nested Optionals\nOptional<String> zip = Optional.ofNullable(user)\n    .flatMap(User::getAddress)      // Optional<Address>\n    .flatMap(Address::getZipCode);  // Optional<String>",
+                    "code": "// ✗ Old way — null checks everywhere\nString name = user.getName();\nif (name != null) {\n    String upper = name.toUpperCase();\n    if (upper.length() > 3) {\n        System.out.println(upper);\n    }\n}\n\n// ✓ Optional way — fluent, expressive\nOptional.ofNullable(user.getName())\n    .map(String::toUpperCase)\n    .filter(n -> n.length() > 3)\n    .ifPresent(System.out::println);\n\n// Providing defaults\nString result = Optional.ofNullable(config.get(\"key\"))\n    .orElse(\"default-value\");\n\n// Throwing custom exception\nUser user = userRepo.findById(id)\n    .orElseThrow(() -> new NotFoundException(\"ID: \" + id));\n\n// Chaining nested Optionals\nOptional<String> zip = Optional.ofNullable(user)\n    .flatMap(User::getAddress)      // Optional<Address>\n    .flatMap(Address::getZipCode);  // Optional<String>",
                     "explanation": "Use map() for plain transformations, flatMap() when the function itself returns an Optional. Never use Optional.get() without checking — defeats the purpose."
                   },
                   "tradeoffs": "Never use Optional for: (1) fields — it's not Serializable and adds memory overhead, (2) method parameters — it forces callers to wrap values, (3) collections — return an empty list instead of Optional<List>. Don't call .get() without isPresent() — use orElse/orElseThrow instead. orElse() always evaluates the default (even if value is present); use orElseGet() with a Supplier for expensive defaults. Optional adds object creation overhead — don't use it in tight loops or performance-critical paths.",
@@ -405,7 +405,7 @@ export const subjects: Subject[] = [
     "title": "Spring Boot",
     "tagline": "Build production-ready applications with auto-configuration",
     "description": "Master Spring Boot — from auto-configuration and dependency injection to REST APIs, data access, security, and microservice patterns.",
-    "icon": "🍃",
+    "icon": "",
     "difficulty": "Intermediate to Advanced",
     "totalQuestions": 12,
     "color": "#6db33f",
@@ -414,7 +414,7 @@ export const subjects: Subject[] = [
       {
         "id": "sb-core",
         "title": "Core Concepts",
-        "icon": "🏗️",
+        "icon": "",
         "subTopics": [
           {
             "id": "auto-configuration",
@@ -433,7 +433,7 @@ export const subjects: Subject[] = [
                   "whyItExists": "Pre-Spring Boot, setting up a Spring app required dozens of XML files or @Configuration classes — manually wiring DataSources, ViewResolvers, TransactionManagers, and MessageConverters. A simple CRUD app needed 200+ lines of configuration. Auto-configuration applies convention-over-configuration: sensible defaults are provided, and developers only configure what's unique to their app. This reduced project setup from hours to minutes.",
                   "codeDemo": {
                     "language": "java",
-                    "code": "// This single annotation enables everything:\n@SpringBootApplication  // = @Configuration\n                        //   + @EnableAutoConfiguration\n                        //   + @ComponentScan\npublic class MyApp {\n    public static void main(String[] args) {\n        SpringApplication.run(MyApp.class, args);\n    }\n}\n\n// Override defaults via application.properties:\n// server.port=8081\n// spring.datasource.url=jdbc:mysql://localhost/mydb\n\n// Exclude specific auto-configurations:\n@SpringBootApplication(\n    exclude = {DataSourceAutoConfiguration.class})\npublic class MyApp { }\n\n// Custom auto-configuration:\n@Configuration\n@ConditionalOnClass(MyService.class)\n@ConditionalOnMissingBean(MyService.class)\npublic class MyServiceAutoConfig {\n    @Bean\n    public MyService myService() {\n        return new DefaultMyService();\n    }\n}\n\n// Debug what's auto-configured:\n// Run with: --debug or debug=true in properties",
+                    "code": "// This single annotation enables everything:\n@SpringBootApplication  // = @Configuration\n                        // + @EnableAutoConfiguration\n                        // + @ComponentScan\npublic class MyApp {\n    public static void main(String[] args) {\n        SpringApplication.run(MyApp.class, args);\n    }\n}\n\n// Override defaults via application.properties:\n// server.port=8081\n// spring.datasource.url=jdbc:mysql://localhost/mydb\n\n// Exclude specific auto-configurations:\n@SpringBootApplication(\n    exclude = {DataSourceAutoConfiguration.class})\npublic class MyApp { }\n\n// Custom auto-configuration:\n@Configuration\n@ConditionalOnClass(MyService.class)\n@ConditionalOnMissingBean(MyService.class)\npublic class MyServiceAutoConfig {\n    @Bean\n    public MyService myService() {\n        return new DefaultMyService();\n    }\n}\n\n// Debug what's auto-configured:\n// Run with: --debug or debug=true in properties",
                     "explanation": "Auto-config classes live in META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports — Spring evaluates each class's @Conditional annotations at startup."
                   },
                   "tradeoffs": "Auto-configuration can hide what's happening — developers may not realize a DataSource, security filter, or cache manager was silently created. Use --debug to audit. Ordering matters: if your @Bean is created before auto-configuration runs, @ConditionalOnMissingBean won't detect it. Auto-configuration classes run AFTER user @Configuration classes — design custom beans accordingly. Excluding an auto-config can have cascading effects (e.g., excluding DataSource breaks JPA, which breaks Spring Data repositories).",
@@ -510,7 +510,7 @@ export const subjects: Subject[] = [
                   "whyItExists": "Tight coupling (new MyRepo() inside a service) makes code untestable, inflexible, and fragile. DI provides: (1) testability — mock dependencies in unit tests, (2) loose coupling — swap implementations without modifying dependent classes, (3) configurability — change behavior via profiles/qualifiers, (4) lifecycle management — Spring handles creation, scoping, and destruction.",
                   "codeDemo": {
                     "language": "java",
-                    "code": "// ✅ Constructor Injection (RECOMMENDED)\n@Service\npublic class OrderService {\n    private final OrderRepository orderRepo;\n    private final PaymentGateway gateway;\n    private final NotificationService notifier;\n\n    // @Autowired is optional for single constructor\n    public OrderService(OrderRepository orderRepo,\n                        PaymentGateway gateway,\n                        NotificationService notifier) {\n        this.orderRepo = orderRepo;\n        this.gateway = gateway;\n        this.notifier = notifier;\n    }\n}\n\n// ⚠️ Field Injection — avoid in production\n@Service\npublic class BadService {\n    @Autowired private SomeRepo repo;\n    // Hidden dependency, can't be final, hard to test\n}\n\n// Using @Qualifier for multiple implementations\n@Service\npublic class NotificationRouter {\n    public NotificationRouter(\n        @Qualifier(\"email\") NotificationService email,\n        @Qualifier(\"sms\") NotificationService sms\n    ) { /* ... */ }\n}",
+                    "code": "// ✓ Constructor Injection (RECOMMENDED)\n@Service\npublic class OrderService {\n    private final OrderRepository orderRepo;\n    private final PaymentGateway gateway;\n    private final NotificationService notifier;\n\n    // @Autowired is optional for single constructor\n    public OrderService(OrderRepository orderRepo,\n                        PaymentGateway gateway,\n                        NotificationService notifier) {\n        this.orderRepo = orderRepo;\n        this.gateway = gateway;\n        this.notifier = notifier;\n    }\n}\n\n// Field Injection — avoid in production\n@Service\npublic class BadService {\n    @Autowired private SomeRepo repo;\n    // Hidden dependency, can't be final, hard to test\n}\n\n// Using @Qualifier for multiple implementations\n@Service\npublic class NotificationRouter {\n    public NotificationRouter(\n        @Qualifier(\"email\") NotificationService email,\n        @Qualifier(\"sms\") NotificationService sms\n    ) { /* ... */ }\n}",
                     "explanation": "Constructor injection: dependencies are final, explicit, always fully initialized, and trivially testable with 'new OrderService(mockRepo, mockGateway, mockNotif)'."
                   },
                   "tradeoffs": "Constructor injection can lead to 'constructor bloat' when a class has 7+ dependencies — this is usually a design smell (Single Responsibility Principle violation), not a DI problem. Field injection is tempting for brevity but makes dependencies invisible, prevents final fields, and requires Spring to instantiate the object (can't new it in tests). Circular dependencies (A→B→A) cause startup failures — redesign with an intermediary, @Lazy, or events. DI adds indirection — tracing 'who created this object?' requires understanding the container.",
@@ -540,7 +540,7 @@ export const subjects: Subject[] = [
       {
         "id": "sb-rest",
         "title": "REST APIs",
-        "icon": "🌐",
+        "icon": "",
         "subTopics": [
           {
             "id": "rest-controllers",
@@ -589,7 +589,7 @@ export const subjects: Subject[] = [
       {
         "id": "sb-data",
         "title": "Data Access",
-        "icon": "💾",
+        "icon": "",
         "subTopics": [
           {
             "id": "spring-data-jpa",
@@ -643,7 +643,7 @@ export const subjects: Subject[] = [
     "title": "Python",
     "tagline": "Versatile programming from scripting to machine learning",
     "description": "From core language features and data structures to advanced concepts like decorators, generators, async programming, and metaclasses — master Python for any interview.",
-    "icon": "🐍",
+    "icon": "",
     "difficulty": "Beginner to Advanced",
     "totalQuestions": 10,
     "color": "#3776ab",
@@ -652,7 +652,7 @@ export const subjects: Subject[] = [
       {
         "id": "py-core",
         "title": "Core Python",
-        "icon": "🔤",
+        "icon": "",
         "subTopics": [
           {
             "id": "python-basics",
@@ -779,7 +779,7 @@ export const subjects: Subject[] = [
       {
         "id": "py-advanced",
         "title": "Advanced Python",
-        "icon": "🚀",
+        "icon": "",
         "subTopics": [
           {
             "id": "decorators",
@@ -875,7 +875,7 @@ export const subjects: Subject[] = [
     "title": "Apache Kafka",
     "tagline": "Distributed event streaming platform",
     "description": "Learn Kafka architecture, producers, consumers, partitioning, and real-world streaming patterns for building event-driven systems.",
-    "icon": "📨",
+    "icon": "",
     "difficulty": "Intermediate to Advanced",
     "totalQuestions": 0,
     "color": "#231f20",
@@ -937,7 +937,7 @@ export const subjects: Subject[] = [
     "title": "Redis",
     "tagline": "In-memory data structure store and cache",
     "description": "Master Redis data structures, caching strategies, pub/sub, persistence, and high-availability patterns.",
-    "icon": "⚡",
+    "icon": "",
     "difficulty": "Beginner to Advanced",
     "totalQuestions": 0,
     "color": "#dc382d",
@@ -999,7 +999,7 @@ export const subjects: Subject[] = [
     "title": "Java 17",
     "tagline": "Modern Java with records, sealed classes, and pattern matching",
     "description": "Explore Java 17 LTS features — sealed classes, records, pattern matching, text blocks, switch expressions, and more.",
-    "icon": "☕",
+    "icon": "",
     "difficulty": "Intermediate",
     "totalQuestions": 0,
     "color": "#5382a1",
@@ -1101,7 +1101,7 @@ export const subjects: Subject[] = [
     "title": "AI / ML",
     "tagline": "Machine learning concepts, algorithms, and frameworks",
     "description": "From supervised learning basics to neural networks, model evaluation, and deployment — prepare for AI/ML interview questions.",
-    "icon": "🤖",
+    "icon": "",
     "difficulty": "Intermediate to Advanced",
     "totalQuestions": 0,
     "color": "#9b59b6",

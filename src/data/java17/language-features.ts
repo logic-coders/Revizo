@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const java17LanguageFeaturesCategory: Category = {
   id: "java17-core-language",
   title: "Modern Language Features",
-  icon: "💎",
+  icon: "",
   subTopics: [
     {
       id: "records",
@@ -32,13 +32,13 @@ export const java17LanguageFeaturesCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "✍️",
+                  icon: "",
                   title: "Developer Writes: public record Point(int x, int y) {}",
                   desc: "Implicitly `final` class extending `java.lang.Record` — concise domain DTO"
                 },
                 {
                   step: 2,
-                  icon: "⚙️",
+                  icon: "",
                   title: "javac Generates Private Final Fields + Canonical Constructor",
                   desc: "Compact constructors (`public Point { ... }`) run validation before assigning fields",
                   highlight: true
@@ -55,7 +55,7 @@ export const java17LanguageFeaturesCategory: Category = {
                     steps: [
                       {
                         step: "M1",
-                        icon: "🔑",
+                        icon: "",
                         title: "Accessors x() / y(), equals(), hashCode(), toString()",
                         desc: "Safe as HashMap keys & Kafka/JSON payloads cleanly"
                       }
@@ -64,12 +64,12 @@ export const java17LanguageFeaturesCategory: Category = {
                   {
                     label: "Contains Mutable List / Array",
                     color: "amber",
-                    badgeText: "⚠ SHALLOW BY DEFAULT",
+                    badgeText: "SHALLOW BY DEFAULT",
                     description: "Guard with defensive copy",
                     steps: [
                       {
                         step: "D1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Add Compact Constructor: items = List.copyOf(items)",
                         desc: "Guarantees deep immutability across callers and threads"
                       }
@@ -501,7 +501,7 @@ export const java17LanguageFeaturesCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔒",
+                  icon: "",
                   title: "sealed interface Payment permits Card, Upi, Bank",
                   desc: "Compiler enforces strict closed whitelist — rogue external subclasses fail compile!"
                 }
@@ -517,7 +517,7 @@ export const java17LanguageFeaturesCategory: Category = {
                     steps: [
                       {
                         step: "1",
-                        icon: "🍃",
+                        icon: "",
                         title: "Terminates Inheritance Branch",
                         desc: "Ideal for Records (all records are implicitly final!)"
                       }
@@ -531,7 +531,7 @@ export const java17LanguageFeaturesCategory: Category = {
                     steps: [
                       {
                         step: "2",
-                        icon: "🔀",
+                        icon: "",
                         title: "sealed (new permits) or non-sealed (reopens branch)",
                         desc: "Enables exhaustive switch without needing an error-prone `default`!"
                       }

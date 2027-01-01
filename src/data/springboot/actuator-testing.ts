@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const springBootActuatorTestingCategory: Category = {
   id: "sb-actuator-testing",
   title: "Actuator, Testing & Cloud-Native",
-  icon: "📊",
+  icon: "",
   subTopics: [
     {
       id: "actuator-metrics-observability",
@@ -24,10 +24,10 @@ export const springBootActuatorTestingCategory: Category = {
               title: "Key Spring Boot Actuator Endpoints",
               headers: ["Endpoint", "Purpose", "Expose Publicly?"],
               rows: [
-                ["`/actuator/health`", "K8s readiness/liveness & DB status", "✅ Yes (hide `show-details` from public)"],
+                ["`/actuator/health`", "K8s readiness/liveness & DB status", "✓ Yes (hide `show-details` from public)"],
                 ["`/actuator/prometheus`", "Metrics scrape for Prometheus/Grafana", "Internal port `8081` only"],
-                ["`/actuator/loggers`", "Live log-level switching (`DEBUG`/`INFO`)", "🔒 Internal port + Admin auth only"],
-                ["`/actuator/env` & `/heapdump`", "Config properties & full memory snapshot", "🔒 Strictly locked / Admin only"]
+                ["`/actuator/loggers`", "Live log-level switching (`DEBUG`/`INFO`)", "Internal port + Admin auth only"],
+                ["`/actuator/env` & `/heapdump`", "Config properties & full memory snapshot", "Strictly locked / Admin only"]
               ]
             },
             codeDemo: {
@@ -70,8 +70,8 @@ export const springBootActuatorTestingCategory: Category = {
               title: "How Custom HealthIndicator Protects Traffic Routing",
               subtitle: "Aggregating built-in + custom dependency health checks",
               steps: [
-                { step: 1, title: "Kubernetes Polls GET /actuator/health/readiness", desc: "Triggered every 5–10 seconds", icon: "💓" },
-                { step: 2, title: "Spring Runs DataSource + Custom HealthIndicators", desc: "Short 1–2s ping to Stripe / internal partner API", icon: "🔍", highlight: true }
+                { step: 1, title: "Kubernetes Polls GET /actuator/health/readiness", desc: "Triggered every 5–10 seconds", icon: "" },
+                { step: 2, title: "Spring Runs DataSource + Custom HealthIndicators", desc: "Short 1–2s ping to Stripe / internal partner API", icon: "", highlight: true }
               ],
               branches: {
                 condition: "Did All Required HealthIndicators Return UP?",
@@ -82,16 +82,16 @@ export const springBootActuatorTestingCategory: Category = {
                     description: "Pod remains healthy in Service endpoints",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "Returns HTTP 200 {\"status\": \"UP\"}", desc: "Load balancer routes live traffic to pod", icon: "🟢" }
+                      { step: "3a", title: "Returns HTTP 200 {\"status\": \"UP\"}", desc: "Load balancer routes live traffic to pod", icon: "" }
                     ]
                   },
                   {
                     label: "Critical Dependency DOWN",
-                    badgeText: "⚠️ 503 OUT_OF_SERVICE",
+                    badgeText: "503 OUT_OF_SERVICE",
                     description: "Stops traffic WITHOUT killing the pod",
                     color: "amber",
                     steps: [
-                      { step: "3b", title: "Returns HTTP 503 {\"status\": \"DOWN\"}", desc: "K8s removes pod from rotation until dependency recovers", icon: "🛑" }
+                      { step: "3b", title: "Returns HTTP 503 {\"status\": \"DOWN\"}", desc: "K8s removes pod from rotation until dependency recovers", icon: "" }
                     ]
                   }
                 ]
@@ -222,10 +222,10 @@ export const springBootActuatorTestingCategory: Category = {
               terminalTitle: "JVM EXITED CLEANLY (CODE 0)",
               terminalDesc: "Zero dropped client connections & zero mid-flight payment cuts",
               steps: [
-                { step: 1, title: "K8s Starts Rolling Deploy & Removes Pod IP from LB", desc: "preStop: sleep 5 gives Ingress time to propagate update", icon: "☸️" },
-                { step: 2, title: "SIGTERM Sent -> Tomcat Stops Accepting New Requests", desc: "Configured via server.shutdown=graceful", icon: "🛑", highlight: true },
-                { step: 3, title: "Waits up to 30s for Active Requests to Finish", desc: "spring.lifecycle.timeout-per-shutdown-phase=30s", icon: "⏳" },
-                { step: 4, title: "Closes Kafka Consumers, HikariCP Pool & @PreDestroy", desc: "Clean JVM exit with zero 502 Bad Gateway errors!", icon: "✅" }
+                { step: 1, title: "K8s Starts Rolling Deploy & Removes Pod IP from LB", desc: "preStop: sleep 5 gives Ingress time to propagate update", icon: "" },
+                { step: 2, title: "SIGTERM Sent -> Tomcat Stops Accepting New Requests", desc: "Configured via server.shutdown=graceful", icon: "", highlight: true },
+                { step: 3, title: "Waits up to 30s for Active Requests to Finish", desc: "spring.lifecycle.timeout-per-shutdown-phase=30s", icon: "" },
+                { step: 4, title: "Closes Kafka Consumers, HikariCP Pool & @PreDestroy", desc: "Clean JVM exit with zero 502 Bad Gateway errors!", icon: "" }
               ]
             },
             codeDemo: {
@@ -269,27 +269,27 @@ export const springBootActuatorTestingCategory: Category = {
               title: "Production Triage: 100% CPU vs OutOfMemoryError",
               subtitle: "Picking the right diagnostic artifact first before restarting the pod!",
               steps: [
-                { step: 1, title: "Alert Fires: Pod CPU 100% OR Exit Code 137 / OOM", desc: "Capture diagnostic evidence BEFORE killing pod!", icon: "🚨" }
+                { step: 1, title: "Alert Fires: Pod CPU 100% OR Exit Code 137 / OOM", desc: "Capture diagnostic evidence BEFORE killing pod!", icon: "" }
               ],
               branches: {
                 condition: "Which Symptom Are You Seeing?",
                 options: [
                   {
                     label: "100% CPU Spike",
-                    badgeText: "🧵 THREAD DUMP + JFR",
+                    badgeText: "THREAD DUMP + JFR",
                     description: "Find hot runnable thread stack",
                     color: "amber",
                     steps: [
-                      { step: "2a", title: "top -H -> Hex NID -> jcmd Thread.print", desc: "Finds infinite loops, bad regex, or GC spin", icon: "🔍" }
+                      { step: "2a", title: "top -H -> Hex NID -> jcmd Thread.print", desc: "Finds infinite loops, bad regex, or GC spin", icon: "" }
                     ]
                   },
                   {
                     label: "OutOfMemoryError",
-                    badgeText: "💾 HEAP DUMP (.hprof)",
+                    badgeText: "HEAP DUMP (.hprof)",
                     description: "Find what objects retain GBs of RAM",
                     color: "red",
                     steps: [
-                      { step: "2b", title: "-XX:+HeapDumpOnOutOfMemoryError -> Eclipse MAT", desc: "Dominator Tree pinpoints unbounded cache / findAll()", icon: "📊" }
+                      { step: "2b", title: "-XX:+HeapDumpOnOutOfMemoryError -> Eclipse MAT", desc: "Dominator Tree pinpoints unbounded cache / findAll()", icon: "" }
                     ]
                   }
                 ]
@@ -387,9 +387,9 @@ export const springBootActuatorTestingCategory: Category = {
               title: "Spring Boot Testing Pyramid",
               headers: ["Layer", "Share", "Boots Spring?", "Speed", "Catches"],
               rows: [
-                ["Unit Tests (JUnit 5 + Mockito)", "~70%", "❌ No", "<50ms", "Business logic, edge cases"],
+                ["Unit Tests (JUnit 5 + Mockito)", "~70%", "✗ No", "<50ms", "Business logic, edge cases"],
                 ["Slice Tests (`@WebMvcTest` / `@DataJpaTest`)", "~20%", "Partial slice only", "~1–2s", "JSON, `@Valid`, JPQL queries"],
-                ["Integration (`@SpringBootTest` + Testcontainers)", "~10%", "✅ Full Context", "~3–8s", "End-to-end flows, rollback, Flyway, Kafka"]
+                ["Integration (`@SpringBootTest` + Testcontainers)", "~10%", "✓ Full Context", "~3–8s", "End-to-end flows, rollback, Flyway, Kafka"]
               ]
             },
             codeDemo: {
@@ -478,9 +478,9 @@ export const springBootActuatorTestingCategory: Category = {
               title: "@Mock vs @MockBean (@MockitoBean) vs @SpyBean",
               headers: ["Annotation", "Uses Spring Context?", "Calls Real Methods?", "CI Speed Impact"],
               rows: [
-                ["`@Mock` (Mockito)", "❌ No (pure unit)", "❌ No (returns `null`/0)", "**Instant** (zero context)"],
-                ["`@MockBean` / `@MockitoBean`", "✅ Replaces bean in Context", "❌ No (unless stubbed)", "⚠️ Splits context cache if abused"],
-                ["`@SpyBean` / `@MockitoSpyBean`", "✅ Wraps real Spring bean", "✅ **Yes** (tracks calls cleanly)", "⚠️ Splits context cache"]
+                ["`@Mock` (Mockito)", "✗ No (pure unit)", "✗ No (returns `null`/0)", "**Instant** (zero context)"],
+                ["`@MockBean` / `@MockitoBean`", "✓ Replaces bean in Context", "✗ No (unless stubbed)", "Splits context cache if abused"],
+                ["`@SpyBean` / `@MockitoSpyBean`", "✓ Wraps real Spring bean", "✓ **Yes** (tracks calls cleanly)", "Splits context cache"]
               ]
             },
             codeDemo: {
@@ -524,10 +524,10 @@ export const springBootActuatorTestingCategory: Category = {
               title: "How Testcontainers + @ServiceConnection Works at Test Boot",
               subtitle: "Zero @DynamicPropertySource boilerplate in Spring Boot 3.1+",
               steps: [
-                { step: 1, title: "JUnit Starts -> Launches Docker PostgreSQL 16 Container", desc: "Binds an ephemeral random host port cleanly", icon: "🐳" },
-                { step: 2, title: "@ServiceConnection Inspects Running Container", desc: "Auto-injects JDBC URL, credentials & Kafka bootstrap servers", icon: "⚡", highlight: true },
-                { step: 3, title: "Flyway Runs Real Postgres Migrations + App Context Boots", desc: "Tests execute against identical DB engine used in Prod!", icon: "🗄️" },
-                { step: 4, title: "Ryuk Sidecar Auto-Destroys Containers When JVM Exits", desc: "Leaves zero orphaned Docker containers behind", icon: "🧹" }
+                { step: 1, title: "JUnit Starts -> Launches Docker PostgreSQL 16 Container", desc: "Binds an ephemeral random host port cleanly", icon: "" },
+                { step: 2, title: "@ServiceConnection Inspects Running Container", desc: "Auto-injects JDBC URL, credentials & Kafka bootstrap servers", icon: "", highlight: true },
+                { step: 3, title: "Flyway Runs Real Postgres Migrations + App Context Boots", desc: "Tests execute against identical DB engine used in Prod!", icon: "" },
+                { step: 4, title: "Ryuk Sidecar Auto-Destroys Containers When JVM Exits", desc: "Leaves zero orphaned Docker containers behind", icon: "" }
               ]
             },
             codeDemo: {
@@ -606,11 +606,11 @@ export const springBootActuatorTestingCategory: Category = {
               title: "Mocks vs Stubs vs Spies vs Fakes (and Spring Annotations)",
               headers: ["Test Double / Annotation", "Runs Real Code?", "Primary Purpose", "Spring Context Needed?"],
               rows: [
-                ["**Stub** (`when().thenReturn()`)", "❌ No", "Provide canned return values for state assertions", "❌ No"],
-                ["**Mock** (`@Mock` + `verify()`)", "❌ No", "Verify specific method calls & arguments", "❌ No"],
-                ["**Spy** (`@Spy`)", "✅ Yes (unless stubbed)", "Run real object while spying/overriding one method", "❌ No"],
-                ["**Fake** (`InMemoryRepo`)", "✅ Yes (simplified)", "Working in-memory substitute for DB/queue", "❌ No"],
-                ["**`@MockitoBean`** (`@MockBean`)", "❌ No", "Replace a real bean inside Spring `ApplicationContext`", "✅ Yes (`@WebMvcTest` / `@SpringBootTest`)"]
+                ["**Stub** (`when().thenReturn()`)", "✗ No", "Provide canned return values for state assertions", "✗ No"],
+                ["**Mock** (`@Mock` + `verify()`)", "✗ No", "Verify specific method calls & arguments", "✗ No"],
+                ["**Spy** (`@Spy`)", "✓ Yes (unless stubbed)", "Run real object while spying/overriding one method", "✗ No"],
+                ["**Fake** (`InMemoryRepo`)", "✓ Yes (simplified)", "Working in-memory substitute for DB/queue", "✗ No"],
+                ["**`@MockitoBean`** (`@MockBean`)", "✗ No", "Replace a real bean inside Spring `ApplicationContext`", "✓ Yes (`@WebMvcTest` / `@SpringBootTest`)"]
               ]
             },
             codeDemo: {
@@ -669,7 +669,7 @@ export const springBootActuatorTestingCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// Boot 2.x -> Boot 3.x import update:\n// ❌ import javax.persistence.Entity;\n// ❌ import javax.validation.constraints.NotBlank;\nimport jakarta.persistence.Entity;\nimport jakarta.validation.constraints.NotBlank;\n\n// Trailing slash fix on Controller:\n@GetMapping({\"/users\", \"/users/\"}) // Explicit instead of global deprecated flag!\npublic List<UserDto> listUsers() { return userService.findAll(); }",
+              code: "// Boot 2.x -> Boot 3.x import update:\n// ✗ import javax.persistence.Entity;\n// ✗ import javax.validation.constraints.NotBlank;\nimport jakarta.persistence.Entity;\nimport jakarta.validation.constraints.NotBlank;\n\n// Trailing slash fix on Controller:\n@GetMapping({\"/users\", \"/users/\"}) // Explicit instead of global deprecated flag!\npublic List<UserDto> listUsers() { return userService.findAll(); }",
               explanation: "Automate 90% of `javax.*` -> `jakarta.*` renames, property updates, and JUnit/Security upgrades by running the OpenRewrite `UpgradeSpringBoot_3_0` Maven or Gradle recipe instead of editing files by hand."
             },
             tradeoffs: "**Advantages:**\n• Unlocks Java 21 Virtual Threads, Micrometer OpenTelemetry tracing, `@HttpExchange`, and GraalVM AOT.\n• OpenRewrite automates most mechanical code and YAML changes.\n\n**Limitations & Pitfalls:**\n• Any third-party library still compiled against `javax.servlet` (such as legacy Springfox Swagger 2) throws `ClassNotFoundException` at runtime—migrate to `springdoc-openapi` v2+.",
@@ -719,27 +719,27 @@ export const springBootActuatorTestingCategory: Category = {
               title: "JVM Runtime Boot vs GraalVM Compile-Time AOT Native Build",
               subtitle: "Moving bean discovery and proxy generation from runtime to build time",
               steps: [
-                { step: 1, title: "Standard Maven/Gradle Code + @SpringBootApplication", desc: "Normal Spring Boot 3 application", icon: "☕" }
+                { step: 1, title: "Standard Maven/Gradle Code + @SpringBootApplication", desc: "Normal Spring Boot 3 application", icon: "" }
               ],
               branches: {
                 condition: "Which Packaging Mode Do You Choose?",
                 options: [
                   {
                     label: "Standard JVM JAR (Recommended Default)",
-                    badgeText: "🔥 PEAK JIT THROUGHPUT",
+                    badgeText: "PEAK JIT THROUGHPUT",
                     description: "Fast 10s build, great sustained RPS",
                     color: "blue",
                     steps: [
-                      { step: "2a", title: "Scans & Proxies at Runtime (Or AppCDS)", desc: "2–5s boot; C2 JIT reaches top peak CPU speed", icon: "⚙️" }
+                      { step: "2a", title: "Scans & Proxies at Runtime (Or AppCDS)", desc: "2–5s boot; C2 JIT reaches top peak CPU speed", icon: "" }
                     ]
                   },
                   {
                     label: "GraalVM Native Image (-Pnative)",
-                    badgeText: "⚡ 50ms INSTANT BOOT",
+                    badgeText: "50ms INSTANT BOOT",
                     description: "Spring AOT pre-wires everything at build time",
                     color: "green",
                     steps: [
-                      { step: "2b", title: "Generates Native OS Binary (~60MB RAM)", desc: "Ideal for AWS Lambda / serverless cold starts!", icon: "🚀" }
+                      { step: "2b", title: "Generates Native OS Binary (~60MB RAM)", desc: "Ideal for AWS Lambda / serverless cold starts!", icon: "" }
                     ]
                   }
                 ]
@@ -785,10 +785,10 @@ export const springBootActuatorTestingCategory: Category = {
               title: "How Spring Boot Layered JAR & Buildpacks Optimize Docker Builds",
               subtitle: "Smart caching across 5 OCI layers (bottom stays cached; only top layer rebuilds)",
               steps: [
-                { step: 1, title: "Layer 1 & 2: OS Base + Security-Patched OpenJDK Runtime", desc: "Cached across builds; tuned memory flags auto-applied", icon: "🐧" },
-                { step: 2, title: "Layer 3: Third-Party Dependencies (~85MB — Cached!)", desc: "Reused completely whenever pom.xml didn't change", icon: "📦" },
-                { step: 3, title: "Layer 4: Spring Boot Loader + Snapshot Deps", desc: "Thin stable framework launcher", icon: "⚙️" },
-                { step: 4, title: "Layer 5: Your Application Classes (~2MB Only!)", desc: "Only this tiny top layer pushes on daily code deploys!", icon: "🚀", highlight: true }
+                { step: 1, title: "Layer 1 & 2: OS Base + Security-Patched OpenJDK Runtime", desc: "Cached across builds; tuned memory flags auto-applied", icon: "" },
+                { step: 2, title: "Layer 3: Third-Party Dependencies (~85MB — Cached!)", desc: "Reused completely whenever pom.xml didn't change", icon: "" },
+                { step: 3, title: "Layer 4: Spring Boot Loader + Snapshot Deps", desc: "Thin stable framework launcher", icon: "" },
+                { step: 4, title: "Layer 5: Your Application Classes (~2MB Only!)", desc: "Only this tiny top layer pushes on daily code deploys!", icon: "", highlight: true }
               ]
             },
             codeDemo: {
@@ -831,36 +831,36 @@ export const springBootActuatorTestingCategory: Category = {
               title: "Kubernetes Liveness vs Readiness vs Startup Probes",
               headers: ["Probe", "Actuator URL", "Action on Failure", "Check DB / Redis Inside?"],
               rows: [
-                ["**Startup**", "`/actuator/health/liveness`", "Waits until `failureThreshold` expires before enabling Liveness", "❌ No"],
-                ["**Liveness**", "`/actuator/health/liveness`", "**Restarts container (`Kill`)**", "❌ **NEVER!**"],
-                ["**Readiness**", "`/actuator/health/readiness`", "**Removes pod IP from Load Balancer** (keeps alive)", "✅ **Yes (DB / Redis / Critical APIs)**"]
+                ["**Startup**", "`/actuator/health/liveness`", "Waits until `failureThreshold` expires before enabling Liveness", "✗ No"],
+                ["**Liveness**", "`/actuator/health/liveness`", "**Restarts container (`Kill`)**", "✗ **NEVER!**"],
+                ["**Readiness**", "`/actuator/health/readiness`", "**Removes pod IP from Load Balancer** (keeps alive)", "✓ **Yes (DB / Redis / Critical APIs)**"]
               ]
             },
             flowDiagram: {
               title: "Kubernetes Liveness vs Readiness Probe Behavior",
               subtitle: "Why DB outages must trip Readiness (pause traffic) — NEVER Liveness (restart storm)!",
               steps: [
-                { step: 1, title: "Kubernetes Kubelet Polls Actuator Health Probes", desc: "Runs periodically over internal port 8081", icon: "☸️" }
+                { step: 1, title: "Kubernetes Kubelet Polls Actuator Health Probes", desc: "Runs periodically over internal port 8081", icon: "" }
               ],
               branches: {
                 condition: "Which Probe Fails & What Does K8s Do?",
                 options: [
                   {
                     label: "Readiness Fails (/health/readiness)",
-                    badgeText: "⚠️ PAUSE TRAFFIC (SAFE)",
+                    badgeText: "PAUSE TRAFFIC (SAFE)",
                     description: "e.g., Database / Redis temporarily down or warming up",
                     color: "amber",
                     steps: [
-                      { step: "2a", title: "K8s Removes Pod from Load Balancer Endpoints", desc: "Pod stays running & recovers immediately when DB returns!", icon: "⏸️" }
+                      { step: "2a", title: "K8s Removes Pod from Load Balancer Endpoints", desc: "Pod stays running & recovers immediately when DB returns!", icon: "" }
                     ]
                   },
                   {
                     label: "Liveness Fails (/health/liveness)",
-                    badgeText: "🔄 RESTART POD",
+                    badgeText: "RESTART POD",
                     description: "JVM internal state corrupted / deadlocked",
                     color: "red",
                     steps: [
-                      { step: "2b", title: "K8s Terminates & Restarts Container Cleanly", desc: "Only triggered by broken JVM state (never by DB blips!)", icon: "♻️" }
+                      { step: "2b", title: "K8s Terminates & Restarts Container Cleanly", desc: "Only triggered by broken JVM state (never by DB blips!)", icon: "" }
                     ]
                   }
                 ]
@@ -907,10 +907,10 @@ export const springBootActuatorTestingCategory: Category = {
               title: "How AppCDS Accelerates Spring Boot Container Startup",
               subtitle: "Training once during Docker build -> instant mmap on every Kubernetes boot",
               steps: [
-                { step: 1, title: "During Docker Build: Extract & Run CDS Training", desc: "java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh", icon: "🏗️" },
-                { step: 2, title: "JVM Saves Pre-Parsed Class Metadata -> app.jsa", desc: "Exits right before starting Tomcat/DB connections!", icon: "💾" },
-                { step: 3, title: "Pod Starts in Prod: -XX:SharedArchiveFile=app.jsa", desc: "OS memory-maps pre-verified classes straight into RAM", icon: "⚡", highlight: true },
-                { step: 4, title: "35%–50% Faster Boot + Full Peak JIT Performance", desc: "Retains full Java ecosystem compatibility & debuggers!", icon: "🚀" }
+                { step: 1, title: "During Docker Build: Extract & Run CDS Training", desc: "java -XX:ArchiveClassesAtExit=app.jsa -Dspring.context.exit=onRefresh", icon: "" },
+                { step: 2, title: "JVM Saves Pre-Parsed Class Metadata -> app.jsa", desc: "Exits right before starting Tomcat/DB connections!", icon: "" },
+                { step: 3, title: "Pod Starts in Prod: -XX:SharedArchiveFile=app.jsa", desc: "OS memory-maps pre-verified classes straight into RAM", icon: "", highlight: true },
+                { step: 4, title: "35%–50% Faster Boot + Full Peak JIT Performance", desc: "Retains full Java ecosystem compatibility & debuggers!", icon: "" }
               ]
             },
             codeDemo: {

@@ -75,7 +75,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "hld-topic-core-scalability",
       "Core Principles and Scalability",
-      "📐",
+      "",
       [
         { subTopicId: "hld-vs-lld", title: "HLD vs LLD", questionId: "hld-atomic-hld-vs-lld" },
         { subTopicId: "fr-and-nfr", title: "Functional vs Non-Functional Requirements (FR & NFR)", questionId: "hld-atomic-fr-nfr" },
@@ -92,7 +92,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "hld-topic-networking",
       "Networking and Communication",
-      "🌐",
+      "",
       [
         { subTopicId: "dns-and-anycast", title: "DNS Resolution & Anycast Routing", questionId: "hld-atomic-dns-anycast" },
         { subTopicId: "cdn-push-vs-pull", title: "Content Delivery Networks (Push vs Pull CDN)", questionId: "hld-cache-5" },
@@ -113,7 +113,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "hld-topic-database",
       "Database Design",
-      "🗄️",
+      "",
       [
         { subTopicId: "sql-vs-nosql", title: "SQL vs NoSQL Databases", questionId: "hld-db-2" },
         { subTopicId: "database-indexing", title: "Database Indexing & Composite Index Rules", questionId: "hld-atomic-indexing" },
@@ -137,7 +137,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "hld-topic-caching",
       "Caching",
-      "⚡",
+      "",
       [
         { subTopicId: "cache-aside", title: "Cache-Aside (Lazy Loading)", questionId: "hld-atomic-cache-aside" },
         { subTopicId: "read-through-cache", title: "Read-Through Caching", questionId: "hld-atomic-read-through" },
@@ -155,7 +155,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "hld-topic-messaging",
       "Message Queues & Event-Driven Architecture",
-      "📨",
+      "",
       [
         { subTopicId: "rabbitmq-vs-kafka", title: "Message Queue (RabbitMQ) vs Event Log (Kafka)", questionId: "hld-queue-1" },
         { subTopicId: "message-ordering", title: "Message Ordering Guarantees", questionId: "hld-atomic-msg-ordering" },
@@ -170,7 +170,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "hld-topic-distributed",
       "Distributed Systems",
-      "🧭",
+      "",
       [
         { subTopicId: "cap-theorem", title: "CAP Theorem", questionId: "hld-atomic-cap" },
         { subTopicId: "pacelc-theorem", title: "PACELC Theorem", questionId: "hld-atomic-pacelc" },
@@ -197,7 +197,7 @@ export function buildHldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "hld-topic-security-observability-cloud",
       "Security, Reliability, Observability & Cloud",
-      "🛡️",
+      "",
       [
         { subTopicId: "api-security-oauth-jwt", title: "API Security, OAuth 2.0 & JWT", questionId: "hld-atomic-api-security" },
         { subTopicId: "ddos-protection", title: "DDoS Protection & Edge Defense", questionId: "hld-atomic-ddos" },
@@ -224,7 +224,7 @@ export function buildLldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "lld-topic-oop-fundamentals",
       "OOP Fundamentals",
-      "🧱",
+      "",
       [
         { subTopicId: "classes-and-objects", title: "Classes and Objects", questionId: "lld-atomic-classes-objects" },
         { subTopicId: "encapsulation", title: "Encapsulation", questionId: "lld-atomic-encapsulation" },
@@ -239,7 +239,7 @@ export function buildLldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "lld-topic-class-relationships",
       "Class Relationships & Coupling",
-      "🔗",
+      "",
       [
         { subTopicId: "association", title: "Association", questionId: "lld-atomic-association" },
         { subTopicId: "aggregation", title: "Aggregation", questionId: "lld-atomic-aggregation" },
@@ -254,7 +254,7 @@ export function buildLldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "lld-topic-solid-principles",
       "SOLID Principles",
-      "🏛️",
+      "",
       [
         { subTopicId: "solid-srp", title: "Single Responsibility Principle (SRP)", questionId: "lld-solid-1" },
         { subTopicId: "solid-ocp", title: "Open/Closed Principle (OCP)", questionId: "lld-solid-2" },
@@ -268,7 +268,7 @@ export function buildLldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "lld-topic-uml-diagrams",
       "UML Diagrams",
-      "📊",
+      "",
       [
         { subTopicId: "uml-class-diagram", title: "UML Class Diagram", questionId: "sd-lld-theory-uml-1" },
         { subTopicId: "uml-sequence-diagram", title: "UML Sequence Diagram", questionId: "lld-atomic-uml-sequence" },
@@ -280,7 +280,7 @@ export function buildLldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "lld-topic-creational-patterns",
       "Creational Design Patterns",
-      "🏭",
+      "",
       [
         { subTopicId: "pattern-singleton", title: "Singleton Pattern", questionId: "lld-create-1" },
         { subTopicId: "pattern-factory-method", title: "Factory Method Pattern", questionId: "lld-create-2" },
@@ -294,7 +294,7 @@ export function buildLldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "lld-topic-structural-patterns",
       "Structural Design Patterns",
-      "🧩",
+      "",
       [
         { subTopicId: "pattern-adapter", title: "Adapter Pattern", questionId: "lld-struct-1" },
         { subTopicId: "pattern-decorator", title: "Decorator Pattern", questionId: "lld-struct-2" },
@@ -309,7 +309,7 @@ export function buildLldTheoryCategories(lookup: Map<string, Question>): Categor
     buildConceptTopic(
       "lld-topic-behavioral-patterns",
       "Behavioral & Concurrency Patterns",
-      "🎭",
+      "",
       [
         { subTopicId: "pattern-strategy", title: "Strategy Pattern", questionId: "lld-behav-1" },
         { subTopicId: "pattern-observer", title: "Observer Pattern", questionId: "lld-behav-2" },

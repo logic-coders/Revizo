@@ -35,7 +35,7 @@ export const hldFundamentalsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// ❌ STATEFUL ANTI-PATTERN (Breaks horizontal scaling)\n@RestController\npublic class CartController {\n    // Bound to local server JVM heap! If server crashes or LB routes to node 2, cart is lost!\n    private Map<String, List<Item>> userCarts = new ConcurrentHashMap<>();\n}\n\n// ✅ STATELESS BEST PRACTICE (Scales to infinity)\n@RestController\npublic class CartController {\n    private final RedisTemplate<String, CartDto> redisTemplate;\n\n    @PostMapping(\"/cart/add\")\n    public ResponseEntity<Void> addToCart(@AuthenticationPrincipal User user, @RequestBody Item item) {\n        // State lives in shared Redis cluster accessible by all 100 app instances\n        redisTemplate.opsForList().rightPush(\"cart:\" + user.getId(), item);\n        return ResponseEntity.ok().build();\n    }\n}",
+              code: "// ✗ STATEFUL ANTI-PATTERN (Breaks horizontal scaling)\n@RestController\npublic class CartController {\n    // Bound to local server JVM heap! If server crashes or LB routes to node 2, cart is lost!\n    private Map<String, List<Item>> userCarts = new ConcurrentHashMap<>();\n}\n\n// ✓ STATELESS BEST PRACTICE (Scales to infinity)\n@RestController\npublic class CartController {\n    private final RedisTemplate<String, CartDto> redisTemplate;\n\n    @PostMapping(\"/cart/add\")\n    public ResponseEntity<Void> addToCart(@AuthenticationPrincipal User user, @RequestBody Item item) {\n        // State lives in shared Redis cluster accessible by all 100 app instances\n        redisTemplate.opsForList().rightPush(\"cart:\" + user.getId(), item);\n        return ResponseEntity.ok().build();\n    }\n}",
               explanation: "Moving the shopping cart from a local `ConcurrentHashMap` into a shared `RedisTemplate` ensures any of your 100 backend containers can serve the user's next click."
             },
             tradeoffs: "• **Advantages of Horizontal Statelessness**: Enables zero-downtime rolling deploys, instant failover when a node dies, and automatic scaling during traffic spikes.\n• **Limitations & Cost**: Every state lookup incurs a `< 1 ms` network hop to Redis or a database instead of nanoseconds in local RAM, and running a distributed cache adds operational overhead. For tiny early-stage apps (< 5,000 daily users), scaling one server vertically is often simpler and cheaper.",
@@ -949,11 +949,11 @@ COMMIT;
 
 -- NoSQL (MongoDB): Flexible Denormalized Document Model
 // db.orders.insertOne({
-//   orderId: "ORD-9921",
-//   customer: { id: "CUST-1", name: "Alice" },
-//   items: [{ sku: "BOOK-1", price: 29.99, qty: 1 }],
-//   status: "PAID",
-//   createdAt: new Date()
+// orderId: "ORD-9921",
+// customer: { id: "CUST-1", name: "Alice" },
+// items: [{ sku: "BOOK-1", price: 29.99, qty: 1 }],
+// status: "PAID",
+// createdAt: new Date()
 // });`,
               explanation: "SQL wraps multi-row debits, credits, and audit inserts inside one atomic `TRANSACTION`, whereas MongoDB embeds customer and item details inside one denormalized JSON document."
             },

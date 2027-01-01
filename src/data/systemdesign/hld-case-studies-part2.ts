@@ -22,15 +22,15 @@ export const hldCaseStudiesPart2: Question[] = [
         subtitle: "Client -> L4 NLB -> Chat Gateway -> Redis Sessions -> Kafka / Gateway B -> Cassandra Offline Inbox -> FCM/APNs & S3+CDN",
         scenario: "Alice sends an E2EE text or media message to Bob (online on Gateway B or offline with push wake-up)",
         nodes: [
-          { id: "alice", name: "Client A (Signal E2EE)", category: "client", icon: "📱", role: "Encrypts locally & keeps WSS socket open", tech: "WebSocket TLS 1.3" },
-          { id: "nlb", name: "L4 Load Balancer (NLB)", category: "gateway", icon: "⚖️", role: "Distributes long-lived TCP/WSS sockets", tech: "AWS NLB / Envoy L4" },
-          { id: "gwA", name: "Chat Gateway A", category: "gateway", icon: "🚪", role: "Holds stateful WebSockets & validates auth", tech: "Netty / Spring WebSocket" },
-          { id: "router", name: "Message Router Service", category: "compute", icon: "⚙️", role: "Deduplicates UUID, assigns seqId & routes", tech: "Stateless gRPC / Java" },
-          { id: "gwB", name: "Chat Gateway B (Bob)", category: "compute", icon: "📡", role: "Pushes real-time frame to online Recipient B", tech: "WebSocket Push Node" },
-          { id: "redis", name: "Session Registry (Redis)", category: "cache", icon: "⚡", role: "Maps userId -> gatewayId, TTL & SETNX dedup", tech: "Redis Cluster" },
-          { id: "kafka", name: "Message Broker (Kafka)", category: "queue", icon: "📨", role: "Cross-node forwarding & group fan-out (512)", tech: "Apache Kafka" },
-          { id: "scylla", name: "Offline Inbox (Cassandra)", category: "database", icon: "🗄️", role: "Persists undelivered msgs until ACK_DELIVERED", tech: "ScyllaDB / Cassandra" },
-          { id: "push_cdn", name: "Push (APNs/FCM) & S3 CDN", category: "storage", icon: "📦", role: "Wakes offline phones; hosts AES-encrypted media", tech: "APNs/FCM + S3 + CDN" }
+          { id: "alice", name: "Client A (Signal E2EE)", category: "client", icon: "", role: "Encrypts locally & keeps WSS socket open", tech: "WebSocket TLS 1.3" },
+          { id: "nlb", name: "L4 Load Balancer (NLB)", category: "gateway", icon: "", role: "Distributes long-lived TCP/WSS sockets", tech: "AWS NLB / Envoy L4" },
+          { id: "gwA", name: "Chat Gateway A", category: "gateway", icon: "", role: "Holds stateful WebSockets & validates auth", tech: "Netty / Spring WebSocket" },
+          { id: "router", name: "Message Router Service", category: "compute", icon: "", role: "Deduplicates UUID, assigns seqId & routes", tech: "Stateless gRPC / Java" },
+          { id: "gwB", name: "Chat Gateway B (Bob)", category: "compute", icon: "", role: "Pushes real-time frame to online Recipient B", tech: "WebSocket Push Node" },
+          { id: "redis", name: "Session Registry (Redis)", category: "cache", icon: "", role: "Maps userId -> gatewayId, TTL & SETNX dedup", tech: "Redis Cluster" },
+          { id: "kafka", name: "Message Broker (Kafka)", category: "queue", icon: "", role: "Cross-node forwarding & group fan-out (512)", tech: "Apache Kafka" },
+          { id: "scylla", name: "Offline Inbox (Cassandra)", category: "database", icon: "", role: "Persists undelivered msgs until ACK_DELIVERED", tech: "ScyllaDB / Cassandra" },
+          { id: "push_cdn", name: "Push (APNs/FCM) & S3 CDN", category: "storage", icon: "", role: "Wakes offline phones; hosts AES-encrypted media", tech: "APNs/FCM + S3 + CDN" }
         ],
         connections: [
           { id: "c1", from: "alice", to: "nlb", label: "WSS SEND {msgId, cipher}", protocol: "WSS / TLS 1.3", step: 1, highlight: true },
@@ -57,10 +57,10 @@ export const hldCaseStudiesPart2: Question[] = [
         title: "18-Point WhatsApp HLD: Core Request & Delivery State Flow",
         subtitle: "Requirements -> 20M Msg/s Capacity -> E2EE Keys -> Transient ScyllaDB Queue -> CDN Media",
         steps: [
-          { step: 1, title: "FR & NFR Scope", desc: "1:1 & Group chat, E2EE, Delivery Ticks, Last Seen, Media | 2B MAU, <100ms P99, 99.99% HA", icon: "📐" },
-          { step: 2, title: "Capacity Math", desc: "100B msgs/day ≈ 1.2M avg (4M peak) msg/s; 200M concurrent sockets; Media ~100 TB/day", icon: "🧮" },
-          { step: 3, title: "Multi-Device & Group Fan-Out", desc: "Signal Sender-Key broadcast encrypts once per group; linked devices receive per-device ratchet copies", icon: "🔐", highlight: true },
-          { step: 4, title: "Bottlenecks & Security", desc: "Viral group floods capped at 1,024; Presence debounced every 30s; Pre-Keys rotate on Key Server", icon: "🛡️" }
+          { step: 1, title: "FR & NFR Scope", desc: "1:1 & Group chat, E2EE, Delivery Ticks, Last Seen, Media | 2B MAU, <100ms P99, 99.99% HA", icon: "" },
+          { step: 2, title: "Capacity Math", desc: "100B msgs/day ≈ 1.2M avg (4M peak) msg/s; 200M concurrent sockets; Media ~100 TB/day", icon: "" },
+          { step: 3, title: "Multi-Device & Group Fan-Out", desc: "Signal Sender-Key broadcast encrypts once per group; linked devices receive per-device ratchet copies", icon: "", highlight: true },
+          { step: 4, title: "Bottlenecks & Security", desc: "Viral group floods capped at 1,024; Presence debounced every 30s; Pre-Keys rotate on Key Server", icon: "" }
         ]
       },
       codeDemo: {
@@ -127,12 +127,12 @@ CREATE TABLE offline_inbox (
         subtitle: "Gateway -> Message Service -> Bucketed ScyllaDB + Kafka Fan-Out -> WebSocket & Elasticsearch",
         scenario: "User posts inside a 10,000-member channel with real-time fan-out & search indexing",
         nodes: [
-          { id: "client", name: "Desktop / Web / Mobile", category: "client", icon: "💻", role: "Maintains 1 WS per workspace", tech: "WebSocket + HTTP/2" },
-          { id: "gw", name: "Edge Socket Gateway", category: "gateway", icon: "🚪", role: "Pub/Sub channel fan-out", tech: "Elixir / Go / Netty" },
-          { id: "chat", name: "Channel Message Service", category: "compute", icon: "⚙️", role: "Snowflake ID + AuthZ + Write", tech: "Sharded Compute" },
-          { id: "db", name: "Message Store (Bucketed)", category: "database", icon: "🗄️", role: "(channel_id, bucket) rows", tech: "ScyllaDB / Vitess" },
-          { id: "kafka", name: "Event Bus", category: "queue", icon: "📨", role: "Decouples Push, Search, Mentions", tech: "Apache Kafka" },
-          { id: "es", name: "Search Index Cluster", category: "cache", icon: "🔍", role: "Full-text channel search", tech: "Elasticsearch (Sharded)" }
+          { id: "client", name: "Desktop / Web / Mobile", category: "client", icon: "", role: "Maintains 1 WS per workspace", tech: "WebSocket + HTTP/2" },
+          { id: "gw", name: "Edge Socket Gateway", category: "gateway", icon: "", role: "Pub/Sub channel fan-out", tech: "Elixir / Go / Netty" },
+          { id: "chat", name: "Channel Message Service", category: "compute", icon: "", role: "Snowflake ID + AuthZ + Write", tech: "Sharded Compute" },
+          { id: "db", name: "Message Store (Bucketed)", category: "database", icon: "", role: "(channel_id, bucket) rows", tech: "ScyllaDB / Vitess" },
+          { id: "kafka", name: "Event Bus", category: "queue", icon: "", role: "Decouples Push, Search, Mentions", tech: "Apache Kafka" },
+          { id: "es", name: "Search Index Cluster", category: "cache", icon: "", role: "Full-text channel search", tech: "Elasticsearch (Sharded)" }
         ],
         connections: [
           { id: "c1", from: "client", to: "gw", label: "Post message + channel_id", protocol: "WSS", step: 1 },
@@ -150,10 +150,10 @@ CREATE TABLE offline_inbox (
         title: "18-Point Slack/Discord Architecture Pillars",
         subtitle: "Time-Bucketed Partitions -> Watermark Unreads -> Workspace Search Shards",
         steps: [
-          { step: 1, title: "Capacity & NFRs", desc: "50M DAU, 100k-member channels, <150ms fan-out, persistent multi-year search", icon: "📊" },
-          { step: 2, title: "Composite Bucket Key", desc: "Partition Key = `(channel_id, 10_day_bucket)` prevents huge single partitions", icon: "🧱", highlight: true },
-          { step: 3, title: "Read State Watermarks", desc: "Store `(user_id, channel_id, last_read_msg_id)` once instead of N per-message rows", icon: "🔖" },
-          { step: 4, title: "Mega-Channel Presence Isolation", desc: "Lazy-load member lists via sorted shards (`Guilds` process in Elixir/Rust)", icon: "🛡️" }
+          { step: 1, title: "Capacity & NFRs", desc: "50M DAU, 100k-member channels, <150ms fan-out, persistent multi-year search", icon: "" },
+          { step: 2, title: "Composite Bucket Key", desc: "Partition Key = `(channel_id, 10_day_bucket)` prevents huge single partitions", icon: "", highlight: true },
+          { step: 3, title: "Read State Watermarks", desc: "Store `(user_id, channel_id, last_read_msg_id)` once instead of N per-message rows", icon: "" },
+          { step: 4, title: "Mega-Channel Presence Isolation", desc: "Lazy-load member lists via sorted shards (`Guilds` process in Elixir/Rust)", icon: "" }
         ]
       },
       codeDemo: {
@@ -222,12 +222,12 @@ CREATE TABLE read_watermarks (
         subtitle: "Direct Media Upload -> Async Transcoding -> Hybrid Timeline Service + Redis Buffers",
         scenario: "Creator uploads Reel/Photo; 50M followers open home feed & press Like",
         nodes: [
-          { id: "client", name: "Mobile App", category: "client", icon: "📸", role: "Uploads chunks + pulls CDN", tech: "HTTP/3 QUIC" },
-          { id: "cdn", name: "Edge Image/Video CDN", category: "edge", icon: "🌍", role: "Serves WebP/HLS at <20ms", tech: "CloudFront / Fastly" },
-          { id: "postSvc", name: "Post & Media Service", category: "compute", icon: "⚙️", role: "Persists post metadata & URL", tech: "Go / Java" },
-          { id: "kafka", name: "Media & Fanout Bus", category: "queue", icon: "📨", role: "Triggers resize & fanout jobs", tech: "Kafka" },
-          { id: "redis", name: "Timeline + Counter Cache", category: "cache", icon: "⚡", role: "800-ID user feeds + like buffers", tech: "Redis Cluster" },
-          { id: "db", name: "Sharded Post/Graph DB", category: "database", icon: "🗄️", role: "Users, Follows, Posts, Comments", tech: "Sharded MySQL / Postgres" }
+          { id: "client", name: "Mobile App", category: "client", icon: "", role: "Uploads chunks + pulls CDN", tech: "HTTP/3 QUIC" },
+          { id: "cdn", name: "Edge Image/Video CDN", category: "edge", icon: "", role: "Serves WebP/HLS at <20ms", tech: "CloudFront / Fastly" },
+          { id: "postSvc", name: "Post & Media Service", category: "compute", icon: "", role: "Persists post metadata & URL", tech: "Go / Java" },
+          { id: "kafka", name: "Media & Fanout Bus", category: "queue", icon: "", role: "Triggers resize & fanout jobs", tech: "Kafka" },
+          { id: "redis", name: "Timeline + Counter Cache", category: "cache", icon: "", role: "800-ID user feeds + like buffers", tech: "Redis Cluster" },
+          { id: "db", name: "Sharded Post/Graph DB", category: "database", icon: "", role: "Users, Follows, Posts, Comments", tech: "Sharded MySQL / Postgres" }
         ],
         connections: [
           { id: "c1", from: "client", to: "postSvc", label: "Upload metadata + presigned S3 upload", protocol: "HTTPS", step: 1 },
@@ -245,10 +245,10 @@ CREATE TABLE read_watermarks (
         title: "18-Point Instagram System Design Blueprint",
         subtitle: "500M DAU Sizing -> Hybrid Fanout -> Redis Write-Back Likes -> Stories 24h TTL",
         steps: [
-          { step: 1, title: "Sizing & Storage", desc: "500M DAU, 100M photos/day (~200 TB/day raw+variants on S3), 60k Read QPS feed peak", icon: "📊" },
-          { step: 2, title: "Hybrid Feed Fan-Out", desc: "Push-on-Write (<10k followers) + Pull-on-Read (Celebrities >10k) caps write amplification", icon: "🔀", highlight: true },
-          { step: 3, title: "Stories TTL Architecture", desc: "Dedicated Redis/Cassandra TTL=86400s store auto-expires ephemeral stories without delete storms", icon: "⏳" },
-          { step: 4, title: "Sharded Like Counters", desc: "Shard hot post likes (`like:postId#0..9`) or batch Redis -> DB every 5s to stop row-lock contention", icon: "❤️" }
+          { step: 1, title: "Sizing & Storage", desc: "500M DAU, 100M photos/day (~200 TB/day raw+variants on S3), 60k Read QPS feed peak", icon: "" },
+          { step: 2, title: "Hybrid Feed Fan-Out", desc: "Push-on-Write (<10k followers) + Pull-on-Read (Celebrities >10k) caps write amplification", icon: "", highlight: true },
+          { step: 3, title: "Stories TTL Architecture", desc: "Dedicated Redis/Cassandra TTL=86400s store auto-expires ephemeral stories without delete storms", icon: "" },
+          { step: 4, title: "Sharded Like Counters", desc: "Shard hot post likes (`like:postId#0..9`) or batch Redis -> DB every 5s to stop row-lock contention", icon: "" }
         ]
       },
       codeDemo: {
@@ -311,12 +311,12 @@ CREATE TABLE posts (
         subtitle: "H3 Geo Search + ACID Order Saga + Kafka Rider GPS Stream -> Live Customer SSE/WS",
         scenario: "Customer searches nearby restaurants, places order, and tracks rider live on map",
         nodes: [
-          { id: "cust", name: "Customer App", category: "client", icon: "🍔", role: "Browses, pays & tracks map", tech: "HTTPS + WebSocket/SSE" },
-          { id: "geo", name: "Geo & Restaurant Discovery", category: "compute", icon: "📍", role: "H3 hexagon + ETA filter", tech: "Elasticsearch + Redis" },
-          { id: "order", name: "Order & Payment Saga", category: "compute", icon: "🧾", role: "ACID state machine + Outbox", tech: "Spring Boot + Postgres" },
-          { id: "kafka", name: "Location & Order Bus", category: "queue", icon: "📨", role: "Ingests 500k GPS ticks/sec", tech: "Apache Kafka" },
-          { id: "locCache", name: "Live Rider Location Cache", category: "cache", icon: "🛵", role: "In-memory H3/Redis GEO index", tech: "Redis GEO (TTL=30s)" },
-          { id: "dispatch", name: "Rider Dispatch Engine", category: "compute", icon: "🧠", role: "Batched K-nearest ETA match", tech: "Stateful Matcher" }
+          { id: "cust", name: "Customer App", category: "client", icon: "", role: "Browses, pays & tracks map", tech: "HTTPS + WebSocket/SSE" },
+          { id: "geo", name: "Geo & Restaurant Discovery", category: "compute", icon: "", role: "H3 hexagon + ETA filter", tech: "Elasticsearch + Redis" },
+          { id: "order", name: "Order & Payment Saga", category: "compute", icon: "", role: "ACID state machine + Outbox", tech: "Spring Boot + Postgres" },
+          { id: "kafka", name: "Location & Order Bus", category: "queue", icon: "", role: "Ingests 500k GPS ticks/sec", tech: "Apache Kafka" },
+          { id: "locCache", name: "Live Rider Location Cache", category: "cache", icon: "", role: "In-memory H3/Redis GEO index", tech: "Redis GEO (TTL=30s)" },
+          { id: "dispatch", name: "Rider Dispatch Engine", category: "compute", icon: "", role: "Batched K-nearest ETA match", tech: "Stateful Matcher" }
         ],
         connections: [
           { id: "c1", from: "cust", to: "geo", label: "Search nearby open menus", protocol: "REST/gRPC", step: 1 },
@@ -334,10 +334,10 @@ CREATE TABLE posts (
         title: "18-Point Swiggy/Zomato Engineering Pillars",
         subtitle: "Lunch/Dinner Peak Spikes -> H3 Geospatial -> Non-Blocking GPS Pipeline -> Dispatch Batching",
         steps: [
-          { step: 1, title: "Peaks & Sizing", desc: "10M orders/day skewed 60% into Lunch(1PM) & Dinner(8PM); 1M active riders @ 1 ping/4s = 250k GPS RPS", icon: "🍽️" },
-          { step: 2, title: "Geospatial Indexing (H3/S2)", desc: "Map lat/lng to H3 Resolution-8 hex cells; cache restaurant coverage + surge multipliers per cell", icon: "🗺️", highlight: true },
-          { step: 3, title: "Rider Location Write Isolation", desc: "Write GPS to Redis GEO / Memory Grid (NOT Postgres!) + sample every 30s to S3/ClickHouse analytics", icon: "🛵" },
-          { step: 4, title: "Batched Rider Assignment", desc: "Run 30s bipartite matching across pending orders & idle riders + optimistic lock claim (stop dual-assign)", icon: "🔒" }
+          { step: 1, title: "Peaks & Sizing", desc: "10M orders/day skewed 60% into Lunch(1PM) & Dinner(8PM); 1M active riders @ 1 ping/4s = 250k GPS RPS", icon: "" },
+          { step: 2, title: "Geospatial Indexing (H3/S2)", desc: "Map lat/lng to H3 Resolution-8 hex cells; cache restaurant coverage + surge multipliers per cell", icon: "", highlight: true },
+          { step: 3, title: "Rider Location Write Isolation", desc: "Write GPS to Redis GEO / Memory Grid (NOT Postgres!) + sample every 30s to S3/ClickHouse analytics", icon: "" },
+          { step: 4, title: "Batched Rider Assignment", desc: "Run 30s bipartite matching across pending orders & idle riders + optimistic lock claim (stop dual-assign)", icon: "" }
         ]
       },
       codeDemo: {
@@ -398,12 +398,12 @@ State: CREATED -> PAYMENT_PENDING -> CONFIRMED_BY_RESTAURANT -> RIDER_ASSIGNED -
         subtitle: "CDN/Gateway -> Elasticsearch Catalog -> DynamoDB Cart -> Postgres Inventory & Checkout Saga",
         scenario: "Customer searches laptops, adds to cart, checks out atomically",
         nodes: [
-          { id: "cdn", name: "Edge CDN + WAF", category: "edge", icon: "🌍", role: "Caches static catalog images", tech: "CloudFront + S3" },
-          { id: "gw", name: "API Gateway / BFF", category: "gateway", icon: "🚪", role: "Aggregates product page modules", tech: "Envoy / GraphQL BFF" },
-          { id: "search", name: "Catalog Search Service", category: "cache", icon: "🔍", role: "Faceted search & autocomplete", tech: "Elasticsearch" },
-          { id: "cart", name: "Cart Service", category: "database", icon: "🛒", role: "High-availability KV cart", tech: "DynamoDB + Redis" },
-          { id: "inv", name: "Inventory Reservation DB", category: "database", icon: "📦", role: "ACID atomic stock holds", tech: "Sharded Postgres" },
-          { id: "saga", name: "Order & Payment Saga", category: "compute", icon: "💳", role: "Temporal / Outbox orchestration", tech: "Temporal + Kafka" }
+          { id: "cdn", name: "Edge CDN + WAF", category: "edge", icon: "", role: "Caches static catalog images", tech: "CloudFront + S3" },
+          { id: "gw", name: "API Gateway / BFF", category: "gateway", icon: "", role: "Aggregates product page modules", tech: "Envoy / GraphQL BFF" },
+          { id: "search", name: "Catalog Search Service", category: "cache", icon: "", role: "Faceted search & autocomplete", tech: "Elasticsearch" },
+          { id: "cart", name: "Cart Service", category: "database", icon: "", role: "High-availability KV cart", tech: "DynamoDB + Redis" },
+          { id: "inv", name: "Inventory Reservation DB", category: "database", icon: "", role: "ACID atomic stock holds", tech: "Sharded Postgres" },
+          { id: "saga", name: "Order & Payment Saga", category: "compute", icon: "", role: "Temporal / Outbox orchestration", tech: "Temporal + Kafka" }
         ],
         connections: [
           { id: "c1", from: "gw", to: "search", label: "GET /search?q=laptop&brand=apple", protocol: "gRPC", step: 1 },
@@ -421,10 +421,10 @@ State: CREATED -> PAYMENT_PENDING -> CONFIRMED_BY_RESTAURANT -> RIDER_ASSIGNED -
         title: "18-Point Amazon E-Commerce Architecture Pillars",
         subtitle: "Polyglot DB Selection -> Inventory TTL Reservations -> Debezium Catalog Sync",
         steps: [
-          { step: 1, title: "Polyglot Persistence", desc: "Catalog = Document/Search (flexible attributes); Cart = DynamoDB (HA); Inventory/Orders = SQL ACID", icon: "🗄️", highlight: true },
-          { step: 2, title: "Soft Inventory Hold TTL", desc: "10-min reservation row (`expires_at`); cron/Delayed-Kafka auto-releases abandoned checkouts!", icon: "⏱️" },
-          { step: 3, title: "CDC Search Synchronization", desc: "Debezium streams Catalog DB updates into Elasticsearch within <1s without dual-write bugs", icon: "🔄" },
-          { step: 4, title: "Hot SKU Protection", desc: "Prime Day deals isolate hot SKUs in Redis LUA / partitioned inventory buckets (from Flash Sale HLD)", icon: "🔥" }
+          { step: 1, title: "Polyglot Persistence", desc: "Catalog = Document/Search (flexible attributes); Cart = DynamoDB (HA); Inventory/Orders = SQL ACID", icon: "", highlight: true },
+          { step: 2, title: "Soft Inventory Hold TTL", desc: "10-min reservation row (`expires_at`); cron/Delayed-Kafka auto-releases abandoned checkouts!", icon: "" },
+          { step: 3, title: "CDC Search Synchronization", desc: "Debezium streams Catalog DB updates into Elasticsearch within <1s without dual-write bugs", icon: "" },
+          { step: 4, title: "Hot SKU Protection", desc: "Prime Day deals isolate hot SKUs in Redis LUA / partitioned inventory buckets (from Flash Sale HLD)", icon: "" }
         ]
       },
       codeDemo: {
@@ -484,12 +484,12 @@ WHERE sku_id = :sku AND warehouse_id = :wh
         subtitle: "Direct Browser Vault Tokenization -> Idempotent Payment Orchestrator -> Double-Entry Ledger -> Smart PSP Router",
         scenario: "Customer pays $100 merchant invoice safely across transient mobile & PSP failures",
         nodes: [
-          { id: "sdk", name: "Checkout iframe / SDK", category: "client", icon: "💳", role: "Collects raw PAN safely", tech: "HTTPS TLS 1.3" },
-          { id: "vault", name: "PCI-DSS Card Vault", category: "storage", icon: "🔐", role: "Encrypts PAN -> tok_xxx (KMS)", tech: "Isolated PCI Zone" },
-          { id: "gw", name: "Payment API + Idempotency", category: "gateway", icon: "🚪", role: "Dedupes retries via key", tech: "Envoy + Redis/PG" },
-          { id: "orch", name: "Payment Orchestrator", category: "compute", icon: "⚙️", role: "State machine + Smart PSP router", tech: "Java + Postgres" },
-          { id: "ledger", name: "Double-Entry Ledger DB", category: "database", icon: "📚", role: "Immutable DEBIT/CREDIT rows", tech: "Postgres / Spanner (ACID)" },
-          { id: "psp", name: "External PSPs (Banks/Visa)", category: "compute", icon: "🏦", role: "Capture via Circuit Breaker", tech: "ISO-8583 / REST" }
+          { id: "sdk", name: "Checkout iframe / SDK", category: "client", icon: "", role: "Collects raw PAN safely", tech: "HTTPS TLS 1.3" },
+          { id: "vault", name: "PCI-DSS Card Vault", category: "storage", icon: "", role: "Encrypts PAN -> tok_xxx (KMS)", tech: "Isolated PCI Zone" },
+          { id: "gw", name: "Payment API + Idempotency", category: "gateway", icon: "", role: "Dedupes retries via key", tech: "Envoy + Redis/PG" },
+          { id: "orch", name: "Payment Orchestrator", category: "compute", icon: "", role: "State machine + Smart PSP router", tech: "Java + Postgres" },
+          { id: "ledger", name: "Double-Entry Ledger DB", category: "database", icon: "", role: "Immutable DEBIT/CREDIT rows", tech: "Postgres / Spanner (ACID)" },
+          { id: "psp", name: "External PSPs (Banks/Visa)", category: "compute", icon: "", role: "Capture via Circuit Breaker", tech: "ISO-8583 / REST" }
         ],
         connections: [
           { id: "c1", from: "sdk", to: "vault", label: "Tokenize Card -> tok_9x", protocol: "HTTPS", step: 1 },
@@ -507,10 +507,10 @@ WHERE sku_id = :sku AND warehouse_id = :wh
         title: "18-Point Payment Gateway Architecture Pillars",
         subtitle: "PCI Vault -> Idempotency States -> Double-Entry Integrity -> T+1 Settlement Recon",
         steps: [
-          { step: 1, title: "Strict Consistency & Math", desc: "Always store integer minor units (`cents`/`paise`, NEVER IEEE floats!); `SUM(entries) == 0` invariant", icon: "💰", highlight: true },
-          { step: 2, title: "Idempotency Concurrency", desc: "Record `IN_PROGRESS` lock before calling PSP so parallel identical retries never charge twice", icon: "🔒" },
-          { step: 3, title: "Smart PSP Fallback", desc: "Sliding-window health monitors fail over Visa traffic from Bank A -> Bank B seamlessly", icon: "🔀" },
-          { step: 4, title: "T+1 Batch Reconciliation", desc: "Reconciles internal Ledger against external Bank CSV/ISO settlement reports alerting any 1-cent drift", icon: "🧾" }
+          { step: 1, title: "Strict Consistency & Math", desc: "Always store integer minor units (`cents`/`paise`, NEVER IEEE floats!); `SUM(entries) == 0` invariant", icon: "", highlight: true },
+          { step: 2, title: "Idempotency Concurrency", desc: "Record `IN_PROGRESS` lock before calling PSP so parallel identical retries never charge twice", icon: "" },
+          { step: 3, title: "Smart PSP Fallback", desc: "Sliding-window health monitors fail over Visa traffic from Bank A -> Bank B seamlessly", icon: "" },
+          { step: 4, title: "T+1 Batch Reconciliation", desc: "Reconciles internal Ledger against external Bank CSV/ISO settlement reports alerting any 1-cent drift", icon: "" }
         ]
       },
       codeDemo: {
@@ -574,12 +574,12 @@ CREATE TABLE ledger_entries (
         subtitle: "CDN Show Browse -> Waiting Room -> Redis Seat Lock TTL -> Postgres Confirm + Webhook",
         scenario: "Two concurrent fans attempt to lock Seat G12 for the same 7PM IMAX Show",
         nodes: [
-          { id: "users", name: "Concurrent Moviegoers", category: "client", icon: "🎟️", role: "Click seats & checkout", tech: "HTTPS / SSE Seat Map" },
-          { id: "queue", name: "Waiting Room / Rate Limit", category: "gateway", icon: "🚦", role: "Smooths Coldplay flash spikes", tech: "Edge Queue + Envoy" },
-          { id: "booking", name: "Booking & Lock Service", category: "compute", icon: "⚙️", role: "Atomic multi-seat lock check", tech: "Spring Boot / Go" },
-          { id: "redis", name: "Redis Distributed Seat Lock", category: "cache", icon: "⏱️", role: "10-min TTL temporary holds", tech: "Redis Cluster (Lua)" },
-          { id: "pg", name: "Show & Booking Ledger DB", category: "database", icon: "🗄️", role: "Final BOOKED ACID persistence", tech: "Sharded Postgres" },
-          { id: "pay", name: "Payment Gateway", category: "compute", icon: "💳", role: "Razorpay/Stripe + Webhook", tech: "HTTPS Callback" }
+          { id: "users", name: "Concurrent Moviegoers", category: "client", icon: "", role: "Click seats & checkout", tech: "HTTPS / SSE Seat Map" },
+          { id: "queue", name: "Waiting Room / Rate Limit", category: "gateway", icon: "", role: "Smooths Coldplay flash spikes", tech: "Edge Queue + Envoy" },
+          { id: "booking", name: "Booking & Lock Service", category: "compute", icon: "", role: "Atomic multi-seat lock check", tech: "Spring Boot / Go" },
+          { id: "redis", name: "Redis Distributed Seat Lock", category: "cache", icon: "", role: "10-min TTL temporary holds", tech: "Redis Cluster (Lua)" },
+          { id: "pg", name: "Show & Booking Ledger DB", category: "database", icon: "", role: "Final BOOKED ACID persistence", tech: "Sharded Postgres" },
+          { id: "pay", name: "Payment Gateway", category: "compute", icon: "", role: "Razorpay/Stripe + Webhook", tech: "HTTPS Callback" }
         ],
         connections: [
           { id: "c1", from: "users", to: "queue", label: "Enter Show + Live Seat Map (SSE)", protocol: "HTTPS", step: 1 },
@@ -596,10 +596,10 @@ CREATE TABLE ledger_entries (
         title: "18-Point BookMyShow HLD Blueprint",
         subtitle: "Multi-Seat Atomicity -> Waiting Room -> Expiry vs Webhook Race Guard",
         steps: [
-          { step: 1, title: "Read vs Write Isolation", desc: "95% browse traffic hits Redis/CDN (`showId` layout); writes touch ONLY specific `(show_id, seat_id)` locks", icon: "🎬" },
-          { step: 2, title: "Atomic Multi-Seat Lua", desc: "Locking 4 seats together MUST succeed atomically or release all 4 (never leave user holding 2 of 4!)", icon: "🔒", highlight: true },
-          { step: 3, title: "Expiry vs Slow Payment Race", desc: "If bank webhook arrives at 10m:05s after lock expired, check DB seat availability: assign or trigger instant auto-refund!", icon: "⚖️" },
-          { step: 4, title: "Sharding Strategy", desc: "Shard Postgres cleanly by `show_id` (or `city_id` + `show_id`)—single show never spans shards!", icon: "🧩" }
+          { step: 1, title: "Read vs Write Isolation", desc: "95% browse traffic hits Redis/CDN (`showId` layout); writes touch ONLY specific `(show_id, seat_id)` locks", icon: "" },
+          { step: 2, title: "Atomic Multi-Seat Lua", desc: "Locking 4 seats together MUST succeed atomically or release all 4 (never leave user holding 2 of 4!)", icon: "", highlight: true },
+          { step: 3, title: "Expiry vs Slow Payment Race", desc: "If bank webhook arrives at 10m:05s after lock expired, check DB seat availability: assign or trigger instant auto-refund!", icon: "" },
+          { step: 4, title: "Sharding Strategy", desc: "Shard Postgres cleanly by `show_id` (or `city_id` + `show_id`)—single show never spans shards!", icon: "" }
         ]
       },
       codeDemo: {

@@ -4,7 +4,7 @@ import { streamCodingSubTopic } from "./stream-coding";
 export const java8StreamsCategory: Category = {
   id: "java8-streams",
   title: "Stream API & Pipelines",
-  icon: "🌊",
+  icon: "",
   subTopics: [
     {
       id: "stream-fundamentals",
@@ -28,13 +28,13 @@ export const java8StreamsCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "📦",
+                  "icon": "",
                   "title": "Source Collection / Array / Generator",
                   "desc": "Holds data elements passively without computing intermediate copies"
                 },
                 {
                   "step": 2,
-                  "icon": "🔗",
+                  "icon": "",
                   "title": "Chain Lazy Intermediate Stages (filter -> map)",
                   "desc": "Zero execution occurs yet — only constructs pipeline stage descriptors",
                   "highlight": true
@@ -51,7 +51,7 @@ export const java8StreamsCategory: Category = {
                     "steps": [
                       {
                         "step": "T1",
-                        "icon": "⚡",
+                        "icon": "",
                         "title": "Each Element Flows Filter -> Map -> Accumulator",
                         "desc": "Avoids allocating wasted temporary Lists between stages"
                       }
@@ -65,7 +65,7 @@ export const java8StreamsCategory: Category = {
                     "steps": [
                       {
                         "step": "S1",
-                        "icon": "🏁",
+                        "icon": "",
                         "title": "Halts Pipeline Immediately After First Match",
                         "desc": "Remaining elements are never filtered or mapped!"
                       }
@@ -179,13 +179,13 @@ export const java8StreamsCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "😴",
+                  "icon": "",
                   "title": "filter() & map() Execute NOTHING Alone",
                   "desc": "Intermediate stages sit idle until a terminal op pulls data"
                 },
                 {
                   "step": 2,
-                  "icon": "⏩",
+                  "icon": "",
                   "title": "Terminal Op Pulls Elements One-at-a-Time Vertically",
                   "desc": "Item 1 checks filter -> if false drops immediately without ever running map()!",
                   "highlight": true
@@ -202,7 +202,7 @@ export const java8StreamsCategory: Category = {
                     "steps": [
                       {
                         "step": "E1",
-                        "icon": "🎯",
+                        "icon": "",
                         "title": "Stops Pulling Source Elements Immediately",
                         "desc": "Skips 999,990 remaining elements with zero wasted map() calls"
                       }
@@ -211,12 +211,12 @@ export const java8StreamsCategory: Category = {
                   {
                     "label": "Stateful Op Inserted Early (sorted / distinct)",
                     "color": "amber",
-                    "badgeText": "⚠ REQUIRES FULL BUFFER",
+                    "badgeText": "REQUIRES FULL BUFFER",
                     "description": "Blocks downstream short-circuit until collected",
                     "steps": [
                       {
                         "step": "B1",
-                        "icon": "⏳",
+                        "icon": "",
                         "title": "Must Drain Stream Before Yielding Sorted First Item",
                         "desc": "Place filter() / limit() BEFORE sorted() whenever possible!"
                       }

@@ -119,7 +119,7 @@ export default function DatabaseSchemaGrid({ content }: { content: string }) {
           {parsed.indexes.length > 0 && (
             <div className="sd-schema-meta-box">
               <div className="sd-schema-meta-title">
-                ⚡ {parsed.indexTitle || "Indexes"}
+                {parsed.indexTitle || "Indexes"}
               </div>
               <ol className="sd-schema-meta-list sd-schema-meta-ordered">
                 {parsed.indexes.map((item, idx) => (
@@ -132,7 +132,7 @@ export default function DatabaseSchemaGrid({ content }: { content: string }) {
           {parsed.evolutions.length > 0 && (
             <div className="sd-schema-meta-box sd-schema-meta-evo">
               <div className="sd-schema-meta-title">
-                📈 {parsed.evolutionTitle || "Traffic Evolution — Partitioning & Sharding"}
+                {parsed.evolutionTitle || "Traffic Evolution — Partitioning & Sharding"}
               </div>
               <ol className="sd-schema-meta-list sd-schema-evo-ordered">
                 {parsed.evolutions.map((item, idx) => (

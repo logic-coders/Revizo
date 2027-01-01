@@ -79,11 +79,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Parallel Gate Terminals -> API Gateway -> Spot Allocation Service -> Redis + PostgreSQL",
       "Car arrives at Gate 2 while 3 other gates process vehicles concurrently",
       [
-        { id: "gate", label: "Gate Terminal", icon: "🚧", tech: "IoT Scanner / ANPR", role: "Reads plate & vehicle type", action: "Captures license plate and sends POST /v1/parking/enter", protocol: "HTTPS", latency: "12ms" },
-        { id: "gw", label: "API Gateway", icon: "🛡️", tech: "Envoy / Kong", role: "Auth, TLS & rate limiting", action: "Routes request to nearest regional Parking Service pod", protocol: "gRPC", latency: "4ms" },
-        { id: "svc", label: "Parking Service", icon: "🅿️", tech: "Stateless Java Pods", role: "Spot allocation & billing", action: "Claims nearest spot atomically and issues ticket", protocol: "Lua / RESP", latency: "3ms" },
-        { id: "redis", label: "Redis Cluster", icon: "⚡", tech: "Redis Sorted Sets / Lua", role: "Live free-spot heaps", action: "Pops lowest-distance available spot ID atomically", protocol: "JDBC", latency: "2ms" },
-        { id: "db", label: "PostgreSQL", icon: "🗄️", tech: "Primary + Read Replica", role: "Durable tickets & payments", action: "Persists active Ticket row and payment ledger", latency: "6ms" },
+        { id: "gate", label: "Gate Terminal", icon: "", tech: "IoT Scanner / ANPR", role: "Reads plate & vehicle type", action: "Captures license plate and sends POST /v1/parking/enter", protocol: "HTTPS", latency: "12ms" },
+        { id: "gw", label: "API Gateway", icon: "", tech: "Envoy / Kong", role: "Auth, TLS & rate limiting", action: "Routes request to nearest regional Parking Service pod", protocol: "gRPC", latency: "4ms" },
+        { id: "svc", label: "Parking Service", icon: "", tech: "Stateless Java Pods", role: "Spot allocation & billing", action: "Claims nearest spot atomically and issues ticket", protocol: "Lua / RESP", latency: "3ms" },
+        { id: "redis", label: "Redis Cluster", icon: "", tech: "Redis Sorted Sets / Lua", role: "Live free-spot heaps", action: "Pops lowest-distance available spot ID atomically", protocol: "JDBC", latency: "2ms" },
+        { id: "db", label: "PostgreSQL", icon: "", tech: "Primary + Read Replica", role: "Durable tickets & payments", action: "Persists active Ticket row and payment ledger", latency: "6ms" },
       ]
     ),
     unifiedHld: {
@@ -147,11 +147,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Floor Panels -> Edge Controller -> Elevator Dispatch Engine -> Motor PLC + Telemetry DB",
       "User presses Floor 8 UP while Car B is ascending past Floor 5",
       [
-        { id: "panel", label: "Hall / Car Panel", icon: "🔘", tech: "Embedded IoT", role: "Captures hall & cabin requests", action: "Publishes HallCall(floor=8, dir=UP) over local bus", protocol: "MQTT / CAN", latency: "5ms" },
-        { id: "gw", label: "Building Edge Hub", icon: "🏢", tech: "Local K3s / Edge", role: "Low-latency local dispatch", action: "Forwards call to Dispatch Engine without cloud round-trip", protocol: "gRPC", latency: "2ms" },
-        { id: "disp", label: "Dispatch Service", icon: "🛗", tech: "Java State Engine", role: "Runs LOOK / SCAN scheduler", action: "Scores all cars and assigns Car B to stop at Floor 8", protocol: "WebSocket", latency: "3ms" },
-        { id: "plc", label: "Elevator PLC", icon: "⚙️", tech: "Motor Controller", role: "Executes safe door/motor ops", action: "Updates Car B target queue and acknowledges floor stop", protocol: "Kafka", latency: "4ms" },
-        { id: "tsdb", label: "TimescaleDB", icon: "📊", tech: "Telemetry & Audit", role: "Predictive maintenance logs", action: "Records wait times, trip counts, and motor health", latency: "5ms" },
+        { id: "panel", label: "Hall / Car Panel", icon: "", tech: "Embedded IoT", role: "Captures hall & cabin requests", action: "Publishes HallCall(floor=8, dir=UP) over local bus", protocol: "MQTT / CAN", latency: "5ms" },
+        { id: "gw", label: "Building Edge Hub", icon: "", tech: "Local K3s / Edge", role: "Low-latency local dispatch", action: "Forwards call to Dispatch Engine without cloud round-trip", protocol: "gRPC", latency: "2ms" },
+        { id: "disp", label: "Dispatch Service", icon: "", tech: "Java State Engine", role: "Runs LOOK / SCAN scheduler", action: "Scores all cars and assigns Car B to stop at Floor 8", protocol: "WebSocket", latency: "3ms" },
+        { id: "plc", label: "Elevator PLC", icon: "", tech: "Motor Controller", role: "Executes safe door/motor ops", action: "Updates Car B target queue and acknowledges floor stop", protocol: "Kafka", latency: "4ms" },
+        { id: "tsdb", label: "TimescaleDB", icon: "", tech: "Telemetry & Audit", role: "Predictive maintenance logs", action: "Records wait times, trip counts, and motor health", latency: "5ms" },
       ]
     ),
     unifiedHld: {
@@ -214,11 +214,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Clients -> WebSocket Gateway -> Matchmaking & Game Room Service -> Redis + PostgreSQL",
       "Two players join a ranked N x N room and play moves in real time",
       [
-        { id: "client", label: "Player Clients", icon: "🎮", tech: "Web / Mobile", role: "Sends move(r, c)", action: "Sends WebSocket MOVE frame", protocol: "WSS", latency: "15ms" },
-        { id: "wsgw", label: "WebSocket Gateway", icon: "🔌", tech: "Netty / Envoy", role: "Maintains sticky sessions", action: "Routes move to shard owning roomId", protocol: "gRPC", latency: "3ms" },
-        { id: "game", label: "Game Room Service", icon: "⚔️", tech: "Stateful Actor Pods", role: "Validates turns & O(1) win", action: "Applies move, checks O(1) row/col/diag counters", protocol: "RESP", latency: "1ms" },
-        { id: "redis", label: "Redis", icon: "⚡", tech: "Match Queue + State", role: "Active board snapshots", action: "Checkpoints board state for reconnects", protocol: "JDBC", latency: "2ms" },
-        { id: "pg", label: "PostgreSQL", icon: "🏆", tech: "Matches & ELO", role: "Durable match history", action: "Saves completed match result & updates ELO", latency: "6ms" },
+        { id: "client", label: "Player Clients", icon: "", tech: "Web / Mobile", role: "Sends move(r, c)", action: "Sends WebSocket MOVE frame", protocol: "WSS", latency: "15ms" },
+        { id: "wsgw", label: "WebSocket Gateway", icon: "", tech: "Netty / Envoy", role: "Maintains sticky sessions", action: "Routes move to shard owning roomId", protocol: "gRPC", latency: "3ms" },
+        { id: "game", label: "Game Room Service", icon: "", tech: "Stateful Actor Pods", role: "Validates turns & O(1) win", action: "Applies move, checks O(1) row/col/diag counters", protocol: "RESP", latency: "1ms" },
+        { id: "redis", label: "Redis", icon: "", tech: "Match Queue + State", role: "Active board snapshots", action: "Checkpoints board state for reconnects", protocol: "JDBC", latency: "2ms" },
+        { id: "pg", label: "PostgreSQL", icon: "", tech: "Matches & ELO", role: "Durable match history", action: "Saves completed match result & updates ELO", latency: "6ms" },
       ]
     ),
     unifiedHld: {
@@ -278,11 +278,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Players -> WebSocket Gateway -> Room Service -> Redis State + PostgreSQL History",
       "4 players roll dice in a shared real-time game room",
       [
-        { id: "p", label: "Player App", icon: "🎲", tech: "Web / Mobile", role: "Triggers ROLL_DICE", action: "Sends roll request over WebSocket", protocol: "WSS", latency: "15ms" },
-        { id: "gw", label: "WS Gateway", icon: "🔌", tech: "Envoy / Netty", role: "Routes by roomId", action: "Forwards to authoritative Game Room", protocol: "gRPC", latency: "3ms" },
-        { id: "svc", label: "Room Service", icon: "🐍", tech: "Java Game Engine", role: "Server-side RNG & jumps", action: "Rolls dice, applies snake/ladder jump, advances turn", protocol: "RESP", latency: "2ms" },
-        { id: "redis", label: "Redis", icon: "⚡", tech: "Room Snapshot", role: "Stores positions & turn", action: "Persists turn state for reconnects", protocol: "JDBC", latency: "2ms" },
-        { id: "db", label: "PostgreSQL", icon: "🗄️", tech: "Match Archive", role: "Winner & stats", action: "Writes final rankings on game completion", latency: "5ms" },
+        { id: "p", label: "Player App", icon: "", tech: "Web / Mobile", role: "Triggers ROLL_DICE", action: "Sends roll request over WebSocket", protocol: "WSS", latency: "15ms" },
+        { id: "gw", label: "WS Gateway", icon: "", tech: "Envoy / Netty", role: "Routes by roomId", action: "Forwards to authoritative Game Room", protocol: "gRPC", latency: "3ms" },
+        { id: "svc", label: "Room Service", icon: "", tech: "Java Game Engine", role: "Server-side RNG & jumps", action: "Rolls dice, applies snake/ladder jump, advances turn", protocol: "RESP", latency: "2ms" },
+        { id: "redis", label: "Redis", icon: "", tech: "Room Snapshot", role: "Stores positions & turn", action: "Persists turn state for reconnects", protocol: "JDBC", latency: "2ms" },
+        { id: "db", label: "PostgreSQL", icon: "", tech: "Match Archive", role: "Winner & stats", action: "Writes final rankings on game completion", latency: "5ms" },
       ]
     ),
     unifiedHld: {
@@ -339,11 +339,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Mobile App -> API Gateway -> Expense & Ledger Service -> PostgreSQL + Redis + Kafka",
       "User adds a ₹3,000 dinner split among 4 friends and runs debt simplification",
       [
-        { id: "app", label: "Mobile Client", icon: "📱", tech: "iOS / Android", role: "Submits expense & settles", action: "Sends POST /v1/expenses with Idempotency-Key", protocol: "HTTPS", latency: "20ms" },
-        { id: "gw", label: "API Gateway", icon: "🛡️", tech: "Kong / Envoy", role: "JWT Auth & Rate Limit", action: "Validates user token and routes to Expense Service", protocol: "gRPC", latency: "4ms" },
-        { id: "exp", label: "Expense Service", icon: "💸", tech: "Java / Spring Boot", role: "Validates splits & balances", action: "Computes net deltas and runs ACID balance update", protocol: "JDBC", latency: "8ms" },
-        { id: "pg", label: "PostgreSQL", icon: "🗄️", tech: "Sharded by group_id", role: "Immutable ledger & balances", action: "Writes Expense, Splits, and NetBalances atomically", protocol: "Kafka", latency: "6ms" },
-        { id: "notif", label: "Notification Worker", icon: "🔔", tech: "Kafka Consumer", role: "Async push/email alerts", action: "Pushes 'You owe Alice ₹750' notification", latency: "15ms" },
+        { id: "app", label: "Mobile Client", icon: "", tech: "iOS / Android", role: "Submits expense & settles", action: "Sends POST /v1/expenses with Idempotency-Key", protocol: "HTTPS", latency: "20ms" },
+        { id: "gw", label: "API Gateway", icon: "", tech: "Kong / Envoy", role: "JWT Auth & Rate Limit", action: "Validates user token and routes to Expense Service", protocol: "gRPC", latency: "4ms" },
+        { id: "exp", label: "Expense Service", icon: "", tech: "Java / Spring Boot", role: "Validates splits & balances", action: "Computes net deltas and runs ACID balance update", protocol: "JDBC", latency: "8ms" },
+        { id: "pg", label: "PostgreSQL", icon: "", tech: "Sharded by group_id", role: "Immutable ledger & balances", action: "Writes Expense, Splits, and NetBalances atomically", protocol: "Kafka", latency: "6ms" },
+        { id: "notif", label: "Notification Worker", icon: "", tech: "Kafka Consumer", role: "Async push/email alerts", action: "Pushes 'You owe Alice ₹750' notification", latency: "15ms" },
       ]
     ),
     unifiedHld: {
@@ -403,11 +403,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "App Logger (Async RingBuffer) -> FluentBit Agent -> Kafka -> OpenSearch / S3",
       "Application logs 50k events/sec without blocking request threads",
       [
-        { id: "app", label: "App Thread", icon: "📝", tech: "Java SLF4J/Log4j2", role: "Emits structured log", action: "Pushes LogEvent to lock-free LMAX Disruptor buffer", protocol: "In-Memory", latency: "<1µs" },
-        { id: "sink", label: "Async Appender", icon: "📤", tech: "Background Flusher", role: "Formats & batches to disk", action: "Serializes JSON and writes to rotating local log file", protocol: "File Tail", latency: "1ms" },
-        { id: "agent", label: "FluentBit Agent", icon: "🚚", tech: "DaemonSet", role: "Tails files & adds k8s meta", action: "Streams compressed log batches to Kafka", protocol: "TCP / TLS", latency: "5ms" },
-        { id: "kafka", label: "Kafka", icon: "📨", tech: "Log Ingestion Topic", role: "Buffers traffic spikes", action: "Absorbs bursty logs with backpressure control", protocol: "Consumer", latency: "4ms" },
-        { id: "os", label: "OpenSearch + S3", icon: "🔍", tech: "Hot Index + Cold Archive", role: "Full-text search & audit", action: "Indexes 14 days hot logs and archives older to S3", latency: "15ms" },
+        { id: "app", label: "App Thread", icon: "", tech: "Java SLF4J/Log4j2", role: "Emits structured log", action: "Pushes LogEvent to lock-free LMAX Disruptor buffer", protocol: "In-Memory", latency: "<1µs" },
+        { id: "sink", label: "Async Appender", icon: "", tech: "Background Flusher", role: "Formats & batches to disk", action: "Serializes JSON and writes to rotating local log file", protocol: "File Tail", latency: "1ms" },
+        { id: "agent", label: "FluentBit Agent", icon: "", tech: "DaemonSet", role: "Tails files & adds k8s meta", action: "Streams compressed log batches to Kafka", protocol: "TCP / TLS", latency: "5ms" },
+        { id: "kafka", label: "Kafka", icon: "", tech: "Log Ingestion Topic", role: "Buffers traffic spikes", action: "Absorbs bursty logs with backpressure control", protocol: "Consumer", latency: "4ms" },
+        { id: "os", label: "OpenSearch + S3", icon: "", tech: "Hot Index + Cold Archive", role: "Full-text search & audit", action: "Indexes 14 days hot logs and archives older to S3", latency: "15ms" },
       ]
     ),
     unifiedHld: {
@@ -466,10 +466,10 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Clients -> Smart Client (Consistent Hash Ring) -> Cache Shard Nodes -> AOF/Snapshot",
       "Application reads/writes hot keys with O(1) LRU eviction and TTL",
       [
-        { id: "cli", label: "App Client", icon: "💻", tech: "Smart Cache SDK", role: "Hashes key on ring", action: "Computes MurmurHash(key) to pick owning shard", protocol: "TCP / RESP", latency: "1ms" },
-        { id: "node", label: "Cache Node", icon: "⚡", tech: "Single-Threaded Event Loop", role: "O(1) HashMap + DLL LRU", action: "Executes GET/SET and evicts LRU tail if full", protocol: "Async", latency: "<1ms" },
-        { id: "rep", label: "Replica Node", icon: "🪞", tech: "Async Replication", role: "Warm standby failover", action: "Applies replication stream from primary shard", protocol: "Disk", latency: "2ms" },
-        { id: "snap", label: "AOF / RDB", icon: "💾", tech: "NVMe Snapshot", role: "Crash recovery", action: "Periodically persists snapshot for fast warm-up", latency: "5ms" },
+        { id: "cli", label: "App Client", icon: "", tech: "Smart Cache SDK", role: "Hashes key on ring", action: "Computes MurmurHash(key) to pick owning shard", protocol: "TCP / RESP", latency: "1ms" },
+        { id: "node", label: "Cache Node", icon: "", tech: "Single-Threaded Event Loop", role: "O(1) HashMap + DLL LRU", action: "Executes GET/SET and evicts LRU tail if full", protocol: "Async", latency: "<1ms" },
+        { id: "rep", label: "Replica Node", icon: "", tech: "Async Replication", role: "Warm standby failover", action: "Applies replication stream from primary shard", protocol: "Disk", latency: "2ms" },
+        { id: "snap", label: "AOF / RDB", icon: "", tech: "NVMe Snapshot", role: "Crash recovery", action: "Periodically persists snapshot for fast warm-up", latency: "5ms" },
       ]
     ),
     unifiedHld: {
@@ -527,10 +527,10 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Scorer Console -> Match Ingestion API -> Kafka -> Score Processor -> Redis + WebSocket/SSE",
       "Live ball-by-ball commentary pushed to 5M concurrent fans",
       [
-        { id: "sc", label: "Match Scorer", icon: "🏏", tech: "Official Console", role: "Inputs ball outcome", action: "Submits BallEvent(runs=6, bowler, batter)", protocol: "HTTPS", latency: "15ms" },
-        { id: "ing", label: "Ingestion Service", icon: "📥", tech: "Spring Boot", role: "Validates & persists ball", action: "Writes authoritative ball row and emits to Kafka", protocol: "Kafka", latency: "6ms" },
-        { id: "proc", label: "Score Processor", icon: "⚙️", tech: "Stream Consumer", role: "Computes run rate & stats", action: "Updates live scorecard snapshot in Redis", protocol: "RESP", latency: "3ms" },
-        { id: "edge", label: "Edge SSE / CDN", icon: "📡", tech: "Cloudflare / Akamai + WSS", role: "Fans out to 5M viewers", action: "Pushes live ball delta to millions of subscribers", protocol: "SSE / WSS", latency: "10ms" },
+        { id: "sc", label: "Match Scorer", icon: "", tech: "Official Console", role: "Inputs ball outcome", action: "Submits BallEvent(runs=6, bowler, batter)", protocol: "HTTPS", latency: "15ms" },
+        { id: "ing", label: "Ingestion Service", icon: "", tech: "Spring Boot", role: "Validates & persists ball", action: "Writes authoritative ball row and emits to Kafka", protocol: "Kafka", latency: "6ms" },
+        { id: "proc", label: "Score Processor", icon: "", tech: "Stream Consumer", role: "Computes run rate & stats", action: "Updates live scorecard snapshot in Redis", protocol: "RESP", latency: "3ms" },
+        { id: "edge", label: "Edge SSE / CDN", icon: "", tech: "Cloudflare / Akamai + WSS", role: "Fans out to 5M viewers", action: "Pushes live ball delta to millions of subscribers", protocol: "SSE / WSS", latency: "10ms" },
       ]
     ),
     unifiedHld: {
@@ -588,10 +588,10 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "ATM Terminal -> Bank Switch / API Gateway -> Core Ledger + Fraud Check -> Account DB",
       "Customer inserts card, enters PIN, and withdraws ₹5,000",
       [
-        { id: "atm", label: "ATM Terminal", icon: "🏧", tech: "Hardware + Cash Dispenser", role: "Runs local ATM FSM", action: "Reads EMV chip, encrypts PIN block, sends request", protocol: "ISO-8583 / TLS", latency: "15ms" },
-        { id: "sw", label: "Bank Switch / GW", icon: "🔀", tech: "mTLS Gateway", role: "Routes to issuing bank", action: "Validates HSM PIN block and routes to Core Banking", protocol: "gRPC", latency: "8ms" },
-        { id: "core", label: "Core Banking Svc", icon: "🏦", tech: "ACID Ledger", role: "Checks balance & debits", action: "Debits account with idempotencyKey in SERIALIZABLE TX", protocol: "JDBC", latency: "12ms" },
-        { id: "db", label: "Ledger DB", icon: "🗄️", tech: "Synchronous Multi-AZ", role: "Double-entry ledger", action: "Commits debit + ATM cash-cassette audit record", latency: "8ms" },
+        { id: "atm", label: "ATM Terminal", icon: "", tech: "Hardware + Cash Dispenser", role: "Runs local ATM FSM", action: "Reads EMV chip, encrypts PIN block, sends request", protocol: "ISO-8583 / TLS", latency: "15ms" },
+        { id: "sw", label: "Bank Switch / GW", icon: "", tech: "mTLS Gateway", role: "Routes to issuing bank", action: "Validates HSM PIN block and routes to Core Banking", protocol: "gRPC", latency: "8ms" },
+        { id: "core", label: "Core Banking Svc", icon: "", tech: "ACID Ledger", role: "Checks balance & debits", action: "Debits account with idempotencyKey in SERIALIZABLE TX", protocol: "JDBC", latency: "12ms" },
+        { id: "db", label: "Ledger DB", icon: "", tech: "Synchronous Multi-AZ", role: "Double-entry ledger", action: "Commits debit + ATM cash-cassette audit record", latency: "8ms" },
       ]
     ),
     unifiedHld: {
@@ -649,11 +649,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Librarian / Kiosk -> API Gateway -> Catalog & Circulation Service -> Elasticsearch + PostgreSQL",
       "Member searches books, borrows a barcode copy, and receives due-date reminders",
       [
-        { id: "ui", label: "Kiosk / Web App", icon: "📚", tech: "React / Scanner", role: "Barcode scan & search", action: "Sends checkout(memberId, barcode)", protocol: "HTTPS", latency: "15ms" },
-        { id: "gw", label: "API Gateway", icon: "🛡️", tech: "Envoy / Kong", role: "Auth & routing", action: "Routes search to Catalog and loans to Circulation", protocol: "gRPC", latency: "4ms" },
-        { id: "circ", label: "Circulation Service", icon: "🔖", tech: "Spring Boot", role: "Loans, holds & fines", action: "Locks BookItem row and creates Loan record", protocol: "JDBC", latency: "7ms" },
-        { id: "pg", label: "PostgreSQL", icon: "🗄️", tech: "ACID DB", role: "BookItems, Loans, Fines", action: "Updates BookItem status=LOANED atomically", protocol: "Kafka", latency: "5ms" },
-        { id: "es", label: "Elasticsearch", icon: "🔍", tech: "Catalog Index", role: "Title/Author/ISBN search", action: "Serves full-text catalog search in <20ms", latency: "8ms" },
+        { id: "ui", label: "Kiosk / Web App", icon: "", tech: "React / Scanner", role: "Barcode scan & search", action: "Sends checkout(memberId, barcode)", protocol: "HTTPS", latency: "15ms" },
+        { id: "gw", label: "API Gateway", icon: "", tech: "Envoy / Kong", role: "Auth & routing", action: "Routes search to Catalog and loans to Circulation", protocol: "gRPC", latency: "4ms" },
+        { id: "circ", label: "Circulation Service", icon: "", tech: "Spring Boot", role: "Loans, holds & fines", action: "Locks BookItem row and creates Loan record", protocol: "JDBC", latency: "7ms" },
+        { id: "pg", label: "PostgreSQL", icon: "", tech: "ACID DB", role: "BookItems, Loans, Fines", action: "Updates BookItem status=LOANED atomically", protocol: "Kafka", latency: "5ms" },
+        { id: "es", label: "Elasticsearch", icon: "", tech: "Catalog Index", role: "Title/Author/ISBN search", action: "Serves full-text catalog search in <20ms", latency: "8ms" },
       ]
     ),
     unifiedHld: {
@@ -711,11 +711,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Players -> WebSocket Gateway -> Stateful Game Engine -> Redis + PostgreSQL",
       "Two players play a blitz 5+0 chess match with server-validated moves and clocks",
       [
-        { id: "p", label: "Player Client", icon: "♟️", tech: "Web / Mobile", role: "Submits move(from, to)", action: "Sends move over WebSocket with client timestamp", protocol: "WSS", latency: "15ms" },
-        { id: "gw", label: "WS Gateway", icon: "🔌", tech: "Envoy / Netty", role: "Routes to game shard", action: "Forwards move to authoritative Game pod", protocol: "gRPC", latency: "3ms" },
-        { id: "eng", label: "Chess Engine Pod", icon: "👑", tech: "Java Game Actor", role: "Validates legal moves & clock", action: "Validates piece rule, check/mate, updates clock", protocol: "RESP", latency: "2ms" },
-        { id: "redis", label: "Redis", icon: "⚡", tech: "Active Board + Clock", role: "Live FEN & move list", action: "Stores FEN snapshot for instant reconnect", protocol: "JDBC", latency: "2ms" },
-        { id: "pg", label: "PostgreSQL", icon: "🗄️", tech: "PGN Archive", role: "Game history & ELO", action: "Persists PGN moves and updates Glicko-2 ratings", latency: "6ms" },
+        { id: "p", label: "Player Client", icon: "", tech: "Web / Mobile", role: "Submits move(from, to)", action: "Sends move over WebSocket with client timestamp", protocol: "WSS", latency: "15ms" },
+        { id: "gw", label: "WS Gateway", icon: "", tech: "Envoy / Netty", role: "Routes to game shard", action: "Forwards move to authoritative Game pod", protocol: "gRPC", latency: "3ms" },
+        { id: "eng", label: "Chess Engine Pod", icon: "", tech: "Java Game Actor", role: "Validates legal moves & clock", action: "Validates piece rule, check/mate, updates clock", protocol: "RESP", latency: "2ms" },
+        { id: "redis", label: "Redis", icon: "", tech: "Active Board + Clock", role: "Live FEN & move list", action: "Stores FEN snapshot for instant reconnect", protocol: "JDBC", latency: "2ms" },
+        { id: "pg", label: "PostgreSQL", icon: "", tech: "PGN Archive", role: "Game history & ELO", action: "Persists PGN moves and updates Glicko-2 ratings", latency: "6ms" },
       ]
     ),
     unifiedHld: {
@@ -773,10 +773,10 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Vending Kiosk -> IoT Gateway -> Inventory & Payment Service -> PostgreSQL + Kafka",
       "Customer selects snack B4, pays via UPI/card, and machine dispenses item",
       [
-        { id: "kiosk", label: "Vending Kiosk", icon: "🥤", tech: "Embedded Linux + Coil", role: "Runs local State Machine", action: "Accepts selection/payment and drives dispenser motor", protocol: "MQTT / HTTPS", latency: "15ms" },
-        { id: "gw", label: "IoT API Gateway", icon: "🛡️", tech: "AWS IoT / Envoy", role: "mTLS device auth", action: "Forwards payment auth & telemetry", protocol: "gRPC", latency: "5ms" },
-        { id: "pay", label: "Payment & Fleet Svc", icon: "💳", tech: "Spring Boot", role: "PSP charge & stock sync", action: "Authorizes UPI/card and decrements rack inventory", protocol: "JDBC", latency: "12ms" },
-        { id: "db", label: "PostgreSQL + Kafka", icon: "🗄️", tech: "Fleet Inventory", role: "Sales & restock alerts", action: "Logs sale and triggers restock alert if rack < 20%", latency: "6ms" },
+        { id: "kiosk", label: "Vending Kiosk", icon: "", tech: "Embedded Linux + Coil", role: "Runs local State Machine", action: "Accepts selection/payment and drives dispenser motor", protocol: "MQTT / HTTPS", latency: "15ms" },
+        { id: "gw", label: "IoT API Gateway", icon: "", tech: "AWS IoT / Envoy", role: "mTLS device auth", action: "Forwards payment auth & telemetry", protocol: "gRPC", latency: "5ms" },
+        { id: "pay", label: "Payment & Fleet Svc", icon: "", tech: "Spring Boot", role: "PSP charge & stock sync", action: "Authorizes UPI/card and decrements rack inventory", protocol: "JDBC", latency: "12ms" },
+        { id: "db", label: "PostgreSQL + Kafka", icon: "", tech: "Fleet Inventory", role: "Sales & restock alerts", action: "Logs sale and triggers restock alert if rack < 20%", latency: "6ms" },
       ]
     ),
     unifiedHld: {
@@ -832,11 +832,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Customer App -> API Gateway -> Fleet & Reservation Service -> PostgreSQL + Redis + Kafka",
       "Customer searches available SUVs for Oct 10-14 and reserves one atomically",
       [
-        { id: "app", label: "Customer App", icon: "🚗", tech: "Web / Mobile", role: "Searches & books vehicles", action: "Sends GET /cars?city=BLR&from=...&to=...", protocol: "HTTPS", latency: "15ms" },
-        { id: "gw", label: "API Gateway", icon: "🛡️", tech: "Kong / Envoy", role: "Auth & routing", action: "Routes search and booking calls", protocol: "gRPC", latency: "4ms" },
-        { id: "res", label: "Reservation Service", icon: "📅", tech: "Spring Boot", role: "Prevents double-booking", action: "Uses PostgreSQL exclusion constraint on date range", protocol: "JDBC", latency: "9ms" },
-        { id: "pg", label: "PostgreSQL", icon: "🗄️", tech: "GiST Range Index", role: "Vehicles & bookings", action: "Enforces non-overlapping [start, end) per vehicle_id", protocol: "Kafka", latency: "7ms" },
-        { id: "notif", label: "Reminder Worker", icon: "🔔", tech: "Kafka Consumer", role: "Pickup & late-fee alerts", action: "Sends booking confirmation & return reminders", latency: "10ms" },
+        { id: "app", label: "Customer App", icon: "", tech: "Web / Mobile", role: "Searches & books vehicles", action: "Sends GET /cars?city=BLR&from=...&to=...", protocol: "HTTPS", latency: "15ms" },
+        { id: "gw", label: "API Gateway", icon: "", tech: "Kong / Envoy", role: "Auth & routing", action: "Routes search and booking calls", protocol: "gRPC", latency: "4ms" },
+        { id: "res", label: "Reservation Service", icon: "", tech: "Spring Boot", role: "Prevents double-booking", action: "Uses PostgreSQL exclusion constraint on date range", protocol: "JDBC", latency: "9ms" },
+        { id: "pg", label: "PostgreSQL", icon: "", tech: "GiST Range Index", role: "Vehicles & bookings", action: "Enforces non-overlapping [start, end) per vehicle_id", protocol: "Kafka", latency: "7ms" },
+        { id: "notif", label: "Reminder Worker", icon: "", tech: "Kafka Consumer", role: "Pickup & late-fee alerts", action: "Sends booking confirmation & return reminders", latency: "10ms" },
       ]
     ),
     unifiedHld: {
@@ -893,11 +893,11 @@ export const lldToHldEnrichments: Record<string, UnifiedPracticePatch> = {
       "Traveler App -> API Gateway -> Inventory & Booking Service -> PostgreSQL + Redis + Kafka",
       "Guest searches rooms for Dec 20-23 and books a Deluxe Suite",
       [
-        { id: "app", label: "Traveler App", icon: "🏨", tech: "Web / Mobile", role: "Searches & books rooms", action: "Sends GET /hotels/search and POST /bookings", protocol: "HTTPS", latency: "18ms" },
-        { id: "gw", label: "API Gateway", icon: "🛡️", tech: "Envoy / Kong", role: "Auth & rate limiting", action: "Routes search and checkout requests", protocol: "gRPC", latency: "4ms" },
-        { id: "bk", label: "Booking Service", icon: "🛎️", tech: "Spring Boot", role: "Inventory lock & payment", action: "Decrements nightly room_type inventory atomically", protocol: "JDBC", latency: "9ms" },
-        { id: "pg", label: "PostgreSQL", icon: "🗄️", tech: "Sharded by hotel_id", role: "Nightly inventory & bookings", action: "Updates room_inventory(hotel_id, type, date) >= 1", protocol: "Kafka", latency: "7ms" },
-        { id: "es", label: "Elasticsearch", icon: "🔍", tech: "Geo + Filter Search", role: "Hotel discovery", action: "Serves city/price/amenity search queries", latency: "10ms" },
+        { id: "app", label: "Traveler App", icon: "", tech: "Web / Mobile", role: "Searches & books rooms", action: "Sends GET /hotels/search and POST /bookings", protocol: "HTTPS", latency: "18ms" },
+        { id: "gw", label: "API Gateway", icon: "", tech: "Envoy / Kong", role: "Auth & rate limiting", action: "Routes search and checkout requests", protocol: "gRPC", latency: "4ms" },
+        { id: "bk", label: "Booking Service", icon: "", tech: "Spring Boot", role: "Inventory lock & payment", action: "Decrements nightly room_type inventory atomically", protocol: "JDBC", latency: "9ms" },
+        { id: "pg", label: "PostgreSQL", icon: "", tech: "Sharded by hotel_id", role: "Nightly inventory & bookings", action: "Updates room_inventory(hotel_id, type, date) >= 1", protocol: "Kafka", latency: "7ms" },
+        { id: "es", label: "Elasticsearch", icon: "", tech: "Geo + Filter Search", role: "Hotel discovery", action: "Serves city/price/amenity search queries", latency: "10ms" },
       ]
     ),
     unifiedHld: {

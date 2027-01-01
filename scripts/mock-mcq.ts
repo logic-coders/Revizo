@@ -105,4 +105,4 @@ fs.mkdirSync(outputDir, { recursive: true });
 const filePath = path.join(outputDir, "spring-boot-auto-configuration.json");
 fs.writeFileSync(filePath, JSON.stringify(mcqs, null, 2));
 
-console.log(`✅ Saved 5 Mock MCQs to ${filePath}`);
+console.log(`✓ Saved 5 Mock MCQs to ${filePath}`);

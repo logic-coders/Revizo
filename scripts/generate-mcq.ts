@@ -100,7 +100,7 @@ async function runMCQGeneration(subject: string, subtopic: string) {
     const filePath = path.join(outputDir, `${subject.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${safeSlug}.json`);
     
     fs.writeFileSync(filePath, JSON.stringify(questions, null, 2));
-    console.log(`✅ Generated ${questions.length} MCQs and saved to ${filePath}`);
+    console.log(`✓ Generated ${questions.length} MCQs and saved to ${filePath}`);
 
   } catch (error) {
     console.error("Failed to generate MCQs:", error);

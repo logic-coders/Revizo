@@ -22,11 +22,11 @@ export const hldCaseStudiesPart3: Question[] = [
         subtitle: "Desktop Client -> Block Dedup Presign -> S3 Blobs -> Metadata ACID DB -> Sync Notification Push",
         scenario: "User edits 200KB inside a 100MB archive and syncs instantly to 2 other laptops",
         nodes: [
-          { id: "laptopA", name: "Desktop Sync Agent A", category: "client", icon: "💻", role: "Chunks 4MB blocks & computes SHA-256", tech: "Watcher + SQLite" },
-          { id: "api", name: "Block & Metadata API", category: "compute", icon: "⚙️", role: "Checks missing hashes & commits manifest", tech: "gRPC / HTTPS" },
-          { id: "meta", name: "File Tree Metadata DB", category: "database", icon: "🗄️", role: "Versions, block_ids[], ACLs", tech: "Sharded Postgres / Spanner" },
-          { id: "s3", name: "Chunk Block Storage", category: "storage", icon: "📦", role: "Immutable compressed chunk blobs", tech: "S3 + KMS" },
-          { id: "sync", name: "Sync Notification Hub", category: "queue", icon: "🔔", role: "Long-Poll / WS delta push", tech: "Kafka + Redis + WS" }
+          { id: "laptopA", name: "Desktop Sync Agent A", category: "client", icon: "", role: "Chunks 4MB blocks & computes SHA-256", tech: "Watcher + SQLite" },
+          { id: "api", name: "Block & Metadata API", category: "compute", icon: "", role: "Checks missing hashes & commits manifest", tech: "gRPC / HTTPS" },
+          { id: "meta", name: "File Tree Metadata DB", category: "database", icon: "", role: "Versions, block_ids[], ACLs", tech: "Sharded Postgres / Spanner" },
+          { id: "s3", name: "Chunk Block Storage", category: "storage", icon: "", role: "Immutable compressed chunk blobs", tech: "S3 + KMS" },
+          { id: "sync", name: "Sync Notification Hub", category: "queue", icon: "", role: "Long-Poll / WS delta push", tech: "Kafka + Redis + WS" }
         ],
         connections: [
           { id: "c1", from: "laptopA", to: "api", label: "Check needed SHA-256 block hashes", protocol: "gRPC", step: 1 },
@@ -44,10 +44,10 @@ export const hldCaseStudiesPart3: Question[] = [
         title: "18-Point File Storage & Sync Pillars",
         subtitle: "50M DAU -> 4MB Chunking -> Content-Addressed Dedup -> Optimistic Conflict Forking",
         steps: [
-          { step: 1, title: "Metadata vs Blob Split", desc: "Tiny transactional File Manifests live in ACID SQL; Petabytes of compressed chunks live in S3/Cold Storage", icon: "🗂️", highlight: true },
-          { step: 2, title: "Content-Addressed Deduplication", desc: "Key chunks by `SHA-256(content)`—re-uploads, copies & identical templates take 0 extra S3 bytes!", icon: "🧬" },
-          { step: 3, title: "Optimistic Locking Conflicts", desc: "Compare-And-Swap (`expected_version`) rejects silent overwrites cleanly by saving both branches", icon: "🔀" },
-          { step: 4, title: "Garbage Collection Safety", desc: "Never delete S3 chunk immediately on file delete—reference-count asynchronously after 30-day Trash retention", icon: "♻️" }
+          { step: 1, title: "Metadata vs Blob Split", desc: "Tiny transactional File Manifests live in ACID SQL; Petabytes of compressed chunks live in S3/Cold Storage", icon: "", highlight: true },
+          { step: 2, title: "Content-Addressed Deduplication", desc: "Key chunks by `SHA-256(content)`—re-uploads, copies & identical templates take 0 extra S3 bytes!", icon: "" },
+          { step: 3, title: "Optimistic Locking Conflicts", desc: "Compare-And-Swap (`expected_version`) rejects silent overwrites cleanly by saving both branches", icon: "" },
+          { step: 4, title: "Garbage Collection Safety", desc: "Never delete S3 chunk immediately on file delete—reference-count asynchronously after 30-day Trash retention", icon: "" }
         ]
       },
       codeDemo: {
@@ -108,11 +108,11 @@ CREATE TABLE file_versions (
         subtitle: "CDN / Debounced Prefix Query (<20ms) vs Kafka Search Logs -> Flink Trend Builder -> Blue-Green Trie Swap",
         scenario: "User types 'syste...' while 500k search queries/sec continuously update trending scores",
         nodes: [
-          { id: "browser", name: "Debounced Search Bar", category: "client", icon: "⌨️", role: "50-100ms debounce + local LRU", tech: "HTTPS GET" },
-          { id: "cdn", name: "Edge CDN / LB", category: "edge", icon: "🌍", role: "Caches ultra-hot 1-2 char prefixes", tech: "Cloudflare" },
-          { id: "trie", name: "Prefix Shard Servers (RAM)", category: "cache", icon: "🌳", role: "Stores precomputed Top-K Trie nodes", tech: "In-Memory Shard Ring" },
-          { id: "kafka", name: "Search Log Stream", category: "queue", icon: "📨", role: "Captures query + click events", tech: "Kafka" },
-          { id: "builder", name: "Offline Trie Aggregator", category: "compute", icon: "⚙️", role: "Exponential decay + profanity filter", tech: "Flink / Spark -> S3" }
+          { id: "browser", name: "Debounced Search Bar", category: "client", icon: "", role: "50-100ms debounce + local LRU", tech: "HTTPS GET" },
+          { id: "cdn", name: "Edge CDN / LB", category: "edge", icon: "", role: "Caches ultra-hot 1-2 char prefixes", tech: "Cloudflare" },
+          { id: "trie", name: "Prefix Shard Servers (RAM)", category: "cache", icon: "", role: "Stores precomputed Top-K Trie nodes", tech: "In-Memory Shard Ring" },
+          { id: "kafka", name: "Search Log Stream", category: "queue", icon: "", role: "Captures query + click events", tech: "Kafka" },
+          { id: "builder", name: "Offline Trie Aggregator", category: "compute", icon: "", role: "Exponential decay + profanity filter", tech: "Flink / Spark -> S3" }
         ],
         connections: [
           { id: "c1", from: "browser", to: "cdn", label: "GET /suggest?q=sys", protocol: "HTTPS", step: 1, highlight: true },
@@ -130,10 +130,10 @@ CREATE TABLE file_versions (
         title: "18-Point Search Autocomplete Pillars",
         subtitle: "250k Read QPS -> Precomputed Top-K Nodes -> Unskewed Prefix Range Sharding -> Trend Decay",
         steps: [
-          { step: 1, title: "Capacity Math", desc: "50M users * 10 searches/day * 5 keystrokes ≈ 2.5B req/day (~30k avg, 100k+ peak QPS); 50-char prefix cap", icon: "🧮" },
-          { step: 2, title: "O(L) / O(1) Top-K Storage", desc: "Caching top-10 strings inside EVERY Trie node makes retrieval constant-time (<5ms!) at ~2GB total RAM!", icon: "⚡", highlight: true },
-          { step: 3, title: "Smart Prefix Sharding", desc: "Don't hash naive A-Z equally ('S' >> 'X')! Analyze historical prefix distribution to split ('sa..sm', 'sn..sz', 'x..z')", icon: "🧩" },
-          { step: 4, title: "Safety & Profanity Filtering", desc: "Apply blocklist rules DURING offline Trie compilation rather than expensive runtime filtering", icon: "🛡️" }
+          { step: 1, title: "Capacity Math", desc: "50M users * 10 searches/day * 5 keystrokes ≈ 2.5B req/day (~30k avg, 100k+ peak QPS); 50-char prefix cap", icon: "" },
+          { step: 2, title: "O(L) / O(1) Top-K Storage", desc: "Caching top-10 strings inside EVERY Trie node makes retrieval constant-time (<5ms!) at ~2GB total RAM!", icon: "", highlight: true },
+          { step: 3, title: "Smart Prefix Sharding", desc: "Don't hash naive A-Z equally ('S' >> 'X')! Analyze historical prefix distribution to split ('sa..sm', 'sn..sz', 'x..z')", icon: "" },
+          { step: 4, title: "Safety & Profanity Filtering", desc: "Apply blocklist rules DURING offline Trie compilation rather than expensive runtime filtering", icon: "" }
         ]
       },
       codeDemo: {
@@ -192,11 +192,11 @@ score(query) = alpha * recent_15m_count + (1 - alpha) * historical_decayed_score
         subtitle: "Feed Aggregator -> Social Cache + Vector Retrieval -> Feature Store + ML Ranker -> Post Hydration",
         scenario: "User opens LinkedIn/Facebook home feed needing top 20 personalized stories under 200ms",
         nodes: [
-          { id: "client", name: "Web / Mobile Client", category: "client", icon: "📰", role: "Passes opaque feed cursor", tech: "HTTPS" },
-          { id: "orch", name: "Feed Orchestrator", category: "compute", icon: "⚙️", role: "Merges sources & orchestrates SLA", tech: "Async Fan-out" },
-          { id: "cand", name: "Graph & Vector Candidates", category: "cache", icon: "🎯", role: "Fetches ~1k friend + AI posts", tech: "Redis + Milvus/FAISS" },
-          { id: "rank", name: "ML Ranker + Feature Store", category: "compute", icon: "🧠", role: "Batch predicts P(engage) <40ms", tech: "Triton + Redis Features" },
-          { id: "hydrate", name: "Post & Author Hydration", category: "database", icon: "🗄️", role: "Fetches text, counts, media URLs", tech: "Cache + Sharded DB" }
+          { id: "client", name: "Web / Mobile Client", category: "client", icon: "", role: "Passes opaque feed cursor", tech: "HTTPS" },
+          { id: "orch", name: "Feed Orchestrator", category: "compute", icon: "", role: "Merges sources & orchestrates SLA", tech: "Async Fan-out" },
+          { id: "cand", name: "Graph & Vector Candidates", category: "cache", icon: "", role: "Fetches ~1k friend + AI posts", tech: "Redis + Milvus/FAISS" },
+          { id: "rank", name: "ML Ranker + Feature Store", category: "compute", icon: "", role: "Batch predicts P(engage) <40ms", tech: "Triton + Redis Features" },
+          { id: "hydrate", name: "Post & Author Hydration", category: "database", icon: "", role: "Fetches text, counts, media URLs", tech: "Cache + Sharded DB" }
         ],
         connections: [
           { id: "c1", from: "client", to: "orch", label: "GET /v1/feed?cursor=xyz", protocol: "HTTPS", step: 1 },
@@ -214,10 +214,10 @@ score(query) = alpha * recent_15m_count + (1 - alpha) * historical_decayed_score
         title: "18-Point News Feed & Ranking Architecture",
         subtitle: "Candidate Funnel -> Feature Store -> Late Hydration -> Fallback Graceful Degradation",
         steps: [
-          { step: 1, title: "Latency Budget (200ms)", desc: "20ms Candidates + 50ms Feature/ML Score + 30ms Hydrate Top-20 + Network margin", icon: "⏱️" },
-          { step: 2, title: "Early vs Late Hydration", desc: "Rank strictly on tiny 8-byte IDs FIRST -> hydrate heavy JSON blobs ONLY for final Top 20!", icon: "💧", highlight: true },
-          { step: 3, title: "Online Feature Store", desc: "Flink updates sliding-window user engagement counts into Redis (`< 5ms` batch MGET)", icon: "🧠" },
-          { step: 4, title: "Graceful ML Fallback", desc: "If ML Ranker exceeds 80ms timeout -> fallback instantly to reverse-chronological / edge-cached score", icon: "🛡️" }
+          { step: 1, title: "Latency Budget (200ms)", desc: "20ms Candidates + 50ms Feature/ML Score + 30ms Hydrate Top-20 + Network margin", icon: "" },
+          { step: 2, title: "Early vs Late Hydration", desc: "Rank strictly on tiny 8-byte IDs FIRST -> hydrate heavy JSON blobs ONLY for final Top 20!", icon: "", highlight: true },
+          { step: 3, title: "Online Feature Store", desc: "Flink updates sliding-window user engagement counts into Redis (`< 5ms` batch MGET)", icon: "" },
+          { step: 4, title: "Graceful ML Fallback", desc: "If ML Ranker exceeds 80ms timeout -> fallback instantly to reverse-chronological / edge-cached score", icon: "" }
         ]
       },
       codeDemo: {
@@ -274,11 +274,11 @@ score(query) = alpha * recent_15m_count + (1 - alpha) * historical_decayed_score
         subtitle: "Edge Queue Gatekeeper -> Stateless Admission Token -> Partitioned Redis/Postgres Inventory -> Async Ticket Issue",
         scenario: "1M concurrent buyers join 10:00 AM sale for 50,000 stadium or train seats",
         nodes: [
-          { id: "edge", name: "CDN + Edge Queue Gate", category: "edge", icon: "🚦", role: "Holds 99% spike in FIFO room", tech: "Cloudflare / Waiting Room" },
-          { id: "gw", name: "API Gateway", category: "gateway", icon: "🚪", role: "Validates signed Admission JWT", tech: "Envoy" },
-          { id: "inv", name: "Partitioned Inventory Svc", category: "compute", icon: "⚙️", role: "Bitmask segment / Redis Lua lock", tech: "Go / Java" },
-          { id: "db", name: "Event/Train Sharded DB", category: "database", icon: "🗄️", role: "ACID PNR & seat allocation", tech: "Sharded Postgres" },
-          { id: "async", name: "Kafka Ticket & Notification", category: "queue", icon: "🎫", role: "PDF PNR + SMS/Email off path", tech: "Kafka + S3" }
+          { id: "edge", name: "CDN + Edge Queue Gate", category: "edge", icon: "", role: "Holds 99% spike in FIFO room", tech: "Cloudflare / Waiting Room" },
+          { id: "gw", name: "API Gateway", category: "gateway", icon: "", role: "Validates signed Admission JWT", tech: "Envoy" },
+          { id: "inv", name: "Partitioned Inventory Svc", category: "compute", icon: "", role: "Bitmask segment / Redis Lua lock", tech: "Go / Java" },
+          { id: "db", name: "Event/Train Sharded DB", category: "database", icon: "", role: "ACID PNR & seat allocation", tech: "Sharded Postgres" },
+          { id: "async", name: "Kafka Ticket & Notification", category: "queue", icon: "", role: "PDF PNR + SMS/Email off path", tech: "Kafka + S3" }
         ],
         connections: [
           { id: "c1", from: "edge", to: "gw", label: "Admit rate-paced users with signed Pass JWT", protocol: "HTTPS", step: 1, highlight: true },
@@ -296,10 +296,10 @@ score(query) = alpha * recent_15m_count + (1 - alpha) * historical_decayed_score
         title: "18-Point Ticketmaster/IRCTC Flash-Drop Pillars",
         subtitle: "Token Admission Control -> Segment Bitmasking -> Bot/Scalper Defense -> Async Fulfillment",
         steps: [
-          { step: 1, title: "Admission Control Math", desc: "DB sustains 5k TPS max? Cap Waiting Room drip to 3k TPS -> ZERO DB crashes under 1M surge!", icon: "🚦", highlight: true },
-          { step: 2, title: "Multi-Leg Bitmask Representation", desc: "10-stop train = 9-bit integer per seat (`(mask & req) == 0` -> FREE!). Scales segment availability cleanly!", icon: "🧮" },
-          { step: 3, title: "Anti-Scalper / Bot Shield", desc: "Require phone OTP/Captcha BEFORE Waiting Room token issuance + limit max 4 tickets per verified identity", icon: "🛡️" },
-          { step: 4, title: "Coach/Section Partitioning", desc: "Shard writes by `(train_id, travel_date)` or `(event_id, section_id)` spreading contention across DB partitions", icon: "🧩" }
+          { step: 1, title: "Admission Control Math", desc: "DB sustains 5k TPS max? Cap Waiting Room drip to 3k TPS -> ZERO DB crashes under 1M surge!", icon: "", highlight: true },
+          { step: 2, title: "Multi-Leg Bitmask Representation", desc: "10-stop train = 9-bit integer per seat (`(mask & req) == 0` -> FREE!). Scales segment availability cleanly!", icon: "" },
+          { step: 3, title: "Anti-Scalper / Bot Shield", desc: "Require phone OTP/Captcha BEFORE Waiting Room token issuance + limit max 4 tickets per verified identity", icon: "" },
+          { step: 4, title: "Coach/Section Partitioning", desc: "Shard writes by `(train_id, travel_date)` or `(event_id, section_id)` spreading contention across DB partitions", icon: "" }
         ]
       },
       codeDemo: {
@@ -361,11 +361,11 @@ WHERE train_date_id = :id AND seat_no = :seat
         subtitle: "Auth & Idempotency -> Fraud Check -> Deadlock-Free Ledger TX -> Outbox Statement/Alerts",
         scenario: "Alice transfers $500 to Bob with strict conservation, fraud screening, and zero data loss",
         nodes: [
-          { id: "client", name: "Banking App / Wire API", category: "client", icon: "🏦", role: "Submits signed idempotent transfer", tech: "mTLS + HTTPS" },
-          { id: "gw", name: "Edge API + Idempotency", category: "gateway", icon: "🚪", role: "Dedupes transfer_id", tech: "Envoy + PG Key" },
-          { id: "tx", name: "Transfer Orchestrator", category: "compute", icon: "⚙️", role: "Fraud screen + canonical lock order", tech: "Java / Go" },
-          { id: "ledger", name: "Distributed Ledger DB", category: "database", icon: "📚", role: "3-AZ Paxos/Raft RPO=0 Ledger", tech: "CockroachDB / Postgres" },
-          { id: "kafka", name: "Ledger Event Stream", category: "queue", icon: "📨", role: "Feeds Statements, AML, Notifications", tech: "Debezium CDC -> Kafka" }
+          { id: "client", name: "Banking App / Wire API", category: "client", icon: "", role: "Submits signed idempotent transfer", tech: "mTLS + HTTPS" },
+          { id: "gw", name: "Edge API + Idempotency", category: "gateway", icon: "", role: "Dedupes transfer_id", tech: "Envoy + PG Key" },
+          { id: "tx", name: "Transfer Orchestrator", category: "compute", icon: "", role: "Fraud screen + canonical lock order", tech: "Java / Go" },
+          { id: "ledger", name: "Distributed Ledger DB", category: "database", icon: "", role: "3-AZ Paxos/Raft RPO=0 Ledger", tech: "CockroachDB / Postgres" },
+          { id: "kafka", name: "Ledger Event Stream", category: "queue", icon: "", role: "Feeds Statements, AML, Notifications", tech: "Debezium CDC -> Kafka" }
         ],
         connections: [
           { id: "c1", from: "client", to: "gw", label: "POST /transfers (Idempotency-Key)", protocol: "mTLS", step: 1 },
@@ -383,10 +383,10 @@ WHERE train_date_id = :id AND seat_no = :seat
         title: "18-Point Core Banking Ledger Pillars",
         subtitle: "RPO=0 Consensus -> Canonical Lock Order -> Sharded Hot Accounts -> Snapshots + Checksums",
         steps: [
-          { step: 1, title: "Zero Data Loss (`RPO = 0`)", desc: "Synchronous 3-AZ quorum (`Raft`/`Paxos` via Spanner/CockroachDB or PG Sync Replication)", icon: "🛡️", highlight: true },
-          { step: 2, title: "Deadlock-Free Dual Locks", desc: "Lock source & destination rows strictly in ascending `account_id` order (`A -> B`)", icon: "🔒" },
-          { step: 3, title: "Hot Settlement Account Sharding", desc: "Partition busy platform settlement accounts into `N` virtual sub-accounts to remove single-row bottlenecks", icon: "⚡" },
-          { step: 4, title: "Daily Balance Checkpoints", desc: "Checkpoint daily closing balances + cryptographic hash chains so querying balance stays O(1), not summing 10 years of rows!", icon: "📚" }
+          { step: 1, title: "Zero Data Loss (`RPO = 0`)", desc: "Synchronous 3-AZ quorum (`Raft`/`Paxos` via Spanner/CockroachDB or PG Sync Replication)", icon: "", highlight: true },
+          { step: 2, title: "Deadlock-Free Dual Locks", desc: "Lock source & destination rows strictly in ascending `account_id` order (`A -> B`)", icon: "" },
+          { step: 3, title: "Hot Settlement Account Sharding", desc: "Partition busy platform settlement accounts into `N` virtual sub-accounts to remove single-row bottlenecks", icon: "" },
+          { step: 4, title: "Daily Balance Checkpoints", desc: "Checkpoint daily closing balances + cryptographic hash chains so querying balance stays O(1), not summing 10 years of rows!", icon: "" }
         ]
       },
       codeDemo: {
@@ -448,11 +448,11 @@ COMMIT;`,
         subtitle: "Storefront Cache Read -> Split-Bucket Reservation Engine -> Postgres Stock Ledger -> Warehouse WMS Events",
         scenario: "Omnichannel order routes to nearest warehouse with stock and prevents oversell",
         nodes: [
-          { id: "store", name: "Product Detail / Search", category: "client", icon: "🛍️", role: "Reads fast ATP availability", tech: "Redis + CDN" },
-          { id: "router", name: "Fulfillment Routing Svc", category: "compute", icon: "🧭", role: "Picks closest warehouse w/ stock", tech: "Stateless gRPC" },
-          { id: "inv", name: "Inventory Reservation Svc", category: "compute", icon: "⚙️", role: "Split-bucket CAS & TTL holds", tech: "Spring Boot" },
-          { id: "pg", name: "Stock Balance + Movement Log", category: "database", icon: "🗄️", role: "(sku, warehouse, bucket_id) SQL", tech: "Sharded Postgres" },
-          { id: "kafka", name: "WMS & Reservation Expiry Bus", category: "queue", icon: "📨", role: "Pick/pack, restock & sync ATP cache", tech: "Kafka + Debezium" }
+          { id: "store", name: "Product Detail / Search", category: "client", icon: "", role: "Reads fast ATP availability", tech: "Redis + CDN" },
+          { id: "router", name: "Fulfillment Routing Svc", category: "compute", icon: "", role: "Picks closest warehouse w/ stock", tech: "Stateless gRPC" },
+          { id: "inv", name: "Inventory Reservation Svc", category: "compute", icon: "", role: "Split-bucket CAS & TTL holds", tech: "Spring Boot" },
+          { id: "pg", name: "Stock Balance + Movement Log", category: "database", icon: "", role: "(sku, warehouse, bucket_id) SQL", tech: "Sharded Postgres" },
+          { id: "kafka", name: "WMS & Reservation Expiry Bus", category: "queue", icon: "", role: "Pick/pack, restock & sync ATP cache", tech: "Kafka + Debezium" }
         ],
         connections: [
           { id: "c1", from: "store", to: "router", label: "Check regional ATP for SKU", protocol: "Redis", step: 1 },
@@ -470,10 +470,10 @@ COMMIT;`,
         title: "18-Point Inventory Management Pillars",
         subtitle: "Available-to-Promise Math -> Split Hot-SKU Shards -> Idempotent Restock -> Cycle Reconciliation",
         steps: [
-          { step: 1, title: "ATP & Safety Stock Buffer", desc: "Subtract safety buffer on high-shrink items so storefronts flip 'Out of Stock' cleanly before warehouse counts hit 0", icon: "📦" },
-          { step: 2, title: "Hot-SKU Row Splitting", desc: "Split viral SKUs into 16–32 virtual buckets (`bucket_id`) eliminating single-row Postgres lock contention", icon: "🔥", highlight: true },
-          { step: 3, title: "Event-Sourced Stock Ledger", desc: "Record every `+500 RECEIPT`, `-2 RESERVED`, `-2 SHIPPED`, `-1 DAMAGED` move for full warehouse audit", icon: "🧾" },
-          { step: 4, title: "Cycle Count Reconciliation", desc: "WMS scanner discrepancies emit adjustment ledger events keeping digital ATP aligned with physical shelves", icon: "⚖️" }
+          { step: 1, title: "ATP & Safety Stock Buffer", desc: "Subtract safety buffer on high-shrink items so storefronts flip 'Out of Stock' cleanly before warehouse counts hit 0", icon: "" },
+          { step: 2, title: "Hot-SKU Row Splitting", desc: "Split viral SKUs into 16–32 virtual buckets (`bucket_id`) eliminating single-row Postgres lock contention", icon: "", highlight: true },
+          { step: 3, title: "Event-Sourced Stock Ledger", desc: "Record every `+500 RECEIPT`, `-2 RESERVED`, `-2 SHIPPED`, `-1 DAMAGED` move for full warehouse audit", icon: "" },
+          { step: 4, title: "Cycle Count Reconciliation", desc: "WMS scanner discrepancies emit adjustment ledger events keeping digital ATP aligned with physical shelves", icon: "" }
         ]
       },
       codeDemo: {
@@ -534,12 +534,12 @@ RETURNING available_qty;
         subtitle: "DaemonSet Agent -> Stateless Ingest -> Kafka -> TSDB Metrics + Log Search Cluster + Flink Alerts",
         scenario: "10,000 microservices emit 2M logs/sec & 5M metric points/sec during a production incident",
         nodes: [
-          { id: "agent", name: "Host DaemonSet Collector", category: "client", icon: "📡", role: "Tails stdout + ring-buffer caps", tech: "FluentBit / OTel Agent" },
-          { id: "ingest", name: "Telemetry Ingest Gateway", category: "gateway", icon: "🚪", role: "Auth, quota enforce & batch gzip", tech: "Envoy + Go Ingest" },
-          { id: "kafka", name: "Buffered Telemetry Bus", category: "queue", icon: "📨", role: "Absorbs 10x incident log storms", tech: "Kafka" },
-          { id: "tsdb", name: "Metrics TSDB + Rollup", category: "database", icon: "📈", role: "Gorilla-compressed time series", tech: "Mimir / ClickHouse" },
-          { id: "logs", name: "Log Search Index + S3 Cold", category: "storage", icon: "🔍", role: "Hot SSD 7d -> S3 Cold 90d", tech: "Elasticsearch / OpenSearch" },
-          { id: "alert", name: "Streaming Alert Engine", category: "compute", icon: "🚨", role: "Flink sliding rules + PagerDuty", tech: "Flink + Redis State" }
+          { id: "agent", name: "Host DaemonSet Collector", category: "client", icon: "", role: "Tails stdout + ring-buffer caps", tech: "FluentBit / OTel Agent" },
+          { id: "ingest", name: "Telemetry Ingest Gateway", category: "gateway", icon: "", role: "Auth, quota enforce & batch gzip", tech: "Envoy + Go Ingest" },
+          { id: "kafka", name: "Buffered Telemetry Bus", category: "queue", icon: "", role: "Absorbs 10x incident log storms", tech: "Kafka" },
+          { id: "tsdb", name: "Metrics TSDB + Rollup", category: "database", icon: "", role: "Gorilla-compressed time series", tech: "Mimir / ClickHouse" },
+          { id: "logs", name: "Log Search Index + S3 Cold", category: "storage", icon: "", role: "Hot SSD 7d -> S3 Cold 90d", tech: "Elasticsearch / OpenSearch" },
+          { id: "alert", name: "Streaming Alert Engine", category: "compute", icon: "", role: "Flink sliding rules + PagerDuty", tech: "Flink + Redis State" }
         ],
         connections: [
           { id: "c1", from: "agent", to: "ingest", label: "Batch zstd/gzip protobuf streams", protocol: "gRPC", step: 1 },
@@ -557,10 +557,10 @@ RETURNING available_qty;
         title: "18-Point Logging & Monitoring Architecture Pillars",
         subtitle: "2M Events/s Capacity -> Noisy Neighbor Quotas -> TSDB Rollups -> Hot/Warm/Cold ILM",
         steps: [
-          { step: 1, title: "Scale & Compression Math", desc: "2M logs/s * 500B = 1 GB/s raw (~86 TB/day); ZSTD compresses logs ~5x -> ~17 TB/day; Gorilla cuts metrics to ~1.5 bytes/sample!", icon: "🧮", highlight: true },
-          { step: 2, title: "Time-Partitioned ILM Tiers", desc: "Daily Elasticsearch/ClickHouse indices: Hot NVMe (3 days) -> Warm HDD (14 days) -> Frozen S3 Parquet (1 yr)", icon: "❄️" },
-          { step: 3, title: "Cardinality Safeguards", desc: "Cap unique `(metric + tags)` series per tenant at ingest so unbounded `userId` tags never crash TSDB RAM", icon: "🛡️" },
-          { step: 4, title: "Alert Fatigue Suppression", desc: "Require `for: 3m` sustained breach, hysteresis thresholds & parent-dependency grouping before waking on-call", icon: "🚨" }
+          { step: 1, title: "Scale & Compression Math", desc: "2M logs/s * 500B = 1 GB/s raw (~86 TB/day); ZSTD compresses logs ~5x -> ~17 TB/day; Gorilla cuts metrics to ~1.5 bytes/sample!", icon: "", highlight: true },
+          { step: 2, title: "Time-Partitioned ILM Tiers", desc: "Daily Elasticsearch/ClickHouse indices: Hot NVMe (3 days) -> Warm HDD (14 days) -> Frozen S3 Parquet (1 yr)", icon: "" },
+          { step: 3, title: "Cardinality Safeguards", desc: "Cap unique `(metric + tags)` series per tenant at ingest so unbounded `userId` tags never crash TSDB RAM", icon: "" },
+          { step: 4, title: "Alert Fatigue Suppression", desc: "Require `for: 3m` sustained breach, hysteresis thresholds & parent-dependency grouping before waking on-call", icon: "" }
         ]
       },
       codeDemo: {

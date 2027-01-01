@@ -37,9 +37,9 @@ export const kafkaArchitectureAdditions: Question[] = [
         title: "Classic Socket Copy vs Kafka Zero-Copy (`sendfile`)",
         subtitle: "Eliminating JVM user-space copies and context switches on reads",
         steps: [
-          { step: 1, title: "Producer Appends to Partition Tail", desc: "Sequential write into OS Page Cache (flushed lazily to `.log` segment)", icon: "📝" },
-          { step: 2, title: "Consumer Requests Offset N", desc: "Broker looks up sparse `.index` binary search to physical file offset", icon: "🔍" },
-          { step: 3, title: "Kernel Page Cache -> NIC DMA Zero-Copy", desc: "`FileChannel.transferTo` bypasses JVM user space completely (2 DMA ops, 2 context switches)", icon: "⚡", highlight: true }
+          { step: 1, title: "Producer Appends to Partition Tail", desc: "Sequential write into OS Page Cache (flushed lazily to `.log` segment)", icon: "" },
+          { step: 2, title: "Consumer Requests Offset N", desc: "Broker looks up sparse `.index` binary search to physical file offset", icon: "" },
+          { step: 3, title: "Kernel Page Cache -> NIC DMA Zero-Copy", desc: "`FileChannel.transferTo` bypasses JVM user space completely (2 DMA ops, 2 context switches)", icon: "", highlight: true }
         ]
       },
       codeDemo: {

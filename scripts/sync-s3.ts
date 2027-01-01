@@ -55,7 +55,7 @@ async function syncS3() {
   const fileContent = JSON.stringify(subjects, null, 2);
 
   fs.writeFileSync(outputPath, fileContent);
-  console.log(`✅ S3 Sync Complete. Downloaded ${downloadedCount} questions and generated src/data/subjects.ts.`);
+  console.log(`✓ S3 Sync Complete. Downloaded ${downloadedCount} questions and generated src/data/subjects.ts.`);
 }
 
 syncS3().catch(console.error);

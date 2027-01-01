@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const concurrencyScenariosCategory: Category = {
   id: "jc-scenarios",
   title: "Real-World Concurrency Scenarios",
-  icon: "🔥",
+  icon: "",
   subTopics: [
     {
       id: "thread-safety-issues",
@@ -63,13 +63,13 @@ export const concurrencyScenariosCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📨",
+                  icon: "",
                   title: "2 Concurrent Requests Arrive With Same Idempotency-Key",
                   desc: "e.g., user double-clicks Checkout or gateway retries timeout"
                 },
                 {
                   step: 2,
-                  icon: "🗄️",
+                  icon: "",
                   title: "INSERT INTO payments(idempotency_key, PENDING) + flush()",
                   desc: "PostgreSQL UNIQUE constraint serializes both threads atomically",
                   highlight: true
@@ -86,7 +86,7 @@ export const concurrencyScenariosCategory: Category = {
                     steps: [
                       {
                         step: "W1",
-                        icon: "💳",
+                        icon: "",
                         title: "Charge Stripe Passing Idempotency-Key",
                         desc: "Updates row status to SUCCESS and caches gateway response"
                       }
@@ -95,12 +95,12 @@ export const concurrencyScenariosCategory: Category = {
                   {
                     label: "Duplicate Thread (Request #2)",
                     color: "amber",
-                    badgeText: "🛡️ UNIQUE VIOLATION CAUGHT",
+                    badgeText: "UNIQUE VIOLATION CAUGHT",
                     description: "DB rejects duplicate insert instantly",
                     steps: [
                       {
                         step: "D1",
-                        icon: "↩️",
+                        icon: "↩",
                         title: "Catch DataIntegrityViolationException",
                         desc: "Return HTTP 409 In-Progress or the already stored result (NO second charge!)"
                       }
@@ -195,7 +195,7 @@ export const concurrencyScenariosCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔥",
+                  icon: "",
                   title: "Identify Offending Threads via top -H & jstack",
                   desc: "Match busiest Linux tid (in hex nid=) inside Thread Dump to pinpoint unbounded pool/new Thread()"
                 }
@@ -211,7 +211,7 @@ export const concurrencyScenariosCategory: Category = {
                     steps: [
                       {
                         step: "P1",
-                        icon: "🚦",
+                        icon: "",
                         title: "Bounded Queue + CallerRunsPolicy",
                         desc: "Applies clean backpressure when saturated instead of spawning 5,000 OS threads"
                       }
@@ -225,7 +225,7 @@ export const concurrencyScenariosCategory: Category = {
                     steps: [
                       {
                         step: "V1",
-                        icon: "🪶",
+                        icon: "",
                         title: "Executors.newVirtualThreadPerTaskExecutor()",
                         desc: "Unmounts during network/JDBC I/O so ~8 carrier OS threads run 100k concurrent tasks"
                       }
@@ -278,7 +278,7 @@ export const concurrencyScenariosCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📥",
+                  icon: "",
                   title: "Incoming GET /dashboard Request",
                   desc: "Needs UserProfile, OrderHistory, and RewardPoints (independent calls)"
                 }
@@ -294,7 +294,7 @@ export const concurrencyScenariosCategory: Category = {
                     steps: [
                       {
                         step: "S1",
-                        icon: "🐢",
+                        icon: "",
                         title: "Waits 10s + 10s + 10s = 30s",
                         desc: "One slow call blocks everything behind it"
                       }
@@ -308,7 +308,7 @@ export const concurrencyScenariosCategory: Category = {
                     steps: [
                       {
                         step: "P1",
-                        icon: "⚡",
+                        icon: "",
                         title: "Wait via CompletableFuture.allOf() with .orTimeout(2s)",
                         desc: "Non-critical failures degrade gracefully via .exceptionally()"
                       }

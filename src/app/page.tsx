@@ -132,7 +132,7 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="site-footer">
         <p>
-          Built with ✨ AI-powered content curation ·{" "}
+          Built with AI-powered content curation ·{" "}
           <a href="https://github.com" target="_blank" rel="noopener noreferrer">
             View on GitHub
           </a>

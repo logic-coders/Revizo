@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const java17ModulesMigrationCategory: Category = {
   id: "java17-architecture-migration",
   title: "JPMS & Enterprise Migration",
-  icon: "📦",
+  icon: "",
   subTopics: [
     {
       id: "java-platform-module-system",
@@ -27,7 +27,7 @@ export const java17ModulesMigrationCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "📘",
+                  "icon": "",
                   "title": "Reads module-info.java Declarations (`requires`, `exports`, `opens`)",
                   "desc": "Splits monolithic rt.jar into modular components like `java.base`, `java.sql`"
                 }
@@ -43,7 +43,7 @@ export const java17ModulesMigrationCategory: Category = {
                     "steps": [
                       {
                         "step": "C1",
-                        "icon": "💥",
+                        "icon": "",
                         "title": "Crashes Mid-Request With NoClassDefFoundError",
                         "desc": "Split packages or missing transitive JARs fail unpredictably in prod"
                       }
@@ -57,7 +57,7 @@ export const java17ModulesMigrationCategory: Category = {
                     "steps": [
                       {
                         "step": "M1",
-                        "icon": "🛡️",
+                        "icon": "",
                         "title": "Blocks Unexported Internals + Builds Tiny Custom JRE (`jlink`)",
                         "desc": "Shrinks Docker image footprint from 300MB to ~45MB cleanly!"
                       }
@@ -306,7 +306,7 @@ export const java17ModulesMigrationCategory: Category = {
             whyItExists: "Keeping Java 8 compatibility and split Java EE naming blocked Spring from adopting modern JVM optimizations and Jakarta EE 10 standards across the ecosystem.",
             codeDemo: {
               language: "java",
-              code: "// BEFORE Spring Boot 3 (Java 8/11 with javax):\nimport javax.servlet.http.HttpServletRequest; // FAILS in Spring Boot 3!\nimport javax.persistence.Entity;             // FAILS in Spring Boot 3!\nimport javax.validation.constraints.NotNull; // FAILS in Spring Boot 3!\n\n// AFTER Spring Boot 3 (Java 17 with jakarta):\nimport jakarta.servlet.http.HttpServletRequest;\nimport jakarta.persistence.Entity;\nimport jakarta.validation.constraints.NotNull;\n\n// pom.xml minimum compiler target:\n// <properties>\n//     <java.version>17</java.version>\n// </properties>",
+              code: "// BEFORE Spring Boot 3 (Java 8/11 with javax):\nimport javax.servlet.http.HttpServletRequest; // FAILS in Spring Boot 3!\nimport javax.persistence.Entity;             // FAILS in Spring Boot 3!\nimport javax.validation.constraints.NotNull; // FAILS in Spring Boot 3!\n\n// AFTER Spring Boot 3 (Java 17 with jakarta):\nimport jakarta.servlet.http.HttpServletRequest;\nimport jakarta.persistence.Entity;\nimport jakarta.validation.constraints.NotNull;\n\n// pom.xml minimum compiler target:\n// <properties>\n// <java.version>17</java.version>\n// </properties>",
               explanation: "JPA annotations, Servlet types, and Bean Validation constraints move from javax.* to jakarta.*, and Maven/Gradle must target Java 17."
             },
             tradeoffs: "• Advantages: Unlocks Java 17/21 language features, Observability (Micrometer Tracing), and GraalVM AOT native builds.\n• Limitations: Any unmaintained third-party dependency locked to javax.servlet or javax.persistence blocks migration until replaced or excluded.",

@@ -164,7 +164,7 @@ export default function Sidebar({
 
           <div className="sidebar-header-top">
             <div className="sidebar-subject-info">
-              <div className="sidebar-subject-icon">{subject.icon}</div>
+              {subject.icon && <div className="sidebar-subject-icon">{subject.icon}</div>}
               <div style={{ minWidth: 0 }}>
                 <div className="sidebar-subject-name">{subject.title}</div>
                 <div className="sidebar-subject-count">

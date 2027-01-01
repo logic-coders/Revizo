@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const dataConsistencyCategory: Category = {
   id: "ms-data-consistency",
   title: "Distributed Data, Caching & Sagas",
-  icon: "💾",
+  icon: "",
   subTopics: [
     {
       id: "database-patterns",
@@ -30,7 +30,7 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🗄️",
+                  icon: "",
                   title: "Step 1: Order DB and User DB Are Strictly Isolated",
                   desc: "Neither service can write SELECT queries against the other's tables"
                 }
@@ -46,7 +46,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "A1",
-                        icon: "⚡",
+                        icon: "",
                         title: "BFF Calls Orders + Users Concurrently -> Merges DTOs",
                         desc: "Always strongly fresh, but fails if either service is slow"
                       }
@@ -60,7 +60,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "C1",
-                        icon: "💾",
+                        icon: "",
                         title: "Reads Local Pre-Joined Snapshot Table in < 3ms",
                         desc: "Works seamlessly even if User Service restarts!"
                       }
@@ -131,7 +131,7 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔍",
+                  icon: "",
                   title: "Step 1: Service Checks Redis for Key (`product:42`)",
                   desc: "95%+ reads hit Redis in < 2ms without touching Postgres"
                 }
@@ -147,7 +147,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "H1",
-                        icon: "⚡",
+                        icon: "",
                         title: "Return Deserialized DTO From Redis",
                         desc: "Scales cleanly across dozens of stateless app pods"
                       }
@@ -156,12 +156,12 @@ export const dataConsistencyCategory: Category = {
                   {
                     label: "Cache MISS (Hot Key Expired)",
                     color: "amber",
-                    badgeText: "🔒 SINGLE-FLIGHT / MUTEX",
+                    badgeText: "SINGLE-FLIGHT / MUTEX",
                     description: "Only 1 request queries DB",
                     steps: [
                       {
                         step: "M1",
-                        icon: "🗄️",
+                        icon: "",
                         title: "1 Winner Queries DB -> Sets Redis With Jittered TTL",
                         desc: "Concurrent threads wait ~50ms and read fresh Redis value cleanly"
                       }
@@ -230,7 +230,7 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🌐",
+                  icon: "",
                   title: "Step 1: Acknowledge That Network Partitions (`P`) Always Happen",
                   desc: "Now decide how each microservice behaves during a split AND during normal speed"
                 }
@@ -241,12 +241,12 @@ export const dataConsistencyCategory: Category = {
                   {
                     label: "High Risk (Money, Seats, Inventory) -> CP",
                     color: "amber",
-                    badgeText: "🔒 STRICT CONSISTENCY (CP / PC)",
-                    description: "PostgreSQL Primary / Raft / ZooKeeper",
+                    badgeText: "STRICT CONSISTENCY (CP / PC)",
+                    description: "PostgreSQL Primary / Raft / etcd (legacy: ZooKeeper)",
                     steps: [
                       {
                         step: "CP",
-                        icon: "🏦",
+                        icon: "",
                         title: "Refuses Uncertain Writes Rather Than Corrupting Balance",
                         desc: "Prioritizes zero double-charges over serving stale replicas"
                       }
@@ -255,12 +255,12 @@ export const dataConsistencyCategory: Category = {
                   {
                     label: "Low Risk (Catalog, Reviews, Feed) -> AP",
                     color: "green",
-                    badgeText: "⚡ STAY ONLINE (AP / EL)",
+                    badgeText: "STAY ONLINE (AP / EL)",
                     description: "Redis Replica / DynamoDB / Cassandra",
                     steps: [
                       {
                         step: "AP",
-                        icon: "🛒",
+                        icon: "",
                         title: "Keeps Browsing & Viewing Fast Even During Network Splits",
                         desc: "Reconciles minor version lag asynchronously afterward"
                       }
@@ -313,14 +313,14 @@ export const dataConsistencyCategory: Category = {
           question: "How do Distributed Locks work (`Redis SET NX`, Redisson Watchdog & Fencing Tokens)?",
           difficulty: "Hard",
           frequency: 5,
-          lastVerified: "2026-11-28",
+          lastVerified: "2027-01-01",
           answer: {
             quickAnswer:
               "Use a **Distributed Lock** when multiple pods must coordinate exclusive access to a shared non-DB resource. Acquire it atomically in Redis with `SET key uuid NX PX 30000`, unlock via Lua checking your UUID, and add **Fencing Tokens** when strict storage safety is required.",
             mentalModel:
               "Suppose Worker A grabs a bathroom key (a **30-second Redis lock**), falls asleep inside during a 35-second JVM GC pause, and the door auto-unlocks for Worker B with key #2. When Worker A wakes up holding expired key #1, only a **Fencing Token check (`token 1 < latest token 2`)** at the storage layer stops Worker A from overwriting Worker B's work.",
             whatItIs:
-              "Follow four safety rules whenever you use a distributed lock:\n\n1. **Acquire Atomically With a Lease TTL**: Always use a single atomic command (`SET lock_key owner_uuid NX PX 30000`). Never call `SETNX` followed by `EXPIRE`—a crash between the two leaves the lock stuck forever.\n2. **Store a Unique Owner Token (`UUID`)**: Put each caller's random UUID as the lock value so you know which pod owns the lease.\n3. **Unlock Atomically With Lua**: Run a Lua script that checks `GET key == my_uuid` before calling `DEL key`. This prevents slow Pod A from deleting Pod B's newly acquired lock after TTL expiration.\n4. **Guard Against GC Pauses (Watchdog or Fencing Tokens)**:\n   - Libraries like Redisson run a background Watchdog that renews the TTL while the worker stays healthy.\n   - For strict zero-corruption safety, acquire a monotonically increasing **Fencing Token** (`1, 2, 3...` from `etcd` or ZooKeeper) and reject stale tokens at the database (`WHERE lock_token <= new_token`).",
+              "Follow four safety rules whenever you use a distributed lock:\n\n1. **Acquire Atomically With a Lease TTL**: Always use a single atomic command (`SET lock_key owner_uuid NX PX 30000`). Never call `SETNX` followed by `EXPIRE`—a crash between the two leaves the lock stuck forever.\n2. **Store a Unique Owner Token (`UUID`)**: Put each caller's random UUID as the lock value so you know which pod owns the lease.\n3. **Unlock Atomically With Lua**: Run a Lua script that checks `GET key == my_uuid` before calling `DEL key`. This prevents slow Pod A from deleting Pod B's newly acquired lock after TTL expiration.\n4. **Guard Against GC Pauses (Watchdog or Fencing Tokens)**:\n   - Libraries like Redisson run a background Watchdog that renews the TTL while the worker stays healthy.\n   - For strict zero-corruption safety, acquire a monotonically increasing **Fencing Token** (`1, 2, 3...` from **`etcd` / Raft**, or legacy ZooKeeper) and reject stale tokens at the database (`WHERE lock_token <= new_token`).",
             whyItExists:
               "Java's `synchronized` and `ReentrantLock` only coordinate threads inside a single JVM process. Across a 10-pod Kubernetes deployment, ten pods run concurrently and can double-run scheduled jobs or corrupt shared external resources.",
             internalWorking:
@@ -331,7 +331,7 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔐",
+                  icon: "",
                   title: "Step 1: Pod A Calls `SET lock:job uuidA NX PX 30000` (+ Fencing Token 1)",
                   desc: "Single atomic command acquires lease for 30 seconds"
                 }
@@ -342,12 +342,12 @@ export const dataConsistencyCategory: Category = {
                   {
                     label: "Naive Lock (No Fencing Token)",
                     color: "red",
-                    badgeText: "💥 CORRUPT OVERWRITE BUG",
+                    badgeText: "CORRUPT OVERWRITE BUG",
                     description: "TTL expires -> Pod B gets lock -> Pod A wakes up & overwrites!",
                     steps: [
                       {
                         step: "B1",
-                        icon: "⚠️",
+                        icon: "",
                         title: "Both Pod A and Pod B Write to Storage Simultaneously!",
                         desc: "Redis TTL alone cannot stop a paused client from waking up late"
                       }
@@ -361,7 +361,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "F1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Pod B Holds Token #2 -> Storage Rejects Stale Token #1",
                         desc: "Plus Lua unlock (`if val == uuidA del`) preserves Pod B's lock safely!"
                       }
@@ -378,7 +378,7 @@ export const dataConsistencyCategory: Category = {
               rows: [
                 ["**Single Redis + Lua (`SET NX PX`)**", "Best-effort duplicate job / Stampede protection", "Partial (Watchdog helps; single primary failover risk)", "Ultra fast (`< 1ms`)"],
                 ["**Redlock (Multi-Redis)**", "High availability Redis locks without quorum DB", "Still fails strict Fencing if GC exceeds TTL!", "Medium complexity"],
-                ["**etcd / ZooKeeper + Fencing Token**", "Leader election, strict exclusive storage locks", "**YES** (monotonic zxid / revision Fencing Token!)", "Moderate latency (`5–15ms`)"],
+                ["**etcd / Raft + Fencing Token** (legacy: ZooKeeper)", "Leader election, strict exclusive storage locks", "**YES** (monotonic revision / term Fencing Token!)", "Moderate latency (`5–15ms`)"],
                 ["**Database `UNIQUE` / `SKIP LOCKED`**", "Payments, job queues, stock updates", "**YES** (100% ACID inside Postgres!)", "Fast & zero extra cluster infra!"]
               ]
             },
@@ -403,7 +403,7 @@ export const dataConsistencyCategory: Category = {
               "Kubernetes Leader Election (`etcd` leases), Apache Kafka KRaft controller locks, Redisson ShedLock, and Postgres `SKIP LOCKED`.",
             importantTakeaways: [
               "Always acquire Redis locks atomically with a TTL (SET NX PX) and release via a Lua script checking your unique owner UUID.",
-              "Redis TTL locks are best-effort; pair with monotonic Fencing Tokens (etcd/ZooKeeper) when GC pauses could corrupt data.",
+              "Redis TTL locks are best-effort; pair with monotonic Fencing Tokens (etcd/Raft, or legacy ZooKeeper) when GC pauses could corrupt data.",
               "Prefer single atomic SQL constraints (UNIQUE, SKIP LOCKED, @Version) over external locks whenever state lives in a database."
             ],
             relatedTopics: ["Idempotency Keys", "Distributed Caching Stampede", "CAP & PACELC Theorem"]
@@ -432,7 +432,7 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🏭",
+                  icon: "",
                   title: "Step 1: Multiple Microservice Pods Generate IDs Locally (Zero Network Call)",
                   desc: "Each pod creates IDs independently with zero central sequence bottle-neck"
                 }
@@ -443,12 +443,12 @@ export const dataConsistencyCategory: Category = {
                   {
                     label: "Random `UUID v4` (Uncoordinated Random Bits)",
                     color: "red",
-                    badgeText: "🐌 RANDOM PAGE SPLITS + CACHE MISS",
+                    badgeText: "RANDOM PAGE SPLITS + CACHE MISS",
                     description: "Jumps unpredictably across entire B-Tree",
                     steps: [
                       {
                         step: "R",
-                        icon: "💥",
+                        icon: "",
                         title: "Forces Random Disk Page Swaps & Index Bloat",
                         desc: "Especially painful in MySQL InnoDB clustered primary indexes!"
                       }
@@ -462,7 +462,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "S",
-                        icon: "⚡",
+                        icon: "",
                         title: "Smoothly Appends to Latest Page at Max IOPS",
                         desc: "Bonus: IDs naturally sort chronologically too!"
                       }
@@ -526,7 +526,7 @@ export const dataConsistencyCategory: Category = {
             quickAnswer:
               "**Two-Phase Commit (2PC)** locks databases across services during `PREPARE` and `COMMIT`, hurting throughput and blocking if the coordinator crashes. The **Saga Pattern** avoids cross-service locks by running local ACID steps (`T1 -> T2 -> T3`) and undoing earlier steps on failure.",
             mentalModel:
-              "Booking a vacation (**Flight + Hotel + Rental Car**) works like a Saga: airlines will not freeze your seat for 10 minutes waiting for a hotel database (`2PC`). Instead, you buy the Flight, then book the Hotel—and if the Rental Car is sold out, you **cancel the Hotel and refund the Flight** (compensating actions).",
+              "In our 5-service **ShopKart** checkout (**Order → Inventory → Payment**), you never freeze both databases with one lock (`2PC`). Instead, `Order` commits `PENDING`, `Inventory` reserves stock, `Payment` charges the card — and if `Payment` declines, **Inventory releases stock** and **Order marks `PAYMENT_FAILED`** (compensating actions).",
             whatItIs:
               "Here is how a Saga coordinates a multi-service checkout across `Order Service`, `Inventory Service`, and `Payment Service`:\n\n1. **Run Forward Local Commits (`T1 -> T2 -> T3`)**:\n   - `T1`: `Order Service` saves the order locally as `PENDING`.\n   - `T2`: `Inventory Service` reserves item stock in its own database.\n   - `T3`: `Payment Service` charges the customer's card.\n2. **Detect Failure & Compensate Backward (`C2 -> C1`)**:\n   - If `T3` declines or times out, stop moving forward.\n   - Run `C2` (`Inventory Service` releases reserved stock) and `C1` (`Order Service` marks the order `FAILED_PAYMENT`). Compensations preserve an audit trail rather than erasing rows.\n\n**Two Ways to Coordinate a Saga:**\n• **Choreography (Event-Driven)**: No central boss—services react to Kafka events (`OrderCreated -> StockReserved -> PaymentFailed`). Clean for 2–3 steps, hard to trace past 5 steps.\n• **Orchestration (Central Coordinator)**: One orchestrator (like Temporal or a checkout service) sends commands and tracks state in one place. Best for complex 4+ step workflows.",
             whyItExists:
@@ -539,13 +539,13 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🛒",
+                  icon: "",
                   title: "Step 1 (T1): Order Service Commits Order = PENDING",
                   desc: "Local Postgres commit finishes cleanly without locking other services"
                 },
                 {
                   step: 2,
-                  icon: "📦",
+                  icon: "",
                   title: "Step 2 (T2): Inventory Service Reserves Item Stock",
                   desc: "Local commit reserves units cleanly",
                   highlight: true
@@ -562,7 +562,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "H1",
-                        icon: "✅",
+                        icon: "",
                         title: "Mark Order COMPLETED & Emit Receipt Event",
                         desc: "Zero distributed database locks held at any step"
                       }
@@ -571,18 +571,18 @@ export const dataConsistencyCategory: Category = {
                   {
                     label: "Card Declined / Failed",
                     color: "red",
-                    badgeText: "↩️ COMPENSATE C2 -> C1",
+                    badgeText: "↩ COMPENSATE C2 -> C1",
                     description: "Undo previous steps in reverse order",
                     steps: [
                       {
                         step: "C2",
-                        icon: "📦",
+                        icon: "",
                         title: "C2: Inventory Releases Reserved Stock (Idempotent!)",
                         desc: "Restores inventory count safely even if retried"
                       },
                       {
                         step: "C1",
-                        icon: "❌",
+                        icon: "",
                         title: "C1: Order Marked FAILED_PAYMENT",
                         desc: "Preserves clean audit trail for customer support"
                       }
@@ -653,7 +653,7 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🗄️",
+                  icon: "",
                   title: "Step 1: One @Transactional Saves BOTH `orders` AND `outbox_events`",
                   desc: "Atomic Postgres commit guarantees zero gap between data and event",
                   highlight: true
@@ -670,7 +670,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "C1",
-                        icon: "📡",
+                        icon: "",
                         title: "Streams Outbox Inserts Directly to Kafka",
                         desc: "Zero heavy SELECT polling load hitting production primary DB"
                       }
@@ -684,7 +684,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "P1",
-                        icon: "🔁",
+                        icon: "",
                         title: "Reads Unpublished Batch -> Sends Kafka -> Marks Sent",
                         desc: "Needs no Debezium Connect cluster — great for simpler teams"
                       }
@@ -754,7 +754,7 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "⚡",
+                  icon: "",
                   title: "Step 1: Separate Mutating Commands From Fast Read Queries",
                   desc: "Allows Write DB and Read DB to scale and index independently"
                 }
@@ -765,12 +765,12 @@ export const dataConsistencyCategory: Category = {
                   {
                     label: "Write Path (POST / PUT)",
                     color: "amber",
-                    badgeText: "📝 NORMALIZED COMMIT",
+                    badgeText: "NORMALIZED COMMIT",
                     description: "Enforces business rules -> emits event",
                     steps: [
                       {
                         step: "W1",
-                        icon: "🗄️",
+                        icon: "",
                         title: "Writes Cleanly to Primary DB -> Outbox -> Kafka",
                         desc: "Fast transactional integrity with zero giant search indexes slowing writes"
                       }
@@ -779,12 +779,12 @@ export const dataConsistencyCategory: Category = {
                   {
                     label: "Read Path (GET / Search)",
                     color: "green",
-                    badgeText: "🔍 FAST READ MODEL",
+                    badgeText: "FAST READ MODEL",
                     description: "Pre-joined view (Elasticsearch / Redis)",
                     steps: [
                       {
                         step: "R1",
-                        icon: "🚀",
+                        icon: "",
                         title: "Queries Flat Read View in < 5ms",
                         desc: "Async projector updates view within milliseconds of write commit"
                       }
@@ -852,7 +852,7 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📋",
+                  icon: "",
                   title: "Step 1: Dashboard Requests Page 2 (`limit=20`, Sorted Across Services)",
                   desc: "Filtering by Order amount + User country + Payment date"
                 }
@@ -868,7 +868,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "C1",
-                        icon: "🔍",
+                        icon: "",
                         title: "Runs Single Index Seek (`WHERE (ts, id) < cursor`)",
                         desc: "Zero cross-service joins and handles arbitrary page filters effortlessly"
                       }
@@ -882,7 +882,7 @@ export const dataConsistencyCategory: Category = {
                     steps: [
                       {
                         step: "S1",
-                        icon: "🔀",
+                        icon: "",
                         title: "Keeps Memory Bounded at `N * K` Rows",
                         desc: "Great with infinite scroll (`Next` cursor); avoids Page 47 random jumps"
                       }
@@ -950,20 +950,20 @@ export const dataConsistencyCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "⏳",
+                  icon: "",
                   title: "Step 1: Compensatable (`Order = APPROVAL_PENDING` -> Semantic Lock Set)",
                   desc: "Concurrent edits blocked until Saga clears lock cleanly"
                 },
                 {
                   step: 2,
-                  icon: "⚖️",
+                  icon: "",
                   title: "Step 2: Pivot Transaction (`ChargeCard` Succeeds or Fails)",
                   desc: "Point of no return: pass -> finish forward; fail -> run undo C1",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "✅",
+                  icon: "",
                   title: "Step 3: Retriable Steps (`ConfirmOrder` -> Clear `PENDING` Lock)",
                   desc: "Idempotent retries guarantee final consistent completion!"
                 }

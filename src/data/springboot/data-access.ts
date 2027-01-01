@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const springBootDataCategory: Category = {
   id: "sb-data",
   title: "Spring Data JPA, Transactions & Tuning",
-  icon: "💾",
+  icon: "",
   subTopics: [
     {
       id: "spring-data-jpa-repositories",
@@ -108,10 +108,10 @@ export const springBootDataCategory: Category = {
               title: "4 JPA Entity Lifecycle States",
               headers: ["State", "Row in DB?", "Tracked by Hibernate?", "How to Enter"],
               rows: [
-                ["**Transient**", "❌ No", "❌ No", "`new Order()`"],
-                ["**Managed**", "✅ Yes (or queued)", "✅ Yes (Auto Dirty-Checking!)", "`findById()`, `save()` inside `@Transactional`"],
-                ["**Detached**", "✅ Yes", "❌ No (Stale if modified)", "Transaction commits / `entityManager.clear()`"],
-                ["**Removed**", "Scheduled delete", "✅ Marked removed", "`repo.delete(entity)`"]
+                ["**Transient**", "✗ No", "✗ No", "`new Order()`"],
+                ["**Managed**", "✓ Yes (or queued)", "✓ Yes (Auto Dirty-Checking!)", "`findById()`, `save()` inside `@Transactional`"],
+                ["**Detached**", "✓ Yes", "✗ No (Stale if modified)", "Transaction commits / `entityManager.clear()`"],
+                ["**Removed**", "Scheduled delete", "✓ Marked removed", "`repo.delete(entity)`"]
               ]
             },
             flowDiagram: {
@@ -119,28 +119,28 @@ export const springBootDataCategory: Category = {
               subtitle: "From `new` Java object to DB persistence, dirty checking, and deletion",
               phase1Label: "ENTITY LIFECYCLE STATE MACHINE",
               steps: [
-                { step: 1, title: "Transient: new Order()", desc: "Plain Java object in heap; Hibernate ignores it", icon: "📝" },
-                { step: 2, title: "Managed: save() / findById()", desc: "Inside @Transactional: Hibernate tracks setters automatically!", icon: "🔄", highlight: true }
+                { step: 1, title: "Transient: new Order()", desc: "Plain Java object in heap; Hibernate ignores it", icon: "" },
+                { step: 2, title: "Managed: save() / findById()", desc: "Inside @Transactional: Hibernate tracks setters automatically!", icon: "", highlight: true }
               ],
               branches: {
                 condition: "What Happens to the Managed Entity Next?",
                 options: [
                   {
                     label: "Transaction Commits / Ends",
-                    badgeText: "📤 BECOMES DETACHED",
+                    badgeText: "BECOMES DETACHED",
                     description: "Flushes dirty fields to SQL; closes session",
                     color: "blue",
                     steps: [
-                      { step: "3a", title: "Detached State", desc: "Lazy proxies stop working; changes need merge()/save()", icon: "🔌" }
+                      { step: "3a", title: "Detached State", desc: "Lazy proxies stop working; changes need merge()/save()", icon: "" }
                     ]
                   },
                   {
                     label: "repo.delete(entity) Called",
-                    badgeText: "🗑️ BECOMES REMOVED",
+                    badgeText: "BECOMES REMOVED",
                     description: "Cascades if CascadeType.REMOVE enabled",
                     color: "red",
                     steps: [
-                      { step: "3b", title: "Removed State -> SQL DELETE", desc: "Row deleted when transaction flushes/commits", icon: "🛑" }
+                      { step: "3b", title: "Removed State -> SQL DELETE", desc: "Row deleted when transaction flushes/commits", icon: "" }
                     ]
                   }
                 ]
@@ -186,9 +186,9 @@ export const springBootDataCategory: Category = {
               title: "Derived Queries vs JPQL vs Native SQL",
               headers: ["Approach", "Queries Against", "Validated at Startup?", "DB Portable?", "Ideal Use Case"],
               rows: [
-                ["Derived Method", "Entity field names", "✅ Yes", "✅ Yes", "1–2 field checks (`findByEmail`)"],
-                ["`@Query` (JPQL)", "Entity classes & fields", "✅ Yes", "✅ Yes", "Joins (`JOIN FETCH`), DTO projections, updates"],
-                ["Native SQL", "Raw DB tables & columns", "❌ Fails at runtime if typo", "❌ Vendor-locked", "Postgres JSONB, Window functions, Bulk upserts"]
+                ["Derived Method", "Entity field names", "✓ Yes", "✓ Yes", "1–2 field checks (`findByEmail`)"],
+                ["`@Query` (JPQL)", "Entity classes & fields", "✓ Yes", "✓ Yes", "Joins (`JOIN FETCH`), DTO projections, updates"],
+                ["Native SQL", "Raw DB tables & columns", "✗ Fails at runtime if typo", "✗ Vendor-locked", "Postgres JSONB, Window functions, Bulk upserts"]
               ]
             },
             codeDemo: {
@@ -239,7 +239,7 @@ export const springBootDataCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// 1. Immutable Java 17 Record Projection\npublic record UserSummaryDto(Long id, String username, String email) {}\n\npublic interface UserRepository extends JpaRepository<User, Long> {\n\n    // ✅ Record Projection via JPQL: selects ONLY 3 columns!\n    @Query(\"\"\"\n        SELECT new com.company.dto.UserSummaryDto(u.id, u.username, u.email)\n        FROM User u WHERE u.active = true\n    \"\"\")\n    List<UserSummaryDto> findActiveSummaries();\n\n    // ✅ Closed Interface Projection (works with derived method names too!)\n    interface EmailOnly { String getEmail(); }\n    List<EmailOnly> findByDepartment(String department);\n}",
+              code: "// 1. Immutable Java 17 Record Projection\npublic record UserSummaryDto(Long id, String username, String email) {}\n\npublic interface UserRepository extends JpaRepository<User, Long> {\n\n    // ✓ Record Projection via JPQL: selects ONLY 3 columns!\n    @Query(\"\"\"\n        SELECT new com.company.dto.UserSummaryDto(u.id, u.username, u.email)\n        FROM User u WHERE u.active = true\n    \"\"\")\n    List<UserSummaryDto> findActiveSummaries();\n\n    // ✓ Closed Interface Projection (works with derived method names too!)\n    interface EmailOnly { String getEmail(); }\n    List<EmailOnly> findByDepartment(String department);\n}",
               explanation: "In Record projections, Hibernate runs `SELECT u.id, u.username, u.email FROM users ...` and never tracks those rows in the Persistence Context."
             },
             tradeoffs: "• **Read-Only Contract**: Projected Records and interfaces are not managed entities—you cannot mutate and auto-save them via dirty checking.\n• **Package Name Requirement**: JPQL `SELECT new ...` requires the fully qualified DTO class name (`com.company.dto.UserSummaryDto`) in most setups.",
@@ -320,7 +320,7 @@ export const springBootDataCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "public interface TransactionRepo extends JpaRepository<Transaction, Long> {\n\n    // ✅ 1. Slice: 1 SQL query only (fetches size + 1 to detect hasNext())\n    Slice<TransactionDto> findByAccountId(UUID accountId, Pageable pageable);\n\n    // ✅ 2. Keyset Cursor: O(1) index seek even at row #10,000,000!\n    @Query(\"\"\"\n        SELECT t FROM Transaction t\n        WHERE t.accountId = :accId AND t.id < :lastId\n        ORDER BY t.id DESC\n    \"\"\")\n    List<Transaction> findNextCursorPage(@Param(\"accId\") UUID accId,\n                                         @Param(\"lastId\") Long lastId,\n                                         Pageable pageable); // Pass PageRequest.of(0, 20)!\n}",
+              code: "public interface TransactionRepo extends JpaRepository<Transaction, Long> {\n\n    // ✓ 1. Slice: 1 SQL query only (fetches size + 1 to detect hasNext())\n    Slice<TransactionDto> findByAccountId(UUID accountId, Pageable pageable);\n\n    // ✓ 2. Keyset Cursor: O(1) index seek even at row #10,000,000!\n    @Query(\"\"\"\n        SELECT t FROM Transaction t\n        WHERE t.accountId = :accId AND t.id < :lastId\n        ORDER BY t.id DESC\n    \"\"\")\n    List<Transaction> findNextCursorPage(@Param(\"accId\") UUID accId,\n                                         @Param(\"lastId\") Long lastId,\n                                         Pageable pageable); // Pass PageRequest.of(0, 20)!\n}",
               explanation: "Pass `PageRequest.of(0, 20)` alongside the Keyset cursor query so SQL `OFFSET` stays `0` while `t.id < :lastId` seeks straight into the B-Tree index."
             },
             tradeoffs: "• **Cursor Navigation Limit**: Keyset pagination cannot jump straight from Page 1 to Page 73—it only supports Next, Previous, or Load More.\n• **`JOIN FETCH` + `Pageable` Crash Risk**: Never pair `Pageable` with a `@OneToMany JOIN FETCH`—Hibernate emits `HHH90003004` (`applying in memory!`), drops SQL `LIMIT`, and loads the entire table into JVM RAM. Fetch paginated parent IDs first, then load children with `WHERE id IN :ids`.",
@@ -365,28 +365,28 @@ export const springBootDataCategory: Category = {
               title: "How @Transactional AOP Proxy Decides Commit vs Rollback",
               subtitle: "What happens when a method throws Checked vs RuntimeException",
               steps: [
-                { step: 1, title: "External Bean Calls service.transfer()", desc: "Enters Spring CGLIB Transaction Interceptor Proxy", icon: "🚪" },
-                { step: 2, title: "Starts DB Transaction & Runs Method", desc: "Binds JDBC Connection to current ThreadLocal", icon: "⚙️" }
+                { step: 1, title: "External Bean Calls service.transfer()", desc: "Enters Spring CGLIB Transaction Interceptor Proxy", icon: "" },
+                { step: 2, title: "Starts DB Transaction & Runs Method", desc: "Binds JDBC Connection to current ThreadLocal", icon: "" }
               ],
               branches: {
                 condition: "What Kind of Exception Left the Method?",
                 options: [
                   {
                     label: "RuntimeException (or rollbackFor match)",
-                    badgeText: "↩️ AUTO ROLLBACK",
+                    badgeText: "↩ AUTO ROLLBACK",
                     description: "Rolls back all SQL inserts/updates cleanly",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "Proxy Executes DB ROLLBACK", desc: "Database returns to clean state before method started", icon: "🛡️" }
+                      { step: "3a", title: "Proxy Executes DB ROLLBACK", desc: "Database returns to clean state before method started", icon: "" }
                     ]
                   },
                   {
                     label: "Checked Exception (or Swallowed in catch)",
-                    badgeText: "⚠️ PARTIAL COMMIT BUG!",
+                    badgeText: "PARTIAL COMMIT BUG!",
                     description: "Without rollbackFor = Exception.class",
                     color: "red",
                     steps: [
-                      { step: "3b", title: "Proxy Executes DB COMMIT!", desc: "Partial data saved even though exception was thrown!", icon: "🐛" }
+                      { step: "3b", title: "Proxy Executes DB COMMIT!", desc: "Partial data saved even though exception was thrown!", icon: "" }
                     ]
                   }
                 ]
@@ -394,7 +394,7 @@ export const springBootDataCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "@Service\npublic class PaymentService {\n\n    // ✅ FIX 1: Always add rollbackFor = Exception.class on critical writes\n    @Transactional(rollbackFor = Exception.class)\n    public void transfer(Long fromId, Long toId, BigDecimal amount) throws InsufficientFundsException {\n        accountRepo.debit(fromId, amount);  // Executed\n        if (!hasBalance(fromId)) {\n            throw new InsufficientFundsException(); // Checked ex -> Now safely ROLLS BACK debit!\n        }\n        accountRepo.credit(toId, amount);\n    }\n\n    // ❌ TRAP: If you catch an error cleanly and still want rollback, mark rollbackOnly:\n    // catch (Exception e) { TransactionAspectSupport.currentTransactionStatus().setRollbackOnly(); }\n}",
+              code: "@Service\npublic class PaymentService {\n\n    // ✓ FIX 1: Always add rollbackFor = Exception.class on critical writes\n    @Transactional(rollbackFor = Exception.class)\n    public void transfer(Long fromId, Long toId, BigDecimal amount) throws InsufficientFundsException {\n        accountRepo.debit(fromId, amount);  // Executed\n        if (!hasBalance(fromId)) {\n            throw new InsufficientFundsException(); // Checked ex -> Now safely ROLLS BACK debit!\n        }\n        accountRepo.credit(toId, amount);\n    }\n\n    // ✗ TRAP: If you catch an error cleanly and still want rollback, mark rollbackOnly:\n    // catch (Exception e) { TransactionAspectSupport.currentTransactionStatus().setRollbackOnly(); }\n}",
               explanation: "Adding `rollbackFor = Exception.class` guarantees checked business exceptions trigger a full database rollback instead of committing partial writes."
             },
             tradeoffs: "• **Explicit Rollback Rules**: Always declare `@Transactional(rollbackFor = Exception.class)` on write workflows and verify rollback paths with Testcontainers integration tests—never assume all exceptions roll back automatically.",
@@ -482,10 +482,10 @@ export const springBootDataCategory: Category = {
               title: "4 Isolation Levels vs Prevented Anomalies",
               headers: ["Isolation Level", "Dirty Read", "Non-Repeatable Read", "Phantom Read", "DB Default & Note"],
               rows: [
-                ["`READ_UNCOMMITTED`", "❌ Allowed", "❌ Allowed", "❌ Allowed", "Never use in financial apps"],
-                ["`READ_COMMITTED`", "✅ Prevented", "❌ Allowed", "❌ Allowed", "**Postgres / Oracle default**"],
-                ["`REPEATABLE_READ`", "✅ Prevented", "✅ Prevented", "⚠️ Prevented in InnoDB / PG MVCC*", "**MySQL InnoDB default**"],
-                ["`SERIALIZABLE`", "✅ Prevented", "✅ Prevented", "✅ Prevented", "Slowest; high contention / retries"]
+                ["`READ_UNCOMMITTED`", "✗ Allowed", "✗ Allowed", "✗ Allowed", "Never use in financial apps"],
+                ["`READ_COMMITTED`", "✓ Prevented", "✗ Allowed", "✗ Allowed", "**Postgres / Oracle default**"],
+                ["`REPEATABLE_READ`", "✓ Prevented", "✓ Prevented", "Prevented in InnoDB / PG MVCC*", "**MySQL InnoDB default**"],
+                ["`SERIALIZABLE`", "✓ Prevented", "✓ Prevented", "✓ Prevented", "Slowest; high contention / retries"]
               ]
             },
             codeDemo: {
@@ -529,27 +529,27 @@ export const springBootDataCategory: Category = {
               title: "Why `this.method()` Bypasses @Transactional",
               subtitle: "Comparing external call (through AOP Proxy) vs internal self-invocation",
               steps: [
-                { step: 1, title: "Controller Calls orderService.processOrder()", desc: "Controller calls Spring's CGLIB Proxy (no @Transactional on processOrder)", icon: "📞" }
+                { step: 1, title: "Controller Calls orderService.processOrder()", desc: "Controller calls Spring's CGLIB Proxy (no @Transactional on processOrder)", icon: "" }
               ],
               branches: {
                 condition: "How Does processOrder() Call saveOrder()?",
                 options: [
                   {
                     label: "Same Class: this.saveOrder() (BUG)",
-                    badgeText: "❌ PROXY BYPASSED",
+                    badgeText: "✗ PROXY BYPASSED",
                     description: "Skips Spring TransactionInterceptor completely",
                     color: "red",
                     steps: [
-                      { step: "2a", title: "Direct Java Pointer Call on `this`", desc: "@Transactional is IGNORED — NO rollback on error!", icon: "🐛" }
+                      { step: "2a", title: "Direct Java Pointer Call on `this`", desc: "@Transactional is IGNORED — NO rollback on error!", icon: "" }
                     ]
                   },
                   {
                     label: "Separate Service OR TransactionTemplate (FIX)",
-                    badgeText: "✅ PROXY / TX ACTIVE",
+                    badgeText: "✓ PROXY / TX ACTIVE",
                     description: "Real DB transaction opens cleanly",
                     color: "green",
                     steps: [
-                      { step: "2b", title: "Calls External Collaborator Bean (or TransactionTemplate)", desc: "Proxy opens & commits/rolls back transaction safely", icon: "🛡️" }
+                      { step: "2b", title: "Calls External Collaborator Bean (or TransactionTemplate)", desc: "Proxy opens & commits/rolls back transaction safely", icon: "" }
                     ]
                   }
                 ]
@@ -557,7 +557,7 @@ export const springBootDataCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "@Service\npublic class OrderService {\n    private final OrderPersistenceService persistenceService; // ✅ Fix 1: Separate bean\n    private final TransactionTemplate transactionTemplate;      // ✅ Fix 2: Programmatic\n\n    public void processOrder(Order order) {\n        // Step 1: Do slow non-DB API validation OUTSIDE any DB transaction!\n        fraudClient.verify(order);\n\n        // Step 2: Open short, fast transaction ONLY for the DB save:\n        transactionTemplate.executeWithoutResult(status -> orderRepo.save(order));\n        // OR: persistenceService.saveWithTransaction(order);\n    }\n}",
+              code: "@Service\npublic class OrderService {\n    private final OrderPersistenceService persistenceService; // ✓ Fix 1: Separate bean\n    private final TransactionTemplate transactionTemplate;      // ✓ Fix 2: Programmatic\n\n    public void processOrder(Order order) {\n        // Step 1: Do slow non-DB API validation OUTSIDE any DB transaction!\n        fraudClient.verify(order);\n\n        // Step 2: Open short, fast transaction ONLY for the DB save:\n        transactionTemplate.executeWithoutResult(status -> orderRepo.save(order));\n        // OR: persistenceService.saveWithTransaction(order);\n    }\n}",
               explanation: "Using `TransactionTemplate` or a collaborator service both fixes self-invocation and keeps slow external API calls (`fraudClient.verify`) outside the database transaction."
             },
             tradeoffs: "• **Same Trap Across Spring AOP**: Self-invocation also silently breaks `@Async`, `@Cacheable`, `@PreAuthorize`, and `@Retryable`.\n• **Bonus Win with `TransactionTemplate`**: Keeping HTTP calls outside `TransactionTemplate` stops slow network APIs from holding HikariCP connections open.",
@@ -594,7 +594,7 @@ export const springBootDataCategory: Category = {
             internalWorking: "1. Spring's `TransactionInterceptor` sets `TransactionSynchronizationManager.setCurrentTransactionReadOnly(true)` before obtaining a connection—crucial when paired with `LazyConnectionDataSourceProxy`, which waits until the first SQL query to ask `AbstractRoutingDataSource` for the `READ` vs `WRITE` DataSource.\n2. `JpaTransactionManager` instructs Hibernate's `Session` to use `FlushMode.MANUAL` and `defaultReadOnly = true`.\n3. When entities load into the Persistence Context, Hibernate skips copying `loadedState` snapshots and omits dirty checks on commit.",
             codeDemo: {
               language: "java",
-              code: "@Service\n@Transactional(readOnly = true) // ✅ Put readOnly = true at class level by default!\npublic class CatalogService {\n    private final ProductRepository productRepo;\n    public CatalogService(ProductRepository productRepo) { this.productRepo = productRepo; }\n\n    // Inherits readOnly = true: no snapshots, routed to Read Replica\n    public List<ProductDto> search(String keyword) {\n        return productRepo.search(keyword).stream().map(ProductDto::from).toList();\n    }\n\n    // Override ONLY on write methods!\n    @Transactional(rollbackFor = Exception.class)\n    public void updatePrice(Long id, BigDecimal price) {\n        Product p = productRepo.findById(id).orElseThrow();\n        p.setPrice(price); // Dirty checking is ACTIVE here\n    }\n}",
+              code: "@Service\n@Transactional(readOnly = true) // ✓ Put readOnly = true at class level by default!\npublic class CatalogService {\n    private final ProductRepository productRepo;\n    public CatalogService(ProductRepository productRepo) { this.productRepo = productRepo; }\n\n    // Inherits readOnly = true: no snapshots, routed to Read Replica\n    public List<ProductDto> search(String keyword) {\n        return productRepo.search(keyword).stream().map(ProductDto::from).toList();\n    }\n\n    // Override ONLY on write methods!\n    @Transactional(rollbackFor = Exception.class)\n    public void updatePrice(Long id, BigDecimal price) {\n        Product p = productRepo.findById(id).orElseThrow();\n        p.setPrice(price); // Dirty checking is ACTIVE here\n    }\n}",
               explanation: "Placing `@Transactional(readOnly = true)` at the class level and overriding only write methods with `@Transactional(rollbackFor = Exception.class)` is a clean, high-performance Spring Boot default."
             },
             tradeoffs: "• **Silent Missed-Update Risk**: Mutating a loaded entity inside a `readOnly = true` method will not flush automatically to the database.\n• **Maximum Read Performance**: Pair `@Transactional(readOnly = true)` with Record/DTO projections so Hibernate does not even instantiate managed entities.",
@@ -641,8 +641,8 @@ export const springBootDataCategory: Category = {
               title: "Order Checkout Saga with Compensating Rollback",
               subtitle: "Local transactions chained across independent microservice DBs",
               steps: [
-                { step: 1, title: "1. OrderService: Save Order (PENDING)", desc: "Local DB tx commits cleanly (no distributed lock)", icon: "📦" },
-                { step: 2, title: "2. InventoryService: Reserve Stock", desc: "Local Inventory DB deducts stock", icon: "🏭" }
+                { step: 1, title: "1. OrderService: Save Order (PENDING)", desc: "Local DB tx commits cleanly (no distributed lock)", icon: "" },
+                { step: 2, title: "2. InventoryService: Reserve Stock", desc: "Local Inventory DB deducts stock", icon: "" }
               ],
               branches: {
                 condition: "Does Step 3 (PaymentService Charge) Succeed?",
@@ -653,17 +653,17 @@ export const springBootDataCategory: Category = {
                     description: "Happy path forward",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "Order Marked CONFIRMED", desc: "ShippingService schedules delivery", icon: "🚀" }
+                      { step: "3a", title: "Order Marked CONFIRMED", desc: "ShippingService schedules delivery", icon: "" }
                     ]
                   },
                   {
                     label: "Payment Fails / Declined",
-                    badgeText: "↩️ COMPENSATING ACTIONS",
+                    badgeText: "↩ COMPENSATING ACTIONS",
                     description: "Undo previous committed steps cleanly",
                     color: "red",
                     steps: [
-                      { step: "3b", title: "Inventory Runs releaseStock()", desc: "Adds reserved stock back (Compensating Tx)", icon: "🔄" },
-                      { step: "4b", title: "Order Marked CANCELLED", desc: "System returns cleanly to consistent state", icon: "🛑" }
+                      { step: "3b", title: "Inventory Runs releaseStock()", desc: "Adds reserved stock back (Compensating Tx)", icon: "" },
+                      { step: "4b", title: "Order Marked CANCELLED", desc: "System returns cleanly to consistent state", icon: "" }
                     ]
                   }
                 ]
@@ -716,36 +716,36 @@ export const springBootDataCategory: Category = {
               title: "3 Ways to Fix N+1 Queries",
               headers: ["Fix", "Queries Fired", "Works with `Pageable`?", "Best Use Case"],
               rows: [
-                ["`JOIN FETCH`", "1 SQL `JOIN`", "⚠️ Warn: breaks `@OneToMany` `Pageable`", "Non-paginated single/list fetch"],
-                ["`@EntityGraph`", "1 SQL `LEFT JOIN`", "⚠️ Warn: breaks `@OneToMany` `Pageable`", "Clean reusable fetch on derived methods"],
-                ["`@BatchSize(size = 50)`", "1 + `N/50` queries (`IN (...)`)", "✅ **Yes! Safe with `Pageable`**", "Paginated lists + avoiding `MultipleBagFetchException`"]
+                ["`JOIN FETCH`", "1 SQL `JOIN`", "Warn: breaks `@OneToMany` `Pageable`", "Non-paginated single/list fetch"],
+                ["`@EntityGraph`", "1 SQL `LEFT JOIN`", "Warn: breaks `@OneToMany` `Pageable`", "Clean reusable fetch on derived methods"],
+                ["`@BatchSize(size = 50)`", "1 + `N/50` queries (`IN (...)`)", "✓ **Yes! Safe with `Pageable`**", "Paginated lists + avoiding `MultipleBagFetchException`"]
               ]
             },
             flowDiagram: {
               title: "N+1 Query Problem vs JOIN FETCH Solution",
               subtitle: "Fetching 50 Authors + their Books from PostgreSQL",
               steps: [
-                { step: 1, title: "Service Fetches List<Author> (50 rows)", desc: "Calls authorRepo.findAll() + loops author.getBooks()", icon: "📚" }
+                { step: 1, title: "Service Fetches List<Author> (50 rows)", desc: "Calls authorRepo.findAll() + loops author.getBooks()", icon: "" }
               ],
               branches: {
                 condition: "How Are Child Books Fetched?",
                 options: [
                   {
                     label: "Default Lazy Loop (N+1 BUG)",
-                    badgeText: "❌ 51 SQL QUERIES!",
+                    badgeText: "✗ 51 SQL QUERIES!",
                     description: "1 query for Authors + 50 queries for Books",
                     color: "red",
                     steps: [
-                      { step: "2a", title: "1 + 50 Separate Roundtrips to DB", desc: "Massive network latency & DB CPU spike!", icon: "🐌" }
+                      { step: "2a", title: "1 + 50 Separate Roundtrips to DB", desc: "Massive network latency & DB CPU spike!", icon: "" }
                     ]
                   },
                   {
                     label: "JOIN FETCH / @EntityGraph (FIX)",
-                    badgeText: "✅ 1 SINGLE SQL QUERY",
+                    badgeText: "✓ 1 SINGLE SQL QUERY",
                     description: "Loads Authors + Books in one JOIN",
                     color: "green",
                     steps: [
-                      { step: "2b", title: "1 Single SQL JOIN Query", desc: "10x–50x faster with zero extra roundtrips", icon: "⚡" }
+                      { step: "2b", title: "1 Single SQL JOIN Query", desc: "10x–50x faster with zero extra roundtrips", icon: "" }
                     ]
                   }
                 ]
@@ -753,7 +753,7 @@ export const springBootDataCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "public interface AuthorRepository extends JpaRepository<Author, Long> {\n\n    // ✅ Fix 1: JPQL JOIN FETCH (1 SQL query!)\n    @Query(\"SELECT DISTINCT a FROM Author a LEFT JOIN FETCH a.books\")\n    List<Author> findAllWithBooks();\n\n    // ✅ Fix 2: Declarative @EntityGraph (works on standard method names)\n    @EntityGraph(attributePaths = {\"books\"})\n    List<Author> findAll();\n}\n\n// ✅ Fix 3: Put @BatchSize on child field -> 1 query per 50 authors using `IN (?, ?, ...)`\n// @OneToMany(mappedBy = \"author\") @BatchSize(size = 50) private List<Book> books;",
+              code: "public interface AuthorRepository extends JpaRepository<Author, Long> {\n\n    // ✓ Fix 1: JPQL JOIN FETCH (1 SQL query!)\n    @Query(\"SELECT DISTINCT a FROM Author a LEFT JOIN FETCH a.books\")\n    List<Author> findAllWithBooks();\n\n    // ✓ Fix 2: Declarative @EntityGraph (works on standard method names)\n    @EntityGraph(attributePaths = {\"books\"})\n    List<Author> findAll();\n}\n\n// ✓ Fix 3: Put @BatchSize on child field -> 1 query per 50 authors using `IN (?, ?, ...)`\n// @OneToMany(mappedBy = \"author\") @BatchSize(size = 50) private List<Book> books;",
               explanation: "Never switch associations to `FetchType.EAGER` to hide N+1—`EAGER` forces Hibernate to load unwanted child tables on every query across the entire application."
             },
             tradeoffs: "• **`MultipleBagFetchException` Limit**: Hibernate throws `MultipleBagFetchException` if you `JOIN FETCH` two `List<>` bags in one query—use `Set<>`, split into two queries in one transaction, or use `@BatchSize`.\n• **`JOIN FETCH` + `Pageable` Trap**: Never combine `@OneToMany JOIN FETCH` with `Pageable`—use `@BatchSize` or 2-step ID pagination instead.",
@@ -792,27 +792,27 @@ export const springBootDataCategory: Category = {
               title: "Why OSIV Exhausts Connection Pools vs Clean DTO Boundary",
               subtitle: "Always set `spring.jpa.open-in-view=false` in Spring Boot APIs",
               steps: [
-                { step: 1, title: "Request Enters Service @Transactional", desc: "Borrows 1 DB Connection from HikariCP pool", icon: "🔌" }
+                { step: 1, title: "Request Enters Service @Transactional", desc: "Borrows 1 DB Connection from HikariCP pool", icon: "" }
               ],
               branches: {
                 condition: "Is Open Session in View (OSIV) Enabled?",
                 options: [
                   {
                     label: "OSIV = true (Default Anti-Pattern)",
-                    badgeText: "❌ CONNECTION HELD HOSTAGE",
+                    badgeText: "✗ CONNECTION HELD HOSTAGE",
                     description: "Connection stays open through controller & slow JSON write",
                     color: "red",
                     steps: [
-                      { step: "2a", title: "Controller Calls Slow API / Writes JSON", desc: "DB connection sits idle for seconds -> HikariCP pool starves!", icon: "🛑" }
+                      { step: "2a", title: "Controller Calls Slow API / Writes JSON", desc: "DB connection sits idle for seconds -> HikariCP pool starves!", icon: "" }
                     ]
                   },
                   {
                     label: "OSIV = false + DTO in Service (BEST)",
-                    badgeText: "✅ CONNECTION FREED EARLY",
+                    badgeText: "✓ CONNECTION FREED EARLY",
                     description: "Use JOIN FETCH / EntityGraph -> return Record DTO",
                     color: "green",
                     steps: [
-                      { step: "2b", title: "DB Connection Returns Immediately After Service", desc: "Controller safely serializes flat immutable DTO!", icon: "⚡" }
+                      { step: "2b", title: "DB Connection Returns Immediately After Service", desc: "Controller safely serializes flat immutable DTO!", icon: "" }
                     ]
                   }
                 ]
@@ -820,7 +820,7 @@ export const springBootDataCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// 1. Disable OSIV in application.yml!\n// spring:\n//   jpa:\n//     open-in-view: false\n\n@Service\n@Transactional(readOnly = true)\npublic class OrderQueryService {\n    private final OrderRepository orderRepo;\n    public OrderQueryService(OrderRepository orderRepo) { this.orderRepo = orderRepo; }\n\n    public OrderDto getOrderDetails(Long id) {\n        // ✅ Load lazy items inside the transaction via JOIN FETCH, then map to DTO!\n        Order order = orderRepo.findByIdWithItems(id).orElseThrow();\n        return OrderDto.from(order);\n    }\n}",
+              code: "// 1. Disable OSIV in application.yml!\n// spring:\n// jpa:\n// open-in-view: false\n\n@Service\n@Transactional(readOnly = true)\npublic class OrderQueryService {\n    private final OrderRepository orderRepo;\n    public OrderQueryService(OrderRepository orderRepo) { this.orderRepo = orderRepo; }\n\n    public OrderDto getOrderDetails(Long id) {\n        // ✓ Load lazy items inside the transaction via JOIN FETCH, then map to DTO!\n        Order order = orderRepo.findByIdWithItems(id).orElseThrow();\n        return OrderDto.from(order);\n    }\n}",
               explanation: "Disabling OSIV enforces a clean architectural boundary: all required relations are fetched via `JOIN FETCH` or DTO projections inside `@Transactional`, returning the HikariCP connection immediately."
             },
             tradeoffs: "• **Legacy Migration Note**: Turning `open-in-view=false` on an existing codebase may surface hidden lazy accesses in controllers—fix each endpoint by moving mapping into `@Transactional` services with `JOIN FETCH` or `@EntityGraph`.",
@@ -860,8 +860,8 @@ export const springBootDataCategory: Category = {
               headers: ["Aspect", "First-Level Cache (L1)", "Second-Level Cache (L2)"],
               rows: [
                 ["Scope", "Single Session / Transaction", "Whole Application / Redis Cluster"],
-                ["Enabled by Default?", "✅ Always ON", "❌ Optional (explicit config)"],
-                ["Thread-Safe?", "No (1 thread per Session)", "✅ Yes (shared across threads)"],
+                ["Enabled by Default?", "✓ Always ON", "✗ Optional (explicit config)"],
+                ["Thread-Safe?", "No (1 thread per Session)", "✓ Yes (shared across threads)"],
                 ["Best For", "Repeats inside 1 request", "Static reference tables (Countries, Categories)"]
               ]
             },
@@ -869,9 +869,9 @@ export const springBootDataCategory: Category = {
               title: "How Hibernate Checks L1 -> L2 -> Database on findById()",
               subtitle: "Read-through cache lookup path in JPA/Hibernate",
               steps: [
-                { step: 1, title: "repo.findById(42) Called", desc: "Inside active Hibernate Session", icon: "🔍" },
-                { step: 2, title: "Check L1 Cache (Current Session)", desc: "Fastest in-memory map lookup — hit if already loaded in this tx", icon: "⚡" },
-                { step: 3, title: "If L1 Miss -> Check L2 Cache (If Enabled)", desc: "Shared Ehcache / Redis entity cache across requests", icon: "📦" }
+                { step: 1, title: "repo.findById(42) Called", desc: "Inside active Hibernate Session", icon: "" },
+                { step: 2, title: "Check L1 Cache (Current Session)", desc: "Fastest in-memory map lookup — hit if already loaded in this tx", icon: "" },
+                { step: 3, title: "If L1 Miss -> Check L2 Cache (If Enabled)", desc: "Shared Ehcache / Redis entity cache across requests", icon: "" }
               ],
               branches: {
                 condition: "Found in L1 or L2 Cache?",
@@ -882,16 +882,16 @@ export const springBootDataCategory: Category = {
                     description: "Zero database query executed",
                     color: "green",
                     steps: [
-                      { step: "4a", title: "Return Entity from L1 / L2", desc: "L2 hydrates entity copy into current Session", icon: "🚀" }
+                      { step: "4a", title: "Return Entity from L1 / L2", desc: "L2 hydrates entity copy into current Session", icon: "" }
                     ]
                   },
                   {
                     label: "Cache MISS",
-                    badgeText: "🗄️ EXECUTE SQL SELECT",
+                    badgeText: "EXECUTE SQL SELECT",
                     description: "Fetches from DB & caches result",
                     color: "amber",
                     steps: [
-                      { step: "4b", title: "Query Database & Populate L1 + L2", desc: "Next lookup gets an instant cache hit!", icon: "💾" }
+                      { step: "4b", title: "Query Database & Populate L1 + L2", desc: "Next lookup gets an instant cache hit!", icon: "" }
                     ]
                   }
                 ]
@@ -938,7 +938,7 @@ export const springBootDataCategory: Category = {
               title: "Optimistic vs Pessimistic Locking",
               headers: ["Aspect", "Optimistic Locking (`@Version`)", "Pessimistic Locking (`FOR UPDATE`)"],
               rows: [
-                ["DB Lock Held?", "❌ No (checks version on `UPDATE`)", "✅ Yes (row locked until commit)"],
+                ["DB Lock Held?", "✗ No (checks version on `UPDATE`)", "✓ Yes (row locked until commit)"],
                 ["Read Throughput", "**Very high** (non-blocking)", "Lower (concurrent writers queue up)"],
                 ["Risk", "Requires app retry on conflict", "DB lock wait timeouts / deadlocks"],
                 ["When to Use", "**90% of apps**: profiles, orders, moderate inventory", "**Hot spots**: flash sales, last ticket, money transfers"]
@@ -948,29 +948,29 @@ export const springBootDataCategory: Category = {
               title: "How Optimistic (@Version) vs Pessimistic (FOR UPDATE) Handle Contention",
               subtitle: "Two users trying to update the same record at the exact same millisecond",
               steps: [
-                { step: 1, title: "Tx 1 & Tx 2 Read Account #10 (Balance: 100, v=1)", desc: "Both start concurrently", icon: "⚡" }
+                { step: 1, title: "Tx 1 & Tx 2 Read Account #10 (Balance: 100, v=1)", desc: "Both start concurrently", icon: "" }
               ],
               branches: {
                 condition: "Which Locking Strategy Is Active?",
                 options: [
                   {
                     label: "Optimistic Locking (@Version)",
-                    badgeText: "🏷️ VERSION CHECK AT UPDATE",
+                    badgeText: "VERSION CHECK AT UPDATE",
                     description: "Tx 1 wins (v=2); Tx 2 rejected with OptimisticLockException",
                     color: "blue",
                     steps: [
-                      { step: "2a", title: "Tx 1: UPDATE ... WHERE v=1 -> Success (v=2)", desc: "Zero row locks held while reading!", icon: "✅" },
-                      { step: "3a", title: "Tx 2: UPDATE ... WHERE v=1 -> 0 Rows!", desc: "Throws OptimisticLockException -> Retry cleanly", icon: "🔄" }
+                      { step: "2a", title: "Tx 1: UPDATE ... WHERE v=1 -> Success (v=2)", desc: "Zero row locks held while reading!", icon: "" },
+                      { step: "3a", title: "Tx 2: UPDATE ... WHERE v=1 -> 0 Rows!", desc: "Throws OptimisticLockException -> Retry cleanly", icon: "" }
                     ]
                   },
                   {
                     label: "Pessimistic Locking (FOR UPDATE)",
-                    badgeText: "🔒 EXCLUSIVE DB ROW LOCK",
+                    badgeText: "EXCLUSIVE DB ROW LOCK",
                     description: "Tx 1 locks row immediately; Tx 2 blocks & waits",
                     color: "amber",
                     steps: [
-                      { step: "2b", title: "Tx 1 Acquires Exclusive Row Lock", desc: "Tx 2 waits at DB until Tx 1 commits", icon: "🔐" },
-                      { step: "3b", title: "Tx 1 Commits -> Tx 2 Reads Updated Row", desc: "Zero lost updates (watch lock timeouts!)", icon: "🛡️" }
+                      { step: "2b", title: "Tx 1 Acquires Exclusive Row Lock", desc: "Tx 2 waits at DB until Tx 1 commits", icon: "" },
+                      { step: "3b", title: "Tx 1 Commits -> Tx 2 Reads Updated Row", desc: "Zero lost updates (watch lock timeouts!)", icon: "" }
                     ]
                   }
                 ]
@@ -1053,10 +1053,10 @@ export const springBootDataCategory: Category = {
               title: "How Flyway Runs During Spring Boot Startup",
               subtitle: "Executes BEFORE Hibernate validates @Entity tables",
               steps: [
-                { step: 1, title: "Spring Boot Boots & Connects DataSource", desc: "Initializes HikariCP pool before JPA starts", icon: "🔌" },
-                { step: 2, title: "Flyway Acquires DB Lock & Checks flyway_schema_history", desc: "Finds already-applied scripts & verifies checksums", icon: "🔍" },
-                { step: 3, title: "Applies Missing Scripts in Order (V2__, V3__)", desc: "Records version, duration, and checksum in history table", icon: "⚡", highlight: true },
-                { step: 4, title: "Hibernate Starts with ddl-auto=validate", desc: "Confirms @Entity classes match new DB columns cleanly!", icon: "✅" }
+                { step: 1, title: "Spring Boot Boots & Connects DataSource", desc: "Initializes HikariCP pool before JPA starts", icon: "" },
+                { step: 2, title: "Flyway Acquires DB Lock & Checks flyway_schema_history", desc: "Finds already-applied scripts & verifies checksums", icon: "" },
+                { step: 3, title: "Applies Missing Scripts in Order (V2__, V3__)", desc: "Records version, duration, and checksum in history table", icon: "", highlight: true },
+                { step: 4, title: "Hibernate Starts with ddl-auto=validate", desc: "Confirms @Entity classes match new DB columns cleanly!", icon: "" }
               ]
             },
             codeDemo: {

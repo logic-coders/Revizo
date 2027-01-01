@@ -45,7 +45,7 @@ export default function DocParsingAnimator() {
       renderStage={(step) => (
         <div className="rag-mock-split">
           <div className="rag-pdf-sheet">
-            <div className="rag-pdf-hdr"><span>📄 Q3_Earnings.pdf · Page 7</span><span className="rag-chip-muted">Multi-column + Table</span></div>
+            <div className="rag-pdf-hdr"><span>Q3_Earnings.pdf · Page 7</span><span className="rag-chip-muted">Multi-column + Table</span></div>
             <div className="rag-two-col-mock">
               <div className={`rag-col-box ${step === 2 ? "hl-purple" : ""}`}>
                 <strong>Col 1: Revenue</strong>

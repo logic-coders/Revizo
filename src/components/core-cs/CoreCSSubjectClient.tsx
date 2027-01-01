@@ -78,18 +78,20 @@ export default function CoreCSSubjectClient({
       {/* Subject Hero Card */}
       <header className="corecs-subject-hero">
         <div className="corecs-subject-hero-top">
-          <div
-            className="subject-card-icon"
-            style={{
-              width: "56px",
-              height: "56px",
-              fontSize: "1.8rem",
-              background: `${subject.color}18`,
-              borderColor: `${subject.color}40`,
-            }}
-          >
-            {subject.icon}
-          </div>
+          {subject.icon && (
+            <div
+              className="subject-card-icon"
+              style={{
+                width: "56px",
+                height: "56px",
+                fontSize: "1.8rem",
+                background: `${subject.color}18`,
+                borderColor: `${subject.color}40`,
+              }}
+            >
+              {subject.icon}
+            </div>
+          )}
           <div className="dsa-hero-title-col">
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "6px" }}>
               <span className="corecs-topic-progress-chip">

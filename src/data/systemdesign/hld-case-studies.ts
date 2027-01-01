@@ -50,7 +50,7 @@ export const hldCaseStudiesCategory: Category = {
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: TINYURL
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: TINYURL
 
 =============================================================================
 Step 1: Clarify requirements (5 min)
@@ -228,7 +228,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: DISTRIBUTED RATE LIMITER
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: DISTRIBUTED RATE LIMITER
 
 =============================================================================
 Step 1: Clarify requirements (5 min)
@@ -395,7 +395,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: WHATSAPP / SLACK
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: WHATSAPP / SLACK
 
 =============================================================================
 Step 1: Clarify requirements (5 min)
@@ -557,7 +557,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: YOUTUBE / NETFLIX
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: YOUTUBE / NETFLIX
 
 =============================================================================
 Step 1: Clarify requirements (5 min)
@@ -725,7 +725,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: FLASH SALE SYSTEM
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: FLASH SALE SYSTEM
 
 =============================================================================
 Step 1: Clarify requirements (5 min)
@@ -892,7 +892,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: UBER / LYFT
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: UBER / LYFT
 
 =============================================================================
 Step 1: Clarify requirements (5 min)
@@ -1059,7 +1059,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: TWITTER / X NEWS FEED
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: TWITTER / X NEWS FEED
 
 =============================================================================
 Step 1: Clarify requirements (5 min)
@@ -1224,7 +1224,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: DISTRIBUTED CACHE CLUSTER
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: DISTRIBUTED CACHE CLUSTER
 
 =============================================================================
 Step 1: Clarify requirements (5 min)
@@ -1364,7 +1364,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: DISTRIBUTED WEB CRAWLER
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: DISTRIBUTED WEB CRAWLER
 
 =============================================================================
 Step 1: Clarify requirements (5 min)
@@ -1514,7 +1514,7 @@ Step 6: Bottlenecks, trade-offs, wrap-up (5 min)
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-MINUTE SYSTEM DESIGN ROADMAP: NOTIFICATION PLATFORM
+              code: `45-MINUTE SYSTEM DESIGN ROADMAP: NOTIFICATION PLATFORM
 
 =============================================================================
 Step 1: Clarify requirements (5 min)

@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const lldTheoryFoundationsCategory: Category = {
   id: "lld-theory-foundations",
   title: "LLD Foundations: OOP, Relationships, Coupling & UML",
-  icon: "🧱",
+  icon: "",
   subTopics: [
     {
       id: "lld-oop-fundamentals",

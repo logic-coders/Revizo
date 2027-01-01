@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const collectionsInternalsCategory: Category = {
   id: "jc-collections",
   title: "Collections Framework & Internals",
-  icon: "📦",
+  icon: "",
   subTopics: [
     {
       id: "hashmap-internals",
@@ -27,13 +27,13 @@ export const collectionsInternalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔑",
+                  icon: "",
                   title: "Compute Spread Hash",
                   desc: "Null key goes to hash 0; otherwise mix high bits into low bits via hash ^ (hash >>> 16)"
                 },
                 {
                   step: 2,
-                  icon: "🎯",
+                  icon: "",
                   title: "Jump to Bucket Slot: index = (n - 1) & hash",
                   desc: "Fast bitwise modulo picks a bucket from 0 to 15 (init capacity = 16 if first put)",
                   highlight: true
@@ -50,7 +50,7 @@ export const collectionsInternalsCategory: Category = {
                     steps: [
                       {
                         step: "E1",
-                        icon: "📦",
+                        icon: "",
                         title: "Store New Node Directly at table[index]",
                         desc: "Places Node(hash, key, value, next=null) in O(1) time"
                       }
@@ -59,18 +59,18 @@ export const collectionsInternalsCategory: Category = {
                   {
                     label: "Collision (Bucket Occupied)",
                     color: "amber",
-                    badgeText: "⚡ CHECK EQUALS & CHAIN",
+                    badgeText: "CHECK EQUALS & CHAIN",
                     description: "Another key already sits in this bin",
                     steps: [
                       {
                         step: "C1",
-                        icon: "🔍",
+                        icon: "",
                         title: "Walk Chain: Does existing.equals(key)?",
                         desc: "If equal key found -> overwrite value and return old value"
                       },
                       {
                         step: "C2",
-                        icon: "🌳",
+                        icon: "",
                         title: "Append at Tail (Treeify at >= 8 & Cap >= 64)",
                         desc: "Java 8 appends at tail; converts long chain to Red-Black Tree (O(log n))"
                       }
@@ -83,7 +83,7 @@ export const collectionsInternalsCategory: Category = {
               postBranchSteps: [
                 {
                   step: 3,
-                  icon: "📈",
+                  icon: "",
                   title: "Double Array Capacity (16 -> 32 -> 64) if Over 75%",
                   desc: "Elements stay at oldIndex or shift by +oldCap using a single bit check"
                 }
@@ -144,7 +144,7 @@ export const collectionsInternalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "⚠️",
+                  icon: "",
                   title: "Bucket Linked List Reaches 8 Nodes",
                   desc: "binCount hits TREEIFY_THRESHOLD - 1 while inserting a colliding key"
                 }
@@ -155,12 +155,12 @@ export const collectionsInternalsCategory: Category = {
                   {
                     label: "Table Capacity < 64 (e.g. 16 or 32)",
                     color: "amber",
-                    badgeText: "⚡ RESIZE INSTEAD",
+                    badgeText: "RESIZE INSTEAD",
                     description: "Spread keys out by doubling array size",
                     steps: [
                       {
                         step: "R1",
-                        icon: "📈",
+                        icon: "",
                         title: "Call resize() -> Double Capacity",
                         desc: "Re-buckets keys across 2x slots, usually breaking up the cluster naturally"
                       }
@@ -174,7 +174,7 @@ export const collectionsInternalsCategory: Category = {
                     steps: [
                       {
                         step: "T1",
-                        icon: "🌳",
+                        icon: "",
                         title: "Upgrade Chain to TreeNode<K,V>",
                         desc: "Maintains balanced binary search tree using compareTo() or identityHashCode()"
                       }
@@ -228,7 +228,7 @@ export const collectionsInternalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🧵",
+                  icon: "",
                   title: "Thread Calls put(k, v) or computeIfAbsent()",
                   desc: "Spreads hash and locates target bucket slot in Node[] table"
                 }
@@ -244,7 +244,7 @@ export const collectionsInternalsCategory: Category = {
                     steps: [
                       {
                         step: "A1",
-                        icon: "⚡",
+                        icon: "",
                         title: "CPU Compare-And-Swap Insert",
                         desc: "casTabAt inserts node atomically; retries if another thread raced"
                       }
@@ -253,12 +253,12 @@ export const collectionsInternalsCategory: Category = {
                   {
                     label: "Occupied Bucket (node != null)",
                     color: "amber",
-                    badgeText: "🔒 BUCKET HEAD LOCK ONLY",
+                    badgeText: "BUCKET HEAD LOCK ONLY",
                     description: "Other buckets remain 100% parallel",
                     steps: [
                       {
                         step: "B1",
-                        icon: "🔐",
+                        icon: "",
                         title: "synchronized (bucketHeadNode)",
                         desc: "Locks ONLY this 1 bucket chain/tree — updates or treeifies safely"
                       }
@@ -376,13 +376,13 @@ export const collectionsInternalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔍",
+                  icon: "",
                   title: "HashMap Bucket Array Lookup: get(key)",
                   desc: "Finds node directly in O(1) via hash table without walking the linked list"
                 },
                 {
                   step: 2,
-                  icon: "🔄",
+                  icon: "",
                   title: "Relink Node to Tail of Doubly-Linked List",
                   desc: "Adjusts node.before & node.after pointers -> node becomes Most Recently Used",
                   highlight: true
@@ -399,7 +399,7 @@ export const collectionsInternalsCategory: Category = {
                     steps: [
                       {
                         step: "W1",
-                        icon: "➕",
+                        icon: "",
                         title: "Keep Head Intact, Append New Tail",
                         desc: "New entry sits at tail as most recent"
                       }
@@ -408,12 +408,12 @@ export const collectionsInternalsCategory: Category = {
                   {
                     label: "Over Capacity (size > max)",
                     color: "red",
-                    badgeText: "✂️ EVICT HEAD (ELDEST)",
+                    badgeText: "EVICT HEAD (ELDEST)",
                     description: "removeEldestEntry() returns true",
                     steps: [
                       {
                         step: "E1",
-                        icon: "🗑️",
+                        icon: "",
                         title: "Remove head Entry from List & Bucket Table",
                         desc: "Least recently used key evicted in O(1) automatically"
                       }
@@ -466,13 +466,13 @@ export const collectionsInternalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📋",
+                  icon: "",
                   title: "Start For-Each Loop / Iterator",
                   desc: "Iterator captures expectedModCount = list.modCount (e.g. 5)"
                 },
                 {
                   step: 2,
-                  icon: "⚠️",
+                  icon: "",
                   title: "Code Calls list.remove(x) Directly (Not iterator.remove)",
                   desc: "list.modCount increments to 6, while expectedModCount stays 5",
                   highlight: true
@@ -489,7 +489,7 @@ export const collectionsInternalsCategory: Category = {
                     steps: [
                       {
                         step: "F1",
-                        icon: "💥",
+                        icon: "",
                         title: "6 != 5 -> Throws ConcurrentModificationException",
                         desc: "Fix by calling iterator.remove() or list.removeIf(...)"
                       }
@@ -503,7 +503,7 @@ export const collectionsInternalsCategory: Category = {
                     steps: [
                       {
                         step: "S1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Iterates Safely Over Snapshot / Volatile Nodes",
                         desc: "Never fails on concurrent updates (note: extra snapshot memory for COW)"
                       }

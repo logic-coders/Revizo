@@ -6,6 +6,7 @@ import Fuse from "fuse.js";
 import { getSearchableItems } from "@/data/subjects";
 import type { SearchableItem } from "@/types";
 import { stripMarkdownInline } from "./FormattedText";
+import { FiSearch, FiFolder } from "react-icons/fi";
 
 interface SearchModalProps {
   onClose: () => void;
@@ -137,7 +138,7 @@ export default function SearchModal({ onClose }: SearchModalProps) {
         <div className="search-results">
           {query.length >= 2 && results.length === 0 && (
             <div className="search-empty">
-              <p style={{ fontSize: "1.5rem", marginBottom: "8px" }}>🔍</p>
+              <p style={{ marginBottom: "8px", display: "flex", justifyContent: "center" }}><FiSearch size={24} /></p>
               <p>No results found for &quot;{query}&quot;</p>
             </div>
           )}
@@ -177,7 +178,7 @@ export default function SearchModal({ onClose }: SearchModalProps) {
                   </>
                 ) : (
                   <>
-                    <span style={{ marginRight: "6px" }}>📁</span>
+                    <FiFolder size={13} style={{ marginRight: "6px", verticalAlign: "-2px" }} />
                     {item.subTopicTitle}
                   </>
                 )}
@@ -209,7 +210,7 @@ export default function SearchModal({ onClose }: SearchModalProps) {
 
           {query.length < 2 && (
             <div className="search-empty">
-              <p style={{ fontSize: "1.5rem", marginBottom: "8px" }}>⌨️</p>
+              <p style={{ marginBottom: "8px", display: "flex", justifyContent: "center" }}><FiSearch size={24} /></p>
               <p>Type at least 2 characters to search</p>
             </div>
           )}

@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const java8OptionalDateTimeCategory: Category = {
   id: "java8-optional-datetime",
   title: "Optional, Date/Time & Utilities",
-  icon: "⏱️",
+  icon: "",
   subTopics: [
     {
       id: "optional-class",
@@ -27,7 +27,7 @@ export const java8OptionalDateTimeCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "📦",
+                  "icon": "",
                   "title": "Wrap Nullable Value via Optional.ofNullable(raw)",
                   "desc": "Safe entry point (never call Optional.of(val) unless guaranteed non-null)"
                 }
@@ -43,7 +43,7 @@ export const java8OptionalDateTimeCategory: Category = {
                     "steps": [
                       {
                         "step": "P1",
-                        "icon": "🔄",
+                        "icon": "",
                         "title": ".map(User::email).filter(...) Yields Email",
                         "desc": "orElseGet() / orElseThrow() is skipped without running!"
                       }
@@ -52,12 +52,12 @@ export const java8OptionalDateTimeCategory: Category = {
                   {
                     "label": "Empty (Value Was Null / Filtered Out)",
                     "color": "amber",
-                    "badgeText": "⚡ FALLBACK TRIGGERED",
+                    "badgeText": "FALLBACK TRIGGERED",
                     "description": "map() skipped safely — zero NPE!",
                     "steps": [
                       {
                         "step": "E1",
-                        "icon": "🛡️",
+                        "icon": "",
                         "title": ".orElseGet(Supplier) Computes Default Lazily",
                         "desc": "Prefer orElseGet() over orElse() for expensive fallbacks!"
                       }

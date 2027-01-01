@@ -88,7 +88,7 @@ export default function RAGPipelineAnimator() {
             <div className="rag-mock-split">
               <div className="rag-pdf-sheet">
                 <div className="rag-pdf-hdr">
-                  <span>📄 HR_Policy_2026.pdf</span>
+                  <span>HR_Policy_2026.pdf</span>
                   <span className="rag-chip-muted">Page 14 of 88 · 4.2 MB</span>
                 </div>
                 <div className="rag-pdf-body">
@@ -182,7 +182,7 @@ All remote laptops must connect via WireGuard...`}</pre>
                 </p>
               </div>
               <div className="rag-sim-divider drop">
-                <span>⬇ Cosine similarity(B, C) = <strong style={{ color: "#f87171" }}>0.24</strong> — Topic shift detected! <strong>SPLIT HERE</strong></span>
+                <span>↓ Cosine similarity(B, C) = <strong style={{ color: "#f87171" }}>0.24</strong> — Topic shift detected! <strong>SPLIT HERE</strong></span>
               </div>
               <div className="rag-chunk-card muted">
                 <div className="rag-chunk-hdr">
@@ -379,7 +379,7 @@ USER: How many paid paternity weeks do I get?`}</pre>
                 <p>
                   You are eligible for <strong>6 weeks of paid paternity leave</strong> (for both birth and adoptive fathers), which can be used within 12 months of your child&apos;s birth or adoption. Please provide <strong>14 days&apos; advance notice</strong>.
                 </p>
-                <div className="rag-citation-chip">📎 Source: HR_Policy_2026.pdf · Page 14 · Verified</div>
+                <div className="rag-citation-chip">Source: HR_Policy_2026.pdf · Page 14 · Verified</div>
                 <div className="rag-metrics-strip">
                   <span>Latency: <strong>640 ms</strong></span>
                   <span>Tokens: <strong>410</strong></span>

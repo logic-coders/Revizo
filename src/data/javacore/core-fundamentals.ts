@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const coreFundamentalsCategory: Category = {
   id: "jc-fundamentals",
   title: "Core Java, OOP & Generics",
-  icon: "🔤",
+  icon: "",
   subTopics: [
     {
       id: "oop-pillars-contracts",
@@ -27,13 +27,13 @@ export const coreFundamentalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🧩",
+                  icon: "",
                   title: "Inject Collaborator via Interface",
                   desc: "OrderService receives a NotificationSender interface in its constructor (HAS-A relationship)"
                 },
                 {
                   step: 2,
-                  icon: "📞",
+                  icon: "",
                   title: "Caller Invokes High-Level Action",
                   desc: "service.notifyUser(msg) executes without knowing which implementation is attached",
                   highlight: true
@@ -45,18 +45,18 @@ export const coreFundamentalsCategory: Category = {
                   {
                     label: "Inheritance (IS-A)",
                     color: "red",
-                    badgeText: "⚠ TIGHTLY COUPLED",
+                    badgeText: "TIGHTLY COUPLED",
                     description: "Subclasses inherit parent internals forever",
                     steps: [
                       {
                         step: "I1",
-                        icon: "⛓️",
+                        icon: "",
                         title: "Compile-Time Hierarchy Lock",
                         desc: "Java allows extending only 1 superclass; cannot swap parent behavior dynamically"
                       },
                       {
                         step: "I2",
-                        icon: "💥",
+                        icon: "",
                         title: "Fragile Base Class Risk",
                         desc: "Adding a hook or changing internal calls in Parent breaks Child overrides"
                       }
@@ -70,13 +70,13 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "C1",
-                        icon: "🔌",
+                        icon: "",
                         title: "Swappable Implementations",
                         desc: "Switch EmailSender, SmsSender, or MockSender without touching OrderService code"
                       },
                       {
                         step: "C2",
-                        icon: "🧪",
+                        icon: "",
                         title: "Isolated Unit Testing",
                         desc: "Pass fake/mock NotificationSender in milliseconds during JUnit tests"
                       }
@@ -89,7 +89,7 @@ export const coreFundamentalsCategory: Category = {
               postBranchSteps: [
                 {
                   step: 3,
-                  icon: "⚡",
+                  icon: "",
                   title: "JVM Resolves Exact Implementation at Runtime",
                   desc: "invokeinterface / invokevirtual invokes the concrete send() method cleanly"
                 }
@@ -187,13 +187,13 @@ export const coreFundamentalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔢",
+                  icon: "",
                   title: "Compute key.hashCode()",
                   desc: "Determines which bucket slot index to jump to in O(1) time"
                 },
                 {
                   step: 2,
-                  icon: "📦",
+                  icon: "",
                   title: "Inspect Bucket Entries",
                   desc: "Jumps directly to bucket[index] — skips all other buckets",
                   highlight: true
@@ -210,13 +210,13 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "B1",
-                        icon: "🙈",
+                        icon: "",
                         title: "Jumps to Different Bucket",
                         desc: "Object.hashCode() uses memory address, so equal key lands in wrong slot"
                       },
                       {
                         step: "B2",
-                        icon: "❌",
+                        icon: "",
                         title: "map.get(equalKey) returns null!",
                         desc: "Entry exists in map, but equals() is never even reached"
                       }
@@ -230,13 +230,13 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "G1",
-                        icon: "🎯",
+                        icon: "",
                         title: "Exact Bucket Match",
                         desc: "Equal objects always produce identical hash -> checks the right bucket"
                       },
                       {
                         step: "G2",
-                        icon: "✅",
+                        icon: "",
                         title: "equals() Confirms Match",
                         desc: "Resolves collisions cleanly and returns the stored value"
                       }
@@ -289,13 +289,13 @@ export const coreFundamentalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🏠",
+                  icon: "",
                   title: "Caller Holds Reference Copy #1",
                   desc: "callerUser points to Heap address 0xA1 (User{name=\"Alice\"})"
                 },
                 {
                   step: 2,
-                  icon: "📋",
+                  icon: "",
                   title: "Method Call Copies Address 0xA1 to Stack Frame",
                   desc: "Parameter u receives a new local variable storing the exact same 0xA1 address",
                   highlight: true
@@ -312,7 +312,7 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "M1",
-                        icon: "✏️",
+                        icon: "",
                         title: "Modifies Heap Object at 0xA1",
                         desc: "Both callerUser and u point to 0xA1, so callerUser.getName() is now \"Bob\""
                       }
@@ -326,7 +326,7 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "R1",
-                        icon: "🔄",
+                        icon: "",
                         title: "u Points Elsewhere, callerUser Untouched",
                         desc: "callerUser still holds 0xA1 — proving Java never passes caller variables by reference"
                       }
@@ -386,13 +386,13 @@ export const coreFundamentalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📝",
+                  icon: "",
                   title: "String s1 = \"Revizo\"",
                   desc: "JVM checks String Pool in Heap -> creates 1 pooled instance, returns reference s1"
                 },
                 {
                   step: 2,
-                  icon: "♻️",
+                  icon: "",
                   title: "String s2 = \"Revizo\"",
                   desc: "Finds \"Revizo\" in Pool -> reuses exact same reference (s1 == s2 is TRUE)",
                   highlight: true
@@ -404,12 +404,12 @@ export const coreFundamentalsCategory: Category = {
                   {
                     label: "new String(\"Revizo\")",
                     color: "amber",
-                    badgeText: "⚡ HEAP OBJECT ALLOCATED",
+                    badgeText: "HEAP OBJECT ALLOCATED",
                     description: "Forces brand-new wrapper outside the String Pool",
                     steps: [
                       {
                         step: "H1",
-                        icon: "📦",
+                        icon: "",
                         title: "New String Object on Main Heap",
                         desc: "s1 == s3 is FALSE (different memory address), though s1.equals(s3) is TRUE"
                       }
@@ -423,7 +423,7 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "P1",
-                        icon: "🎯",
+                        icon: "",
                         title: "Resolves Back to Pooled \"Revizo\"",
                         desc: "s1 == s4 is TRUE! Avoids keeping duplicate heap string alive"
                       }
@@ -610,7 +610,7 @@ export const coreFundamentalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🌳",
+                  icon: "",
                   title: "java.lang.Throwable",
                   desc: "Root superclass of everything that can be thrown in Java"
                 }
@@ -626,7 +626,7 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "E1",
-                        icon: "💥",
+                        icon: "",
                         title: "Do NOT Catch in App Code",
                         desc: "Process state is unstable; let pod crash/restart and inspect dumps"
                       }
@@ -635,12 +635,12 @@ export const coreFundamentalsCategory: Category = {
                   {
                     label: "Checked Exception",
                     color: "amber",
-                    badgeText: "⚡ COMPILE-TIME CHECKED",
+                    badgeText: "COMPILE-TIME CHECKED",
                     description: "IOException, SQLException (non-RuntimeException)",
                     steps: [
                       {
                         step: "C1",
-                        icon: "🛠️",
+                        icon: "",
                         title: "Must Handle or Declare throws",
                         desc: "Caller can retry, fallback, or wrap into a domain RuntimeException"
                       }
@@ -654,7 +654,7 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "R1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Triggers Spring @Transactional Rollback",
                         desc: "Caught centrally via @RestControllerAdvice for clean HTTP 4xx/5xx"
                       }
@@ -718,13 +718,13 @@ export const coreFundamentalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📂",
+                  icon: "",
                   title: "Open Resources in Order: R1 -> R2",
                   desc: "try (ResourceA r1 = ...; ResourceB r2 = ...)"
                 },
                 {
                   step: 2,
-                  icon: "⚙️",
+                  icon: "",
                   title: "Execute try { ... } Body",
                   desc: "Business logic runs using r1 and r2"
                 }
@@ -740,7 +740,7 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "N1",
-                        icon: "🔒",
+                        icon: "",
                         title: "r2.close() runs, then r1.close()",
                         desc: "Compiler-generated finally closes in reverse creation order"
                       }
@@ -749,12 +749,12 @@ export const coreFundamentalsCategory: Category = {
                   {
                     label: "Body Throws + close() Throws",
                     color: "amber",
-                    badgeText: "⚡ PRIMARY PRESERVED",
+                    badgeText: "PRIMARY PRESERVED",
                     description: "Both fail simultaneously",
                     steps: [
                       {
                         step: "S1",
-                        icon: "📎",
+                        icon: "",
                         title: "primaryEx.addSuppressed(closeEx)",
                         desc: "Throws real body exception! Cleanup error attached cleanly via getSuppressed()"
                       }
@@ -808,20 +808,20 @@ export const coreFundamentalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "✍️",
+                  icon: "",
                   title: "Source Code: List<String> list = new ArrayList<>();",
                   desc: "Developer writes strongly typed generic parameters"
                 },
                 {
                   step: 2,
-                  icon: "🛡️",
+                  icon: "",
                   title: "javac Enforces Compile-Time Type Check",
                   desc: "list.add(\"Hi\") passes; list.add(42) fails compilation immediately",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "✂️",
+                  icon: "",
                   title: "Type Erasure Strips <String> & Adds Casts",
                   desc: "Bytecode becomes raw List list + implicit (String) list.get(0) cast"
                 }
@@ -837,7 +837,7 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "S1",
-                        icon: "📦",
+                        icon: "",
                         title: "T Erased to Object or Bound",
                         desc: "Caller receives JVM-inserted checkcast bytecode instruction"
                       }
@@ -851,7 +851,7 @@ export const coreFundamentalsCategory: Category = {
                     steps: [
                       {
                         step: "B1",
-                        icon: "🌉",
+                        icon: "",
                         title: "javac Emits Synthetic Bridge Method",
                         desc: "public int compareTo(Object o) { return compareTo((String) o); }"
                       }

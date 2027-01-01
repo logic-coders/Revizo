@@ -10,7 +10,7 @@ const baseRedisCategories: Category[] = [
     {
       id: "data-structures",
       title: "Data Structures",
-      icon: "🧱",
+      icon: "",
       subTopics: [
         {
           id: "strings",
@@ -267,7 +267,7 @@ UNLINK huge_10M_entry_set`,
     {
       id: "architecture",
       title: "Architecture & Patterns",
-      icon: "🏗️",
+      icon: "",
       subTopics: [
         {
           id: "persistence",
@@ -540,7 +540,7 @@ def set_with_jitter(key: str, val: str, base_ttl: int = 3600) -> None:
     {
       id: "advanced",
       title: "Advanced Features",
-      icon: "🚀",
+      icon: "",
       subTopics: [
         {
           id: "pub-sub",
@@ -807,12 +807,12 @@ export const redisModules: SubjectModule[] = [
     title: "Redis Internals & Core Data Structures",
     description:
       "Single-Threaded Event Loop + Redis 6/7 I/O Threads, SDS Strings, Listpack Lists, Hashes, Sorted Sets (SkipList), HyperLogLog, Bitmaps & GEO",
-    icon: "🧱",
+    icon: "",
     categories: [
       {
         id: "redis-architecture-structures",
         title: "Event Loop, Strings, Lists, Hashes, Sorted Sets, HLL & GEO",
-        icon: "🧱",
+        icon: "",
         subTopics: [
           {
             id: "redis-eventloop-probabilistic",
@@ -830,12 +830,12 @@ export const redisModules: SubjectModule[] = [
     title: "Persistence, Memory Management & Eviction",
     description:
       "RDB vs AOF Durability, Copy-on-Write (CoW) & THP Fork Latency, Memory Fragmentation, Lazy vs Active TTL Expiration & LRU/LFU Eviction",
-    icon: "💾",
+    icon: "",
     categories: [
       {
         id: "redis-persistence-eviction-cat",
         title: "RDB/AOF, CoW Fork Mechanics, Fragmentation & Caching Eviction",
-        icon: "💾",
+        icon: "",
         subTopics: [
           extractSubTopic("architecture", "persistence"),
           {
@@ -858,12 +858,12 @@ export const redisModules: SubjectModule[] = [
     title: "High Availability, Sentinel & Redis Cluster",
     description:
       "Sentinel Quorum & Split-Brain Protection, 16,384 Hash Slots, Hash Tags {id}, Resharding & Distributed Locks + Fencing Tokens",
-    icon: "🕸️",
+    icon: "",
     categories: [
       {
         id: "redis-ha-cluster-cat",
         title: "Sentinel, Cluster 16384 Hash Slots & Distributed Locks",
-        icon: "🕸️",
+        icon: "",
         subTopics: [
           {
             id: "redis-sentinel-cluster-slots",
@@ -885,12 +885,12 @@ export const redisModules: SubjectModule[] = [
     title: "Pipelining, Lua Scripting & Redis Streams",
     description:
       "Pipelining vs WATCH + MULTI/EXEC vs Atomic Lua Scripts (EVALSHA / Redis Functions) & Redis Streams Consumer Groups/DLQs",
-    icon: "⚡",
+    icon: "",
     categories: [
       {
         id: "redis-patterns-streams-cat",
         title: "Pipelining, Transactions, Lua Scripting & Streaming",
-        icon: "⚡",
+        icon: "",
         subTopics: [
           {
             id: "redis-pipelining-lua-patterns",
@@ -909,12 +909,12 @@ export const redisModules: SubjectModule[] = [
     title: "Production Caching, Leaderboards, ACLs & Slowlog",
     description:
       "Cache Stampede/Penetration/Avalanche/Hot-Key Mitigations, Tie-Broken ZSET Leaderboards, Sessions, ACL/TLS Security & Slowlog Triage",
-    icon: "🛡️",
+    icon: "",
     categories: [
       {
         id: "redis-prod-caching-security-cat",
         title: "Caching Resilience, Real-Time Blueprints & Security",
-        icon: "🛡️",
+        icon: "",
         subTopics: [
           {
             id: "redis-production-patterns-security",

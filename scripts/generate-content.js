@@ -97,7 +97,7 @@ Each question object should have:
 async function generateQuestionsForSubTopic(subject, category, subTopic) {
   const apiKey = process.env.NVIDIA_API_KEY;
   if (!apiKey) {
-    console.error("❌ NVIDIA_API_KEY environment variable is not set.");
+    console.error("ERROR: NVIDIA_API_KEY environment variable is not set.");
     console.log("   Set it with: export NVIDIA_API_KEY=your_key_here");
     process.exit(1);
   }
@@ -110,7 +110,7 @@ Sub-topic: ${subTopic.title}
 
 Generate the top 5 most commonly asked interview questions for this sub-topic.`;
 
-  console.log(`\n📝 Generating questions for: ${subject.title} > ${category.title} > ${subTopic.title}`);
+  console.log(`\nGenerating questions for: ${subject.title} > ${category.title} > ${subTopic.title}`);
 
   try {
     // Example using NVIDIA API (adjust endpoint/model as needed)
@@ -140,10 +140,10 @@ Generate the top 5 most commonly asked interview questions for this sub-topic.`;
     const content = data.choices[0].message.content;
     const questions = JSON.parse(content);
 
-    console.log(`   ✅ Generated ${questions.length || "?"} questions`);
+    console.log(`   Generated ${questions.length || "?"} questions`);
     return questions;
   } catch (error) {
-    console.error(`   ❌ Error: ${error.message}`);
+    console.error(`   Error: ${error.message}`);
     return null;
   }
 }
@@ -151,18 +151,18 @@ Generate the top 5 most commonly asked interview questions for this sub-topic.`;
 async function uploadToS3(path, data) {
   // TODO: Implement S3 upload using AWS SDK
   // const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
-  console.log(`   📤 Would upload to S3: ${path}`);
+  console.log(`   Would upload to S3: ${path}`);
 
   // For now, write to local filesystem
   const fs = require("fs");
   const dir = require("path").dirname(`content/${path}`);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(`content/${path}`, JSON.stringify(data, null, 2));
-  console.log(`   💾 Saved locally: content/${path}`);
+  console.log(`   Saved locally: content/${path}`);
 }
 
 async function main() {
-  console.log("🚀 Revizo Content Generation Pipeline");
+  console.log("Revizo Content Generation Pipeline");
   console.log("======================================\n");
 
   const args = process.argv.slice(2);
@@ -173,12 +173,12 @@ async function main() {
     : SUBJECTS_CONFIG;
 
   if (subjects.length === 0) {
-    console.error(`❌ Subject "${subjectFilter}" not found. Available: ${SUBJECTS_CONFIG.map((s) => s.id).join(", ")}`);
+    console.error(`ERROR: Subject "${subjectFilter}" not found. Available: ${SUBJECTS_CONFIG.map((s) => s.id).join(", ")}`);
     process.exit(1);
   }
 
   for (const subject of subjects) {
-    console.log(`\n📚 Processing subject: ${subject.title}`);
+    console.log(`\nProcessing subject: ${subject.title}`);
     for (const category of subject.categories) {
       for (const subTopic of category.subTopics) {
         const questions = await generateQuestionsForSubTopic(subject, category, subTopic);
@@ -196,7 +196,7 @@ async function main() {
     }
   }
 
-  console.log("\n✅ Content generation complete!");
+  console.log("\nContent generation complete!");
 }
 
 main().catch(console.error);

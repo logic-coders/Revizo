@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const springBootSecurityCategory: Category = {
   id: "sb-security",
   title: "Spring Security, JWT & OAuth2",
-  icon: "🔒",
+  icon: "",
   subTopics: [
     {
       id: "security-architecture-filters",
@@ -26,9 +26,9 @@ export const springBootSecurityCategory: Category = {
               subtitle: "Every step before a request reaches DispatcherServlet & @RestController",
               phase1Label: "SERVLET SECURITY FILTER CHAIN",
               steps: [
-                { step: 1, title: "HTTP Request Hits Tomcat", desc: "Before Spring MVC / DispatcherServlet", icon: "🌐" },
-                { step: 2, title: "DelegatingFilterProxy -> FilterChainProxy", desc: "Bridges Servlet container into Spring IoC Security Bean", icon: "🔀" },
-                { step: 3, title: "SecurityFilterChain Executes Ordered Filters", desc: "CorsFilter -> JwtAuthFilter -> AuthorizationFilter", icon: "🛡️", highlight: true }
+                { step: 1, title: "HTTP Request Hits Tomcat", desc: "Before Spring MVC / DispatcherServlet", icon: "" },
+                { step: 2, title: "DelegatingFilterProxy -> FilterChainProxy", desc: "Bridges Servlet container into Spring IoC Security Bean", icon: "" },
+                { step: 3, title: "SecurityFilterChain Executes Ordered Filters", desc: "CorsFilter -> JwtAuthFilter -> AuthorizationFilter", icon: "", highlight: true }
               ],
               branches: {
                 condition: "Did Authentication & Role Checks Pass?",
@@ -39,16 +39,16 @@ export const springBootSecurityCategory: Category = {
                     description: "SecurityContextHolder populated cleanly",
                     color: "green",
                     steps: [
-                      { step: "4a", title: "Enters DispatcherServlet -> @RestController", desc: "Handles request & clears SecurityContext on exit", icon: "🚀" }
+                      { step: "4a", title: "Enters DispatcherServlet -> @RestController", desc: "Handles request & clears SecurityContext on exit", icon: "" }
                     ]
                   },
                   {
                     label: "Failed Auth / Missing Role",
-                    badgeText: "❌ 401 / 403 RETURNED",
+                    badgeText: "✗ 401 / 403 RETURNED",
                     description: "ExceptionTranslationFilter intercepts",
                     color: "red",
                     steps: [
-                      { step: "4b", title: "AuthenticationEntryPoint / AccessDeniedHandler", desc: "Returns JSON 401/403 (bypasses @ControllerAdvice!)", icon: "🛑" }
+                      { step: "4b", title: "AuthenticationEntryPoint / AccessDeniedHandler", desc: "Returns JSON 401/403 (bypasses @ControllerAdvice!)", icon: "" }
                     ]
                   }
                 ]
@@ -56,7 +56,7 @@ export const springBootSecurityCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// Request path summary:\n// Tomcat -> DelegatingFilterProxy -> FilterChainProxy -> SecurityFilterChain\n//   [1] CorsFilter\n//   [2] CsrfFilter (disabled for stateless REST)\n//   [3] JwtAuthenticationFilter (your custom OncePerRequestFilter)\n//   [4] ExceptionTranslationFilter (catches 401 / 403)\n//   [5] AuthorizationFilter (checks roles/paths)\n// -> DispatcherServlet -> @RestController\n\n// Multiple Filter Chains Example:\n@Bean @Order(1)\nSecurityFilterChain apiChain(HttpSecurity http) throws Exception {\n    return http.securityMatcher(\"/api/**\")\n        .authorizeHttpRequests(a -> a.anyRequest().authenticated()).build();\n}",
+              code: "// Request path summary:\n// Tomcat -> DelegatingFilterProxy -> FilterChainProxy -> SecurityFilterChain\n// [1] CorsFilter\n// [2] CsrfFilter (disabled for stateless REST)\n// [3] JwtAuthenticationFilter (your custom OncePerRequestFilter)\n// [4] ExceptionTranslationFilter (catches 401 / 403)\n// [5] AuthorizationFilter (checks roles/paths)\n// -> DispatcherServlet -> @RestController\n\n// Multiple Filter Chains Example:\n@Bean @Order(1)\nSecurityFilterChain apiChain(HttpSecurity http) throws Exception {\n    return http.securityMatcher(\"/api/**\")\n        .authorizeHttpRequests(a -> a.anyRequest().authenticated()).build();\n}",
               explanation: "Because security filters execute before `DispatcherServlet`, exceptions thrown inside them bypass `@RestControllerAdvice`. Handle filter-level `401` and `403` errors using `AuthenticationEntryPoint` and `AccessDeniedHandler`."
             },
             tradeoffs: "**Advantages:**\n• Full Spring dependency injection inside filters and clean multi-chain routing per URL prefix.\n• Blocks unauthorized requests before controllers or database queries run.\n\n**Limitations & Pitfalls:**\n• `@RestControllerAdvice` does not catch `401`/`403` errors thrown inside security filters unless forwarded via `HandlerExceptionResolver`.\n• When defining multiple `SecurityFilterChain` beans, forgetting `.securityMatcher(...)` causes the first chain to swallow every URL.",
@@ -187,10 +187,10 @@ export const springBootSecurityCategory: Category = {
               title: "Username / Password Authentication Flow in Spring Security",
               subtitle: "How AuthenticationManager -> DaoAuthenticationProvider -> UserDetailsService work together",
               steps: [
-                { step: 1, title: "POST /login -> AuthenticationManager.authenticate()", desc: "Passes UsernamePasswordAuthenticationToken(email, rawPassword)", icon: "🔑" },
-                { step: 2, title: "DaoAuthenticationProvider Intercepts", desc: "Selected by ProviderManager for username/password tokens", icon: "🕵️" },
-                { step: 3, title: "UserDetailsService.loadUserByUsername(email)", desc: "Queries Postgres/DB to load UserDetails (hashed password + roles)", icon: "🗄️" },
-                { step: 4, title: "PasswordEncoder.matches(raw, hashed)", desc: "Compares salted BCrypt / Argon2 hash safely in constant time", icon: "🔐", highlight: true }
+                { step: 1, title: "POST /login -> AuthenticationManager.authenticate()", desc: "Passes UsernamePasswordAuthenticationToken(email, rawPassword)", icon: "" },
+                { step: 2, title: "DaoAuthenticationProvider Intercepts", desc: "Selected by ProviderManager for username/password tokens", icon: "" },
+                { step: 3, title: "UserDetailsService.loadUserByUsername(email)", desc: "Queries Postgres/DB to load UserDetails (hashed password + roles)", icon: "" },
+                { step: 4, title: "PasswordEncoder.matches(raw, hashed)", desc: "Compares salted BCrypt / Argon2 hash safely in constant time", icon: "", highlight: true }
               ],
               branches: {
                 condition: "Does Password Match & Account Is Active?",
@@ -201,16 +201,16 @@ export const springBootSecurityCategory: Category = {
                     description: "Returns populated Authentication object",
                     color: "green",
                     steps: [
-                      { step: "5a", title: "Generate JWT / Set SecurityContext", desc: "User logs in cleanly with 200 OK", icon: "✅" }
+                      { step: "5a", title: "Generate JWT / Set SecurityContext", desc: "User logs in cleanly with 200 OK", icon: "" }
                     ]
                   },
                   {
                     label: "Invalid Email or Password",
-                    badgeText: "❌ 401 BAD CREDENTIALS",
+                    badgeText: "✗ 401 BAD CREDENTIALS",
                     description: "Masks UsernameNotFound as BadCredentials",
                     color: "red",
                     steps: [
-                      { step: "5b", title: "Throws BadCredentialsException", desc: "Prevents user-enumeration email guessing attacks!", icon: "🛑" }
+                      { step: "5b", title: "Throws BadCredentialsException", desc: "Prevents user-enumeration email guessing attacks!", icon: "" }
                     ]
                   }
                 ]
@@ -257,8 +257,8 @@ export const springBootSecurityCategory: Category = {
               title: "How @PreAuthorize Prevents Broken Access Control (IDOR)",
               subtitle: "Spring AOP intercepts service method call before running database logic",
               steps: [
-                { step: 1, title: "Authenticated User Calls orderService.getOrder(userId, orderId)", desc: "Passes URL auth, reaches @Service AOP proxy", icon: "📞" },
-                { step: 2, title: "AuthorizationManagerBeforeMethodInterceptor", desc: "Evaluates SpEL: #userId == authentication.name or hasRole('ADMIN')", icon: "🔎", highlight: true }
+                { step: 1, title: "Authenticated User Calls orderService.getOrder(userId, orderId)", desc: "Passes URL auth, reaches @Service AOP proxy", icon: "" },
+                { step: 2, title: "AuthorizationManagerBeforeMethodInterceptor", desc: "Evaluates SpEL: #userId == authentication.name or hasRole('ADMIN')", icon: "", highlight: true }
               ],
               branches: {
                 condition: "Did the SpEL Ownership / Role Expression Return True?",
@@ -269,16 +269,16 @@ export const springBootSecurityCategory: Category = {
                     description: "Calls real database method cleanly",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "OrderService.getOrder() Executes", desc: "Returns user's own order DTO safely", icon: "✅" }
+                      { step: "3a", title: "OrderService.getOrder() Executes", desc: "Returns user's own order DTO safely", icon: "" }
                     ]
                   },
                   {
                     label: "Another User's ID (false)",
-                    badgeText: "❌ 403 ACCESS DENIED",
+                    badgeText: "✗ 403 ACCESS DENIED",
                     description: "Blocked BEFORE touching the DB",
                     color: "red",
                     steps: [
-                      { step: "3b", title: "Throws AccessDeniedException (403)", desc: "Attacker blocked from viewing someone else's data!", icon: "🛑" }
+                      { step: "3b", title: "Throws AccessDeniedException (403)", desc: "Attacker blocked from viewing someone else's data!", icon: "" }
                     ]
                   }
                 ]
@@ -324,7 +324,7 @@ export const springBootSecurityCategory: Category = {
               title: "When to Disable vs Enable CSRF Protection",
               subtitle: "Depends on WHERE your client stores and sends the auth token",
               steps: [
-                { step: 1, title: "Malicious Evil Site Submits Hidden POST -> api.bank.com", desc: "Attempts to forge an action while victim is logged in", icon: "🕵️" }
+                { step: 1, title: "Malicious Evil Site Submits Hidden POST -> api.bank.com", desc: "Attempts to forge an action while victim is logged in", icon: "" }
               ],
               branches: {
                 condition: "How Does Client Send Credentials?",
@@ -335,16 +335,16 @@ export const springBootSecurityCategory: Category = {
                     description: "Browsers never auto-attach custom headers",
                     color: "green",
                     steps: [
-                      { step: "2a", title: "Request Arrives Without Auth Header", desc: "Rejected with 401 -> Safe to keep csrf.disable()", icon: "🛡️" }
+                      { step: "2a", title: "Request Arrives Without Auth Header", desc: "Rejected with 401 -> Safe to keep csrf.disable()", icon: "" }
                     ]
                   },
                   {
                     label: "Session / JWT Stored in Cookies",
-                    badgeText: "⚠️ VULNERABLE -> KEEP CSRF ON",
+                    badgeText: "VULNERABLE -> KEEP CSRF ON",
                     description: "Browsers auto-attach cookies automatically!",
                     color: "amber",
                     steps: [
-                      { step: "2b", title: "Require X-XSRF-TOKEN + SameSite=Lax/Strict", desc: "Use CookieCsrfTokenRepository to block forged forms", icon: "🔐" }
+                      { step: "2b", title: "Require X-XSRF-TOKEN + SameSite=Lax/Strict", desc: "Use CookieCsrfTokenRepository to block forged forms", icon: "" }
                     ]
                   }
                 ]
@@ -397,8 +397,8 @@ export const springBootSecurityCategory: Category = {
               title: "Stateless JWT Authentication Request Flow",
               subtitle: "Inside OncePerRequestFilter -> SecurityContextHolder -> Controller",
               steps: [
-                { step: 1, title: "Request Arrives with Authorization: Bearer <JWT>", desc: "Hits JwtAuthenticationFilter (OncePerRequestFilter)", icon: "🎫" },
-                { step: 2, title: "Parse Header.Payload.Signature with Secret / Public Key", desc: "Checks cryptographic HMAC/RSA signature + exp timestamp", icon: "🔐", highlight: true }
+                { step: 1, title: "Request Arrives with Authorization: Bearer <JWT>", desc: "Hits JwtAuthenticationFilter (OncePerRequestFilter)", icon: "" },
+                { step: 2, title: "Parse Header.Payload.Signature with Secret / Public Key", desc: "Checks cryptographic HMAC/RSA signature + exp timestamp", icon: "", highlight: true }
               ],
               branches: {
                 condition: "Is the JWT Signature Valid & Not Expired?",
@@ -409,16 +409,16 @@ export const springBootSecurityCategory: Category = {
                     description: "Sets SecurityContextHolder cleanly",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "Set UsernamePasswordAuthenticationToken", desc: "Passes to DispatcherServlet -> @RestController", icon: "🚀" }
+                      { step: "3a", title: "Set UsernamePasswordAuthenticationToken", desc: "Passes to DispatcherServlet -> @RestController", icon: "" }
                     ]
                   },
                   {
                     label: "Invalid / Expired / Missing JWT",
-                    badgeText: "❌ 401 UNAUTHORIZED",
+                    badgeText: "✗ 401 UNAUTHORIZED",
                     description: "Context stays empty -> AuthenticationEntryPoint triggers",
                     color: "red",
                     steps: [
-                      { step: "3b", title: "Reject Request at Security Entry Point", desc: "Returns clean JSON 401 Unauthorized without touching Controller", icon: "🛑" }
+                      { step: "3b", title: "Reject Request at Security Entry Point", desc: "Returns clean JSON 401 Unauthorized without touching Controller", icon: "" }
                     ]
                   }
                 ]
@@ -465,10 +465,10 @@ export const springBootSecurityCategory: Category = {
               title: "Spring Boot OAuth2 Resource Server + JWKS Verification",
               subtitle: "Stateless asymmetric RSA verification with Keycloak / Auth0 / Cognito",
               steps: [
-                { step: 1, title: "Client Logs In at Auth Server (Keycloak / Okta)", desc: "Receives RS256-signed Access Token (JWT)", icon: "🔑" },
-                { step: 2, title: "Client Sends Bearer JWT to Spring Boot Microservice", desc: "Authorization: Bearer eyJhbGciOiJSUzI1Ni...", icon: "🌐" },
-                { step: 3, title: "Spring Resource Server Fetches Public Keys (JWKS)", desc: "Cached automatically from /.well-known/jwks.json", icon: "📜", highlight: true },
-                { step: 4, title: "Verifies Signature, Expiry & Custom Role Claims", desc: "Allows @PreAuthorize(\"hasRole('ADMIN')\") cleanly!", icon: "✅" }
+                { step: 1, title: "Client Logs In at Auth Server (Keycloak / Okta)", desc: "Receives RS256-signed Access Token (JWT)", icon: "" },
+                { step: 2, title: "Client Sends Bearer JWT to Spring Boot Microservice", desc: "Authorization: Bearer eyJhbGciOiJSUzI1Ni...", icon: "" },
+                { step: 3, title: "Spring Resource Server Fetches Public Keys (JWKS)", desc: "Cached automatically from /.well-known/jwks.json", icon: "", highlight: true },
+                { step: 4, title: "Verifies Signature, Expiry & Custom Role Claims", desc: "Allows @PreAuthorize(\"hasRole('ADMIN')\") cleanly!", icon: "" }
               ]
             },
             codeDemo: {
@@ -512,15 +512,15 @@ export const springBootSecurityCategory: Category = {
               title: "OAuth2 Authorization Code Flow with PKCE",
               subtitle: "Step-by-step Login with Google / GitHub / Keycloak in Spring Boot",
               steps: [
-                { step: 1, title: "Client Creates code_verifier + SHA256 code_challenge", desc: "Keeps verifier secret locally", icon: "🔐" },
-                { step: 2, title: "User Redirected to Provider Login (GitHub / Keycloak)", desc: "Logs in + consents -> Provider returns temporary ?code=abc", icon: "🌐" },
-                { step: 3, title: "Spring Sends code + code_verifier to /token Endpoint", desc: "Provider verifies SHA256(verifier) == stored code_challenge", icon: "⚡", highlight: true },
-                { step: 4, title: "Issues Access Token + ID Token (OIDC)", desc: "Authenticated safely without exposing tokens in browser URL!", icon: "✅" }
+                { step: 1, title: "Client Creates code_verifier + SHA256 code_challenge", desc: "Keeps verifier secret locally", icon: "" },
+                { step: 2, title: "User Redirected to Provider Login (GitHub / Keycloak)", desc: "Logs in + consents -> Provider returns temporary ?code=abc", icon: "" },
+                { step: 3, title: "Spring Sends code + code_verifier to /token Endpoint", desc: "Provider verifies SHA256(verifier) == stored code_challenge", icon: "", highlight: true },
+                { step: 4, title: "Issues Access Token + ID Token (OIDC)", desc: "Authenticated safely without exposing tokens in browser URL!", icon: "" }
               ]
             },
             codeDemo: {
               language: "java",
-              code: "// 1. application.yml (pom: spring-boot-starter-oauth2-client)\n// spring.security.oauth2.client.registration.github:\n//   client-id: ${GITHUB_CLIENT_ID}\n//   client-secret: ${GITHUB_CLIENT_SECRET}\n//   scope: read:user,user:email\n\n// 2. SecurityFilterChain\n@Bean\npublic SecurityFilterChain oauthLoginChain(HttpSecurity http) throws Exception {\n    return http\n        .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())\n        .oauth2Login(Customizer.withDefaults()) // Handles redirect, PKCE & /login/oauth2/code/* callback!\n        .build();\n}",
+              code: "// 1. application.yml (pom: spring-boot-starter-oauth2-client)\n// spring.security.oauth2.client.registration.github:\n// client-id: ${GITHUB_CLIENT_ID}\n// client-secret: ${GITHUB_CLIENT_SECRET}\n// scope: read:user,user:email\n\n// 2. SecurityFilterChain\n@Bean\npublic SecurityFilterChain oauthLoginChain(HttpSecurity http) throws Exception {\n    return http\n        .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())\n        .oauth2Login(Customizer.withDefaults()) // Handles redirect, PKCE & /login/oauth2/code/* callback!\n        .build();\n}",
               explanation: "`spring-boot-starter-oauth2-client` pre-configures common providers like Google, GitHub, and Okta—you only supply `client-id`, `client-secret`, and scopes."
             },
             tradeoffs: "**Advantages:**\n• Protects against authorization code interception and removes access tokens from browser URLs.\n• Spring Security handles `state` CSRF checks, PKCE generation, and token exchange out of the box.\n\n**Limitations & Pitfalls:**\n• Storing OAuth2 tokens in browser `localStorage` exposes them to XSS attacks. Modern web apps should use a Backend-for-Frontend (BFF) like Spring Cloud Gateway (`oauth2Login`) with encrypted `HttpOnly` session cookies in Redis.",
@@ -558,10 +558,10 @@ export const springBootSecurityCategory: Category = {
               title: "4 SessionCreationPolicy Modes",
               headers: ["Policy", "Creates Session?", "Reads Existing Session?", "Best Used For"],
               rows: [
-                ["`STATELESS`", "❌ Never", "❌ Never", "**REST APIs using JWT / Bearer tokens**"],
-                ["`IF_REQUIRED`", "Only when needed", "✅ Yes", "Traditional web login / OAuth2 BFF"],
-                ["`ALWAYS`", "✅ Always", "✅ Yes", "Rare stateful tracking portals"],
-                ["`NEVER`", "❌ Never", "✅ Yes (if app created)", "Hybrid apps managing session manually"]
+                ["`STATELESS`", "✗ Never", "✗ Never", "**REST APIs using JWT / Bearer tokens**"],
+                ["`IF_REQUIRED`", "Only when needed", "✓ Yes", "Traditional web login / OAuth2 BFF"],
+                ["`ALWAYS`", "✓ Always", "✓ Yes", "Rare stateful tracking portals"],
+                ["`NEVER`", "✗ Never", "✓ Yes (if app created)", "Hybrid apps managing session manually"]
               ]
             },
             codeDemo: {
@@ -614,27 +614,27 @@ export const springBootSecurityCategory: Category = {
               title: "Spring Security 401 vs 403 Exception Handling",
               subtitle: "Inside ExceptionTranslationFilter before DispatcherServlet",
               steps: [
-                { step: 1, title: "Request Fails Security Check", desc: "Caught by ExceptionTranslationFilter inside SecurityFilterChain", icon: "🚨" }
+                { step: 1, title: "Request Fails Security Check", desc: "Caught by ExceptionTranslationFilter inside SecurityFilterChain", icon: "" }
               ],
               branches: {
                 condition: "Which Exception Was Thrown?",
                 options: [
                   {
                     label: "AuthenticationException (Missing / Expired JWT)",
-                    badgeText: "🔑 401 ENTRY POINT",
+                    badgeText: "401 ENTRY POINT",
                     description: "User identity unknown or invalid",
                     color: "amber",
                     steps: [
-                      { step: "2a", title: "Calls AuthenticationEntryPoint.commence()", desc: "Returns JSON 401 Unauthorized (never HTML redirect!)", icon: "📄" }
+                      { step: "2a", title: "Calls AuthenticationEntryPoint.commence()", desc: "Returns JSON 401 Unauthorized (never HTML redirect!)", icon: "" }
                     ]
                   },
                   {
                     label: "AccessDeniedException (Missing ROLE_ADMIN)",
-                    badgeText: "🚫 403 ACCESS DENIED",
+                    badgeText: "403 ACCESS DENIED",
                     description: "User is authenticated, lacks permission",
                     color: "red",
                     steps: [
-                      { step: "2b", title: "Calls AccessDeniedHandler.handle()", desc: "Returns JSON 403 Forbidden", icon: "🛑" }
+                      { step: "2b", title: "Calls AccessDeniedHandler.handle()", desc: "Returns JSON 403 Forbidden", icon: "" }
                     ]
                   }
                 ]
@@ -642,7 +642,7 @@ export const springBootSecurityCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "@Configuration\npublic class SecurityExceptionsConfig {\n\n    // Pro Tip: Delegate to HandlerExceptionResolver so @RestControllerAdvice handles JSON formatting!\n    @Bean\n    public AuthenticationEntryPoint authEntryPoint(\n            @Qualifier(\"handlerExceptionResolver\") HandlerExceptionResolver resolver) {\n        return (req, res, ex) -> resolver.resolveException(req, res, null, ex);\n    }\n\n    @Bean\n    public AccessDeniedHandler accessDeniedHandler(\n            @Qualifier(\"handlerExceptionResolver\") HandlerExceptionResolver resolver) {\n        return (req, res, ex) -> resolver.resolveException(req, res, null, ex);\n    }\n\n    // Wire in SecurityFilterChain:\n    // http.exceptionHandling(ex -> ex\n    //     .authenticationEntryPoint(authEntryPoint(resolver))\n    //     .accessDeniedHandler(accessDeniedHandler(resolver)));\n}",
+              code: "@Configuration\npublic class SecurityExceptionsConfig {\n\n    // Pro Tip: Delegate to HandlerExceptionResolver so @RestControllerAdvice handles JSON formatting!\n    @Bean\n    public AuthenticationEntryPoint authEntryPoint(\n            @Qualifier(\"handlerExceptionResolver\") HandlerExceptionResolver resolver) {\n        return (req, res, ex) -> resolver.resolveException(req, res, null, ex);\n    }\n\n    @Bean\n    public AccessDeniedHandler accessDeniedHandler(\n            @Qualifier(\"handlerExceptionResolver\") HandlerExceptionResolver resolver) {\n        return (req, res, ex) -> resolver.resolveException(req, res, null, ex);\n    }\n\n    // Wire in SecurityFilterChain:\n    // http.exceptionHandling(ex -> ex\n    // .authenticationEntryPoint(authEntryPoint(resolver))\n    // .accessDeniedHandler(accessDeniedHandler(resolver)));\n}",
               explanation: "Delegating via `@Qualifier(\"handlerExceptionResolver\")` forwards filter-level `401` and `403` exceptions into your `@RestControllerAdvice`, keeping one consistent JSON error format across the entire API."
             },
             tradeoffs: "**Advantages:**\n• Returns machine-readable JSON (`401`/`403`) instead of unexpected HTML redirects.\n• Delegating to `HandlerExceptionResolver` unifies security and controller error formats in one place.\n\n**Limitations & Pitfalls:**\n• If you write to `response.getWriter()` manually, always set `response.setStatus(...)` and `Content-Type: application/json` first.\n• Watch out for a catch-all `@ExceptionHandler(Exception.class)` in `@RestControllerAdvice`—it can accidentally turn `@PreAuthorize`'s `AccessDeniedException` into a `500` unless you add a dedicated `@ExceptionHandler(AccessDeniedException.class)` returning `403`.",
@@ -684,7 +684,7 @@ export const springBootSecurityCategory: Category = {
             whyItExists: "SQL Injection and Cross-Site Scripting consistently rank in the OWASP Top 10 and cause severe customer data leaks or session hijacking when developers bypass parameterized bindings or render unsanitized HTML.",
             codeDemo: {
               language: "java",
-              code: "// ❌ DANGEROUS: Never concatenate strings in SQL / Native Queries!\n// @Query(value = \"SELECT * FROM users WHERE name = '\" + name + \"'\", nativeQuery = true)\n\n// ✅ SAFE: Use named parameter binding (:name)\n@Query(\"SELECT u FROM User u WHERE u.name = :name\")\nOptional<User> findByNameSafe(@Param(\"name\") String name);\n\n// ✅ Security Headers in SecurityFilterChain:\nhttp.headers(headers -> headers\n    .contentSecurityPolicy(csp -> csp.policyDirectives(\"default-src 'self'; script-src 'self'\"))\n    .frameOptions(frame -> frame.deny()) // Blocks Clickjacking\n);",
+              code: "// ✗ DANGEROUS: Never concatenate strings in SQL / Native Queries!\n// @Query(value = \"SELECT * FROM users WHERE name = '\" + name + \"'\", nativeQuery = true)\n\n// ✓ SAFE: Use named parameter binding (:name)\n@Query(\"SELECT u FROM User u WHERE u.name = :name\")\nOptional<User> findByNameSafe(@Param(\"name\") String name);\n\n// ✓ Security Headers in SecurityFilterChain:\nhttp.headers(headers -> headers\n    .contentSecurityPolicy(csp -> csp.policyDirectives(\"default-src 'self'; script-src 'self'\"))\n    .frameOptions(frame -> frame.deny()) // Blocks Clickjacking\n);",
               explanation: "Always validate dynamic `Sort` fields from query parameters against an explicit `ALLOWED_SORT_FIELDS` allowlist—passing raw user strings into `Sort.by(...)` or native `ORDER BY` clauses opens injection or data-probing risks."
             },
             tradeoffs: "**Advantages:**\n• JPA and `JdbcTemplate` make safe `PreparedStatement` binding the default path.\n• Spring Security's `headers()` DSL makes adding CSP and clickjacking protection declarative.\n\n**Limitations & Pitfalls:**\n• Spring Security's legacy `X-XSS-Protection` header is ignored by modern browsers—rely on `Content-Security-Policy` (`CSP`) and proper output encoding instead.\n• Dynamic `ORDER BY` column names cannot use `?` bind parameters in SQL and must be allowlisted in Java.",
@@ -720,7 +720,7 @@ export const springBootSecurityCategory: Category = {
             whyItExists: "Accidentally setting `management.endpoints.web.exposure.include=*` on a public port is one of the most common cloud misconfigurations in security audits and bug bounties, leading directly to leaked credentials via `/heapdump` or `/env`.",
             codeDemo: {
               language: "yaml",
-              code: "# application-prod.yml\nserver:\n  port: 8080 # Public API port exposed to Ingress\nmanagement:\n  server:\n    port: 8081 # Internal cluster-only port (Prometheus / K8s probes only!)\n  endpoints:\n    web:\n      exposure:\n        include: health,info,metrics,prometheus # NEVER use '*' in prod!\n  endpoint:\n    health:\n      show-details: when-authorized\n\n// In SecurityFilterChain:\n// http.authorizeHttpRequests(a -> a\n//     .requestMatchers(EndpointRequest.to(\"health\")).permitAll()\n//     .requestMatchers(EndpointRequest.toAnyEndpoint()).hasRole(\"ACTUATOR_ADMIN\"));",
+              code: "# application-prod.yml\nserver:\n  port: 8080 # Public API port exposed to Ingress\nmanagement:\n  server:\n    port: 8081 # Internal cluster-only port (Prometheus / K8s probes only!)\n  endpoints:\n    web:\n      exposure:\n        include: health,info,metrics,prometheus # NEVER use '*' in prod!\n  endpoint:\n    health:\n      show-details: when-authorized\n\n// In SecurityFilterChain:\n// http.authorizeHttpRequests(a -> a\n// .requestMatchers(EndpointRequest.to(\"health\")).permitAll()\n// .requestMatchers(EndpointRequest.toAnyEndpoint()).hasRole(\"ACTUATOR_ADMIN\"));",
               explanation: "Moving `management.server.port` to `8081` ensures public load balancers forwarding port `8080` cannot even reach `/actuator/prometheus` or `/env`."
             },
             tradeoffs: "**Advantages:**\n• Network-level port separation plus Spring Security RBAC creates defense-in-depth.\n• Prometheus and Kubernetes probes work seamlessly inside the cluster.\n\n**Limitations & Pitfalls:**\n• After changing `management.server.port=8081`, you must update your Kubernetes `livenessProbe` and `readinessProbe` manifests to check port `8081` instead of `8080`, or Kubernetes will keep killing healthy pods.",
@@ -795,8 +795,8 @@ export const springBootSecurityCategory: Category = {
               title: "Distributed API Rate Limiting with Bucket4j + Redis",
               subtitle: "Atomic token bucket check protecting backend services and databases",
               steps: [
-                { step: 1, title: "Request Arrives at RateLimitingFilter / Gateway", desc: "Extracts User ID / API Key / Client IP", icon: "🌐" },
-                { step: 2, title: "Atomic Token Check in Redis (Bucket4j ProxyManager)", desc: "Tries bucket.tryConsume(1) atomically across all pods", icon: "⚡", highlight: true }
+                { step: 1, title: "Request Arrives at RateLimitingFilter / Gateway", desc: "Extracts User ID / API Key / Client IP", icon: "" },
+                { step: 2, title: "Atomic Token Check in Redis (Bucket4j ProxyManager)", desc: "Tries bucket.tryConsume(1) atomically across all pods", icon: "", highlight: true }
               ],
               branches: {
                 condition: "Are Tokens Available in Client's Bucket?",
@@ -807,16 +807,16 @@ export const springBootSecurityCategory: Category = {
                     description: "Includes X-Rate-Limit-Remaining header",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "Forward Request to Controller", desc: "Decrements remaining tokens cleanly", icon: "🚀" }
+                      { step: "3a", title: "Forward Request to Controller", desc: "Decrements remaining tokens cleanly", icon: "" }
                     ]
                   },
                   {
                     label: "Bucket Empty (Exceeds Quota)",
-                    badgeText: "❌ 429 TOO MANY REQUESTS",
+                    badgeText: "✗ 429 TOO MANY REQUESTS",
                     description: "Protects DB without running business code",
                     color: "red",
                     steps: [
-                      { step: "3b", title: "Reject Immediately with HTTP 429 + Retry-After", desc: "Client waits until tokens refill", icon: "🛑" }
+                      { step: "3b", title: "Reject Immediately with HTTP 429 + Retry-After", desc: "Client waits until tokens refill", icon: "" }
                     ]
                   }
                 ]
@@ -862,10 +862,10 @@ export const springBootSecurityCategory: Category = {
               title: "Two-Way Mutual TLS (mTLS) Handshake",
               subtitle: "Both Client Microservice and Server Microservice present X.509 certificates",
               steps: [
-                { step: 1, title: "OrderService Connects to PaymentService (HTTPS)", desc: "Starts TLS handshake", icon: "🤝" },
-                { step: 2, title: "PaymentService Sends Its Server Certificate", desc: "OrderService verifies it against its Truststore", icon: "📜" },
-                { step: 3, title: "PaymentService Demands Client Cert (client-auth=need)", desc: "OrderService sends its own X.509 Client Certificate!", icon: "🪪", highlight: true },
-                { step: 4, title: "Both Certs Verified -> Encrypted Tunnel Opened", desc: "Zero-trust service-to-service communication!", icon: "🔒" }
+                { step: 1, title: "OrderService Connects to PaymentService (HTTPS)", desc: "Starts TLS handshake", icon: "" },
+                { step: 2, title: "PaymentService Sends Its Server Certificate", desc: "OrderService verifies it against its Truststore", icon: "" },
+                { step: 3, title: "PaymentService Demands Client Cert (client-auth=need)", desc: "OrderService sends its own X.509 Client Certificate!", icon: "", highlight: true },
+                { step: 4, title: "Both Certs Verified -> Encrypted Tunnel Opened", desc: "Zero-trust service-to-service communication!", icon: "" }
               ]
             },
             codeDemo: {

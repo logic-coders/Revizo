@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const java17JvmGcCategory: Category = {
   id: "java17-jvm-gc-internals",
   title: "JVM Internals, GC & Diagnostics",
-  icon: "⚙️",
+  icon: "",
   subTopics: [
     {
       id: "garbage-collectors",
@@ -27,13 +27,13 @@ export const java17JvmGcCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "🧩",
+                  "icon": "",
                   "title": "Heap Divided into ~2,048 Dynamic Regions (1MB–32MB)",
                   "desc": "Regions flexibly hold Eden, Survivor, Old, or Humongous (>50% size) objects"
                 },
                 {
                   "step": 2,
-                  "icon": "🔍",
+                  "icon": "",
                   "title": "Concurrent Marking Finds Live Objects Using R-Sets",
                   "desc": "Remembered Sets (R-Sets) track cross-region pointers so G1 skips full-heap scans",
                   "highlight": true
@@ -50,7 +50,7 @@ export const java17JvmGcCategory: Category = {
                     "steps": [
                       {
                         "step": "G1",
-                        "icon": "🧹",
+                        "icon": "",
                         "title": "Copies Live Survivors to Free Compact Region",
                         "desc": "Zero heap fragmentation without pausing to clean low-waste regions"
                       }
@@ -64,7 +64,7 @@ export const java17JvmGcCategory: Category = {
                     "steps": [
                       {
                         "step": "F1",
-                        "icon": "⚠️",
+                        "icon": "",
                         "title": "Triggers Parallel Single-Pause Full Compaction",
                         "desc": "Fix by lowering IHOP (`InitiatingHeapOccupancyPercent`), raising `-Xmx`, or resizing regions for humongous arrays"
                       }
@@ -118,13 +118,13 @@ export const java17JvmGcCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "🎨",
+                  "icon": "",
                   "title": "Colored Pointers Store GC State Bits in 64-bit Reference",
                   "desc": "Encodes Marked0 / Marked1 / Remapped flags right inside unused virtual address bits"
                 },
                 {
                   "step": 2,
-                  "icon": "🚚",
+                  "icon": "",
                   "title": "ZGC Relocates Live Objects Concurrently (Zero Mutator Freeze)",
                   "desc": "Old memory page is freed while app code holds temporarily outdated pointer",
                   "highlight": true
@@ -141,7 +141,7 @@ export const java17JvmGcCategory: Category = {
                     "steps": [
                       {
                         "step": "F1",
-                        "icon": "⚡",
+                        "icon": "",
                         "title": "Normal Field Access (<1ns overhead)",
                         "desc": "No synchronization or forwarding check needed"
                       }
@@ -150,12 +150,12 @@ export const java17JvmGcCategory: Category = {
                   {
                     "label": "Bad Color (Relocated During Concurrent GC)",
                     "color": "amber",
-                    "badgeText": "⚡ SELF-HEALING POINTER",
+                    "badgeText": "SELF-HEALING POINTER",
                     "description": "Handled once per relocated object reference",
                     "steps": [
                       {
                         "step": "S1",
-                        "icon": "🩹",
+                        "icon": "",
                         "title": "Lookup Forwarding Table -> Remap Pointer In Place",
                         "desc": "Next read hits fast path with Good Color automatically!"
                       }
@@ -465,7 +465,7 @@ export const java17JvmGcCategory: Category = {
             internalWorking: "1. **Backwards Bytecode Dataflow Walk**: The JVM records the bytecode index (`bci`) where the null dereference occurred, walks backward through local operand stack pushes (`aload`, `getfield`, `invokevirtual`), and synthesizes the human-readable chain using debug local-variable tables if present.",
             codeDemo: {
               language: "java",
-              code: "class City { String name; }\nclass Address { City city; }\nclass User { Address address; }\n\npublic class NpeDemo {\n    public static void main(String[] args) {\n        User user = new User(); // address is null!\n\n        // Chained invocation:\n        String cityName = user.address.city.name;\n        // OLD OUTPUT: java.lang.NullPointerException at line 10\n        //\n        // JAVA 17 OUTPUT:\n        // Exception in thread \"main\" java.lang.NullPointerException: \n        // Cannot read field \"city\" because \"user.address\" is null\n        //      at NpeDemo.main(NpeDemo.java:10)\n    }\n}",
+              code: "class City { String name; }\nclass Address { City city; }\nclass User { Address address; }\n\npublic class NpeDemo {\n    public static void main(String[] args) {\n        User user = new User(); // address is null!\n\n        // Chained invocation:\n        String cityName = user.address.city.name;\n        // OLD OUTPUT: java.lang.NullPointerException at line 10\n        //\n        // JAVA 17 OUTPUT:\n        // Exception in thread \"main\" java.lang.NullPointerException: \n        // Cannot read field \"city\" because \"user.address\" is null\n        // at NpeDemo.main(NpeDemo.java:10)\n    }\n}",
               explanation: "Java 17 inspects the failing bytecode instruction and explicitly names user.address as the null reference."
             },
             tradeoffs: "• **Pros:** Zero CPU cost on normal execution paths and dramatically faster incident triage in logs.\n• **Cons:** Never return raw exception `.getMessage()` strings directly in public HTTP 500 JSON responses, as internal class/method names could expose code structure (only log them internally).",
@@ -797,7 +797,7 @@ export const java17JvmGcCategory: Category = {
             internalWorking: "1. **Deterministic Lifetime Scopes (`Arena`)**: Every `MemorySegment` tracks its owning `Arena` state and spatial byte bounds. Accessing a closed or out-of-bounds segment throws an immediate Java exception instead of crashing the process with `SIGSEGV`.\n\n2. **Optimized Downcall Stubs**: The HotSpot JIT generates direct native call stubs for `downcallHandle`, avoiding JNI's costly object-pinning and parameter marshalling boilerplate.",
             codeDemo: {
               language: "java",
-              code: "// Conceptual FFM API usage (pure Java, zero C glue code!):\n// 1. Allocate off-heap native memory safely:\n// MemorySegment segment = MemorySegment.allocateNative(100, scope);\n// segment.set(ValueLayout.JAVA_INT, 0, 42);\n\n// 2. Lookup standard C library 'strlen':\n// Linker linker = Linker.nativeLinker();\n// MethodHandle strlen = linker.downcallHandle(\n//     linker.defaultLookup().find(\"strlen\").get(),\n//     FunctionDescriptor.of(JAVA_LONG, ADDRESS)\n// );\n// long len = (long) strlen.invoke(cString);",
+              code: "// Conceptual FFM API usage (pure Java, zero C glue code!):\n// 1. Allocate off-heap native memory safely:\n// MemorySegment segment = MemorySegment.allocateNative(100, scope);\n// segment.set(ValueLayout.JAVA_INT, 0, 42);\n\n// 2. Lookup standard C library 'strlen':\n// Linker linker = Linker.nativeLinker();\n// MethodHandle strlen = linker.downcallHandle(\n// linker.defaultLookup().find(\"strlen\").get(),\n// FunctionDescriptor.of(JAVA_LONG, ADDRESS)\n// );\n// long len = (long) strlen.invoke(cString);",
               explanation: "FFM allocates bounded off-heap MemorySegments and binds native C functions via Linker MethodHandles directly in Java."
             },
             tradeoffs: "• **Pros:** Zero C glue files, deterministic off-heap memory release (`Arena`), 64-bit segment sizes, and spatial bounds protection.\n• **Cons:** Incubating in Java 17 (requires `--add-modules jdk.incubator.foreign`) and finalized only in Java 22 (JEP 454); calling native functions still requires `--enable-native-access` for safety.",

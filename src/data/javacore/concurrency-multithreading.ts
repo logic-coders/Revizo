@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const concurrencyMultithreadingCategory: Category = {
   id: "jc-concurrency",
   title: "Concurrency & Multithreading",
-  icon: "🔄",
+  icon: "",
   subTopics: [
     {
       id: "synchronization-primitives",
@@ -74,7 +74,7 @@ export const concurrencyMultithreadingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "💸",
+                  icon: "",
                   title: "Two Concurrent Transfers: (A -> B) and (B -> A)",
                   desc: "Naive locking grabs fromAccount then toAccount -> classic deadlock cycle!"
                 }
@@ -90,7 +90,7 @@ export const concurrencyMultithreadingCategory: Category = {
                     steps: [
                       {
                         step: "O1",
-                        icon: "🔢",
+                        icon: "",
                         title: "Acquire Lock(minId), Then Lock(maxId)",
                         desc: "Both threads request Account A first -> zero circular dependency possible!"
                       }
@@ -99,12 +99,12 @@ export const concurrencyMultithreadingCategory: Category = {
                   {
                     label: "tryLock(timeout) Backoff",
                     color: "amber",
-                    badgeText: "⚡ BREAKS NO-PREEMPTION",
+                    badgeText: "BREAKS NO-PREEMPTION",
                     description: "Timeout + release held lock cleanly",
                     steps: [
                       {
                         step: "T1",
-                        icon: "⏱️",
+                        icon: "",
                         title: "Lock2 Timed Out -> Release Lock1 & Retry",
                         desc: "Uses ReentrantLock.tryLock(50, ms) + small jitter to avoid livelock"
                       }
@@ -210,7 +210,7 @@ export const concurrencyMultithreadingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📨",
+                  icon: "",
                   title: "pool.execute(task) Called",
                   desc: "Check active worker count vs corePoolSize"
                 }
@@ -226,7 +226,7 @@ export const concurrencyMultithreadingCategory: Category = {
                     steps: [
                       {
                         step: "1",
-                        icon: "🧵",
+                        icon: "",
                         title: "Create New Core Worker",
                         desc: "Stays alive even idle unless allowCoreThreadTimeOut=true"
                       }
@@ -240,7 +240,7 @@ export const concurrencyMultithreadingCategory: Category = {
                     steps: [
                       {
                         step: "2",
-                        icon: "📥",
+                        icon: "",
                         title: "Wait in Bounded Queue",
                         desc: "Unbounded LinkedBlockingQueue never fills past this -> risky OOM!"
                       }
@@ -249,12 +249,12 @@ export const concurrencyMultithreadingCategory: Category = {
                   {
                     label: "Queue Full -> Max / Reject",
                     color: "red",
-                    badgeText: "⚠ SCALE OR REJECT",
+                    badgeText: "SCALE OR REJECT",
                     description: "Pool & Queue saturated",
                     steps: [
                       {
                         step: "3",
-                        icon: "🚦",
+                        icon: "",
                         title: "Grow up to maxPool OR Run Handler",
                         desc: "If at maximumPoolSize, run CallerRunsPolicy / AbortPolicy"
                       }
@@ -318,7 +318,7 @@ export const concurrencyMultithreadingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🆕",
+                  icon: "",
                   title: "NEW -> start() -> RUNNABLE",
                   desc: "Thread is scheduled by OS to execute or wait in CPU ready queue"
                 }
@@ -329,12 +329,12 @@ export const concurrencyMultithreadingCategory: Category = {
                   {
                     label: "Waiting / Locking States",
                     color: "amber",
-                    badgeText: "⏱️ BLOCKED / WAITING",
+                    badgeText: "BLOCKED / WAITING",
                     description: "Thread yields CPU temporarily",
                     steps: [
                       {
                         step: "W1",
-                        icon: "🔒",
+                        icon: "",
                         title: "BLOCKED (synchronized) or WAITING (park / wait)",
                         desc: "Resumes RUNNABLE on lock release, notifyAll(), unpark(), or sleep timeout"
                       }
@@ -343,12 +343,12 @@ export const concurrencyMultithreadingCategory: Category = {
                   {
                     label: "Atomic CAS Update (No Blocking!)",
                     color: "green",
-                    badgeText: "⚡ LOCK-FREE SPIN LOOP",
+                    badgeText: "LOCK-FREE SPIN LOOP",
                     description: "compareAndSet(expected, updated)",
                     steps: [
                       {
                         step: "C1",
-                        icon: "🔄",
+                        icon: "",
                         title: "Read -> Compute -> CPU CAS Check",
                         desc: "Commits immediately if unchanged; retries spin if another thread beat us"
                       }
@@ -402,7 +402,7 @@ export const concurrencyMultithreadingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🧭",
+                  icon: "",
                   title: "Identify Coordination Pattern Needed",
                   desc: "Match one-shot startup gate vs repeatable group rendezvous vs resource permit cap"
                 }
@@ -418,7 +418,7 @@ export const concurrencyMultithreadingCategory: Category = {
                     steps: [
                       {
                         step: "L1",
-                        icon: "🚀",
+                        icon: "",
                         title: "Waiters await() -> Workers countDown() to 0",
                         desc: "Gate opens permanently once count hits 0 (cannot reset)"
                       }
@@ -427,12 +427,12 @@ export const concurrencyMultithreadingCategory: Category = {
                   {
                     label: "CyclicBarrier (Reusable Peers)",
                     color: "green",
-                    badgeText: "♻️ SYNC PHASES & RESET",
+                    badgeText: "SYNC PHASES & RESET",
                     description: "Parallel matrix / multi-round batch",
                     steps: [
                       {
                         step: "B1",
-                        icon: "🤝",
+                        icon: "",
                         title: "All N Threads Block at barrier.await()",
                         desc: "All release together when last thread arrives; resets automatically!"
                       }
@@ -441,12 +441,12 @@ export const concurrencyMultithreadingCategory: Category = {
                   {
                     label: "Semaphore (Permit Cap / Throttling)",
                     color: "amber",
-                    badgeText: "🚦 MAX K CONCURRENT THREADS",
+                    badgeText: "MAX K CONCURRENT THREADS",
                     description: "API rate limit / connection bulkhead",
                     steps: [
                       {
                         step: "S1",
-                        icon: "🎟️",
+                        icon: "",
                         title: "acquire() Takes Permit -> release() Frees Slot",
                         desc: "Caps max parallel callers even across large thread pools / Virtual Threads!"
                       }

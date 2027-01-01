@@ -14,7 +14,7 @@ export const sdLldPatternAdditions: Question[] = [
       whyItExists:
         "Using inheritance to combine two independent axes—like notification types and delivery channels—triggers a Cartesian-product subclass explosion (`UrgentEmail`, `UrgentSms`, `DigestEmail`, `DigestSms`). Every new channel or alert type forces multiplying subclasses across the codebase.",
       whatItIs:
-        "**Shape:** `Notification (Abstraction) ──has-a──▶ DeliveryChannel (Implementor)`\n\n" +
+        "**Shape:** `Notification (Abstraction) ──has-a──▸ DeliveryChannel (Implementor)`\n\n" +
         "### 1. What It Is\n" +
         "Bridge splits a class that grows in **two independent directions** into two separate hierarchies linked by a field (composition) instead of inheritance.\n\n" +
         "### 2. Why You Need It (The Pain Without It)\n" +
@@ -31,7 +31,7 @@ export const sdLldPatternAdditions: Question[] = [
         "• **Watch-Out:** Adds one extra wrapper layer—skip Bridge if only one axis varies.\n" +
         "• **Say it in 1 line:** *\"Bridge turns an M×N inheritance explosion into M+N classes by connecting two independent axes with composition.\"*",
       mentalModel:
-        "Think of separating a TV remote (BasicRemote, VoiceRemote) from the TV brand on the wall (Sony, LG). Any remote works with any TV because both talk through one shared `Device` plug.",
+        "`Notification` subclasses (`UrgentAlert`, `WeeklyDigest`) hold a `DeliveryChannel` field (`EmailChannel`, `SmsChannel`, `SlackChannel`). Any alert runs over any channel without creating `M × N` combined classes.",
       classDiagram: {
         title: "Bridge Pattern UML (Notification × Channel)",
         subtitle: "Decoupling two independent dimensions with Composition",
@@ -150,7 +150,7 @@ class UrgentAlert extends Notification {
       internalWorking:
         "1. **Fail-Fast Detection**: Collections like `ArrayList` increment a `modCount` field on every structural add/remove; the iterator saves `expectedModCount` at creation and throws `ConcurrentModificationException` on mismatch.\n2. **Copy-on-Write / Snapshot Trade-Off**: Snapshotting avoids locking during traversal, trading `O(N)` copy memory on writes or iterator construction for lock-free reads.",
       mentalModel:
-        "An Iterator works like a bookmark inside a book: three readers can place three independent bookmarks in the exact same book and turn pages at their own pace without changing the book itself.",
+        "Each call to `playlist.iterator()` returns its own cursor (`idx`), so three concurrent loops or paginated API streams read the exact same `PaginatedPlaylist` independently without colliding or exposing its internal `List`.",
       classDiagram: {
         title: "Iterator Pattern UML Class Diagram",
         subtitle: "Decoupling sequential traversal state from underlying storage structures",
@@ -187,8 +187,8 @@ class UrgentAlert extends Notification {
         title: "Snapshot Iterator vs Fail-Fast Traversal Flow",
         subtitle: "Preventing ConcurrentModificationException across concurrent readers",
         steps: [
-          { step: 1, title: "Caller Invokes `collection.iterator()`", desc: "Snapshot mode captures immutable copy; Fail-Fast saves current `expectedModCount`", icon: "🔖" },
-          { step: 2, title: "`hasNext()` & `next()` Advance Independent Cursor", desc: "Multiple callers traverse simultaneously without colliding indices", icon: "🔁", highlight: true }
+          { step: 1, title: "Caller Invokes `collection.iterator()`", desc: "Snapshot mode captures immutable copy; Fail-Fast saves current `expectedModCount`", icon: "" },
+          { step: 2, title: "`hasNext()` & `next()` Advance Independent Cursor", desc: "Multiple callers traverse simultaneously without colliding indices", icon: "", highlight: true }
         ]
       },
       codeDemo: {
@@ -307,9 +307,9 @@ export const sdLldMissingCaseStudies: Question[] = [
         title: "Book Checkout & Reservation Return Flow",
         subtitle: "Thread-safe barcode claim and waiting-member notification",
         steps: [
-          { step: 1, title: "Member Searches Catalog", desc: "Catalog queries inverted index map (`byTitle`/`byAuthor`) in O(1)", icon: "🔍" },
-          { step: 2, title: "Synchronized Copy Claim", desc: "Verify member quota (< 5) & lock BookItem; transition AVAILABLE -> LOANED", icon: "🔒", highlight: true },
-          { step: 3, title: "Return & Overdue Fine Calc", desc: "Compute overdue fine via FineCalculator; assign to first Reservation queue member if any", icon: "💰" }
+          { step: 1, title: "Member Searches Catalog", desc: "Catalog queries inverted index map (`byTitle`/`byAuthor`) in O(1)", icon: "" },
+          { step: 2, title: "Synchronized Copy Claim", desc: "Verify member quota (< 5) & lock BookItem; transition AVAILABLE -> LOANED", icon: "", highlight: true },
+          { step: 3, title: "Return & Overdue Fine Calc", desc: "Compute overdue fine via FineCalculator; assign to first Reservation queue member if any", icon: "" }
         ]
       },
       codeDemo: {
@@ -434,10 +434,10 @@ class BookItem {
         title: "Chess Legal Move Validation Pipeline",
         subtitle: "Turn ownership -> Piece geometry -> Path clear -> Own-King safety",
         steps: [
-          { step: 1, title: "Turn & Ownership Check", desc: "Verify active player owns source piece and destination isn't same color", icon: "♟️" },
-          { step: 2, title: "Piece.canMove(board, from, to)", desc: "Polymorphic move geometry + intermediate sliding obstacle check", icon: "📐" },
-          { step: 3, title: "Simulate & Check King Safety", desc: "Temporarily apply move -> reject & rollback if own King is in check!", icon: "🛡️", highlight: true },
-          { step: 4, title: "Push Move to Undo Stack & Detect Mate", desc: "Record captured piece/special move; test opponent legal moves -> CHECKMATE/STALEMATE", icon: "🏁" }
+          { step: 1, title: "Turn & Ownership Check", desc: "Verify active player owns source piece and destination isn't same color", icon: "" },
+          { step: 2, title: "Piece.canMove(board, from, to)", desc: "Polymorphic move geometry + intermediate sliding obstacle check", icon: "" },
+          { step: 3, title: "Simulate & Check King Safety", desc: "Temporarily apply move -> reject & rollback if own King is in check!", icon: "", highlight: true },
+          { step: 4, title: "Push Move to Undo Stack & Detect Mate", desc: "Record captured piece/special move; test opponent legal moves -> CHECKMATE/STALEMATE", icon: "" }
         ]
       },
       codeDemo: {
@@ -556,9 +556,9 @@ class Knight extends Piece {
         title: "Vending Machine State Transition Lifecycle",
         subtitle: "Idle -> HasMoney -> Verify Funds & Change -> Dispense -> Idle",
         steps: [
-          { step: 1, title: "IdleState: insertCoin()", desc: "Accept coin, accumulate balance, switch -> HasMoneyState", icon: "🪙" },
-          { step: 2, title: "HasMoneyState: selectItem(code)", desc: "Check stock > 0, funds >= price, AND exact change possible -> DispenseState", icon: "🧃", highlight: true },
-          { step: 3, title: "DispenseState: dispense()", desc: "Decrement shelf qty, drop item, dispense change, reset -> IdleState", icon: "🎁" }
+          { step: 1, title: "IdleState: insertCoin()", desc: "Accept coin, accumulate balance, switch -> HasMoneyState", icon: "" },
+          { step: 2, title: "HasMoneyState: selectItem(code)", desc: "Check stock > 0, funds >= price, AND exact change possible -> DispenseState", icon: "", highlight: true },
+          { step: 3, title: "DispenseState: dispense()", desc: "Decrement shelf qty, drop item, dispense change, reset -> IdleState", icon: "" }
         ]
       },
       codeDemo: {
@@ -686,9 +686,9 @@ class VendingMachine {
         title: "Car Rental Booking & Double-Book Guard",
         subtitle: "Store search -> Vehicle lock -> Overlap check -> Pricing + Bill",
         steps: [
-          { step: 1, title: "Filter Store Fleet", desc: "Locate vehicles in city/store matching VehicleType & non-overlapping active bookings", icon: "🚗" },
-          { step: 2, title: "Lock Specific Vehicle & Re-Check Overlap", desc: "Per-vehicle ReentrantLock prevents two users booking overlapping dates", icon: "🔒", highlight: true },
-          { step: 3, title: "Calculate Quote + Add-On Extras", desc: "Strategy computes daily/hourly base + Decorator adds GPS/Insurance", icon: "🧾" }
+          { step: 1, title: "Filter Store Fleet", desc: "Locate vehicles in city/store matching VehicleType & non-overlapping active bookings", icon: "" },
+          { step: 2, title: "Lock Specific Vehicle & Re-Check Overlap", desc: "Per-vehicle ReentrantLock prevents two users booking overlapping dates", icon: "", highlight: true },
+          { step: 3, title: "Calculate Quote + Add-On Extras", desc: "Strategy computes daily/hourly base + Decorator adds GPS/Insurance", icon: "" }
         ]
       },
       codeDemo: {
@@ -806,9 +806,9 @@ class RentalVehicle {
         title: "Checkout -> Order Snapshot -> Rider Assignment -> Notify",
         subtitle: "Decoupled order processing & delivery matching pipeline",
         steps: [
-          { step: 1, title: "Cart Checkout Snapshots Prices", desc: "Locks item prices/taxes into immutable OrderLine items; triggers Payment", icon: "🛒" },
-          { step: 2, title: "Order State Machine Validated", desc: "Validates legal transition (e.g. PLACED -> CONFIRMED; rejects cancel after PICKED_UP)", icon: "🔄", highlight: true },
-          { step: 3, title: "DispatchStrategy & Observer Fan-Out", desc: "Matches optimal nearby rider & notifies Customer, Restaurant & Tracking UI", icon: "🛵" }
+          { step: 1, title: "Cart Checkout Snapshots Prices", desc: "Locks item prices/taxes into immutable OrderLine items; triggers Payment", icon: "" },
+          { step: 2, title: "Order State Machine Validated", desc: "Validates legal transition (e.g. PLACED -> CONFIRMED; rejects cancel after PICKED_UP)", icon: "", highlight: true },
+          { step: 3, title: "DispatchStrategy & Observer Fan-Out", desc: "Matches optimal nearby rider & notifies Customer, Restaurant & Tracking UI", icon: "" }
         ]
       },
       codeDemo: {
@@ -911,9 +911,9 @@ class FoodOrder {
         title: "Deadlock-Free Multi-Room Booking Flow",
         subtitle: "Sort room IDs -> Acquire locks -> Verify availability -> Confirm payment",
         steps: [
-          { step: 1, title: "Sort Requested roomIds Ascending", desc: "Canonical lock ordering guarantees zero circular wait deadlocks", icon: "🔢" },
-          { step: 2, title: "Validate Date Ranges Across Locked Rooms", desc: "Verify [checkIn, checkOut) clear for ALL requested rooms atomically", icon: "🔒", highlight: true },
-          { step: 3, title: "Compute Seasonal Rate + Emit Confirmation", desc: "Apply weekend multipliers & persist Booking", icon: "🏨" }
+          { step: 1, title: "Sort Requested roomIds Ascending", desc: "Canonical lock ordering guarantees zero circular wait deadlocks", icon: "" },
+          { step: 2, title: "Validate Date Ranges Across Locked Rooms", desc: "Verify [checkIn, checkOut) clear for ALL requested rooms atomically", icon: "", highlight: true },
+          { step: 3, title: "Compute Seasonal Rate + Emit Confirmation", desc: "Apply weekend multipliers & persist Booking", icon: "" }
         ]
       },
       codeDemo: {
@@ -1025,9 +1025,9 @@ class HotelBookingCoordinator {
         title: "Notification Filtering, Async Queue & Retry Dispatch Flow",
         subtitle: "Preference check -> Template -> Async Priority Queue -> Retry-wrapped Channel",
         steps: [
-          { step: 1, title: "Preference & Opt-Out Filter", desc: "Skip MARKETING channels if user opted out; bypass for TRANSACTIONAL/OTP", icon: "🎛️" },
-          { step: 2, title: "Enqueue in Bounded Async Queue", desc: "Return immediately to API caller; worker threads drain by priority", icon: "⚡", highlight: true },
-          { step: 3, title: "Execute RetryingChannelDecorator", desc: "Attempts Email/Push -> retries with backoff -> routes failed permanent errors to DLQ", icon: "📨" }
+          { step: 1, title: "Preference & Opt-Out Filter", desc: "Skip MARKETING channels if user opted out; bypass for TRANSACTIONAL/OTP", icon: "" },
+          { step: 2, title: "Enqueue in Bounded Async Queue", desc: "Return immediately to API caller; worker threads drain by priority", icon: "", highlight: true },
+          { step: 3, title: "Execute RetryingChannelDecorator", desc: "Attempts Email/Push -> retries with backoff -> routes failed permanent errors to DLQ", icon: "" }
         ]
       },
       codeDemo: {
@@ -1136,9 +1136,9 @@ class RetrySenderDecorator implements ChannelSender {
         title: "Lazy Token Bucket Refill & Consume (Lock-Per-Key)",
         subtitle: "Zero background refill threads needed — computed lazily on request arrival!",
         steps: [
-          { step: 1, title: "ConcurrentHashMap.computeIfAbsent(clientId)", desc: "Retrieves or creates isolated Bucket without locking other clients", icon: "🗺️" },
-          { step: 2, title: "Synchronize ONLY on Client Bucket", desc: "Compute elapsed = nanoTime() - lastRefill; top up min(cap, tokens + elapsed * rate)", icon: "⏱️", highlight: true },
-          { step: 3, title: "Consume 1 Token or Reject (HTTP 429)", desc: "If tokens >= 1 -> decrement & return true; else return false immediately", icon: "🚦" }
+          { step: 1, title: "ConcurrentHashMap.computeIfAbsent(clientId)", desc: "Retrieves or creates isolated Bucket without locking other clients", icon: "" },
+          { step: 2, title: "Synchronize ONLY on Client Bucket", desc: "Compute elapsed = nanoTime() - lastRefill; top up min(cap, tokens + elapsed * rate)", icon: "", highlight: true },
+          { step: 3, title: "Consume 1 Token or Reject (HTTP 429)", desc: "If tokens >= 1 -> decrement & return true; else return false immediately", icon: "" }
         ]
       },
       codeDemo: {

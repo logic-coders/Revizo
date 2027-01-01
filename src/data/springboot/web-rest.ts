@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const springBootWebCategory: Category = {
   id: "sb-web",
   title: "Web MVC, REST APIs & Reactive",
-  icon: "🌐",
+  icon: "",
   subTopics: [
     {
       id: "rest-controllers-mvc",
@@ -28,11 +28,11 @@ export const springBootWebCategory: Category = {
               terminalTitle: "HTTP JSON RESPONSE SENT",
               terminalDesc: "Response serialized via Jackson and flushed to client",
               steps: [
-                { step: 1, title: "Tomcat -> Servlet Filters", desc: "SecurityFilterChain, CORS Filter, Logging Filter execute first", icon: "🛡️" },
-                { step: 2, title: "DispatcherServlet Receives Request", desc: "Front Controller routes every MVC endpoint", icon: "🚦", highlight: true },
-                { step: 3, title: "HandlerMapping Picks Controller", desc: "Matches URL + HTTP Verb to @RestController method", icon: "🗺️" },
-                { step: 4, title: "Interceptor preHandle() & @Valid DTO", desc: "Jackson parses JSON and validates constraints", icon: "📦" },
-                { step: 5, title: "Controller -> Service -> Repository", desc: "Runs business logic and fetches/saves database rows", icon: "⚙️" }
+                { step: 1, title: "Tomcat -> Servlet Filters", desc: "SecurityFilterChain, CORS Filter, Logging Filter execute first", icon: "" },
+                { step: 2, title: "DispatcherServlet Receives Request", desc: "Front Controller routes every MVC endpoint", icon: "", highlight: true },
+                { step: 3, title: "HandlerMapping Picks Controller", desc: "Matches URL + HTTP Verb to @RestController method", icon: "" },
+                { step: 4, title: "Interceptor preHandle() & @Valid DTO", desc: "Jackson parses JSON and validates constraints", icon: "" },
+                { step: 5, title: "Controller -> Service -> Repository", desc: "Runs business logic and fetches/saves database rows", icon: "" }
               ],
               branches: {
                 condition: "Did Controller Succeed or Throw an Exception?",
@@ -43,16 +43,16 @@ export const springBootWebCategory: Category = {
                     description: "HttpMessageConverter writes response body",
                     color: "green",
                     steps: [
-                      { step: "6a", title: "Jackson Converts DTO -> JSON", desc: "Interceptor postHandle() & afterCompletion() fire", icon: "✅" }
+                      { step: "6a", title: "Jackson Converts DTO -> JSON", desc: "Interceptor postHandle() & afterCompletion() fire", icon: "" }
                     ]
                   },
                   {
                     label: "Exception Thrown (4xx / 5xx)",
-                    badgeText: "⚡ EXCEPTION RESOLVER",
+                    badgeText: "EXCEPTION RESOLVER",
                     description: "@RestControllerAdvice catches error cleanly",
                     color: "amber",
                     steps: [
-                      { step: "6b", title: "@RestControllerAdvice Formats ProblemDetail", desc: "Returns clean RFC 7807 JSON error without stack trace", icon: "🚑" }
+                      { step: "6b", title: "@RestControllerAdvice Formats ProblemDetail", desc: "Returns clean RFC 7807 JSON error without stack trace", icon: "" }
                     ]
                   }
                 ]
@@ -101,8 +101,8 @@ export const springBootWebCategory: Category = {
               rows: [
                 ["Belongs To", "Jakarta Servlet Spec (Tomcat) / Spring Web", "Spring MVC (`DispatcherServlet`)"],
                 ["When It Runs", "Before & after `DispatcherServlet`", "Right before & after Controller method"],
-                ["Knows Target Controller?", "❌ Sees raw URL only", "✅ Yes (`HandlerMethod` object)"],
-                ["Use `@RestControllerAdvice`?", "❌ No (runs outside Spring MVC)", "✅ Yes (exceptions caught cleanly)"],
+                ["Knows Target Controller?", "✗ Sees raw URL only", "✓ Yes (`HandlerMethod` object)"],
+                ["Use `@RestControllerAdvice`?", "✗ No (runs outside Spring MVC)", "✓ Yes (exceptions caught cleanly)"],
                 ["Best For", "JWT Auth, CORS, Rate Limiting, MDC Logging", "Controller metrics, role checks, audit tags"]
               ]
             },
@@ -110,11 +110,11 @@ export const springBootWebCategory: Category = {
               title: "Execution Order: Filter -> DispatcherServlet -> Interceptor -> Controller",
               subtitle: "Understanding where security filters run vs MVC interceptors",
               steps: [
-                { step: 1, title: "OncePerRequestFilter (Security / Logging)", desc: "Validates JWT token, sets MDC Trace ID before Spring MVC", icon: "🛡️", highlight: true },
-                { step: 2, title: "DispatcherServlet", desc: "Resolves which Controller matches the path", icon: "🚦" },
-                { step: 3, title: "HandlerInterceptor.preHandle()", desc: "Inspects Controller annotations / HandlerMethod", icon: "🔍" },
-                { step: 4, title: "@RestController Method Executes", desc: "Business endpoint runs and builds response DTO", icon: "⚙️" },
-                { step: 5, title: "Interceptor afterCompletion() -> Filter Exit", desc: "Logs request duration & clears MDC ThreadLocal cleanly", icon: "✅" }
+                { step: 1, title: "OncePerRequestFilter (Security / Logging)", desc: "Validates JWT token, sets MDC Trace ID before Spring MVC", icon: "", highlight: true },
+                { step: 2, title: "DispatcherServlet", desc: "Resolves which Controller matches the path", icon: "" },
+                { step: 3, title: "HandlerInterceptor.preHandle()", desc: "Inspects Controller annotations / HandlerMethod", icon: "" },
+                { step: 4, title: "@RestController Method Executes", desc: "Business endpoint runs and builds response DTO", icon: "" },
+                { step: 5, title: "Interceptor afterCompletion() -> Filter Exit", desc: "Logs request duration & clears MDC ThreadLocal cleanly", icon: "" }
               ]
             },
             codeDemo: {
@@ -286,28 +286,28 @@ export const springBootWebCategory: Category = {
               title: "How Spring ContentNegotiationManager Selects Format",
               subtitle: "Same Java Controller returns JSON or XML based on client Accept header",
               steps: [
-                { step: 1, title: "Client Sends HTTP GET /api/users/1", desc: "Includes Accept header (or default */*)", icon: "🌐" },
-                { step: 2, title: "Controller Returns Java Object (UserDto)", desc: "Controller stays format-agnostic", icon: "☕" }
+                { step: 1, title: "Client Sends HTTP GET /api/users/1", desc: "Includes Accept header (or default */*)", icon: "" },
+                { step: 2, title: "Controller Returns Java Object (UserDto)", desc: "Controller stays format-agnostic", icon: "" }
               ],
               branches: {
                 condition: "What Does the Client's Accept Header Ask For?",
                 options: [
                   {
                     label: "Accept: application/json",
-                    badgeText: "📦 JACKSON JSON",
+                    badgeText: "JACKSON JSON",
                     description: "Default modern API format",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "MappingJackson2HttpMessageConverter", desc: "Outputs {\"id\":1,\"name\":\"Alice\"}", icon: "🟢" }
+                      { step: "3a", title: "MappingJackson2HttpMessageConverter", desc: "Outputs {\"id\":1,\"name\":\"Alice\"}", icon: "" }
                     ]
                   },
                   {
                     label: "Accept: application/xml",
-                    badgeText: "📄 JACKSON XML",
+                    badgeText: "JACKSON XML",
                     description: "Requires jackson-dataformat-xml",
                     color: "blue",
                     steps: [
-                      { step: "3b", title: "MappingJackson2XmlHttpMessageConverter", desc: "Outputs <UserDto><id>1</id>...</UserDto>", icon: "🔵" }
+                      { step: "3b", title: "MappingJackson2XmlHttpMessageConverter", desc: "Outputs <UserDto><id>1</id>...</UserDto>", icon: "" }
                     ]
                   }
                 ]
@@ -399,8 +399,8 @@ export const springBootWebCategory: Category = {
               title: "Browser Pre-Flight OPTIONS + CORS Filter Execution",
               subtitle: "Why CORS MUST run inside Spring Security FilterChain before JWT auth",
               steps: [
-                { step: 1, title: "Frontend (app.com) Prepares POST + Auth Header", desc: "Browser auto-sends pre-flight OPTIONS request (no JWT!)", icon: "🌐" },
-                { step: 2, title: "Request Hits Spring Security FilterChain", desc: "Runs BEFORE DispatcherServlet and @CrossOrigin", icon: "🚦" }
+                { step: 1, title: "Frontend (app.com) Prepares POST + Auth Header", desc: "Browser auto-sends pre-flight OPTIONS request (no JWT!)", icon: "" },
+                { step: 2, title: "Request Hits Spring Security FilterChain", desc: "Runs BEFORE DispatcherServlet and @CrossOrigin", icon: "" }
               ],
               branches: {
                 condition: "Is .cors() Configured Inside SecurityFilterChain?",
@@ -411,16 +411,16 @@ export const springBootWebCategory: Category = {
                     description: "CorsFilter answers OPTIONS first",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "CorsFilter Injects Allow-Origin Headers", desc: "Browser approves pre-flight & fires real POST with JWT", icon: "✅" }
+                      { step: "3a", title: "CorsFilter Injects Allow-Origin Headers", desc: "Browser approves pre-flight & fires real POST with JWT", icon: "" }
                     ]
                   },
                   {
                     label: "Only @CrossOrigin on Controller (BUG)",
-                    badgeText: "❌ 401 BLOCKED",
+                    badgeText: "✗ 401 BLOCKED",
                     description: "Auth filter rejects unauthenticated OPTIONS",
                     color: "red",
                     steps: [
-                      { step: "3b", title: "JWT Filter Rejects OPTIONS as Unauthenticated", desc: "Browser throws CORS error in DevTools console!", icon: "🛑" }
+                      { step: "3b", title: "JWT Filter Rejects OPTIONS as Unauthenticated", desc: "Browser throws CORS error in DevTools console!", icon: "" }
                     ]
                   }
                 ]
@@ -472,10 +472,10 @@ export const springBootWebCategory: Category = {
               title: "How Exceptions Flow to @RestControllerAdvice",
               subtitle: "Clean separation between business errors and safe HTTP error JSON",
               steps: [
-                { step: 1, title: "Service Throws OrderNotFoundException", desc: "Or Bean Validation throws MethodArgumentNotValidException", icon: "⚠️" },
-                { step: 2, title: "DispatcherServlet Catches Exception", desc: "Invokes ExceptionHandlerExceptionResolver", icon: "🚦" },
-                { step: 3, title: "Matches Most Specific @ExceptionHandler", desc: "Inside your @RestControllerAdvice class", icon: "🎯", highlight: true },
-                { step: 4, title: "Returns Clean JSON + Proper HTTP Status", desc: "Logs error server-side; sends safe ProblemDetail/ApiError to client", icon: "📄" }
+                { step: 1, title: "Service Throws OrderNotFoundException", desc: "Or Bean Validation throws MethodArgumentNotValidException", icon: "" },
+                { step: 2, title: "DispatcherServlet Catches Exception", desc: "Invokes ExceptionHandlerExceptionResolver", icon: "" },
+                { step: 3, title: "Matches Most Specific @ExceptionHandler", desc: "Inside your @RestControllerAdvice class", icon: "", highlight: true },
+                { step: 4, title: "Returns Clean JSON + Proper HTTP Status", desc: "Logs error server-side; sends safe ProblemDetail/ApiError to client", icon: "" }
               ]
             },
             codeDemo: {
@@ -519,9 +519,9 @@ export const springBootWebCategory: Category = {
               headers: ["Feature", "`@Valid` (Jakarta Standard)", "`@Validated` (Spring Specific)"],
               rows: [
                 ["Where used", "`@RequestBody` params & nested fields", "Class-level (`@Service`, `@RestController`) & groups"],
-                ["Validation Groups (Create vs Update)", "❌ Not supported", "✅ Supported (`@Validated(OnCreate.class)`)"],
-                ["Nested Object Cascading", "✅ Yes (put `@Valid` on child field)", "❌ Put `@Valid` on nested fields, not `@Validated`"],
-                ["Method Param Validation on `@Service`", "❌ Needs `@Validated` on the class", "✅ Enables validation on service/controller params"]
+                ["Validation Groups (Create vs Update)", "✗ Not supported", "✓ Supported (`@Validated(OnCreate.class)`)"],
+                ["Nested Object Cascading", "✓ Yes (put `@Valid` on child field)", "✗ Put `@Valid` on nested fields, not `@Validated`"],
+                ["Method Param Validation on `@Service`", "✗ Needs `@Validated` on the class", "✓ Enables validation on service/controller params"]
               ]
             },
             codeDemo: {
@@ -636,9 +636,9 @@ export const springBootWebCategory: Category = {
               title: "Raw DTO vs @ResponseStatus vs ResponseEntity<T>",
               headers: ["Option", "HTTP Status", "Custom Headers (`Location`, `ETag`)", "Best For"],
               rows: [
-                ["Raw DTO (`UserDto`)", "Always `200 OK`", "❌ Cannot set", "Simple read `GET` endpoints"],
-                ["`@ResponseStatus`", "Fixed at compile time", "❌ Cannot set", "`DELETE` -> `204`, custom exceptions"],
-                ["`ResponseEntity<T>`", "Dynamic (`if/else`)", "✅ Full header & cookie control", "`POST` (`201` + URL), File download, Conditional `GET`"]
+                ["Raw DTO (`UserDto`)", "Always `200 OK`", "✗ Cannot set", "Simple read `GET` endpoints"],
+                ["`@ResponseStatus`", "Fixed at compile time", "✗ Cannot set", "`DELETE` -> `204`, custom exceptions"],
+                ["`ResponseEntity<T>`", "Dynamic (`if/else`)", "✓ Full header & cookie control", "`POST` (`201` + URL), File download, Conditional `GET`"]
               ]
             },
             codeDemo: {
@@ -688,29 +688,29 @@ export const springBootWebCategory: Category = {
               title: "How @Async + MdcTaskDecorator Executes Background Work",
               subtitle: "Non-blocking handoff from HTTP worker thread to custom ThreadPoolTaskExecutor",
               steps: [
-                { step: 1, title: "Controller Calls notificationService.sendEmail()", desc: "Caller hits the Spring AOP Async Proxy", icon: "📞" },
-                { step: 2, title: "MdcTaskDecorator Captures TraceId & SecurityContext", desc: "Copies ThreadLocal values from HTTP thread", icon: "📋", highlight: true },
-                { step: 3, title: "Submits Task to ThreadPoolTaskExecutor", desc: "Bounded queue + core/max threads", icon: "⚙️" }
+                { step: 1, title: "Controller Calls notificationService.sendEmail()", desc: "Caller hits the Spring AOP Async Proxy", icon: "" },
+                { step: 2, title: "MdcTaskDecorator Captures TraceId & SecurityContext", desc: "Copies ThreadLocal values from HTTP thread", icon: "", highlight: true },
+                { step: 3, title: "Submits Task to ThreadPoolTaskExecutor", desc: "Bounded queue + core/max threads", icon: "" }
               ],
               branches: {
                 condition: "What Happens on Each Thread Now?",
                 options: [
                   {
                     label: "HTTP Request Thread",
-                    badgeText: "⚡ RETURNS IMMEDIATELY",
+                    badgeText: "RETURNS IMMEDIATELY",
                     description: "Zero wait for slow SMTP / webhook",
                     color: "green",
                     steps: [
-                      { step: "4a", title: "Returns HTTP 202 / CompletableFuture", desc: "User gets instant response in < 10ms", icon: "🚀" }
+                      { step: "4a", title: "Returns HTTP 202 / CompletableFuture", desc: "User gets instant response in < 10ms", icon: "" }
                     ]
                   },
                   {
                     label: "Background Worker Thread",
-                    badgeText: "🔄 RUNS IN PARALLEL",
+                    badgeText: "RUNS IN PARALLEL",
                     description: "Restores MDC traceId -> sends email -> clears MDC",
                     color: "blue",
                     steps: [
-                      { step: "4b", title: "Executes Email / Cleanup Safely", desc: "Logs show exact same traceId as parent request!", icon: "✉️" }
+                      { step: "4b", title: "Executes Email / Cleanup Safely", desc: "Logs show exact same traceId as parent request!", icon: "" }
                     ]
                   }
                 ]
@@ -763,7 +763,7 @@ export const springBootWebCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// ✅ 1. Modern RestClient (Spring Boot 3.2+)\n@Service\npublic class PricingClient {\n    private final RestClient restClient;\n\n    public PricingClient(RestClient.Builder builder) {\n        this.restClient = builder.baseUrl(\"https://pricing.internal\").build();\n    }\n\n    public PriceDto getPrice(String sku) {\n        return restClient.get()\n            .uri(\"/api/prices/{sku}\", sku)\n            .retrieve()\n            .body(PriceDto.class);\n    }\n}\n\n// ✅ 2. Even cleaner: Declarative @HttpExchange Interface!\n// public interface PricingApi {\n//     @GetExchange(\"/api/prices/{sku}\") PriceDto getPrice(@PathVariable String sku);\n// }",
+              code: "// ✓ 1. Modern RestClient (Spring Boot 3.2+)\n@Service\npublic class PricingClient {\n    private final RestClient restClient;\n\n    public PricingClient(RestClient.Builder builder) {\n        this.restClient = builder.baseUrl(\"https://pricing.internal\").build();\n    }\n\n    public PriceDto getPrice(String sku) {\n        return restClient.get()\n            .uri(\"/api/prices/{sku}\", sku)\n            .retrieve()\n            .body(PriceDto.class);\n    }\n}\n\n// ✓ 2. Even cleaner: Declarative @HttpExchange Interface!\n// public interface PricingApi {\n// @GetExchange(\"/api/prices/{sku}\") PriceDto getPrice(@PathVariable String sku);\n// }",
               explanation: "Always inject Spring's `RestClient.Builder` rather than calling `RestClient.create()` directly so Micrometer trace propagation (`traceId`), metrics, and Jackson converters stay wired."
             },
             tradeoffs: "• **Inject `RestClient.Builder` vs `RestClient.create()`**: Calling `RestClient.create()` bypasses Spring Boot's observability and tracing auto-configuration.\n• **Always Set Explicit Timeouts**: Default HTTP request factories can hang too long on stalled downstream services—configure connect and read timeouts via `JdkClientHttpRequestFactory` or Apache HttpClient.",
@@ -813,27 +813,27 @@ export const springBootWebCategory: Category = {
               title: "MVC Thread-Per-Request vs WebFlux Event Loop",
               subtitle: "Comparing how both stacks wait for a slow 200ms database/API call",
               steps: [
-                { step: 1, title: "1,000 Concurrent Slow API Requests Arrive", desc: "Each request takes 200ms waiting on DB / downstream network", icon: "🌊" }
+                { step: 1, title: "1,000 Concurrent Slow API Requests Arrive", desc: "Each request takes 200ms waiting on DB / downstream network", icon: "" }
               ],
               branches: {
                 condition: "Which Web Stack Is Running?",
                 options: [
                   {
                     label: "Spring MVC (Classic Threads)",
-                    badgeText: "⚠️ THREAD POOL BOUND",
+                    badgeText: "THREAD POOL BOUND",
                     description: "Default 200 Tomcat threads",
                     color: "amber",
                     steps: [
-                      { step: "2a", title: "200 Threads Block Waiting; 800 Queue", desc: "Unless Java 21 Virtual Threads are enabled!", icon: "⏳" }
+                      { step: "2a", title: "200 Threads Block Waiting; 800 Queue", desc: "Unless Java 21 Virtual Threads are enabled!", icon: "" }
                     ]
                   },
                   {
                     label: "Spring WebFlux (Netty Event Loop)",
-                    badgeText: "✅ ZERO THREAD BLOCKING",
+                    badgeText: "✓ ZERO THREAD BLOCKING",
                     description: "~8 CPU Event Loop Threads",
                     color: "green",
                     steps: [
-                      { step: "2b", title: "Event Loop Registers Callback & Moves On", desc: "Fires Mono/Flux signal cleanly when I/O completes", icon: "⚡" }
+                      { step: "2b", title: "Event Loop Registers Callback & Moves On", desc: "Fires Mono/Flux signal cleanly when I/O completes", icon: "" }
                     ]
                   }
                 ]
@@ -879,8 +879,8 @@ export const springBootWebCategory: Category = {
               title: "SSE vs WebSockets vs Short Polling",
               headers: ["Protocol", "Direction", "Auto-Reconnect", "Best Use Case"],
               rows: [
-                ["Server-Sent Events (SSE)", "Server -> Client (1-way)", "✅ Native in browser", "AI LLM token streaming, order status, alerts"],
-                ["WebSockets", "Two-way (Full duplex)", "❌ Manual client logic", "Live team chat, collaborative whiteboards, gaming"],
+                ["Server-Sent Events (SSE)", "Server -> Client (1-way)", "✓ Native in browser", "AI LLM token streaming, order status, alerts"],
+                ["WebSockets", "Two-way (Full duplex)", "✗ Manual client logic", "Live team chat, collaborative whiteboards, gaming"],
                 ["Short Polling", "Client asks every X sec", "N/A", "Very low-frequency dashboard refreshes"]
               ]
             },
@@ -925,15 +925,15 @@ export const springBootWebCategory: Category = {
               title: "How Virtual Threads Scale Blocking Spring MVC + JPA",
               subtitle: "One line (`spring.threads.virtual.enabled=true`) avoids OS thread exhaustion",
               steps: [
-                { step: 1, title: "Request Arrives on Fresh Virtual Thread", desc: "Costs ~kilobytes instead of 1MB OS stack", icon: "🚀" },
-                { step: 2, title: "Controller Calls Blocking JPA / RestClient", desc: "Code looks 100% normal & synchronous!", icon: "☕" },
-                { step: 3, title: "JVM Unmounts Virtual Thread During I/O Wait", desc: "Carrier OS thread immediately runs another Virtual Thread!", icon: "⚡", highlight: true },
-                { step: 4, title: "DB/HTTP Responds -> JVM Remounts & Returns", desc: "Completes with full clean Java stack trace", icon: "✅" }
+                { step: 1, title: "Request Arrives on Fresh Virtual Thread", desc: "Costs ~kilobytes instead of 1MB OS stack", icon: "" },
+                { step: 2, title: "Controller Calls Blocking JPA / RestClient", desc: "Code looks 100% normal & synchronous!", icon: "" },
+                { step: 3, title: "JVM Unmounts Virtual Thread During I/O Wait", desc: "Carrier OS thread immediately runs another Virtual Thread!", icon: "", highlight: true },
+                { step: 4, title: "DB/HTTP Responds -> JVM Remounts & Returns", desc: "Completes with full clean Java stack trace", icon: "" }
               ]
             },
             codeDemo: {
               language: "java",
-              code: "// application.yml (Java 21 + Spring Boot 3.2+)\n// spring:\n//   threads:\n//     virtual:\n//       enabled: true\n\n@RestController\npublic class OrderController {\n    // Write simple, normal blocking code — scales across 10,000+ concurrent requests!\n    @GetMapping(\"/orders/{id}/summary\")\n    public OrderSummary getSummary(@PathVariable Long id) {\n        Order order = orderRepo.findById(id).orElseThrow();      // Blocking JPA (unmounts cleanly!)\n        Payment payment = paymentRestClient.getForOrder(id);    // Blocking HTTP (unmounts cleanly!)\n        return new OrderSummary(order, payment);\n    }\n}",
+              code: "// application.yml (Java 21 + Spring Boot 3.2+)\n// spring:\n// threads:\n// virtual:\n// enabled: true\n\n@RestController\npublic class OrderController {\n    // Write simple, normal blocking code — scales across 10,000+ concurrent requests!\n    @GetMapping(\"/orders/{id}/summary\")\n    public OrderSummary getSummary(@PathVariable Long id) {\n        Order order = orderRepo.findById(id).orElseThrow();      // Blocking JPA (unmounts cleanly!)\n        Payment payment = paymentRestClient.getForOrder(id);    // Blocking HTTP (unmounts cleanly!)\n        return new OrderSummary(order, payment);\n    }\n}",
               explanation: "Never pool Virtual Threads inside a fixed thread pool—create one per task, and replace `synchronized` around I/O with `ReentrantLock` on Java 21 to avoid carrier-thread pinning."
             },
             tradeoffs: "• **Thread Pinning in Java 21**: Performing blocking I/O inside a `synchronized` block pins the Virtual Thread to its OS carrier thread—swap `synchronized` for `ReentrantLock` (resolved in Java 24 via JEP 491).\n• **Downstream Pool Awareness**: Because Tomcat can now accept 10,000 concurrent requests, ensure your HikariCP pool and downstream services are protected with timeouts or a `Semaphore`.\n• **CPU-Bound Work**: Virtual Threads improve I/O concurrency, not raw CPU speed for video encoding or heavy math.",

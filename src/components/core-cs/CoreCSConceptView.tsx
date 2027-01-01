@@ -293,7 +293,6 @@ export default function CoreCSConceptView({
         {/* 2. Simple Definition */}
         <div id="cs-sec-2" className="answer-section answer-section-quick">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🎯</span>
             2. Simple Definition
           </div>
           <div className="quick-answer-text">
@@ -304,7 +303,6 @@ export default function CoreCSConceptView({
         {/* 3. Why the Concept Is Required */}
         <div id="cs-sec-3" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">⚙️</span>
             3. Why It Is Required
           </div>
           <FormattedText content={concept.whyItExists} />
@@ -313,7 +311,6 @@ export default function CoreCSConceptView({
         {/* 4. How It Works Internally */}
         <div id="cs-sec-4" className="answer-section answer-section-mental">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🧠</span>
             4. How It Works Internally
           </div>
           <FormattedText content={concept.howItWorks} />
@@ -332,7 +329,6 @@ export default function CoreCSConceptView({
         {/* 5. Practical Example */}
         <div id="cs-sec-5" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🧪</span>
             5. Practical Example
           </div>
           {concept.workedExample ? (
@@ -357,7 +353,6 @@ export default function CoreCSConceptView({
         {(concept.visual || concept.diagram) && (
           <div id="cs-sec-6" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">📐</span>
               6. Visual Diagram
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -391,7 +386,6 @@ export default function CoreCSConceptView({
         {concept.visual && (
           <div id="cs-sec-7" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">👣</span>
               7. Step-by-Step Example Walkthrough
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -412,7 +406,6 @@ export default function CoreCSConceptView({
         {hasCodeOrSandbox && (
           <div id="cs-sec-8" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">💻</span>
               8. Code, Query, Formula or Pseudocode
             </div>
 
@@ -447,7 +440,6 @@ export default function CoreCSConceptView({
         {expectedOutputText && (
           <div id="cs-sec-9" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">📤</span>
               9. Expected Output or Result
             </div>
             <div className="corecs-outcome-box">
@@ -461,7 +453,6 @@ export default function CoreCSConceptView({
         {concept.complexity && (
           <div id="cs-sec-10" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">⏱️</span>
               10. Time &amp; Space Complexity
             </div>
             <div className="corecs-complexity-grid">
@@ -502,7 +493,6 @@ export default function CoreCSConceptView({
         {concept.prosCons && (
           <div id="cs-sec-11" className="answer-section answer-section-tradeoffs">
             <div className="answer-section-label">
-              <span className="answer-section-icon">⚖️</span>
               11. Advantages, Limitations &amp; Applications
             </div>
             <div className="corecs-proscons-stack">
@@ -538,7 +528,6 @@ export default function CoreCSConceptView({
         {(concept.comparisonTable || relatedConcepts.length > 0) && (
           <div id="cs-sec-12" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">🔀</span>
               12. Comparison &amp; Related Concepts
             </div>
 
@@ -577,7 +566,6 @@ export default function CoreCSConceptView({
         {concept.examPoints && concept.examPoints.length > 0 && (
           <div id="cs-sec-13" className="answer-section corecs-exam-band">
             <div className="answer-section-label">
-              <span className="answer-section-icon">📝</span>
               13. Important Examination Points
             </div>
             <ul className="corecs-exam-points-list">
@@ -591,7 +579,6 @@ export default function CoreCSConceptView({
         {/* 14. Quick Revision Question(s) with Answer */}
         <div id="cs-sec-14" className="answer-section corecs-qr-band">
           <div className="answer-section-label" style={{ color: "#10b981" }}>
-            <span className="answer-section-icon">✅</span>
             14. Quick Revision ({concept.quickRevision.length} Concept Check
             {concept.quickRevision.length > 1 ? "s" : ""})
           </div>

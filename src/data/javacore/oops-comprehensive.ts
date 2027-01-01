@@ -3,7 +3,7 @@ import { Category } from "../../types";
 export const oopsFundamentalsCategory: Category = {
   id: "oops-fundamentals",
   title: "OOP Fundamentals & Core Concepts",
-  icon: "🧩",
+  icon: "",
   subTopics: [
     {
       id: "oops-core-fundamentals",
@@ -166,11 +166,11 @@ public record VipTier() implements CustomerTier {
               title: "Java Object Lifecycle from Blueprint to GC Reclamation",
               subtitle: "From Metaspace class loading to Eden allocation and Garbage Collection",
               steps: [
-                { step: 1, title: "Class Loaded in Metaspace", desc: "ClassLoader verifies bytecode; static fields initialized once", icon: "📐" },
-                { step: 2, title: "Heap Allocation (Eden / TLAB)", desc: "`new` allocates memory + Object Header (Mark Word + Klass Pointer)", icon: "🧱" },
-                { step: 3, title: "Zeroing & `<init>` Execution", desc: "Defaults assigned (0/null/false), super() and instance fields/constructor run", icon: "⚙️" },
-                { step: 4, title: "Reachable / Active Usage", desc: "Referenced from Stack frame or static/thread GC Roots", icon: "🚀", highlight: true },
-                { step: 5, title: "Unreachable & Reclaimed", desc: "No GC Root path remains; Minor/Mixed GC sweeps Eden or Old Gen", icon: "♻️" }
+                { step: 1, title: "Class Loaded in Metaspace", desc: "ClassLoader verifies bytecode; static fields initialized once", icon: "" },
+                { step: 2, title: "Heap Allocation (Eden / TLAB)", desc: "`new` allocates memory + Object Header (Mark Word + Klass Pointer)", icon: "" },
+                { step: 3, title: "Zeroing & `<init>` Execution", desc: "Defaults assigned (0/null/false), super() and instance fields/constructor run", icon: "" },
+                { step: 4, title: "Reachable / Active Usage", desc: "Referenced from Stack frame or static/thread GC Roots", icon: "", highlight: true },
+                { step: 5, title: "Unreachable & Reclaimed", desc: "No GC Root path remains; Minor/Mixed GC sweeps Eden or Old Gen", icon: "" }
               ]
             },
             codeDemo: {
@@ -226,7 +226,7 @@ public record VipTier() implements CustomerTier {
 export const oopsEncapsulationCategory: Category = {
   id: "oops-encapsulation",
   title: "Encapsulation & Data Hiding",
-  icon: "🔒",
+  icon: "",
   subTopics: [
     {
       id: "oops-encapsulation-internals",
@@ -463,7 +463,7 @@ public final class ImmutableOrder {
 export const oopsInheritanceCategory: Category = {
   id: "oops-inheritance",
   title: "Inheritance & Object Relationships",
-  icon: "🧬",
+  icon: "",
   subTopics: [
     {
       id: "oops-inheritance-types-diamond",
@@ -489,8 +489,8 @@ export const oopsInheritanceCategory: Category = {
               title: "The Diamond Problem: Classes (Blocked) vs Java 8+ Interfaces (Resolved)",
               subtitle: "How Java prevents ambiguous state and enforces explicit default-method disambiguation",
               steps: [
-                { step: 1, title: "Base Contract `Logger`", desc: "Declares default void log()", icon: "📄" },
-                { step: 2, title: "`ConsoleLogger` & `FileLogger`", desc: "Both override `default void log()` with distinct implementations", icon: "🔀" }
+                { step: 1, title: "Base Contract `Logger`", desc: "Declares default void log()", icon: "" },
+                { step: 2, title: "`ConsoleLogger` & `FileLogger`", desc: "Both override `default void log()` with distinct implementations", icon: "" }
               ],
               branches: {
                 condition: "Class `AuditLogger` implements both interfaces",
@@ -498,12 +498,12 @@ export const oopsInheritanceCategory: Category = {
                   {
                     label: "No Override in AuditLogger",
                     color: "red",
-                    steps: [{ step: "FAIL", title: "Compile-Time Error!", desc: "unrelated defaults for log() from ConsoleLogger and FileLogger", icon: "🛑" }]
+                    steps: [{ step: "FAIL", title: "Compile-Time Error!", desc: "unrelated defaults for log() from ConsoleLogger and FileLogger", icon: "" }]
                   },
                   {
                     label: "Explicit Disambiguation",
                     color: "green",
-                    steps: [{ step: "OK", title: "`ConsoleLogger.super.log()`", desc: "Developer explicitly chooses target super-interface implementation", icon: "✅" }]
+                    steps: [{ step: "OK", title: "`ConsoleLogger.super.log()`", desc: "Developer explicitly chooses target super-interface implementation", icon: "" }]
                   }
                 ]
               }
@@ -764,7 +764,7 @@ public class BindingTrap {
 export const oopsPolymorphismCategory: Category = {
   id: "oops-polymorphism",
   title: "Polymorphism & Binding Internals",
-  icon: "🎭",
+  icon: "",
   subTopics: [
     {
       id: "oops-compile-time-poly",
@@ -790,10 +790,10 @@ export const oopsPolymorphismCategory: Category = {
               title: "javac Method Overload Resolution Order",
               subtitle: "Step-by-step compiler matching sequence when invoking `foo(arg)`",
               steps: [
-                { step: 1, title: "Phase 1: Exact Match or Primitive Widening", desc: "e.g., byte -> short -> int -> long -> float -> double (NO boxing)", icon: "1️⃣", highlight: true },
-                { step: 2, title: "Phase 2: Autoboxing / Unboxing + Upcasting", desc: "e.g., int -> Integer -> Number -> Object (NEVER widen + box like int -> Long)", icon: "2️⃣" },
-                { step: 3, title: "Phase 3: Varargs Matching", desc: "e.g., T... or primitive... array wrapping", icon: "3️⃣" },
-                { step: 4, title: "Ambiguity Check", desc: "Multiple most-specific sibling candidates (e.g., `foo(null)` with String & Integer) -> Compile Error!", icon: "🛑" }
+                { step: 1, title: "Phase 1: Exact Match or Primitive Widening", desc: "e.g., byte -> short -> int -> long -> float -> double (NO boxing)", icon: "1⃣", highlight: true },
+                { step: 2, title: "Phase 2: Autoboxing / Unboxing + Upcasting", desc: "e.g., int -> Integer -> Number -> Object (NEVER widen + box like int -> Long)", icon: "2⃣" },
+                { step: 3, title: "Phase 3: Varargs Matching", desc: "e.g., T... or primitive... array wrapping", icon: "3⃣" },
+                { step: 4, title: "Ambiguity Check", desc: "Multiple most-specific sibling candidates (e.g., `foo(null)` with String & Integer) -> Compile Error!", icon: "" }
               ]
             },
             codeDemo: {
@@ -931,10 +931,10 @@ export const oopsPolymorphismCategory: Category = {
               title: "Dynamic Method Dispatch Inside HotSpot JVM",
               subtitle: "Tracing `PaymentProcessor p = new StripeProcessor(); p.pay();`",
               steps: [
-                { step: 1, title: "Compile Time (`javac`)", desc: "Verifies `pay()` exists on declared type `PaymentProcessor`; emits `invokevirtual` bytecode", icon: "🔨" },
-                { step: 2, title: "Runtime Stack -> Heap Dereference", desc: "Follows reference `p` to Heap Object and reads Object Header Klass Pointer", icon: "🏷️" },
-                { step: 3, title: "vtable Lookup (`StripeProcessor`)", desc: "Reads fixed slot offset for `pay()` inside `StripeProcessor` vtable", icon: "📋", highlight: true },
-                { step: 4, title: "Target Method Executes (or C2 Inlined)", desc: "`StripeProcessor.pay()` runs; C2 JIT inlines monomorphic hot calls", icon: "⚡" }
+                { step: 1, title: "Compile Time (`javac`)", desc: "Verifies `pay()` exists on declared type `PaymentProcessor`; emits `invokevirtual` bytecode", icon: "" },
+                { step: 2, title: "Runtime Stack -> Heap Dereference", desc: "Follows reference `p` to Heap Object and reads Object Header Klass Pointer", icon: "" },
+                { step: 3, title: "vtable Lookup (`StripeProcessor`)", desc: "Reads fixed slot offset for `pay()` inside `StripeProcessor` vtable", icon: "", highlight: true },
+                { step: 4, title: "Target Method Executes (or C2 Inlined)", desc: "`StripeProcessor.pay()` runs; C2 JIT inlines monomorphic hot calls", icon: "" }
               ]
             },
             codeDemo: {
@@ -1195,7 +1195,7 @@ public class MixedDispatch {
 export const oopsAbstractionCategory: Category = {
   id: "oops-abstraction",
   title: "Abstraction: Abstract Classes & Interfaces",
-  icon: "📐",
+  icon: "",
   subTopics: [
     {
       id: "oops-abstraction-mechanisms",
@@ -1416,7 +1416,7 @@ public class CheckoutService {
 export const oopsAdvancedCategory: Category = {
   id: "oops-advanced",
   title: "Advanced OOP, Coupling & Scenarios",
-  icon: "🧠",
+  icon: "",
   subTopics: [
     {
       id: "oops-relationships-architecture",
@@ -1485,7 +1485,7 @@ class House {
               },
               {
                 "question": "In UML Class Diagrams, which diamond symbol represents Composition vs Aggregation?",
-                "answer": "A filled black diamond (`♦`) on the parent side represents Composition; a hollow white diamond (`◇`) represents Aggregation."
+                "answer": "A filled black diamond (``) on the parent side represents Composition; a hollow white diamond (`◇`) represents Aggregation."
               }
             ],
             relatedTopics: [

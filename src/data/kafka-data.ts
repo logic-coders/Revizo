@@ -22,7 +22,7 @@ function extractSubTopic(cat: Category, subTopicId: string): SubTopic {
 const kafkaArchCat: Category = {
   id: "kf-mod-arch-cat",
   title: "Broker Architecture, Storage Segments, Log Compaction & KRaft",
-  icon: "🏛️",
+  icon: "",
   subTopics: [
     extractSubTopic(kafkaCoreConceptsCategory, "kafka-fundamentals"),
     {
@@ -46,7 +46,7 @@ const kafkaArchCat: Category = {
 const kafkaProducerReplicationCat: Category = {
   id: "kf-mod-prod-repl-cat",
   title: "Producers, Partitioners, Replication (ISR / HW / LEO) & acks",
-  icon: "📡",
+  icon: "",
   subTopics: [
     {
       id: "kf-producer-partitioner-internals",
@@ -75,7 +75,7 @@ const kafkaProducerReplicationCat: Category = {
 const kafkaConsumerGroupCat: Category = {
   id: "kf-mod-consumer-cat",
   title: "Consumer Groups, Offset Commits & Rebalancing Internals",
-  icon: "👥",
+  icon: "",
   subTopics: [
     {
       id: "kf-consumer-offsets-rebalance",
@@ -91,7 +91,7 @@ const kafkaConsumerGroupCat: Category = {
 const kafkaReliabilityCat: Category = {
   id: "kf-mod-reliability-cat",
   title: "Delivery Semantics (EOS), Deduplication, Ordering & Schema Registry",
-  icon: "🛡️",
+  icon: "",
   subTopics: [
     {
       id: "kf-eos-schemas",
@@ -107,7 +107,7 @@ const kafkaReliabilityCat: Category = {
 const kafkaStreamsSecurityOpsCat: Category = {
   id: "kf-mod-streams-ops-cat",
   title: "Kafka Streams, Debezium CDC, Security (SASL/mTLS), DLQs & Lag Ops",
-  icon: "⚡",
+  icon: "",
   subTopics: [
     {
       id: "kf-streams-cdc-dlq-sec",
@@ -139,7 +139,7 @@ export const kafkaModules: SubjectModule[] = [
     title: "Kafka Architecture & Storage Internals",
     description:
       "Topics, Partitions, Log Segments & Compaction (Tombstones), OS Page Cache, Zero-Copy sendfile() & ZooKeeper vs KRaft Quorum",
-    icon: "🏛️",
+    icon: "",
     categories: [kafkaArchCat],
   },
   {
@@ -147,7 +147,7 @@ export const kafkaModules: SubjectModule[] = [
     title: "Producers, Partitioners & Replication (ISR/HW)",
     description:
       "RecordAccumulator, linger.ms, StickyPartitioner vs Key Hash, ISR Durability (RF=3/minISR=2/acks=all), LEO & High Watermark",
-    icon: "📡",
+    icon: "",
     categories: [kafkaProducerReplicationCat],
   },
   {
@@ -155,7 +155,7 @@ export const kafkaModules: SubjectModule[] = [
     title: "Consumers, Offsets & Group Rebalancing",
     description:
       "Consumer Groups, __consumer_offsets, commitSync vs commitAsync, CooperativeStickyAssignor, Static Membership & max.poll.interval.ms",
-    icon: "👥",
+    icon: "",
     categories: [kafkaConsumerGroupCat],
   },
   {
@@ -163,7 +163,7 @@ export const kafkaModules: SubjectModule[] = [
     title: "Reliability, Delivery Semantics & Schema Registry",
     description:
       "At-Most/At-Least/Exactly-Once (EOS) vs Postgres, Idempotent Consumers, Ordering Guarantees & Schema Registry Evolution",
-    icon: "🛡️",
+    icon: "",
     categories: [kafkaReliabilityCat],
   },
   {
@@ -171,7 +171,7 @@ export const kafkaModules: SubjectModule[] = [
     title: "Kafka Streams, CDC, Security, DLQs & Production Ops",
     description:
       "KStream vs KTable (RocksDB), Debezium Outbox CDC, ErrorHandlingDeserializer, @RetryableTopic DLQs, SASL/mTLS/ACLs & Lag Troubleshooting",
-    icon: "⚡",
+    icon: "",
     categories: [kafkaStreamsSecurityOpsCat],
   },
 ];

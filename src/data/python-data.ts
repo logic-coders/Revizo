@@ -12,7 +12,7 @@ const basePythonCategories: Category[] = [
     {
       id: "py-core",
       title: "Core Python",
-      icon: "🔤",
+      icon: "",
       subTopics: [
         {
           id: "python-basics",
@@ -280,7 +280,7 @@ class FakeCache:   # Zero inheritance needed -> matches CacheBackend structurall
     {
       id: "py-advanced",
       title: "Concurrency & Advanced Python",
-      icon: "🚀",
+      icon: "",
       subTopics: [
         {
           id: "concurrency-async",
@@ -729,12 +729,12 @@ export const pythonModules: SubjectModule[] = [
     title: "Core Python, Strings, Lists & Compact Dict Internals",
     description:
       "CPython Bytecode, Lists/Tuples/Sets/Dicts, Compact Ordered Hash Tables, String Interning, O(N) join(), Slicing & collections",
-    icon: "🔤",
+    icon: "",
     categories: [
       {
         id: "py-core-internals",
         title: "Language Fundamentals, Strings & Data Structures",
-        icon: "🔤",
+        icon: "",
         subTopics: [pyCoreLangSubTopic],
       },
     ],
@@ -744,12 +744,12 @@ export const pythonModules: SubjectModule[] = [
     title: "Mutability, Memory/GC, LEGB Scope & Classic Traps",
     description:
       "Call-by-Sharing Semantics, Shallow/Deep Copy, Ref Counting & Cyclic GC, Mutable Default Trap, Late-Binding Closures & Truthiness",
-    icon: "🧠",
+    icon: "",
     categories: [
       {
         id: "py-memory-scope-cat",
         title: "Memory Model, Binding Semantics & Scope Rules",
-        icon: "🧠",
+        icon: "",
         subTopics: [pyMemoryScopeSubTopic],
       },
     ],
@@ -759,12 +759,12 @@ export const pythonModules: SubjectModule[] = [
     title: "Functions, Decorators, Iterators & Generators",
     description:
       "*args/**kwargs, / & * Signatures, Comprehensions, Closures, Parameterized Decorators (@wraps), Iterator Protocol & yield from",
-    icon: "🎁",
+    icon: "",
     categories: [
       {
         id: "py-functions-functional",
         title: "Functions, Closures, Decorators & Lazy Streaming",
-        icon: "🎁",
+        icon: "",
         subTopics: [pyFunctionsDecoratorsSubTopic, pyIteratorsGeneratorsSubTopic],
       },
     ],
@@ -774,12 +774,12 @@ export const pythonModules: SubjectModule[] = [
     title: "OOP, MRO, Dataclasses, Exceptions & File I/O",
     description:
       "__new__ vs __init__, C3 MRO & super(), @dataclass(slots=True) vs Pydantic, Descriptors, Exception Chaining, with Context Managers & pathlib",
-    icon: "🧱",
+    icon: "",
     categories: [
       {
         id: "py-oop-models",
         title: "OOP Object Model, Exceptions & Resource I/O",
-        icon: "🧱",
+        icon: "",
         subTopics: [pyOopSubTopic, pyExceptionsIoSubTopic],
       },
     ],
@@ -789,12 +789,12 @@ export const pythonModules: SubjectModule[] = [
     title: "Concurrency, GIL, Multiprocessing & AsyncIO",
     description:
       "GIL & Python 3.13+ No-GIL, threading vs multiprocessing, AsyncIO Event Loop internals, TaskGroup Structured Concurrency & to_thread",
-    icon: "⚡",
+    icon: "",
     categories: [
       {
         id: "py-concurrency-async",
         title: "GIL, Processes & AsyncIO Structured Concurrency",
-        icon: "⚡",
+        icon: "",
         subTopics: [pyConcurrencySubTopic],
       },
     ],
@@ -804,12 +804,12 @@ export const pythonModules: SubjectModule[] = [
     title: "FastAPI/ASGI, Typing, pytest & Coding Patterns",
     description:
       "WSGI vs ASGI (FastAPI), Structural Protocol Typing, pytest Fixtures/monkeypatch, uv/tracemalloc, Thread-Safe LRU Cache & heapq/bisect",
-    icon: "🧪",
+    icon: "",
     categories: [
       {
         id: "py-testing-typing-ops",
         title: "Web Backend, Type Safety, Testing & Algorithmic Idioms",
-        icon: "🧪",
+        icon: "",
         subTopics: [pyWebTypingTestingSubTopic],
       },
     ],

@@ -183,18 +183,20 @@ export default function SubjectSyllabusView({ subject }: SubjectSyllabusViewProp
       {/* Hero Dashboard Card */}
       <header className="corecs-subject-hero">
         <div className="corecs-subject-hero-top">
-          <div
-            className="subject-card-icon"
-            style={{
-              width: "56px",
-              height: "56px",
-              fontSize: "1.8rem",
-              background: `${subject.color}18`,
-              borderColor: `${subject.color}40`,
-            }}
-          >
-            {subject.icon}
-          </div>
+          {subject.icon && (
+            <div
+              className="subject-card-icon"
+              style={{
+                width: "56px",
+                height: "56px",
+                fontSize: "1.8rem",
+                background: `${subject.color}18`,
+                borderColor: `${subject.color}40`,
+              }}
+            >
+              {subject.icon}
+            </div>
+          )}
           <div className="dsa-hero-title-col">
             <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "8px" }}>
               <span className="corecs-topic-progress-chip">
@@ -394,7 +396,7 @@ export default function SubjectSyllabusView({ subject }: SubjectSyllabusViewProp
                       borderColor: `${subject.color}40`,
                     }}
                   >
-                    {mod.icon || subject.icon} Module {mIdx + 1}
+                    {mod.icon ? `${mod.icon} ` : ""}Module {mIdx + 1}
                   </span>
                   <div style={{ minWidth: 0 }}>
                     <h2 className="corecs-module-title">{mod.title}</h2>

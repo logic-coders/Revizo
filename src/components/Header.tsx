@@ -7,6 +7,7 @@ import { useTheme } from "./ThemeProvider";
 import { useAuth } from "./AuthProvider";
 import SearchModal from "./SearchModal";
 import { useState, useEffect, useRef } from "react";
+import { FiSun, FiMoon } from "react-icons/fi";
 
 export default function Header() {
   const { theme, toggleTheme } = useTheme();
@@ -214,7 +215,7 @@ export default function Header() {
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
-              {theme === "dark" ? "☀️" : "🌙"}
+              {theme === "dark" ? <FiSun size={16} /> : <FiMoon size={16} />}
             </button>
           </div>
         </div>

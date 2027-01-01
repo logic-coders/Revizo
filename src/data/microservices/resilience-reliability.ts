@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const resilienceReliabilityCategory: Category = {
   id: "ms-resilience",
   title: "Resilience, Rate Limiting & Reliability",
-  icon: "🛡️",
+  icon: "",
   subTopics: [
     {
       id: "resilience-patterns",
@@ -32,7 +32,7 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🟢",
+                  icon: "",
                   title: "Step 1: CLOSED State (Monitors Sliding Window of 100 Calls)",
                   desc: "Normal traffic flows while tracking error rate % and slow calls %"
                 }
@@ -43,12 +43,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "Yes -> Trips OPEN (30s Cooldown)",
                     color: "red",
-                    badgeText: "🚨 FAIL FAST (< 1ms)",
+                    badgeText: "FAIL FAST (< 1ms)",
                     description: "Skips dead downstream completely",
                     steps: [
                       {
                         step: "O1",
-                        icon: "⚡",
+                        icon: "",
                         title: "Executes Fallback Method Immediately",
                         desc: "Returns cached data, defaults, or queued HTTP 202 without waiting"
                       }
@@ -57,12 +57,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "Wait Expires -> HALF_OPEN Probe",
                     color: "amber",
-                    badgeText: "🧪 ALLOW 10 TEST CALLS",
+                    badgeText: "ALLOW 10 TEST CALLS",
                     description: "Verifies downstream health gradually",
                     steps: [
                       {
                         step: "H1",
-                        icon: "🔁",
+                        icon: "",
                         title: "Probes Pass -> CLOSED | Probes Fail -> Back to OPEN",
                         desc: "Prevents flooding a recovering server with full peak load instantly"
                       }
@@ -130,7 +130,7 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "⏱️",
+                  icon: "",
                   title: "Step 1: Attempt Call With Strict 1500ms Read Timeout",
                   desc: "Frees worker thread quickly if remote socket hangs"
                 }
@@ -146,7 +146,7 @@ export const resilienceReliabilityCategory: Category = {
                     steps: [
                       {
                         step: "N1",
-                        icon: "🛑",
+                        icon: "",
                         title: "Return Error to Caller Immediately",
                         desc: "Avoids wasted load and duplicate billing bugs"
                       }
@@ -160,7 +160,7 @@ export const resilienceReliabilityCategory: Category = {
                     steps: [
                       {
                         step: "R1",
-                        icon: "🌊",
+                        icon: "",
                         title: "Staggered Random Retry Succeeds Cleanly",
                         desc: "Respects Retry-After headers without synchronized spikes"
                       }
@@ -230,13 +230,13 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔑",
+                  icon: "",
                   title: "Step 1: Gateway Extracts Rate Key (`user:42` or `apiKey:xyz`)",
                   desc: "Determines per-tenant bucket key before calling backend microservices"
                 },
                 {
                   step: 2,
-                  icon: "⚡",
+                  icon: "",
                   title: "Step 2: Executes Atomic Redis Lua Token-Bucket Check",
                   desc: "Single-threaded Lua script avoids GET-then-SET race conditions completely",
                   highlight: true
@@ -253,7 +253,7 @@ export const resilienceReliabilityCategory: Category = {
                     steps: [
                       {
                         step: "A1",
-                        icon: "📡",
+                        icon: "",
                         title: "Forward Request -> Backend Service",
                         desc: "Attaches X-RateLimit-Remaining header in response"
                       }
@@ -262,12 +262,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "Bucket Empty (Quota Exceeded)",
                     color: "red",
-                    badgeText: "🚫 RETURN HTTP 429",
+                    badgeText: "RETURN HTTP 429",
                     description: "Stops traffic safely at edge",
                     steps: [
                       {
                         step: "R1",
-                        icon: "🛑",
+                        icon: "",
                         title: "Reject Fast With HTTP 429 + Retry-After",
                         desc: "Saves downstream database and microservice CPU completely"
                       }
@@ -335,13 +335,13 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "⏱️",
+                  icon: "",
                   title: "Step 1: API Gateway Sets Total Request Budget (`Deadline = now + 2000ms`)",
                   desc: "Attaches deadline / remaining budget header before forwarding"
                 },
                 {
                   step: 2,
-                  icon: "🐢",
+                  icon: "",
                   title: "Step 2: Service A Uses 1600ms -> Calls Service B With Only 400ms Left",
                   desc: "Service B caps its own DB/HTTP timeout automatically at min(default, 400ms)!",
                   highlight: true
@@ -358,7 +358,7 @@ export const resilienceReliabilityCategory: Category = {
                     steps: [
                       {
                         step: "O1",
-                        icon: "⚡",
+                        icon: "",
                         title: "Calls Service C Safely Within Budget",
                         desc: "Zero zombie threads outliving the user's request"
                       }
@@ -367,12 +367,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "Deadline Already Expired (<= 0ms)",
                     color: "red",
-                    badgeText: "🛑 CANCEL IMMEDIATELY",
+                    badgeText: "CANCEL IMMEDIATELY",
                     description: "Skips Service C call & DB writes completely",
                     steps: [
                       {
                         step: "C1",
-                        icon: "💾",
+                        icon: "",
                         title: "Drops Request Before Wasting Downstream CPU",
                         desc: "Protects entire cluster from self-inflicted zombie traffic storms!"
                       }
@@ -446,7 +446,7 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🚢",
+                  icon: "",
                   title: "Step 1: Service A Sends Both Critical (Cart) & Optional (Reviews) Calls to Service B",
                   desc: "Service B has a shared pool of 200 worker threads"
                 }
@@ -457,12 +457,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "Service C Path (Bulkhead Cap = 15 Slots)",
                     color: "red",
-                    badgeText: "🛡️ CONTAINED & ISOLATED",
+                    badgeText: "CONTAINED & ISOLATED",
                     description: "Short timeout -> Circuit OPEN -> Fallback",
                     steps: [
                       {
                         step: "B1",
-                        icon: "🔒",
+                        icon: "",
                         title: "Max 15 Threads Ever Touch Service C -> Circuit Opens",
                         desc: "Returns graceful cached/empty fallback immediately (< 1ms)"
                       }
@@ -476,7 +476,7 @@ export const resilienceReliabilityCategory: Category = {
                     steps: [
                       {
                         step: "H1",
-                        icon: "⚡",
+                        icon: "",
                         title: "Healthy Features Keep Answering Service A Normally",
                         desc: "Zero cluster-wide crash from one broken downstream dependency"
                       }
@@ -543,7 +543,7 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔑",
+                  icon: "",
                   title: "Step 1: Receive POST /pay + Idempotency-Key + SHA-256 Body Hash",
                   desc: "Attempt atomic DB INSERT (key, hash, status=IN_PROGRESS)"
                 }
@@ -559,7 +559,7 @@ export const resilienceReliabilityCategory: Category = {
                     steps: [
                       {
                         step: "F1",
-                        icon: "💳",
+                        icon: "",
                         title: "Step 3A: Charge Stripe -> Save Response + Mark COMPLETED",
                         desc: "Caches exact JSON reply safely for any future retry"
                       }
@@ -568,12 +568,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "Unique Constraint Hit (Duplicate / Race)",
                     color: "amber",
-                    badgeText: "🛡️ REPLAY OR 409 CONFLICT",
+                    badgeText: "REPLAY OR 409 CONFLICT",
                     description: "Never touches Stripe a second time!",
                     steps: [
                       {
                         step: "D1",
-                        icon: "↩️",
+                        icon: "↩",
                         title: "Step 3B: COMPLETED -> Replay Saved 200 | IN_PROGRESS -> 409",
                         desc: "Also checks SHA-256 hash -> rejects tampered body with 422!"
                       }
@@ -642,7 +642,7 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🐢",
+                  icon: "",
                   title: "Step 1: Downstream DB Contention Causes 10-Second Latency Spikes",
                   desc: "Still returns HTTP 200, so naive 5xx error monitors stay asleep!"
                 }
@@ -658,7 +658,7 @@ export const resilienceReliabilityCategory: Category = {
                     steps: [
                       {
                         step: "H1",
-                        icon: "⚡",
+                        icon: "",
                         title: "Optional Second Read to Healthy Replica Beats Tail Spike",
                         desc: "Keeps p99 latency crisp for end users"
                       }
@@ -667,12 +667,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: ">= 40% Calls Exceed 1.5s",
                     color: "red",
-                    badgeText: "🚨 TRIP CIRCUIT OPEN ON LATENCY",
+                    badgeText: "TRIP CIRCUIT OPEN ON LATENCY",
                     description: "Stops holding upstream Tomcat pools",
                     steps: [
                       {
                         step: "S1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Quarantine Slow Dependency & Run Fast Fallback / Async 202",
                         desc: "Frees upstream threads & Hikari DB connections immediately!"
                       }
@@ -741,7 +741,7 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📈",
+                  icon: "",
                   title: "Step 1: Surge Hits 50,000 RPS (Exceeds Healthy 20,000 RPS Cluster Cap)",
                   desc: "Latency & active concurrency trigger automatic overload state"
                 }
@@ -757,7 +757,7 @@ export const resilienceReliabilityCategory: Category = {
                     steps: [
                       {
                         step: "C1",
-                        icon: "💳",
+                        icon: "",
                         title: "Processed Cleanly Using Pre-Reserved Capacity",
                         desc: "Revenue-generating payments stay 99.99% successful!"
                       }
@@ -766,12 +766,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "P3 Low-Priority (`Recommendations`, `Reports`, `Bots`)",
                     color: "red",
-                    badgeText: "✂️ SHED FAST (HTTP 503 / CACHED)",
+                    badgeText: "SHED FAST (HTTP 503 / CACHED)",
                     description: "Rejected in < 1ms before hitting databases",
                     steps: [
                       {
                         step: "S1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Serves Static CDN Cache or Immediate HTTP 503",
                         desc: "Saves 60%+ DB CPU and prevents total cluster death spiral!"
                       }
@@ -814,7 +814,7 @@ export const resilienceReliabilityCategory: Category = {
               }
             ],
             usedInProduction:
-              "Amazon Prime Day load shedding & cached fallback pages, Stripe adaptive priority shedding, and Netflix Zuul concurrency limiters.",
+              "Amazon Prime Day load shedding & cached fallback pages, Stripe adaptive priority shedding, Envoy adaptive concurrency limits, Spring Cloud Gateway, and Netflix concurrency-limits.",
             relatedTopics: ["Distributed Rate Limiting", "Gray Failure Containment", "Feature Flags & Dark Launches"]
           }
         }
@@ -845,20 +845,20 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📊",
+                  icon: "",
                   title: "Step 1: Verify Normal Baseline (Steady State RED Metrics)",
                   desc: "Check error rate, p99 latency, and thread pool health"
                 },
                 {
                   step: 2,
-                  icon: "💉",
+                  icon: "",
                   title: "Step 2: Inject Controlled Fault (3s Delay / Pod Kill / Blackhole)",
                   desc: "Starts inside small blast radius (1 test pod or staging Toxiproxy)",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "🔧",
+                  icon: "",
                   title: "Step 3: Observe Circuit Breaker, Alerts & Fix Discovered Bugs",
                   desc: "Often reveals missing timeouts, wrong fallback args, or missing `preStop`"
                 }
@@ -923,13 +923,13 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📈",
+                  icon: "",
                   title: "Step 1: Check Recent Deployments & Scope via Gateway RED Metrics",
                   desc: "Notice if errors started right after a rollout -> rollback Canary immediately!"
                 },
                 {
                   step: 2,
-                  icon: "🔍",
+                  icon: "",
                   title: "Step 2: Open Failing `traceId` Flame Graph in Jaeger / Tempo",
                   desc: "Pinpoints the exact slow service span AND whether time waited in HTTP vs SQL vs Lock",
                   highlight: true
@@ -941,12 +941,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "Hikari / Database Span Hung",
                     color: "amber",
-                    badgeText: "🗄️ DB LOCK / MISSING INDEX",
+                    badgeText: "DB LOCK / MISSING INDEX",
                     description: "Check pg_stat_activity & Hikari pending",
                     steps: [
                       {
                         step: "D1",
-                        icon: "🔧",
+                        icon: "",
                         title: "Terminate Blocking Lock / Fix Missing Index / Bound Pool",
                         desc: "Notice: blindly scaling app pods 2x -> 10x crashes Postgres harder!"
                       }
@@ -955,12 +955,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "Downstream HTTP Call Hung (No Timeout)",
                     color: "red",
-                    badgeText: "🕸️ CASCADING THREAD STARVATION",
+                    badgeText: "CASCADING THREAD STARVATION",
                     description: "Missing timeout / retry amplification",
                     steps: [
                       {
                         step: "H1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Shed Low-Priority Load + Add Timeout + Circuit Breaker",
                         desc: "Restores healthy endpoints fast while external partner recovers"
                       }
@@ -1029,7 +1029,7 @@ export const resilienceReliabilityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "💣",
+                  icon: "",
                   title: "Step 1: Corrupted / Unexpected Message Arrives on Partition 3",
                   desc: "Fails JSON parsing or triggers domain IllegalArgumentException"
                 }
@@ -1040,12 +1040,12 @@ export const resilienceReliabilityCategory: Category = {
                   {
                     label: "No DLQ / Infinite Retry Loop",
                     color: "red",
-                    badgeText: "💥 REBALANCE STORM + BACKLOG",
+                    badgeText: "REBALANCE STORM + BACKLOG",
                     description: "Pod crashes or exceeds max.poll.interval.ms",
                     steps: [
                       {
                         step: "C1",
-                        icon: "🚨",
+                        icon: "",
                         title: "Partition 3 Halts Forever -> Consumer Kicked Out",
                         desc: "Rebalance cascades load across remaining healthy consumer pods!"
                       }
@@ -1059,7 +1059,7 @@ export const resilienceReliabilityCategory: Category = {
                     steps: [
                       {
                         step: "F1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Routes Poison Pill to `orders.DLT` + Fires Slack Alert",
                         desc: "Healthy Offset #101, #102 keep processing with ZERO stall!"
                       }

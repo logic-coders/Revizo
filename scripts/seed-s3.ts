@@ -17,17 +17,17 @@ async function seedS3() {
           
           try {
             await uploadToS3(s3Key, JSON.stringify(question, null, 2));
-            console.log(`✅ Uploaded ${s3Key}`);
+            console.log(`✓ Uploaded ${s3Key}`);
             totalUploaded++;
           } catch (error) {
-            console.error(`❌ Failed to upload ${s3Key}:`, error);
+            console.error(`✗ Failed to upload ${s3Key}:`, error);
           }
         }
       }
     }
   }
 
-  console.log(`\n🎉 S3 Seeding Complete! Uploaded ${totalUploaded} questions to S3.`);
+  console.log(`\nS3 Seeding Complete! Uploaded ${totalUploaded} questions to S3.`);
 }
 
 seedS3().catch(console.error);

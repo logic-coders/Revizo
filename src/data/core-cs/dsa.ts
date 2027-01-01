@@ -6,7 +6,7 @@ export const dsaSubject: CoreCSSubject = {
   slug: "dsa",
   title: "Data Structures & Algorithms (DSA)",
   shortTitle: "Data Structures",
-  icon: "🧱",
+  icon: "",
   color: "#6366f1",
   gradient: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
   tagline: "Memory layouts, arrays/strings, lists, stacks, queues, hashing, trees, heaps, tries, graphs & range structures.",

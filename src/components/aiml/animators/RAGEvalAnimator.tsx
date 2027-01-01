@@ -158,7 +158,7 @@ export default function RAGEvalAnimator() {
                   </div>
                 </div>
               ))}
-              <div className="rag-citation-chip">✅ All 5 metrics &gt; CI gate threshold — safe to deploy to production!</div>
+              <div className="rag-citation-chip">✓ All 5 metrics &gt; CI gate threshold — safe to deploy to production!</div>
             </div>
           )}
         </div>

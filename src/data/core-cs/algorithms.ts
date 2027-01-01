@@ -5,7 +5,7 @@ export const algorithmsSubject: CoreCSSubject = {
   slug: "algorithms",
   title: "Algorithms & Problem Solving",
   shortTitle: "Algorithms",
-  icon: "🧠",
+  icon: "",
   color: "#0ea5e9",
   gradient: "linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)",
   tagline: "Design paradigms, recurrence proofs, searching/sorting, graph optimization, string/math algorithms & NP theory.",

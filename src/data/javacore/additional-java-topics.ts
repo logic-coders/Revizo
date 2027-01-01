@@ -21,10 +21,10 @@ export const concurrencyExtrasQuestions: Question[] = [
         title: "Java Thread Lifecycle (6 Thread.State Enum Values)",
         subtitle: "Transitions from `new Thread()` to `TERMINATED`",
         steps: [
-          { step: 1, title: "NEW", desc: "new Thread(task) allocated — start() not called yet", icon: "🐣" },
-          { step: 2, title: "RUNNABLE", desc: "Ready or actively running on OS CPU (Thread.start() runs here)", icon: "🏃", highlight: true },
-          { step: 3, title: "BLOCKED / WAITING / TIMED_WAITING", desc: "Waiting on monitor lock (BLOCKED), wait()/join()/park() (WAITING), or sleep(ms) (TIMED_WAITING)", icon: "⏸️" },
-          { step: 4, title: "TERMINATED", desc: "run() returned or uncaught exception terminated thread (cannot re-start!)", icon: "🏁" }
+          { step: 1, title: "NEW", desc: "new Thread(task) allocated — start() not called yet", icon: "" },
+          { step: 2, title: "RUNNABLE", desc: "Ready or actively running on OS CPU (Thread.start() runs here)", icon: "", highlight: true },
+          { step: 3, title: "BLOCKED / WAITING / TIMED_WAITING", desc: "Waiting on monitor lock (BLOCKED), wait()/join()/park() (WAITING), or sleep(ms) (TIMED_WAITING)", icon: "" },
+          { step: 4, title: "TERMINATED", desc: "run() returned or uncaught exception terminated thread (cannot re-start!)", icon: "" }
         ]
       },
       codeDemo: {
@@ -162,10 +162,10 @@ export const jvmJitQuestions: Question[] = [
         title: "HotSpot Tiered JIT Compilation & Escape Analysis Pipeline",
         subtitle: "Adaptive optimization from interpreted bytecode to register-allocated machine code",
         steps: [
-          { step: 1, title: "Tier 0: Bytecode Interpreter", desc: "Fast startup; collects branch/type profiling stats", icon: "🐢" },
-          { step: 2, title: "Tier 1–3: C1 Compiler", desc: "Quick native compile + ongoing call-site profiling", icon: "⚙️" },
-          { step: 3, title: "Tier 4: C2 Optimizing Compiler", desc: "Inlines hot calls, Scalar Replacement (Escape Analysis), SIMD vectorization", icon: "🚀", highlight: true },
-          { step: 4, title: "Deoptimization Trap (Uncommon Trap)", desc: "If a new subclass invalidates monomorphic guess, safely falls back to Interpreter", icon: "🔄" }
+          { step: 1, title: "Tier 0: Bytecode Interpreter", desc: "Fast startup; collects branch/type profiling stats", icon: "" },
+          { step: 2, title: "Tier 1–3: C1 Compiler", desc: "Quick native compile + ongoing call-site profiling", icon: "" },
+          { step: 3, title: "Tier 4: C2 Optimizing Compiler", desc: "Inlines hot calls, Scalar Replacement (Escape Analysis), SIMD vectorization", icon: "", highlight: true },
+          { step: 4, title: "Deoptimization Trap (Uncommon Trap)", desc: "If a new subclass invalidates monomorphic guess, safely falls back to Interpreter", icon: "" }
         ]
       },
       codeDemo: {
@@ -217,7 +217,7 @@ public class EscapeAnalysisDemo {
 export const additionalJavaTopicsCategory: Category = {
   id: "additional-java-topics",
   title: "Generics, Reflection, Annotations, Enum, JDBC & NIO",
-  icon: "🧰",
+  icon: "",
   subTopics: [
     {
       id: "java-reflection-annotations-enums",

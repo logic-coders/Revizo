@@ -84,10 +84,10 @@ export const sdRichVisualsPart2: Record<string, SDVisualDiagram[]> = {
       title: "Idempotent API & Consumer Request Flow",
       subtitle: "Repeated retries with the same Idempotency-Key return the saved result without re-charging",
       steps: [
-        { step: 1, actorIcon: "📱", actorLabel: "Client Retry", actorSub: "Header Key: k9", actionTitle: "POST /charges (Key: k9)", edgeToNextLabel: "Check key store" },
-        { step: 2, actorIcon: "🔑", actorLabel: "Idempotency DB", actorSub: "UNIQUE(key)", actionTitle: "Key Already Processed?", edgeToNextLabel: "First attempt -> Charge" },
-        { step: 3, actorIcon: "💳", actorLabel: "Payment + DB", actorSub: "Atomic Commit", actionTitle: "Charge & Save Response", edgeToNextLabel: "Store saved result" },
-        { step: 4, actorIcon: "✅", actorLabel: "HTTP 200 OK", actorSub: "Safe Result", actionTitle: "Return Response" },
+        { step: 1, actorIcon: "", actorLabel: "Client Retry", actorSub: "Header Key: k9", actionTitle: "POST /charges (Key: k9)", edgeToNextLabel: "Check key store" },
+        { step: 2, actorIcon: "", actorLabel: "Idempotency DB", actorSub: "UNIQUE(key)", actionTitle: "Key Already Processed?", edgeToNextLabel: "First attempt -> Charge" },
+        { step: 3, actorIcon: "", actorLabel: "Payment + DB", actorSub: "Atomic Commit", actionTitle: "Charge & Save Response", edgeToNextLabel: "Store saved result" },
+        { step: 4, actorIcon: "", actorLabel: "HTTP 200 OK", actorSub: "Safe Result", actionTitle: "Return Response" },
       ],
       bypassPaths: [
         { fromStep: 2, toStep: 4, label: "Duplicate -> Return Saved", tone: "success" },
@@ -377,9 +377,9 @@ export const sdRichVisualsPart2: Record<string, SDVisualDiagram[]> = {
       title: "Sliding Window Counter Rate Limiting via Redis Lua",
       subtitle: "Single atomic script checks quota across previous + current windows",
       steps: [
-        { step: 1, actorIcon: "🛡️", actorLabel: "API Gateway", actorSub: "user:42 -> /search", actionTitle: "Extract Client Rate Key", edgeToNextLabel: "Run Lua EVALSHA" },
-        { step: 2, actorIcon: "⚡", actorLabel: "Redis Lua SHA", actorSub: "Atomic Single Thread", actionTitle: "Check Sliding Quota", edgeToNextLabel: "count < limit -> allow" },
-        { step: 3, actorIcon: "🟢", actorLabel: "Upstream Svc", actorSub: "200 OK", actionTitle: "Forward with Headers" },
+        { step: 1, actorIcon: "", actorLabel: "API Gateway", actorSub: "user:42 -> /search", actionTitle: "Extract Client Rate Key", edgeToNextLabel: "Run Lua EVALSHA" },
+        { step: 2, actorIcon: "", actorLabel: "Redis Lua SHA", actorSub: "Atomic Single Thread", actionTitle: "Check Sliding Quota", edgeToNextLabel: "count < limit -> allow" },
+        { step: 3, actorIcon: "", actorLabel: "Upstream Svc", actorSub: "200 OK", actionTitle: "Forward with Headers" },
       ],
       bypassPaths: [
         { fromStep: 2, toStep: 3, label: "Over Limit -> 429!", tone: "warn" },
@@ -571,9 +571,9 @@ export const sdRichVisualsPart2: Record<string, SDVisualDiagram[]> = {
       title: "Load Shedding & Backpressure Protection",
       subtitle: "Shed non-critical work under overload so core checkout stays fast at <50ms",
       steps: [
-        { step: 1, actorIcon: "📈", actorLabel: "5× Traffic Surge", actorSub: "Queue Depth Rising", actionTitle: "Monitor Concurrency Limit", edgeToNextLabel: "Classify priority" },
-        { step: 2, actorIcon: "🚦", actorLabel: "Priority Gate", actorSub: "Core vs Optional", actionTitle: "Admit Critical Checkout", edgeToNextLabel: "Protected compute" },
-        { step: 3, actorIcon: "✅", actorLabel: "Core Pipeline", actorSub: "Stable Latency", actionTitle: "Complete Core (<50ms)" },
+        { step: 1, actorIcon: "", actorLabel: "5× Traffic Surge", actorSub: "Queue Depth Rising", actionTitle: "Monitor Concurrency Limit", edgeToNextLabel: "Classify priority" },
+        { step: 2, actorIcon: "", actorLabel: "Priority Gate", actorSub: "Core vs Optional", actionTitle: "Admit Critical Checkout", edgeToNextLabel: "Protected compute" },
+        { step: 3, actorIcon: "", actorLabel: "Core Pipeline", actorSub: "Stable Latency", actionTitle: "Complete Core (<50ms)" },
       ],
       bypassPaths: [
         { fromStep: 2, toStep: 3, label: "Shed Extras -> 503 Fast", tone: "warn" },

@@ -1947,7 +1947,7 @@ public final class TenantKey {
 }
 // In Java 17+, this is equivalent to:
 // public record TenantKey(String tenantId, String region) {
-//     public TenantKey { Objects.requireNonNull(tenantId); Objects.requireNonNull(region); }
+// public TenantKey { Objects.requireNonNull(tenantId); Objects.requireNonNull(region); }
 // }`,
     solutionExplanation:
       "Mutable `HashMap` keys shift buckets silently when modified, causing phantom cache misses and uncollectable entries. Making keys `final` with identical fields in `equals()` and `hashCode()` guarantees deterministic bucket placement and safe thread-sharing.",

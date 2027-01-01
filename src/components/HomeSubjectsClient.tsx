@@ -196,15 +196,17 @@ export default function HomeSubjectsClient({ subjects, dsaMeta }: HomeSubjectsCl
               style={{ "--card-gradient": subject.gradient } as React.CSSProperties}
             >
               <div className="corecs-card-top">
-                <div
-                  className="subject-card-icon"
-                  style={{
-                    background: `${subject.color}15`,
-                    borderColor: `${subject.color}30`,
-                  }}
-                >
-                  {subject.icon}
-                </div>
+                {subject.icon && (
+                  <div
+                    className="subject-card-icon"
+                    style={{
+                      background: `${subject.color}15`,
+                      borderColor: `${subject.color}30`,
+                    }}
+                  >
+                    {subject.icon}
+                  </div>
+                )}
                 <span className="subject-card-badge">{subject.difficulty}</span>
               </div>
 

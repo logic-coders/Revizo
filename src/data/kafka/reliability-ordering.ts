@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const kafkaReliabilityOrderingCategory: Category = {
   id: "kf-reliability",
   title: "Reliability & Message Ordering",
-  icon: "🔒",
+  icon: "",
   subTopics: [
     {
       id: "duplicate-handling",
@@ -145,7 +145,7 @@ export const kafkaReliabilityOrderingCategory: Category = {
               "State machines such as bank ledgers, inventory updates, and order lifecycles (`CREATED -> PAID -> SHIPPED -> CANCELLED`) corrupt state if newer events are applied before older ones.",
             codeDemo: {
               language: "java",
-              code: "// Producer Configuration for Strict Ordering (application.yml)\n// spring:\n//   kafka:\n//     producer:\n//       acks: all\n//       properties:\n//         enable.idempotence: true\n//         max.in.flight.requests.per.connection: 5 # Safe with idempotence=true\n\n@Service\npublic class AccountEventPublisher {\n    private final KafkaTemplate<String, AccountEvent> kafkaTemplate;\n\n    public void publishEvent(String customerId, AccountEvent event) {\n        // Providing customerId as KEY guarantees all events for this customer\n        // land in the exact same partition in exact chronological order!\n        kafkaTemplate.send(\"customer-events\", customerId, event);\n    }\n}",
+              code: "// Producer Configuration for Strict Ordering (application.yml)\n// spring:\n// kafka:\n// producer:\n// acks: all\n// properties:\n// enable.idempotence: true\n// max.in.flight.requests.per.connection: 5 # Safe with idempotence=true\n\n@Service\npublic class AccountEventPublisher {\n    private final KafkaTemplate<String, AccountEvent> kafkaTemplate;\n\n    public void publishEvent(String customerId, AccountEvent event) {\n        // Providing customerId as KEY guarantees all events for this customer\n        // land in the exact same partition in exact chronological order!\n        kafkaTemplate.send(\"customer-events\", customerId, event);\n    }\n}",
               explanation: "Publishes events with `customerId` as the record key while enabling producer idempotence (`enable.idempotence=true`, `acks=all`, and `<= 5` in-flight requests) so broker sequence checks preserve write order during retries."
             },
             tradeoffs:

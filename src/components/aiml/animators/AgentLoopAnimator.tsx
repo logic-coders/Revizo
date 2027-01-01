@@ -117,7 +117,7 @@ and notify #ops-refunds in Slack."`}</pre>
 
           {step === 3 && (
             <div className="rag-chunk-card amber">
-              <div className="rag-chunk-hdr"><span>⏸ HITL INTERRUPT — Policy Rule Triggered!</span><span className="rag-chip-amber">amount $145 &gt; $100 cap</span></div>
+              <div className="rag-chunk-hdr"><span>HITL INTERRUPT — Policy Rule Triggered!</span><span className="rag-chip-amber">amount $145 &gt; $100 cap</span></div>
               <p>
                 Agent proposed <code>issue_refund(order_id=&quot;8821&quot;, amount=145.00)</code>. Because <code>amount &gt; $100</code>, deterministic policy <strong>blocks auto-execution</strong>, persists state to Postgres (<code>thread_id=&quot;rf_8821&quot;</code>), frees the worker container (<strong>$0/hr while waiting!</strong>), and sends an interactive Slack Approve/Reject button to Finance.
               </p>
@@ -133,7 +133,7 @@ and notify #ops-refunds in Slack."`}</pre>
                 3. Posted summary to <code>#ops-refunds</code>.<br />
                 4. Audit log stored with full tool trace + human approver ID.
               </p>
-              <div className="rag-citation-chip">✅ Done · Zero double-refunds · Full OTel trace linked</div>
+              <div className="rag-citation-chip">✓ Done · Zero double-refunds · Full OTel trace linked</div>
             </div>
           )}
         </div>

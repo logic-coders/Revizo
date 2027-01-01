@@ -18,6 +18,8 @@ import {
 interface LLDClassDiagramProps {
   diagram: LLDClassDiagram;
   flowDiagram?: SystemFlowDiagram;
+  /** Hide bottom duplicate class cards & relationship grid when rendered on pages that already show them. */
+  diagramOnly?: boolean;
 }
 
 interface UMLInteractionStep {
@@ -178,9 +180,9 @@ interface ComputedEdge {
   markerEnd?: string;
 }
 
-const BOX_W = 246;
-const COL_GAP = 128;
-const ROW_GAP = 112;
+const BOX_W = 292;
+const COL_GAP = 176;
+const ROW_GAP = 116;
 const PAD_X = 124;
 const PAD_Y = 64;
 const MAX_PER_ROW = 3;
@@ -474,15 +476,15 @@ function computeUMLLayout(
       const methodsShown = (cls.methods || []).slice(0, 3);
       const methodsHidden = Math.max(0, (cls.methods || []).length - 3);
 
-      const headerH = cls.stereotype || cls.patternTag ? 48 : 34;
+      const headerH = cls.stereotype || cls.patternTag ? 56 : 40;
       const attrH =
         attrsShown.length > 0
-          ? 12 + attrsShown.length * 15 + (attrsHidden > 0 ? 14 : 0)
-          : 16;
+          ? 14 + attrsShown.length * 18 + (attrsHidden > 0 ? 16 : 0)
+          : 20;
       const methodH =
         methodsShown.length > 0
-          ? 12 + methodsShown.length * 15 + (methodsHidden > 0 ? 14 : 0)
-          : 16;
+          ? 14 + methodsShown.length * 18 + (methodsHidden > 0 ? 16 : 0)
+          : 20;
 
       const boxH = headerH + attrH + methodH + 8;
       if (boxH > maxRowHeight) maxRowHeight = boxH;
@@ -676,9 +678,9 @@ function computeUMLLayout(
     const rawBadge = rel.multiplicity
       ? `${rel.label || rel.type} [${rel.multiplicity}]`
       : rel.label || "";
-    const labelText = rawBadge ? truncateLine(rawBadge, 16) : "";
-    const labelW = labelText ? Math.min(108, labelText.length * 5.8 + 14) : 0;
-    const labelH = 18;
+    const labelText = rawBadge ? truncateLine(rawBadge, 24) : "";
+    const labelW = labelText ? Math.max(54, Math.min(164, labelText.length * 6.5 + 14)) : 0;
+    const labelH = 22;
 
     let bestX = rawLabelX;
     let bestY = rawLabelY;
@@ -758,6 +760,7 @@ function computeUMLLayout(
 export default function LLDClassDiagramComponent({
   diagram,
   flowDiagram,
+  diagramOnly = false,
 }: LLDClassDiagramProps) {
   const [selectedClassName, setSelectedClassName] = useState<string | null>(null);
   const [showVisualGraph, setShowVisualGraph] = useState<boolean>(true);
@@ -1178,11 +1181,11 @@ export default function LLDClassDiagramComponent({
                     : selectedClassName && !isSelected && !isConnected
                 );
 
-                const headerH = cls.stereotype || cls.patternTag ? 48 : 34;
+                const headerH = cls.stereotype || cls.patternTag ? 56 : 40;
                 const attrH =
                   node.attrsShown.length > 0
-                    ? 12 + node.attrsShown.length * 15 + (node.attrsHidden > 0 ? 14 : 0)
-                    : 16;
+                    ? 14 + node.attrsShown.length * 18 + (node.attrsHidden > 0 ? 16 : 0)
+                    : 20;
 
                 return (
                   <g
@@ -1225,7 +1228,7 @@ export default function LLDClassDiagramComponent({
                     {cls.stereotype && (
                       <text
                         x={x + width / 2}
-                        y={y + 14}
+                        y={y + 16}
                         textAnchor="middle"
                         className="uml-svg-stereotype"
                         style={{ fill: accent.tagColor }}
@@ -1235,16 +1238,16 @@ export default function LLDClassDiagramComponent({
                     )}
                     <text
                       x={x + width / 2}
-                      y={y + (cls.stereotype ? 30 : 21)}
+                      y={y + (cls.stereotype ? 34 : 25)}
                       textAnchor="middle"
                       className="uml-svg-classname"
                     >
-                      {truncateLine(cls.name, 28)}
+                      {truncateLine(cls.name, 26)}
                     </text>
                     {cls.patternTag && (
                       <text
                         x={x + width / 2}
-                        y={y + 42}
+                        y={y + 49}
                         textAnchor="middle"
                         className="uml-svg-patterntag"
                       >
@@ -1255,8 +1258,8 @@ export default function LLDClassDiagramComponent({
                     {node.attrsShown.map((a, i) => (
                       <text
                         key={`a-${i}`}
-                        x={x + 10}
-                        y={y + headerH + 15 + i * 15}
+                        x={x + 12}
+                        y={y + headerH + 18 + i * 18}
                         className="uml-svg-member"
                       >
                         {truncateLine(`${a.visibility} ${a.name}: ${a.type}`, 32)}
@@ -1264,8 +1267,8 @@ export default function LLDClassDiagramComponent({
                     ))}
                     {node.attrsHidden > 0 && (
                       <text
-                        x={x + 10}
-                        y={y + headerH + 15 + node.attrsShown.length * 15}
+                        x={x + 12}
+                        y={y + headerH + 18 + node.attrsShown.length * 18}
                         className="uml-svg-more"
                       >
                         +{node.attrsHidden} more field{node.attrsHidden > 1 ? "s" : ""}
@@ -1274,7 +1277,7 @@ export default function LLDClassDiagramComponent({
                     {node.attrsShown.length === 0 && (
                       <text
                         x={x + width / 2}
-                        y={y + headerH + 12}
+                        y={y + headerH + 14}
                         textAnchor="middle"
                         className="uml-svg-more"
                       >
@@ -1293,8 +1296,8 @@ export default function LLDClassDiagramComponent({
                     {node.methodsShown.map((m, i) => (
                       <text
                         key={`m-${i}`}
-                        x={x + 10}
-                        y={y + headerH + attrH + 15 + i * 15}
+                        x={x + 12}
+                        y={y + headerH + attrH + 18 + i * 18}
                         className="uml-svg-member"
                       >
                         {truncateLine(
@@ -1305,8 +1308,8 @@ export default function LLDClassDiagramComponent({
                     ))}
                     {node.methodsHidden > 0 && (
                       <text
-                        x={x + 10}
-                        y={y + headerH + attrH + 15 + node.methodsShown.length * 15}
+                        x={x + 12}
+                        y={y + headerH + attrH + 18 + node.methodsShown.length * 18}
                         className="uml-svg-more"
                       >
                         +{node.methodsHidden} more method{node.methodsHidden > 1 ? "s" : ""}
@@ -1334,9 +1337,9 @@ export default function LLDClassDiagramComponent({
                   >
                     <rect
                       x={-edge.labelW / 2}
-                      y={-9}
+                      y={-11}
                       width={edge.labelW}
-                      height={18}
+                      height={22}
                       rx={5}
                       className="uml-edge-label-bg"
                       stroke={edge.color}
@@ -1355,10 +1358,31 @@ export default function LLDClassDiagramComponent({
               })}
             </svg>
           </div>
+          {diagramOnly && (
+            <div className="uml-legend" style={{ marginTop: "10px", justifyContent: "center" }}>
+              <span className="legend-item">
+                <span className="legend-sym" style={{ color: "#0ea5e9" }}>··▷</span> Implements
+              </span>
+              <span className="legend-item">
+                <span className="legend-sym" style={{ color: "#a855f7" }}>──▷</span> Extends
+              </span>
+              <span className="legend-item">
+                <span className="legend-sym" style={{ color: "#f59e0b" }}>◆──</span> Composition
+              </span>
+              <span className="legend-item">
+                <span className="legend-sym" style={{ color: "#10b981" }}>◇──</span> Aggregation
+              </span>
+              <span className="legend-item">
+                <span className="legend-sym" style={{ color: "#64748b" }}>--&gt;</span> Dependency
+              </span>
+            </div>
+          )}
         </div>
       )}
 
       {/* 4. Detailed Mobile-Friendly UML Class Cards Grid */}
+      {!diagramOnly && (
+      <>
       <div className="lld-classes-grid">
         {classes.map((cls) => {
           const isCaller = currentStep?.caller === cls.name;
@@ -1524,6 +1548,8 @@ export default function LLDClassDiagramComponent({
           })}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

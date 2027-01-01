@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { HLDBlueprint, HLDBlueprintVariant } from "@/types";
 import { formatInlineText } from "@/components/FormattedText";
+import { FiPause, FiPlay, FiSkipBack, FiSkipForward } from "react-icons/fi";
 import {
   FanoutFeedSvg,
   FlashGateSvg,
@@ -98,11 +99,19 @@ export default function HLDBlueprintDiagram({
                 }
               }}
             >
-              {isPlaying
-                ? "⏸ Pause"
-                : stepIdx >= totalSteps - 1
-                ? "▶ Replay Flow"
-                : "▶ Play Request Flow"}
+              {isPlaying ? (
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <FiPause size={12} /> Pause
+                </span>
+              ) : stepIdx >= totalSteps - 1 ? (
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <FiPlay size={12} /> Replay Flow
+                </span>
+              ) : (
+                <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <FiPlay size={12} /> Play Request Flow
+                </span>
+              )}
             </button>
             <button
               type="button"
@@ -112,8 +121,9 @@ export default function HLDBlueprintDiagram({
                 setIsPlaying(false);
                 setStepIdx((i) => Math.max(0, i - 1));
               }}
+              style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
             >
-              ⏮ Prev
+              <FiSkipBack size={12} /> Prev
             </button>
             <button
               type="button"
@@ -123,8 +133,9 @@ export default function HLDBlueprintDiagram({
                 setIsPlaying(false);
                 setStepIdx((i) => Math.min(totalSteps - 1, i + 1));
               }}
+              style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
             >
-              Next ⏭
+              Next <FiSkipForward size={12} />
             </button>
             <button
               type="button"

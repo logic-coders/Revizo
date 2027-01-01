@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const jvmInternalsCategory: Category = {
   id: "jc-jvm",
   title: "JVM Architecture, Memory & GC",
-  icon: "⚙️",
+  icon: "",
   subTopics: [
     {
       id: "jvm-memory-classloading",
@@ -27,13 +27,13 @@ export const jvmInternalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📥",
+                  icon: "",
                   title: "Application ClassLoader Receives loadClass(\"com.app.Order\")",
                   desc: "Triggered on first `new Order()`, static method call, or `Class.forName()`"
                 },
                 {
                   step: 2,
-                  icon: "⬆️",
+                  icon: "",
                   title: "Delegates Up: Platform -> Bootstrap ClassLoader",
                   desc: "Always asks parent ClassLoader first before attempting local load",
                   highlight: true
@@ -50,7 +50,7 @@ export const jvmInternalsCategory: Category = {
                     steps: [
                       {
                         step: "P1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Parent Returns Official Class<?>",
                         desc: "Protects JDK security and stops duplicate core class copies"
                       }
@@ -64,7 +64,7 @@ export const jvmInternalsCategory: Category = {
                     steps: [
                       {
                         step: "A1",
-                        icon: "🔍",
+                        icon: "",
                         title: "Verify -> Prepare Defaults -> Resolve -> Initialize",
                         desc: "Runs static {} block and registers class inside Metaspace"
                       }
@@ -117,13 +117,13 @@ export const jvmInternalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🧵",
+                  icon: "",
                   title: "Per-Thread JVM Stack (Private, ~1MB/thread)",
                   desc: "Holds method frames: local ints, object reference pointers (e.g. ref -> 0xA1)"
                 },
                 {
                   step: 2,
-                  icon: "🗄️",
+                  icon: "",
                   title: "Shared JVM Heap (GC Managed: Young & Old Gen)",
                   desc: "Stores actual `new User()`, arrays, and String Constant Pool objects",
                   highlight: true
@@ -140,7 +140,7 @@ export const jvmInternalsCategory: Category = {
                     steps: [
                       {
                         step: "M1",
-                        icon: "📘",
+                        icon: "",
                         title: "Loaded Class Definitions & Method Metadata",
                         desc: "Spring CGLIB proxies live here; cap with -XX:MaxMetaspaceSize"
                       }
@@ -149,12 +149,12 @@ export const jvmInternalsCategory: Category = {
                   {
                     label: "Code Cache & Direct Buffers",
                     color: "amber",
-                    badgeText: "⚡ NATIVE OFF-HEAP",
+                    badgeText: "NATIVE OFF-HEAP",
                     description: "JIT Machine Code & Netty DirectByteBuffers",
                     steps: [
                       {
                         step: "C1",
-                        icon: "🚀",
+                        icon: "",
                         title: "JIT Hot Methods + NIO Off-Heap Buffers",
                         desc: "Counts toward OS container RSS! Leave ~25–30% RAM headroom outside -Xmx"
                       }
@@ -177,7 +177,7 @@ export const jvmInternalsCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// Container-safe Java 17 memory flags (UseContainerSupport is ON by default):\n// java -XX:MaxRAMPercentage=75.0 \\\n//      -XX:MaxMetaspaceSize=512m \\\n//      -Xss512k \\\n//      -jar app.jar\npublic class StackVsHeap {\n    void compute() {\n        int localCount = 42;             // Stored in Thread Stack frame\n        StringBuilder sb = new StringBuilder(); // Pointer `sb` on Stack -> object on Heap!\n    }\n}",
+              code: "// Container-safe Java 17 memory flags (UseContainerSupport is ON by default):\n// java -XX:MaxRAMPercentage=75.0 \\\n// -XX:MaxMetaspaceSize=512m \\\n// -Xss512k \\\n// -jar app.jar\npublic class StackVsHeap {\n    void compute() {\n        int localCount = 42;             // Stored in Thread Stack frame\n        StringBuilder sb = new StringBuilder(); // Pointer `sb` on Stack -> object on Heap!\n    }\n}",
               explanation: "Inside containers, `-XX:MaxRAMPercentage=75.0` caps Heap at 75% of container RAM so the remaining 25% covers Metaspace, thread stacks, Code Cache, and native buffers."
             },
             tradeoffs: "• **Stack vs Heap speed**: Stack allocation is nearly free (pointer move + Escape Analysis can even keep non-escaping objects off the Heap), while Heap allocation requires Garbage Collection.\n• **Sizing pitfall**: Setting `-Xmx` equal to 100% of a Docker container's memory limit leaves zero room for Metaspace and stacks, triggering Linux Exit Code 137 (`OOMKilled`).",
@@ -352,13 +352,13 @@ export const jvmInternalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🐣",
+                  icon: "",
                   title: "Allocate Object in Eden Space (TLAB)",
                   desc: "Fast pointer-bump allocation in Young Generation without locking"
                 },
                 {
                   step: 2,
-                  icon: "🧹",
+                  icon: "",
                   title: "Eden Fills -> Minor GC Runs from GC Roots",
                   desc: "Short STW pause marks only reachable objects (~95% are dead & skipped!)",
                   highlight: true
@@ -375,7 +375,7 @@ export const jvmInternalsCategory: Category = {
                     steps: [
                       {
                         step: "D1",
-                        icon: "💨",
+                        icon: "",
                         title: "Zero Cost Per Dead Object",
                         desc: "Eden flips empty in one sweep without scanning dead objects"
                       }
@@ -384,12 +384,12 @@ export const jvmInternalsCategory: Category = {
                   {
                     label: "Reachable Survivor -> Age++",
                     color: "amber",
-                    badgeText: "⚡ COPY S0 <-> S1",
+                    badgeText: "COPY S0 <-> S1",
                     description: "Survives multiple Minor GCs",
                     steps: [
                       {
                         step: "S1",
-                        icon: "📦",
+                        icon: "",
                         title: "Promoted to Old Generation at Age Threshold (15)",
                         desc: "Caches, Spring singletons, and long sessions move to Old Gen"
                       }
@@ -442,7 +442,7 @@ export const jvmInternalsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🚨",
+                  icon: "",
                   title: "OutOfMemoryError Crash Alert",
                   desc: "Check exact error subtype in stderr / Kubernetes container logs"
                 }
@@ -453,12 +453,12 @@ export const jvmInternalsCategory: Category = {
                   {
                     label: "Java heap space / GC overhead",
                     color: "red",
-                    badgeText: "📦 HEAP DUMP + MAT",
+                    badgeText: "HEAP DUMP + MAT",
                     description: "Bounded objects pinned alive",
                     steps: [
                       {
                         step: "H1",
-                        icon: "🔍",
+                        icon: "",
                         title: "Analyze .hprof in Eclipse MAT Dominator Tree",
                         desc: "Trace Path to GC Roots -> fix unbounded cache / unpaginated SQL query / ThreadLocal"
                       }
@@ -467,12 +467,12 @@ export const jvmInternalsCategory: Category = {
                   {
                     label: "Metaspace / Native Thread OOM",
                     color: "amber",
-                    badgeText: "⚙️ OFF-HEAP / OS DIAGNOSTICS",
+                    badgeText: "OFF-HEAP / OS DIAGNOSTICS",
                     description: "Classloaders or native threads",
                     steps: [
                       {
                         step: "M1",
-                        icon: "🧰",
+                        icon: "",
                         title: "Run jcmd VM.classloader_stats or Thread.print",
                         desc: "Fix dynamic proxy generation loops or replace unmanaged threads with bounded pool"
                       }

@@ -4,31 +4,31 @@ import { CoreCSTopic } from "@/types/core-cs";
 // Canonical regulatory/financial schema used consistently across all modules:
 //
 // departments(dept_id PK, dept_name, location, budget_lakh) — 4 rows (dept 40 Legal has 0 employees)
-//   (10, 'Surveillance', 'Mumbai', 120), (20, 'Enforcement', 'Mumbai', 95),
-//   (30, 'Market Data', 'Bengaluru', 150), (40, 'Legal', 'Delhi', 60)
+// (10, 'Surveillance', 'Mumbai', 120), (20, 'Enforcement', 'Mumbai', 95),
+// (30, 'Market Data', 'Bengaluru', 150), (40, 'Legal', 'Delhi', 60)
 //
 // employees(emp_id PK, emp_name, dept_id FK->departments, role, salary, bonus, manager_id FK->employees) — 6 rows
-//   (101, 'Asha',   10,   'Analyst',  90000,  10000, NULL)
-//   (102, 'Rohan',  10,   'Officer',  75000,  NULL,  101)
-//   (103, 'Meera',  20,   'Analyst',  90000,  12000, 101)
-//   (104, 'Vikram', 30,   'Engineer', 110000, 15000, 101)
-//   (105, 'Kabir',  30,   'Analyst',  75000,  NULL,  104)
-//   (106, 'Nisha',  NULL, 'Trainee',  50000,  NULL,  102)
+// (101, 'Asha',   10,   'Analyst',  90000,  10000, NULL)
+// (102, 'Rohan',  10,   'Officer',  75000,  NULL,  101)
+// (103, 'Meera',  20,   'Analyst',  90000,  12000, 101)
+// (104, 'Vikram', 30,   'Engineer', 110000, 15000, 101)
+// (105, 'Kabir',  30,   'Analyst',  75000,  NULL,  104)
+// (106, 'Nisha',  NULL, 'Trainee',  50000,  NULL,  102)
 //
 // trades(trade_id PK, emp_id FK->employees, symbol, side, qty, price, trade_date, status) — 6 rows
-//   ('T1', 101,  'TCS',      'BUY',  100, 3500, '2026-01-10', 'SETTLED')
-//   ('T2', 101,  'INFY',     'SELL',  50, 1600, '2026-01-11', 'SETTLED')
-//   ('T3', 103,  'TCS',      'BUY',  200, 3520, '2026-01-12', 'PENDING')
-//   ('T4', 104,  'HDFCBANK', 'BUY',  150, 1700, '2026-01-12', 'SETTLED')
-//   ('T5', 104,  'INFY',     'BUY',   80, 1620, '2026-01-13', 'CANCELLED')
-//   ('T6', NULL, 'RELIANCE', 'SELL',  60, 2800, '2026-01-14', 'PENDING')
+// ('T1', 101,  'TCS',      'BUY',  100, 3500, '2026-01-10', 'SETTLED')
+// ('T2', 101,  'INFY',     'SELL',  50, 1600, '2026-01-11', 'SETTLED')
+// ('T3', 103,  'TCS',      'BUY',  200, 3520, '2026-01-12', 'PENDING')
+// ('T4', 104,  'HDFCBANK', 'BUY',  150, 1700, '2026-01-12', 'SETTLED')
+// ('T5', 104,  'INFY',     'BUY',   80, 1620, '2026-01-13', 'CANCELLED')
+// ('T6', NULL, 'RELIANCE', 'SELL',  60, 2800, '2026-01-14', 'PENDING')
 //
 // orders(order_id PK, emp_id FK->employees, symbol, side, qty, order_status) — 5 rows
-//   ('O1', 101, 'TCS',      'BUY',  100, 'FILLED')
-//   ('O2', 102, 'SBIN',     'BUY',  300, 'OPEN')
-//   ('O3', 104, 'HDFCBANK', 'BUY',  150, 'FILLED')
-//   ('O4', 105, 'WIPRO',    'SELL', 120, 'OPEN')
-//   ('O5', 106, 'TCS',      'SELL',  40, 'REJECTED')
+// ('O1', 101, 'TCS',      'BUY',  100, 'FILLED')
+// ('O2', 102, 'SBIN',     'BUY',  300, 'OPEN')
+// ('O3', 104, 'HDFCBANK', 'BUY',  150, 'FILLED')
+// ('O4', 105, 'WIPRO',    'SELL', 120, 'OPEN')
+// ('O5', 106, 'TCS',      'SELL',  40, 'REJECTED')
 
 export const SQL_REPO_TOPICS: CoreCSTopic[] = [
   // ============================================================================

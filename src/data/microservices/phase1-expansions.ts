@@ -238,10 +238,10 @@ export const msDiscoveryAndResilienceAdditions: Question[] = [
         title: "Resilience4j Default Aspect Execution Order (Outer -> Inner)",
         subtitle: "Execution path in `resilience4j-spring-boot3` default precedence",
         steps: [
-          { step: 1, title: "Retry (Outermost Default in Boot: order MAX_VALUE-3)", desc: "Retries inner failures cleanly—aborts fast on CallNotPermittedException!", icon: "🔁" },
-          { step: 2, title: "CircuitBreaker", desc: "Checks CLOSED / OPEN / HALF_OPEN sliding-window metrics", icon: "⚡", highlight: true },
-          { step: 3, title: "RateLimiter", desc: "Enforces TPS permission quota", icon: "🚦" },
-          { step: 4, title: "TimeLimiter & Bulkhead (Innermost)", desc: "Caps max concurrency slots & async execution deadline", icon: "🛡️" }
+          { step: 1, title: "Retry (Outermost Default in Boot: order MAX_VALUE-3)", desc: "Retries inner failures cleanly—aborts fast on CallNotPermittedException!", icon: "" },
+          { step: 2, title: "CircuitBreaker", desc: "Checks CLOSED / OPEN / HALF_OPEN sliding-window metrics", icon: "", highlight: true },
+          { step: 3, title: "RateLimiter", desc: "Enforces TPS permission quota", icon: "" },
+          { step: 4, title: "TimeLimiter & Bulkhead (Innermost)", desc: "Caps max concurrency slots & async execution deadline", icon: "" }
         ]
       },
       codeDemo: {
@@ -379,9 +379,9 @@ public void reserveWithSemanticLock(String orderId, String sku, int qty) {
         title: "Kafka Producer Durability & Consumer Group Delivery",
         subtitle: "Zero-loss `acks=all` + Partition-to-Consumer 1:1 ownership",
         steps: [
-          { step: 1, title: "Producer (acks=all, idempotence=true)", desc: "Key hashes to Partition P; retries never duplicate via PID + Sequence#", icon: "📤" },
-          { step: 2, title: "Partition Leader + ISR Followers", desc: "Broker acks ONLY once min.insync.replicas (e.g. 2) fsync/acknowledge", icon: "🗄️", highlight: true },
-          { step: 3, title: "Consumer Group Cooperative Sticky Rebalance", desc: "Max active consumers = Partition count; commits offsets manually AFTER DB tx", icon: "👥" }
+          { step: 1, title: "Producer (acks=all, idempotence=true)", desc: "Key hashes to Partition P; retries never duplicate via PID + Sequence#", icon: "" },
+          { step: 2, title: "Partition Leader + ISR Followers", desc: "Broker acks ONLY once min.insync.replicas (e.g. 2) fsync/acknowledge", icon: "", highlight: true },
+          { step: 3, title: "Consumer Group Cooperative Sticky Rebalance", desc: "Max active consumers = Partition count; commits offsets manually AFTER DB tx", icon: "" }
         ]
       },
       codeDemo: {
@@ -445,9 +445,9 @@ public void reserveWithSemanticLock(String orderId, String sku, int qty) {
         title: "Unified Telemetry Pipeline (Prometheus Pull + ELK Push + OTel Trace Correlation)",
         subtitle: "Correlating Metrics, Logs, and Traces via shared traceId without blocking app threads",
         steps: [
-          { step: 1, title: "Service Handles Request (Injects traceId)", desc: "Exposes `/actuator/prometheus` & logs structured JSON to `stdout`", icon: "📡" },
-          { step: 2, title: "Prometheus Scrapes RED Metrics | FluentBit Ships Logs", desc: "Out-of-process DaemonSet forwards logs to Elasticsearch; Prometheus stores Histograms + Exemplars", icon: "📊", highlight: true },
-          { step: 3, title: "Grafana Alert -> Click OTel Trace -> Correlated Kibana Logs", desc: "Jump seamlessly from a P99 latency spike straight to the failing SQL span and exact log entry", icon: "🔭" }
+          { step: 1, title: "Service Handles Request (Injects traceId)", desc: "Exposes `/actuator/prometheus` & logs structured JSON to `stdout`", icon: "" },
+          { step: 2, title: "Prometheus Scrapes RED Metrics | FluentBit Ships Logs", desc: "Out-of-process DaemonSet forwards logs to Elasticsearch; Prometheus stores Histograms + Exemplars", icon: "", highlight: true },
+          { step: 3, title: "Grafana Alert -> Click OTel Trace -> Correlated Kibana Logs", desc: "Jump seamlessly from a P99 latency spike straight to the failing SQL span and exact log entry", icon: "" }
         ]
       },
       codeDemo: {
@@ -542,7 +542,7 @@ ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]`,
       followUpQuestions: [
         {
           "question": "Why does Kubernetes `readinessProbe` need to run `PreStop` sleep + `server.shutdown=graceful` cleanly?",
-          "answer": "K8s removes a terminating Pod from Endpoints *asynchronously* while simultaneously sending `SIGTERM`; sleeping 5–10s in `preStop` lets kube-proxy/Ingress flush routes before Tomcat closes existing HTTP keep-alive connections!"
+          "answer": "K8s removes a terminating Pod from Endpoints *asynchronously* while simultaneously sending `SIGTERM`; sleeping 5–10s in `preStop` lets kube-proxy and your Gateway API (`HTTPRoute`) / load balancer flush routes before Tomcat closes existing HTTP keep-alive connections!"
         },
         {
           "question": "When should **KEDA** replace default CPU-based HPA?",

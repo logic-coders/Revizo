@@ -2129,14 +2129,14 @@ RAW (True) : I2: SUB -> I3: MUL on R4`
 
 int main() {
     // BAD (1 stall bubble between LW R1 and ADD using R1):
-    //   LW  R1, 0(R2)
-    //   ADD R3, R1, R4  <- stalls 1 cycle waiting for R1 from MEM!
-    //   SUB R5, R6, R7
+    // LW  R1, 0(R2)
+    // ADD R3, R1, R4  <- stalls 1 cycle waiting for R1 from MEM!
+    // SUB R5, R6, R7
 
     // SCHEDULED (0 stalls! SUB runs during LW's MEM wait!):
-    //   LW  R1, 0(R2)
-    //   SUB R5, R6, R7  <- independent! fills delay slot cleanly
-    //   ADD R3, R1, R4  <- R1 ready in MEM/WB at exact moment EX needs it!
+    // LW  R1, 0(R2)
+    // SUB R5, R6, R7  <- independent! fills delay slot cleanly
+    // ADD R3, R1, R4  <- R1 ready in MEM/WB at exact moment EX needs it!
     printf("Load-Use Stall Cycles: Unscheduled = 1, Compiler-Scheduled = 0\\n");
     return 0;
 }`,

@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const architecturePatternsCategory: Category = {
   id: "ms-architecture",
   title: "Architecture & Service Decomposition",
-  icon: "🏛️",
+  icon: "",
   subTopics: [
     {
       id: "microservices-fundamentals",
@@ -30,7 +30,7 @@ export const architecturePatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📐",
+                  icon: "",
                   title: "Step 1: Evaluate Team Count, Domain Stability & Scaling Needs",
                   desc: "Ask if domain boundaries are clear and whether independent deploys actually solve a bottleneck"
                 }
@@ -46,7 +46,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "M1",
-                        icon: "🏠",
+                        icon: "",
                         title: "Fast In-Memory Calls + Single ACID Database",
                         desc: "Zero network retries or distributed Sagas; extract any hot module cleanly later"
                       }
@@ -60,7 +60,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "S1",
-                        icon: "🔗",
+                        icon: "",
                         title: "Independent Pipelines, Scaling & Fault Isolation",
                         desc: "Supported by API Gateway, Distributed Tracing, Circuit Breakers & Sagas"
                       }
@@ -130,7 +130,7 @@ export const architecturePatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🗺️",
+                  icon: "",
                   title: "Step 1: Separate Domain Capabilities Instead of Technical Layers",
                   desc: "One user checkout touches distinct independent business domains"
                 }
@@ -146,7 +146,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "O1",
-                        icon: "🛒",
+                        icon: "",
                         title: "Stores Order Status & Line Items Only",
                         desc: "Does not store warehouse bin locations or card CVVs"
                       }
@@ -160,7 +160,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "I1",
-                        icon: "📦",
+                        icon: "",
                         title: "Focuses on SKU Counts & Delivery Weight",
                         desc: "Refers only to orderId without querying Order DB directly"
                       }
@@ -231,7 +231,7 @@ export const architecturePatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🌐",
+                  icon: "",
                   title: "Step 1: All Clients Hit One Stable API Gateway",
                   desc: "Gateway inspects URL path and routing weights on every request"
                 }
@@ -247,7 +247,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "L1",
-                        icon: "🏛️",
+                        icon: "",
                         title: "Continues Running Safely Inside Monolith",
                         desc: "Zero disruption to live payments while other slices move"
                       }
@@ -261,7 +261,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "N1",
-                        icon: "🚀",
+                        icon: "",
                         title: "Serves Traffic From New Order Microservice",
                         desc: "Data kept synced during migration via Debezium CDC"
                       }
@@ -330,7 +330,7 @@ export const architecturePatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🚨",
+                  icon: "",
                   title: "Step 1: Check Release Independence & Database Ownership",
                   desc: "Ask: Can 1 service deploy cleanly alone with zero coordinated DB edits?"
                 }
@@ -346,7 +346,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "B1",
-                        icon: "🕸️",
+                        icon: "",
                         title: "Services Query Same DB & Call Each Other 10x in Loops",
                         desc: "One schema change breaks multiple unrelated teams"
                       }
@@ -360,7 +360,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "H1",
-                        icon: "🧩",
+                        icon: "",
                         title: "Independent Releases + Coarse APIs / Kafka Events",
                         desc: "Each bounded context evolves internally without external locks"
                       }
@@ -435,20 +435,20 @@ export const architecturePatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📦",
+                  icon: "",
                   title: "Step 1: Immutable Image Built Once in CI (Config Strictly External)",
                   desc: "Same Docker artifact moves unchanged from Dev -> Staging -> Prod"
                 },
                 {
                   step: 2,
-                  icon: "⚡",
+                  icon: "",
                   title: "Step 2: Container Keeps ZERO Local Sessions or Uploaded Files",
                   desc: "State lives exclusively in attached Redis, Postgres & S3 buckets",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "📜",
+                  icon: "",
                   title: "Step 3: Logs Stream to stdout -> Graceful Shutdown Handles SIGTERM",
                   desc: "Pods start in seconds and disappear safely without dropping live calls"
                 }
@@ -514,7 +514,7 @@ export const architecturePatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🏛️",
+                  icon: "",
                   title: "Step 1: Compare Where Business Decisions Live",
                   desc: "Central Shared Middleware vs Domain-Owned Microservices"
                 }
@@ -530,7 +530,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "E1",
-                        icon: "🐌",
+                        icon: "",
                         title: "Central ESB Team Becomes Deployment Bottleneck",
                         desc: "Business logic scattered across middleware scripts & apps"
                       }
@@ -544,7 +544,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "M1",
-                        icon: "⚡",
+                        icon: "",
                         title: "Fast Transport Pipe Connects Self-Contained Services",
                         desc: "Every business rule lives in clean versioned, unit-tested Java code!"
                       }
@@ -613,20 +613,20 @@ export const architecturePatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🏠",
+                  icon: "",
                   title: "Step 1: Internal Aggregate Emits Private Domain Events (In-Process)",
                   desc: "Spring ApplicationEventPublisher triggers local hooks inside same JVM"
                 },
                 {
                   step: 2,
-                  icon: "🔄",
+                  icon: "",
                   title: "Step 2: Explicit Mapper Builds Clean Integration Event DTO (Outbox)",
                   desc: "Hides internal columns, foreign keys & draft flags inside same @Transactional",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "📡",
+                  icon: "",
                   title: "Step 3: Published Over Kafka (`orders.integration.v1`)",
                   desc: "External microservices subscribe stably across internal refactors!"
                 }
@@ -692,7 +692,7 @@ export const architecturePatternsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🤔",
+                  icon: "",
                   title: "Step 1: Inspect What Teams Want to Share Across Services",
                   desc: "Check if it holds volatile business rules or stable technical plumbing"
                 }
@@ -708,7 +708,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "D1",
-                        icon: "⛓️",
+                        icon: "",
                         title: "Changes in 1 Team Break 10 Builds Simultaneously",
                         desc: "Duplicate small DTO views locally per service instead!"
                       }
@@ -722,7 +722,7 @@ export const architecturePatternsCategory: Category = {
                     steps: [
                       {
                         step: "I1",
-                        icon: "📦",
+                        icon: "",
                         title: "Teams Adopt New Starter Versions Independently",
                         desc: "Standardizes telemetry, security headers & RFC 7807 format"
                       }

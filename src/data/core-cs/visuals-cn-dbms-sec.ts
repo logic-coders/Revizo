@@ -708,9 +708,9 @@ export const CN_DBMS_SEC_VISUALS: Record<
         kind: "architecture-flow",
         layout: "vertical",
         boxes: [
-          { id: "pki", title: "PKI Certificate Chain Verification", items: ["OS Trust Root CA ──signs──▶ Intermediate CA ──signs──▶ `bank.com` X.509 Cert"], tone: "accent" },
-          { id: "c1", title: "Step 1: Browser ──▶ Server: `ClientHello` + Ephemeral `ECDHE_PubKey_C`", items: ["Proposes TLS 1.3 ciphers"], tone: "neutral" },
-          { id: "s1", title: "Step 2: Server ──▶ Browser: `ServerHello` + `ECDHE_PubKey_S` + `Cert` + `Sig(PrivKey_S)`", items: ["Both derive exact shared AES-GCM key! Ephemeral ECDHE gives Perfect Forward Secrecy!"], tone: "success" },
+          { id: "pki", title: "PKI Certificate Chain Verification", items: ["OS Trust Root CA ──signs──▸ Intermediate CA ──signs──▸ `bank.com` X.509 Cert"], tone: "accent" },
+          { id: "c1", title: "Step 1: Browser ──▸ Server: `ClientHello` + Ephemeral `ECDHE_PubKey_C`", items: ["Proposes TLS 1.3 ciphers"], tone: "neutral" },
+          { id: "s1", title: "Step 2: Server ──▸ Browser: `ServerHello` + `ECDHE_PubKey_S` + `Cert` + `Sig(PrivKey_S)`", items: ["Both derive exact shared AES-GCM key! Ephemeral ECDHE gives Perfect Forward Secrecy!"], tone: "success" },
         ],
       },
       components: [

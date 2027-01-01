@@ -378,10 +378,10 @@ export const lldTheoryFlowDiagrams: Record<string, SystemFlowDiagram> = {
     title: "Immutable Value Object Lifecycle & Map Key Safety",
     subtitle: "Step through Object Construction -> Hashing -> Defensive Immutability",
     steps: [
-      { step: 1, title: "Constructor Validates Invariants", desc: "Reject negative amounts or blank currencies before allocation completes", icon: "🛡️", highlight: true },
-      { step: 2, title: "Fields Stored as private final", desc: "JVM guarantees safe publication across threads once constructor finishes", icon: "🔒" },
-      { step: 3, title: "Consistent hashCode() & equals()", desc: "HashMap bucket index never drifts because state cannot mutate after insert", icon: "🗝️" },
-      { step: 4, title: "Mutation Returns a New Instance", desc: "money.add(other) allocates a fresh Money record leaving originals untouched", icon: "✨" },
+      { step: 1, title: "Constructor Validates Invariants", desc: "Reject negative amounts or blank currencies before allocation completes", icon: "", highlight: true },
+      { step: 2, title: "Fields Stored as private final", desc: "JVM guarantees safe publication across threads once constructor finishes", icon: "" },
+      { step: 3, title: "Consistent hashCode() & equals()", desc: "HashMap bucket index never drifts because state cannot mutate after insert", icon: "" },
+      { step: 4, title: "Mutation Returns a New Instance", desc: "money.add(other) allocates a fresh Money record leaving originals untouched", icon: "" },
     ],
   },
 
@@ -389,10 +389,10 @@ export const lldTheoryFlowDiagrams: Record<string, SystemFlowDiagram> = {
     title: "UML Sequence Diagram Execution Trace",
     subtitle: "Chronological caller-to-callee message flow across lifelines",
     steps: [
-      { step: 1, title: "EntryGate ──> ParkingLot.parkVehicle(v)", desc: "Synchronous call initiates use case on coordinator lifeline", icon: "🚗", highlight: true },
-      { step: 2, title: "ParkingLot ──> SpotFinder.nextFreeSpot(v)", desc: "Delegates spot lookup to pluggable allocation strategy", icon: "🧭" },
-      { step: 3, title: "ParkingLot ──> Spot.assignVehicle(v)", desc: "Marks selected ParkingSpot occupied under spot-level lock", icon: "🔒" },
-      { step: 4, title: "ParkingLot - - > EntryGate : Ticket", desc: "Dashed return arrow delivers newly issued Ticket to caller", icon: "🎟️" },
+      { step: 1, title: "EntryGate ──> ParkingLot.parkVehicle(v)", desc: "Synchronous call initiates use case on coordinator lifeline", icon: "", highlight: true },
+      { step: 2, title: "ParkingLot ──> SpotFinder.nextFreeSpot(v)", desc: "Delegates spot lookup to pluggable allocation strategy", icon: "" },
+      { step: 3, title: "ParkingLot ──> Spot.assignVehicle(v)", desc: "Marks selected ParkingSpot occupied under spot-level lock", icon: "" },
+      { step: 4, title: "ParkingLot - - > EntryGate : Ticket", desc: "Dashed return arrow delivers newly issued Ticket to caller", icon: "" },
     ],
   },
 
@@ -401,7 +401,7 @@ export const lldTheoryFlowDiagrams: Record<string, SystemFlowDiagram> = {
     subtitle: "Follow sequential validation, branching, and concurrent parallel execution",
     phase1Label: "INITIAL WORKFLOW & DECISION",
     steps: [
-      { step: 1, title: "Receive Checkout Request", desc: "Initial node receives Cart + Payment payload", icon: "🛒", highlight: true },
+      { step: 1, title: "Receive Checkout Request", desc: "Initial node receives Cart + Payment payload", icon: "", highlight: true },
     ],
     branches: {
       condition: "Parallel Fork Bar (Concurrent Tasks)",
@@ -411,7 +411,7 @@ export const lldTheoryFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "Thread 1",
           color: "blue",
           steps: [
-            { step: 2, title: "Lock SKU Inventory", desc: "Decrement available stock atomically", icon: "📦" },
+            { step: 2, title: "Lock SKU Inventory", desc: "Decrement available stock atomically", icon: "" },
           ],
         },
         {
@@ -419,13 +419,13 @@ export const lldTheoryFlowDiagrams: Record<string, SystemFlowDiagram> = {
           badgeText: "Thread 2",
           color: "amber",
           steps: [
-            { step: 2, title: "Evaluate Risk Signals", desc: "Score device fingerprint & velocity", icon: "🛡️" },
+            { step: 2, title: "Evaluate Risk Signals", desc: "Score device fingerprint & velocity", icon: "" },
           ],
         },
       ],
     },
     postBranchSteps: [
-      { step: 3, title: "Join Bar: Capture Payment & Emit Order", desc: "Waits for both parallel forks before charging card", icon: "✅" },
+      { step: 3, title: "Join Bar: Capture Payment & Emit Order", desc: "Waits for both parallel forks before charging card", icon: "" },
     ],
   },
 
@@ -433,9 +433,9 @@ export const lldTheoryFlowDiagrams: Record<string, SystemFlowDiagram> = {
     title: "UML State Diagram: Guarded Lifecycle Transitions",
     subtitle: "Every state validates permitted transitions and rejects illegal jumps",
     steps: [
-      { step: 1, title: "CREATED State", desc: "Order initialized; accepts pay() -> PAID or cancel() -> CANCELLED", icon: "📝", highlight: true },
-      { step: 2, title: "PAID State", desc: "Payment captured; accepts ship() -> SHIPPED or refund() -> CANCELLED", icon: "💳" },
-      { step: 3, title: "SHIPPED Terminal Guard", desc: "Attempting cancel() or pay() throws IllegalStateException", icon: "🚫" },
+      { step: 1, title: "CREATED State", desc: "Order initialized; accepts pay() -> PAID or cancel() -> CANCELLED", icon: "", highlight: true },
+      { step: 2, title: "PAID State", desc: "Payment captured; accepts ship() -> SHIPPED or refund() -> CANCELLED", icon: "" },
+      { step: 3, title: "SHIPPED Terminal Guard", desc: "Attempting cancel() or pay() throws IllegalStateException", icon: "" },
     ],
   },
 };

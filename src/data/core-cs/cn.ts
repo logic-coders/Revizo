@@ -5,7 +5,7 @@ export const cnSubject: CoreCSSubject = {
   slug: "computer-networks",
   title: "Computer Networks (CN)",
   shortTitle: "Computer Networks",
-  icon: "🌐",
+  icon: "",
   color: "#06b6d4",
   gradient: "linear-gradient(135deg, #06b6d4 0%, #0284c7 100%)",
   tagline: "OSI & TCP/IP layers, Ethernet/MAC, IPv4/IPv6 CIDR subnetting, ARP/ICMP, TCP congestion, DNS/HTTP, and firewalls.",

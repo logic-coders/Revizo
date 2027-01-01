@@ -10,13 +10,13 @@ interface HandsOnLabPanelProps {
   labKey: string;
 }
 
-const MODE_META: Record<HandsOnLab["mode"], { label: string; icon: string }> = {
-  "code-challenge": { label: "Hands-On Coding", icon: "🛠️" },
-  "sql-query": { label: "SQL Lab", icon: "🗄️" },
-  "debug-incident": { label: "Debug Incident", icon: "🐛" },
-  "architecture-drill": { label: "Design Drill", icon: "🏗️" },
-  "prompt-lab": { label: "AI / Prompt Lab", icon: "🧪" },
-  "cli-lab": { label: "CLI / Ops Lab", icon: "💻" },
+const MODE_META: Record<HandsOnLab["mode"], { label: string }> = {
+  "code-challenge": { label: "Hands-On Coding" },
+  "sql-query": { label: "SQL Lab" },
+  "debug-incident": { label: "Debug Incident" },
+  "architecture-drill": { label: "Design Drill" },
+  "prompt-lab": { label: "AI / Prompt Lab" },
+  "cli-lab": { label: "CLI / Ops Lab" },
 };
 
 function safeRead<T>(key: string, fallback: T): T {
@@ -115,7 +115,7 @@ export default function HandsOnLabPanel({ lab, labKey }: HandsOnLabPanelProps) {
         <div>
           <div className="holab-eyebrow">
             <span className="holab-mode-badge">
-              {meta.icon} {meta.label}
+              {meta.label}
             </span>
             <span className={`holab-diff diff-${lab.difficulty.toLowerCase()}`}>
               {lab.difficulty}
@@ -185,7 +185,7 @@ export default function HandsOnLabPanel({ lab, labKey }: HandsOnLabPanelProps) {
             className="holab-btn"
             onClick={() => setHintsOpen((h) => Math.min(lab.hints.length, h + 1))}
           >
-            💡 Reveal Hint {hintsOpen + 1}/{lab.hints.length}
+            Reveal Hint {hintsOpen + 1}/{lab.hints.length}
           </button>
         )}
         <button
@@ -193,7 +193,7 @@ export default function HandsOnLabPanel({ lab, labKey }: HandsOnLabPanelProps) {
           className="holab-btn"
           onClick={() => setShowSolution((s) => !s)}
         >
-          {showSolution ? "Hide Reference Solution" : "👁️ Reveal Reference Solution"}
+          {showSolution ? "Hide Reference Solution" : "Reveal Reference Solution"}
         </button>
       </div>
 

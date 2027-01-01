@@ -111,7 +111,7 @@ export const DSA_EXAM_DEPTH_TOPICS: CoreCSTopic[] = [
           "8. **Why is Quick Sort faster than Merge/Heap Sort in practice?** Sequential L1/L2 cache-friendly scans (vs Heap Sort's strided `i → 2i+1` jumps!), low constant factor per inner loop, no `O(n)` auxiliary array allocation/copying (unlike Merge Sort), and branch-predictor-friendly tight loops.\n" +
           "9. **Why does Merge Sort need `O(n)` extra memory on arrays?** Two sorted contiguous halves cannot be stably merged in linear time in-place without complex block-rotation overhead; an extra buffer keeps `merge()` simple, `O(n)`, and stable. *(Exception: Linked-list Merge Sort relinks pointers with `O(1)` data space + `O(log n)` stack!)*\n" +
           "10. **Why is Heap Sort unstable?** Extracting the max swaps `A[0]` across the whole array with `A[end]`, and `siftDown` jumps parent-to-child over intervening elements—freely reversing the relative order of duplicate keys.\n" +
-          "11. **Behavior on all identical elements?** Bubble (with flag): `O(n)`; Insertion: `O(n)`; Selection: `O(n²)`; Merge: `O(n log n)`; Heap: `O(n)` (no swaps after Build-Heap, `siftDown` exits immediately!); **Quick Sort**: Lomuto `O(n²)` ❌, Hoare/3-way Dutch National Flag `O(n log n)` / `O(n)` ✅.\n" +
+          "11. **Behavior on all identical elements?** Bubble (with flag): `O(n)`; Insertion: `O(n)`; Selection: `O(n²)`; Merge: `O(n log n)`; Heap: `O(n)` (no swaps after Build-Heap, `siftDown` exits immediately!); **Quick Sort**: Lomuto `O(n²)` ✗, Hoare/3-way Dutch National Flag `O(n log n)` / `O(n)` ✓.\n" +
           "12. **Behavior on already-sorted input (ascending)?** Bubble (flag) & Insertion: **`O(n)`**; Selection: `O(n²)`; Merge: `O(n log n)`; Heap: `O(n log n)` (distinct keys); Quick Sort (first/last pivot): **`O(n²)`** worst case!\n" +
           "13. **How does pivot choice affect Quick Sort?** First/last pivot → `O(n²)` on sorted/reverse/organ-pipe input. Random pivot → `O(n log n)` expected against ANY input (no adversarial order!). Median-of-three (`first, mid, last`) → avoids sorted-input trap practically. Median-of-medians (BFPRT) → guaranteed `O(n log n)` worst case (rarely used in practice due to high constants).\n" +
           "14. **Proof of `Ω(n log n)` comparison lower bound?** Any comparison sort on `n` distinct elements corresponds to a **binary decision tree** with at least **`n!`** leaves (one per permutation). A binary tree of height `h` has at most `2^h` leaves, so `2^h ≥ n! ⇒ h ≥ ⌈log₂(n!)⌉`. By Stirling's approximation (`n! ≈ √(2πn)·(n/e)^n`), `log₂(n!) = n log₂ n - n log₂ e + O(log n) = Ω(n log n)`.\n" +
@@ -1281,7 +1281,7 @@ export const DSA_EXAM_DEPTH_TOPICS: CoreCSTopic[] = [
           ]
         },
         examPoints: [
-          "Unique binary tree pairs: **In+Pre ✅**, **In+Post ✅**, **In+Level ✅**, **Pre+Post ❌** (except **Full/Strict** binary trees!).",
+          "Unique binary tree pairs: **In+Pre ✓**, **In+Post ✓**, **In+Level ✓**, **Pre+Post ✗** (except **Full/Strict** binary trees!).",
           "AVL min nodes (edge-height): **`N(h) = N(h-1) + N(h-2) + 1`** (`1, 2, 4, 7, 12, 20, 33, 54`); max edge-height `< 1.44 log₂(n+2)`.",
           "Strict `k`-ary tree: **`L = (k - 1)I + 1`**; binary (`k=2`) gives `L = I + 1`, `n = 2I + 1` (always odd!).",
           "B-Tree order `m`: `m·P_b + (m - 1)·(K + P_r) ≤ B`; B+ internal: `m·P_b + (m - 1)·K ≤ B`; B+ leaf: `L·(K + P_r) + P_b ≤ B`.",

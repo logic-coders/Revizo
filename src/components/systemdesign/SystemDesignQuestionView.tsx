@@ -106,7 +106,7 @@ function BottlenecksSection({ content }: { content: string }) {
     <div className="sd-bn-groups">
       {rejected.length > 0 && (
         <div className="sd-bn-group sd-bn-rejected">
-          <div className="sd-bn-group-title">🚫 Rejected Alternatives (Why Naive Designs Fail)</div>
+          <div className="sd-bn-group-title">Rejected Alternatives (Why Naive Designs Fail)</div>
           <ul className="sd-bn-list">
             {rejected.map((it, idx) => (
               <li key={idx} className="sd-bn-item">
@@ -120,7 +120,7 @@ function BottlenecksSection({ content }: { content: string }) {
 
       {failures.length > 0 && (
         <div className="sd-bn-group sd-bn-failure">
-          <div className="sd-bn-group-title">⚠️ Failure Modes &amp; Recovery</div>
+          <div className="sd-bn-group-title">Failure Modes &amp; Recovery</div>
           <ul className="sd-bn-list">
             {failures.map((it, idx) => (
               <li key={idx} className="sd-bn-item">
@@ -134,7 +134,7 @@ function BottlenecksSection({ content }: { content: string }) {
 
       {scale.length > 0 && (
         <div className="sd-bn-group sd-bn-scale">
-          <div className="sd-bn-group-title">📈 Next Bottleneck — What Breaks at 10× Load</div>
+          <div className="sd-bn-group-title">Next Bottleneck — What Breaks at 10× Load</div>
           <ul className="sd-bn-list">
             {scale.map((it, idx) => (
               <li key={idx} className="sd-bn-item">
@@ -213,8 +213,13 @@ export default function SystemDesignQuestionView({
   const unifiedHld = question.answer.unifiedHld;
   const unifiedLld = question.answer.unifiedLld;
   const isUnified = Boolean(unifiedHld || (question.answer.hldNetworkFlow && question.answer.classDiagram));
-  const isConcept = !isUnified && question.questionType === "Concept";
-  const isLld = !isUnified && !isConcept && Boolean(question.answer.classDiagram);
+  const isDesignPattern =
+    !isUnified &&
+    Boolean(question.answer.classDiagram) &&
+    /^(?:lld-(?:create|struct|behav)-|sd-lld-pat-)/.test(question.id);
+  const isConcept = !isUnified && !isDesignPattern && question.questionType === "Concept";
+  const isLld =
+    !isUnified && !isConcept && !isDesignPattern && Boolean(question.answer.classDiagram);
   const classDiagram = question.answer.classDiagram;
   const hldNetwork = question.answer.hldNetworkFlow;
   const followUps = question.answer.followUpQuestions || question.answer.theyMightAskNext || [];
@@ -238,6 +243,15 @@ export default function SystemDesignQuestionView({
         { id: "sd-sec-3", label: "3. How It Works & Visuals" },
         { id: "sd-sec-4", label: "4. Practical Example & Code" },
         { id: "sd-sec-5", label: "5. Advantages, Limitations & Use Cases" },
+      ]
+    : isDesignPattern
+    ? [
+        { id: "sd-sec-1", label: "1. Question & Production Challenge" },
+        { id: "sd-sec-2", label: "2. How This Pattern Is Best Fit" },
+        { id: "sd-sec-3", label: "3. Classes & Interfaces Needed" },
+        { id: "sd-sec-4", label: "4. Communication & UML Diagram" },
+        { id: "sd-sec-5", label: "5. Code Implementation" },
+        { id: "sd-sec-6", label: "6. Comparison, Trade-offs & Follow-ups" },
       ]
     : isLld
     ? [
@@ -269,7 +283,7 @@ export default function SystemDesignQuestionView({
     <article className="question-card" id={question.id}>
       {/* Top Question Header (DSA-style clean hierarchy) */}
       <div className="question-header" style={{ cursor: "default" }}>
-        <div className="question-number">{isConcept ? "📘" : `#${index + 1}`}</div>
+        <div className="question-number">{isConcept ? "C" : `#${index + 1}`}</div>
         <div className="question-title-area">
           <h1 className="question-title">{formatInlineText(question.question)}</h1>
           <div className="question-meta">
@@ -283,6 +297,8 @@ export default function SystemDesignQuestionView({
                 ? classDiagram
                   ? "LLD Concept"
                   : "HLD Concept"
+                : isDesignPattern
+                ? "Design Pattern (LLD)"
                 : isLld
                 ? "Low-Level Design (LLD)"
                 : "High-Level Design (HLD)"}
@@ -291,7 +307,7 @@ export default function SystemDesignQuestionView({
               <span className="ai-badge">{question.questionType}</span>
             )}
             {question.frequency >= 5 && (
-              <span className="most-asked-badge">🔥 Most Asked</span>
+              <span className="most-asked-badge">Most Asked</span>
             )}
             <span className="verified-date">✓ Verified {question.lastVerified}</span>
           </div>
@@ -484,14 +500,14 @@ export default function SystemDesignQuestionView({
                           className={`arch-tab-btn ${hldArchTab === "blueprint" ? "active" : ""}`}
                           onClick={() => setHldArchTab("blueprint")}
                         >
-                          🗺️ Multi-Zone Blueprint (Client · Edge · App · Data · Async · Monitoring)
+                          Multi-Zone Blueprint (Client · Edge · App · Data · Async · Monitoring)
                         </button>
                         <button
                           type="button"
                           className={`arch-tab-btn ${hldArchTab === "scaling" ? "active" : ""}`}
                           onClick={() => setHldArchTab("scaling")}
                         >
-                          📈 Traffic Scaling View (1K → 100K → 1M)
+                          Traffic Scaling View (1K → 100K → 1M)
                         </button>
                       </div>
                       {hldArchTab === "blueprint" ? (
@@ -744,40 +760,24 @@ export default function SystemDesignQuestionView({
                 </div>
               )}
               {classDiagram && (
-                <>
-                  <div className="sd-entity-grid">
-                    {classDiagram.classes.map((cls) => (
-                      <div key={cls.name} className="sd-entity-card dsa-depth-card">
-                        <div className="sd-entity-hdr">
-                          <span className="sd-entity-name">{cls.name}</span>
-                          {cls.stereotype && (
-                            <span className="sd-entity-stereo">«{cls.stereotype}»</span>
-                          )}
-                          {cls.patternTag && (
-                            <span className="dsa-pattern-chip">{cls.patternTag}</span>
-                          )}
-                        </div>
-                        {cls.description && (
-                          <p className="sd-entity-desc">{formatInlineText(cls.description)}</p>
+                <div className="sd-entity-grid">
+                  {classDiagram.classes.map((cls) => (
+                    <div key={cls.name} className="sd-entity-card dsa-depth-card">
+                      <div className="sd-entity-hdr">
+                        <span className="sd-entity-name">{cls.name}</span>
+                        {cls.stereotype && (
+                          <span className="sd-entity-stereo">«{cls.stereotype}»</span>
+                        )}
+                        {cls.patternTag && (
+                          <span className="dsa-pattern-chip">{cls.patternTag}</span>
                         )}
                       </div>
-                    ))}
-                  </div>
-                  <div className="sd-rel-list" style={{ marginTop: "14px" }}>
-                    {classDiagram.relationships.map((rel, idx) => (
-                      <div key={`${rel.from}-${rel.to}-${idx}`} className="sd-rel-row">
-                        <span className="sd-rel-from">{rel.from}</span>
-                        <span className={`sd-rel-type rel-${rel.type}`}>{rel.type}</span>
-                        <span className="sd-rel-to">{rel.to}</span>
-                        {(rel.label || rel.multiplicity) && (
-                          <span className="sd-rel-note">
-                            {[rel.label, rel.multiplicity].filter(Boolean).join(" · ")}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </>
+                      {cls.description && (
+                        <p className="sd-entity-desc">{formatInlineText(cls.description)}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
               )}
             </section>
 
@@ -789,6 +789,7 @@ export default function SystemDesignQuestionView({
                 <LLDClassDiagramComponent
                   diagram={classDiagram}
                   flowDiagram={question.answer.flowDiagram}
+                  diagramOnly
                 />
               )}
               {unifiedLld && (
@@ -918,7 +919,6 @@ export default function SystemDesignQuestionView({
             {/* CONCEPT 1. DIRECT DEFINITION & MENTAL MODEL */}
             <section id="sd-sec-1" className="answer-section answer-section-quick">
               <div className="answer-section-label">
-                <span className="answer-section-icon">📘</span>
                 1. Direct Definition &amp; Mental Model
               </div>
               <blockquote className="quick-answer-text">
@@ -935,7 +935,6 @@ export default function SystemDesignQuestionView({
             {/* CONCEPT 2. WHY IT IS NEEDED */}
             <section id="sd-sec-2" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🎯</span>
                 2. Why This Concept Is Needed
               </div>
               <FormattedText content={question.answer.whyItExists} />
@@ -944,7 +943,6 @@ export default function SystemDesignQuestionView({
             {/* CONCEPT 3. HOW IT WORKS STEP BY STEP & VISUALS */}
             <section id="sd-sec-3" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">⚙️</span>
                 3. How It Works — Step by Step
               </div>
               {question.answer.whatItIs && (
@@ -980,6 +978,7 @@ export default function SystemDesignQuestionView({
                   <LLDClassDiagramComponent
                     diagram={classDiagram}
                     flowDiagram={question.answer.flowDiagram}
+                    diagramOnly
                   />
                 </div>
               ) : question.answer.flowDiagram ? (
@@ -993,7 +992,6 @@ export default function SystemDesignQuestionView({
             {(Boolean(question.answer.codeDemo?.code?.trim()) || question.answer.comparisonTable) && (
               <section id="sd-sec-4" className="answer-section">
                 <div className="answer-section-label">
-                  <span className="answer-section-icon">💻</span>
                   4. Practical Example &amp; Comparison
                 </div>
                 {Boolean(question.answer.codeDemo?.code?.trim()) && question.answer.codeDemo && (
@@ -1023,7 +1021,6 @@ export default function SystemDesignQuestionView({
             {/* CONCEPT 5. ADVANTAGES, LIMITATIONS & REAL-WORLD USE CASES */}
             <section id="sd-sec-5" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🏭</span>
                 5. Advantages, Limitations &amp; Real-World Use Cases
               </div>
               <div className="dsa-vertical-stack">
@@ -1044,12 +1041,171 @@ export default function SystemDesignQuestionView({
               </div>
             </section>
           </>
+        ) : isDesignPattern && classDiagram ? (
+          <>
+            {/* PATTERN 1. QUESTION & PRODUCTION CHALLENGE */}
+            <section id="sd-sec-1" className="answer-section answer-section-quick">
+              <div className="answer-section-label">
+                1. Question &amp; Production Challenge
+              </div>
+              <blockquote className="quick-answer-text">
+                {formatInlineText(question.answer.quickAnswer)}
+              </blockquote>
+              <div className="dsa-intuition-card dsa-depth-card" style={{ marginTop: "12px" }}>
+                <div className="dsa-intuition-label">The Real Problem Without This Pattern</div>
+                <FormattedText content={question.answer.whyItExists} />
+              </div>
+            </section>
+
+            {/* PATTERN 2. HOW THIS DESIGN PATTERN IS THE BEST FIT */}
+            <section id="sd-sec-2" className="answer-section">
+              <div className="answer-section-label">
+                2. How This Design Pattern Is the Best Fit
+              </div>
+              {question.answer.mentalModel && (
+                <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "12px" }}>
+                  <div className="dsa-intuition-label">Core Idea in One Picture</div>
+                  <FormattedText content={question.answer.mentalModel} />
+                </div>
+              )}
+              {question.answer.whatItIs && (
+                <FormattedText content={question.answer.whatItIs} />
+              )}
+              {question.answer.internalWorking && (
+                <div className="dsa-intuition-card dsa-depth-card" style={{ marginTop: "12px" }}>
+                  <div className="dsa-intuition-label">Internal Mechanics</div>
+                  <FormattedText content={question.answer.internalWorking} />
+                </div>
+              )}
+            </section>
+
+            {/* PATTERN 3. CLASSES & INTERFACES NEEDED */}
+            <section id="sd-sec-3" className="answer-section">
+              <div className="answer-section-label">
+                3. Classes &amp; Interfaces Needed
+              </div>
+              {(() => {
+                const ifCount = classDiagram.classes.filter((c) => c.stereotype === "interface").length;
+                const absCount = classDiagram.classes.filter((c) => c.stereotype === "abstract").length;
+                const clsCount = classDiagram.classes.length - ifCount - absCount;
+                const parts: string[] = [];
+                if (ifCount > 0) parts.push(`${ifCount} interface${ifCount > 1 ? "s" : ""}`);
+                if (absCount > 0) parts.push(`${absCount} abstract class${absCount > 1 ? "es" : ""}`);
+                if (clsCount > 0) parts.push(`${clsCount} concrete class${clsCount > 1 ? "es" : ""}`);
+                return (
+                  <p style={{ margin: "0 0 12px", fontSize: "0.9rem", color: "var(--text-secondary)" }}>
+                    To solve this cleanly, we need <strong style={{ color: "var(--text-primary)" }}>{parts.join(", ")}</strong> ({classDiagram.classes.length} total):
+                  </p>
+                );
+              })()}
+              <div className="sd-entity-grid">
+                {classDiagram.classes.map((cls) => (
+                  <div key={cls.name} className="sd-entity-card dsa-depth-card">
+                    <div className="sd-entity-hdr">
+                      <span className="sd-entity-name">{cls.name}</span>
+                      {cls.stereotype && (
+                        <span className="sd-entity-stereo">«{cls.stereotype}»</span>
+                      )}
+                      {cls.patternTag && (
+                        <span className="dsa-pattern-chip">{cls.patternTag}</span>
+                      )}
+                    </div>
+                    {cls.description && (
+                      <p className="sd-entity-desc">{formatInlineText(cls.description)}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* PATTERN 4. HOW CLASSES & INTERFACES COMMUNICATE -> UML DIAGRAM */}
+            <section id="sd-sec-4" className="answer-section">
+              <div className="answer-section-label">
+                4. How Classes &amp; Interfaces Communicate → UML Diagram
+              </div>
+              <LLDClassDiagramComponent
+                diagram={classDiagram}
+                flowDiagram={question.answer.flowDiagram}
+                diagramOnly
+              />
+              {question.answer.flowDiagram && (
+                <div style={{ marginTop: "16px" }}>
+                  <FlowDiagram diagram={question.answer.flowDiagram} />
+                </div>
+              )}
+            </section>
+
+            {/* PATTERN 5. CODE IMPLEMENTATION */}
+            <section id="sd-sec-5" className="answer-section">
+              <div className="answer-section-label">
+                5. Code Implementation
+              </div>
+              <CodeBlock
+                code={question.answer.codeDemo.code}
+                language={question.answer.codeDemo.language}
+                explanation={question.answer.codeDemo.explanation}
+              />
+            </section>
+
+            {/* PATTERN 6. COMPARISON, TRADE-OFFS & FOLLOW-UPS */}
+            <section id="sd-sec-6" className="answer-section">
+              <div className="answer-section-label">
+                6. Comparison, Trade-offs &amp; Follow-ups
+              </div>
+              {question.answer.comparisonTable && (
+                <div style={{ marginBottom: "14px" }}>
+                  <TableView
+                    table={
+                      typeof question.answer.comparisonTable === "string"
+                        ? parseTableData(question.answer.comparisonTable, "table") || {
+                            headers: [],
+                            rows: [],
+                          }
+                        : question.answer.comparisonTable
+                    }
+                  />
+                </div>
+              )}
+              <div className="dsa-vertical-stack">
+                <div className="dsa-intuition-card dsa-depth-card">
+                  <div className="dsa-intuition-label">Design Trade-Offs</div>
+                  <FormattedText
+                    content={question.answer.tradeoffs || question.answer.tradeOffs || ""}
+                  />
+                </div>
+                <div className="dsa-intuition-card dsa-depth-card">
+                  <div className="dsa-intuition-label">Real-World Usage</div>
+                  <FormattedText
+                    content={
+                      question.answer.realWorldApplication || question.answer.usedInProduction
+                    }
+                  />
+                </div>
+              </div>
+              {takeaways.length > 0 && (
+                <div className="corecs-pc-card pc-adv dsa-depth-card" style={{ marginTop: "14px" }}>
+                  <h3>Key Interview Takeaways</h3>
+                  <ul className="corecs-bullet-list">
+                    {takeaways.map((t, i) => (
+                      <li key={i}>{formatInlineText(t)}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {followUps.length > 0 && (
+                <div className="followup-list" style={{ marginTop: "14px" }}>
+                  {followUps.map((fq, idx) => (
+                    <FollowUpItem key={idx} question={fq.question} answer={fq.answer} />
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
         ) : isLld && classDiagram ? (
           <>
             {/* LLD 1. UNDERSTAND REQUIREMENTS */}
             <section id="sd-sec-1" className="answer-section answer-section-quick">
               <div className="answer-section-label">
-                <span className="answer-section-icon">📋</span>
                 1. Understand Requirements
               </div>
               <blockquote className="quick-answer-text">
@@ -1064,7 +1220,6 @@ export default function SystemDesignQuestionView({
             {/* LLD 2. IDENTIFY CLASSES, INTERFACES & OBJECTS */}
             <section id="sd-sec-2" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🧩</span>
                 2. Identify Classes, Interfaces &amp; Objects
               </div>
               <div className="sd-entity-grid">
@@ -1095,57 +1250,36 @@ export default function SystemDesignQuestionView({
             {/* LLD 3. RESPONSIBILITIES & RELATIONSHIPS */}
             <section id="sd-sec-3" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🔗</span>
                 3. Responsibilities &amp; Relationships
               </div>
-              <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "12px" }}>
+              <div className="dsa-intuition-card dsa-depth-card">
                 <div className="dsa-intuition-label">Object Mental Model</div>
                 <FormattedText content={question.answer.mentalModel} />
               </div>
-              {classDiagram.relationships.length > 0 && (
-                <div className="sd-rel-list">
-                  {classDiagram.relationships.map((rel, rIdx) => (
-                    <div key={rIdx} className="sd-rel-row">
-                      <span className="sd-rel-from">{rel.from}</span>
-                      <span className={`sd-rel-type rel-${rel.type}`}>
-                        {rel.type}
-                      </span>
-                      <span className="sd-rel-to">{rel.to}</span>
-                      {rel.label && (
-                        <span className="sd-rel-note">
-                          — {rel.label}
-                          {rel.multiplicity ? ` [${rel.multiplicity}]` : ""}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
             </section>
 
             {/* LLD 4. INTERACTIVE UML CLASS DIAGRAM */}
             <section id="sd-sec-4" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">📐</span>
                 4. Interactive UML Class Diagram
               </div>
               <LLDClassDiagramComponent
                 diagram={classDiagram}
                 flowDiagram={question.answer.flowDiagram}
+                diagramOnly
               />
             </section>
 
             {/* LLD 5. DESIGN PATTERNS */}
             <section id="sd-sec-5" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🏗️</span>
                 5. Design Patterns &amp; Extensibility
               </div>
               <div className="pen-paper-patterns" style={{ marginBottom: "12px" }}>
                 {(question.answer.penPaperCode?.designPatterns || classDiagram.designPatterns).map(
                   (pat, idx) => (
                     <span key={idx} className="pattern-pill">
-                      🏷️ {pat}
+                      {pat}
                     </span>
                   )
                 )}
@@ -1164,7 +1298,6 @@ export default function SystemDesignQuestionView({
             {/* LLD 6. JAVA IMPLEMENTATION */}
             <section id="sd-sec-6" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">☕</span>
                 6. Java Implementation
               </div>
               {question.answer.penPaperCode ? (
@@ -1208,7 +1341,6 @@ export default function SystemDesignQuestionView({
             {/* LLD 7. DESIGN TRADE-OFFS & FOLLOW-UPS */}
             <section id="sd-sec-7" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">⚖️</span>
                 7. Design Trade-offs, Production &amp; Follow-ups
               </div>
               {question.answer.comparisonTable && (
@@ -1265,7 +1397,6 @@ export default function SystemDesignQuestionView({
             {/* HLD 1. UNDERSTAND REQUIREMENTS */}
             <section id="sd-sec-1" className="answer-section answer-section-quick">
               <div className="answer-section-label">
-                <span className="answer-section-icon">📋</span>
                 1. Understand Requirements (FR &amp; NFR)
               </div>
               <blockquote className="quick-answer-text">
@@ -1280,7 +1411,6 @@ export default function SystemDesignQuestionView({
             {/* HLD 2. BIRD'S-EYE VIEW */}
             <section id="sd-sec-2" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🗺️</span>
                 2. Bird&apos;s-Eye View (Architecture &amp; Components)
               </div>
               <div className="dsa-intuition-card dsa-depth-card" style={{ marginBottom: "14px" }}>
@@ -1292,7 +1422,7 @@ export default function SystemDesignQuestionView({
                   {hldNetwork.nodes.map((node) => (
                     <div key={node.id} className="sd-entity-card dsa-depth-card">
                       <div className="sd-entity-hdr">
-                        <span>{node.icon}</span>
+                        {node.icon && <span>{node.icon}</span>}
                         <span className="sd-entity-name">{node.name}</span>
                         <span className="dsa-pattern-chip">{node.tech}</span>
                       </div>
@@ -1309,7 +1439,6 @@ export default function SystemDesignQuestionView({
             {/* HLD 3. COMPONENT COMMUNICATION */}
             <section id="sd-sec-3" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🌐</span>
                 3. Component Communication &amp; Data Flow
               </div>
               {hldNetwork && <HLDArchitectureFlow network={hldNetwork} />}
@@ -1329,7 +1458,6 @@ export default function SystemDesignQuestionView({
             {/* HLD 4. SCALABILITY & DATA MODEL */}
             <section id="sd-sec-4" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">📈</span>
                 4. Scalability, Capacity &amp; Data Model
               </div>
               {question.answer.comparisonTable && (
@@ -1356,7 +1484,6 @@ export default function SystemDesignQuestionView({
             {/* HLD 5. RELIABILITY & AVAILABILITY */}
             <section id="sd-sec-5" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🛡️</span>
                 5. Reliability, Fault Tolerance &amp; Availability
               </div>
               <div className="dsa-intuition-card dsa-depth-card">
@@ -1372,7 +1499,6 @@ export default function SystemDesignQuestionView({
             {/* HLD 6. BOTTLENECKS & TRADE-OFFS */}
             <section id="sd-sec-6" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">⚖️</span>
                 6. Bottlenecks &amp; Trade-offs
               </div>
               <div className="dsa-intuition-card dsa-depth-card">
@@ -1386,7 +1512,6 @@ export default function SystemDesignQuestionView({
             {/* HLD 7. FUTURE IMPROVEMENTS & FOLLOW-UPS */}
             <section id="sd-sec-7" className="answer-section">
               <div className="answer-section-label">
-                <span className="answer-section-icon">🚀</span>
                 7. Future Improvements, Takeaways &amp; Follow-ups
               </div>
               {takeaways.length > 0 && (
@@ -1414,7 +1539,6 @@ export default function SystemDesignQuestionView({
         {question.answer.relatedTopics.length > 0 && (
           <div className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">🔗</span>
               Related Topics
             </div>
             <div className="related-topics-list">

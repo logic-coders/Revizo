@@ -110,10 +110,10 @@ record OrderFacade(MetricsClient client) {}`,
         title: "Spring Boot Startup Event Pipeline",
         subtitle: "Exact order of lifecycle events during `SpringApplication.run(...)`",
         steps: [
-          { step: 1, title: "ApplicationStartingEvent", desc: "Triggered immediately before listeners/banner/Environment exist", icon: "🚀" },
-          { step: 2, title: "ApplicationEnvironmentPreparedEvent", desc: "`application.yml` & profiles active (`EnvironmentPostProcessor` runs here)", icon: "📄" },
-          { step: 3, title: "Context Created + Refreshed", desc: "`ApplicationPreparedEvent` -> Bean instantiation -> Embedded Tomcat starts", icon: "⚙️" },
-          { step: 4, title: "ApplicationStartedEvent -> Runners -> ApplicationReadyEvent", desc: "Runners execute, then `ApplicationReadyEvent` signals Kubernetes/traffic readiness", icon: "✅", highlight: true }
+          { step: 1, title: "ApplicationStartingEvent", desc: "Triggered immediately before listeners/banner/Environment exist", icon: "" },
+          { step: 2, title: "ApplicationEnvironmentPreparedEvent", desc: "`application.yml` & profiles active (`EnvironmentPostProcessor` runs here)", icon: "" },
+          { step: 3, title: "Context Created + Refreshed", desc: "`ApplicationPreparedEvent` -> Bean instantiation -> Embedded Tomcat starts", icon: "" },
+          { step: 4, title: "ApplicationStartedEvent -> Runners -> ApplicationReadyEvent", desc: "Runners execute, then `ApplicationReadyEvent` signals Kubernetes/traffic readiness", icon: "", highlight: true }
         ]
       },
       codeDemo: {
@@ -662,10 +662,10 @@ public class AuthCryptoConfig {
         title: "Spring Batch Chunk-Oriented Transaction Loop",
         subtitle: "Each chunk commits atomically and updates `BATCH_STEP_EXECUTION` checkpoints",
         steps: [
-          { step: 1, title: "JobLauncher -> Job -> Step", desc: "Checks JobRepository for prior checkpoint / restart parameters", icon: "📋" },
-          { step: 2, title: "ItemReader (Cursor / Paging)", desc: "Streams 1 item at a time up to commit-interval `N` (e.g., 500)", icon: "📥" },
-          { step: 3, title: "ItemProcessor (Optional)", desc: "Validates/enriches item; returning `null` filters item out cleanly", icon: "⚙️" },
-          { step: 4, title: "ItemWriter + Single TX Commit", desc: "Batch-writes N items in 1 transaction; FaultTolerance skips/retries bad records", icon: "💾", highlight: true }
+          { step: 1, title: "JobLauncher -> Job -> Step", desc: "Checks JobRepository for prior checkpoint / restart parameters", icon: "" },
+          { step: 2, title: "ItemReader (Cursor / Paging)", desc: "Streams 1 item at a time up to commit-interval `N` (e.g., 500)", icon: "" },
+          { step: 3, title: "ItemProcessor (Optional)", desc: "Validates/enriches item; returning `null` filters item out cleanly", icon: "" },
+          { step: 4, title: "ItemWriter + Single TX Commit", desc: "Batch-writes N items in 1 transaction; FaultTolerance skips/retries bad records", icon: "", highlight: true }
         ]
       },
       codeDemo: {

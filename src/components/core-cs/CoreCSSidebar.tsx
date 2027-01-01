@@ -125,15 +125,17 @@ export default function CoreCSSidebar({
 
           <div className="sidebar-header-top">
             <div className="sidebar-subject-info">
-              <div
-                className="sidebar-subject-icon"
-                style={{
-                  background: `${subject.color}18`,
-                  borderColor: `${subject.color}40`,
-                }}
-              >
-                {subject.icon}
-              </div>
+              {subject.icon && (
+                <div
+                  className="sidebar-subject-icon"
+                  style={{
+                    background: `${subject.color}18`,
+                    borderColor: `${subject.color}40`,
+                  }}
+                >
+                  {subject.icon}
+                </div>
+              )}
               <div style={{ minWidth: 0 }}>
                 <div className="sidebar-subject-name">{subject.shortTitle}</div>
                 <div className="sidebar-subject-count">

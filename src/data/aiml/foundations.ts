@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const aiMlFoundationsCategory: Category = {
   id: "core-ml",
   title: "1. AI & ML Foundations",
-  icon: "🧮",
+  icon: "",
   subTopics: [
     {
       id: "ml-basics",

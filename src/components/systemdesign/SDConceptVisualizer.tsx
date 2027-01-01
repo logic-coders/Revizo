@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { SDTopologyNode, SDTopologyStep, SDVisualDiagram } from "@/types";
 import { formatInlineText } from "@/components/FormattedText";
+import { FiPause, FiPlay, FiSkipBack, FiSkipForward } from "react-icons/fi";
 
 interface SDConceptVisualizerProps {
   diagram: SDVisualDiagram;
@@ -256,7 +257,19 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               }
             }}
           >
-            {isPlaying ? "⏸ Pause" : stepIdx >= totalSteps - 1 ? "▶ Replay" : "▶ Play"}
+            {isPlaying ? (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                <FiPause size={12} /> Pause
+              </span>
+            ) : stepIdx >= totalSteps - 1 ? (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                <FiPlay size={12} /> Replay
+              </span>
+            ) : (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                <FiPlay size={12} /> Play
+              </span>
+            )}
           </button>
           <button
             type="button"
@@ -266,8 +279,9 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               setIsPlaying(false);
               setStepIdx((i) => Math.max(0, i - 1));
             }}
+            style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
           >
-            ⏮ Prev
+            <FiSkipBack size={12} /> Prev
           </button>
           <button
             type="button"
@@ -277,8 +291,9 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
               setIsPlaying(false);
               setStepIdx((i) => Math.min(totalSteps - 1, i + 1));
             }}
+            style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
           >
-            Next ⏭
+            Next <FiSkipForward size={12} />
           </button>
           <button
             type="button"
@@ -566,13 +581,15 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                     stroke={isAct ? "#38bdf8" : "#334155"}
                     strokeWidth={isAct ? 2.2 : 1.2}
                   />
-                  <text x={28} y={cy + 5} fontSize="15">
-                    {st.actorIcon}
-                  </text>
+                  {st.actorIcon && (
+                    <text x={28} y={cy + 5} fontSize="15">
+                      {st.actorIcon}
+                    </text>
+                  )}
                   {actorLines.map((ln, lIdx) => (
                     <text
                       key={`a-${lIdx}`}
-                      x={52}
+                      x={st.actorIcon ? 52 : 28}
                       y={actorTextStartY + lIdx * 13}
                       fontSize="11"
                       fontWeight="700"
@@ -1281,7 +1298,7 @@ export default function SDConceptVisualizer({ diagram }: SDConceptVisualizerProp
                 {data.nodes.map((n, nIdx) => (
                   <React.Fragment key={nIdx}>
                     <div className="sd-split-node">
-                      <span className="sd-split-icon">{n.icon}</span>
+                      {n.icon && <span className="sd-split-icon">{n.icon}</span>}
                       <div>
                         <div className="sd-split-node-lbl">{n.label}</div>
                         {n.sub && <div className="sd-split-node-sub">{n.sub}</div>}

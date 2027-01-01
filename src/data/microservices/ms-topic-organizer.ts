@@ -29,6 +29,9 @@ const MS_TOPIC_TITLE_OVERRIDES: Record<string, string> = {
   "ms-ops-6": "Microservices Testing Pyramid (Unit, Testcontainers, Contract Tests)",
   "ms-com-3": "End-to-End Distributed Tracing & Tail-Based Sampling",
   "ms-data-10": "Saga Isolation & Semantic Locks (Preventing Dirty Reads & Lost Updates)",
+  "ms-modern-gateway-mesh": "Kubernetes Gateway API & Istio Ambient Mesh (vs ingress-nginx)",
+  "ms-modern-virtual-threads": "Java 25 Virtual Threads & Spring Boot 4.0 (vs WebFlux)",
+  "ms-modern-ai-gateway": "AI / LLM Gateway & Agentic Microservices in Production",
 };
 
 export function enhanceMicroservicesCategories(categories: Category[]): Category[] {

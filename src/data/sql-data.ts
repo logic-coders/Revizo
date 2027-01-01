@@ -82,7 +82,7 @@ export const sqlModules: SubjectModule[] = [
     title: "Top 10 Most Asked SQL Questions",
     description:
       "Nth Highest Salary, WHERE vs HAVING, Joins Matrix, DELETE/TRUNCATE/DROP, RANK vs DENSE_RANK, Duplicates, Clustered Indexes, UNION, LAG/LEAD & ACID Isolation",
-    icon: "🔥",
+    icon: "",
     categories: [sqlTop10Category],
   },
   {
@@ -90,7 +90,7 @@ export const sqlModules: SubjectModule[] = [
     title: "SQL Execution & Fundamentals",
     description:
       "Logical Query Processing Order, Keys & Constraints, Three-Valued NULL Logic, NOT IN vs NOT EXISTS & Data Types",
-    icon: "📐",
+    icon: "",
     categories: [sqlFundamentalsCategory],
   },
   {
@@ -98,7 +98,7 @@ export const sqlModules: SubjectModule[] = [
     title: "Joins, Aggregations & Data Modeling",
     description:
       "Self Joins, Physical Join Algorithms (Hash/Merge/Nested Loop), Semi/Anti Joins, ROLLUP/CUBE, LATERAL, Normalization (1NF–BCNF) & Denormalization",
-    icon: "🔗",
+    icon: "",
     categories: [cleanedJoinsAggregationsCategory],
   },
   {
@@ -106,7 +106,7 @@ export const sqlModules: SubjectModule[] = [
     title: "Window Functions & Analytical Coding",
     description:
       "Running Totals, Window Frames (ROWS vs RANGE), Top-N per Group, Islands & Gaps Streaks, Rolling Retention Cohorts & Pivoting",
-    icon: "📊",
+    icon: "",
     categories: [cleanedWindowCategory],
   },
   {
@@ -114,7 +114,7 @@ export const sqlModules: SubjectModule[] = [
     title: "Indexing, Partitioning & Query Tuning",
     description:
       "B-Tree Leftmost Prefix, SARGable Queries, Covering Indexes, GIN/GiST/BRIN, EXPLAIN ANALYZE, Partial Indexes & Declarative Table Partitioning",
-    icon: "⚡",
+    icon: "",
     categories: [cleanedPerformanceCategory],
   },
   {
@@ -122,7 +122,7 @@ export const sqlModules: SubjectModule[] = [
     title: "Transactions, MVCC, Locking & Database Objects",
     description:
       "WAL & ACID, Optimistic vs Pessimistic Locking, Deadlocks, SKIP LOCKED Queues, CTEs vs Temp Tables & Materialized Views",
-    icon: "🗄️",
+    icon: "",
     categories: [cleanedTransactionsCategory],
   },
 ];

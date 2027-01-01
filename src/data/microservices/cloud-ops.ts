@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const cloudOpsCategory: Category = {
   id: "ms-cloud-ops",
   title: "Observability, Testing & Kubernetes Ops",
-  icon: "🚀",
+  icon: "",
   subTopics: [
     {
       id: "distributed-tracing",
@@ -30,20 +30,20 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🚪",
+                  icon: "",
                   title: "Step 1: Gateway Creates Root Trace (traceId=4bf9, spanA)",
                   desc: "Injects HTTP header `traceparent: 00-4bf9-spanA-01`"
                 },
                 {
                   step: 2,
-                  icon: "🧩",
+                  icon: "",
                   title: "Step 2: Order Service Starts Child Span (spanB)",
                   desc: "Logs auto-include `[order-service, 4bf9, spanB]` via MDC",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "💳",
+                  icon: "",
                   title: "Step 3: Payment Service Starts Grandchild Span (spanC) + SQL Span",
                   desc: "All spans merge in Jaeger/Tempo showing exact time per step"
                 }
@@ -111,13 +111,13 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📨",
+                  icon: "",
                   title: "Step 1: Inject `traceparent` Into Kafka Headers & Async Executors",
                   desc: "TaskDecorator copies ThreadLocal context cleanly across background threads"
                 },
                 {
                   step: 2,
-                  icon: "📥",
+                  icon: "",
                   title: "Step 2: OTel Collector Buffers Complete Trace Spans (~30s)",
                   desc: "Inspects final status and latency across all 15+ hops together",
                   highlight: true
@@ -134,7 +134,7 @@ export const cloudOpsCategory: Category = {
                     steps: [
                       {
                         step: "E1",
-                        icon: "🔥",
+                        icon: "",
                         title: "Save Complete 15-Hop Flame Graph to Tempo/Jaeger",
                         desc: "Shows exact failing span, SQL query, or slow queue delay"
                       }
@@ -143,12 +143,12 @@ export const cloudOpsCategory: Category = {
                   {
                     label: "Healthy & Fast (200 OK)",
                     color: "green",
-                    badgeText: "⚖️ KEEP ONLY 1%",
+                    badgeText: "KEEP ONLY 1%",
                     description: "Saves 99% storage cost",
                     steps: [
                       {
                         step: "H1",
-                        icon: "📉",
+                        icon: "",
                         title: "Drop 99% of Repetitive Success Traces",
                         desc: "Metrics still count every healthy request for alerts!"
                       }
@@ -217,20 +217,20 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📈",
+                  icon: "",
                   title: "Step 1: Metrics Alert Fires (RED: Error Rate or p99 Latency Spike)",
                   desc: "Prometheus scrapes /actuator/prometheus -> PagerDuty alerts on checkout 5xx > 2%"
                 },
                 {
                   step: 2,
-                  icon: "🔍",
+                  icon: "",
                   title: "Step 2: Trace Waterfall Pinpoints Exact Bottleneck Hop",
                   desc: "OpenTelemetry flame graph highlights Inventory DB query taking 4.2s",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "📜",
+                  icon: "",
                   title: "Step 3: Filter JSON Logs by `traceId` for Exact Exception Context",
                   desc: "Structured Logback JSON reveals exact payload, SQL error & line number"
                 }
@@ -295,7 +295,7 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🏷️",
+                  icon: "",
                   title: "Step 1: Classify Request Metadata by Cardinality",
                   desc: "Check whether field has 10 values (`status`) vs 10 million values (`orderId`)"
                 }
@@ -311,7 +311,7 @@ export const cloudOpsCategory: Category = {
                     steps: [
                       {
                         step: "M1",
-                        icon: "📈",
+                        icon: "",
                         title: "Attach to Micrometer Counter / Timer Tags",
                         desc: "Powers instant Prometheus latency & 5xx threshold alerts"
                       }
@@ -325,7 +325,7 @@ export const cloudOpsCategory: Category = {
                     steps: [
                       {
                         step: "L1",
-                        icon: "📜",
+                        icon: "",
                         title: "Put in Span Attributes & JSON MDC Logs",
                         desc: "Query instantly in Loki/ELK/Tempo without blowing Prometheus RAM"
                       }
@@ -402,13 +402,13 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📦",
+                  icon: "",
                   title: "Step 1: New v2 Pods Pass Startup & Readiness Probes First",
                   desc: "Traffic stays safely on v1 until v2 DB pools and caches finish warming"
                 },
                 {
                   step: 2,
-                  icon: "⏳",
+                  icon: "",
                   title: "Step 2: Old v1 Pod Runs preStop `sleep 5s` While LB Deregisters IP",
                   desc: "Prevents load balancers from sending new packets after Tomcat starts closing",
                   highlight: true
@@ -420,12 +420,12 @@ export const cloudOpsCategory: Category = {
                   {
                     label: "New External Requests",
                     color: "amber",
-                    badgeText: "🔀 ROUTE ONLY TO v2",
+                    badgeText: "ROUTE ONLY TO v2",
                     description: "Gateway / LB directs to healthy v2 pods",
                     steps: [
                       {
                         step: "N1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Draining Pod Refuses Brand-New Traffic",
                         desc: "Zero mid-flight connection interruptions"
                       }
@@ -439,7 +439,7 @@ export const cloudOpsCategory: Category = {
                     steps: [
                       {
                         step: "F1",
-                        icon: "✅",
+                        icon: "",
                         title: "Completes Requests -> Closes DB Pools -> Exits 0",
                         desc: "Keep K8s `terminationGracePeriodSeconds` (e.g. 45s) > Spring timeout (30s)!"
                       }
@@ -509,7 +509,7 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🚀",
+                  icon: "",
                   title: "Step 1: Startup Probe Allows Slow Boot / Flyway Migrations",
                   desc: "Disables Readiness & Liveness checks until app finishes booting"
                 }
@@ -520,12 +520,12 @@ export const cloudOpsCategory: Category = {
                   {
                     label: "Readiness Fails (/health/readiness -> 503)",
                     color: "amber",
-                    badgeText: "🚦 PULL FROM LOAD BALANCER",
+                    badgeText: "PULL FROM LOAD BALANCER",
                     description: "Include Postgres / Redis / Kafka checks here!",
                     steps: [
                       {
                         step: "R1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Stops Routing Traffic Without Killing Pod",
                         desc: "Once dependency reconnects cleanly, Kubernetes resumes traffic seamlessly"
                       }
@@ -534,12 +534,12 @@ export const cloudOpsCategory: Category = {
                   {
                     label: "Liveness Fails (/health/liveness -> 503)",
                     color: "red",
-                    badgeText: "💥 KILL & RESTART POD",
+                    badgeText: "KILL & RESTART POD",
                     description: "Keep 100% internal to JVM state only!",
                     steps: [
                       {
                         step: "L1",
-                        icon: "⚠️",
+                        icon: "",
                         title: "NEVER Wire External Databases Inside Liveness!",
                         desc: "Restarting 50 healthy JVM pods won't fix a slow Postgres server!"
                       }
@@ -607,20 +607,20 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "⚡",
+                  icon: "",
                   title: "Step 1: Domain Unit Tests (Zero Spring Boot, Runs in < 2s)",
                   desc: "Covers 70% of pure business logic & edge cases"
                 },
                 {
                   step: 2,
-                  icon: "🐳",
+                  icon: "",
                   title: "Step 2: Service Integration Tests With Real Postgres/Kafka Containers",
                   desc: "Testcontainers + WireMock validates queries & Spring wiring cleanly",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "🤝",
+                  icon: "",
                   title: "Step 3: Pact Contract Verification + 2% Critical E2E Smoke",
                   desc: "Proves cross-service compatibility independently before deploy!"
                 }
@@ -686,20 +686,20 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🚀",
+                  icon: "",
                   title: "Step 1: Deploy Code Safely to Prod Behind Flag = FALSE (Trunk-Based)",
                   desc: "Zero impact on customers; eliminates giant 3-week merge conflicts"
                 },
                 {
                   step: 2,
-                  icon: "🕵️",
+                  icon: "",
                   title: "Step 2: Flip Flag for Internal Staff / Dark Shadow Reads",
                   desc: "Proves latency, DB load & output accuracy under live production data",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "🎛️",
+                  icon: "",
                   title: "Step 3: Gradual Rollout (`5% -> 50% -> 100%`) OR 1-Sec Kill Switch",
                   desc: "Disable instantly via Flag UI if error metrics blip — zero CI redeploy needed!"
                 }
@@ -765,7 +765,7 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🌍",
+                  icon: "",
                   title: "Step 1: Global Geo-DNS / CloudFront Routes Customer Requests",
                   desc: "Checks regional health endpoints continuously (`Route 53 / Cloudflare`)"
                 }
@@ -781,7 +781,7 @@ export const cloudOpsCategory: Category = {
                     steps: [
                       {
                         step: "P1",
-                        icon: "🔁",
+                        icon: "",
                         title: "Region A Crashes -> Promote Region B Replica -> Flip DNS",
                         desc: "Brief failover RTO (1–10 min); tiny async RPO (seconds) unless sync"
                       }
@@ -795,7 +795,7 @@ export const cloudOpsCategory: Category = {
                     steps: [
                       {
                         step: "A1",
-                        icon: "⚡",
+                        icon: "",
                         title: "Both Regions Serve Writes Locally & Sync Safely",
                         desc: "Requires home-region routing or distributed consensus / CRDTs"
                       }
@@ -848,14 +848,14 @@ export const cloudOpsCategory: Category = {
           question: "How do Progressive Delivery, Configuration Drift Prevention & Automated Canary Rollbacks work (Argo Rollouts)?",
           difficulty: "Medium",
           frequency: 4,
-          lastVerified: "2026-11-28",
+          lastVerified: "2027-01-01",
           answer: {
             quickAnswer:
               "Progressive Delivery automates Canary rollouts using live metrics instead of manual guesswork. Argo Rollouts shifts 5% of traffic to `v2`, checks Prometheus error and latency gates every minute, promotes if healthy, or rolls back to 0% automatically—while GitOps prevents configuration drift.",
             mentalModel:
               "• **Traditional CI/CD**: Rolling out a new car model to 100% of highways at once and waiting for customer complaints.\n• **GitOps + Progressive Delivery**: Putting 5 test cars on the road with live dashcam sensors (**Prometheus Analysis**); if engine temperature ticks up even slightly, autopilot pulls them back into the garage in seconds while 95% of drivers remain unaffected.",
             whatItIs:
-              "**4-Step GitOps + Automated Canary Progressive Delivery Loop:**\n1. **Git as the Single Source of Truth (Stops Drift)**: Engineers never run manual `kubectl edit` hotfixes in production. A GitOps controller (**ArgoCD / Flux**) continuously reconciles cluster state back to signed Git manifests.\n2. **Shift a Small Canary Slice (`5%` Traffic)**: Argo Rollouts spins up minimal `v2` pods and directs Ingress or Istio to route strictly `5%` of live traffic to `v2`.\n3. **Query Prometheus Metric Gates (`AnalysisTemplate`)**: Every 60 seconds, Argo checks `v2` against baseline `v1` (`http_5xx_rate < 1%` and `p99 < 400ms`).\n4. **Auto-Promote or Auto-Rollback**: If checks pass across multiple windows, traffic steps up (`25% -> 50% -> 100%`). The instant metrics regress, Argo resets Canary weight to `0%` automatically and alerts the team.",
+              "**4-Step GitOps + Automated Canary Progressive Delivery Loop:**\n1. **Git as the Single Source of Truth (Stops Drift)**: Engineers never run manual `kubectl edit` hotfixes in production. A GitOps controller (**ArgoCD / Flux**) continuously reconciles cluster state back to signed Git manifests.\n2. **Shift a Small Canary Slice (`5%` Traffic)**: Argo Rollouts spins up minimal `v2` pods and directs **Kubernetes Gateway API (`HTTPRoute`)** or Istio to route strictly `5%` of live traffic to `v2`.\n3. **Query Prometheus Metric Gates (`AnalysisTemplate`)**: Every 60 seconds, Argo checks `v2` against baseline `v1` (`http_5xx_rate < 1%` and `p99 < 400ms`).\n4. **Auto-Promote or Auto-Rollback**: If checks pass across multiple windows, traffic steps up (`25% -> 50% -> 100%`). The instant metrics regress, Argo resets Canary weight to `0%` automatically and alerts the team.",
             whyItExists:
               "Human operators rarely catch a subtle 1% error increase within 60 seconds during a Friday deploy, while manual `kubectl edit` hotfixes create Configuration Drift between environments that causes unexpected crashes on future restarts.",
             flowDiagram: {
@@ -864,13 +864,13 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🗂️",
+                  icon: "",
                   title: "Step 1: Merged Git Manifest -> ArgoCD Syncs Desired Cluster State",
                   desc: "Reverts any unauthorized manual prod cluster tweaks automatically (0 drift!)"
                 },
                 {
                   step: 2,
-                  icon: "🧪",
+                  icon: "",
                   title: "Step 2: Argo Rollouts Shifts `5%` Canary -> Evaluates Prometheus RED Metrics",
                   desc: "Checks error % and p99 latency continuously every 60 seconds",
                   highlight: true
@@ -887,7 +887,7 @@ export const cloudOpsCategory: Category = {
                     steps: [
                       {
                         step: "P1",
-                        icon: "🚀",
+                        icon: "",
                         title: "Scales Out v2 Cleanly & Retires Old v1 Pods",
                         desc: "Zero human babysitting required across safe deploys!"
                       }
@@ -896,12 +896,12 @@ export const cloudOpsCategory: Category = {
                   {
                     label: "Anomaly Detected (`5xx > 1%` or High Latency)",
                     color: "red",
-                    badgeText: "↩️ AUTO-ABORT & ROLLBACK (0%)",
+                    badgeText: "↩ AUTO-ABORT & ROLLBACK (0%)",
                     description: "95% of users never noticed the bug!",
                     steps: [
                       {
                         step: "R1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Resets Canary Weight to `0%` Immediately",
                         desc: "Opens alert on PR commit without triggering a P1 global outage"
                       }
@@ -970,26 +970,26 @@ export const cloudOpsCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🌿",
+                  icon: "",
                   title: "Step 1: Short-Lived PR -> `main` (Trunk-Based)",
                   desc: "Build + JUnit 5 Unit Tests + SonarQube Quality Gate (< 2 min)"
                 },
                 {
                   step: 2,
-                  icon: "🐳",
+                  icon: "",
                   title: "Step 2: Testcontainers Integration Suite",
                   desc: "Real Postgres & Kafka containers verify Flyway + serialization"
                 },
                 {
                   step: 3,
-                  icon: "🛡️",
+                  icon: "",
                   title: "Step 3: Multi-Stage Docker Build + Trivy CVE Scan",
                   desc: "Distroless JRE image tagged with Git SHA; blocks CRITICAL CVEs",
                   highlight: true
                 },
                 {
                   step: 4,
-                  icon: "🚀",
+                  icon: "",
                   title: "Step 4: Push Registry + GitOps Canary Deploy (5% -> 100%)",
                   desc: "Argo Rollouts monitors RED metrics & auto-aborts on error spike"
                 }

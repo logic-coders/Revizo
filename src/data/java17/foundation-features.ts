@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const java17FoundationCategory: Category = {
   id: "java17-java9-11-foundation",
   title: "Java 9–11 LTS Foundation",
-  icon: "🏛️",
+  icon: "",
   subTopics: [
     {
       id: "local-variable-inference",
@@ -57,7 +57,7 @@ export const java17FoundationCategory: Category = {
             whyItExists: "Allowing `var` on fields or method return types would silently change a library's public API contract whenever a developer refactored an internal implementation, breaking downstream callers and binary compatibility.",
             codeDemo: {
               language: "java",
-              code: "public class VarRules {\n    // ❌ FORBIDDEN: Class fields cannot use var\n    // private var count = 10; \n\n    // ❌ FORBIDDEN: Method parameters and return types cannot use var\n    // public var calculate(var x) { return x * 2; }\n\n    public void validUsage() {\n        // ✅ ALLOWED: Local variable with initializer\n        var count = 10;\n\n        // ✅ ALLOWED: Enhanced for loop\n        for (var name : List.of(\"Alice\", \"Bob\")) {\n            System.out.println(name);\n        }\n\n        // ✅ ALLOWED: Try-with-resources\n        try (var br = new BufferedReader(new StringReader(\"hello\"))) {\n            System.out.println(br.readLine());\n        } catch (IOException e) {}\n\n        // ❌ FORBIDDEN: Cannot initialize to null without type\n        // var empty = null; // Compiler cannot infer type!\n    }\n}",
+              code: "public class VarRules {\n    // ✗ FORBIDDEN: Class fields cannot use var\n    // private var count = 10; \n\n    // ✗ FORBIDDEN: Method parameters and return types cannot use var\n    // public var calculate(var x) { return x * 2; }\n\n    public void validUsage() {\n        // ✓ ALLOWED: Local variable with initializer\n        var count = 10;\n\n        // ✓ ALLOWED: Enhanced for loop\n        for (var name : List.of(\"Alice\", \"Bob\")) {\n            System.out.println(name);\n        }\n\n        // ✓ ALLOWED: Try-with-resources\n        try (var br = new BufferedReader(new StringReader(\"hello\"))) {\n            System.out.println(br.readLine());\n        } catch (IOException e) {}\n\n        // ✗ FORBIDDEN: Cannot initialize to null without type\n        // var empty = null; // Compiler cannot infer type!\n    }\n}",
               explanation: "The compiler accepts var in local declarations, loops, and try-with-resources where the initializer gives an unambiguous type, and rejects fields, signatures, and bare null initializers."
             },
             tradeoffs: "• Advantages: Keeps API boundaries explicit while removing ceremony inside method bodies.\n• Limitations: Cannot infer array initializers like var nums = {1, 2} or lambdas like var fn = x -> x + 1 without an explicit type.",
@@ -197,7 +197,7 @@ export const java17FoundationCategory: Category = {
             whyItExists: "Using `var` indiscriminately turns code reviews into guessing games where teammates cannot tell whether a variable is a `List`, an `Optional`, or a domain object without jumping to method definitions.",
             codeDemo: {
               language: "java",
-              code: "// ✅ GOOD USE: Type is explicitly obvious from constructor\nvar connection = new DatabaseConnection();\nvar employees = new HashMap<String, Employee>();\n\n// ✅ GOOD USE: Type is clear in enhanced for-loop\nfor (var entry : employees.entrySet()) {\n    System.out.println(entry.getKey() + \": \" + entry.getValue());\n}\n\n// ❌ POOR USE: Reader has NO idea what 'data' is without inspecting external code!\n// var data = service.query(); // Is it a List? Optional? Custom DTO?\n\n// ✅ BETTER: Explicit type aids readability\nQueryResult data = service.query();",
+              code: "// ✓ GOOD USE: Type is explicitly obvious from constructor\nvar connection = new DatabaseConnection();\nvar employees = new HashMap<String, Employee>();\n\n// ✓ GOOD USE: Type is clear in enhanced for-loop\nfor (var entry : employees.entrySet()) {\n    System.out.println(entry.getKey() + \": \" + entry.getValue());\n}\n\n// ✗ POOR USE: Reader has NO idea what 'data' is without inspecting external code!\n// var data = service.query(); // Is it a List? Optional? Custom DTO?\n\n// ✓ BETTER: Explicit type aids readability\nQueryResult data = service.query();",
               explanation: "When the right-hand side uses a constructor or clear collection entry, var reduces clutter; when a method name like service.query() hides the return type, an explicit QueryResult type makes reviews clearer."
             },
             tradeoffs: "• Advantages: Less visual clutter and cleaner alignment for long generic types.\n• Limitations: Reduces readability on GitHub/PR diffs when the initializer does not reveal the type or when numeric literals infer int instead of long/double.",

@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const java8CollectorsCategory: Category = {
   id: "java8-collectors",
   title: "Collectors & Aggregations",
-  icon: "📦",
+  icon: "",
   subTopics: [
     {
       id: "collectors-basics",
@@ -27,13 +27,13 @@ export const java8CollectorsCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "🥣",
+                  "icon": "",
                   "title": "1. supplier() Creates Fresh Container(s) A",
                   "desc": "e.g., `ArrayList::new` or `HashMap::new` (one per worker in parallel mode)"
                 },
                 {
                   "step": 2,
-                  "icon": "➕",
+                  "icon": "+",
                   "title": "2. accumulator() Folds Elements Into Container A",
                   "desc": "Calls `list.add(item)` / `map.put(...)` safely in thread confinement",
                   "highlight": true
@@ -50,7 +50,7 @@ export const java8CollectorsCategory: Category = {
                     "steps": [
                       {
                         "step": "3S",
-                        "icon": "🏁",
+                        "icon": "",
                         "title": "4. finisher() Converts A -> R",
                         "desc": "Identity transform or unmodifiable wrap"
                       }
@@ -64,7 +64,7 @@ export const java8CollectorsCategory: Category = {
                     "steps": [
                       {
                         "step": "3P",
-                        "icon": "🔀",
+                        "icon": "",
                         "title": "combiner() Merges Left & Right Containers",
                         "desc": "Then runs finisher() once on the combined container"
                       }

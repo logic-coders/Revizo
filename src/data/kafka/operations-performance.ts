@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const kafkaOperationsPerformanceCategory: Category = {
   id: "kf-operations",
   title: "Operations & Performance",
-  icon: "📊",
+  icon: "",
   subTopics: [
     {
       id: "consumer-lag",
@@ -39,7 +39,7 @@ export const kafkaOperationsPerformanceCategory: Category = {
               "Growing consumer lag makes downstream views stale and breaks real-time SLAs for fraud checks, notifications, and order status updates. If lag lasts longer than the topic's retention period (such as 7 days), Kafka deletes unread messages from disk before your service ever processes them.",
             codeDemo: {
               language: "java",
-              code: "// Batch Processing Configuration to Squelch Consumer Lag (application.yml)\n// spring:\n//   kafka:\n//     consumer:\n//       max-poll-records: 500 # Fetch up to 500 records per poll\n//       properties:\n//         max.poll.interval.ms: 300000 # 5 minutes\n\n@Component\npublic class HighThroughputBatchConsumer {\n    private final OrderBatchRepository batchRepository;\n\n    // Consuming batches of 500 records simultaneously instead of 1-by-1\n    @KafkaListener(topics = \"orders\", groupId = \"fast-batch-group\", batch = \"true\")\n    public void consumeBatch(List<ConsumerRecord<String, OrderEvent>> records, Acknowledgment ack) {\n        List<OrderEntity> entities = records.stream()\n            .map(r -> convertToEntity(r.value()))\n            .toList();\n\n        // 1 single database batch insert instead of 500 individual roundtrips!\n        batchRepository.saveAllInBatch(entities);\n\n        // Commit offset for the entire batch\n        ack.acknowledge();\n    }\n}",
+              code: "// Batch Processing Configuration to Squelch Consumer Lag (application.yml)\n// spring:\n// kafka:\n// consumer:\n// max-poll-records: 500 # Fetch up to 500 records per poll\n// properties:\n// max.poll.interval.ms: 300000 # 5 minutes\n\n@Component\npublic class HighThroughputBatchConsumer {\n    private final OrderBatchRepository batchRepository;\n\n    // Consuming batches of 500 records simultaneously instead of 1-by-1\n    @KafkaListener(topics = \"orders\", groupId = \"fast-batch-group\", batch = \"true\")\n    public void consumeBatch(List<ConsumerRecord<String, OrderEvent>> records, Acknowledgment ack) {\n        List<OrderEntity> entities = records.stream()\n            .map(r -> convertToEntity(r.value()))\n            .toList();\n\n        // 1 single database batch insert instead of 500 individual roundtrips!\n        batchRepository.saveAllInBatch(entities);\n\n        // Commit offset for the entire batch\n        ack.acknowledge();\n    }\n}",
               explanation: "Configures Spring Kafka in batch mode (`batch = \"true\"`) so 500 messages are saved in a single bulk database write instead of 500 separate network round-trips."
             },
             tradeoffs:
@@ -149,7 +149,7 @@ export const kafkaOperationsPerformanceCategory: Category = {
               "Without a structured triage order, engineers waste critical incident minutes tuning Kafka broker settings when the real bottleneck is a missing database index, exhausted connection pool, or undersized HTTP timeout in the consumer.",
             codeDemo: {
               language: "java",
-              code: "// Production Troubleshooting Script / CLI Reference:\n\n// 1. Describe Consumer Group Lag:\n// kafka-consumer-groups.sh --bootstrap-server kafka:9092 \\\n//     --group payment-processors --describe\n\n// Output analysis:\n// TOPIC        PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG    CONSUMER-ID\n// payments     0          10450           10450           0      consumer-1-pod-a\n// payments     1          8200            14200           6000   consumer-2-pod-b (LAGGING!)\n// payments     2          12000           12000           0      consumer-3-pod-c\n\n// 2. Identify thread blocking on pod-b:\n// jstack <pid> | grep -A 10 \"kafka-coordinator-heartbeat-thread\"",
+              code: "// Production Troubleshooting Script / CLI Reference:\n\n// 1. Describe Consumer Group Lag:\n// kafka-consumer-groups.sh --bootstrap-server kafka:9092 \\\n// --group payment-processors --describe\n\n// Output analysis:\n// TOPIC        PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG    CONSUMER-ID\n// payments     0          10450           10450           0      consumer-1-pod-a\n// payments     1          8200            14200           6000   consumer-2-pod-b (LAGGING!)\n// payments     2          12000           12000           0      consumer-3-pod-c\n\n// 2. Identify thread blocking on pod-b:\n// jstack <pid> | grep -A 10 \"kafka-coordinator-heartbeat-thread\"",
               explanation: "Pinpoints the exact lagging partition (`payments-1`) and maps it to `consumer-2-pod-b` so you know which pod to inspect with `jstack` and GC metrics."
             },
             tradeoffs:

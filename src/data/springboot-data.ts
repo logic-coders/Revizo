@@ -29,7 +29,7 @@ function extractSubTopic(cat: Category, subTopicId: string): SubTopic {
 const sbFrameworkIocCat: Category = {
   id: "sb-mod1-ioc-core",
   title: "Spring IoC Container, Beans, DI & AOP Proxies",
-  icon: "🌱",
+  icon: "",
   subTopics: [
     {
       id: "sb-framework-vs-boot-core",
@@ -52,7 +52,7 @@ const sbBootAutoConfigSub: SubTopic = {
 const sbBootFundamentalsCat: Category = {
   id: "sb-mod2-boot-internals",
   title: "Auto-Configuration, Starters, Properties, Profiles & Scheduling",
-  icon: "🚀",
+  icon: "",
   subTopics: [
     sbBootAutoConfigSub,
     extractSubTopic(springBootCoreCategory, "configuration-properties"),
@@ -71,7 +71,7 @@ const sbRestControllersSub: SubTopic = {
 const sbRestCat: Category = {
   id: "sb-mod3-rest-apis",
   title: "REST APIs, DispatcherServlet, Validation & Reactive Web",
-  icon: "🌐",
+  icon: "",
   subTopics: [
     sbRestControllersSub,
     extractSubTopic(springBootWebCategory, "validation-exception-handling"),
@@ -101,7 +101,7 @@ const sbTxMgmtSub: SubTopic = {
 const sbDataCat: Category = {
   id: "sb-mod4-data-jpa",
   title: "Spring Data JPA, Entity Lifecycle, Transactions & Hibernate Tuning",
-  icon: "🗄️",
+  icon: "",
   subTopics: [
     sbJpaReposSub,
     sbTxMgmtSub,
@@ -121,7 +121,7 @@ const sbJwtOauthSub: SubTopic = {
 const sbSecurityCat: Category = {
   id: "sb-mod5-security",
   title: "Spring Security 6 Filter Chain, JWT, OAuth2/OIDC & Hardening",
-  icon: "🔐",
+  icon: "",
   subTopics: [
     extractSubTopic(springBootSecurityCategory, "security-architecture-filters"),
     sbJwtOauthSub,
@@ -143,7 +143,7 @@ const sbTestingBatchSub: SubTopic = {
 const sbActuatorCloudCat: Category = {
   id: "sb-mod6-actuator-testing-cloud",
   title: "Actuator, Spring Batch, Testing Slices, GraalVM & Cloud-Native Ops",
-  icon: "☁️",
+  icon: "",
   subTopics: [
     extractSubTopic(springBootActuatorTestingCategory, "actuator-metrics-observability"),
     sbTestingBatchSub,
@@ -157,7 +157,7 @@ export const springBootModules: SubjectModule[] = [
     title: "Spring Framework Fundamentals",
     description:
       "IoC Container, BeanFactory vs ApplicationContext, DI Patterns, Configuration Proxies, Bean Lifecycle, BeanPostProcessor & AOP",
-    icon: "🌱",
+    icon: "",
     categories: [sbFrameworkIocCat],
   },
   {
@@ -165,7 +165,7 @@ export const springBootModules: SubjectModule[] = [
     title: "Spring Boot Fundamentals",
     description:
       "Auto-Configuration, Starters, Startup Lifecycle Events, @Conditional*, Profiles, @ConfigurationProperties, Caching & ShedLock",
-    icon: "🚀",
+    icon: "",
     categories: [sbBootFundamentalsCat],
   },
   {
@@ -173,7 +173,7 @@ export const springBootModules: SubjectModule[] = [
     title: "REST API Development",
     description:
       "REST Principles, HTTP Methods/Idempotency, DispatcherServlet, Filters/Interceptors, Validation, RFC 7807 ProblemDetails, Keyset Pagination & WebFlux",
-    icon: "🌐",
+    icon: "",
     categories: [sbRestCat],
   },
   {
@@ -181,7 +181,7 @@ export const springBootModules: SubjectModule[] = [
     title: "Spring Data JPA & Hibernate",
     description:
       "ID Generation (IDENTITY vs SEQUENCE vs UUIDv7), Relationships, Persistence Context & Dirty Checking, @Transactional Rollbacks, N+1, Locking & HikariCP",
-    icon: "🗄️",
+    icon: "",
     categories: [sbDataCat],
   },
   {
@@ -189,7 +189,7 @@ export const springBootModules: SubjectModule[] = [
     title: "Spring Security",
     description:
       "SecurityFilterChain DSL, AuthenticationProvider, BCrypt, JWT & Refresh Token Rotation, OAuth2 vs OIDC, CORS/CSRF & Hardening",
-    icon: "🔐",
+    icon: "",
     categories: [sbSecurityCat],
   },
   {
@@ -197,7 +197,7 @@ export const springBootModules: SubjectModule[] = [
     title: "Spring Boot Advanced, Cloud Integration & Production Scenarios",
     description:
       "Actuator & Prometheus, Spring Batch, JUnit 5/Mockito/Testcontainers, GraalVM AOT, Spring Cloud/Kafka/Resilience4j & Real Production Triage",
-    icon: "☁️",
+    icon: "",
     categories: [
       sbActuatorCloudCat,
       springBootMicroservicesCategory,

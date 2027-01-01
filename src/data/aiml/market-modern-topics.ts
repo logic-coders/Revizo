@@ -558,7 +558,7 @@ def build_context(thread_id: str, user_id: str, latest_msg: str):
     [
       "Pair **Langfuse** (or LangSmith) for live production traces + **Promptfoo/Ragas** in CI for regression gates.",
       "Always stamp `prompt_version` & `model_id` on every trace so you can bisect quality drops instantly.",
-      "Wire user 👍/👎 feedback directly into your golden eval dataset.",
+      "Wire user thumbs-up/thumbs-down feedback directly into your golden eval dataset.",
     ],
     {
       language: "yaml",

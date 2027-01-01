@@ -62,13 +62,13 @@ kafka-leader-election.sh --bootstrap-server localhost:9092 \\
             step: 1,
             title: "Leader Broker Stops Heartbeating",
             desc: "KRaft Controller detects missed heartbeats past `broker.session.timeout.ms` and fences the dead broker",
-            icon: "💥"
+            icon: ""
           },
           {
             step: 2,
             title: "Controller Checks Current ISR List",
             desc: "Inspects surviving replicas for each affected partition in `__cluster_metadata`",
-            icon: "🔍",
+            icon: "",
             highlight: true
           }
         ],
@@ -83,7 +83,7 @@ kafka-leader-election.sh --bootstrap-server localhost:9092 \\
                   step: "CLEAN",
                   title: "Promote First Alive ISR Replica",
                   desc: "Bumps `leaderEpoch`, updates metadata in milliseconds, zero committed data lost",
-                  icon: "✅"
+                  icon: ""
                 }
               ]
             },
@@ -95,7 +95,7 @@ kafka-leader-election.sh --bootstrap-server localhost:9092 \\
                   step: "WAIT",
                   title: "Partition Stays Offline",
                   desc: "Rejects produce/fetch until a former ISR broker recovers (`OfflinePartitionsCount > 0`)",
-                  icon: "🛑"
+                  icon: ""
                 }
               ]
             },
@@ -107,7 +107,7 @@ kafka-leader-election.sh --bootstrap-server localhost:9092 \\
                   step: "UNCLEAN",
                   title: "Promote Out-of-Sync Follower",
                   desc: "Restores availability immediately, but permanently loses un-replicated tail records",
-                  icon: "⚠️"
+                  icon: ""
                 }
               ]
             }
@@ -208,13 +208,13 @@ kafka-leader-election.sh --bootstrap-server localhost:9092 \\
             step: 1,
             title: "POST /connectors REST Config",
             desc: "Submitted to any Worker; persisted in compacted `connect-configs` topic",
-            icon: "📄"
+            icon: ""
           },
           {
             step: 2,
             title: "Connect Group Rebalance",
             desc: "Workers divide Connector + `tasks.max` Tasks evenly across Worker JVMs",
-            icon: "⚖️",
+            icon: "",
             highlight: true
           }
         ],
@@ -229,7 +229,7 @@ kafka-leader-election.sh --bootstrap-server localhost:9092 \\
                   step: "SRC",
                   title: "Poll External Source + SMT + Converter",
                   desc: "Checkpoints source position in `connect-offsets` and produces to Kafka",
-                  icon: "📥"
+                  icon: ""
                 }
               ]
             },
@@ -241,7 +241,7 @@ kafka-leader-election.sh --bootstrap-server localhost:9092 \\
                   step: "SINK",
                   title: "Consume Partitions + SMT + Batch Write",
                   desc: "Flushes batches to S3/Snowflake/DB and commits `__consumer_offsets`",
-                  icon: "📤"
+                  icon: ""
                 }
               ]
             }
@@ -380,13 +380,13 @@ public class OrderEventConsumer {
             step: 1,
             title: "Container Polls & ErrorHandlingDeserializer Decodes",
             desc: "Up to `concurrency` threads poll partitions; decode errors route straight to `.dlt`",
-            icon: "📥"
+            icon: ""
           },
           {
             step: 2,
             title: "@KafkaListener Processes Record",
             desc: "Runs idempotent business logic inside your service method",
-            icon: "⚙️",
+            icon: "",
             highlight: true
           }
         ],
@@ -401,7 +401,7 @@ public class OrderEventConsumer {
                   step: "ACK",
                   title: "ack.acknowledge() Commits Offset",
                   desc: "Offset committed immediately after DB write succeeds",
-                  icon: "✅"
+                  icon: ""
                 }
               ]
             },
@@ -413,7 +413,7 @@ public class OrderEventConsumer {
                   step: "RETRY",
                   title: "Publish to orders.events-retry-2000 -> -4000",
                   desc: "Main offset commits so healthy orders keep flowing without blocking",
-                  icon: "⏳"
+                  icon: ""
                 }
               ]
             },
@@ -425,7 +425,7 @@ public class OrderEventConsumer {
                   step: "DLT",
                   title: "Invoke @DltHandler on orders.events-dlt",
                   desc: "Persists alert/audit record for replay or manual triage",
-                  icon: "☣️"
+                  icon: ""
                 }
               ]
             }

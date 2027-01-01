@@ -112,7 +112,7 @@ const lldDesignPatternsMergedCat: Category = {
 const sdFundamentalsCat: Category = {
   id: "sd-mod-fundamentals-cat",
   title: "Core Principles, Scalability, Latency/Throughput, Consistency & Cloud/Observability",
-  icon: "📐",
+  icon: "",
   subTopics: [
     {
       id: "sd-requirements-capacity-scaling",
@@ -129,7 +129,7 @@ const dbScalingSub = extractSubTopic(hldFundamentalsCategory, "database-scaling-
 const sdDatabaseCat: Category = {
   id: "sd-mod-database-cat",
   title: "SQL/NoSQL Selection, B+ Tree vs LSM Indexing, Replication & Sharding",
-  icon: "🗄️",
+  icon: "",
   subTopics: [
     {
       ...dbScalingSub,
@@ -145,7 +145,7 @@ const cachingSub = extractSubTopic(hldFundamentalsCategory, "caching-cdn");
 const sdCachingCat: Category = {
   id: "sd-mod-caching-cat",
   title: "Distributed Caching Strategies, Eviction & Failure Defenses",
-  icon: "⚡",
+  icon: "",
   subTopics: [
     {
       ...cachingSub,
@@ -161,7 +161,7 @@ const messagingSub = extractSubTopic(hldFundamentalsCategory, "message-queues-mi
 const sdMessagingCat: Category = {
   id: "sd-mod-messaging-cat",
   title: "Message Queues vs Event Streaming, Ordering, DLQs & Idempotency",
-  icon: "📨",
+  icon: "",
   subTopics: [
     {
       ...messagingSub,
@@ -178,7 +178,7 @@ const searchSub = extractSubTopic(distributedSystemsCategory, "search-storage-in
 const sdDistributedInternalsCat: Category = {
   id: "sd-mod-distributed-internals-cat",
   title: "Clocks, Quorums, Split-Brain, Locks, Unique IDs & Search Internals",
-  icon: "🧭",
+  icon: "",
   subTopics: [
     {
       id: "sd-clocks-quorums-splitbrain",
@@ -355,7 +355,7 @@ const unifiedPracticeAllSubTopic: SubTopic = {
 const unifiedPracticeCategory: Category = {
   id: "sd-unified-practice",
   title: "System Design Problems (HLD → LLD)",
-  icon: "🚀",
+  icon: "",
   subTopics: [unifiedPracticeAllSubTopic],
 };
 
@@ -394,7 +394,7 @@ export const systemDesignModules: SubjectModule[] = [
     title: "1. HLD Theory",
     description:
       "Topic-wise High-Level Design fundamentals: Core Principles & Scalability, Networking, Databases, Caching, Message Queues, Distributed Systems, Security & Cloud",
-    icon: "📐",
+    icon: "",
     categories: buildHldTheoryCategories(theoryLookup),
   },
   {
@@ -402,7 +402,7 @@ export const systemDesignModules: SubjectModule[] = [
     title: "2. LLD Theory",
     description:
       "Topic-wise Low-Level Design fundamentals: OOP, Class Relationships, SOLID Principles, UML Diagrams & Design Patterns",
-    icon: "🧱",
+    icon: "",
     categories: buildLldTheoryCategories(theoryLookup),
   },
   {
@@ -410,7 +410,7 @@ export const systemDesignModules: SubjectModule[] = [
     title: "3. System Design Problems",
     description:
       "Unified list of 37 end-to-end System Design problems — every solution covers HLD first, followed by LLD, interactive UML/Architecture diagrams, Java code, scalability & trade-offs",
-    icon: "🚀",
+    icon: "",
     categories: [unifiedPracticeCategory],
   },
 ];

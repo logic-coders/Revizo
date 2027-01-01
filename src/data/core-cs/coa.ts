@@ -5,7 +5,7 @@ export const coaSubject: CoreCSSubject = {
   slug: "coa",
   title: "Computer Organization & Architecture (COA)",
   shortTitle: "COA",
-  icon: "🖥️",
+  icon: "",
   color: "#f59e0b",
   gradient: "linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)",
   tagline: "Functional hardware units, digital logic, CPU instruction cycle, addressing modes, cache mapping, pipelining & DMA.",

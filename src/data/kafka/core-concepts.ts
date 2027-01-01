@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const kafkaCoreConceptsCategory: Category = {
   id: "kf-core",
   title: "Core Concepts",
-  icon: "📚",
+  icon: "",
   subTopics: [
     {
       id: "kafka-fundamentals",

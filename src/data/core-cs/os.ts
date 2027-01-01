@@ -5,7 +5,7 @@ export const osSubject: CoreCSSubject = {
   slug: "operating-systems",
   title: "Operating Systems (OS)",
   shortTitle: "Operating Systems",
-  icon: "⚙️",
+  icon: "",
   color: "#10b981",
   gradient: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
   tagline: "Kernel architecture, processes, CPU scheduling, synchronization, deadlocks, virtual memory, storage & Shell programming.",

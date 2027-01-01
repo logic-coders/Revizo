@@ -351,7 +351,7 @@ export default function DSADashboardClient({
                       borderColor: `${mod.color}40`,
                     }}
                   >
-                    {mod.icon} Step {mod.order}
+                    {mod.icon ? `${mod.icon} ` : ""}Step {mod.order}
                   </span>
                   <div style={{ minWidth: 0 }}>
                     <h2 className="corecs-module-title">{mod.title}</h2>

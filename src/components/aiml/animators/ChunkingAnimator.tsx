@@ -89,7 +89,7 @@ export default function ChunkingAnimator() {
                       <div className="rag-rr-bar" style={{ width: `${r.val * 100}%`, background: r.split ? "#f87171" : "#a78bfa" }} />
                     </div>
                     <strong style={{ color: r.split ? "#f87171" : "#e2e8f0", minWidth: 88, textAlign: "right" }}>
-                      {r.val} {r.split ? "✂ SPLIT" : ""}
+                      {r.val} {r.split ? "SPLIT" : ""}
                     </strong>
                   </div>
                 ))}

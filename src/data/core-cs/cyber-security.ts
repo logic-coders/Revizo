@@ -5,7 +5,7 @@ export const cyberSecuritySubject: CoreCSSubject = {
   slug: "cyber-security",
   title: "Information Technology & Cyber Security",
   shortTitle: "Cyber Security",
-  icon: "🛡️",
+  icon: "",
   color: "#ef4444",
   gradient: "linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)",
   tagline: "CIA triad, access control (RBAC/ABAC), cryptography, PKI & TLS, IDS/IPS/VPN, OWASP attacks, VAPT & disaster recovery.",

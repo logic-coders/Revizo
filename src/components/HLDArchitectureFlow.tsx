@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import { FiPause, FiPlay, FiSkipBack, FiSkipForward, FiRotateCcw } from "react-icons/fi";
 import {
   HLDArchitectureNetwork,
   HLDEvolutionStage,
@@ -142,7 +143,7 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
               nodeId: st.fromNodeId,
               name: fromNode?.name || st.fromNodeId,
               category: (fromNode?.category || "compute") as HLDPipelineStage["category"],
-              icon: fromNode?.icon || "⚙️",
+              icon: fromNode?.icon || "",
               tech: fromNode?.tech || "",
               role: fromNode?.role || "",
               action: st.action,
@@ -276,7 +277,7 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
         </div>
 
         <div className="block-identity">
-          <span className="block-icon">{stage.icon}</span>
+          {stage.icon && <span className="block-icon">{stage.icon}</span>}
           <div className="block-title-group">
             <span className="block-name">{stage.name}</span>
             {stage.tech && <span className="block-tech">{stage.tech}</span>}
@@ -288,7 +289,7 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
         <div className="block-footer-meta">
           {stage.latency && (
             <span className="block-latency-tag">
-              ⏱ {stage.latency}
+              {stage.latency}
             </span>
           )}
           {stage.role && (
@@ -431,7 +432,7 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
                 onClick={() => setLayoutMode("diagram")}
                 title="2D Layered System Architecture Diagram"
               >
-                🗺️ 2D Architecture
+                2D Architecture
               </button>
               <button
                 type="button"
@@ -462,12 +463,14 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
                   setActiveStepIdx((prev) => Math.max(0, prev - 1));
                 }}
                 aria-label="Previous step"
+                style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
               >
-                ◀ Prev
+                <FiSkipBack size={12} /> Prev
               </button>
               <button
                 type="button"
                 className={`stepper-btn stepper-play-btn ${isPlaying ? "playing" : ""}`}
+                style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
                 onClick={() => {
                   if (!isPlaying && activeStepIdx >= pipelineStages.length - 1) {
                     setActiveStepIdx(0);
@@ -477,11 +480,19 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
                   }
                 }}
               >
-                {isPlaying
-                  ? "⏸ Pause"
-                  : activeStepIdx >= pipelineStages.length - 1
-                  ? "▶ Replay"
-                  : "▶ Play"}
+                {isPlaying ? (
+                  <>
+                    <FiPause size={12} /> Pause
+                  </>
+                ) : activeStepIdx >= pipelineStages.length - 1 ? (
+                  <>
+                    <FiPlay size={12} /> Replay
+                  </>
+                ) : (
+                  <>
+                    <FiPlay size={12} /> Play
+                  </>
+                )}
               </button>
               <button
                 type="button"
@@ -494,8 +505,9 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
                   );
                 }}
                 aria-label="Next step"
+                style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
               >
-                Next ▶
+                Next <FiSkipForward size={12} />
               </button>
               <button
                 type="button"
@@ -506,8 +518,9 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
                 }}
                 aria-label="Reset simulation"
                 title="Reset"
+                style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}
               >
-                ↺ Reset
+                <FiRotateCcw size={12} /> Reset
               </button>
             </div>
           </div>
@@ -518,12 +531,12 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
       {/* Active Step Narration Bar */}
       {activeStage && (
         <div className="hld-active-narration">
-          <span className="hld-narration-icon">{activeStage.icon}</span>
+          {activeStage.icon && <span className="hld-narration-icon">{activeStage.icon}</span>}
           <div className="hld-narration-body">
             <div className="hld-narration-title">
               <span>{activeStage.name}</span>
               {activeStage.tech && <span className="hld-narration-tech">{activeStage.tech}</span>}
-              {activeStage.latency && <span className="hld-narration-lat">⏱ {activeStage.latency}</span>}
+              {activeStage.latency && <span className="hld-narration-lat">{activeStage.latency}</span>}
             </div>
             <p className="hld-narration-desc">{activeStage.action}</p>
           </div>
@@ -868,14 +881,16 @@ export default function HLDArchitectureFlow({ network }: HLDArchitectureFlowProp
                           strokeDasharray={isIncludedInStage ? undefined : "4 3"}
                         />
                         <rect x={0} y={0} width={boxW} height={4} rx={2} fill={tierColor} opacity={isIncludedInStage ? 0.9 : 0.35} />
-                        <text x={14} y={32} fontSize="18">
-                          {node.icon}
+                        {node.icon && (
+                          <text x={14} y={32} fontSize="18">
+                            {node.icon}
+                          </text>
+                        )}
+                        <text x={node.icon ? 38 : 14} y={28} fontSize="11.5" fontWeight="800" fill="#f8fafc">
+                          {truncateText(node.name, node.icon ? 20 : 24)}
                         </text>
-                        <text x={38} y={28} fontSize="11.5" fontWeight="800" fill="#f8fafc">
-                          {truncateText(node.name, 20)}
-                        </text>
-                        <text x={38} y={44} fontSize="9.5" fill="#94a3b8">
-                          {truncateText(node.tech, 24)}
+                        <text x={node.icon ? 38 : 14} y={44} fontSize="9.5" fill="#94a3b8">
+                          {truncateText(node.tech, node.icon ? 24 : 28)}
                         </text>
                         {isIncludedInStage ? (
                           <>

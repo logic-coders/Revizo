@@ -54,7 +54,7 @@ export const interviewFrameworkCategory: Category = {
             },
             codeDemo: {
               language: "markdown",
-              code: `⏱️ 45-Minute System Design Schedule:
+              code: `45-Minute System Design Schedule:
 
 00:00 - 05:00 (5 min)  -> Requirements & Clarification
   * Functional Requirements (Top 3 features ONLY)
@@ -560,7 +560,7 @@ Response: 200 OK
             },
             codeDemo: {
               "language": "text",
-              "code": "Polyglot Persistence Decision Flow (E-Commerce Example):\n\nIncoming Request\n ├── Checkout & Ledger Transfer ──▶ PostgreSQL (Strict ACID + Row Locks)\n ├── Product Search (\"blue shoes\")▶ Elasticsearch (Inverted Index + BM25)\n ├── Active Session & Cart         ▶ Redis Cluster (< 1ms O(1) Hashes)\n ├── Order Event Analytics Stream  ▶ Apache Kafka ─▶ Cassandra / ClickHouse\n └── Fraud Network Investigation   ▶ Neo4j Graph Traversal",
+              "code": "Polyglot Persistence Decision Flow (E-Commerce Example):\n\nIncoming Request\n ├── Checkout & Ledger Transfer ──▸ PostgreSQL (Strict ACID + Row Locks)\n ├── Product Search (\"blue shoes\")▸ Elasticsearch (Inverted Index + BM25)\n ├── Active Session & Cart         ▸ Redis Cluster (< 1ms O(1) Hashes)\n ├── Order Event Analytics Stream  ▸ Apache Kafka ─▸ Cassandra / ClickHouse\n └── Fraud Network Investigation   ▸ Neo4j Graph Traversal",
               "explanation": "Modern large-scale platforms pair relational stores for transactional truth with purpose-built caches, search engines, and event logs so each workload hits its optimal engine."
             },
             tradeoffs: "• **SQL Advantages vs. Limits**: Gives strict ACID joins and ad-hoc queries, but vertical write scaling hits a ceiling on one primary before requiring sharding.\n• **NoSQL Advantages vs. Limits**: Scales writes and reads horizontally across nodes, but sacrifices cross-partition joins and forces application-side denormalization and eventual consistency.",
@@ -749,10 +749,10 @@ public class HotKeySalter {
               language: "markdown",
               code: `Trade-off Articulation Formula:
 
-❌ Junior Answer:
+✗ Junior Answer:
 "We will use Apache Kafka here because it's super fast and handles lots of messages."
 
-✅ Senior / Staff Answer:
+✓ Senior / Staff Answer:
 "For our payment event pipeline, we have two primary options:
 1. RabbitMQ (AMQP broker with granular routing and broker-tracked acknowledgments).
 2. Apache Kafka (Distributed append-only commit log with consumer-managed offsets).
@@ -814,7 +814,7 @@ to a separate retry-and-DLQ Kafka topic with an exponential backoff consumer."`,
             },
             codeDemo: {
               "language": "text",
-              "code": "Hybrid Push + Pull Timeline Pipeline (Twitter / Instagram Standard):\n\nWrite Path:\n ├── Normal Author (< 25k followers) ──▶ Save DB ──▶ Kafka Fan-Out Workers ──▶ LPUSH Follower Redis Feeds\n └── Celebrity Author (> 25k followers) ▶ Save DB + Author Cache ONLY (Zero follower fan-out!)\n\nRead Path (GET /v1/timeline):\n 1. Fetch precomputed Redis feed for User U           (~2ms O(1))\n 2. Query cached posts of VIP accounts U follows      (~5ms scatter)\n 3. Merge + Rank Top 50 posts in memory ──▶ Return Feed (< 30ms total)",
+              "code": "Hybrid Push + Pull Timeline Pipeline (Twitter / Instagram Standard):\n\nWrite Path:\n ├── Normal Author (< 25k followers) ──▸ Save DB ──▸ Kafka Fan-Out Workers ──▸ LPUSH Follower Redis Feeds\n └── Celebrity Author (> 25k followers) ▸ Save DB + Author Cache ONLY (Zero follower fan-out!)\n\nRead Path (GET /v1/timeline):\n 1. Fetch precomputed Redis feed for User U           (~2ms O(1))\n 2. Query cached posts of VIP accounts U follows      (~5ms scatter)\n 3. Merge + Rank Top 50 posts in memory ──▸ Return Feed (< 30ms total)",
               "explanation": "Combining Push for everyday users with Pull for high-follower VIP accounts protects Redis and worker pools while keeping feed loads under 50ms."
             },
             tradeoffs: "• **Advantages**: Delivers sub-50ms reads for ordinary feeds while eliminating 50M-write celebrity fan-out storms.\n• **Downsides**: Adds feed-merging logic at read time and requires pruning inactive users (offline `> 14 days`) from Redis fan-out so RAM is not wasted on dormant timelines.",
@@ -1731,7 +1731,7 @@ Phase 4: Contract (Deploy v1.3 & Cleanup)
             },
             codeDemo: {
               "language": "text",
-              "code": "Full-Text Search Indexing & Scatter-Gather Query Pipeline:\n\nInput Docs:\n  Doc 1: \"Distributed systems scale horizontally\"\n  Doc 2: \"Relational databases scale vertically\"\n\n1. Text Analysis Pipeline\n   \"Distributed systems scale horizontally\" ──▶ [\"distributed\", \"system\", \"scale\", \"horizont\"]\n\n2. Scatter-Gather Search (\"distributed AND scale\")\n   Client ──▶ Coordinator Node\n                ├── Fan-Out to Shard 0..N in parallel\n                │    └── Look up \"distributed\" [Doc 1] ∩ \"scale\" [Doc 1, Doc 2] = [Doc 1]\n                └── Gather Top-K BM25 scores ──▶ Return ranked Doc 1 JSON (< 15ms)",
+              "code": "Full-Text Search Indexing & Scatter-Gather Query Pipeline:\n\nInput Docs:\n  Doc 1: \"Distributed systems scale horizontally\"\n  Doc 2: \"Relational databases scale vertically\"\n\n1. Text Analysis Pipeline\n   \"Distributed systems scale horizontally\" ──▸ [\"distributed\", \"system\", \"scale\", \"horizont\"]\n\n2. Scatter-Gather Search (\"distributed AND scale\")\n   Client ──▸ Coordinator Node\n                ├── Fan-Out to Shard 0..N in parallel\n                │    └── Look up \"distributed\" [Doc 1] ∩ \"scale\" [Doc 1, Doc 2] = [Doc 1]\n                └── Gather Top-K BM25 scores ──▸ Return ranked Doc 1 JSON (< 15ms)",
               "explanation": "Lucene intersects sorted DocID posting lists in linear time (`O(A + B)`) and runs two-phase Scatter-Gather across shards so full documents are only fetched for the top-K winners."
             },
             tradeoffs: "• **Advantages**: Delivers `< 20ms` relevance-ranked search, phrase matching, aggregations, and typo tolerance across billions of documents.\n• **Downsides**: Near-real-time `1s` refresh lag means Elasticsearch is not a strongly consistent primary database, and deep pagination (`from=100000`) degrades shard memory unless replaced with `search_after` cursors.",
@@ -1863,17 +1863,17 @@ Phase 4: Contract (Deploy v1.3 & Cleanup)
               language: "markdown",
               code: `Candidate Red Flags vs Senior Signals:
 
-🚩 Red Flag 1: "Let's put Kafka, Redis, Elasticsearch, and Cassandra here!"
-✅ Senior Signal: "Let's start with a simple PostgreSQL database. At 5,000 write QPS, PostgreSQL will hit disk I/O limits, so this is when we introduce Kafka to buffer writes."
+Red Flag 1: "Let's put Kafka, Redis, Elasticsearch, and Cassandra here!"
+✓ Senior Signal: "Let's start with a simple PostgreSQL database. At 5,000 write QPS, PostgreSQL will hit disk I/O limits, so this is when we introduce Kafka to buffer writes."
 
-🚩 Red Flag 2: Stays silent for 3 minutes drawing boxes.
-✅ Senior Signal: Think aloud continuously: "I'm thinking about whether we should fan-out on read or write. Given our 100:1 read ratio, fan-out on write is attractive, but celebrity accounts require special handling."
+Red Flag 2: Stays silent for 3 minutes drawing boxes.
+✓ Senior Signal: Think aloud continuously: "I'm thinking about whether we should fan-out on read or write. Given our 100:1 read ratio, fan-out on write is attractive, but celebrity accounts require special handling."
 
-🚩 Red Flag 3: Ignores failures ("The database will just write it").
-✅ Senior Signal: Proactively plans for failure: "If this worker crashes halfway through charging the card, we need an idempotency key and a dead-letter queue to prevent double charges."
+Red Flag 3: Ignores failures ("The database will just write it").
+✓ Senior Signal: Proactively plans for failure: "If this worker crashes halfway through charging the card, we need an idempotency key and a dead-letter queue to prevent double charges."
 
-🚩 Red Flag 4: Argues obstinately when the interviewer points out a flaw.
-✅ Senior Signal: "That's a great catch. I hadn't factored in the cross-region replication lag. We can address that with quorum reads or sticky regional routing."`,
+Red Flag 4: Argues obstinately when the interviewer points out a flaw.
+✓ Senior Signal: "That's a great catch. I hadn't factored in the cross-region replication lag. We can address that with quorum reads or sticky regional routing."`,
               explanation: "Strong system design communication connects every component to a measured bottleneck and treats architectural feedback as a collaborative design iteration."
             },
             tradeoffs: "• **Depth Over Trivia**: Explaining clear architectural reasoning and failure recovery wins.\n• **Pitfall to Avoid**: Spending 10 minutes reciting low-level TCP handshake flags or minor schema trivia steals time from core distributed bottlenecks.",

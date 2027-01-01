@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { FiPause, FiPlay, FiRotateCcw } from "react-icons/fi";
 
 export interface AnimatorStage {
   label: string;
@@ -70,6 +71,7 @@ export default function AnimatorShell({
           <button
             type="button"
             className="aiml-ctrl-btn primary"
+            style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}
             onClick={() => {
               if (!playing && step >= stages.length - 1) {
                 setStep(0);
@@ -79,7 +81,19 @@ export default function AnimatorShell({
               }
             }}
           >
-            {playing ? "⏸ Pause" : step >= stages.length - 1 ? "↻ Replay" : "▶ Play"}
+            {playing ? (
+              <>
+                <FiPause size={12} /> Pause
+              </>
+            ) : step >= stages.length - 1 ? (
+              <>
+                <FiRotateCcw size={12} /> Replay
+              </>
+            ) : (
+              <>
+                <FiPlay size={12} /> Play
+              </>
+            )}
           </button>
           <button
             type="button"

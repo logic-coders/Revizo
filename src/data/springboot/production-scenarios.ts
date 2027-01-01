@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const springBootScenariosCategory: Category = {
   id: "sb-scenarios",
   title: "Real-World Spring Boot Scenarios",
-  icon: "🔥",
+  icon: "",
   subTopics: [
     {
       id: "production-troubleshooting",
@@ -25,28 +25,28 @@ export const springBootScenariosCategory: Category = {
               title: "How to Pinpoint a 2-Minute Spring Boot Startup Bottleneck",
               subtitle: "Data-driven diagnostic triage instead of guessing",
               steps: [
-                { step: 1, title: "Enable BufferingApplicationStartup & Query /actuator/startup", desc: "Gets millisecond timings of every single bean & phase", icon: "⏱️", highlight: true },
-                { step: 2, title: "Find Top Slowest Step (Sort by Duration)", desc: "Inspect @PostConstruct, Flyway, Hibernate validate, or @ComponentScan", icon: "🔍" }
+                { step: 1, title: "Enable BufferingApplicationStartup & Query /actuator/startup", desc: "Gets millisecond timings of every single bean & phase", icon: "", highlight: true },
+                { step: 2, title: "Find Top Slowest Step (Sort by Duration)", desc: "Inspect @PostConstruct, Flyway, Hibernate validate, or @ComponentScan", icon: "" }
               ],
               branches: {
                 condition: "Where Was the 95-Second Stall Found?",
                 options: [
                   {
                     label: "Slow Network / Cache Warm-Up Bean",
-                    badgeText: "⚡ MOVE TO @Async ReadyEvent",
+                    badgeText: "MOVE TO @Async ReadyEvent",
                     description: "Unblocks Tomcat port & K8s Readiness probe immediately",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "Move to @Async ApplicationReadyEvent", desc: "App boots in <15s cleanly; warm-up runs in background", icon: "🚀" }
+                      { step: "3a", title: "Move to @Async ApplicationReadyEvent", desc: "App boots in <15s cleanly; warm-up runs in background", icon: "" }
                     ]
                   },
                   {
                     label: "Slow Schema / Classloading / Wide Scan",
-                    badgeText: "🛠️ NARROW SCAN + AppCDS",
+                    badgeText: "NARROW SCAN + AppCDS",
                     description: "Fix basePackage, timeouts & enable CDS",
                     color: "amber",
                     steps: [
-                      { step: "3b", title: "Fix ComponentScan Scope, DB Index & Enable AppCDS", desc: "Cuts classloading & validation overhead by 40%+", icon: "⚙️" }
+                      { step: "3b", title: "Fix ComponentScan Scope, DB Index & Enable AppCDS", desc: "Cuts classloading & validation overhead by 40%+", icon: "" }
                     ]
                   }
                 ]
@@ -93,7 +93,7 @@ export const springBootScenariosCategory: Category = {
               title: "Production Resolution for Circular Dependency Crash",
               subtitle: "Quick @Lazy hotfix vs permanent Event/Refactor architecture fix",
               steps: [
-                { step: 1, title: "Deploy Fails with BeanCurrentlyInCreationException", desc: "Spring console prints exact cycle A -> B -> A", icon: "💥" }
+                { step: 1, title: "Deploy Fails with BeanCurrentlyInCreationException", desc: "Spring console prints exact cycle A -> B -> A", icon: "" }
               ],
               branches: {
                 condition: "Need Immediate Hotfix or Clean Architecture Refactor?",
@@ -104,16 +104,16 @@ export const springBootScenariosCategory: Category = {
                     description: "Zero tangled coupling; passes ArchUnit checks",
                     color: "green",
                     steps: [
-                      { step: "2a", title: "Publish ApplicationEvent OR Move Shared Code to Service C", desc: "Turns cycle into clean 1-way DAG graph", icon: "🌱" }
+                      { step: "2a", title: "Publish ApplicationEvent OR Move Shared Code to Service C", desc: "Turns cycle into clean 1-way DAG graph", icon: "" }
                     ]
                   },
                   {
                     label: "Fast Emergency Patch",
-                    badgeText: "⚡ ADD @Lazy ON ONE PARAM",
+                    badgeText: "ADD @Lazy ON ONE PARAM",
                     description: "1-line fix to unblock urgent deploy",
                     color: "amber",
                     steps: [
-                      { step: "2b", title: "Add @Lazy on Constructor Parameter", desc: "Spring injects CGLIB proxy shell until first method call", icon: "🩹" }
+                      { step: "2b", title: "Add @Lazy on Constructor Parameter", desc: "Spring injects CGLIB proxy shell until first method call", icon: "" }
                     ]
                   }
                 ]
@@ -121,7 +121,7 @@ export const springBootScenariosCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// ✅ Permanent Fix: Decouple via Event instead of injecting OrderService back into PaymentService\n@Service\npublic class PaymentService {\n    private final ApplicationEventPublisher publisher;\n    public PaymentService(ApplicationEventPublisher publisher) { this.publisher = publisher; }\n\n    public void completePayment(UUID orderId) {\n        publisher.publishEvent(new PaymentCompletedEvent(orderId)); // Breaks back-edge!\n    }\n}\n\n@Service\npublic class OrderService {\n    @EventListener\n    public void handlePaymentDone(PaymentCompletedEvent evt) { /* mark paid */ }\n}",
+              code: "// ✓ Permanent Fix: Decouple via Event instead of injecting OrderService back into PaymentService\n@Service\npublic class PaymentService {\n    private final ApplicationEventPublisher publisher;\n    public PaymentService(ApplicationEventPublisher publisher) { this.publisher = publisher; }\n\n    public void completePayment(UUID orderId) {\n        publisher.publishEvent(new PaymentCompletedEvent(orderId)); // Breaks back-edge!\n    }\n}\n\n@Service\npublic class OrderService {\n    @EventListener\n    public void handlePaymentDone(PaymentCompletedEvent evt) { /* mark paid */ }\n}",
               explanation: "Removing the constructor dependency back to `OrderService` turns the cycle into a clean one-way graph while keeping event handling decoupled."
             },
             tradeoffs: "• **Events / Service Extraction vs `@Lazy`**: Refactoring to events or a third service fixes the design permanently and keeps unit tests simple.\n• **Avoid `spring.main.allow-circular-references=true`**: Leaving that flag enabled disables Spring Boot's safety guardrail and lets constructor/setter cycles accumulate silently.",
@@ -160,27 +160,27 @@ export const springBootScenariosCategory: Category = {
               title: "Why Local Passes While Production Throws LazyInitializationException",
               subtitle: "Always set `open-in-view=false` in local dev & return DTO Records from Services",
               steps: [
-                { step: 1, title: "Service @Transactional Loads Order (Lazy Items Unloaded)", desc: "Service finishes -> Hibernate Session closes cleanly", icon: "📦" }
+                { step: 1, title: "Service @Transactional Loads Order (Lazy Items Unloaded)", desc: "Service finishes -> Hibernate Session closes cleanly", icon: "" }
               ],
               branches: {
                 condition: "What Happens Next When Controller Serializes Response?",
                 options: [
                   {
                     label: "Local Dev (OSIV=true Left On)",
-                    badgeText: "⚠️ HIDDEN BAD QUERY",
+                    badgeText: "HIDDEN BAD QUERY",
                     description: "Holds DB connection idle + runs surprise SQL in Controller",
                     color: "amber",
                     steps: [
-                      { step: "2a", title: "OSIV Keeps Session Open -> Works Locally!", desc: "Hides missing JOIN FETCH & starves prod HikariCP pool!", icon: "🙈" }
+                      { step: "2a", title: "OSIV Keeps Session Open -> Works Locally!", desc: "Hides missing JOIN FETCH & starves prod HikariCP pool!", icon: "" }
                     ]
                   },
                   {
                     label: "Prod (OSIV=false, No DTO)",
-                    badgeText: "❌ LAZY INIT EXCEPTION",
+                    badgeText: "✗ LAZY INIT EXCEPTION",
                     description: "Fix: Turn OSIV=false locally + use JOIN FETCH -> DTO!",
                     color: "red",
                     steps: [
-                      { step: "2b", title: "Jackson Touches Lazy Proxy -> Crash!", desc: "Fix: JOIN FETCH / @EntityGraph + map to Record DTO in Service", icon: "🛠️" }
+                      { step: "2b", title: "Jackson Touches Lazy Proxy -> Crash!", desc: "Fix: JOIN FETCH / @EntityGraph + map to Record DTO in Service", icon: "" }
                     ]
                   }
                 ]
@@ -227,27 +227,27 @@ export const springBootScenariosCategory: Category = {
               title: "Diagnosing Unexpected Partial DB Commits",
               subtitle: "Checking the 4 places @Transactional rollback silently fails",
               steps: [
-                { step: 1, title: "Step 1 SQL Update Ran -> Step 2 Failed -> Partial Data Saved!", desc: "Audit transaction logs & method boundaries", icon: "🚨" }
+                { step: 1, title: "Step 1 SQL Update Ran -> Step 2 Failed -> Partial Data Saved!", desc: "Audit transaction logs & method boundaries", icon: "" }
               ],
               branches: {
                 condition: "Which Boundary Check Reveals the Root Cause?",
                 options: [
                   {
                     label: "Proxy Bypassed (Self-Call / private / @Async)",
-                    badgeText: "🔌 NO TX OPENED (AUTO-COMMIT!)",
+                    badgeText: "NO TX OPENED (AUTO-COMMIT!)",
                     description: "Fix: Extract bean / TransactionTemplate / public method",
                     color: "red",
                     steps: [
-                      { step: "2a", title: "Step 1 Ran Outside Transaction (Auto-Commit=True)", desc: "Fix: Move to collaborator bean or TransactionTemplate", icon: "🛠️" }
+                      { step: "2a", title: "Step 1 Ran Outside Transaction (Auto-Commit=True)", desc: "Fix: Move to collaborator bean or TransactionTemplate", icon: "" }
                     ]
                   },
                   {
                     label: "Rollback Rule Skipped (Checked Ex / Swallowed)",
-                    badgeText: "⚠️ TX COMMITTED ANYWAY",
+                    badgeText: "TX COMMITTED ANYWAY",
                     description: "Fix: rollbackFor=Exception.class + re-throw",
                     color: "amber",
                     steps: [
-                      { step: "2b", title: "Spring Didn't Trigger Rollback on Exception", desc: "Fix: Add rollbackFor = Exception.class & don't swallow catch", icon: "✅" }
+                      { step: "2b", title: "Spring Didn't Trigger Rollback on Exception", desc: "Fix: Add rollbackFor = Exception.class & don't swallow catch", icon: "" }
                     ]
                   }
                 ]
@@ -255,7 +255,7 @@ export const springBootScenariosCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "@Service\npublic class BillingService {\n\n    // ✅ Safe: handles checked exceptions AND re-throws cleanly inside catch\n    @Transactional(rollbackFor = Exception.class)\n    public void billOrder(Order order) throws BillingException {\n        accountRepo.debit(order.getUserId(), order.getAmount()); // Step 1\n\n        if (!inventoryClient.hasStock(order)) {\n            // Checked exception triggers full rollback ONLY because rollbackFor = Exception.class!\n            throw new BillingException(\"Out of stock\");\n        }\n    }\n}",
+              code: "@Service\npublic class BillingService {\n\n    // ✓ Safe: handles checked exceptions AND re-throws cleanly inside catch\n    @Transactional(rollbackFor = Exception.class)\n    public void billOrder(Order order) throws BillingException {\n        accountRepo.debit(order.getUserId(), order.getAmount()); // Step 1\n\n        if (!inventoryClient.hasStock(order)) {\n            // Checked exception triggers full rollback ONLY because rollbackFor = Exception.class!\n            throw new BillingException(\"Out of stock\");\n        }\n    }\n}",
               explanation: "Adding `rollbackFor = Exception.class` ensures checked business exceptions roll back Step 1; also watch for `@Async` inside `@Transactional`, because transactions are bound to a single `ThreadLocal`."
             },
             tradeoffs: "• **DB Rollbacks vs External Side Effects**: A database rollback never undoes an HTTP call or Kafka message sent mid-transaction.\n• **Saga / Outbox Rule**: Never wrap Stripe API calls or `kafkaTemplate.send()` inside `@Transactional` expecting rollback—use the Transactional Outbox or Saga pattern instead.",
@@ -294,29 +294,29 @@ export const springBootScenariosCategory: Category = {
               title: "Systematic OutOfMemoryError Debugging Protocol",
               subtitle: "From exact OOM variant -> Eclipse MAT Dominator Tree -> Root Cause Fix",
               steps: [
-                { step: 1, title: "Identify OOM Variant in Pod Logs", desc: "Java Heap Space vs Metaspace vs Native Thread vs Exit 137", icon: "🔎" },
-                { step: 2, title: "Open Auto-Captured heap.hprof in Eclipse MAT", desc: "-XX:+HeapDumpOnOutOfMemoryError saved snapshot before exit", icon: "💾", highlight: true },
-                { step: 3, title: "Inspect Dominator Tree & Path to GC Roots", desc: "Identifies exact field holding gigabytes alive", icon: "📊" }
+                { step: 1, title: "Identify OOM Variant in Pod Logs", desc: "Java Heap Space vs Metaspace vs Native Thread vs Exit 137", icon: "" },
+                { step: 2, title: "Open Auto-Captured heap.hprof in Eclipse MAT", desc: "-XX:+HeapDumpOnOutOfMemoryError saved snapshot before exit", icon: "", highlight: true },
+                { step: 3, title: "Inspect Dominator Tree & Path to GC Roots", desc: "Identifies exact field holding gigabytes alive", icon: "" }
               ],
               branches: {
                 condition: "Which Culprit Did Eclipse MAT Reveal?",
                 options: [
                   {
                     label: "Unbounded Map / Unpaged findAll()",
-                    badgeText: "📦 ADD CAFFEINE CAP / PAGINATION",
+                    badgeText: "ADD CAFFEINE CAP / PAGINATION",
                     description: "Cap cache size/TTL or switch to Slice/Streaming",
                     color: "green",
                     steps: [
-                      { step: "4a", title: "Replace HashMap with Caffeine TTL + Keyset Pagination", desc: "Memory stays flat & predictable under spike traffic", icon: "🛡️" }
+                      { step: "4a", title: "Replace HashMap with Caffeine TTL + Keyset Pagination", desc: "Memory stays flat & predictable under spike traffic", icon: "" }
                     ]
                   },
                   {
                     label: "ThreadLocal / Proxy / Off-Heap Leak",
-                    badgeText: "🧹 CLEAN ThreadLocal / MaxRAM%",
+                    badgeText: "CLEAN ThreadLocal / MaxRAM%",
                     description: "Enforce finally { remove(); } & container limits",
                     color: "amber",
                     steps: [
-                      { step: "4b", title: "Add finally { clear(); } & Set MaxRAMPercentage=75%", desc: "Prevents both ThreadLocal leaks and Exit 137 OOMKills", icon: "⚙️" }
+                      { step: "4b", title: "Add finally { clear(); } & Set MaxRAMPercentage=75%", desc: "Prevents both ThreadLocal leaks and Exit 137 OOMKills", icon: "" }
                     ]
                   }
                 ]
@@ -324,7 +324,7 @@ export const springBootScenariosCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// ❌ BAD: Loads 2,000,000 rows into Heap RAM at once -> OOM!\nList<Order> all = orderRepo.findAll();\n\n// ✅ GOOD: Stream rows cleanly with JdbcTemplate / JPA Scrollable Stream + read-only!\n@Transactional(readOnly = true)\npublic void exportLargeReport(Writer writer) {\n    try (Stream<OrderDto> stream = orderRepo.streamAllByStatus(\"PAID\")) {\n        stream.forEach(dto -> writeCsvRow(writer, dto));\n    }\n}\n\n// JVM Kubernetes Flags: -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:+ExitOnOutOfMemoryError",
+              code: "// ✗ BAD: Loads 2,000,000 rows into Heap RAM at once -> OOM!\nList<Order> all = orderRepo.findAll();\n\n// ✓ GOOD: Stream rows cleanly with JdbcTemplate / JPA Scrollable Stream + read-only!\n@Transactional(readOnly = true)\npublic void exportLargeReport(Writer writer) {\n    try (Stream<OrderDto> stream = orderRepo.streamAllByStatus(\"PAID\")) {\n        stream.forEach(dto -> writeCsvRow(writer, dto));\n    }\n}\n\n// JVM Kubernetes Flags: -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:+ExitOnOutOfMemoryError",
               explanation: "Combine `@Transactional(readOnly = true)` with try-with-resources around JPA `Stream<T>`, and call `entityManager.detach()` periodically if streaming full entities rather than DTOs."
             },
             tradeoffs: "• **Fail-Fast Containers (`-XX:+ExitOnOutOfMemoryError`)**: Always set this flag in Kubernetes so an OOM-damaged JVM dumps its heap and exits immediately, letting Kubernetes replace it with a healthy pod.\n• **Memory Headroom**: Keep `-XX:MaxRAMPercentage=75.0` (never 95%) so Metaspace, thread stacks, and Netty direct buffers have room inside container limits.",
@@ -368,7 +368,7 @@ export const springBootScenariosCategory: Category = {
               title: "Production REST Controller & Global Exception Flow",
               subtitle: "Clean path from validated JSON DTO request to typed response or RFC 7807 ProblemDetail",
               steps: [
-                { step: 1, title: "POST /api/v1/users -> Jackson Parses CreateUserRequest Record", desc: "@Valid checks @NotBlank, @Email, @Positive before Controller runs", icon: "📥" }
+                { step: 1, title: "POST /api/v1/users -> Jackson Parses CreateUserRequest Record", desc: "@Valid checks @NotBlank, @Email, @Positive before Controller runs", icon: "" }
               ],
               branches: {
                 condition: "Is Validation & Service Logic Clean?",
@@ -379,16 +379,16 @@ export const springBootScenariosCategory: Category = {
                     description: "Returns typed DTO Record cleanly",
                     color: "green",
                     steps: [
-                      { step: "2a", title: "ResponseEntity.created(uri).body(userResponse)", desc: "No internal JPA Entity exposed!", icon: "✅" }
+                      { step: "2a", title: "ResponseEntity.created(uri).body(userResponse)", desc: "No internal JPA Entity exposed!", icon: "" }
                     ]
                   },
                   {
                     label: "Invalid Input / Not Found Error",
-                    badgeText: "⚡ @RestControllerAdvice",
+                    badgeText: "@RestControllerAdvice",
                     description: "Returns RFC 7807 ProblemDetail JSON",
                     color: "amber",
                     steps: [
-                      { step: "2b", title: "ProblemDetail (400 / 404) With Field Errors", desc: "Logs internally; hides raw stack trace from callers", icon: "🛡️" }
+                      { step: "2b", title: "ProblemDetail (400 / 404) With Field Errors", desc: "Logs internally; hides raw stack trace from callers", icon: "" }
                     ]
                   }
                 ]
@@ -434,17 +434,17 @@ export const springBootScenariosCategory: Category = {
               title: "API Versioning Strategies Matrix",
               headers: ["Strategy", "Syntax", "CDN / Browser Friendly?", "Real-World Examples"],
               rows: [
-                ["**URI Path** (Recommended)", "`GET /api/v1/orders`", "✅ **Yes (Best)**", "Stripe, Twilio, AWS"],
-                ["**Header (`X-API-Version`)**", "`X-API-Version: 2`", "❌ Needs `Vary` header", "Internal Enterprise APIs"],
-                ["**Media Type (`Accept`)**", "`Accept: application/vnd.v2+json`", "❌ Needs `Vary: Accept`", "GitHub REST API"],
-                ["**Query Param**", "`GET /orders?version=2`", "⚠️ Mixes with filters", "Legacy APIs"]
+                ["**URI Path** (Recommended)", "`GET /api/v1/orders`", "✓ **Yes (Best)**", "Stripe, Twilio, AWS"],
+                ["**Header (`X-API-Version`)**", "`X-API-Version: 2`", "✗ Needs `Vary` header", "Internal Enterprise APIs"],
+                ["**Media Type (`Accept`)**", "`Accept: application/vnd.v2+json`", "✗ Needs `Vary: Accept`", "GitHub REST API"],
+                ["**Query Param**", "`GET /orders?version=2`", "Mixes with filters", "Legacy APIs"]
               ]
             },
             flowDiagram: {
               title: "How Spring MVC Routes Versioned API Requests",
               subtitle: "Supporting v1 & v2 side by side cleanly without breaking mobile apps",
               steps: [
-                { step: 1, title: "Client Calls Versioned Endpoint", desc: "Old Mobile App -> v1 | New Web App -> v2", icon: "🌐" }
+                { step: 1, title: "Client Calls Versioned Endpoint", desc: "Old Mobile App -> v1 | New Web App -> v2", icon: "" }
               ],
               branches: {
                 condition: "Which Versioning Mechanism Routes It?",
@@ -455,16 +455,16 @@ export const springBootScenariosCategory: Category = {
                     description: "Easiest for Gateways, OpenAPI & CDNs",
                     color: "green",
                     steps: [
-                      { step: "2a", title: "@GetMapping(\"/api/v1/...\") vs /v2/", desc: "Zero header complexity — 100% browser testable", icon: "🚀" }
+                      { step: "2a", title: "@GetMapping(\"/api/v1/...\") vs /v2/", desc: "Zero header complexity — 100% browser testable", icon: "" }
                     ]
                   },
                   {
                     label: "Header / Accept Negotiation",
-                    badgeText: "🏷️ HEADER ROUTING",
+                    badgeText: "HEADER ROUTING",
                     description: "Same URI, routed by headers= or produces=",
                     color: "blue",
                     steps: [
-                      { step: "2b", title: "@GetMapping(headers = \"X-API-Version=2\")", desc: "Remember CDN `Vary` header + Gateway rules!", icon: "⚙️" }
+                      { step: "2b", title: "@GetMapping(headers = \"X-API-Version=2\")", desc: "Remember CDN `Vary` header + Gateway rules!", icon: "" }
                     ]
                   }
                 ]
@@ -472,7 +472,7 @@ export const springBootScenariosCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "@RestController\npublic class ProductVersioningController {\n    // ✅ 1. URI Path Versioning (Most widely used!)\n    @GetMapping(\"/api/v1/products/{id}\")\n    public ProductV1 getV1(@PathVariable Long id) { return service.getV1(id); }\n\n    @GetMapping(\"/api/v2/products/{id}\")\n    public ProductV2 getV2(@PathVariable Long id) { return service.getV2(id); }\n\n    // 2. Header Versioning\n    @GetMapping(value = \"/api/products/{id}\", headers = \"X-API-Version=2\")\n    public ProductV2 getHeaderV2(@PathVariable Long id) { return service.getV2(id); }\n}",
+              code: "@RestController\npublic class ProductVersioningController {\n    // ✓ 1. URI Path Versioning (Most widely used!)\n    @GetMapping(\"/api/v1/products/{id}\")\n    public ProductV1 getV1(@PathVariable Long id) { return service.getV1(id); }\n\n    @GetMapping(\"/api/v2/products/{id}\")\n    public ProductV2 getV2(@PathVariable Long id) { return service.getV2(id); }\n\n    // 2. Header Versioning\n    @GetMapping(value = \"/api/products/{id}\", headers = \"X-API-Version=2\")\n    public ProductV2 getHeaderV2(@PathVariable Long id) { return service.getV2(id); }\n}",
               explanation: "Return `Deprecation: true` and `Sunset` HTTP headers on `/v1/` endpoints months before shutdown so integrators get automated warning."
             },
             tradeoffs: "• **URI Path vs Header Purity**: URI versioning is effortless for gateways, CDNs, and curl debugging; header versioning preserves pure REST URLs at the cost of `Vary` cache complexity.\n• **Avoid Over-Versioning**: Prefer additive, backward-compatible JSON changes so you are not maintaining five parallel API versions.",
@@ -519,9 +519,9 @@ export const springBootScenariosCategory: Category = {
               title: "JWT End-to-End Generation, Signing & Validation Flow",
               subtitle: "Login minting -> Bearer transmission -> Filter cryptographic verification",
               steps: [
-                { step: 1, title: "POST /login -> AuthenticationManager Verifies Password", desc: "Checks BCrypt password hash against DB", icon: "🔑" },
-                { step: 2, title: "Server Signs Header.Payload with Secret / Private Key", desc: "Sets 15m expiration (exp) + roles -> returns JWT", icon: "✍️", highlight: true },
-                { step: 3, title: "Client Sends Authorization: Bearer <JWT> on Next Request", desc: "Intercepted by JwtAuthenticationFilter (OncePerRequestFilter)", icon: "🎫" }
+                { step: 1, title: "POST /login -> AuthenticationManager Verifies Password", desc: "Checks BCrypt password hash against DB", icon: "" },
+                { step: 2, title: "Server Signs Header.Payload with Secret / Private Key", desc: "Sets 15m expiration (exp) + roles -> returns JWT", icon: "", highlight: true },
+                { step: 3, title: "Client Sends Authorization: Bearer <JWT> on Next Request", desc: "Intercepted by JwtAuthenticationFilter (OncePerRequestFilter)", icon: "" }
               ],
               branches: {
                 condition: "Signature Valid & Expiration > Now?",
@@ -532,16 +532,16 @@ export const springBootScenariosCategory: Category = {
                     description: "Populates SecurityContextHolder cleanly",
                     color: "green",
                     steps: [
-                      { step: "4a", title: "Set Authentication in SecurityContextHolder", desc: "Executes @RestController smoothly", icon: "✅" }
+                      { step: "4a", title: "Set Authentication in SecurityContextHolder", desc: "Executes @RestController smoothly", icon: "" }
                     ]
                   },
                   {
                     label: "Tampered / Expired JWT",
-                    badgeText: "❌ REJECT (401 UNAUTHORIZED)",
+                    badgeText: "✗ REJECT (401 UNAUTHORIZED)",
                     description: "SignatureException or ExpiredJwtException",
                     color: "red",
                     steps: [
-                      { step: "4b", title: "Block Immediately -> Return 401 JSON", desc: "Protected data untouched; client calls /refresh", icon: "🛑" }
+                      { step: "4b", title: "Block Immediately -> Return 401 JSON", desc: "Protected data untouched; client calls /refresh", icon: "" }
                     ]
                   }
                 ]

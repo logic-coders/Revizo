@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const aiMlAgenticMlopsCategory: Category = {
   id: "agentic-mlops",
   title: "5. Agentic AI, Safety, Evals & MLOps",
-  icon: "🕸️",
+  icon: "",
   subTopics: [
     {
       id: "agentic-systems",

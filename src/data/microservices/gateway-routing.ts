@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const gatewayRoutingCategory: Category = {
   id: "ms-gateway-routing",
   title: "API Gateway, Discovery, Load Balancing & gRPC",
-  icon: "🧭",
+  icon: "",
   subTopics: [
     {
       id: "discovery-routing",
@@ -30,13 +30,13 @@ export const gatewayRoutingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🛡️",
+                  icon: "",
                   title: "Step 1: Verify HTTPS & JWT Token Signature",
                   desc: "Stops unauthorized requests immediately at the edge (HTTP 401)"
                 },
                 {
                   step: 2,
-                  icon: "🚦",
+                  icon: "",
                   title: "Step 2: Apply Redis Token-Bucket Rate Limiter",
                   desc: "Protects internal services from abusive traffic bursts (HTTP 429)",
                   highlight: true
@@ -53,7 +53,7 @@ export const gatewayRoutingCategory: Category = {
                     steps: [
                       {
                         step: "R1",
-                        icon: "📡",
+                        icon: "",
                         title: "Non-Blocking Proxy Sends Call to lb://order-service",
                         desc: "Netty event loop handles thousands of open sockets cleanly"
                       }
@@ -62,12 +62,12 @@ export const gatewayRoutingCategory: Category = {
                   {
                     label: "Circuit Breaker OPEN / Timeout",
                     color: "amber",
-                    badgeText: "⚡ RETURN FALLBACK",
+                    badgeText: "RETURN FALLBACK",
                     description: "Protects gateway memory and threads",
                     steps: [
                       {
                         step: "F1",
-                        icon: "↩️",
+                        icon: "↩",
                         title: "Serve Graceful Cached Response or HTTP 503",
                         desc: "Prevents slow downstream services from hanging gateway workers"
                       }
@@ -138,7 +138,7 @@ export const gatewayRoutingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🚀",
+                  icon: "",
                   title: "Step 1: Payment Pods Start & Report Healthy",
                   desc: "Pods at 10.0.1.5 and 10.0.1.8 become ready to accept traffic"
                 }
@@ -154,7 +154,7 @@ export const gatewayRoutingCategory: Category = {
                     steps: [
                       {
                         step: "C1",
-                        icon: "📋",
+                        icon: "",
                         title: "Order Service Downloads Healthy IP List",
                         desc: "Calls lb://payment-service -> connects directly to chosen pod IP"
                       }
@@ -168,7 +168,7 @@ export const gatewayRoutingCategory: Category = {
                     steps: [
                       {
                         step: "K1",
-                        icon: "☸️",
+                        icon: "",
                         title: "Calls http://payment-service via K8s DNS",
                         desc: "Kubernetes removes unready pods automatically with no Java Eureka client"
                       }
@@ -237,20 +237,20 @@ export const gatewayRoutingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🚪",
+                  icon: "",
                   title: "Step 1: External User -> API Gateway (North-South)",
                   desc: "Validates public OAuth2/JWT + enforces public rate limit"
                 },
                 {
                   step: 2,
-                  icon: "🛡️",
+                  icon: "",
                   title: "Step 2: Order Pod -> Local Envoy Sidecar -> mTLS Tunnel",
                   desc: "Sidecar automatically handles X.509 mutual TLS + L7 load balancing",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "💳",
+                  icon: "",
                   title: "Step 3: Payment Envoy Sidecar Verifies Cert -> Payment Pod",
                   desc: "Blocks unauthorized internal pods transparently via AuthorizationPolicy"
                 }
@@ -316,7 +316,7 @@ export const gatewayRoutingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🚪",
+                  icon: "",
                   title: "Step 1: Clients Send Requests (Legacy Mobile v1 OR Web v2)",
                   desc: "Gateway matches Path /v1 vs /v2 or Header predicate cleanly"
                 }
@@ -327,12 +327,12 @@ export const gatewayRoutingCategory: Category = {
                   {
                     label: "/api/v1/orders (Deprecated)",
                     color: "amber",
-                    badgeText: "⚠️ WARN + TRACK METRICS",
+                    badgeText: "WARN + TRACK METRICS",
                     description: "Emits Sunset header while serving safely",
                     steps: [
                       {
                         step: "V1",
-                        icon: "📉",
+                        icon: "",
                         title: "Serves v1 Handler + Adds Sunset & Link Headers",
                         desc: "Metrics track which partner IDs still call v1 before shutdown"
                       }
@@ -346,7 +346,7 @@ export const gatewayRoutingCategory: Category = {
                     steps: [
                       {
                         step: "V2",
-                        icon: "🚀",
+                        icon: "",
                         title: "Serves Updated Payload Without Polluting v1",
                         desc: "Zero impact on un-upgraded iOS/Android binaries"
                       }
@@ -417,7 +417,7 @@ export const gatewayRoutingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "⚖️",
+                  icon: "",
                   title: "Step 1: Incoming Request Reaches Load Balancer Tier",
                   desc: "Evaluates transport layer (TCP) vs application layer (HTTP/gRPC)"
                 }
@@ -428,12 +428,12 @@ export const gatewayRoutingCategory: Category = {
                   {
                     label: "L4 (AWS NLB / kube-proxy)",
                     color: "blue",
-                    badgeText: "⚡ ULTRA FAST TCP PACKETS",
+                    badgeText: "ULTRA FAST TCP PACKETS",
                     description: "Millions of packets/sec, lowest CPU",
                     steps: [
                       {
                         step: "L4",
-                        icon: "🛣️",
+                        icon: "",
                         title: "Forwards Raw TCP Stream -> Preserves Client IP",
                         desc: "Trap: 1 long-lived HTTP/2 gRPC TCP socket stays pinned to 1 pod!"
                       }
@@ -447,7 +447,7 @@ export const gatewayRoutingCategory: Category = {
                     steps: [
                       {
                         step: "L7",
-                        icon: "🧠",
+                        icon: "",
                         title: "Balances Every HTTP/2 RPC Call Across All Pods",
                         desc: "Supports path routing, canary weights & passive outlier eviction!"
                       }
@@ -522,20 +522,20 @@ export const gatewayRoutingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "⏱️",
+                  icon: "",
                   title: "Step 1: Order Service Sets 800ms Deadline -> Calls Pricing gRPC",
                   desc: "HTTP/2 header `grpc-timeout: 800m` travels inside binary frame"
                 },
                 {
                   step: 2,
-                  icon: "⚡",
+                  icon: "",
                   title: "Step 2: Pricing Takes 300ms -> Calls Tax gRPC (500ms Left Automatically)",
                   desc: "gRPC deducts elapsed time before forwarding remaining deadline!",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "🛑",
+                  icon: "",
                   title: "Step 3: If Deadline Hits 0ms -> All Downstream Work Cancels Safely",
                   desc: "Returns DEADLINE_EXCEEDED without burning wasted DB CPU"
                 }
@@ -555,7 +555,7 @@ export const gatewayRoutingCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// Protobuf file (`order.proto`) showing `reserved` safety rule:\n// syntax = \"proto3\";\n// message OrderSummary {\n//   reserved 3;              // Previously `legacy_code` — NEVER reuse tag #3!\n//   string order_id = 1;\n//   int64 total_cents = 2;\n//   string currency = 4;\n// }\n\n// Java gRPC client with mandatory strict Deadline (prevents zombie calls):\nvar reply = orderBlockingStub\n    .withDeadlineAfter(800, TimeUnit.MILLISECONDS)\n    .getOrder(OrderRequest.newBuilder().setOrderId(\"ord-123\").build());",
+              code: "// Protobuf file (`order.proto`) showing `reserved` safety rule:\n// syntax = \"proto3\";\n// message OrderSummary {\n// reserved 3;              // Previously `legacy_code` — NEVER reuse tag #3!\n// string order_id = 1;\n// int64 total_cents = 2;\n// string currency = 4;\n// }\n\n// Java gRPC client with mandatory strict Deadline (prevents zombie calls):\nvar reply = orderBlockingStub\n    .withDeadlineAfter(800, TimeUnit.MILLISECONDS)\n    .getOrder(OrderRequest.newBuilder().setOrderId(\"ord-123\").build());",
               explanation: "Always invoke `.withDeadlineAfter(...)` on every gRPC stub call — without a deadline, a single hung backend can wait forever."
             },
             tradeoffs:
@@ -601,13 +601,13 @@ export const gatewayRoutingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📱",
+                  icon: "",
                   title: "Step 1: Mobile Sends 1 Query (10 Orders + User Names)",
                   desc: "Single request over 4G cellular link replaces 5 separate REST waterfalls"
                 },
                 {
                   step: 2,
-                  icon: "🧠",
+                  icon: "",
                   title: "Step 2: Federated Router Queries Orders Subgraph (Gets 10 Orders)",
                   desc: "Extracts all 10 userIds together before calling Users Subgraph",
                   highlight: true
@@ -624,7 +624,7 @@ export const gatewayRoutingCategory: Category = {
                     steps: [
                       {
                         step: "N",
-                        icon: "💥",
+                        icon: "",
                         title: "100 Orders -> 100 Downstream Calls",
                         desc: "Amplifies latency and kills backend pods quickly!"
                       }
@@ -638,7 +638,7 @@ export const gatewayRoutingCategory: Category = {
                     steps: [
                       {
                         step: "B",
-                        icon: "⚡",
+                        icon: "",
                         title: "Fetches All 10 Users in ONE Call",
                         desc: "Eliminates N+1 HTTP/SQL fan-out completely"
                       }
@@ -707,7 +707,7 @@ export const gatewayRoutingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📦",
+                  icon: "",
                   title: "Step 1: Main App Container Runs Business Logic Only",
                   desc: "Communicates purely over fast in-pod localhost or shared volume"
                 }
@@ -723,7 +723,7 @@ export const gatewayRoutingCategory: Category = {
                     steps: [
                       {
                         step: "S1",
-                        icon: "🛡️",
+                        icon: "",
                         title: "Handles Zero-Trust mTLS & Telemetry",
                         desc: "Zero TLS/Fluentd SDK dependencies in app JAR"
                       }
@@ -737,7 +737,7 @@ export const gatewayRoutingCategory: Category = {
                     steps: [
                       {
                         step: "M1",
-                        icon: "🔌",
+                        icon: "",
                         title: "Handles DB IAM Auth & Connection Sharding",
                         desc: "App uses simple static `localhost:5432` string"
                       }
@@ -746,12 +746,12 @@ export const gatewayRoutingCategory: Category = {
                   {
                     label: "Adapter (Legacy Metrics Exporter)",
                     color: "amber",
-                    badgeText: "🔧 STANDARDIZE FORMAT",
+                    badgeText: "STANDARDIZE FORMAT",
                     description: "Translates weird stats -> Prometheus",
                     steps: [
                       {
                         step: "A1",
-                        icon: "📊",
+                        icon: "",
                         title: "Exposes Uniform `/metrics` Interface",
                         desc: "Unified Grafana monitoring across legacy & new apps"
                       }

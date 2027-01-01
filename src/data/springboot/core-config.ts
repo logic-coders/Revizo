@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const springBootCoreCategory: Category = {
   id: "sb-core",
   title: "Core Architecture, IoC & Caching",
-  icon: "🌱",
+  icon: "",
   subTopics: [
     {
       id: "auto-config-starters",
@@ -28,11 +28,11 @@ export const springBootCoreCategory: Category = {
               terminalTitle: "APPLICATION LIVE ON PORT 8080",
               terminalDesc: "Embedded Tomcat is listening and ready to serve HTTP requests",
               steps: [
-                { step: 1, title: "SpringApplication.run() Called", desc: "Identifies app type (Servlet Web, Reactive, or None)", icon: "🚀" },
-                { step: 2, title: "Load Environment & Profiles", desc: "Merges application.yml, env vars, and CLI flags", icon: "⚙️" },
-                { step: 3, title: "Create ApplicationContext", desc: "Instantiates the Spring IoC container", icon: "📦" },
-                { step: 4, title: "Component Scan & Auto-Config", desc: "Finds @Service/@RestController + reads AutoConfiguration.imports", icon: "🔍" },
-                { step: 5, title: "Start Embedded Tomcat & Runners", desc: "Binds port 8080, creates beans, executes CommandLineRunner", icon: "🌐", highlight: true }
+                { step: 1, title: "SpringApplication.run() Called", desc: "Identifies app type (Servlet Web, Reactive, or None)", icon: "" },
+                { step: 2, title: "Load Environment & Profiles", desc: "Merges application.yml, env vars, and CLI flags", icon: "" },
+                { step: 3, title: "Create ApplicationContext", desc: "Instantiates the Spring IoC container", icon: "" },
+                { step: 4, title: "Component Scan & Auto-Config", desc: "Finds @Service/@RestController + reads AutoConfiguration.imports", icon: "" },
+                { step: 5, title: "Start Embedded Tomcat & Runners", desc: "Binds port 8080, creates beans, executes CommandLineRunner", icon: "", highlight: true }
               ]
             },
             codeDemo: {
@@ -78,9 +78,9 @@ export const springBootCoreCategory: Category = {
               terminalTitle: "APPLICATION CONTEXT CONFIGURED",
               terminalDesc: "Spring defaults never overwrite user-defined @Bean definitions",
               steps: [
-                { step: 1, title: "App Starts with @SpringBootApplication", desc: "Enables @EnableAutoConfiguration", icon: "🚀" },
-                { step: 2, title: "Load AutoConfiguration.imports", desc: "Reads 140+ candidate config classes from spring-boot-autoconfigure", icon: "📜" },
-                { step: 3, title: "Check @ConditionalOnClass", desc: "Is HikariCP / DataSource JAR on the classpath?", icon: "🔎" }
+                { step: 1, title: "App Starts with @SpringBootApplication", desc: "Enables @EnableAutoConfiguration", icon: "" },
+                { step: 2, title: "Load AutoConfiguration.imports", desc: "Reads 140+ candidate config classes from spring-boot-autoconfigure", icon: "" },
+                { step: 3, title: "Check @ConditionalOnClass", desc: "Is HikariCP / DataSource JAR on the classpath?", icon: "" }
               ],
               branches: {
                 condition: "Did developer already define a DataSource @Bean?",
@@ -91,16 +91,16 @@ export const springBootCoreCategory: Category = {
                     description: "@ConditionalOnMissingBean = TRUE",
                     color: "green",
                     steps: [
-                      { step: "4a", title: "Spring Creates Default HikariDataSource", desc: "Uses spring.datasource.* from application.yml", icon: "🗄️" }
+                      { step: "4a", title: "Spring Creates Default HikariDataSource", desc: "Uses spring.datasource.* from application.yml", icon: "" }
                     ]
                   },
                   {
                     label: "Custom Bean Already Exists",
-                    badgeText: "⚡ BACK OFF",
+                    badgeText: "BACK OFF",
                     description: "@ConditionalOnMissingBean = FALSE",
                     color: "amber",
                     steps: [
-                      { step: "4b", title: "Spring Skips Default Config", desc: "Keeps the developer's custom DataSource bean untouched", icon: "🛡️" }
+                      { step: "4b", title: "Spring Skips Default Config", desc: "Keeps the developer's custom DataSource bean untouched", icon: "" }
                     ]
                   }
                 ]
@@ -156,11 +156,11 @@ export const springBootCoreCategory: Category = {
               title: "Internal Mechanics of @EnableAutoConfiguration",
               subtitle: "From annotation to bean registration",
               steps: [
-                { step: 1, title: "@EnableAutoConfiguration", desc: "Triggers AutoConfigurationImportSelector via @Import", icon: "🏷️" },
-                { step: 2, title: "Read .imports Files", desc: "Loads candidate classes from META-INF/spring/...imports across all JARs", icon: "📂" },
-                { step: 3, title: "Apply Metadata Pre-Filter", desc: "Skips configs missing required classes before even loading bytecode", icon: "⚡" },
-                { step: 4, title: "Run @Conditional Checks", desc: "Evaluates @ConditionalOnClass, @ConditionalOnMissingBean, etc.", icon: "✅" },
-                { step: 5, title: "Register Matching @Bean Definitions", desc: "Beans become available in ApplicationContext", icon: "🌱", highlight: true }
+                { step: 1, title: "@EnableAutoConfiguration", desc: "Triggers AutoConfigurationImportSelector via @Import", icon: "" },
+                { step: 2, title: "Read .imports Files", desc: "Loads candidate classes from META-INF/spring/...imports across all JARs", icon: "" },
+                { step: 3, title: "Apply Metadata Pre-Filter", desc: "Skips configs missing required classes before even loading bytecode", icon: "" },
+                { step: 4, title: "Run @Conditional Checks", desc: "Evaluates @ConditionalOnClass, @ConditionalOnMissingBean, etc.", icon: "" },
+                { step: 5, title: "Register Matching @Bean Definitions", desc: "Beans become available in ApplicationContext", icon: "", highlight: true }
               ]
             },
             codeDemo: {
@@ -283,7 +283,7 @@ export const springBootCoreCategory: Category = {
             whyItExists: "Starters bundle general-purpose defaults that can clash with custom setups—such as services importing a JPA library without a database, connecting to two separate databases at once, or disabling security in lightweight slice tests.",
             codeDemo: {
               language: "java",
-              code: "// Option 1: Exclude in Java on main class\n@SpringBootApplication(exclude = {\n    DataSourceAutoConfiguration.class,\n    HibernateJpaAutoConfiguration.class\n})\npublic class GatewayApplication {\n    public static void main(String[] args) {\n        SpringApplication.run(GatewayApplication.class, args);\n    }\n}\n\n// Option 2 (Cleaner): Put in application.yml so tests/profiles can control it\n// spring:\n//   autoconfigure:\n//     exclude:\n//       - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration",
+              code: "// Option 1: Exclude in Java on main class\n@SpringBootApplication(exclude = {\n    DataSourceAutoConfiguration.class,\n    HibernateJpaAutoConfiguration.class\n})\npublic class GatewayApplication {\n    public static void main(String[] args) {\n        SpringApplication.run(GatewayApplication.class, args);\n    }\n}\n\n// Option 2 (Cleaner): Put in application.yml so tests/profiles can control it\n// spring:\n// autoconfigure:\n// exclude:\n// - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration",
               explanation: "Excluding via `application.yml` is often cleaner because you can exclude a config in `dev` profile while keeping it active in `prod`."
             },
             tradeoffs: "**Advantages**:\n• Prevents startup failures when a starter brings an unwanted default setup.\n**Limitations / Pitfalls**:\n• Excluding `DataSourceAutoConfiguration` also disables downstream auto-configurations that depend on it, such as `JdbcTemplate` and `JpaRepositories`.\n• If you only want to replace one bean rather than disable the entire module, simply declare your own `@Bean` and let `@ConditionalOnMissingBean` back off automatically.",
@@ -413,10 +413,10 @@ export const springBootCoreCategory: Category = {
               title: "How Spring Wires Beans with Constructor Injection",
               subtitle: "IoC Container discovers, builds, and injects dependencies in order",
               steps: [
-                { step: 1, title: "Scan Classes (@ComponentScan)", desc: "Finds @Service OrderService and @Repository OrderRepo", icon: "🔍" },
-                { step: 2, title: "Inspect Constructor Parameters", desc: "Sees OrderService needs an OrderRepository bean", icon: "📋" },
-                { step: 3, title: "Resolve Matching Bean by Type", desc: "Creates OrderRepo first (uses @Primary/@Qualifier if multiple)", icon: "🧩" },
-                { step: 4, title: "Inject via Constructor", desc: "Calls new OrderService(orderRepo) and stores in container", icon: "⚡", highlight: true }
+                { step: 1, title: "Scan Classes (@ComponentScan)", desc: "Finds @Service OrderService and @Repository OrderRepo", icon: "" },
+                { step: 2, title: "Inspect Constructor Parameters", desc: "Sees OrderService needs an OrderRepository bean", icon: "" },
+                { step: 3, title: "Resolve Matching Bean by Type", desc: "Creates OrderRepo first (uses @Primary/@Qualifier if multiple)", icon: "" },
+                { step: 4, title: "Inject via Constructor", desc: "Calls new OrderService(orderRepo) and stores in container", icon: "", highlight: true }
               ]
             },
             codeDemo: {
@@ -459,15 +459,15 @@ export const springBootCoreCategory: Category = {
               title: "Constructor vs Field vs Setter Injection",
               headers: ["Criteria", "Constructor Injection", "Field Injection (`@Autowired`)", "Setter Injection"],
               rows: [
-                ["`final` / Immutable Fields", "✅ Yes", "❌ No", "❌ No"],
-                ["Pure POJO Unit Test (`new ...`)", "✅ Easy, compile-checked", "❌ Needs reflection / `@InjectMocks`", "⚠️ Easy to forget setters"],
-                ["Required Dependencies Safe", "✅ Never null after construction", "❌ Can be null if `new`'d manually", "❌ Can be null"],
+                ["`final` / Immutable Fields", "✓ Yes", "✗ No", "✗ No"],
+                ["Pure POJO Unit Test (`new ...`)", "✓ Easy, compile-checked", "✗ Needs reflection / `@InjectMocks`", "Easy to forget setters"],
+                ["Required Dependencies Safe", "✓ Never null after construction", "✗ Can be null if `new`'d manually", "✗ Can be null"],
                 ["When to Use", "**Always (Default choice)**", "**Never in production code**", "Optional / reconfigurable deps"]
               ]
             },
             codeDemo: {
               language: "java",
-              code: "// ❌ AVOID: Field Injection\n@Service\npublic class LegacyOrderService {\n    @Autowired\n    private PaymentClient paymentClient; // Cannot be final, null in `new LegacyOrderService()`!\n}\n\n// ✅ USE THIS: Constructor Injection (+ optional Lombok)\n@Service\n@RequiredArgsConstructor // Generates constructor for all `final` fields\npublic class OrderService {\n    private final PaymentClient paymentClient; // Immutable & required!\n}",
+              code: "// ✗ AVOID: Field Injection\n@Service\npublic class LegacyOrderService {\n    @Autowired\n    private PaymentClient paymentClient; // Cannot be final, null in `new LegacyOrderService()`!\n}\n\n// ✓ USE THIS: Constructor Injection (+ optional Lombok)\n@Service\n@RequiredArgsConstructor // Generates constructor for all `final` fields\npublic class OrderService {\n    private final PaymentClient paymentClient; // Immutable & required!\n}",
               explanation: "`@RequiredArgsConstructor` gives you the exact same brevity as field injection while keeping all benefits of constructor injection."
             },
             tradeoffs: "**Advantages of Avoiding Field Injection**:\n• Compile-time safety, `final` thread-safe fields, and sub-millisecond POJO unit tests.\n**Limitations / Pitfalls**:\n• The only acceptable place for field `@Autowired` is inside JUnit test classes (`@SpringBootTest` or `@WebMvcTest` test fields), never in `src/main/java` production beans.\n• SonarQube rule `java:S6813` actively flags field injection in CI pipelines.",
@@ -608,28 +608,28 @@ export const springBootCoreCategory: Category = {
               title: "Solving Prototype-in-Singleton with ObjectProvider<T>",
               subtitle: "How to get a fresh prototype bean inside a singleton service",
               steps: [
-                { step: 1, title: "App Starts: Singleton Created", desc: "AuthService receives ObjectProvider<TokenBuilder> instead of direct bean", icon: "🏭" },
-                { step: 2, title: "Request 1 Calls handleLogin()", desc: "AuthService calls provider.getObject()", icon: "📩" }
+                { step: 1, title: "App Starts: Singleton Created", desc: "AuthService receives ObjectProvider<TokenBuilder> instead of direct bean", icon: "" },
+                { step: 2, title: "Request 1 Calls handleLogin()", desc: "AuthService calls provider.getObject()", icon: "" }
               ],
               branches: {
                 condition: "How was Prototype Bean Injected?",
                 options: [
                   {
                     label: "Direct Injection (BUG)",
-                    badgeText: "❌ SAME STALE BEAN",
+                    badgeText: "✗ SAME STALE BEAN",
                     description: "Injected once at startup",
                     color: "red",
                     steps: [
-                      { step: "3a", title: "Reuses Startup Instance Forever", desc: "Thread-safety bugs and stale state across users!", icon: "🐛" }
+                      { step: "3a", title: "Reuses Startup Instance Forever", desc: "Thread-safety bugs and stale state across users!", icon: "" }
                     ]
                   },
                   {
                     label: "ObjectProvider<T> (FIX)",
-                    badgeText: "✅ FRESH INSTANCE",
+                    badgeText: "✓ FRESH INSTANCE",
                     description: "Fetches from container per call",
                     color: "green",
                     steps: [
-                      { step: "3b", title: "Creates Brand New Bean Each Call", desc: "Request 1 gets Bean A, Request 2 gets Bean B", icon: "✨" }
+                      { step: "3b", title: "Creates Brand New Bean Each Call", desc: "Request 1 gets Bean A, Request 2 gets Bean B", icon: "" }
                     ]
                   }
                 ]
@@ -637,7 +637,7 @@ export const springBootCoreCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "@Component\n@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)\npublic class RequestContextHelper {\n    private final UUID traceId = UUID.randomUUID();\n    public UUID getTraceId() { return traceId; }\n}\n\n@Service // Singleton!\npublic class PaymentService {\n    // ✅ Inject ObjectProvider instead of RequestContextHelper directly\n    private final ObjectProvider<RequestContextHelper> helperProvider;\n\n    public PaymentService(ObjectProvider<RequestContextHelper> helperProvider) {\n        this.helperProvider = helperProvider;\n    }\n\n    public void process() {\n        // Always returns a brand new prototype instance!\n        RequestContextHelper fresh = helperProvider.getObject();\n        System.out.println(\"Fresh Trace ID: \" + fresh.getTraceId());\n    }\n}",
+              code: "@Component\n@Scope(ConfigurableBeanFactory.SCOPE_PROTOTYPE)\npublic class RequestContextHelper {\n    private final UUID traceId = UUID.randomUUID();\n    public UUID getTraceId() { return traceId; }\n}\n\n@Service // Singleton!\npublic class PaymentService {\n    // ✓ Inject ObjectProvider instead of RequestContextHelper directly\n    private final ObjectProvider<RequestContextHelper> helperProvider;\n\n    public PaymentService(ObjectProvider<RequestContextHelper> helperProvider) {\n        this.helperProvider = helperProvider;\n    }\n\n    public void process() {\n        // Always returns a brand new prototype instance!\n        RequestContextHelper fresh = helperProvider.getObject();\n        System.out.println(\"Fresh Trace ID: \" + fresh.getTraceId());\n    }\n}",
               explanation: "`ObjectProvider<T>` (recommended over `@Lookup`) keeps your class easy to test without CGLIB method overrides and pulls a fresh prototype bean on every `.getObject()` call."
             },
             tradeoffs: "**Advantages**:\n• `ObjectProvider<T>` gives clean lazy lookup without CGLIB `@Lookup` boilerplate and stays easy to mock in unit tests.\n**Limitations / Pitfalls**:\n• Spring does **not** track prototype beans after creation, so `@PreDestroy` and `DisposableBean` cleanup methods never execute for prototype beans.\n• For `request` or `session` scopes, `@Scope(value = \"request\", proxyMode = ScopedProxyMode.TARGET_CLASS)` can alternatively inject a dynamic scoped proxy.",
@@ -679,13 +679,13 @@ export const springBootCoreCategory: Category = {
               terminalTitle: "BEAN DESTROYED CLEANLY",
               terminalDesc: "@PreDestroy & DisposableBean executed during graceful shutdown",
               steps: [
-                { step: 1, title: "1. Instantiate & Inject Deps", desc: "Constructor runs and dependencies are populated", icon: "🏗️" },
-                { step: 2, title: "2. Aware Callbacks", desc: "BeanNameAware, ApplicationContextAware", icon: "🪪" },
-                { step: 3, title: "3. BeforeInit (BeanPostProcessor)", desc: "Custom pre-processing hooks", icon: "🔍" },
-                { step: 4, title: "4. @PostConstruct / afterPropertiesSet()", desc: "Custom bean initialization logic runs here", icon: "⚡" },
-                { step: 5, title: "5. AfterInit (AOP Proxy Created!)", desc: "Wraps bean in CGLIB proxy for @Transactional / @Async", icon: "🛡️", highlight: true },
-                { step: 6, title: "6. Bean Ready in Context", desc: "Serves live traffic until SIGTERM shutdown", icon: "✅" },
-                { step: 7, title: "7. @PreDestroy / destroy()", desc: "Closes pools/connections on container shutdown", icon: "🧹" }
+                { step: 1, title: "1. Instantiate & Inject Deps", desc: "Constructor runs and dependencies are populated", icon: "" },
+                { step: 2, title: "2. Aware Callbacks", desc: "BeanNameAware, ApplicationContextAware", icon: "" },
+                { step: 3, title: "3. BeforeInit (BeanPostProcessor)", desc: "Custom pre-processing hooks", icon: "" },
+                { step: 4, title: "4. @PostConstruct / afterPropertiesSet()", desc: "Custom bean initialization logic runs here", icon: "" },
+                { step: 5, title: "5. AfterInit (AOP Proxy Created!)", desc: "Wraps bean in CGLIB proxy for @Transactional / @Async", icon: "", highlight: true },
+                { step: 6, title: "6. Bean Ready in Context", desc: "Serves live traffic until SIGTERM shutdown", icon: "" },
+                { step: 7, title: "7. @PreDestroy / destroy()", desc: "Closes pools/connections on container shutdown", icon: "" }
               ]
             },
             codeDemo: {
@@ -729,28 +729,28 @@ export const springBootCoreCategory: Category = {
               title: "Breaking a Circular Dependency Cleanly",
               subtitle: "Why OrderService <-> PaymentService fails and how to break the loop",
               steps: [
-                { step: 1, title: "Spring Starts Creating OrderService", desc: "Sees constructor needs PaymentService", icon: "📦" },
-                { step: 2, title: "Tries Creating PaymentService", desc: "Sees constructor ALSO needs OrderService!", icon: "🔁" }
+                { step: 1, title: "Spring Starts Creating OrderService", desc: "Sees constructor needs PaymentService", icon: "" },
+                { step: 2, title: "Tries Creating PaymentService", desc: "Sees constructor ALSO needs OrderService!", icon: "" }
               ],
               branches: {
                 condition: "How do you break the cycle?",
                 options: [
                   {
                     label: "Keep Direct Cycle",
-                    badgeText: "❌ APP CRASHES AT BOOT",
+                    badgeText: "✗ APP CRASHES AT BOOT",
                     description: "Boot 2.6+ default blocks cycles",
                     color: "red",
                     steps: [
-                      { step: "3a", title: "BeanCurrentlyInCreationException", desc: "Startup aborts immediately with dependency diagram", icon: "💥" }
+                      { step: "3a", title: "BeanCurrentlyInCreationException", desc: "Startup aborts immediately with dependency diagram", icon: "" }
                     ]
                   },
                   {
                     label: "Events or 3rd Service (FIX)",
-                    badgeText: "✅ CLEAN DECOUPLED GRAPH",
+                    badgeText: "✓ CLEAN DECOUPLED GRAPH",
                     description: "Directed Acyclic Graph (DAG)",
                     color: "green",
                     steps: [
-                      { step: "3b", title: "Publish Event / Use Helper Bean", desc: "Both OrderService & PaymentService boot cleanly", icon: "🌱" }
+                      { step: "3b", title: "Publish Event / Use Helper Bean", desc: "Both OrderService & PaymentService boot cleanly", icon: "" }
                     ]
                   }
                 ]
@@ -758,7 +758,7 @@ export const springBootCoreCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// ✅ SOLUTION 1 (Best): Decouple with ApplicationEventPublisher\n@Service\npublic class PaymentService {\n    private final ApplicationEventPublisher publisher;\n    public PaymentService(ApplicationEventPublisher publisher) { this.publisher = publisher; }\n\n    public void pay(UUID orderId) {\n        // ... charge card ...\n        publisher.publishEvent(new PaymentSucceededEvent(orderId));\n    }\n}\n\n@Service\npublic class OrderService {\n    @EventListener // No direct reference needed inside PaymentService!\n    public void onPaymentSucceeded(PaymentSucceededEvent event) {\n        // Mark order paid\n    }\n}\n\n// ✅ SOLUTION 2 (Quick workaround): Inject a lazy proxy on one side\n// public OrderService(@Lazy PaymentService paymentService) { ... }",
+              code: "// ✓ SOLUTION 1 (Best): Decouple with ApplicationEventPublisher\n@Service\npublic class PaymentService {\n    private final ApplicationEventPublisher publisher;\n    public PaymentService(ApplicationEventPublisher publisher) { this.publisher = publisher; }\n\n    public void pay(UUID orderId) {\n        // ... charge card ...\n        publisher.publishEvent(new PaymentSucceededEvent(orderId));\n    }\n}\n\n@Service\npublic class OrderService {\n    @EventListener // No direct reference needed inside PaymentService!\n    public void onPaymentSucceeded(PaymentSucceededEvent event) {\n        // Mark order paid\n    }\n}\n\n// ✓ SOLUTION 2 (Quick workaround): Inject a lazy proxy on one side\n// public OrderService(@Lazy PaymentService paymentService) { ... }",
               explanation: "Events eliminate the back-reference completely. Use `@Lazy` only as a temporary bridge while planning a proper refactor."
             },
             tradeoffs: "**Advantages of Breaking Cycles Cleanly**:\n• Acyclic dependency graphs make services modular, predictable at startup, and easy to unit-test.\n**Limitations / Pitfalls**:\n• Avoid setting `spring.main.allow-circular-references=true` in production—it only hides tangled dependencies.\n• With `@Lazy`, startup errors inside the lazy-loaded bean stay hidden until the first runtime request hits the proxy.",
@@ -798,19 +798,19 @@ export const springBootCoreCategory: Category = {
               headers: ["Feature", "JDK Dynamic Proxy", "CGLIB Proxy (Boot Default)"],
               rows: [
                 ["How it works", "Implements target's **interfaces**", "Creates a **subclass** of target class"],
-                ["Interface required?", "✅ Yes (must have interface)", "❌ No (works on plain classes)"],
-                ["`final` class / `final` method", "Works if behind interface", "❌ Fails / silently skips `final` methods"],
-                ["Spring Boot Default", "Only if `spring.aop.proxy-target-class=false`", "✅ Yes (`true` by default in Boot 2/3)"]
+                ["Interface required?", "✓ Yes (must have interface)", "✗ No (works on plain classes)"],
+                ["`final` class / `final` method", "Works if behind interface", "✗ Fails / silently skips `final` methods"],
+                ["Spring Boot Default", "Only if `spring.aop.proxy-target-class=false`", "✓ Yes (`true` by default in Boot 2/3)"]
               ]
             },
             flowDiagram: {
               title: "How Spring AOP Intercepts a Method Call",
               subtitle: "@Around / @Transactional / @Cacheable proxy pipeline",
               steps: [
-                { step: 1, title: "Caller Invokes orderService.placeOrder()", desc: "Caller actually holds a reference to the AOP Proxy", icon: "📞" },
-                { step: 2, title: "Proxy Runs Advice (@Before / @Around Start)", desc: "Starts timer, opens DB transaction, or checks @PreAuthorize", icon: "🛡️", highlight: true },
-                { step: 3, title: "Target Method Executes (joinPoint.proceed())", desc: "Runs your real OrderService.placeOrder() business logic", icon: "⚙️" },
-                { step: 4, title: "Proxy Runs Post-Advice (@AfterReturning / @AfterThrowing)", desc: "Commits/rollbacks DB transaction and logs execution time", icon: "✅" }
+                { step: 1, title: "Caller Invokes orderService.placeOrder()", desc: "Caller actually holds a reference to the AOP Proxy", icon: "" },
+                { step: 2, title: "Proxy Runs Advice (@Before / @Around Start)", desc: "Starts timer, opens DB transaction, or checks @PreAuthorize", icon: "", highlight: true },
+                { step: 3, title: "Target Method Executes (joinPoint.proceed())", desc: "Runs your real OrderService.placeOrder() business logic", icon: "" },
+                { step: 4, title: "Proxy Runs Post-Advice (@AfterReturning / @AfterThrowing)", desc: "Commits/rollbacks DB transaction and logs execution time", icon: "" }
               ]
             },
             codeDemo: {
@@ -860,15 +860,15 @@ export const springBootCoreCategory: Category = {
               headers: ["Feature", "`@Value(\"${...}\")`", "`@ConfigurationProperties(prefix = \"...\")`"],
               rows: [
                 ["Target", "Single field or parameter", "Whole POJO or Java 17 Record"],
-                ["Relaxed Binding", "❌ Must match exact key name", "✅ Supports kebab, camel, snake, ENV vars"],
-                ["Validation (`@NotBlank`, `@Min`)", "❌ Not supported", "✅ Supported with `@Validated`"],
-                ["SpEL (`#{...}`)", "✅ Supported", "❌ Not supported"],
-                ["Nested Lists / Maps", "Awkward & fragile", "✅ Clean native support"]
+                ["Relaxed Binding", "✗ Must match exact key name", "✓ Supports kebab, camel, snake, ENV vars"],
+                ["Validation (`@NotBlank`, `@Min`)", "✗ Not supported", "✓ Supported with `@Validated`"],
+                ["SpEL (`#{...}`)", "✓ Supported", "✗ Not supported"],
+                ["Nested Lists / Maps", "Awkward & fragile", "✓ Clean native support"]
               ]
             },
             codeDemo: {
               language: "java",
-              code: "// ✅ Modern Best Practice: Immutable Record + Validation\n@ConfigurationProperties(prefix = \"app.payment\")\n@Validated\npublic record PaymentProperties(\n    @NotBlank String gatewayUrl,\n    @Min(100) @Max(10000) int timeoutMs,\n    Retry retry\n) {\n    public record Retry(int maxAttempts, Duration backoff) {}\n}\n\n// Enable in main app or config class:\n// @ConfigurationPropertiesScan  (or @EnableConfigurationProperties(PaymentProperties.class))\n\n// Matches application.yml:\n// app.payment.gateway-url=https://api.stripe.com\n// app.payment.timeout-ms=3000",
+              code: "// ✓ Modern Best Practice: Immutable Record + Validation\n@ConfigurationProperties(prefix = \"app.payment\")\n@Validated\npublic record PaymentProperties(\n    @NotBlank String gatewayUrl,\n    @Min(100) @Max(10000) int timeoutMs,\n    Retry retry\n) {\n    public record Retry(int maxAttempts, Duration backoff) {}\n}\n\n// Enable in main app or config class:\n// @ConfigurationPropertiesScan  (or @EnableConfigurationProperties(PaymentProperties.class))\n\n// Matches application.yml:\n// app.payment.gateway-url=https://api.stripe.com\n// app.payment.timeout-ms=3000",
               explanation: "Add `@ConfigurationPropertiesScan` on your main class so Spring Boot automatically finds all `@ConfigurationProperties` Records and validates them at startup."
             },
             tradeoffs: "**Advantages of `@ConfigurationProperties`**:\n• Type-safe, immutable with Java records, validated at startup, and supports nested objects and lists cleanly.\n**Limitations / Pitfalls**:\n• Does not evaluate SpEL expressions (`#{...}`).\n• Using `@Value(\"${my.key}\")` without a `:default` fallback crashes startup if the key is missing (`Could not resolve placeholder`).",
@@ -908,11 +908,11 @@ export const springBootCoreCategory: Category = {
               subtitle: "How Spring Boot resolves conflicting property keys across sources",
               phase1Label: "LOWEST PRIORITY TO HIGHEST OVERRIDE",
               steps: [
-                { step: 1, title: "Default application.yml (Inside JAR)", desc: "Base defaults shipped with the app", icon: "📦" },
-                { step: 2, title: "Profile File: application-prod.yml", desc: "Overrides base defaults for active profile", icon: "🏷️" },
-                { step: 3, title: "External File (./config/application.yml)", desc: "Overrides JAR files (e.g. Kubernetes ConfigMap volume)", icon: "📂" },
-                { step: 4, title: "OS Environment Variables (SERVER_PORT)", desc: "Overrides all yml/properties files", icon: "☁️" },
-                { step: 5, title: "Command-Line Args (--server.port=9090)", desc: "Highest precedence — wins over everything!", icon: "🏆", highlight: true }
+                { step: 1, title: "Default application.yml (Inside JAR)", desc: "Base defaults shipped with the app", icon: "" },
+                { step: 2, title: "Profile File: application-prod.yml", desc: "Overrides base defaults for active profile", icon: "" },
+                { step: 3, title: "External File (./config/application.yml)", desc: "Overrides JAR files (e.g. Kubernetes ConfigMap volume)", icon: "" },
+                { step: 4, title: "OS Environment Variables (SERVER_PORT)", desc: "Overrides all yml/properties files", icon: "" },
+                { step: 5, title: "Command-Line Args (--server.port=9090)", desc: "Highest precedence — wins over everything!", icon: "", highlight: true }
               ]
             },
             codeDemo: {
@@ -957,9 +957,9 @@ export const springBootCoreCategory: Category = {
               rows: [
                 ["Structure", "Flat `key=value` lines", "Hierarchical 2-space indentation"],
                 ["Lists", "Indexed brackets (`items[0]=a`)", "Clean bullet lines (`- a`)"],
-                ["Multi-Profile in 1 File", "❌ Needs separate files", "✅ Supported with `---` divider"],
-                ["Precedence (Same Folder)", "✅ Wins over YAML", "Lower than `.properties`"],
-                ["`@PropertySource` Support", "✅ Native", "❌ Needs custom `PropertySourceFactory`"]
+                ["Multi-Profile in 1 File", "✗ Needs separate files", "✓ Supported with `---` divider"],
+                ["Precedence (Same Folder)", "✓ Wins over YAML", "Lower than `.properties`"],
+                ["`@PropertySource` Support", "✓ Native", "✗ Needs custom `PropertySourceFactory`"]
               ]
             },
             codeDemo: {
@@ -1084,17 +1084,17 @@ export const springBootCoreCategory: Category = {
               title: "Spring Cache Annotations Comparison",
               headers: ["Annotation", "Runs Method on Hit?", "Updates / Deletes Cache?", "Typical Method"],
               rows: [
-                ["`@Cacheable`", "❌ No (returns cache)", "Stores on miss", "`getUserById(id)`"],
-                ["`@CachePut`", "✅ Always executes", "Overwrites cache", "`updateUser(user)`"],
-                ["`@CacheEvict`", "✅ Always executes", "Deletes key(s)", "`deleteUser(id)`"]
+                ["`@Cacheable`", "✗ No (returns cache)", "Stores on miss", "`getUserById(id)`"],
+                ["`@CachePut`", "✓ Always executes", "Overwrites cache", "`updateUser(user)`"],
+                ["`@CacheEvict`", "✓ Always executes", "Deletes key(s)", "`deleteUser(id)`"]
               ]
             },
             flowDiagram: {
               title: "@Cacheable Read-Through Flow with Redis",
               subtitle: "What happens inside the Spring Cache AOP Proxy",
               steps: [
-                { step: 1, title: "Caller Invokes userService.getUser(42)", desc: "Intercepted by Spring Cache AOP Proxy", icon: "📞" },
-                { step: 2, title: "Query Redis: GET users::42", desc: "Checks distributed Redis cache first", icon: "⚡" }
+                { step: 1, title: "Caller Invokes userService.getUser(42)", desc: "Intercepted by Spring Cache AOP Proxy", icon: "" },
+                { step: 2, title: "Query Redis: GET users::42", desc: "Checks distributed Redis cache first", icon: "" }
               ],
               branches: {
                 condition: "Is Key Found in Redis Cache?",
@@ -1105,17 +1105,17 @@ export const springBootCoreCategory: Category = {
                     description: "Skips Java method & database completely",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "Return Cached User JSON", desc: "Zero database load!", icon: "🚀" }
+                      { step: "3a", title: "Return Cached User JSON", desc: "Zero database load!", icon: "" }
                     ]
                   },
                   {
                     label: "Cache MISS",
-                    badgeText: "⚡ QUERY DB & POPULATE",
+                    badgeText: "QUERY DB & POPULATE",
                     description: "Runs real method and stores result",
                     color: "amber",
                     steps: [
-                      { step: "3b", title: "Query PostgreSQL via JPA", desc: "Executes getUser(42) method body", icon: "🗄️" },
-                      { step: "4b", title: "Write to Redis with 15m TTL", desc: "Next request gets a Cache HIT", icon: "💾" }
+                      { step: "3b", title: "Query PostgreSQL via JPA", desc: "Executes getUser(42) method body", icon: "" },
+                      { step: "4b", title: "Write to Redis with 15m TTL", desc: "Next request gets a Cache HIT", icon: "" }
                     ]
                   }
                 ]
@@ -1162,8 +1162,8 @@ export const springBootCoreCategory: Category = {
               title: "Distributed @Scheduled Lock with ShedLock",
               subtitle: "Preventing 3 Kubernetes pods from sending duplicate billing emails",
               steps: [
-                { step: 1, title: "Midnight Cron Fires Simultaneously on 3 Pods", desc: "Pod 1, Pod 2, and Pod 3 all call sendDailyInvoices()", icon: "⏰" },
-                { step: 2, title: "ShedLock Attempts Atomic Lock in DB / Redis", desc: "INSERT/UPDATE shedlock row where lock_until <= NOW()", icon: "🔐" }
+                { step: 1, title: "Midnight Cron Fires Simultaneously on 3 Pods", desc: "Pod 1, Pod 2, and Pod 3 all call sendDailyInvoices()", icon: "" },
+                { step: 2, title: "ShedLock Attempts Atomic Lock in DB / Redis", desc: "INSERT/UPDATE shedlock row where lock_until <= NOW()", icon: "" }
               ],
               branches: {
                 condition: "Did this Pod Win the Lock?",
@@ -1174,16 +1174,16 @@ export const springBootCoreCategory: Category = {
                     description: "Holds lock until job finishes or TTL expires",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "Executes Job & Updates lock_until", desc: "Sends daily invoices exactly once cleanly", icon: "🚀" }
+                      { step: "3a", title: "Executes Job & Updates lock_until", desc: "Sends daily invoices exactly once cleanly", icon: "" }
                     ]
                   },
                   {
                     label: "Pods 2 & 3 Lose Lock",
-                    badgeText: "⚡ SKIP SAFELY",
+                    badgeText: "SKIP SAFELY",
                     description: "Zero duplicate emails or race conditions",
                     color: "amber",
                     steps: [
-                      { step: "3b", title: "Sees Active Lock -> Skips Execution", desc: "Waits calmly until next scheduled tick", icon: "⏭️" }
+                      { step: "3b", title: "Sees Active Lock -> Skips Execution", desc: "Waits calmly until next scheduled tick", icon: "" }
                     ]
                   }
                 ]

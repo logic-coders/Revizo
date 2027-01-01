@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const coreJavaFundamentalsPlatformCategory: Category = {
   id: "core-java-platform",
   title: "Java Platform, JVM Architecture & Execution",
-  icon: "⚙️",
+  icon: "",
   subTopics: [
     {
       id: "jdk-jre-jvm-bytecode",
@@ -31,10 +31,10 @@ export const coreJavaFundamentalsPlatformCategory: Category = {
               title: "Java Compilation & Runtime Execution Pipeline",
               subtitle: "From HelloWorld.java to OS-native machine code",
               steps: [
-                { step: 1, title: "HelloWorld.java", desc: "Human-readable source written once", icon: "📝" },
-                { step: 2, title: "javac Compiler", desc: "Produces OS-agnostic .class bytecode", icon: "🔨" },
-                { step: 3, title: "ClassLoader + Verifier", desc: "Loads & validates bytecode safety", icon: "🛡️" },
-                { step: 4, title: "Interpreter + C1/C2 JIT", desc: "Compiles hot loops to CPU machine code", icon: "⚡", highlight: true },
+                { step: 1, title: "HelloWorld.java", desc: "Human-readable source written once", icon: "" },
+                { step: 2, title: "javac Compiler", desc: "Produces OS-agnostic .class bytecode", icon: "" },
+                { step: 3, title: "ClassLoader + Verifier", desc: "Loads & validates bytecode safety", icon: "" },
+                { step: 4, title: "Interpreter + C1/C2 JIT", desc: "Compiles hot loops to CPU machine code", icon: "", highlight: true },
               ],
               terminalTitle: "WORA Principle",
               terminalDesc: "Bytecode is portable across architectures; the JVM binary itself is platform-specific.",

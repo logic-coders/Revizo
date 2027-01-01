@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const java8BasicsCategory: Category = {
   id: "java8-basics",
   title: "Core Java 8 Features",
-  icon: "⚡",
+  icon: "",
   subTopics: [
     {
       id: "lambda-expressions",
@@ -149,13 +149,13 @@ export const java8BasicsCategory: Category = {
               "steps": [
                 {
                   "step": 1,
-                  "icon": "✍️",
+                  "icon": "",
                   "title": "javac Translates Lambda Body Into Synthetic Method",
                   "desc": "Creates `private static lambda$main$0(...)` cleanly inside your existing class"
                 },
                 {
                   "step": 2,
-                  "icon": "⚡",
+                  "icon": "",
                   "title": "Emits invokedynamic Bytecode Instruction",
                   "desc": "Points to `LambdaMetafactory.metafactory` bootstrap method instead of generating a `$1.class` file",
                   "highlight": true
@@ -172,7 +172,7 @@ export const java8BasicsCategory: Category = {
                     "steps": [
                       {
                         "step": "S1",
-                        "icon": "♻️",
+                        "icon": "",
                         "title": "JVM Links & Reuses One Singleton Instance",
                         "desc": "Subsequent runs execute directly at native method-handle speed"
                       }
@@ -181,12 +181,12 @@ export const java8BasicsCategory: Category = {
                   {
                     "label": "Capturing Lambda (Reads Final Var)",
                     "color": "amber",
-                    "badgeText": "⚡ IN-MEMORY ASM SPIN",
+                    "badgeText": "IN-MEMORY ASM SPIN",
                     "description": "Generates tiny holder instance per capture",
                     "steps": [
                       {
                         "step": "C1",
-                        "icon": "📦",
+                        "icon": "",
                         "title": "LambdaMetafactory Generates Light In-Memory Class",
                         "desc": "Passes copied effectively-final value without polluting disk JARs"
                       }
@@ -548,7 +548,7 @@ export const java8BasicsCategory: Category = {
             whyItExists: "If Java allowed default `equals` or `hashCode` in interfaces, developers could write custom equality logic on an interface and be baffled when `Object.equals()` silently ran instead. Banning it preserves predictable object identity and collection contracts (`HashMap`, `HashSet`).",
             codeDemo: {
               language: "java",
-              code: "public interface BadInterface {\n    // COMPILE ERROR:\n    // default boolean equals(Object obj) {\n    //     return true;\n    // }\n\n    // COMPILE ERROR:\n    // default String toString() {\n    //     return \"InterfaceToString\";\n    // }\n\n    // LEGAL: Abstract declaration is fine\n    boolean equals(Object obj); // Valid abstract declaration (e.g. in Comparator)\n}",
+              code: "public interface BadInterface {\n    // COMPILE ERROR:\n    // default boolean equals(Object obj) {\n    // return true;\n    // }\n\n    // COMPILE ERROR:\n    // default String toString() {\n    // return \"InterfaceToString\";\n    // }\n\n    // LEGAL: Abstract declaration is fine\n    boolean equals(Object obj); // Valid abstract declaration (e.g. in Comparator)\n}",
               explanation: "Adding `default` implementations for `equals` or `toString` fails compilation, whereas re-declaring `equals` abstractly (for Javadoc/contract emphasis) is allowed."
             },
             tradeoffs: "• **Advantages:** Prevents unreachable, misleading default methods and keeps `equals`/`hashCode` contracts anchored in concrete classes.\n• **Limitations & Pitfalls:** You cannot share reusable `toString()` or `equals()` code across unrelated classes via an interface default; use a base class, a Java `record`, or a static helper method instead.",

@@ -3655,7 +3655,7 @@ producer.send(new ProducerRecord<>("orders", orderId, eventJson));
 // - Per-partition ordering scales horizontally across N partitions (key = orderId).
 // - Global total ordering would force 1 partition (single-threaded throughput cap).
 // - Consumer side: process each partition sequentially (or route internally by orderId hash)
-//   and never commit offset N+1 before offset N finishes.`,
+// and never commit offset N+1 before offset N finishes.`,
     solutionExplanation:
       "Three links break Kafka ordering: null/random keys, non-idempotent retries (`max.in.flight > 1`), and unordered consumer thread pools. Setting `key = orderId`, `enable.idempotence = true` (`acks = all`), and sequential per-partition processing gives strict lifecycle ordering at full cluster scale.",
     expectedOutput:

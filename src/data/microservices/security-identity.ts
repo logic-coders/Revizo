@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const securityIdentityCategory: Category = {
   id: "ms-security-identity",
   title: "Security, Identity & Secrets",
-  icon: "🔐",
+  icon: "",
   subTopics: [
     {
       id: "microservices-security",
@@ -32,13 +32,13 @@ export const securityIdentityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔐",
+                  icon: "",
                   title: "Step 1: Client Gets Signed RS256 JWT from OAuth2 IdP",
                   desc: "Short 5–15 min Access Token TTL limits stolen-token impact"
                 },
                 {
                   step: 2,
-                  icon: "🛡️",
+                  icon: "",
                   title: "Step 2: API Gateway Validates JWT Signature Using JWKS Keys",
                   desc: "Blocks invalid/expired requests at edge before backend pods do any work",
                   highlight: true
@@ -55,7 +55,7 @@ export const securityIdentityCategory: Category = {
                     steps: [
                       {
                         step: "M1",
-                        icon: "🪪",
+                        icon: "",
                         title: "Both Pods Verify Each Other's Certificates",
                         desc: "AuthorizationPolicy allows ONLY order-service -> payment-service"
                       }
@@ -69,7 +69,7 @@ export const securityIdentityCategory: Category = {
                     steps: [
                       {
                         step: "T1",
-                        icon: "🧾",
+                        icon: "",
                         title: "Payment Service Enforces @PreAuthorize Scopes",
                         desc: "Defense-in-depth stops IDOR and unsigned fake header spoofing"
                       }
@@ -138,20 +138,20 @@ export const securityIdentityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📦",
+                  icon: "",
                   title: "Step 1: CI Builds One Immutable Docker Image",
                   desc: "Zero DB URLs, API keys, or environment passwords baked inside JAR"
                 },
                 {
                   step: 2,
-                  icon: "⚙️",
+                  icon: "",
                   title: "Step 2: Inject ConfigMaps (Non-Secret) + Vault Secrets (Encrypted)",
                   desc: "K8s ServiceAccount token authenticates to Vault automatically at boot",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "🔄",
+                  icon: "",
                   title: "Step 3: Config Update Triggers Clean Rolling Pod Restart",
                   desc: "Guarantees Hikari pools & static beans initialize cleanly with new values"
                 }
@@ -217,20 +217,20 @@ export const securityIdentityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🌐",
+                  icon: "",
                   title: "Step 1: SPA -> BFF Using HttpOnly + Secure + SameSite=Lax Cookie",
                   desc: "JavaScript document.cookie CANNOT read the session token (XSS immune!)"
                 },
                 {
                   step: 2,
-                  icon: "💾",
+                  icon: "",
                   title: "Step 2: BFF Looks Up Encrypted OAuth2 JWT Inside Redis",
                   desc: "Refreshes expired access tokens silently without bothering browser",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "📡",
+                  icon: "",
                   title: "Step 3: BFF Attaches Bearer JWT -> Downstream Microservices",
                   desc: "Internal services stay 100% stateless verifying JWTs cleanly!"
                 }
@@ -295,7 +295,7 @@ export const securityIdentityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🤖",
+                  icon: "",
                   title: "Step 1: Background Service Initiates Call Without a User JWT",
                   desc: "Needs verifiable machine identity + tight least-privilege permissions"
                 }
@@ -311,7 +311,7 @@ export const securityIdentityCategory: Category = {
                     steps: [
                       {
                         step: "S1",
-                        icon: "🪪",
+                        icon: "",
                         title: "Pod Presents SPIFFE Workload Certificate Automatically",
                         desc: "Zero client secrets or Auth Server hops needed per call!"
                       }
@@ -325,7 +325,7 @@ export const securityIdentityCategory: Category = {
                     steps: [
                       {
                         step: "O1",
-                        icon: "🔑",
+                        icon: "",
                         title: "Spring AuthorizedClient Sends Scoped Bearer JWT",
                         desc: "Enforces fine-grained `SCOPE_inventory:write` permissions"
                       }
@@ -394,20 +394,20 @@ export const securityIdentityCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🌩️",
+                  icon: "",
                   title: "Step 1: CDN & WAF Blocks Bots, DDoS & Known SQLi/XSS Payloads",
                   desc: "Cloudflare / AWS WAF drops garbage traffic before it touches cluster compute"
                 },
                 {
                   step: 2,
-                  icon: "🚪",
+                  icon: "",
                   title: "Step 2: API Gateway Enforces CORS, Rate Limit, Max Size & Nonce",
                   desc: "Rejects stale timestamps, replayed Nonces, and expired JWTs early",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "🧹",
+                  icon: "",
                   title: "Step 3: Microservice Validates Input & Scrubs PII Before Logging",
                   desc: "Returns clean RFC 7807 ProblemDetail without exposing stack traces"
                 }

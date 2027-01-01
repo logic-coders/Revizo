@@ -125,7 +125,7 @@ const oopsAdvancedMergedCategory: Category = {
 const stringHandlingMergedCategory: Category = {
   id: "java-string-handling",
   title: "String Pool, Immutability, Performance & Coding Scenarios",
-  icon: "🧵",
+  icon: "",
   subTopics: [
     existingStringsSub,
     ...stringHandlingExpandedCategory.subTopics,
@@ -138,14 +138,14 @@ const concurrentCollectionsSubTopic = extractSubTopic(java17ConcurrencyCategory,
 const collectionsArchitectureCategory: Category = {
   id: "collections-architecture-fundamentals",
   title: "Collections Hierarchy & Time Complexity Matrix",
-  icon: "🗂️",
+  icon: "",
   subTopics: [collectionsArchitectureSubTopic],
 };
 
 const collectionsStructuresCategory: Category = {
   id: "collections-lists-queues-maps",
   title: "Lists, Deques, PriorityQueue, TreeMap & Specialized Maps",
-  icon: "🏗️",
+  icon: "",
   subTopics: [
     collectionsListsQueuesSubTopic,
     collectionsSpecializedMapsIteratorsSubTopic,
@@ -155,7 +155,7 @@ const collectionsStructuresCategory: Category = {
 const concurrentCollectionsCategory: Category = {
   id: "collections-concurrent-containers",
   title: "Concurrent & Copy-On-Write Collections",
-  icon: "🔒",
+  icon: "",
   subTopics: [concurrentCollectionsSubTopic],
 };
 
@@ -169,7 +169,7 @@ const exceptionHierarchySubTopic: SubTopic = {
 const exceptionHandlingMergedCategory: Category = {
   id: "java-exception-handling",
   title: "Exception Hierarchy, Mechanics, Overriding & Traps",
-  icon: "🚨",
+  icon: "",
   subTopics: [
     exceptionHierarchySubTopic,
     ...exceptionHandlingExpandedCategory.subTopics,
@@ -186,7 +186,7 @@ const threadLifecycleExtrasSubTopic: SubTopic = {
 const javaConcurrencyCombinedCategory: Category = {
   id: "java-concurrency",
   title: "Threads, Locks, JMM, Atomics & Virtual Threads",
-  icon: "🔄",
+  icon: "",
   subTopics: [
     threadLifecycleExtrasSubTopic,
     ...concurrencyMultithreadingCategory.subTopics,
@@ -206,7 +206,7 @@ const jvmJitExecutionSubTopic: SubTopic = {
 const jvmCombinedCategory: Category = {
   id: "java-jvm-gc",
   title: "JVM Architecture, Memory, JIT, GC & Diagnostics",
-  icon: "⚙️",
+  icon: "",
   subTopics: [
     ...jvmInternalsCategory.subTopics,
     jvmJitExecutionSubTopic,
@@ -247,7 +247,7 @@ export const javaModules: SubjectModule[] = [
     title: "Core Java Fundamentals",
     description:
       "JVM/JRE/JDK architecture, bytecode compilation, primitives, wrappers, casting, constructors, access modifiers & pass-by-value",
-    icon: "☕",
+    icon: "",
     categories: [coreJavaFundamentalsCategory],
   },
   {
@@ -255,7 +255,7 @@ export const javaModules: SubjectModule[] = [
     title: "Object-Oriented Programming (OOPs)",
     description:
       "Comprehensive mastery of OOP fundamentals, Encapsulation, Inheritance, Compile/Runtime Polymorphism, Abstraction, Coupling/Cohesion & Output Scenarios",
-    icon: "🧱",
+    icon: "",
     categories: [
       oopsFundamentalsMergedCategory,
       oopsEncapsulationCategory,
@@ -270,7 +270,7 @@ export const javaModules: SubjectModule[] = [
     title: "String Handling & Immutability",
     description:
       "String Constant Pool, Compact Strings, String vs StringBuilder vs StringBuffer, intern(), BigDecimal & live coding patterns",
-    icon: "🧵",
+    icon: "",
     categories: [stringHandlingMergedCategory],
   },
   {
@@ -278,7 +278,7 @@ export const javaModules: SubjectModule[] = [
     title: "Java Collections Framework",
     description:
       "Hierarchy, Big-O matrix, ArrayList/ArrayDeque/PriorityQueue, HashMap collisions/treeification, TreeMap, EnumMap/WeakHashMap, Iterators & ConcurrentHashMap",
-    icon: "🗂️",
+    icon: "",
     categories: [
       collectionsArchitectureCategory,
       collectionsStructuresCategory,
@@ -291,7 +291,7 @@ export const javaModules: SubjectModule[] = [
     title: "Exception Handling",
     description:
       "Throwable hierarchy, try-catch-finally traps, try-with-resources suppressed exceptions, overriding rules, ClassNotFound vs NoClassDefFoundError & anti-patterns",
-    icon: "🚨",
+    icon: "",
     categories: [exceptionHandlingMergedCategory],
   },
   {
@@ -299,7 +299,7 @@ export const javaModules: SubjectModule[] = [
     title: "Multithreading & Concurrency",
     description:
       "Thread states, synchronized/locks, volatile, JMM & Happens-Before, Atomics, ExecutorService, CompletableFuture, Project Loom Virtual Threads & Production Scenarios",
-    icon: "🔄",
+    icon: "",
     categories: [
       javaConcurrencyCombinedCategory,
       java8ConcurrencyCategory,
@@ -311,7 +311,7 @@ export const javaModules: SubjectModule[] = [
     title: "JVM & Memory Management",
     description:
       "ClassLoader delegation, Runtime Memory Areas, JIT C1/C2 & Escape Analysis, Generational/G1/ZGC/Shenandoah collectors, OOM triage & JFR/jcmd diagnostics",
-    icon: "⚙️",
+    icon: "",
     categories: [jvmCombinedCategory],
   },
   {
@@ -319,7 +319,7 @@ export const javaModules: SubjectModule[] = [
     title: "Java 8+ & Modern Java (Java 8–21)",
     description:
       "Lambdas, Functional Interfaces, Streams & Collectors, Optional & java.time, var, HttpClient, Records, Sealed Classes, Pattern Matching & JPMS",
-    icon: "⚡",
+    icon: "",
     categories: [
       java8BasicsCategory,
       java8FunctionalInterfacesCategory,
@@ -336,7 +336,7 @@ export const javaModules: SubjectModule[] = [
     title: "Additional Java Topics, SOLID & Design Patterns",
     description:
       "Generics & PECS, Reflection, Custom Annotations, Enum internals, JDBC & NIO/Zero-Copy, SOLID principles, Creational/Structural/Behavioral patterns & JUnit/Mockito",
-    icon: "🧰",
+    icon: "",
     categories: [additionalJavaCleanedCategory, designPatternsCategory],
   },
 ];

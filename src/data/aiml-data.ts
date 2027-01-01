@@ -180,14 +180,14 @@ const nlpFoundationsSubTopic: SubTopic = {
 const ragVectorCategory: Category = {
   id: "aiml-cat-rag-vector",
   title: "1. RAG, PDF Parsing, Embeddings & Vector Databases",
-  icon: "🧲",
+  icon: "",
   subTopics: [ragVectorSubTopic],
 };
 
 const agentCoreCategory: Category = {
   id: "agentic-cat-core-frameworks",
   title: "2. Agentic AI — Tools, Structured Outputs, LangGraph & MCP",
-  icon: "🛠️",
+  icon: "",
   subTopics: [
     agentCoreSubTopic,
     agentFrameworksSubTopic,
@@ -201,7 +201,7 @@ const agentCoreCategory: Category = {
 const agentSafetyCategory: Category = {
   id: "agentic-cat-multiagent-safety",
   title: "3. Agentic AI — Multi-Agent, Safety, HITL & Reliability",
-  icon: "🛡️",
+  icon: "",
   subTopics: [
     {
       ...pickSubTopic(aiMlAgenticMlopsCategory, "agentic-systems"),
@@ -213,7 +213,7 @@ const agentSafetyCategory: Category = {
 const llmServingCategory: Category = {
   id: "aiml-cat-llm-serving",
   title: "4. LLMs, Context Engineering, Fine-Tuning & Serving",
-  icon: "✨",
+  icon: "",
   subTopics: [
     {
       ...pickSubTopic(aiMlGenAiCategory, "genai-models"),
@@ -230,14 +230,14 @@ const llmServingCategory: Category = {
 const aiOpsCategory: Category = {
   id: "aiml-cat-mlops-prod",
   title: "5. AI Evals, Observability, Voice & Production Case Studies",
-  icon: "🚀",
+  icon: "",
   subTopics: [mlopsSubTopic],
 };
 
 const appliedMlCategory: Category = {
   id: "aiml-cat-applied-ml",
   title: "6. Applied ML & Deep Learning Essentials",
-  icon: "🧠",
+  icon: "",
   subTopics: [
     mlBasicsSub,
     {
@@ -254,7 +254,7 @@ const appliedMlCategory: Category = {
 const referenceCategory: Category = {
   id: "aiml-cat-reference",
   title: "7. Python, Data & Math Quick Reference (On-Demand)",
-  icon: "📐",
+  icon: "",
   subTopics: [dataScienceSubTopic, pythonSubTopic, mathSubTopic],
 };
 
@@ -307,7 +307,7 @@ export const aiMlModules: SubjectModule[] = [
     title: "1. RAG & Vector Databases",
     description:
       "End-to-End PDF → Parse → Semantic Chunk → Embed → Vector DB (HNSW, Qdrant, pgvector, Pinecone) → Hybrid Search → Rerank → Evals",
-    icon: "🧲",
+    icon: "",
     categories: [ragVectorCategory],
   },
   {
@@ -315,7 +315,7 @@ export const aiMlModules: SubjectModule[] = [
     title: "2. Agentic AI & MCP",
     description:
       "Workflows vs Agents, Tool Calling, Structured Outputs, LangGraph, Memory Stack, MCP Protocol, Dynamic Tool Search & Playbook",
-    icon: "🛠️",
+    icon: "",
     categories: [agentCoreCategory],
   },
   {
@@ -323,7 +323,7 @@ export const aiMlModules: SubjectModule[] = [
     title: "3. Multi-Agent & Safety",
     description:
       "Supervisor/Swarm Orchestration, A2A, Long-Term Memory, Prompt Injection Guardrails, HITL Checkpoints & Rollbacks",
-    icon: "🛡️",
+    icon: "",
     categories: [agentSafetyCategory],
   },
   {
@@ -331,7 +331,7 @@ export const aiMlModules: SubjectModule[] = [
     title: "4. LLMs, Context & Serving",
     description:
       "Tokenization, Decoding, Context Engineering, LoRA/QLoRA, vLLM, Quantization & Transformer Attention Internals",
-    icon: "✨",
+    icon: "",
     categories: [llmServingCategory],
   },
   {
@@ -339,7 +339,7 @@ export const aiMlModules: SubjectModule[] = [
     title: "5. Evals, Voice & AI Ops",
     description:
       "Langfuse, LangSmith, Promptfoo, Ragas, OTel Tracing, Drift, Voice/WebRTC Agents & Real Case Studies",
-    icon: "🚀",
+    icon: "",
     categories: [aiOpsCategory],
   },
   {
@@ -347,7 +347,7 @@ export const aiMlModules: SubjectModule[] = [
     title: "6. Applied ML & Deep Learning",
     description:
       "Production ML Algorithms, XGBoost, Bias–Variance, Evaluation Metrics, Neural Nets, CNNs/RNNs & GPU Training",
-    icon: "🧠",
+    icon: "",
     categories: [appliedMlCategory],
   },
   {
@@ -355,7 +355,7 @@ export const aiMlModules: SubjectModule[] = [
     title: "7. Python, Data & Math Ref",
     description:
       "On-Demand Practical Reference: EDA, Cleaning Pipelines, NumPy, Pandas, Matplotlib, Linear Algebra, Probability & Optimization",
-    icon: "📐",
+    icon: "",
     categories: [referenceCategory],
   },
 ];

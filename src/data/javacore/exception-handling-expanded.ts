@@ -3,7 +3,7 @@ import { Category } from "../../types";
 export const exceptionHandlingExpandedCategory: Category = {
   id: "exception-handling-expanded",
   title: "Exception Mechanics, Rules & Production Traps",
-  icon: "🚨",
+  icon: "",
   subTopics: [
     {
       id: "exception-mechanics-rules",

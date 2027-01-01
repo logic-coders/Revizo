@@ -289,7 +289,6 @@ export default function TableView({
     <div className="styled-table-card">
       <div className="styled-table-topbar">
         <div className="styled-table-title-area">
-          <span className="styled-table-icon">📊</span>
           <span className="styled-table-title">
             {formatInlineText(table.title || "Architectural Comparison Matrix")}
           </span>
@@ -305,7 +304,7 @@ export default function TableView({
                 onClick={() => setShowRaw(false)}
                 title="View as interactive formatted table"
               >
-                📊 Table
+                Table
               </button>
               <button
                 type="button"
@@ -313,7 +312,7 @@ export default function TableView({
                 onClick={() => setShowRaw(true)}
                 title="View as raw text"
               >
-                💻 Raw
+                Raw
               </button>
             </>
           )}
@@ -374,7 +373,6 @@ export default function TableView({
 
       {explanation && (
         <div className="code-explanation">
-          <span style={{ marginRight: "6px" }}>💡</span>
           {formatInlineText(explanation)}
         </div>
       )}

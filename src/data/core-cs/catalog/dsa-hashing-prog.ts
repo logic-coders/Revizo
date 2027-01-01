@@ -323,7 +323,7 @@ hash('act') % 101 = 52`
             cells: [
               { index: "0", value: "300", highlight: "dim" },
               { index: "1", value: "empty", highlight: "dim" },
-              { index: "2", value: "12 ⚔ 112", highlight: "warn" },
+              { index: "2", value: "12 vs 112", highlight: "warn" },
               { index: "3", value: "403", highlight: "success" },
               { index: "4", value: "empty", highlight: "dim" },
               { index: "5", value: "205", highlight: "success" }

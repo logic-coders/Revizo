@@ -603,7 +603,7 @@ public class SnakeAndLadderGame {
                 System.out.printf("%s rolled a %d and moved to %d%n", current.getName(), roll, nextPos);
 
                 if (nextPos == winningPosition) {
-                    System.out.printf("🎉 %s HAS WON THE GAME!%n", current.getName());
+                    System.out.printf("%s HAS WON THE GAME!%n", current.getName());
                     continue; // Do not re-add winner to queue
                 }
             } else {

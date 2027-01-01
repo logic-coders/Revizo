@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const aiMlGenAiCategory: Category = {
   id: "genai-rag",
   title: "3. Gen AI, LLMs, RAG & Fine-Tuning",
-  icon: "✨",
+  icon: "",
   subTopics: [
     {
       id: "genai-models",

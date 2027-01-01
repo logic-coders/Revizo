@@ -24,8 +24,8 @@ export const collectionsArchitectureSubTopic: SubTopic = {
           title: "Java Collections Framework Core Hierarchy",
           subtitle: "Root contracts for single-element containers vs key-value associative maps",
           steps: [
-            { step: 1, title: "Iterable<T> (java.lang)", desc: "iterator(), forEach(), spliterator()", icon: "🔁" },
-            { step: 2, title: "Collection<E> (java.util)", desc: "Root bag contract: add, remove, size, stream()", icon: "📦", highlight: true }
+            { step: 1, title: "Iterable<T> (java.lang)", desc: "iterator(), forEach(), spliterator()", icon: "" },
+            { step: 2, title: "Collection<E> (java.util)", desc: "Root bag contract: add, remove, size, stream()", icon: "", highlight: true }
           ],
           branches: {
             condition: "Branching into specialized data structure guarantees",
@@ -34,16 +34,16 @@ export const collectionsArchitectureSubTopic: SubTopic = {
                 label: "List / Queue / Set (Collection)",
                 color: "blue",
                 steps: [
-                  { step: "List", title: "Ordered + Indexed + Duplicates", desc: "ArrayList, LinkedList, CopyOnWriteArrayList", icon: "📋" },
-                  { step: "Set", title: "Unique Elements", desc: "HashSet, LinkedHashSet, TreeSet (SortedSet)", icon: "🎯" },
-                  { step: "Queue", title: "FIFO / Priority / Double-Ended", desc: "ArrayDeque, PriorityQueue, BlockingQueue", icon: "⏳" }
+                  { step: "List", title: "Ordered + Indexed + Duplicates", desc: "ArrayList, LinkedList, CopyOnWriteArrayList", icon: "" },
+                  { step: "Set", title: "Unique Elements", desc: "HashSet, LinkedHashSet, TreeSet (SortedSet)", icon: "" },
+                  { step: "Queue", title: "FIFO / Priority / Double-Ended", desc: "ArrayDeque, PriorityQueue, BlockingQueue", icon: "" }
                 ]
               },
               {
                 label: "Map<K, V> (Separate Hierarchy)",
                 color: "amber",
                 steps: [
-                  { step: "Map", title: "Key-Value Associative Contract", desc: "HashMap, LinkedHashMap, TreeMap (NavigableMap), ConcurrentHashMap", icon: "🗺️" }
+                  { step: "Map", title: "Key-Value Associative Contract", desc: "HashMap, LinkedHashMap, TreeMap (NavigableMap), ConcurrentHashMap", icon: "" }
                 ]
               }
             ]

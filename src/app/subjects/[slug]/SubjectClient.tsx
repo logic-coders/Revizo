@@ -13,7 +13,7 @@ import HandsOnLabPanel from "@/components/HandsOnLabPanel";
 import { getHandsOnLab } from "@/data/hands-on";
 import { useBookmarks } from "@/components/BookmarkProvider";
 import { stripMarkdownInline } from "@/components/FormattedText";
-import { FiSidebar } from "react-icons/fi";
+import { FiSidebar, FiSearch, FiTool } from "react-icons/fi";
 
 interface SubjectWorkspaceContentProps {
   slug: string;
@@ -213,7 +213,7 @@ export default function SubjectWorkspaceContent({
   if (!subject) {
     return (
       <div className="empty-state" style={{ paddingTop: "120px" }}>
-        <div className="empty-state-icon">🔍</div>
+        <div className="empty-state-icon"><FiSearch size={36} /></div>
         <h2 className="empty-state-title">Subject not found</h2>
         <p className="empty-state-text">
           The subject you&apos;re looking for doesn&apos;t exist.
@@ -236,7 +236,7 @@ export default function SubjectWorkspaceContent({
   if (subject.categories.length === 0 || allQuestions.length === 0) {
     return (
       <div className="empty-state" style={{ paddingTop: "120px" }}>
-        <div className="empty-state-icon">🚧</div>
+        <div className="empty-state-icon"><FiTool size={36} /></div>
         <h2 className="empty-state-title">Coming Soon</h2>
         <p className="empty-state-text">
           Content for {subject.title} is being curated by our AI. Check back soon!
@@ -261,7 +261,7 @@ export default function SubjectWorkspaceContent({
     if (allQuestions.length === 0) {
       return (
         <div style={{ padding: "40px", textAlign: "center", width: "100%" }}>
-          <div style={{ fontSize: "48px", marginBottom: "16px" }}>🚧</div>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "16px", opacity: 0.7 }}><FiTool size={40} /></div>
           <h2>Content is being generated</h2>
           <p style={{ color: "var(--text-secondary)", marginTop: "8px" }}>
             The AI pipeline is currently drafting questions for this subject. Check back shortly!

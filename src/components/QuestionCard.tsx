@@ -160,18 +160,16 @@ export default function QuestionCard({
             ))}
             {isProject ? (
               <span className="project-badge">
-                <span className="project-badge-icon">📐</span>
                 45-Min Case Study
               </span>
             ) : (
               <span className="ai-badge">
-                <span className="ai-badge-icon">✨</span>
                 Interview Guide
               </span>
             )}
             {question.frequency >= 5 && (
               <span className="most-asked-badge" title="Frequently asked in senior technical interviews">
-                🔥 Most Asked
+                Most Asked
               </span>
             )}
             <span className="verified-date">
@@ -226,7 +224,7 @@ export default function QuestionCard({
           <div className="project-roadmap-banner">
             <div className="project-roadmap-header">
               <div className="project-roadmap-title">
-                <span>⏱️ {isLldProject ? "45-Minute Principal LLD Thinking Roadmap" : "45-Minute Principal HLD Thinking Roadmap"}</span>
+                <span>{isLldProject ? "45-Minute Principal LLD Thinking Roadmap" : "45-Minute Principal HLD Thinking Roadmap"}</span>
               </div>
               <span className="project-roadmap-badge">6 Steps · 45 min total</span>
             </div>
@@ -247,7 +245,6 @@ export default function QuestionCard({
         {/* 1. Define it simply (1-2 sentences, no jargon) */}
         <div id="sec-overview" className="answer-section answer-section-quick">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🎯</span>
             {isProject ? "Overview & Core Concept" : "1. Define It Simply (1-2 Sentences, No Jargon)"}
           </div>
           <blockquote className="quick-answer-text">
@@ -258,7 +255,6 @@ export default function QuestionCard({
         {/* 2. Explain the problem it solves (shows you understand why it matters) */}
         <div id="sec-why" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">⚙️</span>
             {isProject ? "Problem It Solves & Why It Matters" : "2. Problem It Solves (Why It Matters)"}
           </div>
           <FormattedText content={question.answer.whyItExists} />
@@ -268,7 +264,6 @@ export default function QuestionCard({
         {question.answer.comparisonTable && (
           <div id="sec-comparison" className="answer-section answer-section-comparison">
             <div className="answer-section-label">
-              <span className="answer-section-icon">⚖️</span>
               Head-to-Head Comparison Matrix (Key Differences)
             </div>
             <TableView
@@ -284,7 +279,6 @@ export default function QuestionCard({
         {/* 3. Explain how it works with architecture diagrams & UML models */}
         <div id="sec-explanation" className="answer-section answer-section-mental">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🧠</span>
             {isProject ? "Architecture Models, Working Flows & UML Diagrams" : "3. How It Works (Example & Diagram)"}
           </div>
           <div className="mental-model-box">
@@ -322,19 +316,19 @@ export default function QuestionCard({
                   className={`arch-tab-btn ${hldViewTab === "network" ? "active" : ""}`}
                   onClick={() => setHldViewTab("network")}
                 >
-                  🌐 1. Working Network Architecture (Client ➔ CDN ➔ Gateway ➔ Redis ➔ Kafka ➔ DB)
+                  1. Working Network Architecture (Client → CDN → Gateway → Redis → Kafka → DB)
                 </button>
                 <button
                   className={`arch-tab-btn ${hldViewTab === "flow" ? "active" : ""}`}
                   onClick={() => setHldViewTab("flow")}
                 >
-                  ⚡ 2. Functional Step-by-Step Flow
+                  2. Functional Step-by-Step Flow
                 </button>
                 <button
                   className={`arch-tab-btn ${hldViewTab === "both" ? "active" : ""}`}
                   onClick={() => setHldViewTab("both")}
                 >
-                  👁️ Both HLD Views
+                  Both HLD Views
                 </button>
               </div>
 
@@ -357,19 +351,19 @@ export default function QuestionCard({
                     className={`arch-tab-btn ${lldViewTab === "class" ? "active" : ""}`}
                     onClick={() => setLldViewTab("class")}
                   >
-                    📐 1. UML Class Diagram (Classes, Interfaces & Relations)
+                    1. UML Class Diagram (Classes, Interfaces & Relations)
                   </button>
                   <button
                     className={`arch-tab-btn ${lldViewTab === "flow" ? "active" : ""}`}
                     onClick={() => setLldViewTab("flow")}
                   >
-                    ⚡ 2. State Machine & Behavioral Flow
+                    2. State Machine & Behavioral Flow
                   </button>
                   <button
                     className={`arch-tab-btn ${lldViewTab === "both" ? "active" : ""}`}
                     onClick={() => setLldViewTab("both")}
                   >
-                    👁️ Both LLD Views
+                    Both LLD Views
                   </button>
                 </div>
 
@@ -401,7 +395,6 @@ export default function QuestionCard({
         {question.answer.internalWorking && (
           <div id="sec-internal" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">🔧</span>
               Internal Working &amp; Under-the-Hood Mechanics
             </div>
             <div className="dsa-intuition-card dsa-depth-card">
@@ -413,7 +406,6 @@ export default function QuestionCard({
         {/* 4. Code / 45-Minute Blueprint / Pen & Paper Code */}
         <div id="sec-code" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">💻</span>
             {isProject
               ? "4. 45-Minute Blueprint & Pen-and-Paper Code Implementation"
               : "4. Working Code Demo & Mechanics"}
@@ -426,19 +418,19 @@ export default function QuestionCard({
                   className={`arch-tab-btn ${codeViewTab === "blueprint" ? "active" : ""}`}
                   onClick={() => setCodeViewTab("blueprint")}
                 >
-                  ⏱️ 1. 45-Min Interview Roadmap Blueprint
+                  1. 45-Min Interview Roadmap Blueprint
                 </button>
                 <button
                   className={`arch-tab-btn ${codeViewTab === "code" ? "active" : ""}`}
                   onClick={() => setCodeViewTab("code")}
                 >
-                  📝 2. Pen & Paper Class Design & Working Code
+                  2. Pen & Paper Class Design & Working Code
                 </button>
                 <button
                   className={`arch-tab-btn ${codeViewTab === "both" ? "active" : ""}`}
                   onClick={() => setCodeViewTab("both")}
                 >
-                  👁️ Both Blueprint & Code
+                  Both Blueprint & Code
                 </button>
               </div>
 
@@ -446,7 +438,7 @@ export default function QuestionCard({
                 <div style={{ marginBottom: codeViewTab === "both" ? "20px" : "0" }}>
                   {codeViewTab === "both" && (
                     <div className="sub-section-header">
-                      <span>⏱️ 45-Minute Interview Strategy Blueprint (Steps 1–6)</span>
+                      <span>45-Minute Interview Strategy Blueprint (Steps 1–6)</span>
                     </div>
                   )}
                   <CodeBlock
@@ -468,7 +460,7 @@ export default function QuestionCard({
                     <div className="pen-paper-patterns">
                       {question.answer.penPaperCode.designPatterns.map((pat, pIdx) => (
                         <span key={pIdx} className="pattern-pill">
-                          🏷️ {pat}
+                          {pat}
                         </span>
                       ))}
                     </div>
@@ -477,7 +469,7 @@ export default function QuestionCard({
                   {/* 1. ASCII Class Diagram */}
                   <div className="pen-paper-diagram-box">
                     <div className="diagram-box-title">
-                      <span>📐 Pen & Paper Class Diagram (Draw This on Whiteboard)</span>
+                      <span>Pen & Paper Class Diagram (Draw This on Whiteboard)</span>
                     </div>
                     <pre className="pen-paper-ascii">
                       <code>{question.answer.penPaperCode.classDiagramAscii}</code>
@@ -487,7 +479,7 @@ export default function QuestionCard({
                   {/* 2. Concrete Production-Ready Code */}
                   <div className="pen-paper-code-block" style={{ marginTop: "14px" }}>
                     <div className="diagram-box-title" style={{ marginBottom: "8px" }}>
-                      <span>💻 Thread-Safe Working Code (Write This on Paper / Whiteboard)</span>
+                      <span>Thread-Safe Working Code (Write This on Paper / Whiteboard)</span>
                     </div>
                     <CodeBlock
                       code={question.answer.penPaperCode.code}
@@ -500,7 +492,7 @@ export default function QuestionCard({
                   {question.answer.penPaperCode.interviewTalkingPoints && (
                     <div className="pen-paper-talking-points" style={{ marginTop: "14px" }}>
                       <div className="talking-points-title">
-                        <span>💡 What to Say to the Interviewer While Writing (Brownie Points):</span>
+                        <span>What to Say to the Interviewer While Writing (Brownie Points):</span>
                       </div>
                       <ul className="talking-points-list">
                         {question.answer.penPaperCode.interviewTalkingPoints.map((pt, ptIdx) => (
@@ -558,7 +550,6 @@ export default function QuestionCard({
         {/* 5. Give trade-offs (when to use it and when not to) */}
         <div id="sec-tradeoffs" className="answer-section answer-section-tradeoffs">
           <div className="answer-section-label">
-            <span className="answer-section-icon">⚖️</span>
             5. Trade-offs (When to Use & When NOT to Use)
           </div>
           <div className="tradeoffs-box">
@@ -569,7 +560,6 @@ export default function QuestionCard({
         {/* 6. Connect it to a real system, ideally one you've used or built */}
         <div id="sec-production" className="answer-section answer-section-production">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🏭</span>
             6. Real-World Application &amp; In Production
           </div>
           <div className="production-box">
@@ -583,7 +573,6 @@ export default function QuestionCard({
         {((question.answer.followUpQuestions || question.answer.theyMightAskNext) ?? []).length > 0 && (
           <div id="sec-followups" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">❓</span>
               7. Interviewer Follow-up Questions &amp; Curveballs
             </div>
             <div className="followup-list">
@@ -598,7 +587,6 @@ export default function QuestionCard({
         {question.answer.importantTakeaways && question.answer.importantTakeaways.length > 0 && (
           <div id="sec-takeaways" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">🎓</span>
               8. Key Interview Takeaways
             </div>
             <div className="corecs-pc-card pc-adv dsa-depth-card">
@@ -615,7 +603,6 @@ export default function QuestionCard({
         {question.answer.relatedTopics.length > 0 && (
           <div className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">🔗</span>
               Related Topics
             </div>
             <div className="related-topics-list">

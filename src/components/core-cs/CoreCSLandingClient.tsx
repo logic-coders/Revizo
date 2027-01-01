@@ -235,15 +235,17 @@ export default function CoreCSLandingClient({
                     style={{ "--card-gradient": subject.gradient, cursor: "default" } as React.CSSProperties}
                   >
                     <div className="corecs-card-top">
-                      <div
-                        className="subject-card-icon"
-                        style={{
-                          background: `${subject.color}15`,
-                          borderColor: `${subject.color}30`,
-                        }}
-                      >
-                        {subject.icon}
-                      </div>
+                      {subject.icon && (
+                        <div
+                          className="subject-card-icon"
+                          style={{
+                            background: `${subject.color}15`,
+                            borderColor: `${subject.color}30`,
+                          }}
+                        >
+                          {subject.icon}
+                        </div>
+                      )}
                       <span className="subject-card-badge">
                         {String(idx + 1).padStart(2, "0")}
                       </span>

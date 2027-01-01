@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const springBootMicroservicesCategory: Category = {
   id: "sb-microservices",
   title: "Microservices, Resilience & Kafka",
-  icon: "☁️",
+  icon: "",
   subTopics: [
     {
       id: "service-discovery-gateway",
@@ -25,10 +25,10 @@ export const springBootMicroservicesCategory: Category = {
               title: "Service Discovery & Client-Side Load Balancing Flow",
               subtitle: "How OrderService finds & calls dynamic PaymentService pods",
               steps: [
-                { step: 1, title: "Payment Pods Register IPs in Eureka Registry", desc: "Pod A (10.0.1.5) & Pod B (10.0.1.9) send 30s heartbeats", icon: "📒" },
-                { step: 2, title: "OrderService Syncs Local Instance Registry Cache", desc: "Knows healthy IPs even if Eureka briefly blinks", icon: "💾" },
-                { step: 3, title: "@LoadBalanced RestClient Resolves PAYMENT-SERVICE", desc: "Spring Cloud LoadBalancer picks Pod A or Pod B (Round-Robin)", icon: "⚖️", highlight: true },
-                { step: 4, title: "Direct HTTP Call Sent to Selected Pod IP", desc: "Zero extra middleman hop!", icon: "🚀" }
+                { step: 1, title: "Payment Pods Register IPs in Eureka Registry", desc: "Pod A (10.0.1.5) & Pod B (10.0.1.9) send 30s heartbeats", icon: "" },
+                { step: 2, title: "OrderService Syncs Local Instance Registry Cache", desc: "Knows healthy IPs even if Eureka briefly blinks", icon: "" },
+                { step: 3, title: "@LoadBalanced RestClient Resolves PAYMENT-SERVICE", desc: "Spring Cloud LoadBalancer picks Pod A or Pod B (Round-Robin)", icon: "", highlight: true },
+                { step: 4, title: "Direct HTTP Call Sent to Selected Pod IP", desc: "Zero extra middleman hop!", icon: "" }
               ]
             },
             codeDemo: {
@@ -81,10 +81,10 @@ export const springBootMicroservicesCategory: Category = {
               title: "Spring Cloud Gateway Routing & Filter Pipeline",
               subtitle: "Non-blocking Netty processing before forwarding to downstream services",
               steps: [
-                { step: 1, title: "Client Sends GET /api/v1/orders/42", desc: "Hits Netty non-blocking event loop", icon: "🌐" },
-                { step: 2, title: "GlobalFilters Execute (JWT Check + TraceId)", desc: "Runs across all incoming requests", icon: "🛡️" },
-                { step: 3, title: "Route Predicates Match Path=/api/v1/orders/**", desc: "Selects target route -> lb://ORDER-SERVICE", icon: "🗺️", highlight: true },
-                { step: 4, title: "Route Filters Run (RewritePath, RateLimit, AddHeader)", desc: "Forwards non-blocking request to OrderService & streams back response", icon: "⚡" }
+                { step: 1, title: "Client Sends GET /api/v1/orders/42", desc: "Hits Netty non-blocking event loop", icon: "" },
+                { step: 2, title: "GlobalFilters Execute (JWT Check + TraceId)", desc: "Runs across all incoming requests", icon: "" },
+                { step: 3, title: "Route Predicates Match Path=/api/v1/orders/**", desc: "Selects target route -> lb://ORDER-SERVICE", icon: "", highlight: true },
+                { step: 4, title: "Route Filters Run (RewritePath, RateLimit, AddHeader)", desc: "Forwards non-blocking request to OrderService & streams back response", icon: "" }
               ]
             },
             codeDemo: {
@@ -128,10 +128,10 @@ export const springBootMicroservicesCategory: Category = {
               title: "How TraceId & SpanId Flow Across Microservices",
               subtitle: "Micrometer Tracing + OpenTelemetry W3C Header Propagation",
               steps: [
-                { step: 1, title: "API Gateway Generates traceId=abc123, spanId=s1", desc: "Logs [gateway, abc123, s1]", icon: "🌐" },
-                { step: 2, title: "Calls OrderService with Header traceparent: abc123", desc: "OrderService keeps traceId=abc123, creates new spanId=s2", icon: "📦", highlight: true },
-                { step: 3, title: "Publishes Kafka Event with traceparent Header", desc: "PaymentConsumer resumes traceId=abc123, spanId=s3!", icon: "📨" },
-                { step: 4, title: "All Spans Exported to Zipkin / Jaeger / Grafana Tempo", desc: "Visual flamegraph shows exact latency of each hop", icon: "📊" }
+                { step: 1, title: "API Gateway Generates traceId=abc123, spanId=s1", desc: "Logs [gateway, abc123, s1]", icon: "" },
+                { step: 2, title: "Calls OrderService with Header traceparent: abc123", desc: "OrderService keeps traceId=abc123, creates new spanId=s2", icon: "", highlight: true },
+                { step: 3, title: "Publishes Kafka Event with traceparent Header", desc: "PaymentConsumer resumes traceId=abc123, spanId=s3!", icon: "" },
+                { step: 4, title: "All Spans Exported to Zipkin / Jaeger / Grafana Tempo", desc: "Visual flamegraph shows exact latency of each hop", icon: "" }
               ]
             },
             codeDemo: {
@@ -175,10 +175,10 @@ export const springBootMicroservicesCategory: Category = {
               title: "Centralized Config + Live @RefreshScope Reload",
               subtitle: "Updating microservice settings without restarting Kubernetes pods",
               steps: [
-                { step: 1, title: "Dev Pushes New Property to Central Config Git Repo", desc: "e.g., features.new-checkout=true", icon: "📝" },
-                { step: 2, title: "Spring Cloud Config Server Serves Updated Properties", desc: "Reads latest commit from Git / Vault", icon: "⚙️" },
-                { step: 3, title: "POST /actuator/refresh (or /actuator/busrefresh)", desc: "Triggers Environment update + clears @RefreshScope proxy cache", icon: "🔄", highlight: true },
-                { step: 4, title: "Next Call Re-creates @RefreshScope Bean Fresh", desc: "Feature flag flips instantly with ZERO downtime!", icon: "🚀" }
+                { step: 1, title: "Dev Pushes New Property to Central Config Git Repo", desc: "e.g., features.new-checkout=true", icon: "" },
+                { step: 2, title: "Spring Cloud Config Server Serves Updated Properties", desc: "Reads latest commit from Git / Vault", icon: "" },
+                { step: 3, title: "POST /actuator/refresh (or /actuator/busrefresh)", desc: "Triggers Environment update + clears @RefreshScope proxy cache", icon: "", highlight: true },
+                { step: 4, title: "Next Call Re-creates @RefreshScope Bean Fresh", desc: "Feature flag flips instantly with ZERO downtime!", icon: "" }
               ]
             },
             codeDemo: {
@@ -221,15 +221,15 @@ export const springBootMicroservicesCategory: Category = {
               title: "4 REST API Versioning Strategies",
               headers: ["Strategy", "Example", "Browser/CDN Friendly", "Industry Users"],
               rows: [
-                ["**URI Path** (Recommended)", "`GET /api/v1/orders`", "✅ **Best**", "Stripe, Twilio, AWS"],
-                ["**Custom Header**", "`X-API-Version: 2`", "❌ Needs `Vary` headers", "Internal enterprise APIs"],
-                ["**Accept Media Type**", "`Accept: application/vnd.v2+json`", "❌ Needs `Vary: Accept`", "GitHub API"],
-                ["**Query Param**", "`GET /orders?version=2`", "⚠️ Mixes with filters", "Legacy REST integrations"]
+                ["**URI Path** (Recommended)", "`GET /api/v1/orders`", "✓ **Best**", "Stripe, Twilio, AWS"],
+                ["**Custom Header**", "`X-API-Version: 2`", "✗ Needs `Vary` headers", "Internal enterprise APIs"],
+                ["**Accept Media Type**", "`Accept: application/vnd.v2+json`", "✗ Needs `Vary: Accept`", "GitHub API"],
+                ["**Query Param**", "`GET /orders?version=2`", "Mixes with filters", "Legacy REST integrations"]
               ]
             },
             codeDemo: {
               language: "java",
-              code: "@RestController\npublic class OrderController {\n    // ✅ 1. URI Path Versioning (Most explicit & cache-friendly)\n    @GetMapping(\"/api/v1/orders/{id}\")\n    public OrderV1 getV1(@PathVariable Long id) { return service.getV1(id); }\n\n    @GetMapping(\"/api/v2/orders/{id}\")\n    public OrderV2 getV2(@PathVariable Long id) { return service.getV2(id); }\n\n    // 2. Custom Header Versioning\n    @GetMapping(value = \"/api/orders/{id}\", headers = \"X-API-VERSION=2\")\n    public OrderV2 getHeaderV2(@PathVariable Long id) { return service.getV2(id); }\n}",
+              code: "@RestController\npublic class OrderController {\n    // ✓ 1. URI Path Versioning (Most explicit & cache-friendly)\n    @GetMapping(\"/api/v1/orders/{id}\")\n    public OrderV1 getV1(@PathVariable Long id) { return service.getV1(id); }\n\n    @GetMapping(\"/api/v2/orders/{id}\")\n    public OrderV2 getV2(@PathVariable Long id) { return service.getV2(id); }\n\n    // 2. Custom Header Versioning\n    @GetMapping(value = \"/api/orders/{id}\", headers = \"X-API-VERSION=2\")\n    public OrderV2 getHeaderV2(@PathVariable Long id) { return service.getV2(id); }\n}",
               explanation: "Only bump the API version on breaking changes—such as removing or renaming fields or changing types—never just for adding backward-compatible optional fields."
             },
             tradeoffs: "**Advantages:**\n• URI Path versioning works effortlessly with API gateways, CDNs, browser links, and OpenAPI docs.\n• Prevents breaking old mobile releases during continuous backend deployments.\n\n**Limitations & Pitfalls:**\n• Maintaining too many active versions multiplies test and support overhead—always publish a deprecation schedule (`Deprecation` and `Sunset` HTTP headers) and retire old versions cleanly.",
@@ -269,8 +269,8 @@ export const springBootMicroservicesCategory: Category = {
               headers: ["Feature", "Spring Cloud OpenFeign", "Spring 6 `@HttpExchange`"],
               rows: [
                 ["Extra Dependencies", "Needs `spring-cloud-starter-openfeign`", "**Built into Spring Boot 3**"],
-                ["Reactive (`Mono`/`Flux`)", "❌ Blocking only", "✅ Supports both Sync & Reactive"],
-                ["GraalVM Native Support", "Limited", "✅ First-class AOT support"],
+                ["Reactive (`Mono`/`Flux`)", "✗ Blocking only", "✓ Supports both Sync & Reactive"],
+                ["GraalVM Native Support", "Limited", "✓ First-class AOT support"],
                 ["Recommendation (Boot 3+)", "Legacy Spring Cloud apps", "**Recommended for new Boot 3+ apps**"]
               ]
             },
@@ -278,10 +278,10 @@ export const springBootMicroservicesCategory: Category = {
               title: "How @HttpExchange Interface Calls Another Microservice",
               subtitle: "Spring generates a runtime proxy backed by RestClient / WebClient",
               steps: [
-                { step: 1, title: "OrderService Calls inventoryClient.checkStock(sku)", desc: "Simple typed Java method call — looks like a local service!", icon: "☕" },
-                { step: 2, title: "HttpServiceProxyFactory Intercepts Call", desc: "Reads @GetExchange(\"/stock/{sku}\") metadata", icon: "🔌", highlight: true },
-                { step: 3, title: "Delegates to RestClient (with Tracing + LoadBalancer)", desc: "Adds W3C traceparent header + calls remote HTTP endpoint", icon: "🌐" },
-                { step: 4, title: "Jackson Parses Response -> Returns StockDto", desc: "Zero boilerplate HTTP parsing in business service!", icon: "✅" }
+                { step: 1, title: "OrderService Calls inventoryClient.checkStock(sku)", desc: "Simple typed Java method call — looks like a local service!", icon: "" },
+                { step: 2, title: "HttpServiceProxyFactory Intercepts Call", desc: "Reads @GetExchange(\"/stock/{sku}\") metadata", icon: "", highlight: true },
+                { step: 3, title: "Delegates to RestClient (with Tracing + LoadBalancer)", desc: "Adds W3C traceparent header + calls remote HTTP endpoint", icon: "" },
+                { step: 4, title: "Jackson Parses Response -> Returns StockDto", desc: "Zero boilerplate HTTP parsing in business service!", icon: "" }
               ]
             },
             codeDemo: {
@@ -332,7 +332,7 @@ export const springBootMicroservicesCategory: Category = {
               subtitle: "Preventing cascading failure across microservices",
               phase1Label: "CIRCUIT BREAKER STATE EVALUATION",
               steps: [
-                { step: 1, title: "CLOSED State (Healthy Normal Flow)", desc: "Tracks failure % across sliding window (e.g. last 20 calls)", icon: "🟢" }
+                { step: 1, title: "CLOSED State (Healthy Normal Flow)", desc: "Tracks failure % across sliding window (e.g. last 20 calls)", icon: "" }
               ],
               branches: {
                 condition: "Did Failure Rate Exceed Threshold (e.g. >= 50%)?",
@@ -343,17 +343,17 @@ export const springBootMicroservicesCategory: Category = {
                     description: "Calls downstream REST/gRPC API normally",
                     color: "green",
                     steps: [
-                      { step: "2a", title: "Normal Downstream Responses Returned", desc: "System stays healthy", icon: "✅" }
+                      { step: "2a", title: "Normal Downstream Responses Returned", desc: "System stays healthy", icon: "" }
                     ]
                   },
                   {
                     label: ">= 50% Failed (Circuit Trips!)",
-                    badgeText: "⚡ TRIPS TO OPEN -> HALF-OPEN",
+                    badgeText: "TRIPS TO OPEN -> HALF-OPEN",
                     description: "Fails fast in <1ms via fallbackMethod",
                     color: "red",
                     steps: [
-                      { step: "2b", title: "OPEN: Instant Fallback (Zero Wait!)", desc: "Does NOT waste threads hitting dead dependency", icon: "🛑" },
-                      { step: "3b", title: "After 10s -> HALF-OPEN Probe", desc: "Allows 5 test calls: Pass -> CLOSED | Fail -> OPEN", icon: "🔄" }
+                      { step: "2b", title: "OPEN: Instant Fallback (Zero Wait!)", desc: "Does NOT waste threads hitting dead dependency", icon: "" },
+                      { step: "3b", title: "After 10s -> HALF-OPEN Probe", desc: "Allows 5 test calls: Pass -> CLOSED | Fail -> OPEN", icon: "" }
                     ]
                   }
                 ]
@@ -399,10 +399,10 @@ export const springBootMicroservicesCategory: Category = {
               title: "Retry with Exponential Backoff & Jitter Flow",
               subtitle: "Recovering cleanly from transient 503 / SocketTimeout glitches",
               steps: [
-                { step: 1, title: "Attempt 1 Fails (Transient 503 / Timeout)", desc: "Checks retryExceptions — skips retry immediately on 400 Bad Request!", icon: "⚠️" },
-                { step: 2, title: "Wait ~500ms + Random Jitter -> Attempt 2", desc: "Jitter prevents all clients from hitting server together", icon: "⏳" },
-                { step: 3, title: "If Still Failing -> Wait ~1000ms + Jitter -> Attempt 3", desc: "Exponential multiplier (2.0x) backs off gracefully", icon: "🔄", highlight: true },
-                { step: 4, title: "Pass on Attempt 3 OR Trigger Fallback Method", desc: "Never loops infinitely; caps at maxAttempts: 3", icon: "✅" }
+                { step: 1, title: "Attempt 1 Fails (Transient 503 / Timeout)", desc: "Checks retryExceptions — skips retry immediately on 400 Bad Request!", icon: "" },
+                { step: 2, title: "Wait ~500ms + Random Jitter -> Attempt 2", desc: "Jitter prevents all clients from hitting server together", icon: "" },
+                { step: 3, title: "If Still Failing -> Wait ~1000ms + Jitter -> Attempt 3", desc: "Exponential multiplier (2.0x) backs off gracefully", icon: "", highlight: true },
+                { step: 4, title: "Pass on Attempt 3 OR Trigger Fallback Method", desc: "Never loops infinitely; caps at maxAttempts: 3", icon: "" }
               ]
             },
             codeDemo: {
@@ -491,7 +491,7 @@ export const springBootMicroservicesCategory: Category = {
               title: "Graceful Microservice Fallback Decision Tree",
               subtitle: "How to degrade gracefully when a Circuit Breaker opens",
               steps: [
-                { step: 1, title: "Downstream Microservice Fails / Circuit OPEN", desc: "Resilience4j redirects to fallbackMethod", icon: "⚡" }
+                { step: 1, title: "Downstream Microservice Fails / Circuit OPEN", desc: "Resilience4j redirects to fallbackMethod", icon: "" }
               ],
               branches: {
                 condition: "Is the Operation a Read Query or a Write Mutation?",
@@ -502,16 +502,16 @@ export const springBootMicroservicesCategory: Category = {
                     description: "Serve stale Redis cache or static top-10 list",
                     color: "green",
                     steps: [
-                      { step: "2a", title: "Return Stale Redis Cache / Default List", desc: "Page still loads seamlessly with 200 OK!", icon: "✨" }
+                      { step: "2a", title: "Return Stale Redis Cache / Default List", desc: "Page still loads seamlessly with 200 OK!", icon: "" }
                     ]
                   },
                   {
                     label: "Write Mutation (Billing, Webhook, Email)",
-                    badgeText: "📥 ASYNC QUEUE / FAIL HONESTLY",
+                    badgeText: "ASYNC QUEUE / FAIL HONESTLY",
                     description: "NEVER fake success on payments!",
                     color: "amber",
                     steps: [
-                      { step: "2b", title: "Queue in Outbox / Kafka -> HTTP 202 (or 503)", desc: "Retried safely in background or returns clear retryable error", icon: "🗄️" }
+                      { step: "2b", title: "Queue in Outbox / Kafka -> HTTP 202 (or 503)", desc: "Retried safely in background or returns clear retryable error", icon: "" }
                     ]
                   }
                 ]
@@ -566,10 +566,10 @@ export const springBootMicroservicesCategory: Category = {
               title: "CQRS Dual-Model Sync Architecture in Spring Boot",
               subtitle: "Separating transactional PostgreSQL writes from blazing-fast Elasticsearch reads",
               steps: [
-                { step: 1, title: "Client Sends POST /orders (Write Command)", desc: "Handled by OrderCommandService -> Validates rules", icon: "✍️" },
-                { step: 2, title: "Saves Normalized Tables in PostgreSQL + Outbox", desc: "ACID transaction guarantees consistency", icon: "🗄️" },
-                { step: 3, title: "Kafka Broadcasts OrderCreatedEvent", desc: "Decoupled async sync to read side", icon: "📨", highlight: true },
-                { step: 4, title: "Query Projector Updates Elasticsearch Index", desc: "GET /orders/search reads pre-joined document in <5ms!", icon: "⚡" }
+                { step: 1, title: "Client Sends POST /orders (Write Command)", desc: "Handled by OrderCommandService -> Validates rules", icon: "" },
+                { step: 2, title: "Saves Normalized Tables in PostgreSQL + Outbox", desc: "ACID transaction guarantees consistency", icon: "" },
+                { step: 3, title: "Kafka Broadcasts OrderCreatedEvent", desc: "Decoupled async sync to read side", icon: "", highlight: true },
+                { step: 4, title: "Query Projector Updates Elasticsearch Index", desc: "GET /orders/search reads pre-joined document in <5ms!", icon: "" }
               ]
             },
             codeDemo: {
@@ -613,10 +613,10 @@ export const springBootMicroservicesCategory: Category = {
               title: "Transactional Outbox Pattern (Solving Dual-Write)",
               subtitle: "100% atomic DB write + guaranteed asynchronous Kafka delivery",
               steps: [
-                { step: 1, title: "OrderService Opens ONE Local @Transactional", desc: "Zero distributed 2PC locks across Kafka & Postgres", icon: "🔐" },
-                { step: 2, title: "Saves Row to `orders` AND Row to `outbox` Table", desc: "Either BOTH commit together or BOTH roll back together!", icon: "🗄️", highlight: true },
-                { step: 3, title: "Debezium CDC Reads Postgres Transaction Log (WAL)", desc: "No heavy polling queries on production tables", icon: "📡" },
-                { step: 4, title: "Publishes Event to Kafka Topic Cleanly", desc: "Guaranteed At-Least-Once event delivery!", icon: "📨" }
+                { step: 1, title: "OrderService Opens ONE Local @Transactional", desc: "Zero distributed 2PC locks across Kafka & Postgres", icon: "" },
+                { step: 2, title: "Saves Row to `orders` AND Row to `outbox` Table", desc: "Either BOTH commit together or BOTH roll back together!", icon: "", highlight: true },
+                { step: 3, title: "Debezium CDC Reads Postgres Transaction Log (WAL)", desc: "No heavy polling queries on production tables", icon: "" },
+                { step: 4, title: "Publishes Event to Kafka Topic Cleanly", desc: "Guaranteed At-Least-Once event delivery!", icon: "" }
               ]
             },
             codeDemo: {
@@ -666,10 +666,10 @@ export const springBootMicroservicesCategory: Category = {
               title: "Spring Boot Kafka Producer & Manual-Ack Consumer Flow",
               subtitle: "Partition key ordering + safe offset commitment",
               steps: [
-                { step: 1, title: "Producer Calls kafkaTemplate.send(topic, orderId, event)", desc: "Hashes orderId to pick consistent Partition # (keeps order!)", icon: "📤" },
-                { step: 2, title: "Kafka Broker Appends Event to Partition Log", desc: "Stored durably on disk with sequential offset", icon: "📚" },
-                { step: 3, title: "@KafkaListener Consumes Record & Processes in DB", desc: "Consumer Group ensures each partition goes to 1 consumer", icon: "⚙️", highlight: true },
-                { step: 4, title: "Calls ack.acknowledge() (MANUAL_IMMEDIATE)", desc: "Commits consumer offset ONLY AFTER DB commit succeeds!", icon: "✅" }
+                { step: 1, title: "Producer Calls kafkaTemplate.send(topic, orderId, event)", desc: "Hashes orderId to pick consistent Partition # (keeps order!)", icon: "" },
+                { step: 2, title: "Kafka Broker Appends Event to Partition Log", desc: "Stored durably on disk with sequential offset", icon: "" },
+                { step: 3, title: "@KafkaListener Consumes Record & Processes in DB", desc: "Consumer Group ensures each partition goes to 1 consumer", icon: "", highlight: true },
+                { step: 4, title: "Calls ack.acknowledge() (MANUAL_IMMEDIATE)", desc: "Commits consumer offset ONLY AFTER DB commit succeeds!", icon: "" }
               ]
             },
             codeDemo: {
@@ -713,28 +713,28 @@ export const springBootMicroservicesCategory: Category = {
               title: "Kafka Retry & Dead Letter Topic (DLT) Error Flow",
               subtitle: "Stopping corrupt Poison Pill messages from stalling an entire partition",
               steps: [
-                { step: 1, title: "@KafkaListener Fails Processing Message", desc: "DB blip or corrupt JSON payload", icon: "⚠️" },
-                { step: 2, title: "DefaultErrorHandler Checks Exception Type", desc: "Skip retries immediately for DeserializationException", icon: "🔍" }
+                { step: 1, title: "@KafkaListener Fails Processing Message", desc: "DB blip or corrupt JSON payload", icon: "" },
+                { step: 2, title: "DefaultErrorHandler Checks Exception Type", desc: "Skip retries immediately for DeserializationException", icon: "" }
               ],
               branches: {
                 condition: "Retry Attempts Remaining (e.g. 3 Attempts)?",
                 options: [
                   {
                     label: "Transient Error (Retries Left)",
-                    badgeText: "🔄 BACKOFF RETRY",
+                    badgeText: "BACKOFF RETRY",
                     description: "Retries after BackOff delay",
                     color: "amber",
                     steps: [
-                      { step: "3a", title: "Wait BackOff (1s / Exponential) & Re-try", desc: "If downstream recovers -> acks cleanly!", icon: "⏳" }
+                      { step: "3a", title: "Wait BackOff (1s / Exponential) & Re-try", desc: "If downstream recovers -> acks cleanly!", icon: "" }
                     ]
                   },
                   {
                     label: "Retries Exhausted / Poison Pill",
-                    badgeText: "📥 SEND TO .DLT TOPIC",
+                    badgeText: "SEND TO .DLT TOPIC",
                     description: "Unblocks partition immediately",
                     color: "red",
                     steps: [
-                      { step: "3b", title: "DeadLetterPublishingRecoverer -> order-events.DLT", desc: "Alerts ops team; partition moves forward to next record!", icon: "🚑" }
+                      { step: "3b", title: "DeadLetterPublishingRecoverer -> order-events.DLT", desc: "Alerts ops team; partition moves forward to next record!", icon: "" }
                     ]
                   }
                 ]
@@ -781,8 +781,8 @@ export const springBootMicroservicesCategory: Category = {
               title: "Atomic Idempotent Kafka Consumer Pattern",
               subtitle: "Preventing double-payments on Kafka rebalances or duplicate deliveries",
               steps: [
-                { step: 1, title: "@KafkaListener Receives Event (eventId = UUID)", desc: "Opens single Postgres @Transactional boundary", icon: "📨" },
-                { step: 2, title: "INSERT INTO processed_events(event_id) VALUES (:id)", desc: "Protected by Primary Key / Unique Constraint in Postgres!", icon: "🔑", highlight: true }
+                { step: 1, title: "@KafkaListener Receives Event (eventId = UUID)", desc: "Opens single Postgres @Transactional boundary", icon: "" },
+                { step: 2, title: "INSERT INTO processed_events(event_id) VALUES (:id)", desc: "Protected by Primary Key / Unique Constraint in Postgres!", icon: "", highlight: true }
               ],
               branches: {
                 condition: "Did Event ID Already Exist in DB?",
@@ -793,16 +793,16 @@ export const springBootMicroservicesCategory: Category = {
                     description: "Atomic write of business state + eventId",
                     color: "green",
                     steps: [
-                      { step: "3a", title: "Execute Business Update & Commit Tx", desc: "Calls ack.acknowledge() cleanly", icon: "✅" }
+                      { step: "3a", title: "Execute Business Update & Commit Tx", desc: "Calls ack.acknowledge() cleanly", icon: "" }
                     ]
                   },
                   {
                     label: "Duplicate Event ID (PK Conflict)",
-                    badgeText: "🛡️ SKIP SAFELY (NO-OP)",
+                    badgeText: "SKIP SAFELY (NO-OP)",
                     description: "Ignore duplicate without charging twice",
                     color: "blue",
                     steps: [
-                      { step: "3b", title: "Log Duplicate & Commit Kafka Offset (ack)", desc: "Zero side effects — 100% idempotent!", icon: "🔁" }
+                      { step: "3b", title: "Log Duplicate & Commit Kafka Offset (ack)", desc: "Zero side effects — 100% idempotent!", icon: "" }
                     ]
                   }
                 ]
@@ -849,18 +849,18 @@ export const springBootMicroservicesCategory: Category = {
               title: "@EventListener vs @TransactionalEventListener(AFTER_COMMIT)",
               subtitle: "Preventing ghost emails and async DB read-before-commit race conditions",
               steps: [
-                { step: 1, title: "OrderService (@Transactional) Saves Order & Calls publishEvent()", desc: "Order row inserted in Postgres, NOT committed yet!", icon: "📦" }
+                { step: 1, title: "OrderService (@Transactional) Saves Order & Calls publishEvent()", desc: "Order row inserted in Postgres, NOT committed yet!", icon: "" }
               ],
               branches: {
                 condition: "Which Listener Annotation Handles the Event?",
                 options: [
                   {
                     label: "Plain @EventListener (Risky inside Tx)",
-                    badgeText: "⚠️ RUNS BEFORE COMMIT",
+                    badgeText: "RUNS BEFORE COMMIT",
                     description: "Fires even if DB transaction rolls back 2ms later!",
                     color: "amber",
                     steps: [
-                      { step: "2a", title: "Sends Email / Async Fails Reading Row", desc: "Ghost confirmation email or ObjectNotFound bug!", icon: "🐛" }
+                      { step: "2a", title: "Sends Email / Async Fails Reading Row", desc: "Ghost confirmation email or ObjectNotFound bug!", icon: "" }
                     ]
                   },
                   {
@@ -869,7 +869,7 @@ export const springBootMicroservicesCategory: Category = {
                     description: "Discarded automatically if main Tx rolls back",
                     color: "green",
                     steps: [
-                      { step: "2b", title: "DB Commits Cleanly -> Listener Sends Email / Evicts Cache", desc: "Safe! Other @Async threads can also read new row!", icon: "🚀" }
+                      { step: "2b", title: "DB Commits Cleanly -> Listener Sends Email / Evicts Cache", desc: "Safe! Other @Async threads can also read new row!", icon: "" }
                     ]
                   }
                 ]
@@ -917,9 +917,9 @@ export const springBootMicroservicesCategory: Category = {
               rows: [
                 ["Core Design", "Smart Broker (push to consumer)", "Log Store (consumer pulls via offset)"],
                 ["After Message Read", "**Deleted** on Ack", "**Retained** for days/weeks (Replayable!)"],
-                ["Replay History?", "❌ No (without Streams plugin)", "✅ Yes (`seek()` back to any offset!)"],
+                ["Replay History?", "✗ No (without Streams plugin)", "✓ Yes (`seek()` back to any offset!)"],
                 ["Routing Power", "Rich (Direct, Fanout, Topic, Headers)", "Simple partition key (`hash(key)`)"],
-                ["Priority Queues", "✅ Native support (1–10)", "❌ FIFO per partition only"],
+                ["Priority Queues", "✓ Native support (1–10)", "✗ FIFO per partition only"],
                 ["Throughput Ceiling", "Medium (~10k–50k msg/s)", "**Massive (Millions msg/s)**"]
               ]
             },

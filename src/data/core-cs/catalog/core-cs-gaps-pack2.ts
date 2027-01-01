@@ -1,9 +1,9 @@
 import { CoreCSTopic } from "@/types/core-cs";
 
 // Deep-Gap Enrichment Pack 2:
-//   - COA_DEEP_GAPS_TOPICS  (ISA formats, CPU perf/Amdahl, Secondary Storage, Parallel Processing)
-//   - PROG_DEEP_GAPS_TOPICS (C Fundamentals, Type Systems & Compilation/Interpretation/JIT)
-//   - SEC_DEEP_GAPS_TOPICS  (Risk/Policies/GDPR/DPDP 2023, IT Act 2000/2008 & CERT-In Rules)
+// - COA_DEEP_GAPS_TOPICS  (ISA formats, CPU perf/Amdahl, Secondary Storage, Parallel Processing)
+// - PROG_DEEP_GAPS_TOPICS (C Fundamentals, Type Systems & Compilation/Interpretation/JIT)
+// - SEC_DEEP_GAPS_TOPICS  (Risk/Policies/GDPR/DPDP 2023, IT Act 2000/2008 & CERT-In Rules)
 
 // =============================================================================
 // 1. COMPUTER ORGANIZATION & ARCHITECTURE — DEEP GAPS
@@ -1655,8 +1655,8 @@ public class HotSum {
     }
 }
 // Terminal:
-//   javac HotSum.java
-//   java -XX:+PrintCompilation HotSum`,
+// javac HotSum.java
+// java -XX:+PrintCompilation HotSum`,
             output: `    ...  Tier 3 (C1): HotSum::sum (23 bytes)   [profiled native code]
     ...  Tier 4 (C2): HotSum::sum (23 bytes)   [optimized native code]
 total=99000000`

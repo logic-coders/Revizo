@@ -17,14 +17,6 @@ interface AiMlVisualGuideViewProps {
   onNavigateToTopic?: (topicId: string) => void;
 }
 
-const TONE_META: Record<string, { label: string; icon: string }> = {
-  insight: { label: "Key Engineering Insight", icon: "💡" },
-  example: { label: "Real-World Example", icon: "🧪" },
-  warn: { label: "Production Trap", icon: "⚠️" },
-  memory: { label: "How To Remember It", icon: "🧠" },
-  prod: { label: "In Production Today", icon: "🚀" },
-};
-
 export default function AiMlVisualGuideView({
   question,
   index,
@@ -132,11 +124,9 @@ export default function AiMlVisualGuideView({
               );
             }
             if (sec.kind === "callout") {
-              const meta = TONE_META[sec.tone] || TONE_META.insight;
               return (
                 <aside key={idx} className={`vg-callout tone-${sec.tone}`}>
                   <div className="vg-callout-title">
-                    <span>{meta.icon}</span>
                     <span>{sec.title}</span>
                   </div>
                   <FormattedText content={sec.body} />
@@ -219,7 +209,6 @@ export default function AiMlVisualGuideView({
           {a.mentalModel && (
             <aside className="vg-callout tone-memory">
               <div className="vg-callout-title">
-                <span>🧠</span>
                 <span>Picture It Like This</span>
               </div>
               <FormattedText content={a.mentalModel} />
@@ -254,7 +243,6 @@ export default function AiMlVisualGuideView({
           {a.whyItExists && (
             <aside className="vg-callout tone-insight">
               <div className="vg-callout-title">
-                <span>⚡</span>
                 <span>Where This Matters in Real Systems</span>
               </div>
               <FormattedText content={a.whyItExists} />
@@ -293,7 +281,6 @@ export default function AiMlVisualGuideView({
           {(a.tradeoffs || a.tradeOffs) && (
             <aside className="vg-callout tone-warn">
               <div className="vg-callout-title">
-                <span>⚠️</span>
                 <span>Trade-offs &amp; Engineering Gotchas</span>
               </div>
               <FormattedText content={a.tradeoffs || a.tradeOffs || ""} />
@@ -303,7 +290,6 @@ export default function AiMlVisualGuideView({
           {(a.usedInProduction || a.realWorldApplication) && (
             <aside className="vg-callout tone-prod">
               <div className="vg-callout-title">
-                <span>🚀</span>
                 <span>Real-World Production Stack</span>
               </div>
               <FormattedText content={a.usedInProduction || a.realWorldApplication || ""} />

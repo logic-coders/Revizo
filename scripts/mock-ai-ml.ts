@@ -205,7 +205,7 @@ async function publish() {
 
     const s3Key = `content/ai-ml/${topicId}/${q.id}.json`;
     await uploadToS3(s3Key, JSON.stringify(q, null, 2));
-    console.log(`✅ Uploaded ${s3Key}`);
+    console.log(`✓ Uploaded ${s3Key}`);
   }
 }
 

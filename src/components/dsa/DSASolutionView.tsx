@@ -166,7 +166,6 @@ export default function DSASolutionView({
         {/* 1. PROBLEM STATEMENT */}
         <section id="dsa-sec-1" className="answer-section answer-section-quick">
           <div className="answer-section-label">
-            <span className="answer-section-icon">📋</span>
             1. Problem Statement
           </div>
 
@@ -233,7 +232,6 @@ export default function DSASolutionView({
         {/* 2. INTUITION */}
         <section id="dsa-sec-2" className="answer-section answer-section-mental">
           <div className="answer-section-label">
-            <span className="answer-section-icon">💡</span>
             2. Intuition
           </div>
 
@@ -271,7 +269,6 @@ export default function DSASolutionView({
         {/* 3. BRUTE FORCE APPROACH */}
         <section id="dsa-sec-3" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🐢</span>
             3. Brute Force Approach — <span className="dsa-approach-subtitle">{problem.bruteForce.label}</span>
           </div>
 
@@ -329,7 +326,6 @@ export default function DSASolutionView({
         {intermediates.length > 0 && (
           <section id="dsa-sec-better" className="answer-section">
             <div className="answer-section-label">
-              <span className="answer-section-icon">⚡</span>
               Better Approach{intermediates.length > 1 ? "es" : ""}
             </div>
 
@@ -401,7 +397,6 @@ export default function DSASolutionView({
         {/* 4. OPTIMIZED APPROACH */}
         <section id="dsa-sec-4" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🚀</span>
             4. Optimized Approach — <span className="dsa-approach-subtitle">{problem.optimized.label}</span>
           </div>
 
@@ -459,7 +454,6 @@ export default function DSASolutionView({
         {/* 5. INTERACTIVE VISUAL WALKTHROUGH */}
         <section id="dsa-sec-5" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🎬</span>
             5. Interactive Visual Walkthrough
           </div>
           <DSAAlgorithmVisualizer problem={problem} />
@@ -468,7 +462,6 @@ export default function DSASolutionView({
         {/* 6. CODE IMPLEMENTATION */}
         <section id="dsa-sec-6" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">💻</span>
             6. Code Implementation (C++ &amp; Java)
           </div>
 
@@ -481,7 +474,7 @@ export default function DSASolutionView({
                 className={`dsa-viz-mode-btn ${codeApproach === "optimized" ? "active" : ""}`}
                 onClick={() => setCodeApproach("optimized")}
               >
-                🚀 Optimized ({problem.optimized.complexity.time})
+                Optimized ({problem.optimized.complexity.time})
               </button>
               {intermediates.map((mid, idx) => (
                 <button
@@ -492,7 +485,7 @@ export default function DSASolutionView({
                   className={`dsa-viz-mode-btn ${codeApproach === idx ? "active" : ""}`}
                   onClick={() => setCodeApproach(idx)}
                 >
-                  ⚡ Better ({mid.complexity.time})
+                  Better ({mid.complexity.time})
                 </button>
               ))}
               <button
@@ -502,7 +495,7 @@ export default function DSASolutionView({
                 className={`dsa-viz-mode-btn ${codeApproach === "bruteForce" ? "active" : ""}`}
                 onClick={() => setCodeApproach("bruteForce")}
               >
-                🐢 Brute Force ({problem.bruteForce.complexity.time})
+                Brute Force ({problem.bruteForce.complexity.time})
               </button>
             </div>
 
@@ -555,7 +548,6 @@ export default function DSASolutionView({
         {/* 7. COMPLEXITY ANALYSIS & COMPARISON */}
         <section id="dsa-sec-7" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">⏱️</span>
             7. Complexity Analysis &amp; Trade-Offs
           </div>
 
@@ -607,7 +599,6 @@ export default function DSASolutionView({
         {/* 8. KEY TAKEAWAYS */}
         <section id="dsa-sec-8" className="answer-section">
           <div className="answer-section-label">
-            <span className="answer-section-icon">🎓</span>
             8. Key Takeaways &amp; Interview Insights
           </div>
 

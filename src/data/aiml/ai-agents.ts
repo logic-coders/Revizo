@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const aiMlAgentsCategory: Category = {
   id: "ai-agents",
   title: "4. AI Agents, Tool Calling & MCP",
-  icon: "🤖",
+  icon: "",
   subTopics: [
     {
       id: "agent-core",

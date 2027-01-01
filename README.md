@@ -127,4 +127,4 @@ Contributions are welcome! Please open an issue to discuss significant changes b
 
 MIT — free to use, modify, and share.
 
-*Built for developers, by developers preparing for their next interview. 💜*
+*Built for developers, by developers preparing for their next interview.*

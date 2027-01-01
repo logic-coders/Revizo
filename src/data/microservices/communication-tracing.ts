@@ -3,7 +3,7 @@ import { Category } from "@/types";
 export const communicationTracingCategory: Category = {
   id: "ms-communication",
   title: "Async Communication, Events & Contracts",
-  icon: "📡",
+  icon: "",
   subTopics: [
     {
       id: "service-communication",
@@ -30,7 +30,7 @@ export const communicationTracingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📡",
+                  icon: "",
                   title: "Step 1: Check Whether Caller Needs Immediate Reply",
                   desc: "Avoid synchronous waits whenever work can happen safely in the background"
                 }
@@ -46,7 +46,7 @@ export const communicationTracingCategory: Category = {
                     steps: [
                       {
                         step: "R1",
-                        icon: "🌐",
+                        icon: "",
                         title: "API Gateway Exposes Versioned REST JSON",
                         desc: "Universally compatible, easy curl debugging, HTTP caching"
                       }
@@ -55,12 +55,12 @@ export const communicationTracingCategory: Category = {
                   {
                     label: "Internal Sync RPC -> gRPC",
                     color: "amber",
-                    badgeText: "⚡ HTTP/2 + PROTOBUF",
+                    badgeText: "HTTP/2 + PROTOBUF",
                     description: "Fast internal service-to-service hops",
                     steps: [
                       {
                         step: "G1",
-                        icon: "🚀",
+                        icon: "",
                         title: "Compact Binary Protobuf + HTTP/2 Streams",
                         desc: "5–10x lower serialization CPU cost and strong contract codegen"
                       }
@@ -74,7 +74,7 @@ export const communicationTracingCategory: Category = {
                     steps: [
                       {
                         step: "K1",
-                        icon: "📨",
+                        icon: "",
                         title: "Durable Event Log Buffers Spikes Safely",
                         desc: "Email service crashing never stops Order checkout!"
                       }
@@ -143,20 +143,20 @@ export const communicationTracingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "➕",
+                  icon: "",
                   title: "Step 1 (Expand): Emit BOTH Old fullName AND New firstName/lastName",
                   desc: "Old consumers keep reading fullName safely while new consumers read firstName",
                   highlight: true
                 },
                 {
                   step: 2,
-                  icon: "🔄",
+                  icon: "",
                   title: "Step 2 (Migrate): Upgrade Consumers Gradually (Check 0% Legacy Usage)",
                   desc: "Always upgrade Kafka consumers BEFORE producers under BACKWARD mode"
                 },
                 {
                   step: 3,
-                  icon: "✂️",
+                  icon: "",
                   title: "Step 3 (Contract): Remove Deprecated fullName Safely",
                   desc: "Zero downtime and zero coordinated all-hands deploys required!"
                 }
@@ -176,7 +176,7 @@ export const communicationTracingCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// 1. Tolerant Reader in Spring / Jackson: never fail when producers add new JSON fields!\n@JsonIgnoreProperties(ignoreUnknown = true)\npublic record OrderEvent(\n    UUID orderId,\n    BigDecimal totalAmount\n) {}\n\n// 2. Protobuf Golden Rule: never reuse deleted field tag numbers!\n// message Order {\n//   reserved 3; // Was old `full_name` — prevents binary corruption!\n//   string first_name = 4;\n// }",
+              code: "// 1. Tolerant Reader in Spring / Jackson: never fail when producers add new JSON fields!\n@JsonIgnoreProperties(ignoreUnknown = true)\npublic record OrderEvent(\n    UUID orderId,\n    BigDecimal totalAmount\n) {}\n\n// 2. Protobuf Golden Rule: never reuse deleted field tag numbers!\n// message Order {\n// reserved 3; // Was old `full_name` — prevents binary corruption!\n// string first_name = 4;\n// }",
               explanation: "`@JsonIgnoreProperties(ignoreUnknown = true)` lets producers add fields safely; reserving Protobuf tags stops binary decoding bugs."
             },
             tradeoffs:
@@ -222,7 +222,7 @@ export const communicationTracingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📨",
+                  icon: "",
                   title: "Step 1: Main Consumer Reads Event from `orders` Topic",
                   desc: "Normal happy-path events complete and commit offsets cleanly"
                 }
@@ -233,12 +233,12 @@ export const communicationTracingCategory: Category = {
                   {
                     label: "Transient Glitch (DB Timeout)",
                     color: "amber",
-                    badgeText: "⏳ RETRY TOPICS (1m -> 5m)",
+                    badgeText: "RETRY TOPICS (1m -> 5m)",
                     description: "Non-blocking delayed retry topics",
                     steps: [
                       {
                         step: "R1",
-                        icon: "🔁",
+                        icon: "",
                         title: "Forwards to `orders-retry-1` & Unblocks Main Belt",
                         desc: "Next customer orders keep processing with zero delay!"
                       }
@@ -247,12 +247,12 @@ export const communicationTracingCategory: Category = {
                   {
                     label: "Permanent Error (Poison Pill)",
                     color: "red",
-                    badgeText: "🪦 MOVE TO DEAD LETTER QUEUE",
+                    badgeText: "MOVE TO DEAD LETTER QUEUE",
                     description: "Skips retries immediately on Deserialization/4xx error",
                     steps: [
                       {
                         step: "D1",
-                        icon: "🚨",
+                        icon: "",
                         title: "Send to `orders.DLT` + Fire SRE Alert",
                         desc: "Preserves payload + exception stack headers for bug fix & replay"
                       }
@@ -320,20 +320,20 @@ export const communicationTracingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "📝",
+                  icon: "",
                   title: "Step 1: Consumer (`order-svc`) Runs Unit Test vs Mock Server",
                   desc: "Generates exact JSON Contract (`GET /users/42` -> `{ id, tier }`) in 1s"
                 },
                 {
                   step: 2,
-                  icon: "📦",
+                  icon: "",
                   title: "Step 2: Uploads Contract File to Central Pact Broker",
                   desc: "Tracks compatibility matrix across dev, staging & prod commits",
                   highlight: true
                 },
                 {
                   step: 3,
-                  icon: "✅",
+                  icon: "",
                   title: "Step 3: Provider (`user-svc`) Verifies Contract Locally in Own CI",
                   desc: "Fails build immediately if provider renames `tier` -> `membershipTier`!"
                 }
@@ -405,7 +405,7 @@ export const communicationTracingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🛒",
+                  icon: "",
                   title: "Step 1: Order Service Commits Order #99 & Publishes Kafka Event",
                   desc: "5 downstream services consume the same topic simultaneously"
                 }
@@ -416,12 +416,12 @@ export const communicationTracingCategory: Category = {
                   {
                     label: "Event Notification (ID Only)",
                     color: "amber",
-                    badgeText: "⚠️ TRIGGERS 5 HTTP CALLBACKS",
+                    badgeText: "TRIGGERS 5 HTTP CALLBACKS",
                     description: "Tiny message -> 5x GET /orders/99 calls",
                     steps: [
                       {
                         step: "N1",
-                        icon: "📞",
+                        icon: "",
                         title: "Email, Search, Billing & Loyalty Call Order Service Back",
                         desc: "Order DB gets hammered 5x on Black Friday spikes!"
                       }
@@ -435,7 +435,7 @@ export const communicationTracingCategory: Category = {
                     steps: [
                       {
                         step: "E1",
-                        icon: "💾",
+                        icon: "",
                         title: "Consumers Process Locally Without Calling Order Service",
                         desc: "Zero runtime coupling — consumers work even if Order restarts!"
                       }
@@ -487,14 +487,14 @@ export const communicationTracingCategory: Category = {
           question: "How do Kafka Partition Keys, Ordering Guarantees & Cooperative Rebalancing work in Microservices?",
           difficulty: "Medium",
           frequency: 5,
-          lastVerified: "2026-11-28",
+          lastVerified: "2027-01-01",
           answer: {
             quickAnswer:
               "Kafka guarantees strict ordering **only within a single partition**, not across an entire topic. Set the message key to your entity ID (`key = orderId`) so related events land in one partition, and use **Cooperative Sticky Rebalancing** to avoid cluster pauses.",
             mentalModel:
               "Sending events without a partition key is like tossing pages of Book #42 onto six random supermarket conveyor belts—Page 3 reaches the cashier before Page 1. Keying by `bookId` puts every page of Book #42 into Lane #2 in strict order while Book #99 moves in parallel down Lane #5.",
             whatItIs:
-              "Protect event ordering and rollout stability across Kafka microservices with four rules:\n\n1. **Partition by Business Entity Key (`orderId`, `accountId`)**: Kafka hashes `murmur2(key) % numPartitions`, routing every event for `ord-42` into the exact same partition in FIFO order.\n2. **Keep Consumer Processing Sequential Per Partition**: Inside one consumer group, a single partition is read by at most **one** consumer thread at a time. Never hand off partition events to an unkeyed background thread pool, or `OrderCancelled` can race ahead of `OrderCreated`.\n3. **Use Cooperative Sticky Rebalancing**: Classic eager rebalancing stops *every* consumer pod (**Stop-The-World pause**) whenever one Kubernetes pod scales or restarts. `CooperativeStickyAssignor` moves only the partitions owned by the restarting pod while 95% of traffic continues uninterrupted.\n4. **Enable Idempotent Producers**: Set `enable.idempotence=true` (default in Kafka 3+) so producer network retries never duplicate or reorder in-flight batches.",
+              "Protect event ordering and rollout stability across Kafka microservices with four rules:\n\n1. **Partition by Business Entity Key (`orderId`, `accountId`)**: Kafka hashes `murmur2(key) % numPartitions`, routing every event for `ord-42` into the exact same partition in FIFO order.\n2. **Keep Consumer Processing Sequential Per Partition**: Inside one consumer group, a single partition is read by at most **one** consumer thread at a time. Never hand off partition events to an unkeyed background thread pool, or `OrderCancelled` can race ahead of `OrderCreated`.\n3. **Use Cooperative Sticky Rebalancing**: Classic eager rebalancing stops *every* consumer pod (**Stop-The-World pause**) whenever one Kubernetes pod scales or restarts. `CooperativeStickyAssignor` moves only the partitions owned by the restarting pod while 95% of traffic continues uninterrupted.\n4. **Enable Idempotent Producers & KRaft Mode**: Set `enable.idempotence=true` (default in Kafka 3+/4.0+) so producer network retries never duplicate or reorder in-flight batches. Also run **Kafka 4.0+ KRaft mode** — Apache ZooKeeper was completely removed in Kafka 4.0 (March 2025), and KIP-848 brings an even faster server-side consumer rebalance protocol.",
             whyItExists:
               "Random partition keys or naive multi-threaded consumer pools cause `OrderShipped` or `OrderCancelled` to execute before `OrderCreated`, silently corrupting microservice state.",
             internalWorking:
@@ -505,7 +505,7 @@ export const communicationTracingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🔑",
+                  icon: "",
                   title: "Step 1: Producer Sends Events With Key = orderId (`ord-42`)",
                   desc: "hash(ord-42) % 3 always routes to Partition 1 cleanly"
                 }
@@ -521,7 +521,7 @@ export const communicationTracingCategory: Category = {
                     steps: [
                       {
                         step: "P1",
-                        icon: "📦",
+                        icon: "",
                         title: "Processed Sequentially Offset 10 -> 11 -> 12",
                         desc: "Never processes Shipped before Created!"
                       }
@@ -530,12 +530,12 @@ export const communicationTracingCategory: Category = {
                   {
                     label: "Partition 0 & 2 -> Pods A & C",
                     color: "blue",
-                    badgeText: "⚡ PARALLEL SCALE",
+                    badgeText: "PARALLEL SCALE",
                     description: "Handle ord-88 & ord-91 simultaneously",
                     steps: [
                       {
                         step: "P2",
-                        icon: "🚀",
+                        icon: "",
                         title: "Scales Horizontally Up to Partition Count",
                         desc: "CooperativeStickyAssignor avoids cluster stalls during pod scaling"
                       }
@@ -556,7 +556,7 @@ export const communicationTracingCategory: Category = {
             },
             codeDemo: {
               language: "java",
-              code: "// Step 1: Always pass aggregate ID (`orderId`) as the Kafka message key!\npublic void publishOrderEvent(OrderEvent ev) {\n    kafkaTemplate.send(\"orders.events\", ev.orderId().toString(), ev);\n}\n\n// application.yml — Cooperative Sticky Rebalance (no full cluster freeze during Kubernetes deploys!):\n// spring.kafka.consumer.properties.partition.assignment.strategy:\n//   org.apache.kafka.clients.consumer.CooperativeStickyAssignor",
+              code: "// Step 1: Always pass aggregate ID (`orderId`) as the Kafka message key!\npublic void publishOrderEvent(OrderEvent ev) {\n    kafkaTemplate.send(\"orders.events\", ev.orderId().toString(), ev);\n}\n\n// application.yml — Cooperative Sticky Rebalance (no full cluster freeze during Kubernetes deploys!):\n// spring.kafka.consumer.properties.partition.assignment.strategy:\n// org.apache.kafka.clients.consumer.CooperativeStickyAssignor",
               explanation: "Keying by `orderId` preserves exact event sequence per order while `CooperativeStickyAssignor` keeps Kubernetes rolling updates smooth."
             },
             tradeoffs:
@@ -604,7 +604,7 @@ export const communicationTracingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "🌊",
+                  icon: "",
                   title: "Step 1: Downstream DB or Consumer Slows Down",
                   desc: "Cannot sustain full 5,000 events/sec producer burst speed"
                 }
@@ -620,7 +620,7 @@ export const communicationTracingCategory: Category = {
                     steps: [
                       {
                         step: "R1",
-                        icon: "🧲",
+                        icon: "",
                         title: "Consumer Signals Capacity -> Upstream Emits Strictly `n` Items",
                         desc: "Zero unbounded heap queues buffering millions of objects"
                       }
@@ -634,7 +634,7 @@ export const communicationTracingCategory: Category = {
                     steps: [
                       {
                         step: "K1",
-                        icon: "⏸️",
+                        icon: "",
                         title: "Pauses Partition Fetch Safely (Keeps Group Heartbeat Alive!)",
                         desc: "Resumes automatically cleanly once DB latency normalizes"
                       }
@@ -672,7 +672,7 @@ export const communicationTracingCategory: Category = {
               }
             ],
             usedInProduction:
-              "Netflix Zuul / Project Reactor Netty streams, Spring Kafka paused consumers, and AWS SQS visibility timeouts.",
+              "Envoy / Spring Cloud Gateway backpressure, Project Reactor Netty streams, Spring Kafka paused consumers, and AWS SQS visibility timeouts.",
             importantTakeaways: [
               "Never use unbounded in-memory queues; bound every executor queue and reject excess load early.",
               "In Reactive streams, pull bounded chunks (limitRate) and cap concurrent in-flight downstream calls.",
@@ -702,13 +702,13 @@ export const communicationTracingCategory: Category = {
               steps: [
                 {
                   step: 1,
-                  icon: "⚡",
+                  icon: "",
                   title: "Step 1: POST /exports -> Saves Job & Returns HTTP 202 (`Location: /jobs/99`)",
                   desc: "Frees browser HTTP thread in < 30ms; pushes job onto Kafka cleanly"
                 },
                 {
                   step: 2,
-                  icon: "⚙️",
+                  icon: "",
                   title: "Step 2: Async Worker Completes Work & Stores Output (`COMPLETED`)",
                   desc: "Uploads finished report/artifact to S3 or Postgres status table",
                   highlight: true
@@ -725,7 +725,7 @@ export const communicationTracingCategory: Category = {
                     steps: [
                       {
                         step: "B1",
-                        icon: "📱",
+                        icon: "",
                         title: "Client Reads `GET /jobs/99` or Subscribes to `text/event-stream`",
                         desc: "Downloads completed output via Presigned S3 URL!"
                       }
@@ -739,7 +739,7 @@ export const communicationTracingCategory: Category = {
                     steps: [
                       {
                         step: "W1",
-                        icon: "🔗",
+                        icon: "",
                         title: "Calls Partner Callback URL With Exponential Backoff",
                         desc: "Includes Idempotency event_id + HMAC-SHA256 verification header!"
                       }

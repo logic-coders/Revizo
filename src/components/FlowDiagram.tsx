@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { SystemFlowDiagram } from "@/types";
 import { formatInlineText } from "./FormattedText";
+import { FiPause, FiPlay, FiRotateCcw } from "react-icons/fi";
 
 interface FlowDiagramProps {
   diagram: SystemFlowDiagram;
@@ -92,12 +93,20 @@ export default function FlowDiagram({ diagram }: FlowDiagramProps) {
 
         {timeline.length >= 2 && (
           <div className="afd-controls">
-            <button type="button" className="afd-btn primary" onClick={startPlay}>
-              {isPlaying
-                ? "⏸ Pause"
-                : stepMode && playIdx >= timeline.length - 1
-                ? "↻ Replay"
-                : "▶ Walk Flow"}
+            <button type="button" className="afd-btn primary" onClick={startPlay} style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              {isPlaying ? (
+                <>
+                  <FiPause size={13} /> Pause
+                </>
+              ) : stepMode && playIdx >= timeline.length - 1 ? (
+                <>
+                  <FiRotateCcw size={13} /> Replay
+                </>
+              ) : (
+                <>
+                  <FiPlay size={13} /> Walk Flow
+                </>
+              )}
             </button>
             {stepMode && (
               <>

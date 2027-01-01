@@ -128,7 +128,7 @@ RAM Cache (80/20 rule - hot 20% of 1 day reads = ~40 GB metadata): fits cleanly 
 export const sdNetworkingCategory: Category = {
   id: "sd-networking-communication",
   title: "Networking, Proxies, Protocols & Gateways",
-  icon: "🌐",
+  icon: "",
   subTopics: [
     {
       id: "sd-dns-cdn-proxies-lb",
@@ -156,9 +156,9 @@ export const sdNetworkingCategory: Category = {
               title: "DNS Resolution & CDN Origin Shield Path",
               subtitle: "From browser URL lookup to Edge PoP hit or Origin Shield pull",
               steps: [
-                { step: 1, title: "Browser -> OS -> Recursive Resolver", desc: "Checks local caches; if missed walks Root -> TLD -> Auth NS", icon: "🔍" },
-                { step: 2, title: "Anycast / GeoDNS Selects Nearest Edge PoP", desc: "User hits CloudFront/Cloudflare PoP < 15ms away", icon: "🌍", highlight: true },
-                { step: 3, title: "Edge PoP Cache Hit vs Origin Shield", desc: "Hit -> served immediately; Miss -> Regional Origin Shield collapses concurrent misses before calling S3", icon: "⚡" }
+                { step: 1, title: "Browser -> OS -> Recursive Resolver", desc: "Checks local caches; if missed walks Root -> TLD -> Auth NS", icon: "" },
+                { step: 2, title: "Anycast / GeoDNS Selects Nearest Edge PoP", desc: "User hits CloudFront/Cloudflare PoP < 15ms away", icon: "", highlight: true },
+                { step: 3, title: "Edge PoP Cache Hit vs Origin Shield", desc: "Hit -> served immediately; Miss -> Regional Origin Shield collapses concurrent misses before calling S3", icon: "" }
               ]
             },
             comparisonTable: {
@@ -408,8 +408,8 @@ Internet Client --[HTTPS/TLS 1.3]--> Cloudflare/WAF (DDoS + Bot Filter)
               title: "North-South API Gateway vs East-West Service Mesh Boundaries",
               subtitle: "Keeping internal RPCs fast and mTLS-encrypted inside the cluster",
               steps: [
-                { step: 1, title: "North-South: Client -> CDN/WAF -> API Gateway", desc: "Gateway terminates public TLS, validates cached JWKS JWTs, & applies edge rate limits", icon: "🚪" },
-                { step: 2, title: "East-West: Pod A -> Envoy Sidecar -> Pod B Sidecar", desc: "Resolves Endpoints from Discovery/Control Plane, wraps mTLS + L7 gRPC LB + OTel traceparent", icon: "🕸️", highlight: true }
+                { step: 1, title: "North-South: Client -> CDN/WAF -> API Gateway", desc: "Gateway terminates public TLS, validates cached JWKS JWTs, & applies edge rate limits", icon: "" },
+                { step: 2, title: "East-West: Pod A -> Envoy Sidecar -> Pod B Sidecar", desc: "Resolves Endpoints from Discovery/Control Plane, wraps mTLS + L7 gRPC LB + OTel traceparent", icon: "", highlight: true }
               ]
             },
             codeDemo: {
@@ -708,7 +708,7 @@ SELECT id, total FROM orders WHERE status = 'PAID';`,
 export const sdSecurityReliabilityCategory: Category = {
   id: "sd-security-reliability",
   title: "Security, DDoS, High Availability & Disaster Recovery",
-  icon: "🔐",
+  icon: "",
   subTopics: [
     {
       id: "sd-security-ha-dr",
@@ -734,9 +734,9 @@ export const sdSecurityReliabilityCategory: Category = {
               title: "4-Ring API Security, DDoS Mitigation & Envelope Encryption Flow",
               subtitle: "Defense-in-depth from internet edge down to KMS-encrypted storage",
               steps: [
-                { step: 1, title: "Ring 1 Edge: Anycast + WAF + Redis Token-Bucket", desc: "Absorbs L3/L4 floods & L7 bots before hitting compute", icon: "🌐" },
-                { step: 2, title: "Ring 2 Identity: TLS 1.3 + Signed JWT / OAuth2 Scopes + mTLS", desc: "Authenticates caller & authorizes service-to-service traffic", icon: "🪪", highlight: true },
-                { step: 3, title: "Ring 3 Storage: Envelope Encryption (AES-256 DEK + KMS CMK)", desc: "Encrypts data locally with fast DEK wrapped by rotatable KMS Master Key", icon: "🔐" }
+                { step: 1, title: "Ring 1 Edge: Anycast + WAF + Redis Token-Bucket", desc: "Absorbs L3/L4 floods & L7 bots before hitting compute", icon: "" },
+                { step: 2, title: "Ring 2 Identity: TLS 1.3 + Signed JWT / OAuth2 Scopes + mTLS", desc: "Authenticates caller & authorizes service-to-service traffic", icon: "", highlight: true },
+                { step: 3, title: "Ring 3 Storage: Envelope Encryption (AES-256 DEK + KMS CMK)", desc: "Encrypts data locally with fast DEK wrapped by rotatable KMS Master Key", icon: "" }
               ]
             },
             codeDemo: {
