@@ -2658,14 +2658,14 @@ WSS at t=20 (delta=10): 5 frames (locality shrunk!)`
         relatedConceptIds: ["os-mem-demand-paging", "os-mem-page-replacement", "os-process-states"],
         quickRevision: [
           {
-            id: "qr-os-thr-1",
+            id: "qr-os-thrash-1",
             type: "Conceptual",
             question: "Why does increasing the degree of multiprogramming during a thrashing episode make CPU utilization get even WORSE?",
             answer: "Admitting more processes partitions limited RAM into even fewer frames per process, violating `sum(WSS) <= m` and forcing every process to fault even more rapidly.",
             explanation: "The correct remedy is the opposite: suspend one or more processes so remaining processes keep their Working Sets in RAM."
           },
           {
-            id: "qr-os-thr-2",
+            id: "qr-os-thrash-2",
             type: "Technical",
             question: "How does **Local** page replacement protect well-behaved processes during a neighbor's thrashing compared to **Global** page replacement?",
             answer: "Local replacement restricts a faulting process to evict ONLY its own allocated frames, isolating thrashing instead of letting it steal frames from healthy processes.",

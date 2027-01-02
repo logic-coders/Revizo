@@ -1360,14 +1360,14 @@ int main() {
         relatedConceptIds: ["dsa-queue-input-restricted", "dsa-queue-output-restricted", "dsa-queue-circular"],
         quickRevision: [
           {
-            id: "qr-dsa-queue-deq-1",
+            id: "qr-dsa-queue-deque-1",
             type: "Scenario",
             question: "How does 0-1 BFS find shortest paths in $O(V + E)$ without a Priority Queue?",
             answer: "By storing vertices in a **Deque**: relaxing a weight-0 edge pushes to the `front`, while relaxing a weight-1 edge pushes to the `back`.",
             explanation: "This keeps vertices ordered by non-decreasing distance inside the deque."
           },
           {
-            id: "qr-dsa-queue-deq-2",
+            id: "qr-dsa-queue-deque-2",
             type: "Technical",
             question: "Why does Sliding Window Maximum use a Deque instead of a plain Stack?",
             answer: "Because it needs `pop_back()` to evict smaller candidates AND `pop_front()` to expire out-of-window indices.",

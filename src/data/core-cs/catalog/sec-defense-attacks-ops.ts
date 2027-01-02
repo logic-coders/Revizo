@@ -2789,14 +2789,14 @@ export const SEC_DEFENSE_ATTACKS_OPS_TOPICS: CoreCSTopic[] = [
         relatedConceptIds: ["sec-ransomware", "sec-incident-response", "sec-cia-triad"],
         quickRevision: [
           {
-            id: "qr-dr-1",
+            id: "qr-sec-dr-1",
             type: "Comparison",
             question: "Distinguish RPO from RTO with a concrete example.",
             answer: "RPO is max tolerable data loss (e.g., hourly backups -> up to 1 hr data lost); RTO is max tolerable downtime (e.g., system back up within 2 hrs).",
             explanation: "RPO dictates how often you back up; RTO dictates how fast your restore infrastructure/failover must run."
           },
           {
-            id: "qr-dr-2",
+            id: "qr-sec-dr-2",
             type: "Scenario",
             question: "A company runs Full backups on Sunday and Incremental backups Mon–Thu. Friday morning the server dies. Which backups must be restored?",
             answer: "Sunday's Full backup PLUS Monday, Tuesday, Wednesday, and Thursday Incremental backups in order.",

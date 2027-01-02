@@ -78,6 +78,14 @@ export function getFlatConceptsForSubject(subject: CoreCSSubject): {
   return list;
 }
 
+function getConceptQuestionCount(c: CoreCSConcept): number {
+  if (!c.studyUnits?.length) return c.quickRevision.length;
+  const ids = new Set<string>();
+  for (const q of c.quickRevision) ids.add(q.id);
+  for (const u of c.studyUnits) ids.add(u.mcq.id);
+  return ids.size;
+}
+
 export function getCoreCSStats() {
   const totalSubjects = coreCSSubjects.length;
   const moduleIds = new Set<string>();
@@ -91,7 +99,7 @@ export function getCoreCSStats() {
       moduleIds.add(`${s.slug}:${t.moduleId || t.id}`);
       totalConcepts += t.concepts.length;
       for (const c of t.concepts) {
-        totalRevisionQuestions += c.quickRevision.length;
+        totalRevisionQuestions += getConceptQuestionCount(c);
       }
     }
   }
@@ -154,7 +162,7 @@ export function getNavModulesForSubject(subject: CoreCSSubject): CoreCSNavModule
         difficulty: c.difficulty,
         estimatedReadMins: c.estimatedReadMins,
         subtopic: c.subtopic,
-        revisionCount: c.quickRevision.length,
+        revisionCount: getConceptQuestionCount(c),
         syllabusTags: c.syllabusTags,
       })),
     });
@@ -171,7 +179,7 @@ export function getCoreCSLandingProps() {
     for (const t of s.topics) {
       for (const c of t.concepts) {
         conceptRefs.push({ topicId: t.id, conceptId: c.id });
-        revisionCount += c.quickRevision.length;
+        revisionCount += getConceptQuestionCount(c);
       }
     }
     const sectionIds = new Set(navMods.map((m) => m.sectionId).filter(Boolean));
@@ -203,7 +211,7 @@ export function getCoreCSLandingProps() {
           conceptTitle: c.title,
           difficulty: c.difficulty,
           readMins: c.estimatedReadMins,
-          revisionCount: c.quickRevision.length,
+          revisionCount: getConceptQuestionCount(c),
           syllabusTags: c.syllabusTags || [],
         });
       }
@@ -377,7 +385,7 @@ export function getSebiUnifiedHubProps(): SebiUnifiedHubProps {
           topicTitle: t.title,
           difficulty: c.difficulty,
           readMins: c.estimatedReadMins,
-          revisionCount: c.quickRevision.length,
+          revisionCount: getConceptQuestionCount(c),
         });
       }
     }

@@ -2749,14 +2749,14 @@ SISO (Serial-In,   Serial-Out):   8 clocks to load, 7 shifts to read all 8 bits`
         relatedConceptIds: ["coa-flip-flops", "coa-counters", "coa-cpu-registers"],
         quickRevision: [
           {
-            id: "qr-coa-reg-1",
+            id: "qr-dld-reg-1",
             type: "Output-Based",
             question: "A 6-bit Johnson (twisted ring) counter starts at `000000`. How many unique states does it cycle through?",
-            answer: "12 unique states ($2n = 2 \times 6 = 12$).",
+            answer: "12 unique states ($2n = 2 \\times 6 = 12$).",
             explanation: "Feeding `~Q0` back to `D5` walks six `1`s in (`100000..111111`) then six `0`s (`011111..000000`)."
           },
           {
-            id: "qr-coa-reg-2",
+            id: "qr-dld-reg-2",
             type: "Conceptual",
             question: "Which shift register mode converts incoming serial bits from a UART cable into an 8-bit CPU byte?",
             answer: "SIPO (Serial-In Parallel-Out).",

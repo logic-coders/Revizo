@@ -209,6 +209,19 @@ export interface CoreCSComplexity {
   notes?: string;
 }
 
+export interface CoreCSSubConceptUnit {
+  id: string;
+  title: string;
+  summary: string;
+  codeSnippet?: {
+    language: "java" | "c" | "cpp" | "sql" | "bash" | "python" | "r" | "text";
+    code: string;
+    output?: string;
+  };
+  keyTrap?: string;
+  mcq: CoreCSRevisionQuestion;
+}
+
 export interface CoreCSConcept {
   id: string;
   title: string;
@@ -245,6 +258,8 @@ export interface CoreCSConcept {
   };
   examPoints?: string[];
   relatedConceptIds?: string[];
+  /** Focused interleaved study mode: crisp subconcept -> 1 MCQ -> next subconcept (up to 10 MCQs). */
+  studyUnits?: CoreCSSubConceptUnit[];
   quickRevision: CoreCSRevisionQuestion[];
 }
 

@@ -30,13 +30,19 @@ interface CoreCSConceptViewProps {
 function QuickRevisionCard({
   item,
   index,
+  keyTrap,
   conceptCompleted,
   onMarkCompleted,
+  onAnswered,
+  onReset,
 }: {
   item: CoreCSRevisionQuestion;
   index: number;
+  keyTrap?: string;
   conceptCompleted: boolean;
   onMarkCompleted: () => void;
+  onAnswered?: (isCorrect: boolean) => void;
+  onReset?: () => void;
 }) {
   const [revealed, setRevealed] = useState(false);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
@@ -49,6 +55,9 @@ function QuickRevisionCard({
       <div className="corecs-qr-top">
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px" }}>
           <span className="corecs-qr-num">Question {index + 1}</span>
+          {item.subtopic && (
+            <span className="corecs-syllabus-chip">{item.subtopic}</span>
+          )}
           {item.difficulty && (
             <span className={`corecs-qr-diff diff-${item.difficulty.toLowerCase()}`}>
               {item.difficulty}
@@ -96,6 +105,7 @@ function QuickRevisionCard({
                 onClick={() => {
                   setSelectedIdx(oIdx);
                   setRevealed(true);
+                  if (onAnswered) onAnswered(oIdx === item.correctOptionIndex);
                 }}
               >
                 <span className="corecs-mcq-letter">{letter}</span>
@@ -126,6 +136,7 @@ function QuickRevisionCard({
             onClick={() => {
               setSelectedIdx(null);
               setRevealed(false);
+              if (onReset) onReset();
             }}
           >
             Try Again
@@ -152,6 +163,11 @@ function QuickRevisionCard({
           <div className="corecs-qr-answer-text">{formatInlineText(item.answer)}</div>
           <div className="corecs-qr-expl-label">Detailed Explanation</div>
           <FormattedText content={item.explanation} className="corecs-qr-expl-body" />
+          {keyTrap && (
+            <div className="corecs-study-trap" style={{ marginTop: "10px" }}>
+              <strong>Exam Trap:</strong> {formatInlineText(keyTrap)}
+            </div>
+          )}
           {isMcq && item.optionExplanations && item.optionExplanations.length > 0 && (
             <div className="corecs-mcq-breakdown">
               <div className="corecs-qr-expl-label" style={{ marginTop: "10px" }}>Option-by-Option Breakdown</div>
@@ -179,6 +195,27 @@ export default function CoreCSConceptView({
   const completed = isConceptCompleted(concept.id);
   const sebiMeta = getSebiMetaForConcept(concept.id);
   const [tocOpen, setTocOpen] = useState(false);
+  const [quizResults, setQuizResults] = useState<Record<string, boolean>>({});
+
+  // Merge original quickRevision + any extra studyUnits MCQs (deduped by ID, no 10-question cap)
+  const combinedQuestions: { item: CoreCSRevisionQuestion; keyTrap?: string }[] = [];
+  const seenQIds = new Set<string>();
+  for (const q of concept.quickRevision) {
+    if (seenQIds.has(q.id)) continue;
+    seenQIds.add(q.id);
+    combinedQuestions.push({ item: q });
+  }
+  for (const u of concept.studyUnits ?? []) {
+    if (seenQIds.has(u.mcq.id)) continue;
+    seenQIds.add(u.mcq.id);
+    combinedQuestions.push({
+      item: u.mcq.subtopic ? u.mcq : { ...u.mcq, subtopic: u.title },
+      keyTrap: u.keyTrap,
+    });
+  }
+
+  const answeredCount = Object.keys(quizResults).length;
+  const correctCount = Object.values(quizResults).filter(Boolean).length;
 
   const hasCodeOrSandbox =
     Boolean(concept.interactiveType) ||
@@ -205,7 +242,7 @@ export default function CoreCSConceptView({
     ...(concept.examPoints && concept.examPoints.length > 0
       ? [{ id: "cs-sec-13", label: "13. Important Exam Points" }]
       : []),
-    { id: "cs-sec-14", label: `14. Quick Revision (${concept.quickRevision.length})` },
+    { id: "cs-sec-14", label: `14. Quick Revision & MCQs (${combinedQuestions.length})` },
   ];
 
   const scrollTo = (id: string) => {
@@ -288,7 +325,7 @@ export default function CoreCSConceptView({
         </div>
       </div>
 
-      {/* 14-Section Granular Individual Concept Body */}
+      {/* Full Concept-First Learning Flow (Definition -> Working -> Example -> Diagram -> Complexity -> Advantages/Limitations/Uses -> Exam Points -> All MCQs) */}
       <div className="question-answer">
         {/* 2. Simple Definition */}
         <div id="cs-sec-2" className="answer-section answer-section-quick">
@@ -576,25 +613,43 @@ export default function CoreCSConceptView({
           </div>
         )}
 
-        {/* 14. Quick Revision Question(s) with Answer */}
+        {/* 14. Quick Revision & All Practice MCQs (Original + Extended, Uncapped) */}
         <div id="cs-sec-14" className="answer-section corecs-qr-band">
-          <div className="answer-section-label" style={{ color: "#10b981" }}>
-            14. Quick Revision ({concept.quickRevision.length} Concept Check
-            {concept.quickRevision.length > 1 ? "s" : ""})
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+            <div className="answer-section-label" style={{ color: "#10b981", marginBottom: 0 }}>
+              14. Quick Revision &amp; Practice MCQs ({combinedQuestions.length} Question
+              {combinedQuestions.length === 1 ? "" : "s"})
+            </div>
+            {answeredCount > 0 && (
+              <span className="corecs-study-score-pill">
+                Score: {correctCount}/{answeredCount} correct ({answeredCount}/{combinedQuestions.length} answered)
+              </span>
+            )}
           </div>
-          <p className="corecs-qr-subtitle">
+          <p className="corecs-qr-subtitle" style={{ marginTop: "6px" }}>
             Test your understanding below before revealing the answer and explanation.
           </p>
           <div className="corecs-qr-list">
-            {concept.quickRevision.map((item, idx) => (
+            {combinedQuestions.map(({ item, keyTrap }, idx) => (
               <QuickRevisionCard
                 key={item.id}
                 item={item}
                 index={idx}
+                keyTrap={keyTrap}
                 conceptCompleted={completed}
                 onMarkCompleted={() => {
                   if (!completed) toggleConceptCompleted(concept.id);
                 }}
+                onAnswered={(ok) =>
+                  setQuizResults((prev) => ({ ...prev, [item.id]: ok }))
+                }
+                onReset={() =>
+                  setQuizResults((prev) => {
+                    const copy = { ...prev };
+                    delete copy[item.id];
+                    return copy;
+                  })
+                }
               />
             ))}
           </div>

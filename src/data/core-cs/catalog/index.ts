@@ -86,6 +86,41 @@ import {
 } from "./sebi-gaps-enrichments";
 import { SEBI_PROG_CONCEPTS_ENRICHMENT } from "./sebi-prog-algo-enrichment";
 import { SEBI_ALGO_DB_ENRICHMENT } from "./sebi-algo-db-enrichment";
+import { PROG_OOP_STRINGS_STUDY_UNITS } from "./sebi-study-units/prog-oop-strings";
+import { DSA_SQTG_STUDY_UNITS } from "./sebi-study-units/dsa-stack-queue-tree-graph";
+import { ALGO_CORE_STUDY_UNITS } from "./sebi-study-units/algo-core";
+import { DSA_ARR_LL_HASH_STUDY_UNITS } from "./sebi-study-units/dsa-arr-ll-hash";
+import { DSA_SQTG_DEEP_STUDY_UNITS } from "./sebi-study-units/dsa-sqtg-deep";
+import { ALGO_SSA_STUDY_UNITS } from "./sebi-study-units/algo-sort-search-analysis";
+import { ALGO_PNN_STUDY_UNITS } from "./sebi-study-units/algo-paradigms-nt-np";
+import { ALGO_PROS_CONS_BACKFILL } from "./sebi-study-units/proscons-backfill";
+import { applyMcqUpgradesToSubject } from "./mcq-upgrades";
+
+const ALL_SEBI_STUDY_UNITS = {
+  ...PROG_OOP_STRINGS_STUDY_UNITS,
+  ...DSA_SQTG_STUDY_UNITS,
+  ...ALGO_CORE_STUDY_UNITS,
+  ...DSA_ARR_LL_HASH_STUDY_UNITS,
+  ...DSA_SQTG_DEEP_STUDY_UNITS,
+  ...ALGO_SSA_STUDY_UNITS,
+  ...ALGO_PNN_STUDY_UNITS,
+};
+
+function attachStudyUnits(topics: CoreCSTopic[]): CoreCSTopic[] {
+  return topics.map((t) => ({
+    ...t,
+    concepts: t.concepts.map((c) => {
+      const units = ALL_SEBI_STUDY_UNITS[c.id];
+      const prosCons = c.prosCons ?? ALGO_PROS_CONS_BACKFILL[c.id];
+      if (!units && !prosCons) return c;
+      return {
+        ...c,
+        ...(units ? { studyUnits: units } : {}),
+        ...(prosCons ? { prosCons } : {}),
+      };
+    }),
+  }));
+}
 
 function applyEnrichments(topics: CoreCSTopic[], skipIds: string[] = []): CoreCSTopic[] {
   const skip = new Set(skipIds);
@@ -309,9 +344,11 @@ export const catalogProgrammingConceptsSubject: CoreCSSubject = {
     { exam: "RBI", priority: "High", note: "OOP, Java & C++ fundamentals" },
     { exam: "TRE", priority: "High", note: "Core language & OOP concepts" },
   ],
-  topics: applyEnrichments(
-    [...PROG_CONCEPTS_TOPICS, ...dsaProgMemoryTopics, dedicatedStringsTopic],
-    ["algo-t-search-sort-strings"]
+  topics: attachStudyUnits(
+    applyEnrichments(
+      [...PROG_CONCEPTS_TOPICS, ...dsaProgMemoryTopics, dedicatedStringsTopic],
+      ["algo-t-search-sort-strings"]
+    )
   ),
 };
 
@@ -364,20 +401,22 @@ export const catalogAlgorithmsSubject: CoreCSSubject = {
     { exam: "RBI", priority: "High", note: "Sorting, searching & complexity" },
     { exam: "TRE", priority: "High", note: "Core algorithmic problem solving" },
   ],
-  topics: applyEnrichments(
-    [
-      dedicatedSortingTopic,
-      searchOnlyTopic,
-      ...ALGO_FOUNDATIONS_PARADIGMS_TOPICS.map((t) =>
-        t.id === "algo-t-analysis"
-          ? { ...t, moduleTitle: "Module 3 · Algorithm Design & Complexity Analysis" }
-          : t.id === "algo-t-paradigms"
-          ? { ...t, moduleTitle: "Module 4 · Problem-Solving Paradigms (Greedy, DP & Backtracking)" }
-          : t
-      ),
-      ...algoOtherTopics,
-    ],
-    ["algo-t-search-sort-strings"]
+  topics: attachStudyUnits(
+    applyEnrichments(
+      [
+        dedicatedSortingTopic,
+        searchOnlyTopic,
+        ...ALGO_FOUNDATIONS_PARADIGMS_TOPICS.map((t) =>
+          t.id === "algo-t-analysis"
+            ? { ...t, moduleTitle: "Module 3 · Algorithm Design & Complexity Analysis" }
+            : t.id === "algo-t-paradigms"
+            ? { ...t, moduleTitle: "Module 4 · Problem-Solving Paradigms (Greedy, DP & Backtracking)" }
+            : t
+        ),
+        ...algoOtherTopics,
+      ],
+      ["algo-t-search-sort-strings"]
+    )
   ),
 };
 
@@ -519,15 +558,17 @@ export const catalogDSASubject: CoreCSSubject = {
     { exam: "RBI", priority: "High", note: "Trees, stacks, queues, heaps & hashing" },
     { exam: "TRE", priority: "High", note: "Core CS exam pillar" },
   ],
-  topics: applyEnrichments([
-    ...DSA_ARRAYS_TOPICS,
-    ...DSA_LINKED_LISTS_TOPICS,
-    ...DSA_STACK_TOPICS,
-    ...DSA_QUEUE_TOPICS,
-    ...DSA_TREES_TOPICS,
-    ...DSA_GRAPHS_TOPICS,
-    ...dsaOnlyHashingTopics,
-  ]),
+  topics: attachStudyUnits(
+    applyEnrichments([
+      ...DSA_ARRAYS_TOPICS,
+      ...DSA_LINKED_LISTS_TOPICS,
+      ...DSA_STACK_TOPICS,
+      ...DSA_QUEUE_TOPICS,
+      ...DSA_TREES_TOPICS,
+      ...DSA_GRAPHS_TOPICS,
+      ...dsaOnlyHashingTopics,
+    ])
+  ),
 };
 
 export const catalogOSSubject: CoreCSSubject = {
@@ -766,4 +807,4 @@ export const catalogCoreCSSubjects: CoreCSSubject[] = [
   catalogSoftwareEngSubject,
   catalogDiscreteMathSubject,
   catalogCloudSubject,
-];
+].map(applyMcqUpgradesToSubject);
