@@ -1453,7 +1453,7 @@ void freeTree(Node* root) {
           "The first element of Preorder is ALWAYS the tree **root**.",
           "Preorder + Inorder uniquely determines a binary tree; Preorder + Postorder uniquely determines a *Full* Binary Tree only (not general binary trees)."
         ],
-        relatedConceptIds: ["dsa-tree-inorder", "dsa-tree-postorder", "dsa-tree-level-order"],
+        relatedConceptIds: ["dsa-tree-pre-post-bst", "dsa-tree-in-pre-post-build", "dsa-tree-arrow-trick-expr", "dsa-tree-inorder"],
         quickRevision: [
           {
             id: "qr-tree-pre-1",
@@ -1560,7 +1560,7 @@ void freeTree(Node* root) {
           "Morris Inorder Traversal visits all nodes in $O(N)$ time and **$O(1)$ auxiliary space** by temporarily threading each inorder predecessor's right pointer back to `cur`.",
           "In an expression tree, Inorder yields the infix expression (must wrap subtrees in parentheses to preserve precedence)."
         ],
-        relatedConceptIds: ["dsa-tree-preorder", "dsa-tree-postorder", "dsa-tree-bst-validate"],
+        relatedConceptIds: ["dsa-tree-in-pre-post-build", "dsa-tree-arrow-trick-expr", "dsa-tree-preorder", "dsa-tree-postorder"],
         quickRevision: [
           {
             id: "qr-tree-in-1",
@@ -1670,7 +1670,7 @@ void freeTree(Node* root) {
           "Postorder = reverse of (`Root -> Right -> Left` preorder). This 2-stack/reverse identity is heavily tested.",
           "Postorder + Inorder uniquely reconstructs any binary tree because Postorder reveals the root at the **end** of each segment."
         ],
-        relatedConceptIds: ["dsa-tree-preorder", "dsa-tree-inorder", "dsa-tree-linked-rep"],
+        relatedConceptIds: ["dsa-tree-pre-post-bst", "dsa-tree-in-pre-post-build", "dsa-tree-arrow-trick-expr", "dsa-tree-preorder"],
         quickRevision: [
           {
             id: "qr-tree-post-1",
@@ -1791,7 +1791,7 @@ void freeTree(Node* root) {
           "BFS uses $O(N)$ space on a **perfect** tree (width = $N/2$) and $O(1)$ space on a **skewed** tree—exact opposite of DFS ($O(\\log N)$ vs $O(N)$)!",
           "Because trees have no cycles, level-order traversal on a tree does NOT need a `visited` set."
         ],
-        relatedConceptIds: ["dsa-tree-preorder", "dsa-tree-complete-binary", "dsa-graph-bfs"],
+        relatedConceptIds: ["dsa-tree-arrow-trick-expr", "dsa-tree-preorder", "dsa-tree-complete-binary", "dsa-graph-bfs"],
         quickRevision: [
           {
             id: "qr-tree-lvl-1",

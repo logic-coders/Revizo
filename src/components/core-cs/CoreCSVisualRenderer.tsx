@@ -139,8 +139,8 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
                     y1={42}
                     x2={cx}
                     y2={H - 12}
-                    stroke="var(--border-primary)"
-                    strokeWidth={1.4}
+                    stroke="#94a3b8"
+                    strokeWidth={1.8}
                     strokeDasharray="4 4"
                   />
                 </g>
@@ -177,7 +177,7 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
                     x2={x2}
                     y2={y}
                     stroke={color}
-                    strokeWidth={2}
+                    strokeWidth={2.5}
                     markerEnd={marker}
                   />
                   <rect
@@ -325,9 +325,10 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
                     y1={a.y}
                     x2={b.x}
                     y2={b.y}
-                    stroke={edge.highlight ? "#22c55e" : "var(--border-primary)"}
-                    strokeWidth={edge.highlight ? 2.6 : 1.8}
-                    strokeDasharray={edge.dashed ? "5 4" : undefined}
+                    stroke={edge.highlight ? "#22c55e" : "#94a3b8"}
+                    strokeWidth={edge.highlight ? 3.2 : 2.5}
+                    strokeLinecap="round"
+                    strokeDasharray={edge.dashed ? "6 4" : undefined}
                   />
                   {edge.label && (
                     <g>
@@ -438,7 +439,7 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
             {spec.directed && (
               <defs>
                 <marker id="cv-arrow-norm" markerWidth="8" markerHeight="8" refX="23" refY="4" orient="auto">
-                  <path d="M0,0 L8,4 L0,8 Z" fill="var(--text-tertiary)" />
+                  <path d="M0,0 L8,4 L0,8 Z" fill="#94a3b8" />
                 </marker>
                 <marker id="cv-arrow-hi" markerWidth="8" markerHeight="8" refX="23" refY="4" orient="auto">
                   <path d="M0,0 L8,4 L0,8 Z" fill="#22c55e" />
@@ -459,9 +460,10 @@ export function renderVisualSpec(spec: CoreCSVisualKind): React.ReactNode {
                     y1={a.y}
                     x2={b.x}
                     y2={b.y}
-                    stroke={edge.highlight ? "#22c55e" : "var(--text-tertiary)"}
-                    strokeWidth={edge.highlight ? 2.8 : 1.8}
-                    strokeDasharray={edge.dashed ? "5 4" : undefined}
+                    stroke={edge.highlight ? "#22c55e" : "#94a3b8"}
+                    strokeWidth={edge.highlight ? 3.2 : 2.5}
+                    strokeLinecap="round"
+                    strokeDasharray={edge.dashed ? "6 4" : undefined}
                     markerEnd={
                       spec.directed
                         ? edge.highlight

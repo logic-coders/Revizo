@@ -177,7 +177,7 @@ export const SEBI_SORTING_PART2_CONCEPTS: CoreCSConcept[] = [
   },
   {
     id: "sort-merge",
-    title: "Merge Sort (Divide & Conquer, `Θ(n log n)` Always, Out-of-Place `O(n)`, Stable & Linked Lists)",
+    title: "Merge Sort (Divide & Conquer, Θ(n log n) Always, Out-of-Place O(n), Stable & Linked Lists)",
     difficulty: "Intermediate",
     estimatedReadMins: 10,
     subtopic: "Divide & Conquer Sorts",
@@ -551,7 +551,7 @@ export const SEBI_SORTING_PART2_CONCEPTS: CoreCSConcept[] = [
   },
   {
     id: "sort-heap",
-    title: "Heap Sort (`O(n)` Build-Heap, `O(1)` Aux Space, Guaranteed `O(n log n)` & Unstable)",
+    title: "Heap Sort (O(n) Build-Heap, O(1) Aux Space, Guaranteed O(n log n) & Unstable)",
     difficulty: "Intermediate",
     estimatedReadMins: 10,
     subtopic: "Heap-Based Sort",
@@ -725,7 +725,7 @@ export const SEBI_SORTING_PART2_CONCEPTS: CoreCSConcept[] = [
   },
   {
     id: "sort-counting",
-    title: "Counting Sort (Non-Comparison `O(n + k)`, Reverse Loop Stability & Out-of-Place)",
+    title: "Counting Sort (Non-Comparison O(n + k), Reverse Loop Stability & Out-of-Place)",
     difficulty: "Intermediate",
     estimatedReadMins: 8,
     subtopic: "Non-Comparison Sorts",
@@ -742,7 +742,7 @@ export const SEBI_SORTING_PART2_CONCEPTS: CoreCSConcept[] = [
     whyItExists:
       "Normal comparison sorts cannot beat `O(n log n)` in the worst case. When numbers fall inside a **small known range** (like exam marks `0–100` or ages `0–120`), Counting Sort finishes in **linear `O(n + k)` time**!",
     visual: {
-      title: "Counting Sort 4-Step Pipeline (`O(n + k)`)",
+      title: "Counting Sort 4-Step Pipeline (O(n + k))",
       caption: "Reverse placement (`i = n-1` down to `0`) is what guarantees stability!",
       spec: {
         kind: "architecture-flow",
@@ -917,7 +917,7 @@ export const SEBI_SORTING_PART2_CONCEPTS: CoreCSConcept[] = [
   },
   {
     id: "sort-radix",
-    title: "Radix Sort (LSD vs MSD, `O(d(n + b))`, Mandatory Stable Inner Sort & Out-of-Place)",
+    title: "Radix Sort (LSD vs MSD, O(d(n + b)), Mandatory Stable Inner Sort & Out-of-Place)",
     difficulty: "Intermediate",
     estimatedReadMins: 8,
     subtopic: "Non-Comparison Sorts",

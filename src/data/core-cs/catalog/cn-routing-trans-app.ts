@@ -152,7 +152,7 @@ Total=448B, Payload=428B, Offset=244, MF=0`
           "**APIPA (`169.254.0.0/16`)**: Self-assigned link-local IPv4 when DHCP fails."
         ],
         workedExample: {
-          title: "Extracting Network, Broadcast, and Usable Range for `172.16.45.200` (Class B)",
+          title: "Extracting Network, Broadcast, and Usable Range for 172.16.45.200 (Class B)",
           scenario:
             "Given IP `172.16.45.200` with default Class B mask `255.255.0.0` (`/16`), compute its Class, Network ID, Directed Broadcast, and usable host count.",
           expectedOutcome:
@@ -263,7 +263,7 @@ print("Network:", net.network_address, "Broadcast:", net.broadcast_address, "Usa
           "**Total Address Space**: $2^{32} = 4,294,967,296$ addresses—exhausted publicly, motivating NAT and IPv6."
         ],
         workedExample: {
-          title: "Decoding an IPv4 Header Hex Prefix (`45 00 00 3C 1C 46 40 00 40 06 ...`)",
+          title: "Decoding an IPv4 Header Hex Prefix (45 00 00 3C 1C 46 40 00 40 06 ...)",
           scenario:
             "Inspect the first 10 bytes of a captured IPv4 packet: `45 00 00 3C 1C 46 40 00 40 06`.",
           expectedOutcome:
@@ -368,7 +368,7 @@ print(f"IPv{ver}, Hdr={ihl}B, Total={total_len}B, DF={df}, TTL={ttl}, Proto={pro
           "**Header Simplicity**: Fixed **40 bytes** (double IPv4's min 20B, yet faster for routers to process!)."
         ],
         workedExample: {
-          title: "Compressing `2001:0db8:0000:0000:0000:ff00:0042:8329`",
+          title: "Compressing 2001:0db8:0000:0000:0000:ff00:0042:8329",
           scenario:
             "Compress the full 128-bit IPv6 address `2001:0db8:0000:0000:0000:ff00:0042:8329` to canonical RFC 5952 form.",
           expectedOutcome:
@@ -521,7 +521,7 @@ Loopback:   0000:0000:0000:0000:0000:0000:0000:0001`
         },
         examples: [
           {
-            title: "Checking Public vs. Private in Python `ipaddress`",
+            title: "Checking Public vs. Private in Python ipaddress",
             description: "Programmatically testing RFC 1918 ranges.",
             language: "python",
             code: `import ipaddress
@@ -592,7 +592,7 @@ for ip in ["10.42.0.5", "172.32.1.10", "172.20.5.1", "192.168.0.100"]:
           "**DHCP Reservation**: Gives the predictability of a static IP with the centralized manageability of DHCP!"
         ],
         workedExample: {
-          title: "Office Subnet Allocation (`192.168.50.0/24`)",
+          title: "Office Subnet Allocation (192.168.50.0/24)",
           scenario:
             "An office assigns `192.168.50.1` (Router) and `192.168.50.10–.20` (Printers/NAS) as **Static**, and puts `192.168.50.100–.250` in a **Dynamic DHCP Pool** with an 8-hour lease.",
           expectedOutcome:
@@ -637,7 +637,7 @@ for ip in ["10.42.0.5", "172.32.1.10", "172.20.5.1", "192.168.0.100"]:
         },
         examples: [
           {
-            title: "Static vs. DHCP Linux Interface Config (`netplan`)",
+            title: "Static vs. DHCP Linux Interface Config (netplan)",
             description: "YAML showing static server config vs. DHCP client config.",
             language: "text",
             code: `# Server (Static)
@@ -705,14 +705,14 @@ wlan0: { dhcp4: true }`,
           "**Point-to-Point `/30`**: Mask `255.255.255.252` leaves 2 host bits → $2^2 - 2 = 2$ usable IPs (ideal for router-to-router serial/Ethernet links)."
         ],
         workedExample: {
-          title: "Subnets & Host Range of `192.168.10.145/26`",
+          title: "Subnets & Host Range of 192.168.10.145/26",
           scenario:
             "Determine the **Subnet Mask**, **Network ID**, **First/Last Usable IP**, and **Broadcast Address** for host `192.168.10.145/26`.",
           expectedOutcome:
             "Mask = `255.255.255.192`; Block Size $= 256 - 192 = 64$. Multiples of 64: `0, 64, 128, 192`. Since `145` lies in `[128, 191]`: **Network = `192.168.10.128`**, **First = `.129`**, **Last = `.190`**, **Broadcast = `.191`** (`62` usable hosts)."
         },
         visual: {
-          title: "Splitting `192.168.10.0/24` into 4 × `/26` Subnets (Block Size = 64)",
+          title: "Splitting 192.168.10.0/24 into 4 × /26 Subnets (Block Size = 64)",
           caption: "Borrowing 2 host bits creates 4 equal blocks of 64 addresses; .145 falls inside Subnet #2 (.128–.191).",
           spec: {
             kind: "memory-array",
@@ -820,14 +820,14 @@ print(f"Mask={net.netmask}, Net={net.network_address}, First={hosts[0]}, Last={h
           "**BGP Efficiency**: Supernetting slashed Internet backbone table growth by collapsing regional ISP `/24` blocks into `/16`–`/20` announcements."
         ],
         workedExample: {
-          title: "Aggregating 4 Contiguous `/24` Blocks into One CIDR Supernet",
+          title: "Aggregating 4 Contiguous /24 Blocks into One CIDR Supernet",
           scenario:
             "An ISP owns `198.51.100.0/24`, `198.51.101.0/24`, `198.51.102.0/24`, and `198.51.103.0/24`. Summarize them into a single CIDR route.",
           expectedOutcome:
             "Convert 3rd octets to binary: `100=01100100`, `101=01100101`, `102=01100110`, `103=01100111`. First 6 bits (`011001`) are identical across all 4 (`8 + 8 + 6 = 22` bits) → **`198.51.100.0/22`**!"
         },
         visual: {
-          title: "CIDR Supernetting: Collapsing 4 × `/24` into `198.51.100.0/22`",
+          title: "CIDR Supernetting: Collapsing 4 × /24 into 198.51.100.0/22",
           caption: "Bits 0–21 match across .100–.103 while bits 22–23 span 00, 01, 10, 11.",
           spec: {
             kind: "memory-array",
@@ -921,14 +921,14 @@ print(list(ipaddress.collapse_addresses(nets)))`,
           "**Routing Requirement**: Requires classless routing protocols (`OSPF`, `EIGRP`, `RIPv2`, `BGP`) that advertise subnet masks in updates."
         ],
         workedExample: {
-          title: "Carving `192.168.1.0/24` for 100 Hosts, 25 Hosts, and a 2-Host WAN Link",
+          title: "Carving 192.168.1.0/24 for 100 Hosts, 25 Hosts, and a 2-Host WAN Link",
           scenario:
             "Allocate subnets from `192.168.1.0/24` for: Dept A (`100 hosts`), Dept B (`25 hosts`), and Router-to-Router WAN (`2 hosts`).",
           expectedOutcome:
             "1) **Dept A (100)** → `/25` (`126 usable`): `192.168.1.0/25` (`.0–.127`).\n2) **Dept B (25)** → `/27` (`30 usable`): `192.168.1.128/27` (`.128–.159`).\n3) **WAN (2)** → `/30` (`2 usable`): `192.168.1.160/30` (`.160–.163`). Remaining `.164–.255` stays free!"
         },
         visual: {
-          title: "VLSM Largest-First Carving of `192.168.1.0/24`",
+          title: "VLSM Largest-First Carving of 192.168.1.0/24",
           caption: "Carving /25 (128 IPs), then /27 (32 IPs), then /30 (4 IPs) leaves 92 IPs unallocated for growth.",
           spec: {
             kind: "memory-array",
@@ -1026,7 +1026,7 @@ for a in allocs:
           "**Security Risk (`ARP Spoofing`)**: ARP is stateless and unauthenticated; a rogue host can send fake **Gratuitous ARP** replies to perform a Man-in-the-Middle attack (defended by Dynamic ARP Inspection)."
         ],
         workedExample: {
-          title: "Host A (`192.168.1.5`) Resolving Gateway `192.168.1.1`",
+          title: "Host A (192.168.1.5) Resolving Gateway 192.168.1.1",
           scenario:
             "`Host A` (`192.168.1.5`, `MAC AA:11`) wants to ping `8.8.8.8` via its default gateway `R1` (`192.168.1.1`, `MAC RR:99`), and its ARP cache is empty.",
           expectedOutcome:
@@ -1336,7 +1336,7 @@ DHCP: [Eth (0x0800)] [IP] [UDP 68->67] [DHCP]      -> L3/L4 UDP, forwardable via
           "**IGP vs. EGP**: **IGPs** (`RIP`, `OSPF`, `EIGRP`) route *inside* one Autonomous System (AS); **EGPs** (`BGP`) route *between* separate ASes."
         ],
         workedExample: {
-          title: "Router Lookup for `10.20.4.55` Against 3 Competing Routes",
+          title: "Router Lookup for 10.20.4.55 Against 3 Competing Routes",
           scenario:
             "A router's table contains: (A) `0.0.0.0/0` via `192.0.2.1` (Static, AD=1), (B) `10.20.0.0/16` via `10.0.0.2` (Static, AD=1), and (C) `10.20.4.0/24` via `10.0.0.9` (RIP, AD=120). A packet arrives for `10.20.4.55`.",
           expectedOutcome:
@@ -1666,7 +1666,7 @@ $ sudo ip route add default via 192.168.1.1`,
           "**Split Horizon vs. Poison Reverse**: Split Horizon *omits* the route back to its source; Poison Reverse explicitly sends `metric = ∞` (`16` in RIP)."
         ],
         workedExample: {
-          title: "Count-to-Infinity Bug on `A — B — NetX` Without Split Horizon",
+          title: "Count-to-Infinity Bug on A — B — NetX Without Split Horizon",
           scenario:
             "`A` connects to `B` (`cost 1`), and `B` connects to `NetX` (`cost 1`). Initially `B` knows `NetX = 1` and tells `A`, so `A` records `(NetX, cost=2, via B)`. Now `B–NetX` fails!",
           expectedOutcome:
@@ -1772,7 +1772,7 @@ Best to NetY: cost=5 via C`
           "**Sequence Numbers**: Prevent infinite LSA flooding loops and ensure stale LSAs are overwritten by newer ones."
         ],
         workedExample: {
-          title: "Dijkstra SPF from Router `A` Across a 4-Router Mesh",
+          title: "Dijkstra SPF from Router A Across a 4-Router Mesh",
           scenario:
             "Links: `A–B (2)`, `A–C (5)`, `B–C (1)`, `B–D (6)`, `C–D (2)`. Compute Router `A`'s shortest paths via Link-State SPF.",
           expectedOutcome:
@@ -2463,7 +2463,7 @@ sock.sendto(b"PING", ("127.0.0.1", 9999))
           "**SYN Flood Attack**: Flooding Step 1 (`SYN`) with spoofed IPs fills the server's `SYN_RCVD` backlog; defended by **SYN Cookies**."
         ],
         workedExample: {
-          title: "Establishing Client (`ISN=100`) ↔ Server (`ISN=300`) Connection",
+          title: "Establishing Client (ISN=100) ↔ Server (ISN=300) Connection",
           scenario:
             "Client starts with `ISN = 100` and initiates TCP connection to Server (`ISN = 300`).",
           expectedOutcome:
@@ -2494,7 +2494,7 @@ sock.sendto(b"PING", ("127.0.0.1", 9999))
         },
         examples: [
           {
-            title: "Observing 3-Way Handshake in `tcpdump`",
+            title: "Observing 3-Way Handshake in tcpdump",
             description: "Flags `[S]`, `[S.]`, and `[.]` in real packet capture.",
             language: "text",
             code: `10:00:01.000 IP 10.0.0.5.54321 > 93.184.216.34.80: Flags [S], seq 100, win 64240
@@ -2561,7 +2561,7 @@ sock.sendto(b"PING", ("127.0.0.1", 9999))
           "**`CLOSE_WAIT` Leak Bug**: Seeing thousands of sockets stuck in `CLOSE_WAIT` means application code forgot to call `socket.close()`!"
         ],
         workedExample: {
-          title: "Graceful 4-Way Teardown (`Client seq=500`, `Server seq=900`)",
+          title: "Graceful 4-Way Teardown (Client seq=500, Server seq=900)",
           scenario:
             "Client has sent bytes up to `499` (next `seq=500`) and calls `close()`. Server's next `seq=900`.",
           expectedOutcome:
@@ -2593,7 +2593,7 @@ sock.sendto(b"PING", ("127.0.0.1", 9999))
         },
         examples: [
           {
-            title: "Diagnosing `TIME_WAIT` vs. `CLOSE_WAIT` in Production",
+            title: "Diagnosing TIME_WAIT vs. CLOSE_WAIT in Production",
             description: "Counting TCP socket states via `ss`.",
             language: "bash",
             code: `$ ss -tan | awk 'NR>1 {print $1}' | sort | uniq -c`,
@@ -2641,7 +2641,7 @@ sock.sendto(b"PING", ("127.0.0.1", 9999))
       },
       {
         id: "cn-flow-control",
-        title: "TCP Flow Control & Sliding Window (`rwnd`)",
+        title: "TCP Flow Control & Sliding Window (rwnd)",
         difficulty: "Intermediate",
         estimatedReadMins: 6,
         subtopic: "Windowing & Throughput",
@@ -2665,7 +2665,7 @@ sock.sendto(b"PING", ("127.0.0.1", 9999))
             "UnACKed in-flight after Seg 1 ACKed is `2000 B` (Seg 2 & 3). Since `rwnd = 2000` allows `2000 B` *past* `ack=2001`, effective ceiling is byte `2001 + 2000 - 1 = 4000` — Sender may send nothing further until `ack` advances or `rwnd` grows! Wait: `LastByteSent (3000) - LastByteAcked (2000) = 1000`... Let's keep byte math crystal clear: `ack=2001` means bytes `1..2000` are ACKed (`LastByteAcked = 2000`). Only Seg 3 (`2001..3000`, `1000 B`) is unACKed! With `rwnd = 2000`, sender can immediately transmit Seg 4 (`3001..4000`), bringing unACKed to `2000 B <= rwnd`."
         },
         visual: {
-          title: "TCP Sliding Window & `rwnd` Buffer Mechanics",
+          title: "TCP Sliding Window & rwnd Buffer Mechanics",
           caption: "Left edge slides forward on ACK (ack=2001); allowed send ceiling = LastByteAcked + rwnd.",
           spec: {
             kind: "memory-array",
@@ -2765,14 +2765,14 @@ Without Window Scaling (64KB cap): 6.55 Mbps!`
           "**Modern Algorithms**: Linux uses **CUBIC** (cubic growth for high-BDP links) and **BBR** (model-based pacing RTT/bottleneck bandwidth rather than loss)."
         ],
         workedExample: {
-          title: "Tracing TCP Reno `cwnd` Across 10 RTTs (`ssthresh=8`, Loss at RTT 6)",
+          title: "Tracing TCP Reno cwnd Across 10 RTTs (ssthresh=8, Loss at RTT 6)",
           scenario:
             "Initial `cwnd = 1 MSS`, `ssthresh = 8 MSS`. Suppose **3 Duplicate ACKs** occur when `cwnd = 10 MSS` (RTT 6).",
           expectedOutcome:
             "RTT 1: `1` → RTT 2: `2` → RTT 3: `4` → RTT 4: `8` (hits `ssthresh` → enters AIMD!) → RTT 5: `9` → RTT 6: `10` (3 Dup ACKs!). Reno sets `ssthresh = 10/2 = 5`, `cwnd = 5` (Fast Recovery) → RTT 7: `6` → RTT 8: `7`..."
         },
         visual: {
-          title: "TCP Reno Congestion Window (`cwnd`) Phases: Slow Start → AIMD → Fast Recovery",
+          title: "TCP Reno Congestion Window (cwnd) Phases: Slow Start → AIMD → Fast Recovery",
           caption: "Exponential Slow Start up to ssthresh=8, linear AIMD to 10, then halving to 5 on 3 Duplicate ACKs.",
           spec: {
             kind: "state-steps",
@@ -2918,7 +2918,7 @@ RTT 8: cwnd=6, ssthresh=5`
           "**13 Root Server Clusters**: Named `a.root-servers.net` through `m.root-servers.net` (anycasted globally across hundreds of sites)."
         ],
         workedExample: {
-          title: "Resolving `api.example.com` From Scratch (Cold Cache)",
+          title: "Resolving api.example.com From Scratch (Cold Cache)",
           scenario:
             "Laptop queries its local Recursive Resolver (`1.1.1.1`) for `api.example.com` (`A` record) with empty caches.",
           expectedOutcome:
@@ -2954,7 +2954,7 @@ RTT 8: cwnd=6, ssthresh=5`
         },
         examples: [
           {
-            title: "Querying DNS Records with `dig`",
+            title: "Querying DNS Records with dig",
             description: "Inspecting A, AAAA, and MX records.",
             language: "bash",
             code: `$ dig +short example.com A
@@ -3020,7 +3020,7 @@ $ dig +short example.com AAAA`,
           "**APIPA Fallback (`169.254.0.0/16`)**: If no DHCP server responds, OSes self-assign a link-local `169.254.x.x` IP."
         ],
         workedExample: {
-          title: "DORA Lease Exchange for New Laptop (`MAC AA:11:22:33:44:55`)",
+          title: "DORA Lease Exchange for New Laptop (MAC AA:11:22:33:44:55)",
           scenario:
             "A laptop joins an office subnet served by DHCP Server `192.168.1.1` (pool `.50–.200`, lease `8h`).",
           expectedOutcome:
@@ -3228,7 +3228,7 @@ DHCPACK of 192.168.1.50 from 192.168.1.1 (bound for 28800s)`
           "**HSTS (`Strict-Transport-Security`)**: Forces browsers to auto-upgrade `http://` to `https://` before sending a single insecure byte."
         ],
         workedExample: {
-          title: "What a Sniffer Sees on `https://bank.example.com/transfer?amt=500`",
+          title: "What a Sniffer Sees on https://bank.example.com/transfer?amt=500",
           scenario:
             "A user submits a transfer request over HTTPS on public airport Wi-Fi while an attacker captures packets.",
           expectedOutcome:
@@ -3262,7 +3262,7 @@ DHCPACK of 192.168.1.50 from 192.168.1.1 (bound for 28800s)`
         },
         examples: [
           {
-            title: "Inspecting HTTPS Certificate & TLS Version with `curl`",
+            title: "Inspecting HTTPS Certificate & TLS Version with curl",
             description: "Viewing TLS handshake negotiation.",
             language: "bash",
             code: `$ curl -vI https://example.com 2>&1 | grep -E "SSL connection|subject:|issuer:"`,
@@ -3442,7 +3442,7 @@ C: RETR report.pdf`,
           "**Anti-Spam Auth**: Modern SMTP relies on **SPF** (authorized sender IP in DNS TXT), **DKIM** (cryptographic signature), and **DMARC**."
         ],
         workedExample: {
-          title: "End-to-End Email Flow: `alice@a.com` → `bob@b.com`",
+          title: "End-to-End Email Flow: alice@a.com → bob@b.com",
           scenario:
             "Alice sends an email to Bob. Trace protocols from Alice's phone to Bob's inbox.",
           expectedOutcome:
@@ -3649,7 +3649,7 @@ C: QUIT    # Server actually deletes Msg 1 only now!`,
           "**Server Search**: Clients can run `SEARCH` directly on the server without downloading the entire 10 GB mailbox."
         ],
         workedExample: {
-          title: "Multi-Device Read Synchronization via IMAP (`Port 993`)",
+          title: "Multi-Device Read Synchronization via IMAP (Port 993)",
           scenario:
             "Bob checks `INBOX` on his phone (opens Msg #12) and later opens his laptop (`imap.b.com:993`).",
           expectedOutcome:
@@ -3893,7 +3893,7 @@ Server Temp Key: X25519, 253 bits`
         },
         examples: [
           {
-            title: "Linux `iptables` Stateful Rule Ordering",
+            title: "Linux iptables Stateful Rule Ordering",
             description: "First-match-wins with `ESTABLISHED,RELATED` and `DROP` policy.",
             language: "bash",
             code: `# 1. Allow return traffic for existing outbound/permitted sessions
@@ -4083,7 +4083,7 @@ server {
           "**Breakage**: NAT breaks IPsec AH (which hashes IP headers) and peer-to-peer inbound discovery (requiring **STUN/TURN**)."
         ],
         workedExample: {
-          title: "PAT Disambiguating Two Laptops Using Identical Source Port `51001`",
+          title: "PAT Disambiguating Two Laptops Using Identical Source Port 51001",
           scenario:
             "`Laptop A` (`192.168.1.5:51001`) and `Laptop B` (`192.168.1.9:51001`) simultaneously connect to `93.184.216.34:443` through a NAT router owning one public IP `203.0.113.5`.",
           expectedOutcome:
@@ -4303,7 +4303,7 @@ peer: xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=
           "**Scalable I/O Multiplexing**: Handling 10,000+ concurrent sockets uses non-blocking `epoll` (Linux) / `kqueue` (macOS) instead of spawning 10,000 OS threads."
         ],
         workedExample: {
-          title: "Tracing a TCP Client Connecting to an Echo Server on Port `8080`",
+          title: "Tracing a TCP Client Connecting to an Echo Server on Port 8080",
           scenario:
             "Server binds `0.0.0.0:8080` (`fd=3`) and calls `listen(128)` + `accept()`. Client (`10.0.0.5`) calls `connect('10.0.0.10', 8080)`.",
           expectedOutcome:

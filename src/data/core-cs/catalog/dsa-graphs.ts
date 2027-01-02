@@ -1026,7 +1026,7 @@ bool isConnected(int V, const std::vector<std::vector<int>>& adj) {
       },
       {
         id: "dsa-graph-complete",
-        title: "Complete Graph ($K_n$)",
+        title: "Complete Graph (Kₙ)",
         difficulty: "Beginner",
         estimatedReadMins: 4,
         subtopic: "Connectivity & Special Graphs",

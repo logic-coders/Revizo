@@ -17,14 +17,14 @@ export function stripMarkdownInline(text: string): string {
 }
 
 /**
- * Parses inline formatting like **bold**, *italic*, and `code` (including nested `code` inside **bold**) into React elements.
+ * Parses inline formatting like **bold**, *italic*, `code`, and inline $math$ into React elements.
  */
 export function formatInlineText(text: string, depth = 0): React.ReactNode[] {
   if (!text) return [];
   if (depth > 3) return [<React.Fragment key={0}>{text}</React.Fragment>];
 
-  // Match `code` first, then **bold** (allowing nested `code`), then *italic*
-  const regex = /(`[^`]+`|\*\*(?:[^*`]|`[^`]+`|\*(?!\*))+?\*\*|\*(?:[^*`]|`[^`]+`)+?\*)/g;
+  // Match `code` first, then **bold**, then *italic*, then inline $math$ (avoiding plain currency like $50 or $100)
+  const regex = /(`[^`]+`|\*\*(?:[^*`]|`[^`]+`|\*(?!\*))+?\*\*|\*(?:[^*`]|`[^`]+`)+?\*|\$(?!\s)(?:[^$\n]*?[A-Za-z\\^_{}=+\-×÷≤≥≠≈∑∏√][^$\n]*?)(?<!\s)\$)/g;
   const parts = text.split(regex);
 
   return parts.map((part, index) => {
@@ -54,6 +54,14 @@ export function formatInlineText(text: string, depth = 0): React.ReactNode[] {
       );
     }
 
+    if (part.startsWith("$") && part.endsWith("$") && part.length >= 3) {
+      return (
+        <span key={index} className="inline-math">
+          {renderFormulaSegment(part.slice(1, -1))}
+        </span>
+      );
+    }
+
     return <React.Fragment key={index}>{part}</React.Fragment>;
   });
 }
@@ -76,26 +84,41 @@ type BlockType =
 /**
  * Renders an inline math expression supporting \frac{num}{den}, \sqrt{x}, ^{sup}, _{sub}, and math symbols cleanly.
  */
-function renderFormulaSegment(expr: string): React.ReactNode[] {
+export function renderFormulaSegment(expr: string): React.ReactNode[] {
   let cleaned = expr
     .replace(/\\left|\\right/g, "")
     .replace(/\\qquad/g, "\u00A0\u00A0\u00A0\u00A0")
     .replace(/\\quad/g, "\u00A0\u00A0")
     .replace(/\\[,;:!]/g, "\u2009")
     .replace(/\\%/g, "%")
+    .replace(/\\&/g, "&")
     .replace(/\\\|/g, "‖")
     .replace(/\\parallel/g, "‖")
     .replace(/\\times/g, "×")
     .replace(/\\cdot/g, "·")
     .replace(/\\approx/g, "≈")
     .replace(/\\propto/g, "∝")
-    .replace(/\\implies/g, "⇒")
-    .replace(/\\le/g, "≤")
-    .replace(/\\ge/g, "≥")
-    .replace(/\\neq/g, "≠")
+    .replace(/\\implies|\\Rightarrow/g, "⇒")
+    .replace(/\\iff/g, "⇔")
+    .replace(/\\le\b|\\leq\b/g, "≤")
+    .replace(/\\ge\b|\\geq\b/g, "≥")
+    .replace(/\\neq\b/g, "≠")
+    .replace(/\\equiv\b/g, "≡")
     .replace(/\\in\b/g, "∈")
+    .replace(/\\notin\b/g, "∉")
+    .replace(/\\subseteq\b/g, "⊆")
+    .replace(/\\subset\b/g, "⊂")
+    .replace(/\\cup\b/g, "∪")
+    .replace(/\\cap\b/g, "∩")
+    .replace(/\\forall\b/g, "∀")
+    .replace(/\\exists\b/g, "∃")
+    .replace(/\\infty\b/g, "∞")
+    .replace(/\\lfloor\b/g, "⌊")
+    .replace(/\\rfloor\b/g, "⌋")
+    .replace(/\\lceil\b/g, "⌈")
+    .replace(/\\rceil\b/g, "⌉")
     .replace(/\\mid\b/g, "|")
-    .replace(/\\dots/g, "…")
+    .replace(/\\dots|\\ldots/g, "…")
     .replace(/\\to\b|->/g, "→")
     .replace(/\\sum/g, "∑")
     .replace(/\\prod/g, "∏")
@@ -103,27 +126,40 @@ function renderFormulaSegment(expr: string): React.ReactNode[] {
     .replace(/\\partial/g, "∂")
     .replace(/\\Delta/g, "Δ")
     .replace(/\\Sigma/g, "Σ")
-    .replace(/\\sigma/g, "σ")
-    .replace(/\\theta/g, "θ")
-    .replace(/\\lambda/g, "λ")
+    .replace(/\\Omega/g, "Ω")
+    .replace(/\\Theta/g, "Θ")
     .replace(/\\alpha/g, "α")
     .replace(/\\beta/g, "β")
     .replace(/\\gamma/g, "γ")
     .replace(/\\eta/g, "η")
     .replace(/\\mu/g, "μ")
     .replace(/\\pi/g, "π")
-    .replace(/\\cos/g, "cos")
-    .replace(/\\sin/g, "sin")
-    .replace(/\\log/g, "log")
-    .replace(/\\exp/g, "exp")
-    .replace(/\\max/g, "max")
-    .replace(/\\min/g, "min")
+    .replace(/\\sigma/g, "σ")
+    .replace(/\\theta/g, "θ")
+    .replace(/\\lambda/g, "λ")
+    .replace(/\\bmod\b/g, " mod ")
+    .replace(/\\pmod\b/g, " mod ")
+    .replace(/\\deg\b/g, "deg")
+    .replace(/\\gcd\b/g, "gcd")
+    .replace(/\\lcm\b/g, "lcm")
+    .replace(/\\lim\b/g, "lim")
+    .replace(/\\lg\b/g, "lg")
+    .replace(/\\cos\b/g, "cos")
+    .replace(/\\sin\b/g, "sin")
+    .replace(/\\log\b/g, "log")
+    .replace(/\\ln\b/g, "ln")
+    .replace(/\\exp\b/g, "exp")
+    .replace(/\\max\b/g, "max")
+    .replace(/\\min\b/g, "min")
     .replace(/\^\{\\top\}|\^\\top|\\top/g, "ᵀ");
+
+  // Format binomials \binom{n}{k} -> C(n, k) cleanly
+  cleaned = cleaned.replace(/\\binom\{([^{}]+)\}\{([^{}]+)\}/g, "C($1, $2)");
 
   // Unwrap nested style/text/accent commands cleanly (e.g. \hat{\boldsymbol{\beta}})
   for (let pass = 0; pass < 3; pass++) {
     cleaned = cleaned
-      .replace(/\\(?:mathbf|boldsymbol|mathcal|text)\{([^{}]*)\}/g, "$1")
+      .replace(/\\(?:mathbf|boldsymbol|mathcal|mathrm|text)\{([^{}]*)\}/g, "$1")
       .replace(/\\hat\{([^{}]+)\}/g, "$1\u0302")
       .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
   }

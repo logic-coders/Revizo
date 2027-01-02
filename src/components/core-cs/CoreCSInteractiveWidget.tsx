@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { CoreCSInteractiveType } from "@/types/core-cs";
+import TreeTraversalAnimator from "./TreeTraversalAnimator";
 
 // 1. Interactive Stack & Queue Sandbox
 function StackQueueInteractive() {
@@ -723,5 +724,12 @@ export default function CoreCSInteractiveWidget({ type }: { type: CoreCSInteract
       return <PagingMmuInteractive />;
     case "sql-joins":
       return <SqlJoinsInteractive />;
+    case "tree-traversal":
+    case "tree-traversal-pre-post":
+      return <TreeTraversalAnimator initialMode="pre-to-post" />;
+    case "tree-traversal-build":
+      return <TreeTraversalAnimator initialMode="in-to-pre" />;
+    case "tree-traversal-arrows":
+      return <TreeTraversalAnimator initialMode="arrow-trick" />;
   }
 }

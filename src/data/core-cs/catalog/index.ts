@@ -28,6 +28,18 @@
  */
 
 import { CoreCSSubject, CoreCSTopic } from "@/types/core-cs";
+import { DSA_DP_PART1_CONCEPTS } from "./dsa-dp-part1";
+import { DSA_DP_PART2_CONCEPTS } from "./dsa-dp-part2";
+import {
+  PYR_CORE_EXTRA_CONCEPTS,
+  PYR_ANALYTICS_EXTRA_CONCEPTS,
+} from "./python-r-subtopics-part1";
+import { PYR_MINING_VIZ_EXTRA_CONCEPTS } from "./python-r-subtopics-part2";
+import {
+  PYR_CORE_EXTRA2_CONCEPTS,
+  PYR_ANALYTICS_EXTRA2_CONCEPTS,
+  PYR_MINING_VIZ_EXTRA2_CONCEPTS,
+} from "./python-r-subtopics-part3";
 
 import { DBMS_FOUNDATIONS_ER_REL_TOPICS } from "./dbms-foundations-er-rel";
 import { DBMS_ALGEBRA_NORM_DWH_TOPICS } from "./dbms-algebra-norm-dwh";
@@ -93,7 +105,13 @@ import { DSA_ARR_LL_HASH_STUDY_UNITS } from "./sebi-study-units/dsa-arr-ll-hash"
 import { DSA_SQTG_DEEP_STUDY_UNITS } from "./sebi-study-units/dsa-sqtg-deep";
 import { ALGO_SSA_STUDY_UNITS } from "./sebi-study-units/algo-sort-search-analysis";
 import { ALGO_PNN_STUDY_UNITS } from "./sebi-study-units/algo-paradigms-nt-np";
+import { TREE_EXTRA_1_UNITS } from "./sebi-study-units/tree-extra-1";
+import { TREE_EXTRA_2_UNITS } from "./sebi-study-units/tree-extra-2";
+import { TREE_EXTRA_3_UNITS } from "./sebi-study-units/tree-extra-3";
 import { ALGO_PROS_CONS_BACKFILL } from "./sebi-study-units/proscons-backfill";
+import { TREE_TRAVERSAL_SPLIT_CONCEPTS } from "./sebi-study-units/tree-traversal-split";
+import { DSA_FORMULAS_TREES_GRAPHS } from "./dsa-formulas/trees-graphs";
+import { DSA_FORMULAS_OTHER } from "./dsa-formulas/other-dsa";
 import { applyMcqUpgradesToSubject } from "./mcq-upgrades";
 
 const ALL_SEBI_STUDY_UNITS = {
@@ -104,6 +122,14 @@ const ALL_SEBI_STUDY_UNITS = {
   ...DSA_SQTG_DEEP_STUDY_UNITS,
   ...ALGO_SSA_STUDY_UNITS,
   ...ALGO_PNN_STUDY_UNITS,
+  ...TREE_EXTRA_1_UNITS,
+  ...TREE_EXTRA_2_UNITS,
+  ...TREE_EXTRA_3_UNITS,
+};
+
+const ALL_DSA_FORMULAS = {
+  ...DSA_FORMULAS_TREES_GRAPHS,
+  ...DSA_FORMULAS_OTHER,
 };
 
 function attachStudyUnits(topics: CoreCSTopic[]): CoreCSTopic[] {
@@ -112,11 +138,13 @@ function attachStudyUnits(topics: CoreCSTopic[]): CoreCSTopic[] {
     concepts: t.concepts.map((c) => {
       const units = ALL_SEBI_STUDY_UNITS[c.id];
       const prosCons = c.prosCons ?? ALGO_PROS_CONS_BACKFILL[c.id];
-      if (!units && !prosCons) return c;
+      const formulas = c.formulas ?? ALL_DSA_FORMULAS[c.id];
+      if (!units && !prosCons && !formulas) return c;
       return {
         ...c,
         ...(units ? { studyUnits: units } : {}),
         ...(prosCons ? { prosCons } : {}),
+        ...(formulas ? { formulas } : {}),
       };
     }),
   }));
@@ -310,8 +338,16 @@ export const catalogSQLQueriesSubject: CoreCSSubject = {
     { exam: "TRE", priority: "High", note: "SQL syntax & joins" },
   ],
   topics: applyEnrichments([
-    ...DBMS_SQL_CORE_TOPICS.map((t) => ({ ...t, moduleTitle: "Module 1 · SQL Core & Grouping" })),
-    ...DBMS_SQL_GROUPING_JOINS_TOPICS.map((t) => ({ ...t, moduleTitle: "Module 1 · SQL Core & Grouping" })),
+    ...DBMS_SQL_CORE_TOPICS.map((t, idx) => ({
+      ...t,
+      title: /^\d+\./.test(t.title) ? t.title : `${idx + 1}. ${t.title}`,
+      moduleTitle: "Module 1 · SQL Core, Grouping & Joins",
+    })),
+    ...DBMS_SQL_GROUPING_JOINS_TOPICS.map((t, idx) => ({
+      ...t,
+      title: /^\d+\./.test(t.title) ? t.title : `${DBMS_SQL_CORE_TOPICS.length + idx + 1}. ${t.title}`,
+      moduleTitle: "Module 1 · SQL Core, Grouping & Joins",
+    })),
     ...DBMS_SQL_SUBQ_CTE_WIN_TOPICS.map((t) => ({
       ...t,
       moduleTitle: "Module 2 · Advanced SQL (Subqueries, CTEs, Windows, Views & Triggers)",
@@ -375,7 +411,62 @@ export const catalogDataAnalyticsSubject: CoreCSSubject = {
     { exam: "TRE", priority: "Moderate", note: "Python data structures" },
     { exam: "GATE", priority: "Low", note: "Minimal direct Python/R syntax" },
   ],
-  topics: [...PYTHON_R_TOPICS, ...algoAnalyticsTopics],
+  topics: [
+    ...PYTHON_R_TOPICS.map((t) => {
+      if (t.id === "pyr-t-core") {
+        const next = [...t.concepts];
+        const allCoreExtras = [...PYR_CORE_EXTRA_CONCEPTS, ...PYR_CORE_EXTRA2_CONCEPTS];
+        const insertAfter = (id: string, itemId: string) => {
+          const item = allCoreExtras.find((c) => c.id === itemId);
+          const idx = next.findIndex((c) => c.id === id);
+          if (item && idx !== -1 && !next.some((c) => c.id === itemId)) {
+            next.splice(idx + 1, 0, item);
+          }
+        };
+        insertAfter("pyr-lists", "pyr-r-vectors-lists");
+        insertAfter("pyr-dicts-sets", "pyr-sets");
+        insertAfter("pyr-slicing", "pyr-r-indexing");
+        insertAfter("pyr-regex", "pyr-regex-groups");
+        insertAfter("pyr-classes-funcs", "pyr-oop-classes");
+        return { ...t, concepts: next };
+      }
+      if (t.id === "pyr-t-analytics") {
+        const next = [...t.concepts];
+        const allAnalyticsExtras = [...PYR_ANALYTICS_EXTRA_CONCEPTS, ...PYR_ANALYTICS_EXTRA2_CONCEPTS];
+        const insertAfter = (id: string, itemIds: string[]) => {
+          const idx = next.findIndex((c) => c.id === id);
+          if (idx === -1) return;
+          const items = itemIds
+            .filter((iid) => !next.some((c) => c.id === iid))
+            .map((iid) => allAnalyticsExtras.find((c) => c.id === iid)!)
+            .filter(Boolean);
+          if (items.length > 0) next.splice(idx + 1, 0, ...items);
+        };
+        insertAfter("pyr-dataframes", ["pyr-r-dplyr", "pyr-df-groupby-merge", "pyr-df-missing-clean"]);
+        insertAfter("pyr-reshaping", ["pyr-pivot-stack"]);
+        insertAfter("pyr-io", ["pyr-io-sql-parquet"]);
+        return { ...t, concepts: next };
+      }
+      if (t.id === "pyr-t-mining-viz") {
+        const next = [...t.concepts];
+        const allMiningExtras = [...PYR_MINING_VIZ_EXTRA_CONCEPTS, ...PYR_MINING_VIZ_EXTRA2_CONCEPTS];
+        const insertAfter = (id: string, itemIds: string[]) => {
+          const idx = next.findIndex((c) => c.id === id);
+          if (idx === -1) return;
+          const items = itemIds
+            .filter((iid) => !next.some((c) => c.id === iid))
+            .map((iid) => allMiningExtras.find((c) => c.id === iid)!)
+            .filter(Boolean);
+          if (items.length > 0) next.splice(idx + 1, 0, ...items);
+        };
+        insertAfter("pyr-data-mining", ["pyr-clustering-apriori", "pyr-eval-metrics"]);
+        insertAfter("pyr-charts", ["pyr-charts-relational", "pyr-ggplot2"]);
+        return { ...t, concepts: next };
+      }
+      return t;
+    }),
+    ...algoAnalyticsTopics,
+  ],
 };
 
 export const catalogAlgorithmsSubject: CoreCSSubject = {
@@ -544,7 +635,7 @@ export const catalogDSASubject: CoreCSSubject = {
   color: "#4f46e5",
   gradient: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)",
   tagline:
-    "Arrays, linked lists, stacks, queues, circular queue, deque, priority queue, trees, BST, AVL, Red-Black, heaps, tries, graphs, hashing & JSON objects.",
+    "Arrays, linked lists, stacks, queues, circular queue, deque, priority queue, trees, BST, AVL, Red-Black, heaps, tries, graphs, hashing & Dynamic Programming.",
   description:
     "Dedicated Data Structures repository covering Phase II's 40% Data Structures weightage plus GATE/RBI/TRE — kept cleanly separate from Programming Concepts and Algorithms.",
   examWeightage: "Phase II: 40% (Data Structures)",
@@ -564,9 +655,27 @@ export const catalogDSASubject: CoreCSSubject = {
       ...DSA_LINKED_LISTS_TOPICS,
       ...DSA_STACK_TOPICS,
       ...DSA_QUEUE_TOPICS,
-      ...DSA_TREES_TOPICS,
+      ...DSA_TREES_TOPICS.map((t) => {
+        if (t.id !== "dsa-t-trees") return t;
+        const lvlIdx = t.concepts.findIndex((c) => c.id === "dsa-tree-level-order");
+        if (lvlIdx === -1 || t.concepts.some((c) => c.id === "dsa-tree-pre-post-bst")) {
+          return t;
+        }
+        const next = [...t.concepts];
+        next.splice(lvlIdx + 1, 0, ...TREE_TRAVERSAL_SPLIT_CONCEPTS);
+        return { ...t, concepts: next };
+      }),
       ...DSA_GRAPHS_TOPICS,
       ...dsaOnlyHashingTopics,
+      {
+        id: "dsa-t-dp",
+        title: "7. Dynamic Programming (DP)",
+        moduleId: "dsa-mod-dp",
+        moduleTitle: "Module 7 · Dynamic Programming",
+        summary:
+          "Overlapping subproblems, optimal substructure, memoization vs tabulation, 1D DP, 0/1 & Unbounded Knapsack, Coin Change, LCS, Edit Distance, LIS, 2D Grid DP, and Matrix Chain Multiplication.",
+        concepts: [...DSA_DP_PART1_CONCEPTS, ...DSA_DP_PART2_CONCEPTS],
+      },
     ])
   ),
 };

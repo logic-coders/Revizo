@@ -3864,6 +3864,36 @@ SELECT SUM(salary) FROM Employees WHERE dept = 'IT';`,
             "Follow Leaf 2's horizontal `next` pointer straight to Leaf 3, read `60, 75`, and stop before `90`."
           ]
         },
+        extraVisuals: [
+          {
+            title: "B-Tree (Data Pointers in Every Node) vs B+ Tree (Linked Leaves Only)",
+            caption: "Classic B-Tree stores row pointers in internal nodes (lower fanout); B+ Tree keeps internal nodes pointer-free for higher fanout.",
+            spec: {
+              kind: "tree",
+              viewBoxWidth: 520,
+              viewBoxHeight: 205,
+              nodes: [
+                { id: "bt-root", x: 260, y: 38, label: "[ 30 (RowPtr) | 60 (RowPtr) ]", sub: "B-Tree Internal (Keys + Data Ptrs)", highlight: "warn" },
+                { id: "bt-l1", x: 95, y: 145, label: "10 (Ptr), 20 (Ptr)", sub: "Unlinked Leaf 1", highlight: "accent" },
+                { id: "bt-l2", x: 260, y: 145, label: "45 (Ptr)", sub: "Unlinked Leaf 2", highlight: "accent" },
+                { id: "bt-l3", x: 425, y: 145, label: "75 (Ptr), 90 (Ptr)", sub: "Unlinked Leaf 3", highlight: "accent" }
+              ],
+              edges: [
+                { from: "bt-root", to: "bt-l1", label: "< 30" },
+                { from: "bt-root", to: "bt-l2", label: "31..59" },
+                { from: "bt-root", to: "bt-l3", label: "> 60" }
+              ]
+            },
+            components: [
+              { label: "B-Tree Internal Node", desc: "Carries both keys and row pointers, reducing page fanout." },
+              { label: "Unlinked Leaves", desc: "Range scans must climb back up to internal nodes instead of walking sideways." }
+            ],
+            walkthroughSteps: [
+              "Search for key 30 can stop at the Root if the row pointer is stored there.",
+              "Range scan BETWEEN 30 AND 75 must visit Root -> Leaf 2 -> Root -> Leaf 3."
+            ]
+          }
+        ],
         examples: [
           {
             title: "Range Scan & Clustered B+ Tree Ordering in SQL",

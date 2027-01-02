@@ -28,7 +28,7 @@ export const DBMS_SQL_CORE_TOPICS: CoreCSTopic[] = [
           "SQL operates on **multisets (bags)** by default rather than mathematical sets — duplicate rows persist unless `DISTINCT` or a `PRIMARY KEY` removes them."
         ],
         workedExample: {
-          title: "Why a `SELECT` Alias Fails in `WHERE` Yet Works in `ORDER BY`",
+          title: "Why a SELECT Alias Fails in WHERE Yet Works in ORDER BY",
           scenario:
             "A developer writes `SELECT salary * 12 AS annual_pay FROM emp WHERE annual_pay > 600000 ORDER BY annual_pay DESC;`.",
           expectedOutcome:
@@ -563,7 +563,7 @@ REVOKE UPDATE ON orders FROM analyst_role;`,
           "DDL statements in MySQL/Oracle trigger an **implicit `COMMIT`**, discarding active savepoints."
         ],
         workedExample: {
-          title: "Partial Undo Using `SAVEPOINT` in an Order Pipeline",
+          title: "Partial Undo Using SAVEPOINT in an Order Pipeline",
           scenario:
             "Transaction inserts an `order` row, creates `SAVEPOINT sp1`, tries inserting an optional `gift_wrap` row that fails business validation, runs `ROLLBACK TO sp1`, and executes `COMMIT`.",
           expectedOutcome:
@@ -615,7 +615,7 @@ REVOKE UPDATE ON orders FROM analyst_role;`,
         },
         examples: [
           {
-            title: "Using `SAVEPOINT` and `SET TRANSACTION`",
+            title: "Using SAVEPOINT and SET TRANSACTION",
             description: "Controlling isolation and partial rollback.",
             language: "sql",
             code: `BEGIN;
@@ -684,7 +684,7 @@ COMMIT;`,
           "Naming constraints explicitly (`CONSTRAINT fk_emp_dept`) makes future `ALTER TABLE DROP CONSTRAINT` migrations clean."
         ],
         workedExample: {
-          title: "Creating an `employees` Table with Full Declarative Integrity",
+          title: "Creating an employees Table with Full Declarative Integrity",
           scenario:
             "Define `employees` with surrogate PK `emp_id`, non-null `name`, unique `email`, positive `salary`, and cascading FK `dept_id` referencing `departments(dept_id)`.",
           expectedOutcome:
@@ -802,7 +802,7 @@ COMMIT;`,
           "Syntax varies slightly by dialect: PostgreSQL uses `ALTER COLUMN col TYPE ...`; MySQL uses `MODIFY COLUMN col ...`."
         ],
         workedExample: {
-          title: "Safely Evolving `employees` Without Downtime or Data Loss",
+          title: "Safely Evolving employees Without Downtime or Data Loss",
           scenario:
             "Table `employees` already has 3 rows. Add non-null `is_active BOOLEAN`, widen `name` to `VARCHAR(100)`, and add `CHECK (salary >= 15000)`.",
           expectedOutcome:
@@ -845,7 +845,7 @@ COMMIT;`,
         },
         examples: [
           {
-            title: "Common `ALTER TABLE` Operations (ANSI / PostgreSQL)",
+            title: "Common ALTER TABLE Operations (ANSI / PostgreSQL)",
             description: "Adding columns, constraints, and renaming.",
             language: "sql",
             code: `ALTER TABLE employees ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT TRUE;
@@ -910,7 +910,7 @@ ALTER TABLE employees DROP CONSTRAINT chk_min_sal;`,
           "In MySQL/Oracle, `DROP` issues an implicit commit and **cannot be rolled back**."
         ],
         workedExample: {
-          title: "`DROP TABLE departments` Failing Under Foreign Key `RESTRICT` vs `CASCADE`",
+          title: "DROP TABLE departments Failing Under Foreign Key RESTRICT vs CASCADE",
           scenario:
             "`employees.dept_id` has a `FOREIGN KEY` referencing `departments(dept_id)`. Run `DROP TABLE departments;`.",
           expectedOutcome:
@@ -1152,7 +1152,7 @@ TRUNCATE TABLE orders, order_items RESTART IDENTITY;`,
           "Single multi-row `INSERT` is dramatically faster than $N$ separate single-row auto-committed `INSERT` statements."
         ],
         workedExample: {
-          title: "Partial-Column Insert Using `DEFAULT` and Multi-Row Values",
+          title: "Partial-Column Insert Using DEFAULT and Multi-Row Values",
           scenario:
             "Table `employees(emp_id PK, name NOT NULL, dept_id, salary DEFAULT 30000)` receives `INSERT INTO employees (emp_id, name, dept_id) VALUES (4, 'Neha', 101), (5, 'Kabir', NULL);`.",
           expectedOutcome:
@@ -1195,7 +1195,7 @@ TRUNCATE TABLE orders, order_items RESTART IDENTITY;`,
         },
         examples: [
           {
-            title: "Bulk `INSERT INTO ... SELECT` and Upsert",
+            title: "Bulk INSERT INTO ... SELECT and Upsert",
             description: "Copying archived rows and handling duplicate keys atomically.",
             language: "sql",
             code: `INSERT INTO emp_archive (emp_id, name)
@@ -1715,7 +1715,7 @@ WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01';`,
           "`COUNT(DISTINCT col)` counts unique **non-null** values in a column."
         ],
         workedExample: {
-          title: "Deduplicating `dept_id` Values Including Multiple `NULL`s",
+          title: "Deduplicating dept_id Values Including Multiple NULLs",
           scenario:
             "`employees.dept_id` contains `[101, 102, 101, NULL, NULL]`. Execute `SELECT DISTINCT dept_id FROM employees;`.",
           expectedOutcome:
@@ -1756,7 +1756,7 @@ WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01';`,
         },
         examples: [
           {
-            title: "Multi-Column `DISTINCT` vs `COUNT(DISTINCT ...)`",
+            title: "Multi-Column DISTINCT vs COUNT(DISTINCT ...)",
             description: "Distinguishing row deduplication from distinct aggregation.",
             language: "sql",
             code: `-- Unique (dept_id, role) pairs
@@ -1824,7 +1824,7 @@ SELECT COUNT(DISTINCT dept_id) AS unique_depts FROM employees;`,
           "An index matching the `ORDER BY` prefix (`INDEX(dept_id ASC, salary DESC)`) lets the optimizer return rows **pre-sorted** with zero $O(N \\log N)$ sort step."
         ],
         workedExample: {
-          title: "Multi-Key Tie-Breaking Sort (`dept_id ASC, salary DESC`)",
+          title: "Multi-Key Tie-Breaking Sort (dept_id ASC, salary DESC)",
           scenario:
             "Sort `employees` (`1 Rahul 101 50k`, `2 Amit 102 60k`, `3 Priya 101 70k`) by `dept_id ASC, salary DESC`.",
           expectedOutcome:
@@ -1867,7 +1867,7 @@ SELECT COUNT(DISTINCT dept_id) AS unique_depts FROM employees;`,
         },
         examples: [
           {
-            title: "Explicit `NULLS LAST` and Positional / Alias Sorting",
+            title: "Explicit NULLS LAST and Positional / Alias Sorting",
             description: "Ensuring deterministic null placement across engines.",
             language: "sql",
             code: `SELECT emp_id, name, salary * 12 AS annual_pay
@@ -1932,7 +1932,7 @@ ORDER BY dept_id ASC NULLS LAST, annual_pay DESC;`,
           "**Keyset pagination** (`WHERE (created_at, id) < (...)`) avoids $O(M)$ offset scan degradation on large datasets."
         ],
         workedExample: {
-          title: "Finding the 2nd Highest Salary Using `ORDER BY ... LIMIT 1 OFFSET 1`",
+          title: "Finding the 2nd Highest Salary Using ORDER BY ... LIMIT 1 OFFSET 1",
           scenario:
             "Given distinct salaries `[70000, 60000, 50000]`, fetch the **2nd highest** salary.",
           expectedOutcome:
@@ -2040,7 +2040,7 @@ LIMIT 20;`,
           "In `LIKE '100\\%' ESCAPE '\\'`, `ESCAPE` lets you search literal `%` or `_`."
         ],
         workedExample: {
-          title: "Operator Precedence & `LIKE` Wildcard Matching",
+          title: "Operator Precedence & LIKE Wildcard Matching",
           scenario:
             "Compare `WHERE dept_id = 101 OR dept_id = 102 AND salary > 65000` vs `WHERE (dept_id = 101 OR dept_id = 102) AND salary > 65000` on `(Rahul, 101, 50k)`, `(Amit, 102, 60k)`, `(Priya, 101, 70k)`.",
           expectedOutcome:
@@ -2095,7 +2095,7 @@ LIMIT 20;`,
         },
         examples: [
           {
-            title: "Safe Combinations of `IN`, `BETWEEN`, and `LIKE`",
+            title: "Safe Combinations of IN, BETWEEN, and LIKE",
             description: "Filtering employees cleanly with SARGable patterns.",
             language: "sql",
             code: `SELECT emp_id, name, salary
@@ -2161,7 +2161,7 @@ WHERE dept_id IN (101, 102)
           "Aggregate functions (`SUM`, `AVG`, `MIN`, `MAX`, `COUNT(col)`) **ignore `NULL`s**, except **`COUNT(*)`** which counts all rows including `NULL`s."
         ],
         workedExample: {
-          title: "Fixing Poisoned `salary + bonus` and Divide-by-Zero with `COALESCE` & `NULLIF`",
+          title: "Fixing Poisoned salary + bonus and Divide-by-Zero with COALESCE & NULLIF",
           scenario:
             "Rahul has `salary = 50000, bonus = NULL`. Compute total pay (`salary + bonus`) and conversion rate (`wins / NULLIF(attempts, 0)`).",
           expectedOutcome:
@@ -2214,7 +2214,7 @@ WHERE dept_id IN (101, 102)
         },
         examples: [
           {
-            title: "Handling `NULL` Safely Across Queries",
+            title: "Handling NULL Safely Across Queries",
             description: "Using `IS NULL`, `COALESCE`, and `NULLIF`.",
             language: "sql",
             code: `SELECT

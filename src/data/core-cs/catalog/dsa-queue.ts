@@ -1305,7 +1305,7 @@ MinPQ top: 10`
         },
         examples: [
           {
-            title: "Sliding Window Maximum ($O(n)$ Monotonic Deque) in C++",
+            title: "Sliding Window Maximum (O(n) Monotonic Deque) in C++",
             description: "Uses `pop_front` for window expiry and `pop_back` to keep values descending.",
             language: "cpp",
             code: `#include <iostream>

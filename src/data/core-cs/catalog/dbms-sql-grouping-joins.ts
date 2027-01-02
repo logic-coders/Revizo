@@ -28,7 +28,7 @@ export const DBMS_SQL_GROUPING_JOINS_TOPICS: CoreCSTopic[] = [
           "Aggregate functions **cannot be nested** directly (`MAX(AVG(sal))` is invalid — compute `AVG` in a CTE/subquery first)."
         ],
         workedExample: {
-          title: "Evaluating Aggregates with `NULL`s Present",
+          title: "Evaluating Aggregates with NULLs Present",
           scenario:
             "Table `bonuses` has 4 rows: `(1, 1000)`, `(2, 2000)`, `(3, 2000)`, `(4, NULL)`. Compute `COUNT(*)`, `COUNT(amt)`, `COUNT(DISTINCT amt)`, `SUM(amt)`, and `AVG(amt)`.",
           expectedOutcome:
@@ -68,7 +68,7 @@ export const DBMS_SQL_GROUPING_JOINS_TOPICS: CoreCSTopic[] = [
         },
         examples: [
           {
-            title: "Avoiding the `AVG` NULL Trap & Nested Aggregate Error",
+            title: "Avoiding the AVG NULL Trap & Nested Aggregate Error",
             description: "Explicit zero-coercion when NULL means zero.",
             language: "sql",
             code: `SELECT
@@ -181,7 +181,7 @@ FROM employees;`,
         },
         examples: [
           {
-            title: "Valid vs Invalid `SELECT` Columns with `GROUP BY`",
+            title: "Valid vs Invalid SELECT Columns with GROUP BY",
             description: "Why ungrouped non-aggregated columns trigger errors.",
             language: "sql",
             code: `-- VALID: dept_id is in GROUP BY; salary is aggregated
@@ -290,7 +290,7 @@ GROUP BY dept_id;
         },
         examples: [
           {
-            title: "Detecting Duplicate Emails with `GROUP BY ... HAVING`",
+            title: "Detecting Duplicate Emails with GROUP BY ... HAVING",
             description: "Classic interview query using `HAVING COUNT(*) > 1`.",
             language: "sql",
             code: `SELECT email, COUNT(*) AS occurrences
@@ -355,7 +355,7 @@ HAVING COUNT(*) > 1;`,
           "Performance rule: Never put row-level filters (like `dept_id = 101`) in `HAVING` — push them into `WHERE` so indexes can prune early!"
         ],
         workedExample: {
-          title: "Two-Stage Filter: Active Employees Only (`WHERE`), Then High-Pay Depts (`HAVING`)",
+          title: "Two-Stage Filter: Active Employees Only (WHERE), Then High-Pay Depts (HAVING)",
           scenario:
             "Find departments whose **active** (`is_active = TRUE`) employees have an average salary `> 55000`. Inactive rows (`Priya, 101, 90k, is_active=FALSE`) must NOT inflate department averages!",
           expectedOutcome:
@@ -414,7 +414,7 @@ HAVING COUNT(*) > 1;`,
         },
         examples: [
           {
-            title: "Combining `WHERE` and `HAVING` Correctly",
+            title: "Combining WHERE and HAVING Correctly",
             description: "Row filter first, group aggregate filter second.",
             language: "sql",
             code: `SELECT dept_id, COUNT(*) AS active_cnt, AVG(salary) AS avg_sal
@@ -491,7 +491,7 @@ HAVING AVG(salary) > 55000;`,
           "`GROUP BY ROLLUP(dept_id, role)` emits `(dept, role)`, `(dept, NULL)` subtotals, and `(NULL, NULL)` grand total."
         ],
         workedExample: {
-          title: "Headcount & Payroll by `(dept_id, role)` Pair",
+          title: "Headcount & Payroll by (dept_id, role) Pair",
           scenario:
             "Rows: `(1, Rahul, 101, Dev, 50k)`, `(2, Amit, 101, Dev, 60k)`, `(3, Priya, 101, QA, 55k)`, `(4, Neha, 102, Dev, 65k)`. Run `GROUP BY dept_id, role`.",
           expectedOutcome:
@@ -535,7 +535,7 @@ HAVING AVG(salary) > 55000;`,
         },
         examples: [
           {
-            title: "Multi-Column Grouping + `ROLLUP` Subtotals",
+            title: "Multi-Column Grouping + ROLLUP Subtotals",
             description: "Computing per-(dept, role) totals plus department subtotals.",
             language: "sql",
             code: `SELECT dept_id, role, COUNT(*) AS cnt, SUM(salary) AS payroll
@@ -602,7 +602,7 @@ ORDER BY dept_id, role;`,
           "Grouping by `(d.dept_id, d.dept_name)` avoids merging two distinct departments that happen to share a name."
         ],
         workedExample: {
-          title: "Department Headcount Preserving Empty `104 Finance` via `LEFT JOIN`",
+          title: "Department Headcount Preserving Empty 104 Finance via LEFT JOIN",
           scenario:
             "`Department`: `(101, IT), (102, HR), (104, Finance)`. `Employee`: `(1, Rahul, 101), (2, Amit, 102), (3, Priya, 101)`. Count employees per department, including `0` for `Finance`.",
           expectedOutcome:
@@ -646,7 +646,7 @@ ORDER BY dept_id, role;`,
         },
         examples: [
           {
-            title: "Safe `LEFT JOIN` Headcount & Avoiding `1:N` Fan-Out",
+            title: "Safe LEFT JOIN Headcount & Avoiding 1:N Fan-Out",
             description: "Counting employees per department including empty ones.",
             language: "sql",
             code: `SELECT
@@ -760,7 +760,7 @@ ORDER BY emp_count DESC;`,
         },
         examples: [
           {
-            title: "Conditional Aggregation & PostgreSQL `FILTER` Syntax",
+            title: "Conditional Aggregation & PostgreSQL FILTER Syntax",
             description: "Pivoting order statuses in one table scan.",
             language: "sql",
             code: `-- Portable ANSI SQL (Works everywhere)
@@ -849,14 +849,14 @@ GROUP BY dept_id;`,
           "If a join key is `NULL` in *both* tables, `NULL = NULL` evaluates to `UNKNOWN`, so those rows **do not match** in `INNER JOIN`."
         ],
         workedExample: {
-          title: "Joining `Employee` (1 Rahul 101, 2 Amit 102, 3 Priya 103) with `Department` (101 IT, 102 HR, 104 Finance)",
+          title: "Joining Employee (1 Rahul 101, 2 Amit 102, 3 Priya 103) with Department (101 IT, 102 HR, 104 Finance)",
           scenario:
             "`Employee` has `(1, Rahul, 101)`, `(2, Amit, 102)`, `(3, Priya, 103)`. `Department` has `(101, IT)`, `(102, HR)`, `(104, Finance)`. Execute `SELECT e.emp_id, e.name, d.department FROM Employee e INNER JOIN Department d ON e.dept_id = d.dept_id;`.",
           expectedOutcome:
             "Only `101` (`Rahul -> IT`) and `102` (`Amit -> HR`) match in BOTH tables, yielding **2 rows**! Unmatched `3 Priya (103)` and `104 Finance` are excluded."
         },
         visual: {
-          title: "SQL `INNER JOIN` Walkthrough: `Employee` ⋈ `Department` on `dept_id`",
+          title: "SQL INNER JOIN Walkthrough: Employee ⋈ Department on dept_id",
           caption: "Only rows matching in BOTH tables (`101`, `102`) survive; unmatched `103 Priya` and `104 Finance` are excluded.",
           spec: {
             kind: "table-transform",
@@ -900,7 +900,7 @@ GROUP BY dept_id;`,
         },
         examples: [
           {
-            title: "Explicit `INNER JOIN` Between `Employee` and `Department`",
+            title: "Explicit INNER JOIN Between Employee and Department",
             description: "Joining on `dept_id` using ANSI `ON` syntax.",
             language: "sql",
             code: `SELECT e.emp_id, e.name, d.department
@@ -970,7 +970,7 @@ INNER JOIN Department d
           "Put optional right-table filters inside **`ON`** (`AND d.active = TRUE`), NOT `WHERE`, so unmatched left rows stay preserved."
         ],
         workedExample: {
-          title: "Preserving `3 Priya (103)` with `NULL` Department",
+          title: "Preserving 3 Priya (103) with NULL Department",
           scenario:
             "`Employee` (`1 Rahul 101`, `2 Amit 102`, `3 Priya 103`) `LEFT JOIN` `Department` (`101 IT`, `102 HR`, `104 Finance`).",
           expectedOutcome:
@@ -1086,7 +1086,7 @@ WHERE d.dept_id IS NULL;`,
           "SQLite added `RIGHT JOIN` and `FULL OUTER JOIN` only recently (v3.39.0); older SQLite versions reject `RIGHT JOIN`."
         ],
         workedExample: {
-          title: "Preserving Empty `104 Finance` via `Employee RIGHT JOIN Department`",
+          title: "Preserving Empty 104 Finance via Employee RIGHT JOIN Department",
           scenario:
             "`Employee` (`1 Rahul 101`, `2 Amit 102`, `3 Priya 103`) `RIGHT JOIN` `Department` (`101 IT`, `102 HR`, `104 Finance`).",
           expectedOutcome:
@@ -1200,7 +1200,7 @@ LEFT JOIN Employee e ON d.dept_id = e.dept_id;`,
           "Use `COALESCE(e.dept_id, d.dept_id)` to merge the join key cleanly into one non-null column."
         ],
         workedExample: {
-          title: "Full Reconciliation Between `Employee` and `Department`",
+          title: "Full Reconciliation Between Employee and Department",
           scenario:
             "`Employee` (`1 Rahul 101`, `2 Amit 102`, `3 Priya 103`) `FULL OUTER JOIN` `Department` (`101 IT`, `102 HR`, `104 Finance`).",
           expectedOutcome:
@@ -1243,7 +1243,7 @@ LEFT JOIN Employee e ON d.dept_id = e.dept_id;`,
         },
         examples: [
           {
-            title: "PostgreSQL `FULL OUTER JOIN` & MySQL `UNION ALL` Emulation",
+            title: "PostgreSQL FULL OUTER JOIN & MySQL UNION ALL Emulation",
             description: "Running full outer join natively and in MySQL.",
             language: "sql",
             code: `-- PostgreSQL / SQL Server / Oracle / SQLite 3.39+
@@ -1317,7 +1317,7 @@ WHERE e.dept_id IS NULL;`,
           "Never attach an `ON` clause to `CROSS JOIN` (syntax error in standard SQL!)."
         ],
         workedExample: {
-          title: "Generating a Product SKU Matrix (`Sizes` × `Colors`)",
+          title: "Generating a Product SKU Matrix (Sizes × Colors)",
           scenario:
             "`Sizes` has 3 rows (`S, M, L`) and `Colors` has 2 rows (`Red, Blue`). Run `SELECT s.size, c.color FROM Sizes s CROSS JOIN Colors c;`.",
           expectedOutcome:
@@ -1431,7 +1431,7 @@ GROUP BY d.cal_date, st.store_id;`,
           "A self-join handles fixed depth (1-hop manager, 2-hop skip-level manager); arbitrary-depth hierarchies require **Recursive CTEs (`WITH RECURSIVE`)**."
         ],
         workedExample: {
-          title: "Resolving Employee-to-Manager Names in One `Employee` Table",
+          title: "Resolving Employee-to-Manager Names in One Employee Table",
           scenario:
             "`Employee`: `(1, Rahul, mgr=NULL)`, `(2, Amit, mgr=1)`, `(3, Priya, mgr=1)`, `(4, Neha, mgr=2)`. Run `SELECT e.name AS employee, m.name AS manager FROM Employee e LEFT JOIN Employee m ON e.mgr_id = m.emp_id;`.",
           expectedOutcome:
@@ -1542,7 +1542,7 @@ WHERE e.salary > m.salary;`,
           "Safe middle ground: **`JOIN ... USING (dept_id)`** explicitly names the shared join column while still deduplicating `dept_id` in the output."
         ],
         workedExample: {
-          title: "`Employee NATURAL JOIN Department` Clean Match vs `updated_at` Trap",
+          title: "Employee NATURAL JOIN Department Clean Match vs updated_at Trap",
           scenario:
             "`Employee(emp_id, emp_name, dept_id)` and `Department(dept_id, department)` share ONLY `dept_id`. Execute `SELECT * FROM Employee NATURAL JOIN Department;`.",
           expectedOutcome:
@@ -1583,7 +1583,7 @@ WHERE e.salary > m.salary;`,
         },
         examples: [
           {
-            title: "`NATURAL JOIN` vs Safer `JOIN ... USING (dept_id)`",
+            title: "NATURAL JOIN vs Safer JOIN ... USING (dept_id)",
             description: "Why production SQL prefers explicit `USING` or `ON` over `NATURAL JOIN`.",
             language: "sql",
             code: `-- Concise, but fragile if schemas add matching metadata columns (created_at)
@@ -1654,7 +1654,7 @@ SELECT * FROM Employee INNER JOIN Department USING (dept_id);`,
           "`SELECT *` from an Equi Join preserves **both** `e.dept_id` and `d.dept_id`."
         ],
         workedExample: {
-          title: "Equi Join Retaining Both Join Columns (`e.dept_id` and `d.dept_id`)",
+          title: "Equi Join Retaining Both Join Columns (e.dept_id and d.dept_id)",
           scenario:
             "Run `SELECT * FROM Employee e JOIN Department d ON e.dept_id = d.dept_id;` on `Employee` (`1 Rahul 101`, `2 Amit 102`, `3 Priya 103`) and `Department` (`101 IT`, `102 HR`, `104 Finance`).",
           expectedOutcome:
@@ -1771,7 +1771,7 @@ INNER JOIN Department d
           "Triangular self-joins (`ON a.date >= b.date`) compute cumulative metrics in $O(N^2)$ (prefer SQL Window Functions `SUM(...) OVER (ORDER BY date)` for $O(N)$!)."
         ],
         workedExample: {
-          title: "Assigning Salary Grades via `BETWEEN low_sal AND high_sal`",
+          title: "Assigning Salary Grades via BETWEEN low_sal AND high_sal",
           scenario:
             "`Employees`: `(Rahul, 45000)`, `(Amit, 62000)`, `(Priya, 85000)`. `Salary_Grades`: `(C, 30000, 49999)`, `(B, 50000, 69999)`, `(A, 70000, 120000)`. Join with `e.salary BETWEEN g.low_sal AND g.high_sal`.",
           expectedOutcome:
@@ -1890,7 +1890,7 @@ JOIN bookings b2
           "Need non-existence check safely when `NULL`s may exist $\\implies$ **`NOT EXISTS`** or **`LEFT JOIN ... WHERE r.pk IS NULL`** (NEVER bare `NOT IN` on nullable columns!)."
         ],
         workedExample: {
-          title: "Finding Departments With At Least One Employee: `JOIN` Duplication vs `EXISTS` Semi-Join",
+          title: "Finding Departments With At Least One Employee: JOIN Duplication vs EXISTS Semi-Join",
           scenario:
             "`Department`: `(101 IT), (102 HR), (104 Finance)`. `Employee`: `(1 Rahul 101), (2 Amit 102), (3 Priya 101)`. Find departments that have >= 1 employee.",
           expectedOutcome:
@@ -1941,7 +1941,7 @@ JOIN bookings b2
         },
         examples: [
           {
-            title: "Safe `EXISTS` / `NOT EXISTS` vs `JOIN` for Multi-Table Output",
+            title: "Safe EXISTS / NOT EXISTS vs JOIN for Multi-Table Output",
             description: "Choosing the right tool per query goal.",
             language: "sql",
             code: `-- 1. Semi-Join (No duplicates!): Departments that have employees

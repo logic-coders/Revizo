@@ -1210,6 +1210,47 @@ print(json.dumps({"topIds": top, "ok": True}, separators=(",", ":")))`,
           ["Security & backups", "Centralized, easy to govern", "Decentralized, harder to police"],
         ],
       },
+      formulas: [
+        {
+          id: "f-cn-cs-vs-p2p",
+          name: "File Distribution Time: Client-Server vs P2P",
+          formula: "D_{cs} \\ge \\max\\left(\\frac{N \\cdot F}{u_s}, \\frac{F}{d_{min}}\\right), \\quad D_{p2p} \\ge \\max\\left(\\frac{F}{u_s}, \\frac{F}{d_{min}}, \\frac{N \\cdot F}{u_s + \\sum u_i}\\right)",
+          variables: "N = number of peers; F = file size (bits); u_s = server upload rate; u_i = peer i upload rate; d_min = slowest peer download rate.",
+          conditions: "Ignores framing overhead and control signaling; assumes saturated uplink/downlink pipes.",
+          derivation: "Server must upload N copies in Client-Server (linear in N), whereas in P2P all peers pool their upload rates to share chunks.",
+          example: "F = 10 Gbits, u_s = 100 Mbps, each u_i = 10 Mbps, d_min = 50 Mbps, N = 100 -> D_cs = max(10000, 200) = 10,000 s vs D_p2p = max(100, 200, 1000/1.1) ≈ 909 s.",
+          examApplication: "Directly solves GATE/SEBI numerical MCQs comparing minimum file distribution time for N peers.",
+        },
+      ],
+      examples: [
+        {
+          title: "Client-Server vs P2P Distribution Time Calculator (Python)",
+          description: "Computes lower-bound distribution time in seconds as peer count N grows.",
+          language: "python",
+          code: `def dist_time(F_bits, N, u_s, u_peer, d_min):
+    d_cs = max((N * F_bits) / u_s, F_bits / d_min)
+    d_p2p = max(F_bits / u_s, F_bits / d_min, (N * F_bits) / (u_s + N * u_peer))
+    return round(d_cs, 1), round(d_p2p, 1)
+
+print("N=10:", dist_time(10e9, 10, 100e6, 10e6, 50e6))
+print("N=100:", dist_time(10e9, 100, 100e6, 10e6, 50e6))`,
+          output: `N=10: (1000.0, 500.0) | N=100: (10000.0, 909.1)`,
+        },
+      ],
+      prosCons: {
+        advantages: [
+          "Client-Server provides centralized AuthN/AuthZ, auditing, backups, and consistent ACID state.",
+          "P2P self-scales total upload bandwidth as more peers join and removes the single server bottleneck.",
+        ],
+        disadvantages: [
+          "Single-server Client-Server suffers linear upload bottlenecks (`O(N)`) and SPOF risk without replication.",
+          "Pure P2P struggles with peer churn, NAT traversal, security policing, and discovery latency.",
+        ],
+        useCases: [
+          "Client-Server: Web apps (HTTPS), DNS, banking cores, email servers, REST/gRPC APIs.",
+          "P2P / Hybrid: BitTorrent file distribution, blockchain nodes, WebRTC media calls.",
+        ],
+      },
       examPoints: [
         "**MCQ Trap**: Clients do **not** communicate directly with each other in pure Client-Server architecture.",
         "**MCQ Pattern**: Which architecture is best for distributing a huge file to 100,000 peers without a CDN? **P2P** (peers share upload capacity).",
@@ -1311,6 +1352,23 @@ print(json.dumps({"topIds": top, "ok": True}, separators=(",", ":")))`,
             "Incorrect — pure P2P lacks a central admin.",
           ],
           explanation: "Distributed overlays require heartbeat checks, DHT replication, and STUN/TURN traversal for NATs.",
+        },
+        {
+          id: "qr-sebi-csp-6",
+          type: "Numerical",
+          difficulty: "Intermediate",
+          sourceLabel: "Practice (Exam-Pattern)",
+          question: "A server (`u_s = 20 Mbps`) sends a `100 Mb` file to `N = 10` clients (each `d_min = 10 Mbps`). What is the minimum Client-Server distribution time?",
+          options: ["`10 s`", "`20 s`", "`50 s`", "`100 s`"],
+          correctOptionIndex: 2,
+          answer: "`50 s`",
+          optionExplanations: [
+            "Incorrect — `100 / 10 = 10 s` is only the single-client download limit.",
+            "Incorrect — does not account for all 10 copies leaving the server.",
+            "Correct — `max(10 × 100 / 20, 100 / 10) = max(50, 10) = 50 s`.",
+            "Incorrect — double-counts server upload time.",
+          ],
+          explanation: "`D_cs >= max(N·F / u_s, F / d_min) = max(1000/20, 100/10) = 50 s`.",
         },
       ],
     },

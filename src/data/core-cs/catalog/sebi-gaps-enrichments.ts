@@ -1289,7 +1289,7 @@ token_ring_metrics(4, 200, 10)`,
 R=4M, d=200m, N=10: wire=4.0b + stn=10b = 14.0b | AM_pad=10.0b | T_ring=6.000 us`
           },
           {
-            title: "Decoding a Token Ring `AC` Byte (`PPP T M RRR`) (Python)",
+            title: "Decoding a Token Ring AC Byte (PPP T M RRR) (Python)",
             description:
               "Unpacks an 8-bit hexadecimal `AC` byte to inspect token state, priority, monitor orphan flag, and reservation level.",
             language: "python",

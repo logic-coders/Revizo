@@ -3504,7 +3504,7 @@ FROM Sales;`,
             "Centered `1 PRECEDING AND 1 FOLLOWING` sums `{10,20}=30`, `{10,20,30}=60`, `{20,30,40}=90`, `{30,40}=70`. Suffix `CURRENT ROW AND UNBOUNDED FOLLOWING` sums `100, 90, 70, 40`."
         },
         visual: {
-          title: "Window Frame Bounds Across Partition `[10, 20, 30, 40]`",
+          title: "Window Frame Bounds Across Partition [10, 20, 30, 40]",
           caption: "For current row = 20 (step 2), different start/end bounds slice different subsets of the partition.",
           spec: {
             kind: "state-steps",

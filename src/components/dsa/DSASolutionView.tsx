@@ -614,31 +614,33 @@ export default function DSASolutionView({
               </div>
             </div>
 
-            <div className="corecs-pc-card pc-dis dsa-depth-card">
-              <h3>Common Pitfalls to Avoid</h3>
-              <ul className="corecs-bullet-list">
-                {problem.takeaways.commonMistakes.map((m, i) => (
-                  <li key={i}>{formatInlineText(m)}</li>
-                ))}
-              </ul>
-            </div>
+            <div className="corecs-proscons-stack">
+              <div className="corecs-pc-card pc-dis dsa-depth-card">
+                <h3>Common Pitfalls to Avoid</h3>
+                <ul className="corecs-bullet-list">
+                  {problem.takeaways.commonMistakes.map((m, i) => (
+                    <li key={i}>{formatInlineText(m)}</li>
+                  ))}
+                </ul>
+              </div>
 
-            <div className="corecs-pc-card pc-use dsa-depth-card">
-              <h3>Critical Edge Cases</h3>
-              <ul className="corecs-bullet-list">
-                {problem.takeaways.edgeCases.map((e, i) => (
-                  <li key={i}>{formatInlineText(e)}</li>
-                ))}
-              </ul>
-            </div>
+              <div className="corecs-pc-card pc-use dsa-depth-card">
+                <h3>Critical Edge Cases</h3>
+                <ul className="corecs-bullet-list">
+                  {problem.takeaways.edgeCases.map((e, i) => (
+                    <li key={i}>{formatInlineText(e)}</li>
+                  ))}
+                </ul>
+              </div>
 
-            <div className="corecs-pc-card pc-adv dsa-depth-card">
-              <h3>Interview Follow-Ups &amp; Tips</h3>
-              <ul className="corecs-bullet-list">
-                {problem.takeaways.interviewTips.map((tip, i) => (
-                  <li key={i}>{formatInlineText(tip)}</li>
-                ))}
-              </ul>
+              <div className="corecs-pc-card pc-adv dsa-depth-card">
+                <h3>Interview Follow-Ups &amp; Tips</h3>
+                <ul className="corecs-bullet-list">
+                  {problem.takeaways.interviewTips.map((tip, i) => (
+                    <li key={i}>{formatInlineText(tip)}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
 

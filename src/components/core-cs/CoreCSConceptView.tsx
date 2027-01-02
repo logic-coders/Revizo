@@ -7,7 +7,7 @@ import {
   CoreCSConceptLink,
   CoreCSRevisionQuestion,
 } from "@/types/core-cs";
-import FormattedText, { formatInlineText } from "@/components/FormattedText";
+import FormattedText, { formatInlineText, renderFormulaSegment } from "@/components/FormattedText";
 import CodeBlock from "@/components/CodeBlock";
 import TableView from "@/components/TableView";
 import { VisualDiagramPanel, VisualWalkthroughBlock } from "./CoreCSVisualRenderer";
@@ -229,6 +229,9 @@ export default function CoreCSConceptView({
     { id: "cs-sec-2", label: "2. Simple Definition" },
     { id: "cs-sec-3", label: "3. Why Required" },
     { id: "cs-sec-4", label: "4. Internal Working" },
+    ...(concept.formulas && concept.formulas.length > 0
+      ? [{ id: "cs-sec-formulas", label: `Key Formulas (${concept.formulas.length})` }]
+      : []),
     { id: "cs-sec-5", label: "5. Practical Example" },
     { id: "cs-sec-6", label: "6. Visual Diagram" },
     { id: "cs-sec-7", label: "7. Step-by-Step Walkthrough" },
@@ -363,6 +366,51 @@ export default function CoreCSConceptView({
           )}
         </div>
 
+        {/* Dedicated Mathematical Formula Boxes (when present) */}
+        {concept.formulas && concept.formulas.length > 0 && (
+          <div id="cs-sec-formulas" className="answer-section corecs-formulas-band">
+            <div className="answer-section-label">
+              Key Mathematical Expressions &amp; Formulas ({concept.formulas.length})
+            </div>
+            <div className="corecs-formula-list">
+              {concept.formulas.map((f) => (
+                <div key={f.id} className="corecs-formula-card">
+                  <div className="corecs-formula-head">
+                    <span className="corecs-formula-name">{f.name}</span>
+                  </div>
+                  <div className="corecs-formula-math">
+                    {renderFormulaSegment(f.formula)}
+                  </div>
+                  <ol className="corecs-formula-points">
+                    <li className="corecs-formula-point">
+                      <span className="corecs-formula-lbl">Variables:</span>{" "}
+                      <span className="corecs-formula-val">{formatInlineText(f.variables)}</span>
+                    </li>
+                    <li className="corecs-formula-point">
+                      <span className="corecs-formula-lbl">Conditions:</span>{" "}
+                      <span className="corecs-formula-val">{formatInlineText(f.conditions)}</span>
+                    </li>
+                    {f.derivation && (
+                      <li className="corecs-formula-point">
+                        <span className="corecs-formula-lbl">Derivation / Intuition:</span>{" "}
+                        <span className="corecs-formula-val">{formatInlineText(f.derivation)}</span>
+                      </li>
+                    )}
+                    <li className="corecs-formula-point">
+                      <span className="corecs-formula-lbl">Worked Example:</span>{" "}
+                      <span className="corecs-formula-val">{formatInlineText(f.example)}</span>
+                    </li>
+                    <li className="corecs-formula-point">
+                      <span className="corecs-formula-lbl">Exam Application:</span>{" "}
+                      <span className="corecs-formula-val">{formatInlineText(f.examApplication)}</span>
+                    </li>
+                  </ol>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* 5. Practical Example */}
         <div id="cs-sec-5" className="answer-section">
           <div className="answer-section-label">
@@ -387,13 +435,18 @@ export default function CoreCSConceptView({
         </div>
 
         {/* 6. Concept-Specific Visual Diagram */}
-        {(concept.visual || concept.diagram) && (
+        {(concept.visual || concept.diagram || concept.interactiveType?.startsWith("tree-traversal")) && (
           <div id="cs-sec-6" className="answer-section">
             <div className="answer-section-label">
               6. Visual Diagram
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-              {concept.visual && <VisualDiagramPanel visual={concept.visual} />}
+              {concept.interactiveType?.startsWith("tree-traversal") && (
+                <CoreCSInteractiveWidget type={concept.interactiveType} />
+              )}
+              {!concept.interactiveType?.startsWith("tree-traversal") && concept.visual && (
+                <VisualDiagramPanel visual={concept.visual} />
+              )}
               {concept.extraVisuals?.map((ev, i) => (
                 <VisualDiagramPanel key={i} visual={ev} />
               ))}
@@ -446,7 +499,7 @@ export default function CoreCSConceptView({
               8. Code, Query, Formula or Pseudocode
             </div>
 
-            {concept.interactiveType && (
+            {concept.interactiveType && !concept.interactiveType.startsWith("tree-traversal") && (
               <div style={{ marginBottom: "18px" }}>
                 <h3 className="corecs-subheading">Interactive Visualization Sandbox</h3>
                 <CoreCSInteractiveWidget type={concept.interactiveType} />

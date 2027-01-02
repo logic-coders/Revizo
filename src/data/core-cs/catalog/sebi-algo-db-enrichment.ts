@@ -1032,6 +1032,38 @@ static int[] countingSort(int[] a, int maxVal) {
           "Calculate B/B+ tree order `p` from block size `B`: `p·P_child + (p-1)·K <= B` (plus `(p-1)·P_rec` inside B-Tree internal nodes).",
         ],
       },
+      extraVisuals: [
+        {
+          title: "Multilevel B+ Tree Index (Root -> Internal Routing -> Linked Leaf Blocks)",
+          caption: "Every search descends to the leaf level in uniform depth, then scans sideways across linked leaves for BETWEEN queries.",
+          spec: {
+            kind: "tree",
+            viewBoxWidth: 520,
+            viewBoxHeight: 205,
+            nodes: [
+              { id: "r", x: 260, y: 38, label: "[ 30 | 60 ]", sub: "Root Page (Routing Keys)", highlight: "accent" },
+              { id: "l1", x: 95, y: 145, label: "10, 20", sub: "Leaf Block 1", highlight: "warn" },
+              { id: "l2", x: 260, y: 145, label: "30, 45", sub: "Leaf Block 2", highlight: "success" },
+              { id: "l3", x: 425, y: 145, label: "60, 75, 90", sub: "Leaf Block 3", highlight: "success" }
+            ],
+            edges: [
+              { from: "r", to: "l1", label: "< 30" },
+              { from: "r", to: "l2", label: "30..59", highlight: true },
+              { from: "r", to: "l3", label: ">= 60" },
+              { from: "l1", to: "l2", label: "next", dashed: true },
+              { from: "l2", to: "l3", label: "next", dashed: true, highlight: true }
+            ]
+          },
+          components: [
+            { label: "Root Page", desc: "Compact routing keys + child block pointers only (no row payloads)." },
+            { label: "Linked Leaf Blocks", desc: "All record pointers reside in sorted, doubly-linked leaf pages." }
+          ],
+          walkthroughSteps: [
+            "Descend from Root [30 | 60] down the matching range pointer to Leaf Block 2.",
+            "Follow the horizontal next pointer directly to Leaf Block 3 for range queries."
+          ]
+        }
+      ],
       howItWorks:
         "1. **Primary Index**: Built on the **ordering key** (unique + sorted). Needs only 1 anchor entry per block (**sparse**) → `≤ 1` per table.\n2. **Clustering Index**: Built on a **sorted non-key** field (repeated values). 1 entry per distinct value pointing to the first block containing that value.\n3. **Secondary Index**: Built on any **non-ordering** field (key or non-key). Because rows are scattered, it **MUST be dense** (1 entry per record!).\n4. **Multilevel Indexing**: Treats the index file itself as an ordered file and builds a sparse outer index above it (`⌈log_{fanout}(B_idx)⌉` reads). Static multilevel files degrade on inserts — **B-Trees and B+ Trees** keep levels balanced dynamically.\n5. **B-Tree Order `p` Rules**: Max `p` children, `p-1` keys; min (non-root) `⌈p/2⌉` children, `⌈p/2⌉ - 1` keys; root min `2` children (if not leaf).\n6. **B+ Tree Advantage**: Higher internal fanout → **shorter height** than B-Tree; **all leaves at equal depth**; **doubly/singly linked leaves** make `BETWEEN` / range queries blazingly fast (no bouncing up/down internal nodes!).",
       keyDetails: [
@@ -1229,6 +1261,38 @@ static int[] countingSort(int[] a, int maxVal) {
           ["`NULL` handling", "Usually propagates `NULL`", "Ignored (except `COUNT(*)`)"],
         ],
       },
+      examples: [
+        {
+          title: "String, Numeric, Date & NULL-Safe Scalar Queries (ANSI SQL)",
+          description: "Demonstrates 1-based SUBSTRING, negative FLOOR/CEIL, COALESCE, NULLIF divide-by-zero protection, and SARGable date filtering.",
+          language: "sql",
+          code: `SELECT
+  UPPER(TRIM(name))                  AS clean_name,
+  SUBSTRING('DATABASE', 5, 4)        AS part_str,     -- 'BASE' (1-based)
+  FLOOR(-3.2)                        AS flr,          -- -4
+  CEIL(-3.2)                         AS cl,           -- -3
+  COALESCE(bonus, 0)                 AS safe_bonus,
+  salary / NULLIF(work_days, 0)      AS daily_rate    -- NULL if 0
+FROM employees
+WHERE created_at >= '2026-01-01'
+  AND created_at <  '2027-01-01';    -- SARGable (uses B+ Tree index)`,
+          output: `clean_name='ANITA', part_str='BASE', flr=-4, cl=-3, safe_bonus=0, daily_rate=NULL (when work_days=0)`,
+        },
+      ],
+      prosCons: {
+        advantages: [
+          "Cleans, transforms, and normalizes row values directly inside SQL without extra application loops.",
+          "`COALESCE` and `NULLIF` prevent `NULL` propagation bugs and divide-by-zero runtime errors.",
+        ],
+        disadvantages: [
+          "Wrapping an indexed column inside a scalar function in `WHERE` breaks standard B+ Tree index seeks (non-SARGable).",
+          "Function names and `NULL` behavior (`CONCAT`, `NVL`/`IFNULL`, `DATEDIFF`) vary across SQL dialects.",
+        ],
+        useCases: [
+          "Formatting reports (`UPPER`, `TRIM`, `ROUND`, `EXTRACT`) and computing safe ratios.",
+          "Data-cleaning pipelines converting raw text, timestamps, and missing values in one pass.",
+        ],
+      },
       examPoints: [
         "**MCQ Trap**: SQL `SUBSTRING` / `INSTR` positions are **1-based**, NOT 0-based (unlike Java/Python/C!).",
         "**MCQ Trap**: `FLOOR(-2.1)` = **`-3`**, `CEIL(-2.1)` = **`-2`**.",
@@ -1325,6 +1389,23 @@ static int[] countingSort(int[] a, int maxVal) {
             "Incorrect — SQL Server-specific.",
           ],
           explanation: "Use `COALESCE` for portable SQL across PostgreSQL, MySQL, Oracle, and SQL Server.",
+        },
+        {
+          id: "qr-sebi-sfn-6",
+          type: "Output-Based",
+          difficulty: "Intermediate",
+          sourceLabel: "Practice (Exam-Pattern)",
+          question: "What does `NULLIF(10, 10)` return, and what does `COALESCE(NULLIF(10, 10), 99)` return?",
+          options: ["`0` and `0`", "`NULL` and `99`", "`10` and `10`", "`NULL` and `NULL`"],
+          correctOptionIndex: 1,
+          answer: "`NULL` and `99`",
+          optionExplanations: [
+            "Incorrect — `NULLIF` returns `NULL` on equality, not `0`.",
+            "Correct — `NULLIF(10, 10)` yields `NULL`, and `COALESCE(NULL, 99)` falls back to `99`.",
+            "Incorrect — `NULLIF` only returns the first arg when arguments differ.",
+            "Incorrect — `COALESCE` skips `NULL` and picks `99`.",
+          ],
+          explanation: "`NULLIF(a, b)` returns `NULL` when `a = b`; wrapping it in `COALESCE(..., fallback)` replaces that `NULL` with a default.",
         },
       ],
     },

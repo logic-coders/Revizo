@@ -17,7 +17,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-lists",
-        title: "Lists (Python Mutable Dynamic Arrays vs Tuples & R Heterogeneous Lists vs Vectors)",
+        title: "Python Lists & Tuples",
         difficulty: "Beginner",
         estimatedReadMins: 12,
         subtopic: "Core Data Structures",
@@ -397,7 +397,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-dicts-sets",
-        title: "Dictionaries and Sets (Python Hash Internals, Comprehensions & R Named Lists / Set Ops)",
+        title: "Python Dictionaries & Comprehensions",
         difficulty: "Intermediate",
         estimatedReadMins: 13,
         subtopic: "Core Data Structures",
@@ -746,7 +746,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-slicing",
-        title: "Slicing & Indexing (Python [start:stop:step], Negative Indices & R 1-Based / Negative Exclusion Traps!)",
+        title: "Python Slicing & Negative Indexing",
         difficulty: "Beginner",
         estimatedReadMins: 12,
         subtopic: "Indexing & Slicing",
@@ -1108,7 +1108,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-regex",
-        title: "Regular Expressions (Python re & R grep/grepl/gsub/stringr — Metacharacters, Groups, Lookaheads, Email/PAN/Phone Parsing)",
+        title: "Regex Fundamentals (re & stringr)",
         difficulty: "Intermediate",
         estimatedReadMins: 15,
         subtopic: "Text Parsing & Regex",
@@ -1458,7 +1458,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-files",
-        title: "File Management (Python open/with, pathlib, Modes, Binary/CSV/JSON & R readLines/writeLines/file.exists)",
+        title: "File Management (open/with, pathlib & R I/O)",
         difficulty: "Beginner",
         estimatedReadMins: 12,
         subtopic: "File Management & Persistence",
@@ -1780,7 +1780,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-classes-funcs",
-        title: "Classes and Functions (Python def, *args/**kwargs, Lambda, Decorators, OOP __init__/dunders & R Functions, Vectorization, S3/R6)",
+        title: "Python Functions, *args/**kwargs, Lambda & Decorators",
         difficulty: "Intermediate",
         estimatedReadMins: 16,
         subtopic: "Functions & OOP",
@@ -2179,7 +2179,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-dataframes",
-        title: "DataFrames (Pandas loc/iloc/Merge/groupby/Missing Data & R data.frame/tibble/dplyr Verbs)",
+        title: "Pandas DataFrames: loc, iloc & Filtering",
         difficulty: "Intermediate",
         estimatedReadMins: 16,
         subtopic: "Tabular Data Manipulation",
@@ -2553,7 +2553,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-reshaping",
-        title: "Data Reshaping (Wide ↔ Long, melt/pivot/pivot_table/stack/unstack & R tidyr::pivot_longer/pivot_wider)",
+        title: "Data Reshaping: Wide ↔ Long (melt/pivot & tidyr)",
         difficulty: "Intermediate",
         estimatedReadMins: 13,
         subtopic: "Data Reshaping & Tidy Data",
@@ -2862,7 +2862,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-io",
-        title: "Importing and Exporting Data (CSV, Excel, JSON, SQL, Parquet in Pandas & R readr/readxl/jsonlite/DBI + Encoding/Memory Traps)",
+        title: "Importing & Exporting Data (CSV, Excel, JSON)",
         difficulty: "Intermediate",
         estimatedReadMins: 14,
         subtopic: "Data Ingestion & Serialization",
@@ -3181,7 +3181,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-data-mining",
-        title: "Data Mining (KDD/CRISP-DM Pipeline, Classification, Regression, K-Means Clustering, Apriori & Confusion Matrix)",
+        title: "Data Mining Process (KDD / CRISP-DM) & Supervised Basics",
         difficulty: "Advanced",
         estimatedReadMins: 20,
         subtopic: "Data Mining & ML Evaluation",
@@ -3570,7 +3570,7 @@ export const PYTHON_R_TOPICS: CoreCSTopic[] = [
       // ----------------------------------------------------------------------
       {
         id: "pyr-charts",
-        title: "Charts and Graphs (Matplotlib, Seaborn & R ggplot2 — Histogram, Boxplot/IQR Outliers, Scatter, Bar, Line, Heatmap, Pie)",
+        title: "Distribution Charts (Histogram, Boxplot & IQR Outliers)",
         difficulty: "Intermediate",
         estimatedReadMins: 15,
         subtopic: "Data Visualization & EDA",

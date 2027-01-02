@@ -273,14 +273,14 @@ print(f"d_trans={d_trans_ms:.2f} ms, d_prop={d_prop_ms:.2f} ms, total={d_trans_m
           "**Hybrid Topologies**: Real enterprise networks combine Star access switches into a Tree/Partial-Mesh distribution core."
         ],
         workedExample: {
-          title: "Comparing Link Counts for $N = 6$ Nodes",
+          title: "Comparing Link Counts for N = 6 Nodes",
           scenario:
             "An office wants to connect $N = 6$ servers (`S1..S6`). Compare required dedicated cables across Star, Ring, Tree, and Full Mesh.",
           expectedOutcome:
             "Tree uses $N-1 = 5$ links; Star uses $6$ links to a switch; Ring uses $6$ loop links; Full Mesh needs $6 \\times 5 / 2 = 15$ cables ($5$ NIC ports per server)."
         },
         visual: {
-          title: "Topology Comparison Matrix ($N = 6$ Nodes)",
+          title: "Topology Comparison Matrix (N = 6 Nodes)",
           caption: "Structural tradeoff between cabling cost ($N$ vs $N(N-1)/2$) and single-point-of-failure resilience.",
           spec: {
             kind: "architecture-flow",
@@ -305,7 +305,7 @@ print(f"d_trans={d_trans_ms:.2f} ms, d_prop={d_prop_ms:.2f} ms, total={d_trans_m
           ]
         },
         comparisonTable: {
-          title: "Core Network Topologies Formula Summary ($N$ Nodes)",
+          title: "Core Network Topologies Formula Summary (N Nodes)",
           headers: ["Topology", "Links Needed", "Ports / Node", "Single Point of Failure?"],
           rows: [
             ["Bus", "1 main cable + N drop lines", "1", "Yes (backbone cable / terminator)"],
@@ -509,7 +509,7 @@ Reflections corrupt signals even between A and B — entire bus fails.`
             "`SW1` forwards `PC1 -> PC3` (Port 1 to Port 3) and `PC2 -> PC4` (Port 2 to Port 4) concurrently at full wire speed without collisions."
         },
         visual: {
-          title: "Switched Star Topology ($N = 4$ Hosts)",
+          title: "Switched Star Topology (N = 4 Hosts)",
           caption: "Central L2 Switch SW1 connects PC1–PC4 on isolated full-duplex point-to-point links.",
           spec: {
             kind: "graph",
@@ -611,7 +611,7 @@ Vlan    Mac Address       Type        Ports
           "**Unidirectional Single Ring Fragility**: A single link or node failure breaks the loop unless bypassed by an optical bypass/MAU or dual-ring wrap."
         ],
         workedExample: {
-          title: "Token Passing Around a 4-Node Ring (`R1 -> R2 -> R3 -> R4`)",
+          title: "Token Passing Around a 4-Node Ring (R1 -> R2 -> R3 -> R4)",
           scenario:
             "Four nodes (`R1`, `R2`, `R3`, `R4`) form a clockwise ring. `R1` captures the free Token and sends a frame to `R3`.",
           expectedOutcome:
@@ -955,7 +955,7 @@ BldgA-SW ---(STP Blocked)--- BldgB-SW`,
           "**Boundary Principle**: Intermediate routers inspect up to **Layer 3**; L2 switches inspect up to **Layer 2**; only endpoints process **Layers 4–7**."
         ],
         workedExample: {
-          title: "Layer Responsibility Trace for Fetching `https://example.com`",
+          title: "Layer Responsibility Trace for Fetching https://example.com",
           scenario:
             "A browser requests `GET /index.html` over HTTPS from `192.168.1.5` to `93.184.216.34` via Router `192.168.1.1`.",
           expectedOutcome:
@@ -1080,7 +1080,7 @@ BldgA-SW ---(STP Blocked)--- BldgB-SW`,
           "**Zero Intelligence**: Hubs operate purely at Layer 1—they cannot filter traffic or read addresses, creating one large collision domain."
         ],
         workedExample: {
-          title: "Manchester Line Encoding of Byte `10110010`",
+          title: "Manchester Line Encoding of Byte 10110010",
           scenario:
             "A 10BASE-T Ethernet NIC transmits the 8-bit sequence `1 0 1 1 0 0 1 0` onto twisted-pair copper using IEEE 802.3 Manchester encoding (`1` = Low-to-High transition, `0` = High-to-Low transition).",
           expectedOutcome:
@@ -1988,7 +1988,7 @@ Link        : Ethernet 802.3, ARP (RFC 826)`,
         },
         examples: [
           {
-            title: "Standard IP Protocol Numbers in `/etc/protocols`",
+            title: "Standard IP Protocol Numbers in /etc/protocols",
             description: "Inspecting well-known protocol numbers used by the Internet layer.",
             language: "bash",
             code: `$ grep -E "^(icmp|tcp|udp|ospf)\\b" /etc/protocols`,
@@ -2181,7 +2181,7 @@ Total L2 Wire Frame = 14 (Eth Hdr) + 1500 (MTU) + 4 (FCS) = 1518 bytes`,
           "**Early Drop Rule**: If MAC mismatch or FCS failure occurs at L2, the NIC drops the frame before the OS CPU ever touches L3/L4."
         ],
         workedExample: {
-          title: "Router vs. Destination Host Decapsulation of a `158-Byte` Frame",
+          title: "Router vs. Destination Host Decapsulation of a 158-Byte Frame",
           scenario:
             "A `158-byte` Ethernet frame carrying `100 B` HTTP data arrives first at Router `R1` and then at Target Web Server `93.184.216.34:80`.",
           expectedOutcome:
@@ -2564,7 +2564,7 @@ Receiver remainder: 000`
           "**MAC Spoofing / Randomization**: OSes can override the burned-in address (`BIA`) in software (setting the U/L bit to `1` for privacy on public Wi-Fi)."
         ],
         workedExample: {
-          title: "Decoding MAC Address `3C:52:82:1F:9A:04`",
+          title: "Decoding MAC Address 3C:52:82:1F:9A:04",
           scenario:
             "Inspect the first byte `0x3C` (`0011 1100` in binary) and full address `3C:52:82:1F:9A:04`.",
           expectedOutcome:

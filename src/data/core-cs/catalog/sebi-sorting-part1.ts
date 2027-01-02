@@ -32,7 +32,7 @@ export const SEBI_SORTING_PART1_CONCEPTS: CoreCSConcept[] = [
         "Standard array **Merge Sort** allocates an `800 MB` temp buffer (**total `1.6 GB`**, **out-of-place** `O(n)` aux space). **Heap Sort** builds the Max-Heap inside the same `800 MB` array using only `3` index vars (**`O(1)` aux space**, **strictly in-place**!).",
     },
     visual: {
-      title: "In-Place (`O(1)` Aux Space) vs Out-of-Place (`O(n)` Aux Space)",
+      title: "In-Place (O(1) Aux Space) vs Out-of-Place (O(n) Aux Space)",
       caption: "Count ONLY extra working memory allocated beyond the input array.",
       spec: {
         kind: "architecture-flow",
@@ -82,7 +82,7 @@ export const SEBI_SORTING_PART1_CONCEPTS: CoreCSConcept[] = [
     },
     examples: [
       {
-        title: "In-Place Swap (`O(1)`) vs Out-of-Place Merge Buffer (`O(n)`)",
+        title: "In-Place Swap (O(1)) vs Out-of-Place Merge Buffer (O(n))",
         description: "Spot extra `new int[...]` allocation immediately to classify any snippet.",
         language: "java",
         code: `// IN-PLACE: Bubble / Selection / Insertion / Heap swap inside arr[]

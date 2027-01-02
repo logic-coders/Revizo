@@ -30,7 +30,11 @@ export type CoreCSInteractiveType =
   | "sorting"
   | "cpu-scheduling"
   | "paging-mmu"
-  | "sql-joins";
+  | "sql-joins"
+  | "tree-traversal"
+  | "tree-traversal-pre-post"
+  | "tree-traversal-build"
+  | "tree-traversal-arrows";
 
 export interface VisualComponentNote {
   label: string;
@@ -222,6 +226,17 @@ export interface CoreCSSubConceptUnit {
   mcq: CoreCSRevisionQuestion;
 }
 
+export interface CoreCSFormulaItem {
+  id: string;
+  name: string;
+  formula: string;
+  variables: string;
+  conditions: string;
+  derivation?: string;
+  example: string;
+  examApplication: string;
+}
+
 export interface CoreCSConcept {
   id: string;
   title: string;
@@ -258,6 +273,8 @@ export interface CoreCSConcept {
   };
   examPoints?: string[];
   relatedConceptIds?: string[];
+  /** Dedicated mathematical formula boxes for exam-ready quantitative mastery. */
+  formulas?: CoreCSFormulaItem[];
   /** Focused interleaved study mode: crisp subconcept -> 1 MCQ -> next subconcept (up to 10 MCQs). */
   studyUnits?: CoreCSSubConceptUnit[];
   quickRevision: CoreCSRevisionQuestion[];
